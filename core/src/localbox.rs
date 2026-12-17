@@ -188,7 +188,7 @@ const HOME_TOOLCHAINS: [&str; 14] = [
 const SYSTEM_DIRS: [&str; 11] =
     ["/usr", "/lib", "/lib32", "/lib64", "/libx32", "/bin", "/sbin", "/etc", "/opt", "/nix/store", "/snap"];
 
-#[cfg(target_os = "linux")]
+#[cfg(unix)]
 /// Finds `name` on PATH: absolute entries only, never inside the open folder or the job folder, an existing file.
 ///
 /// Security: a program planted in the project cannot be picked up by its name (CWE-426, CWE-427).
