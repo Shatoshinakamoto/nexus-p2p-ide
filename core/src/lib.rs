@@ -13,6 +13,8 @@
 pub mod accounts;
 pub mod ade;
 pub mod agent;
+/// Bandwidth-over-capacity fit advisor (Video 26oVpZpUFmg).
+pub mod bandwidth_fit_advisor;
 pub mod chats;
 pub mod client;
 pub mod codexbox;
