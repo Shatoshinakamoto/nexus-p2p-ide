@@ -14,3 +14,5 @@ app/ui-smoke-ext.png
 app/ui-smoke-tf.png
 app/ui-smoke-accounts.png
 app/ui-smoke-webext.png
+.vercel
+.env*

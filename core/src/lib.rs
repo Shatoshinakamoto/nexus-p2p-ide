@@ -43,6 +43,12 @@ pub mod scm;
 pub mod settings_io;
 pub mod settings_share;
 pub mod store;
+/// Pillar B.5: Custom STUN collaborative IDE room protocol & merge-approval modes.
+pub mod stun_collab;
+/// UIDE-7: Pre-accept supply-chain & security diff gate (CWE-78/95/250/494/798).
+pub mod supply_chain_gate;
+/// UIDE-1: Multi-agent swarm split-diff arena & quorum ranker.
+pub mod swarm_arena;
 pub mod tandemforge;
 pub mod testparse;
 pub mod workspace;
