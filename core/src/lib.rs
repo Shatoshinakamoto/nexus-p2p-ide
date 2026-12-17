@@ -31,6 +31,8 @@ pub mod extensions;
 pub mod folder_explain;
 pub mod gateways;
 pub mod gwapi;
+/// Local JARVIS/OpenSky voice + live captions + Air-Touch & OpenBot/NuboBot staff slots.
+pub mod jarvis_and_openbot_ide;
 pub mod licence;
 pub mod localbox;
 pub mod long_run;
