@@ -53,6 +53,8 @@ pub mod supply_chain_gate;
 pub mod swarm_arena;
 /// Native 622,200-goal Universal Expansion Matrix contract verifier (10K + 100K + 500K).
 pub mod universal_matrix;
+/// UIDE-3 & UIDE-6: Deterministic sandbox time-travel auto-bisector & zero-trust extension capability manifest.
+pub mod time_travel_bisector;
 pub mod tandemforge;
 pub mod testparse;
 pub mod workspace;
