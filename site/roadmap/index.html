@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="wide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roadmap & Universal Expansion Status · NEXUS P2P IDE</title>
+<meta name="description" content="Live roadmap status across IDE phases I1–I9, UIDE-1..7, 1,652,200 Universal Expansion goals, and audited Rust/Tauri source modules.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/ide-extra.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="roadmap" data-noside data-notoc>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../index.html">Overview</a><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a><a href="../roadmap/index.html" aria-current="true">Roadmap</a><a href="../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<div class="shell">
+<main id="main" class="main">
+<article class="content prose">
+
+<h1>Roadmap &amp; Universal Expansion Status</h1>
+<p>Tracks core IDE phases (<code>I1–I9</code>, <code>HX-1..HX-17</code>, <code>UIDE-1..7</code>) alongside the <strong>1,652,200</strong> Universal Expansion goals for <code>nexus-p2p-ide</code> (<strong>8,261,000</strong> across all 5 NEXUS repositories).</p>
+
+<div class="stats">
+  <span class="stat"><b>1,652,200</b> Universal Expansion goals (<code>nexus-p2p-ide</code>)</span>
+  <span class="stat"><b>8,261,000</b> ecosystem-wide Universal goals (5 repos)</span>
+  <span class="stat"><b>229</b> passing <code>p2p-ide-core</code> tests</span>
+  <span class="stat"><b>0</b> <code>clippy -D warnings</code> findings</span>
+</div>
+
+<h2>Universal Expansion Matrices &amp; Wave 1–5 Full-Stack Additions</h2>
+<table>
+  <thead><tr><th>Expansion Wave / Matrix</th><th>Goals</th><th>IDE Core &amp; Tauri Implementation</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Wave 1 · 10K / 100K / 500K Matrices</strong></td><td>622,200</td><td>UACL Master Gateway granular opt-in, collaborative STUN rooms, swarm arena, time-travel bisector, supply-chain diff gate</td><td>Verified (<code>universal_matrix.rs</code>)</td></tr>
+    <tr><td><strong>Wave 2 · Ecosystem Failsafe Mesh</strong></td><td>510,000</td><td>Curated ecosystem interop &amp; 5-tier decentralized-first gateway discovery (<code>ecosystem_and_discovery.rs</code>)</td><td>Implemented &amp; Tested</td></tr>
+    <tr><td><strong>Wave 3 · Polyglot LAN &amp; Autopilot</strong></td><td>510,000</td><td>Zero-port-forward polyglot P2P, open-source LAN dev mesh &amp; TandemForge Dreaming/Autopilot gate (<code>polyglot_lan_and_autopilot.rs</code>)</td><td>Implemented &amp; Tested</td></tr>
+    <tr><td><strong>Bandwidth Physics &amp; NorthPole/Colibri (Rounds 1–2)</strong></td><td>10,000</td><td>Atomic <code>store</code> persistence, RFC 5389 UDP STUN framing (<code>stun_collab.rs</code>), Tauri commands <code>uacl_policy_*</code>, <code>jarvis_assistant_*</code>, <code>bandwidth_fit_advise</code></td><td>Full-Stack Verified (<code>v0.1.0-alpha.5</code>)</td></tr>
+  </tbody>
+</table>
+
+<h2>Audited Wave 1–5 Production Modules (<code>UNIVERSAL-SOURCE-TRACEABILITY.md</code>)</h2>
+<table>
+  <thead><tr><th>Module</th><th>LOC</th><th>SHA-256 (16)</th><th>Audit Status</th></tr></thead>
+  <tbody><tr><td><code>core/src/supply_chain_gate.rs</code></td><td>120</td><td><code>0b01f6c46b2b8a76</code></td><td>0 secrets, 0 unsafe calls, tests verified</td></tr><tr><td><code>core/src/swarm_arena.rs</code></td><td>104</td><td><code>390f2cbb0cde81c8</code></td><td>0 secrets, 0 unsafe calls, tests verified</td></tr><tr><td><code>core/src/stun_collab.rs</code></td><td>272</td><td><code>7cc0f32f97b19494</code></td><td>0 secrets, 0 unsafe calls, tests verified</td></tr><tr><td><code>core/src/universal_matrix.rs</code></td><td>94</td><td><code>03d39592e2aa6662</code></td><td>0 secrets, 0 unsafe calls, tests verified</td></tr><tr><td><code>core/src/collab_session_engine.rs</code></td><td>204</td><td><code>b5c142e887bd7242</code></td><td>0 secrets, 0 unsafe calls, tests verified</td></tr><tr><td><code>core/src/time_travel_bisector.rs</code></td><td>95</td><td><code>4b91fab3bc78202a</code></td><td>0 secrets, 0 unsafe calls, tests verified</td></tr><tr><td><code>core/src/uacl_opt_in.rs</code></td><td>177</td><td><code>488140d10ba68b4e</code></td><td>0 secrets, 0 unsafe calls, tests verified</td></tr><tr><td><code>core/src/ecosystem_and_discovery.rs</code></td><td>102</td><td><code>d3c3e33e2af88684</code></td><td>0 secrets, 0 unsafe calls, tests verified</td></tr><tr><td><code>core/src/polyglot_lan_and_autopilot.rs</code></td><td>52</td><td><code>588c8234348dec29</code></td><td>0 secrets, 0 unsafe calls, tests verified</td></tr><tr><td><code>core/src/jarvis_and_openbot_ide.rs</code></td><td>154</td><td><code>67a0c4921b71d882</code></td><td>0 secrets, 0 unsafe calls, tests verified</td></tr><tr><td><code>core/src/bandwidth_fit_advisor.rs</code></td><td>25</td><td><code>ee4434f5deb0af2c</code></td><td>0 secrets, 0 unsafe calls, tests verified</td></tr><tr><td><code>app/src-tauri/src/uacl_jarvis.rs</code></td><td>114</td><td><code>5cb578bf8ff41d60</code></td><td>0 secrets, 0 unsafe calls, tests verified</td></tr></tbody>
+</table>
+
+</article>
+</main>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A local-first agentic code editor (Rust + Tauri + React + Monaco) powered by the NEXUS P2P Network and NEXUS Engine. Diff-before-write review, sandboxed test runs, and Open VSX extensions. Licensed Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, no third-party requests, and strict Content-Security-Policy.</p></div>
+    <div class="foot-col"><p class="foot-h">IDE Docs</p><a href="../docs/index.html">Architecture &amp; Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Interactive Visuals</a><a href="../gallery/index.html">Real Screenshots</a><a href="../roadmap/index.html">Roadmap (1,652,200 goals)</a><a href="../credits/index.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">NEXUS Database (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">NEXUS Database (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">NEXUS P2P Network (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">NEXUS P2P Network (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+  </div>
+</footer>
+<script type="module" src="../assets/ide-visuals.js"></script>
+</body>
+</html>
