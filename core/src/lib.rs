@@ -55,6 +55,8 @@ pub mod tandemforge;
 pub mod testparse;
 /// UIDE-3 & UIDE-6: Deterministic sandbox time-travel auto-bisector & zero-trust extension capability manifest.
 pub mod time_travel_bisector;
+/// Granular UACL (User Administration Control Level) Master Gateway Opt-In Policy.
+pub mod uacl_opt_in;
 /// Native 622,200-goal Universal Expansion Matrix contract verifier (10K + 100K + 500K).
 pub mod universal_matrix;
 pub mod workspace;
