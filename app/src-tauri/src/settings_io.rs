@@ -66,7 +66,9 @@ pub struct ImportPick {
 /// Lets the person pick a settings file and shows what Apply would do. Nothing changes yet.
 #[tauri::command]
 pub async fn settings_import_preview(app: AppHandle) -> Result<Option<ImportPick>, String> {
-    let Some(picked) = app.dialog().file().set_title("Import IDE settings").add_filter("JSON", &["json"]).blocking_pick_file() else {
+    let Some(picked) =
+        app.dialog().file().set_title("Import IDE settings").add_filter("JSON", &["json"]).blocking_pick_file()
+    else {
         return Ok(None);
     };
     let path = picked.into_path().map_err(|_| "that file cannot be read".to_string())?;

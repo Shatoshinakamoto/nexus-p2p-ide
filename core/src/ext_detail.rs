@@ -91,7 +91,9 @@ pub fn safe_link(u: &str) -> String {
 fn list(v: &Value, key: &str, max: usize) -> Vec<String> {
     v.get(key)
         .and_then(Value::as_array)
-        .map(|a| a.iter().filter_map(Value::as_str).map(|x| clean(x, max)).filter(|x| !x.is_empty()).take(MAX_LIST).collect())
+        .map(|a| {
+            a.iter().filter_map(Value::as_str).map(|x| clean(x, max)).filter(|x| !x.is_empty()).take(MAX_LIST).collect()
+        })
         .unwrap_or_default()
 }
 
@@ -157,21 +159,48 @@ pub fn fetch(get: Get, namespace: &str, name: &str) -> Result<Detail, ExtError> 
 /// Open VSX categories the browse filter allows (the registry's own list, as VS Code names them). Allow-list, so a
 /// category can never add other query parameters (CWE-20, CWE-74).
 pub const CATEGORIES: [&str; 18] = [
-    "Programming Languages", "Snippets", "Linters", "Themes", "Debuggers", "Formatters", "Keymaps", "SCM Providers",
-    "Other", "Extension Packs", "Language Packs", "Data Science", "Machine Learning", "Visualization", "Notebooks",
-    "Education", "Testing", "AI",
+    "Programming Languages",
+    "Snippets",
+    "Linters",
+    "Themes",
+    "Debuggers",
+    "Formatters",
+    "Keymaps",
+    "SCM Providers",
+    "Other",
+    "Extension Packs",
+    "Language Packs",
+    "Data Science",
+    "Machine Learning",
+    "Visualization",
+    "Notebooks",
+    "Education",
+    "Testing",
+    "AI",
 ];
 /// Sort orders the registry accepts.
 pub const SORTS: [&str; 4] = ["relevance", "downloadCount", "averageRating", "timestamp"];
 
 /// Browses Open VSX (roadmap HX-7): optional text, optional category from [`CATEGORIES`], a sort from [`SORTS`],
 /// and a page offset (multiple of `extensions::PAGE`, at most 10,000). Text may be empty when a category is chosen.
-pub fn browse(get: Get, query: &str, category: &str, sort: &str, offset: usize) -> Result<Vec<crate::extensions::Summary>, ExtError> {
+pub fn browse(
+    get: Get,
+    query: &str,
+    category: &str,
+    sort: &str,
+    offset: usize,
+) -> Result<Vec<crate::extensions::Summary>, ExtError> {
     use crate::extensions::{query_escape, search_url, PAGE};
     let q = query.trim();
     let bad_q = q.chars().count() > 100 || q.chars().any(char::is_control);
     let cat_ok = category.is_empty() || CATEGORIES.contains(&category);
-    if bad_q || !cat_ok || !SORTS.contains(&sort) || offset > 10_000 || offset % PAGE != 0 || (q.is_empty() && category.is_empty()) {
+    if bad_q
+        || !cat_ok
+        || !SORTS.contains(&sort)
+        || offset > 10_000
+        || offset % PAGE != 0
+        || (q.is_empty() && category.is_empty())
+    {
         return Err(ExtError::BadInput);
     }
     let mut url = format!("{OPEN_VSX}/api/-/search?size={PAGE}&offset={offset}&sortBy={sort}&sortOrder=desc");
@@ -188,10 +217,28 @@ pub fn browse(get: Get, query: &str, category: &str, sort: &str, offset: usize) 
 /// the search words worth trying. Nothing is sent anywhere until the person clicks one.
 pub fn recommend(exts: &[&str]) -> Vec<&'static str> {
     const MAP: [(&str, &str); 22] = [
-        ("rs", "rust"), ("go", "go"), ("py", "python"), ("ts", "typescript"), ("tsx", "react"), ("js", "javascript"),
-        ("java", "java"), ("kt", "kotlin"), ("cs", "csharp"), ("cpp", "c++"), ("c", "c/c++"), ("rb", "ruby"),
-        ("php", "php"), ("swift", "swift"), ("lua", "lua"), ("toml", "toml"), ("yaml", "yaml"), ("yml", "yaml"),
-        ("md", "markdown"), ("dockerfile", "docker"), ("tf", "terraform"), ("sh", "shellcheck"),
+        ("rs", "rust"),
+        ("go", "go"),
+        ("py", "python"),
+        ("ts", "typescript"),
+        ("tsx", "react"),
+        ("js", "javascript"),
+        ("java", "java"),
+        ("kt", "kotlin"),
+        ("cs", "csharp"),
+        ("cpp", "c++"),
+        ("c", "c/c++"),
+        ("rb", "ruby"),
+        ("php", "php"),
+        ("swift", "swift"),
+        ("lua", "lua"),
+        ("toml", "toml"),
+        ("yaml", "yaml"),
+        ("yml", "yaml"),
+        ("md", "markdown"),
+        ("dockerfile", "docker"),
+        ("tf", "terraform"),
+        ("sh", "shellcheck"),
     ];
     let mut out: Vec<&'static str> = vec![];
     for e in exts {
@@ -239,7 +286,16 @@ mod tests {
 
     #[test]
     fn links_are_strict() {
-        for bad in ["http://a.b/", "https://u:p@a.b/", "https://a.b/ x", "https://a/", "//a.b", "ftp://a.b", "https://a.b/\"", "https://localhost/"] {
+        for bad in [
+            "http://a.b/",
+            "https://u:p@a.b/",
+            "https://a.b/ x",
+            "https://a/",
+            "//a.b",
+            "ftp://a.b",
+            "https://a.b/\"",
+            "https://localhost/",
+        ] {
             assert_eq!(safe_link(bad), "", "{bad}");
         }
         assert_eq!(safe_link("https://github.com/a/b"), "https://github.com/a/b");
@@ -272,7 +328,14 @@ mod tests {
         assert!(u.contains("query=dark%20theme%26x%3D1") && u.contains("category=Themes"), "{u}");
         browse(&get, "", "Programming Languages", "relevance", 0).unwrap();
         assert!(seen.lock().unwrap().ends_with("category=Programming%20Languages"));
-        for (q, c, s, o) in [("", "", "relevance", 0), ("x", "Evil&a=1", "relevance", 0), ("x", "", "name; drop", 0), ("x", "", "relevance", 7), ("x", "", "relevance", 20_000), ("a\u{7}", "", "relevance", 0)] {
+        for (q, c, s, o) in [
+            ("", "", "relevance", 0),
+            ("x", "Evil&a=1", "relevance", 0),
+            ("x", "", "name; drop", 0),
+            ("x", "", "relevance", 7),
+            ("x", "", "relevance", 20_000),
+            ("a\u{7}", "", "relevance", 0),
+        ] {
             assert_eq!(browse(&get, q, c, s, o).err(), Some(ExtError::BadInput), "{q} {c} {s} {o}");
         }
     }

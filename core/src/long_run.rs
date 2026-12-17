@@ -56,7 +56,8 @@ pub fn safe_text(s: &str, max: usize) -> String {
     s.chars()
         .filter(|c| {
             let u = *c as u32;
-            let bidi_or_zw = matches!(u, 0x00AD | 0x200B..=0x200F | 0x202A..=0x202E | 0x2060..=0x2064 | 0x2066..=0x2069 | 0xFEFF);
+            let bidi_or_zw =
+                matches!(u, 0x00AD | 0x200B..=0x200F | 0x202A..=0x202E | 0x2060..=0x2064 | 0x2066..=0x2069 | 0xFEFF);
             (!c.is_control() || *c == '\n') && !bidi_or_zw
         })
         .take(max)
@@ -74,8 +75,14 @@ fn num(v: &Value, key: &str) -> i64 {
 /// A short lowercase word (`[a-z0-9_.-]`, 1-32), else "".
 fn word(v: &Value, key: &str) -> String {
     let s = v.get(key).and_then(Value::as_str).unwrap_or("");
-    let ok = !s.is_empty() && s.len() <= 32 && s.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'_' | b'.' | b'-'));
-    if ok { s.to_string() } else { String::new() }
+    let ok = !s.is_empty()
+        && s.len() <= 32
+        && s.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'_' | b'.' | b'-'));
+    if ok {
+        s.to_string()
+    } else {
+        String::new()
+    }
 }
 
 // ------------------------------------------------------------------------------------------------ I8c: tool lane
@@ -398,7 +405,12 @@ mod tests {
             let lane = ToolLane { exec: c["exec"].as_bool().unwrap(), read: true, oses: vec![] };
             let plan = tool_plan(c["kind"].as_str().unwrap(), &lane, c["public"].as_bool().unwrap());
             assert_eq!(plan.lane, c["lane"].as_str().unwrap(), "{}", c["why"]);
-            assert_eq!(check_start(&plan, c["ack"].as_bool().unwrap()).is_ok(), c["start"].as_bool().unwrap(), "{}", c["why"]);
+            assert_eq!(
+                check_start(&plan, c["ack"].as_bool().unwrap()).is_ok(),
+                c["start"].as_bool().unwrap(),
+                "{}",
+                c["why"]
+            );
         }
     }
 
@@ -422,7 +434,10 @@ mod tests {
             let p = event_page(&c["answer"], c["after"].as_i64().unwrap());
             assert_eq!(serde_json::to_value(&p).unwrap(), c["want"], "{}", c["why"]);
         }
-        assert_eq!(events_path("msn_0123456789abcdef", -5).as_deref(), Some("/v1/missions/msn_0123456789abcdef/events?after=0"));
+        assert_eq!(
+            events_path("msn_0123456789abcdef", -5).as_deref(),
+            Some("/v1/missions/msn_0123456789abcdef/events?after=0")
+        );
         assert_eq!(events_path("../x", 1), None);
     }
 

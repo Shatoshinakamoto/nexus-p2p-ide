@@ -98,7 +98,8 @@ impl IoError {
 /// True for an Open VSX id `namespace.name` (lowercase letters, digits, `-`, `_`).
 pub fn ext_id_ok(id: &str) -> bool {
     let ok = |s: &str| {
-        (1..=64).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-' || b == b'_')
+        (1..=64).contains(&s.len())
+            && s.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-' || b == b'_')
     };
     matches!(id.split_once('.'), Some((ns, name)) if ok(ns) && ok(name))
 }
@@ -222,7 +223,8 @@ mod tests {
         let d = dir();
         let gws = GatewayStore::new(&d);
         let sec = MemSecrets::default();
-        let id = gws.add(&sec, "Team", "https://gw.example.org", Kind::Manual, None, Some("p2p_secret_key_123456")).unwrap();
+        let id =
+            gws.add(&sec, "Team", "https://gw.example.org", Kind::Manual, None, Some("p2p_secret_key_123456")).unwrap();
         gws.save_nexus("http://127.0.0.1:11436", "NEXUS Runtime").unwrap();
         let routes = RoutingStore::new(&d);
         routes.set(&id, Some("nexus"), None).unwrap();
@@ -268,7 +270,9 @@ mod tests {
         let bad_ext = json!({"schema": SCHEMA, "exported_at": 0, "extensions": ["../x"]}).to_string();
         assert_eq!(parse(bad_ext.as_bytes()), Err(IoError::Bad));
         assert_eq!(parse(&vec![b' '; MAX_BUNDLE + 1]), Err(IoError::TooLarge));
-        let many: Vec<_> = (0..(MAX_GATEWAYS + 1)).map(|i| json!({"name": format!("g{i}"), "url": format!("https://g{i}.example.org"), "kind": "manual"})).collect();
+        let many: Vec<_> = (0..(MAX_GATEWAYS + 1))
+            .map(|i| json!({"name": format!("g{i}"), "url": format!("https://g{i}.example.org"), "kind": "manual"}))
+            .collect();
         let many = json!({"schema": SCHEMA, "exported_at": 0, "gateways": many}).to_string();
         assert_eq!(parse(many.as_bytes()), Err(IoError::TooMany));
     }

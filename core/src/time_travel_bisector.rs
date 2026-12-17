@@ -52,9 +52,7 @@ impl ExtensionCapabilityManifest {
         {
             return false;
         }
-        self.allowed_read_prefixes
-            .iter()
-            .any(|prefix| rel_path.starts_with(prefix))
+        self.allowed_read_prefixes.iter().any(|prefix| rel_path.starts_with(prefix))
     }
 
     pub fn can_contact_host(&self, host: &str) -> bool {

@@ -24,9 +24,9 @@
 
 use crate::net::data_dir;
 use crate::{audit, AppState};
+use p2p_ide_core::codexbox;
 use p2p_ide_core::dev_orch::{self, DoError};
 use p2p_ide_core::routing_pages::{self, Setup};
-use p2p_ide_core::codexbox;
 use serde::Serialize;
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -313,7 +313,11 @@ pub fn codexbox_get(app: AppHandle, state: State<'_, AppState>) -> Result<Codexb
 
 /// Saves the Codex sandbox settings (off by default; helper pinned by path and SHA-256). Only from the person's click.
 #[tauri::command]
-pub fn codexbox_set(app: AppHandle, state: State<'_, AppState>, settings: codexbox::Settings) -> Result<CodexboxView, String> {
+pub fn codexbox_set(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    settings: codexbox::Settings,
+) -> Result<CodexboxView, String> {
     codexbox::save(&data_dir(&app)?, &settings).map_err(|e| {
         audit("refused", "codexbox_settings");
         e.message().to_string()

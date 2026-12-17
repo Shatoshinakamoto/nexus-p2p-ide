@@ -29,8 +29,18 @@ use serde_json::Value;
 use tauri::{AppHandle, State};
 
 const ACTIONS: [&str; 12] = [
-    "itemAdd", "itemMove", "itemLinkCheck", "itemRemove", "noteAdd", "checkAdd", "checkApprove", "checkRecord",
-    "instructionsSet", "creditAdd", "creditConfirm", "creditRemove",
+    "itemAdd",
+    "itemMove",
+    "itemLinkCheck",
+    "itemRemove",
+    "noteAdd",
+    "checkAdd",
+    "checkApprove",
+    "checkRecord",
+    "instructionsSet",
+    "creditAdd",
+    "creditConfirm",
+    "creditRemove",
 ];
 
 fn store_and_key(app: &AppHandle, state: &State<AppState>) -> Result<(AdeStore, String), String> {
@@ -58,7 +68,12 @@ pub async fn ade_get(app: AppHandle, state: State<'_, AppState>) -> Result<Board
 
 /// One action by the person (bound to clicks in the Agent workspace view).
 #[tauri::command]
-pub async fn ade_act(app: AppHandle, state: State<'_, AppState>, action: String, payload: Value) -> Result<Value, String> {
+pub async fn ade_act(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    action: String,
+    payload: Value,
+) -> Result<Value, String> {
     let (store, key) = store_and_key(&app, &state)?;
     let word = audit_word(&action);
     let r = tauri::async_runtime::spawn_blocking(move || store.act(&key, Actor::Person, &action, &payload))
@@ -85,7 +100,11 @@ pub struct BlockResult {
 
 /// Applies the ```ade blocks of one assistant reply, always as the model. Returns one result per block.
 #[tauri::command]
-pub async fn ade_apply_reply(app: AppHandle, state: State<'_, AppState>, reply: String) -> Result<Vec<BlockResult>, String> {
+pub async fn ade_apply_reply(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    reply: String,
+) -> Result<Vec<BlockResult>, String> {
     // SECURITY: bound the input before parsing (CWE-400).
     if reply.len() > 256 * 1024 {
         return Err("that reply is too long".into());
@@ -126,11 +145,17 @@ pub async fn ext_detail(namespace: String, name: String) -> Result<Detail, Strin
 /// The open folder's board in NEXUS Develop's record shape for Develop project `project_id` (roadmap I8e). Read-only;
 /// approvals are never exported (see `p2p_ide_core::ade::export_develop`).
 #[tauri::command]
-pub async fn ade_export_develop(app: AppHandle, state: State<'_, AppState>, project_id: String) -> Result<Value, String> {
+pub async fn ade_export_develop(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    project_id: String,
+) -> Result<Value, String> {
     let (store, key) = store_and_key(&app, &state)?;
-    let r = tauri::async_runtime::spawn_blocking(move || store.load(&key).and_then(|b| ade::export_develop(&b, &project_id)))
-        .await
-        .map_err(|_| "internal error".to_string())?;
+    let r = tauri::async_runtime::spawn_blocking(move || {
+        store.load(&key).and_then(|b| ade::export_develop(&b, &project_id))
+    })
+    .await
+    .map_err(|_| "internal error".to_string())?;
     audit("ade_export", if r.is_ok() { "develop" } else { "refused" });
     r.map_err(|e| e.message().to_string())
 }
@@ -188,11 +213,18 @@ pub async fn ade_check_run(
 /// Browses Open VSX by text, category and sort, one page at a time (roadmap HX-7). Arguments are allow-listed in the
 /// core (`ext_detail::browse`); only open-vsx.org is contacted.
 #[tauri::command]
-pub async fn ext_browse(query: String, category: String, sort: String, offset: usize) -> Result<Vec<extensions::Summary>, String> {
-    tauri::async_runtime::spawn_blocking(move || ext_detail::browse(&extensions::real_get(), &query, &category, &sort, offset))
-        .await
-        .map_err(|_| "internal error".to_string())?
-        .map_err(|e| e.message())
+pub async fn ext_browse(
+    query: String,
+    category: String,
+    sort: String,
+    offset: usize,
+) -> Result<Vec<extensions::Summary>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        ext_detail::browse(&extensions::real_get(), &query, &category, &sort, offset)
+    })
+    .await
+    .map_err(|_| "internal error".to_string())?
+    .map_err(|e| e.message())
 }
 
 /// Offline search suggestions for the open folder from the file types in its root and first-level folders
@@ -206,10 +238,18 @@ pub fn ext_recommend(state: State<AppState>) -> Result<Vec<&'static str>, String
         if let Ok(l) = ws.list_dir(rel) {
             for e in l.entries.iter().take(500) {
                 match e.kind {
-                    p2p_ide_core::EntryKind::Dir if depth == 0 && !e.name.starts_with('.') && e.name != "node_modules" && e.name != "target" => dirs.push(e.rel.clone()),
+                    p2p_ide_core::EntryKind::Dir
+                        if depth == 0 && !e.name.starts_with('.') && e.name != "node_modules" && e.name != "target" =>
+                    {
+                        dirs.push(e.rel.clone())
+                    }
                     p2p_ide_core::EntryKind::File => {
                         let low = e.name.to_ascii_lowercase();
-                        let ext = if low == "dockerfile" { "dockerfile".to_string() } else { low.rsplit_once('.').map(|(_, x)| x.to_string()).unwrap_or_default() };
+                        let ext = if low == "dockerfile" {
+                            "dockerfile".to_string()
+                        } else {
+                            low.rsplit_once('.').map(|(_, x)| x.to_string()).unwrap_or_default()
+                        };
                         if !ext.is_empty() && exts.len() < 2000 {
                             exts.push(ext);
                         }
@@ -240,11 +280,21 @@ pub fn ext_recommend(state: State<AppState>) -> Result<Vec<&'static str>, String
 /// only declarative extensions (themes, grammars, snippets) install. One install at a time, shared with Open VSX
 /// installs. Audit: fixed words only.
 #[tauri::command]
-pub async fn ext_install_local(app: AppHandle, state: State<'_, AppState>, allow_code: bool) -> Result<Option<extensions::Installed>, String> {
+pub async fn ext_install_local(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    allow_code: bool,
+) -> Result<Option<extensions::Installed>, String> {
     use std::io::Read;
     use std::sync::atomic::Ordering;
     use tauri_plugin_dialog::DialogExt;
-    let Some(picked) = app.dialog().file().set_title("Install extension from file").add_filter("VS Code extension", &["vsix"]).blocking_pick_file() else {
+    let Some(picked) = app
+        .dialog()
+        .file()
+        .set_title("Install extension from file")
+        .add_filter("VS Code extension", &["vsix"])
+        .blocking_pick_file()
+    else {
         return Ok(None);
     };
     let path = picked.into_path().map_err(|_| "that file cannot be read".to_string())?;
@@ -265,7 +315,9 @@ pub async fn ext_install_local(app: AppHandle, state: State<'_, AppState>, allow
             .and_then(|f| f.take((50 << 20) + 1).read_to_end(&mut bytes))
             .map_err(|_| "that file cannot be read".to_string())?;
         extensions::ExtStore::new(dir).install_local(&bytes, allow_code).map_err(|e| match e {
-            extensions::ExtError::BadInput => "this extension runs code; tick \"I trust this file\" to install it".to_string(),
+            extensions::ExtError::BadInput => {
+                "this extension runs code; tick \"I trust this file\" to install it".to_string()
+            }
             other => other.message(),
         })
     })

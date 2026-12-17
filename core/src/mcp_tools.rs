@@ -188,7 +188,8 @@ pub const FN_PREFIX: &str = "nexus__";
 /// The function name the model sees for a tool: `nexus__<server>__<tool>` with `.`, `:` and `-` mapped to `_`,
 /// at most 64 characters (the OpenAI function-name limit). None when it would be too long.
 pub fn fn_name(t: &McpTool) -> Option<String> {
-    let m = |x: &str| x.chars().map(|c| if c.is_ascii_alphanumeric() || c == '_' { c } else { '_' }).collect::<String>();
+    let m =
+        |x: &str| x.chars().map(|c| if c.is_ascii_alphanumeric() || c == '_' { c } else { '_' }).collect::<String>();
     let n = format!("{FN_PREFIX}{}__{}", m(&t.server), m(&t.name));
     (n.len() <= 64).then_some(n)
 }
@@ -207,7 +208,8 @@ pub fn agent_defs(view: &ToolsView) -> (Vec<Value>, Vec<(String, String)>) {
         if map.iter().any(|(n, _)| *n == name) {
             continue;
         }
-        let props: serde_json::Map<String, Value> = t.params.iter().map(|p| (p.clone(), serde_json::json!({}))).collect();
+        let props: serde_json::Map<String, Value> =
+            t.params.iter().map(|p| (p.clone(), serde_json::json!({}))).collect();
         let desc = format!("NEXUS tool {} (reads only). {}", t.id, t.description);
         defs.push(serde_json::json!({"type": "function", "function": {
             "name": name, "description": desc, "parameters": {"type": "object", "properties": props}}}));
@@ -237,11 +239,18 @@ pub fn result_text(status: u16, body: Option<&Value>) -> (String, bool) {
     let Some(b) = body else { return ("error: NEXUS sent an answer the IDE could not read".into(), false) };
     let ok = b.get("success").and_then(Value::as_bool).unwrap_or(false);
     if b.get("error").and_then(Value::as_str) == Some("approval_required") {
-        return ("error: NEXUS holds this call for the owner's approval in NEXUS Desktop; it did not run".into(), false);
+        return (
+            "error: NEXUS holds this call for the owner's approval in NEXUS Desktop; it did not run".into(),
+            false,
+        );
     }
     let summary = b.get("summary").and_then(Value::as_str).unwrap_or("");
     let facts = b.get("extracted_facts").filter(|f| f.as_array().is_some_and(|a| !a.is_empty()));
-    let mut text = if ok { summary.to_string() } else { format!("error: {}", b.get("error").and_then(Value::as_str).unwrap_or(summary)) };
+    let mut text = if ok {
+        summary.to_string()
+    } else {
+        format!("error: {}", b.get("error").and_then(Value::as_str).unwrap_or(summary))
+    };
     if let Some(f) = facts {
         text.push_str("\nfacts: ");
         text.push_str(&f.to_string());
@@ -373,14 +382,26 @@ mod tests {
 
     fn tool(id: &str, class: &str) -> McpTool {
         let (server, name) = id.split_once(':').unwrap();
-        McpTool { id: id.into(), server: server.into(), name: name.into(), description: "d".into(), class: class.into(), params: vec!["path".into()] }
+        McpTool {
+            id: id.into(),
+            server: server.into(),
+            name: name.into(),
+            description: "d".into(),
+            class: class.into(),
+            params: vec!["path".into()],
+        }
     }
 
     #[test]
     fn agent_defs_offer_read_only_tools_only_hx17() {
         let view = ToolsView::Shown {
-            tools: vec![tool("fs:read_file", "readonly"), tool("fs:delete_path", "destructive"), tool("git:commit", "write"),
-                tool("fs.x:read-file", "readonly"), tool("fs_x:read_file", "readonly")],
+            tools: vec![
+                tool("fs:read_file", "readonly"),
+                tool("fs:delete_path", "destructive"),
+                tool("git:commit", "write"),
+                tool("fs.x:read-file", "readonly"),
+                tool("fs_x:read_file", "readonly"),
+            ],
             total: 5,
             truncated: false,
         };
@@ -409,14 +430,20 @@ mod tests {
                 got.extend_from_slice(&buf[..n]);
                 let t = String::from_utf8_lossy(&got).to_string();
                 if let Some(i) = t.find("\r\n\r\n") {
-                    let len: usize = t.lines().find_map(|l| l.to_ascii_lowercase().strip_prefix("content-length: ").map(|v| v.trim().parse().unwrap())).unwrap_or(0);
+                    let len: usize = t
+                        .lines()
+                        .find_map(|l| {
+                            l.to_ascii_lowercase().strip_prefix("content-length: ").map(|v| v.trim().parse().unwrap())
+                        })
+                        .unwrap_or(0);
                     if got.len() >= i + 4 + len || n == 0 {
                         break;
                     }
                 }
             }
             let req = String::from_utf8_lossy(&got).to_string();
-            let body = r#"{"tool_call_id":"c","success":true,"summary":"3 files","extracted_facts":[{"n":3}],"error":null}"#;
+            let body =
+                r#"{"tool_call_id":"c","success":true,"summary":"3 files","extracted_facts":[{"n":3}],"error":null}"#;
             write!(s, "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).unwrap();
             req
         });
@@ -436,8 +463,14 @@ mod tests {
     fn execute_refuses_bad_input_before_io_hx17() {
         assert!(!execute_on("http://10.0.0.5:11435", "fs:list", "{}").1);
         assert!(!execute_on("http://127.0.0.1:65530", "fs list", "{}").1);
-        assert_eq!(execute_on("http://127.0.0.1:65530", "fs:list", "[1]").0, "error: the arguments must be a JSON object");
-        assert_eq!(execute_on("http://127.0.0.1:65530", "fs:list", &"x".repeat(MAX_ARGS + 1)).0, "error: the arguments are too large");
+        assert_eq!(
+            execute_on("http://127.0.0.1:65530", "fs:list", "[1]").0,
+            "error: the arguments must be a JSON object"
+        );
+        assert_eq!(
+            execute_on("http://127.0.0.1:65530", "fs:list", &"x".repeat(MAX_ARGS + 1)).0,
+            "error: the arguments are too large"
+        );
     }
 
     #[test]
@@ -476,7 +509,8 @@ mod tests {
     /// P2PIDE_REAL_MCP_EXPECT = shown | off | needs_desktop (scripts/mcp_tools_e2e.sh). Without them it returns early.
     #[test]
     fn real_proxy_listing_hx17() {
-        let (Ok(url), Ok(want)) = (std::env::var("P2PIDE_REAL_MCP_URL"), std::env::var("P2PIDE_REAL_MCP_EXPECT")) else {
+        let (Ok(url), Ok(want)) = (std::env::var("P2PIDE_REAL_MCP_URL"), std::env::var("P2PIDE_REAL_MCP_EXPECT"))
+        else {
             return;
         };
         let v = read_from(&url, None);

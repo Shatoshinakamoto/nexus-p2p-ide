@@ -81,7 +81,8 @@ impl ShareCode {
         if !(h.len() == 16 || h.len() == 32) || !h.bytes().all(|c| c.is_ascii_hexdigit()) {
             return Err("a share code is 16 or 32 hex digits (0-9, a-f)");
         }
-        let bytes = (0..h.len()).step_by(2).map(|i| u8::from_str_radix(&h[i..i + 2], 16)).collect::<Result<Vec<_>, _>>();
+        let bytes =
+            (0..h.len()).step_by(2).map(|i| u8::from_str_radix(&h[i..i + 2], 16)).collect::<Result<Vec<_>, _>>();
         bytes.map(ShareCode).map_err(|_| "a share code is 16 or 32 hex digits (0-9, a-f)")
     }
 
@@ -147,9 +148,8 @@ pub fn open(env: &[u8], code: &ShareCode) -> Result<Vec<u8>, &'static str> {
     let key = code.key(&env[9..HEADER])?;
     let iv: [u8; IV] = env[HEADER..HEADER + IV].try_into().map_err(|_| WRONG)?;
     let mut buf = env[HEADER + IV..].to_vec();
-    let plain = key
-        .open_in_place(Nonce::assume_unique_for_key(iv), Aad::from(&env[..HEADER]), &mut buf)
-        .map_err(|_| WRONG)?;
+    let plain =
+        key.open_in_place(Nonce::assume_unique_for_key(iv), Aad::from(&env[..HEADER]), &mut buf).map_err(|_| WRONG)?;
     Ok(plain.to_vec())
 }
 

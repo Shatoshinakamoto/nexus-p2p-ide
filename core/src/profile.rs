@@ -162,17 +162,20 @@ mod tests {
     fn hostile_links_are_refused() {
         for url in [
             "javascript:alert(1)",
-            "http://example.org/",          // plain http off loopback (NIST SC-8)
-            "https://user@example.org/",    // user info hides the host
-            "https://example.org/a?b=c",    // query
-            "https://example.org/a#x",      // fragment
-            "https://example.org/%2e%2e/",  // encoding
-            "https://example.org/a/../b",   // traversal segment
-            "https://example.org\\@evil/",  // backslash trick
+            "http://example.org/",         // plain http off loopback (NIST SC-8)
+            "https://user@example.org/",   // user info hides the host
+            "https://example.org/a?b=c",   // query
+            "https://example.org/a#x",     // fragment
+            "https://example.org/%2e%2e/", // encoding
+            "https://example.org/a/../b",  // traversal segment
+            "https://example.org\\@evil/", // backslash trick
             "data:text/html,hi",
         ] {
             assert!(check_link_url(url).is_none(), "{url}");
-            bad(&format!(r#"{{"schema":"p2p-ide-profile/v1","links":[{{"label":"x","url":"{}"}}]}}"#, url.replace('\\', "\\\\")));
+            bad(&format!(
+                r#"{{"schema":"p2p-ide-profile/v1","links":[{{"label":"x","url":"{}"}}]}}"#,
+                url.replace('\\', "\\\\")
+            ));
         }
     }
 

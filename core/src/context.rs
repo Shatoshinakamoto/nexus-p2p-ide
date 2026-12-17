@@ -24,7 +24,8 @@ pub const MAX_SHOW_BYTES: u64 = 512 << 10;
 pub const MAX_WINDOW: u64 = 16 << 20;
 
 fn arch_ok(a: &str) -> bool {
-    (1..=32).contains(&a.len()) && a.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_' || b == b'-')
+    (1..=32).contains(&a.len())
+        && a.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_' || b == b'-')
 }
 
 fn in_range(n: u64) -> Option<u64> {
@@ -114,7 +115,8 @@ mod tests {
 
     #[test]
     fn reads_num_ctx_then_largest_context_length() {
-        let v = json!({"parameters": "stop \"<|im_end|>\"\nnum_ctx 8192", "model_info": {"qwen2.context_length": 32768}});
+        let v =
+            json!({"parameters": "stop \"<|im_end|>\"\nnum_ctx 8192", "model_info": {"qwen2.context_length": 32768}});
         assert_eq!(parse_show(v.to_string().as_bytes()), Some(8192));
         let v = json!({"model_info": {"llama.context_length": 131072, "clip.context_length": 77, "general.name": "x"}});
         assert_eq!(parse_show(v.to_string().as_bytes()), Some(131072));

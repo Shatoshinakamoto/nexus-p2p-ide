@@ -266,10 +266,7 @@ fn argv_field(v: &Value) -> R<Vec<String>> {
 /// A workdir is relative, has no `..`, no absolute prefix and no backslash or drive letter (CWE-22).
 fn workdir_field(v: &Value) -> R<String> {
     let s = text(v, "workdir", 256, true, false)?;
-    let bad = s.starts_with('/')
-        || s.contains('\\')
-        || s.contains(':')
-        || s.split('/').any(|p| p == ".." || p == ".");
+    let bad = s.starts_with('/') || s.contains('\\') || s.contains(':') || s.split('/').any(|p| p == ".." || p == ".");
     if bad {
         Err(AdeError::BadInput)
     } else {
@@ -326,9 +323,7 @@ pub fn apply(b: &mut Board, actor: Actor, action: &str, p: &Value, now: i64) -> 
             let checks_ok = {
                 let it = b.items.iter().find(|i| i.id == id).ok_or(AdeError::NotFound)?;
                 // Evidence: every linked check passed with the approved digest.
-                it.checks
-                    .iter()
-                    .all(|cid| b.checks.iter().find(|c| &c.id == cid).map(check_passed).unwrap_or(false))
+                it.checks.iter().all(|cid| b.checks.iter().find(|c| &c.id == cid).map(check_passed).unwrap_or(false))
             };
             let it = b.items.iter_mut().find(|i| i.id == id).ok_or(AdeError::NotFound)?;
             let mut state = to;
@@ -496,7 +491,11 @@ pub fn validate(b: &Board) -> R<()> {
         }
     }
     for c in &b.checks {
-        if !store::id_ok(&c.id) || c.argv.is_empty() || c.argv.len() > MAX_ARGV || !["", "pass", "fail"].contains(&c.last.as_str()) {
+        if !store::id_ok(&c.id)
+            || c.argv.is_empty()
+            || c.argv.len() > MAX_ARGV
+            || !["", "pass", "fail"].contains(&c.last.as_str())
+        {
             return Err(AdeError::BadInput);
         }
     }
@@ -621,8 +620,10 @@ pub fn export_develop(b: &Board, project_id: &str) -> R<Value> {
     let mut notes = vec![];
     for (order, i) in b.items.iter().enumerate() {
         if i.kind == "note" {
-            notes.push(json!({"id": format!("nt_{}", i.id), "projectId": project_id, "kind": "brainstorm", "title": i.title,
-                "body": i.body, "format": "", "author": i.by, "createdAt": ms(i.at), "updatedAt": ms(i.at)}));
+            notes.push(
+                json!({"id": format!("nt_{}", i.id), "projectId": project_id, "kind": "brainstorm", "title": i.title,
+                "body": i.body, "format": "", "author": i.by, "createdAt": ms(i.at), "updatedAt": ms(i.at)}),
+            );
             continue;
         }
         let state = if i.state == "focus" { "now" } else { i.state.as_str() };
@@ -632,12 +633,20 @@ pub fn export_develop(b: &Board, project_id: &str) -> R<Value> {
             "author": i.by, "createdAt": ms(i.at), "updatedAt": ms(i.at)}));
     }
     for n in &b.notes {
-        notes.push(json!({"id": format!("nt_{}", n.id), "projectId": project_id, "kind": "brainstorm", "title": n.title,
-            "body": n.body, "format": "", "author": n.by, "createdAt": ms(n.at), "updatedAt": ms(n.at)}));
+        notes.push(
+            json!({"id": format!("nt_{}", n.id), "projectId": project_id, "kind": "brainstorm", "title": n.title,
+            "body": n.body, "format": "", "author": n.by, "createdAt": ms(n.at), "updatedAt": ms(n.at)}),
+        );
     }
-    let checks: Vec<Value> = b.checks.iter().map(|c| json!({"id": format!("ck_{}", c.id), "projectId": project_id,
+    let checks: Vec<Value> = b
+        .checks
+        .iter()
+        .map(|c| {
+            json!({"id": format!("ck_{}", c.id), "projectId": project_id,
         "name": c.title, "argv": c.argv, "workdir": c.workdir, "timeoutSecs": 600, "source": "person",
-        "approvedDigest": null, "createdAt": 0.0, "updatedAt": 0.0})).collect();
+        "approvedDigest": null, "createdAt": 0.0, "updatedAt": 0.0})
+        })
+        .collect();
     Ok(json!({"schema": "develop-export/v1", "from": SCHEMA, "items": items, "checks": checks, "notes": notes}))
 }
 
@@ -671,7 +680,10 @@ mod tests {
         let r = apply(&mut b, Actor::Model, "itemMove", &json!({"id": i, "state": "done"}), 3).unwrap();
         assert_eq!(r["state"], "review");
         // The person cannot force done either until the check passed with the approved command.
-        assert_eq!(apply(&mut b, Actor::Person, "itemMove", &json!({"id": i, "state": "done"}), 4), Err(AdeError::Denied));
+        assert_eq!(
+            apply(&mut b, Actor::Person, "itemMove", &json!({"id": i, "state": "done"}), 4),
+            Err(AdeError::Denied)
+        );
         apply(&mut b, Actor::Person, "checkApprove", &json!({"id": c}), 5).unwrap();
         apply(&mut b, Actor::Person, "checkRecord", &json!({"id": c, "passed": true}), 6).unwrap();
         let r = apply(&mut b, Actor::Person, "itemMove", &json!({"id": i, "state": "done"}), 7).unwrap();
@@ -825,7 +837,10 @@ mod tests {
         let c = check(&mut b);
         apply(&mut b, Actor::Person, "checkApprove", &json!({"id": c}), 1).unwrap();
         let d = digest(&b.checks[0].argv, "");
-        assert_eq!(apply(&mut b, Actor::Person, "checkRecord", &json!({"id": c, "passed": true, "digest": "00"}), 2), Err(AdeError::BadInput));
+        assert_eq!(
+            apply(&mut b, Actor::Person, "checkRecord", &json!({"id": c, "passed": true, "digest": "00"}), 2),
+            Err(AdeError::BadInput)
+        );
         apply(&mut b, Actor::Person, "checkRecord", &json!({"id": c, "passed": true, "digest": d}), 2).unwrap();
         assert!(check_passed(&b.checks[0]));
     }
@@ -839,8 +854,20 @@ mod tests {
         assert_eq!(apply(&mut b, Actor::Model, "creditConfirm", &json!({"id": id}), 1), Err(AdeError::Denied));
         apply(&mut b, Actor::Person, "creditConfirm", &json!({"id": id}), 1).unwrap();
         assert!(b.credits[0].confirmed);
-        assert_eq!(apply(&mut b, Actor::Model, "creditAdd", &json!({"what": "x", "licence": "MIT", "source": "javascript:alert(1)"}), 1), Err(AdeError::BadInput));
-        assert!(apply(&mut b, Actor::Person, "creditAdd", &json!({"what": "y", "licence": "MIT"}), 1).unwrap()["credit"]["confirmed"].as_bool().unwrap());
+        assert_eq!(
+            apply(
+                &mut b,
+                Actor::Model,
+                "creditAdd",
+                &json!({"what": "x", "licence": "MIT", "source": "javascript:alert(1)"}),
+                1
+            ),
+            Err(AdeError::BadInput)
+        );
+        assert!(apply(&mut b, Actor::Person, "creditAdd", &json!({"what": "y", "licence": "MIT"}), 1).unwrap()
+            ["credit"]["confirmed"]
+            .as_bool()
+            .unwrap());
         // Old boards without the field still load.
         let old = r#"{"schema":"ade/v1","rev":0,"instructions":"","items":[],"checks":[],"notes":[],"activity":[]}"#;
         let ob: Board = serde_json::from_str(old).unwrap();

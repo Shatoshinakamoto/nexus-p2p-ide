@@ -377,7 +377,13 @@ impl Client {
         check_model(model)?;
         let enc: String = model
             .bytes()
-            .map(|b| if b.is_ascii_alphanumeric() || b"-._~".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") })
+            .map(|b| {
+                if b.is_ascii_alphanumeric() || b"-._~".contains(&b) {
+                    (b as char).to_string()
+                } else {
+                    format!("%{b:02X}")
+                }
+            })
             .collect();
         let mut url = format!("{}/v1/nexus/fit?model={enc}", self.base);
         if let Some(c) = ctx.filter(|c| (1..=crate::context::MAX_FIT_CTX).contains(c)) {
@@ -399,9 +405,20 @@ impl Client {
     /// `PUT /v1/settings-shares/{id}`). Only the lookup id, ciphertext and the revoke token's hash are sent.
     ///
     /// Security: id and hash must be 32/64 lower-case hex (CWE-20, CWE-113); 404 means the relay is off there.
-    pub fn share_put(&self, id: &str, envelope: &[u8], expires: i64, max_uses: u32, revoke_hash: &str) -> Result<(), NetError> {
-        let hex_ok = |s: &str, n: usize| s.len() == n && s.bytes().all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c));
-        if !crate::settings_share::is_lookup_id(id) || !hex_ok(revoke_hash, 64) || envelope.len() > crate::settings_share::MAX_ENVELOPE {
+    pub fn share_put(
+        &self,
+        id: &str,
+        envelope: &[u8],
+        expires: i64,
+        max_uses: u32,
+        revoke_hash: &str,
+    ) -> Result<(), NetError> {
+        let hex_ok =
+            |s: &str, n: usize| s.len() == n && s.bytes().all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c));
+        if !crate::settings_share::is_lookup_id(id)
+            || !hex_ok(revoke_hash, 64)
+            || envelope.len() > crate::settings_share::MAX_ENVELOPE
+        {
             return Err(NetError::BadRequest("bad share"));
         }
         let resp = self
@@ -429,7 +446,10 @@ impl Client {
         if !crate::settings_share::is_lookup_id(id) {
             return Err(NetError::BadRequest("bad share"));
         }
-        let resp = self.authorize(self.short.get(format!("{}/v1/settings-shares/{id}", self.base))).call().map_err(map_ureq)?;
+        let resp = self
+            .authorize(self.short.get(format!("{}/v1/settings-shares/{id}", self.base)))
+            .call()
+            .map_err(map_ureq)?;
         let status = resp.status().as_u16();
         if status == 404 {
             return Ok(None);
@@ -835,13 +855,19 @@ mod tests {
         }
         let old = "data: {\"choices\":[{\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n";
         assert_eq!(read_stream(old.as_bytes(), &mut |_| true).unwrap().served_engine, None);
-        assert_eq!(serde_json::to_value(read_stream(old.as_bytes(), &mut |_| true).unwrap()).unwrap().get("served_engine"), None);
+        assert_eq!(
+            serde_json::to_value(read_stream(old.as_bytes(), &mut |_| true).unwrap()).unwrap().get("served_engine"),
+            None
+        );
     }
 
     #[test]
     fn licence_refusals_and_receipts_i8b() {
         // A 503 licence refusal becomes the fixed, actionable sentence; the body's text is never shown.
-        let (url, h) = fake("503 Service Unavailable", r#"{"error":{"message":"<b>node-7</b>","code":"licence_unknown"}}"#.to_string());
+        let (url, h) = fake(
+            "503 Service Unavailable",
+            r#"{"error":{"message":"<b>node-7</b>","code":"licence_unknown"}}"#.to_string(),
+        );
         let c = Client::new(&gw(&url), Some("p2p_test_key_123".into())).unwrap();
         let err = c.chat_stream("tiny", &msgs(), &mut |_| true).unwrap_err();
         h.join().unwrap();
@@ -856,8 +882,11 @@ mod tests {
         assert_eq!(c.chat_stream("tiny", &msgs(), &mut |_| true).unwrap_err(), NetError::Auth);
         h.join().unwrap();
         // A served answer carries the receipt.
-        let body = "data: {\"choices\":[{\"delta\":{\"content\":\"hi\"},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n".to_string();
-        let (url, h) = fake("200 OK\r\nX-P2P-Model-License: Apache-2.0\r\nX-P2P-License-Obligations: attribution,notice", body);
+        let body =
+            "data: {\"choices\":[{\"delta\":{\"content\":\"hi\"},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n"
+                .to_string();
+        let (url, h) =
+            fake("200 OK\r\nX-P2P-Model-License: Apache-2.0\r\nX-P2P-License-Obligations: attribution,notice", body);
         let c = Client::new(&gw(&url), Some("p2p_test_key_123".into())).unwrap();
         let end = c.chat_stream("tiny", &msgs(), &mut |_| true).unwrap();
         h.join().unwrap();
@@ -868,7 +897,8 @@ mod tests {
 
     #[test]
     fn context_window_reads_api_show_hx13() {
-        let (url, h) = fake("200 OK", r#"{"model_info":{"llama.context_length":131072},"parameters":"num_ctx 4096"}"#.to_string());
+        let (url, h) =
+            fake("200 OK", r#"{"model_info":{"llama.context_length":131072},"parameters":"num_ctx 4096"}"#.to_string());
         let c = Client::new(&gw(&url), Some("p2p_test_key_123".into())).unwrap();
         assert_eq!(c.context_window("tiny").unwrap(), Some(4096));
         let req = h.join().unwrap();
@@ -906,13 +936,21 @@ mod tests {
     /// `P2PIDE_REAL_FIT_MODEL=<name from /v1/models>`, runtime started with `NEXUS_FIT_ROUTE=1`. Skipped otherwise.
     #[test]
     fn real_nexus_fit_hx13() {
-        let (Ok(url), Ok(model)) = (std::env::var("P2PIDE_REAL_FIT_URL"), std::env::var("P2PIDE_REAL_FIT_MODEL")) else { return };
+        let (Ok(url), Ok(model)) = (std::env::var("P2PIDE_REAL_FIT_URL"), std::env::var("P2PIDE_REAL_FIT_MODEL"))
+        else {
+            return;
+        };
         let mut g = gw(&url);
         g.kind = crate::gateways::Kind::Nexus;
         let c = Client::new(&g, None).unwrap();
         let f = c.nexus_fit(&model, Some(4096)).unwrap().expect("fit answer");
-        assert!(matches!(f.verdict.as_str(), "fits" | "tight" | "wont-fit") && f.ctx == 4096 && f.ram_available_bytes > 0);
-        println!("PASS real runtime fit: {} needs {} of {} bytes, basis {}", f.verdict, f.ram_needed_bytes, f.ram_available_bytes, f.basis);
+        assert!(
+            matches!(f.verdict.as_str(), "fits" | "tight" | "wont-fit") && f.ctx == 4096 && f.ram_available_bytes > 0
+        );
+        println!(
+            "PASS real runtime fit: {} needs {} of {} bytes, basis {}",
+            f.verdict, f.ram_needed_bytes, f.ram_available_bytes, f.basis
+        );
         assert_eq!(c.nexus_fit("not-a-listed-model", None).unwrap(), None);
         println!("PASS unlisted model -> no fit shown (404)");
     }
@@ -937,7 +975,11 @@ mod tests {
         assert_eq!(c.share_get(&id).unwrap(), None);
         h.join().unwrap();
         // Bad ids never reach the network.
-        assert!(c.share_get("../x").is_err() && c.share_put("ABC", b"", 0, 0, &hash).is_err() && c.share_delete(&id, "zz").is_err());
+        assert!(
+            c.share_get("../x").is_err()
+                && c.share_put("ABC", b"", 0, 0, &hash).is_err()
+                && c.share_delete(&id, "zz").is_err()
+        );
     }
 
     /// Real P2P-AI gateway relay (HX-16): run with `P2PIDE_REAL_RELAY=http://127.0.0.1:<port>` against a gateway

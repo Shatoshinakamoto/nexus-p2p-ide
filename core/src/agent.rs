@@ -646,7 +646,14 @@ pub fn run_turn_with(
     crate::client::check_messages(history)?;
     let mut msgs: Vec<Value> = vec![json!({"role": "system", "content": system_prompt(runner.is_some())})];
     msgs.extend(history.iter().map(|m| json!({"role": m.role, "content": m.content})));
-    let mut end = TurnEnd { steps: 0, tool_calls: 0, pending: 0, finish_reason: None, licences: Vec::new(), served_engines: Vec::new() };
+    let mut end = TurnEnd {
+        steps: 0,
+        tool_calls: 0,
+        pending: 0,
+        finish_reason: None,
+        licences: Vec::new(),
+        served_engines: Vec::new(),
+    };
     let mut budget = MAX_TURN_RESULT_BYTES;
     let mut stopped = false;
     while end.steps < MAX_STEPS {
@@ -926,16 +933,17 @@ mod tests {
         let (w, d) = ws();
         let mut p = Pending::default();
         let mut n = 0;
-        let mut step =
-            |_m: &[Value], on: &mut dyn FnMut(&str) -> bool| -> Result<(StreamEnd, Vec<ToolCall>), NetError> {
-                n += 1;
-                if n == 1 {
-                    on(r#"{"name": "read_file", "arguments": {"path": "src/app.py"}}"#);
-                } else {
-                    on("It subtracts.");
-                }
-                Ok((StreamEnd { finish_reason: Some("stop".into()), chars: 0, licence: None, served_engine: None }, vec![]))
-            };
+        let mut step = |_m: &[Value],
+                        on: &mut dyn FnMut(&str) -> bool|
+         -> Result<(StreamEnd, Vec<ToolCall>), NetError> {
+            n += 1;
+            if n == 1 {
+                on(r#"{"name": "read_file", "arguments": {"path": "src/app.py"}}"#);
+            } else {
+                on("It subtracts.");
+            }
+            Ok((StreamEnd { finish_reason: Some("stop".into()), chars: 0, licence: None, served_engine: None }, vec![]))
+        };
         let mut events = vec![];
         let hist = vec![Msg { role: "user".into(), content: "what does add do".into() }];
         let end = run_turn(&w, &mut p, &hist, &mut step, None, &mut |e| {
@@ -957,19 +965,20 @@ mod tests {
         let (w, d) = ws();
         let mut p = Pending::default();
         let mut n = 0;
-        let mut step =
-            |_m: &[Value], _on: &mut dyn FnMut(&str) -> bool| -> Result<(StreamEnd, Vec<ToolCall>), NetError> {
-                n += 1;
-                let calls = match n {
-                    1 => vec![
-                        ToolCall { id: "a".into(), name: "nexus__fs__list".into(), arguments: "{}".into() },
-                        ToolCall { id: "b".into(), name: "read_file".into(), arguments: r#"{"path":"src/app.py"}"#.into() },
-                    ],
-                    2 => vec![ToolCall { id: "c".into(), name: "mystery".into(), arguments: "{}".into() }],
-                    _ => vec![],
-                };
-                Ok((StreamEnd { finish_reason: None, chars: 0, licence: None, served_engine: None }, calls))
+        let mut step = |_m: &[Value],
+                        _on: &mut dyn FnMut(&str) -> bool|
+         -> Result<(StreamEnd, Vec<ToolCall>), NetError> {
+            n += 1;
+            let calls = match n {
+                1 => vec![
+                    ToolCall { id: "a".into(), name: "nexus__fs__list".into(), arguments: "{}".into() },
+                    ToolCall { id: "b".into(), name: "read_file".into(), arguments: r#"{"path":"src/app.py"}"#.into() },
+                ],
+                2 => vec![ToolCall { id: "c".into(), name: "mystery".into(), arguments: "{}".into() }],
+                _ => vec![],
             };
+            Ok((StreamEnd { finish_reason: None, chars: 0, licence: None, served_engine: None }, calls))
+        };
         let mut seen: Vec<String> = vec![];
         let mut extra = |c: &ToolCall| -> Option<(String, String, bool)> {
             seen.push(c.name.clone());
@@ -1032,31 +1041,37 @@ mod tests {
         let mut p = Pending::default();
         let mut n = 0;
         let mut seen: Vec<Vec<Value>> = vec![];
-        let mut step =
-            |m: &[Value], on: &mut dyn FnMut(&str) -> bool| -> Result<(StreamEnd, Vec<ToolCall>), NetError> {
-                n += 1;
-                seen.push(m.to_vec());
-                if n == 1 {
-                    on("Let me look.");
-                    return Ok((
-                        StreamEnd { finish_reason: Some("tool_calls".into()), chars: 0, licence: None, served_engine: None },
-                        vec![
-                            ToolCall {
-                                id: "".into(),
-                                name: "read_file".into(),
-                                arguments: r#"{"path":"src/app.py"}"#.into(),
-                            },
-                            ToolCall {
-                                id: "x".into(),
-                                name: "edit_file".into(),
-                                arguments: r#"{"path":"src/app.py","old_text":"a - b","new_text":"a + b"}"#.into(),
-                            },
-                        ],
-                    ));
-                }
-                on("Fixed the sign.");
-                Ok((StreamEnd { finish_reason: Some("stop".into()), chars: 0, licence: None, served_engine: None }, vec![]))
-            };
+        let mut step = |m: &[Value],
+                        on: &mut dyn FnMut(&str) -> bool|
+         -> Result<(StreamEnd, Vec<ToolCall>), NetError> {
+            n += 1;
+            seen.push(m.to_vec());
+            if n == 1 {
+                on("Let me look.");
+                return Ok((
+                    StreamEnd {
+                        finish_reason: Some("tool_calls".into()),
+                        chars: 0,
+                        licence: None,
+                        served_engine: None,
+                    },
+                    vec![
+                        ToolCall {
+                            id: "".into(),
+                            name: "read_file".into(),
+                            arguments: r#"{"path":"src/app.py"}"#.into(),
+                        },
+                        ToolCall {
+                            id: "x".into(),
+                            name: "edit_file".into(),
+                            arguments: r#"{"path":"src/app.py","old_text":"a - b","new_text":"a + b"}"#.into(),
+                        },
+                    ],
+                ));
+            }
+            on("Fixed the sign.");
+            Ok((StreamEnd { finish_reason: Some("stop".into()), chars: 0, licence: None, served_engine: None }, vec![]))
+        };
         let mut events = vec![];
         let hist = vec![Msg { role: "user".into(), content: "fix add".into() }];
         let end = run_turn(&w, &mut p, &hist, &mut step, None, &mut |e| {
@@ -1164,7 +1179,10 @@ mod tests {
             |m: &[Value], _: &mut dyn FnMut(&str) -> bool| -> Result<(StreamEnd, Vec<ToolCall>), NetError> {
                 n2 += 1;
                 assert!(n2 > 1 || m[0]["content"].as_str().unwrap().contains("cannot run commands"));
-                Ok((StreamEnd { finish_reason: None, chars: 0, licence: None, served_engine: None }, if n2 == 1 { calls() } else { vec![] }))
+                Ok((
+                    StreamEnd { finish_reason: None, chars: 0, licence: None, served_engine: None },
+                    if n2 == 1 { calls() } else { vec![] },
+                ))
             };
         let mut ok_events = 0;
         run_turn(&w, &mut p, &hist, &mut step2, None, &mut |e| {

@@ -144,13 +144,17 @@ pub const MAX_VIEW_LIST: usize = 64;
 
 /// Licence ids, flags and uses: lower-case registry tokens (`apache-2.0`, `commercial-allowed`, `train`).
 fn token_ok(s: &str) -> bool {
-    !s.is_empty() && s.len() <= 64 && s.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b"-._+".contains(&b))
+    !s.is_empty()
+        && s.len() <= 64
+        && s.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b"-._+".contains(&b))
 }
 
 fn tokens(v: &Value, key: &str) -> Vec<String> {
     v.get(key)
         .and_then(Value::as_array)
-        .map(|a| a.iter().filter_map(Value::as_str).filter(|s| token_ok(s)).take(MAX_VIEW_LIST).map(str::to_string).collect())
+        .map(|a| {
+            a.iter().filter_map(Value::as_str).filter(|s| token_ok(s)).take(MAX_VIEW_LIST).map(str::to_string).collect()
+        })
         .unwrap_or_default()
 }
 
@@ -255,7 +259,14 @@ mod tests {
         assert!(p.active && p.redistribute && !p.allow_unknown);
         assert_eq!(p.required_flags, vec!["commercial-allowed"]);
         assert_eq!(p.accepted_licences, vec!["apache-2.0", "mit"]);
-        assert_eq!(p.registry, vec![RegistryEntry { id: "apache-2.0".into(), spdx: "Apache-2.0".into(), flags: vec!["permissive".into(), "attribution".into()] }]);
+        assert_eq!(
+            p.registry,
+            vec![RegistryEntry {
+                id: "apache-2.0".into(),
+                spdx: "Apache-2.0".into(),
+                flags: vec!["permissive".into(), "attribution".into()]
+            }]
+        );
         assert!(project_view(&serde_json::json!({"object": "project"})).is_none());
         let many: Vec<String> = (0..100).map(|i| format!("l{i}")).collect();
         let p = project_view(&serde_json::json!({"object": "project.licence", "accepted_licences": many})).unwrap();
@@ -275,12 +286,22 @@ mod tests {
         ) else {
             return;
         };
-        let gw = crate::gateways::Gateway { id: "g".into(), name: "g".into(), url, kind: crate::gateways::Kind::Manual, ca_pem: None, account: None };
+        let gw = crate::gateways::Gateway {
+            id: "g".into(),
+            name: "g".into(),
+            url,
+            kind: crate::gateways::Kind::Manual,
+            ca_pem: None,
+            account: None,
+        };
         let c = crate::client::Client::new(&gw, Some(key)).unwrap();
         let p = fetch_project(&c, &pid).unwrap();
         // A new project has no licence block: inactive, unknown refused.
         assert!(!p.active && !p.allow_unknown && p.accepted_licences.is_empty());
-        println!("PASS real gateway: project licence view parsed (active={}, accepted={:?})", p.active, p.accepted_licences);
+        println!(
+            "PASS real gateway: project licence view parsed (active={}, accepted={:?})",
+            p.active, p.accepted_licences
+        );
         let o = crate::client::Client::new(&gw, Some(other)).unwrap();
         assert!(fetch_project(&o, &pid).is_err());
         println!("PASS real gateway: a key without access cannot read it");
@@ -297,7 +318,11 @@ mod tests {
         }
         for c in v["receipts"].as_array().unwrap() {
             let got = receipt(c["license"].as_str(), c["obligations"].as_str());
-            let want = if c["want"].is_null() { None } else { Some(serde_json::from_value::<serde_json::Value>(c["want"].clone()).unwrap()) };
+            let want = if c["want"].is_null() {
+                None
+            } else {
+                Some(serde_json::from_value::<serde_json::Value>(c["want"].clone()).unwrap())
+            };
             assert_eq!(got.map(|r| serde_json::to_value(r).unwrap()), want, "{}", c["why"]);
         }
     }

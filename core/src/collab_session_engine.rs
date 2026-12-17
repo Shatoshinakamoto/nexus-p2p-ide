@@ -110,8 +110,7 @@ impl CollabRoom {
         if self.shared_terminal_logs.len() >= 256 {
             self.shared_terminal_logs.pop_front();
         }
-        self.shared_terminal_logs
-            .push_back(format!("[{}] {}", user, line));
+        self.shared_terminal_logs.push_back(format!("[{}] {}", user, line));
     }
 
     pub fn submit_patch(
@@ -187,21 +186,12 @@ mod tests {
         room.push_terminal_log("alice", "cargo test --ok");
         assert_eq!(room.shared_terminal_logs.len(), 1);
 
-        assert_eq!(
-            room.submit_patch("p1", "bob", "src/lib.rs", "+12 -2"),
-            PatchStatus::Pending
-        );
-        assert_eq!(
-            room.submit_patch("p2", "carol", "src/net.rs", "+5 -1"),
-            PatchStatus::Pending
-        );
+        assert_eq!(room.submit_patch("p1", "bob", "src/lib.rs", "+12 -2"), PatchStatus::Pending);
+        assert_eq!(room.submit_patch("p2", "carol", "src/net.rs", "+5 -1"), PatchStatus::Pending);
         assert_eq!(room.approve_all_patches(), 2);
 
         room.edit_mode = EditSyncMode::OptInRealtimeShared;
-        assert_eq!(
-            room.submit_patch("p3", "bob", "src/ui.rs", "+3 -0"),
-            PatchStatus::Approved
-        );
+        assert_eq!(room.submit_patch("p3", "bob", "src/ui.rs", "+3 -0"), PatchStatus::Approved);
 
         room.post_chat("alice", "voice-transcript", "merging branch now");
         assert_eq!(room.chat.len(), 1);

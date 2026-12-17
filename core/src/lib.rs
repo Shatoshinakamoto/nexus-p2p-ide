@@ -15,9 +15,9 @@ pub mod ade;
 pub mod agent;
 pub mod chats;
 pub mod client;
+pub mod codexbox;
 /// Pillar B.5: Full collaborative STUN session, shared terminal logs, merge approvals, invite auth & endpoint broker.
 pub mod collab_session_engine;
-pub mod codexbox;
 pub mod container;
 pub mod context;
 pub mod dev_orch;
@@ -32,8 +32,8 @@ pub mod gwapi;
 pub mod licence;
 pub mod localbox;
 pub mod long_run;
-pub mod nexus;
 pub mod mcp_tools;
+pub mod nexus;
 pub mod nexus_node;
 pub mod node_host;
 pub mod profile;
@@ -51,12 +51,12 @@ pub mod stun_collab;
 pub mod supply_chain_gate;
 /// UIDE-1: Multi-agent swarm split-diff arena & quorum ranker.
 pub mod swarm_arena;
-/// Native 622,200-goal Universal Expansion Matrix contract verifier (10K + 100K + 500K).
-pub mod universal_matrix;
-/// UIDE-3 & UIDE-6: Deterministic sandbox time-travel auto-bisector & zero-trust extension capability manifest.
-pub mod time_travel_bisector;
 pub mod tandemforge;
 pub mod testparse;
+/// UIDE-3 & UIDE-6: Deterministic sandbox time-travel auto-bisector & zero-trust extension capability manifest.
+pub mod time_travel_bisector;
+/// Native 622,200-goal Universal Expansion Matrix contract verifier (10K + 100K + 500K).
+pub mod universal_matrix;
 pub mod workspace;
 
 pub use workspace::{Entry, EntryKind, FileText, Listing, Match, SearchResult, Workspace, WsError};

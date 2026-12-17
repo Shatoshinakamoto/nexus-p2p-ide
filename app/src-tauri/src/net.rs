@@ -354,7 +354,11 @@ pub async fn chat_context_window(app: AppHandle, model: String) -> Result<Option
 /// HX-13: NEXUS Runtime fit prediction for the selected model (null unless the active gateway is a local NEXUS
 /// Engine with `NEXUS_FIT_ROUTE=1`). Security: loopback only, GET only, allow-listed answer (core context.rs).
 #[tauri::command]
-pub async fn chat_fit(app: AppHandle, model: String, ctx: Option<u64>) -> Result<Option<p2p_ide_core::context::Fit>, String> {
+pub async fn chat_fit(
+    app: AppHandle,
+    model: String,
+    ctx: Option<u64>,
+) -> Result<Option<p2p_ide_core::context::Fit>, String> {
     let client = active_client(&app)?;
     tauri::async_runtime::spawn_blocking(move || client.nexus_fit(&model, ctx))
         .await

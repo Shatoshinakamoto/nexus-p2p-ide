@@ -467,9 +467,8 @@ impl ExtStore {
         if vsix.len() as u64 > MAX_VSIX {
             return Err(ExtError::TooLarge);
         }
-        let manifest: serde_json::Value =
-            serde_json::from_slice(&zip_entry(vsix, "extension/package.json", MAX_META)?)
-                .map_err(|_| ExtError::BadPackage)?;
+        let manifest: serde_json::Value = serde_json::from_slice(&zip_entry(vsix, "extension/package.json", MAX_META)?)
+            .map_err(|_| ExtError::BadPackage)?;
         let namespace = text(&manifest, "publisher", 100);
         let name = text(&manifest, "name", 100);
         let version = text(&manifest, "version", 64);
@@ -497,9 +496,8 @@ impl ExtStore {
     ) -> Result<Installed, ExtError> {
         let real_version = version.unwrap_or("").to_string();
         // The manifest decides the kind and must name what was asked for.
-        let manifest: serde_json::Value =
-            serde_json::from_slice(&zip_entry(vsix, "extension/package.json", MAX_META)?)
-                .map_err(|_| ExtError::BadPackage)?;
+        let manifest: serde_json::Value = serde_json::from_slice(&zip_entry(vsix, "extension/package.json", MAX_META)?)
+            .map_err(|_| ExtError::BadPackage)?;
         let publisher = text(&manifest, "publisher", 100);
         let mname = text(&manifest, "name", 100);
         if !publisher.eq_ignore_ascii_case(namespace) || !mname.eq_ignore_ascii_case(name) {

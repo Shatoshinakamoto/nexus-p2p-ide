@@ -25,14 +25,14 @@
 //!
 //! Dependencies: tauri, serde, serde_json, p2p-ide-core.
 
-use crate::net::{active_gateway, data_dir, active_is_public};
+use crate::net::{active_gateway, active_is_public, data_dir};
 use crate::{audit, AppState};
 use p2p_ide_core::client::{Client, NetError};
+use p2p_ide_core::long_run::{self, CursorStore, EventPage, RunPlan, ToolLane, ToolPlan};
 use p2p_ide_core::projects::{
     self, acceptance, approval_view, folder_key, id_ok, mission_view, project_view, proposal_view, switches, sync_view,
     ApprovalView, CheckInput, MissionView, ProjectView, ProposalView, PullReport, PushReport, Switches, SyncView,
 };
-use p2p_ide_core::long_run::{self, CursorStore, EventPage, RunPlan, ToolLane, ToolPlan};
 use p2p_ide_core::workspace::Workspace;
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -367,7 +367,11 @@ pub struct ToolPlanView {
 }
 
 #[tauri::command]
-pub async fn mission_tool_plan(app: AppHandle, state: State<'_, AppState>, kind: String) -> Result<ToolPlanView, String> {
+pub async fn mission_tool_plan(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    kind: String,
+) -> Result<ToolPlanView, String> {
     if !matches!(kind.as_str(), "autopilot" | "improve") {
         return Err("a mission is Autopilot or Auto Improve".into());
     }
@@ -383,12 +387,19 @@ pub async fn mission_tool_plan(app: AppHandle, state: State<'_, AppState>, kind:
 ///
 /// Security: GET only; the answer is allow-listed in core/src/licence.rs `project_view`; display only (AC-6).
 #[tauri::command]
-pub async fn project_licence(app: AppHandle, state: State<'_, AppState>) -> Result<p2p_ide_core::licence::ProjectLicence, String> {
+pub async fn project_licence(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> Result<p2p_ide_core::licence::ProjectLicence, String> {
     let (client, pid, _) = linked(&app, &state)?;
-    blocking(move || p2p_ide_core::licence::fetch_project(&client, &pid).map_err(|e| match e {
-        NetError::NotOffered => "this gateway does not show project licences yet (needs P2P-AI 58df9f76 or newer)".to_string(),
-        other => msg(other),
-    }))
+    blocking(move || {
+        p2p_ide_core::licence::fetch_project(&client, &pid).map_err(|e| match e {
+            NetError::NotOffered => {
+                "this gateway does not show project licences yet (needs P2P-AI 58df9f76 or newer)".to_string()
+            }
+            other => msg(other),
+        })
+    })
     .await
 }
 

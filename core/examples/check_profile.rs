@@ -19,7 +19,9 @@ fn main() {
     let meta = std::fs::symlink_metadata(&path).ok().filter(|m| m.is_file());
     let mut bytes = Vec::new();
     if meta.is_none()
-        || std::fs::File::open(&path).and_then(|f| f.take(profile::MAX_PROFILE as u64 + 1).read_to_end(&mut bytes)).is_err()
+        || std::fs::File::open(&path)
+            .and_then(|f| f.take(profile::MAX_PROFILE as u64 + 1).read_to_end(&mut bytes))
+            .is_err()
     {
         eprintln!("check_profile: that file cannot be read");
         std::process::exit(2);

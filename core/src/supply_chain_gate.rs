@@ -33,9 +33,8 @@ pub struct DiffGateFinding {
 pub fn scan_proposed_diff(relative_path: &str, proposed_text: &str) -> Vec<DiffGateFinding> {
     let low_path = relative_path.to_ascii_lowercase();
     let is_manifest = low_path.ends_with("cargo.toml") || low_path.ends_with("package.json");
-    let is_docker = low_path.ends_with("dockerfile")
-        || low_path.contains("docker-compose")
-        || low_path.ends_with("compose.yml");
+    let is_docker =
+        low_path.ends_with("dockerfile") || low_path.contains("docker-compose") || low_path.ends_with("compose.yml");
 
     let mut findings = Vec::new();
     for (idx, line) in proposed_text.lines().enumerate() {
@@ -51,9 +50,7 @@ pub fn scan_proposed_diff(relative_path: &str, proposed_text: &str) -> Vec<DiffG
                 message: "Unpinned wildcard or 'latest' dependency version; pin exact version.".into(),
             });
         }
-        if (low.contains("curl ") || low.contains("wget "))
-            && (low.contains("| bash") || low.contains("| sh"))
-        {
+        if (low.contains("curl ") || low.contains("wget ")) && (low.contains("| bash") || low.contains("| sh")) {
             findings.push(DiffGateFinding {
                 rule_id: "UIDE-SC-02".into(),
                 cwe: "CWE-78".into(),
@@ -72,9 +69,7 @@ pub fn scan_proposed_diff(relative_path: &str, proposed_text: &str) -> Vec<DiffG
             });
         }
         if is_docker
-            && (low.contains("--privileged")
-                || low.contains("privileged: true")
-                || low.contains("network_mode: host"))
+            && (low.contains("--privileged") || low.contains("privileged: true") || low.contains("network_mode: host"))
         {
             findings.push(DiffGateFinding {
                 rule_id: "UIDE-SC-04".into(),
@@ -84,9 +79,7 @@ pub fn scan_proposed_diff(relative_path: &str, proposed_text: &str) -> Vec<DiffG
                 message: "Privileged container or host-network directive breaks zero-egress policy.".into(),
             });
         }
-        if line.contains("-----BEGIN PRIVATE KEY-----")
-            || line.contains("-----BEGIN RSA PRIVATE KEY-----")
-        {
+        if line.contains("-----BEGIN PRIVATE KEY-----") || line.contains("-----BEGIN RSA PRIVATE KEY-----") {
             findings.push(DiffGateFinding {
                 rule_id: "UIDE-SC-05".into(),
                 cwe: "CWE-798".into(),
