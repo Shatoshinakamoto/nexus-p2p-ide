@@ -49,6 +49,8 @@ pub mod stun_collab;
 pub mod supply_chain_gate;
 /// UIDE-1: Multi-agent swarm split-diff arena & quorum ranker.
 pub mod swarm_arena;
+/// Native 622,200-goal Universal Expansion Matrix contract verifier (10K + 100K + 500K).
+pub mod universal_matrix;
 pub mod tandemforge;
 pub mod testparse;
 pub mod workspace;

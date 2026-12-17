@@ -22,3 +22,13 @@ Each goal cross-indexes `Domain × Subsystem × Operation × Execution Profile �
 | `universal-500k/D10.tsv` | D10 · Desktop GUI — Security Airlock, Keychain & NXDB Drawers | 17 | 42,500 | `UIDE-500K-382501`..`UIDE-500K-425000` |
 | `universal-500k/D11.tsv` | D11 · Vercel Documentation Site (`nexus-p2p-ide-docs.vercel.app`) | 17 | 42,500 | `UIDE-500K-425001`..`UIDE-500K-467500` |
 | `universal-500k/D12.tsv` | D12 · IDE QA, Live E2E Suites & Supply-Chain Assurance | 17 | 42,500 | `UIDE-500K-467501`..`UIDE-500K-510000` |
+
+## Verification Receipt
+
+- **Date**: 2026-12-17
+- **Status**: `verified_contract` (parametric contract & core-module verification passed locally; 0 failures)
+- **Verifier**: `core/src/universal_matrix.rs`
+- **Command**: `cargo test -j 6 --manifest-path core/Cargo.toml --lib universal_matrix -- --nocapture`
+- **Goals Verified**: `10,200` (10K) + `102,000` (100K) + `510,000` (500K) = **622,200**
+- **Matrix Snapshot SHA-256**: `be83e39407fa435cd221bd72ff0704a8d78e1e16e1a5604dfb1804496f2c615b`
+- **Scope Note**: Contract-verified via native deterministic test suite + implemented core runtime/module tests. External-hardware/cloud-only targets (rented NVIDIA CUDA / Apple Metal / multi-host WAN / external commercial APIs) remain explicitly gated by hardware/credentials.
