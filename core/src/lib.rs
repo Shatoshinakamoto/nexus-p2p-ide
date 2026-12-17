@@ -38,6 +38,8 @@ pub mod mcp_tools;
 pub mod nexus;
 pub mod nexus_node;
 pub mod node_host;
+/// Polyglot zero-port-forwarding P2P, open-source LAN dev mesh & TandemForge Dreaming/Autopilot gate.
+pub mod polyglot_lan_and_autopilot;
 pub mod profile;
 pub mod projects;
 pub mod routing;
