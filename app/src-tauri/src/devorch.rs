@@ -25,11 +25,14 @@
 use crate::net::data_dir;
 use crate::{audit, AppState};
 use p2p_ide_core::codexbox;
-use p2p_ide_core::dev_orch::{self, DoError};
+use p2p_ide_core::dev_orch;
+#[cfg(unix)]
+use p2p_ide_core::dev_orch::DoError;
 use p2p_ide_core::routing_pages::{self, Setup};
 use serde::Serialize;
 use serde_json::Value;
 use std::collections::BTreeMap;
+#[cfg(unix)]
 use std::sync::Mutex;
 use tauri::{AppHandle, State};
 
@@ -48,6 +51,7 @@ pub fn stop_all() {
     }
 }
 
+#[cfg(unix)]
 fn busy() -> String {
     "internal error".to_string()
 }
@@ -183,7 +187,7 @@ pub struct BoardView {
 
 #[tauri::command]
 pub async fn devorch_board() -> Result<BoardView, String> {
-    let board = with_client(|c| dev_orch::read_board(c)).await?;
+    let board = with_client(dev_orch::read_board).await?;
     let sandboxes = dev_orch::my_sandboxes(&board);
     Ok(BoardView { board, sandboxes })
 }
@@ -241,7 +245,7 @@ pub fn routing_pages_preset(name: String) -> Result<Setup, String> {
 /// The setup saved on the sidecar, with its digest and live budgets. `None` when nothing is saved.
 #[tauri::command]
 pub async fn routing_pages_get() -> Result<Option<routing_pages::SavedSetup>, String> {
-    with_client(|c| routing_pages::read_saved(c)).await
+    with_client(routing_pages::read_saved).await
 }
 
 /// Validates in the IDE first (closed shape, caps), then asks the gateway to check without saving.

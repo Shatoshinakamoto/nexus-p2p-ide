@@ -35,6 +35,7 @@ mod nodehost;
 mod run;
 mod scm;
 mod settings_io;
+mod uacl_jarvis;
 
 use p2p_ide_core::{FileText, Listing, SearchResult, Workspace, WsError};
 use serde::Serialize;
@@ -326,7 +327,14 @@ fn main() {
             nodehost::node_host_trust,
             nodehost::node_host_start,
             nodehost::node_host_stop,
-            nodehost::node_host_electron
+            nodehost::node_host_electron,
+            uacl_jarvis::uacl_policy_get,
+            uacl_jarvis::uacl_policy_grant,
+            uacl_jarvis::uacl_policy_revoke,
+            uacl_jarvis::uacl_policy_opt_in_all,
+            uacl_jarvis::jarvis_assistant_get,
+            uacl_jarvis::jarvis_assistant_save,
+            uacl_jarvis::bandwidth_fit_advise
         ])
         .build(tauri::generate_context!())
         .expect("the IDE window could not start")

@@ -270,7 +270,7 @@ pub fn ext_recommend(state: State<AppState>) -> Result<Vec<&'static str>, String
         *counts.entry(e).or_default() += 1;
     }
     let mut by: Vec<(String, usize)> = counts.into_iter().collect();
-    by.sort_by(|a, b| b.1.cmp(&a.1));
+    by.sort_by_key(|a| std::cmp::Reverse(a.1));
     let names: Vec<&str> = by.iter().map(|(e, _)| e.as_str()).collect();
     Ok(ext_detail::recommend(&names))
 }
