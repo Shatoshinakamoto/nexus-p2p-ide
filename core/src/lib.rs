@@ -15,6 +15,8 @@ pub mod ade;
 pub mod agent;
 pub mod chats;
 pub mod client;
+/// Pillar B.5: Full collaborative STUN session, shared terminal logs, merge approvals, invite auth & endpoint broker.
+pub mod collab_session_engine;
 pub mod codexbox;
 pub mod container;
 pub mod context;
