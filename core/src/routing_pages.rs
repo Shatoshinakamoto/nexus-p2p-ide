@@ -651,7 +651,8 @@ mod tests {
 
     #[test]
     fn validation_matches_the_gateway_rules() {
-        let cases: Vec<(&str, Box<dyn Fn(&mut Setup)>)> = vec![
+        type SetupCase = (&'static str, Box<dyn Fn(&mut Setup)>);
+        let cases: Vec<SetupCase> = vec![
             ("version", Box::new(|s| s.version = 2)),
             ("auto name", Box::new(|s| s.ollama.combos[0].name = "auto".into())),
             ("upper name", Box::new(|s| s.ollama.combos[0].name = "Coding".into())),

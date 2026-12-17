@@ -84,6 +84,7 @@ pub fn parse_fit(v: &Value) -> Option<Fit> {
     if !matches!(verdict, "fits" | "tight" | "wont-fit") {
         return None;
     }
+    #[allow(clippy::manual_unwrap_or)]
     let basis = match v.get("basis").and_then(Value::as_str) {
         Some(b @ ("gguf-header" | "file-size")) => b,
         _ => "unknown",

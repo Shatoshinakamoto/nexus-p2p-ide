@@ -198,7 +198,7 @@ pub fn browse(
         || !cat_ok
         || !SORTS.contains(&sort)
         || offset > 10_000
-        || offset % PAGE != 0
+        || !offset.is_multiple_of(PAGE)
         || (q.is_empty() && category.is_empty())
     {
         return Err(ExtError::BadInput);

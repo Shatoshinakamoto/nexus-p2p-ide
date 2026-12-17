@@ -161,10 +161,10 @@ pub fn check_settings(s: &Settings) -> Result<Settings, DoError> {
     }
     check_slots(&out.slots)?;
     out.program_sha256 = out.program_sha256.trim().to_ascii_lowercase();
-    if !out.program_path.is_empty() || !out.program_sha256.is_empty() {
-        if !codexbox::clean_abs(Path::new(&out.program_path)) || !codexbox::sha256_ok(&out.program_sha256) {
-            return Err(DoError::Program(CbError::BadHelperPath));
-        }
+    if (!out.program_path.is_empty() || !out.program_sha256.is_empty())
+        && (!codexbox::clean_abs(Path::new(&out.program_path)) || !codexbox::sha256_ok(&out.program_sha256))
+    {
+        return Err(DoError::Program(CbError::BadHelperPath));
     }
     Ok(out)
 }
