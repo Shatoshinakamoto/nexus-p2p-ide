@@ -725,16 +725,36 @@ mod linux {
         }
     }
 
-    /// True when user namespaces can be made here (checked in a short-lived child).
+    /// True when user namespaces and private tmpfs mounts work here (checked in a short-lived child).
+    /// SECURITY: mirrors `confine_job` so AppArmor/container kernels that allow `unshare` but refuse
+    /// `mount` fail closed instead of advertising an unusable sandbox (NIST SI-6).
     pub fn userns_ok() -> bool {
-        // SAFETY: fork a child that only calls unshare and _exit; the parent waits for it.
+        // SAFETY: fork a child that only calls unshare, mount, and _exit; the parent waits for it.
         unsafe {
             let pid = libc::fork();
             if pid == 0 {
-                let ok =
+                let unshared =
                     libc::unshare(libc::CLONE_NEWUSER | libc::CLONE_NEWNET | libc::CLONE_NEWPID | libc::CLONE_NEWNS)
                         == 0;
-                libc::_exit(if ok { 0 } else { 1 });
+                if !unshared {
+                    libc::_exit(1);
+                }
+                let priv_ok = libc::mount(
+                    c"none".as_ptr(),
+                    c"/".as_ptr(),
+                    std::ptr::null(),
+                    libc::MS_REC | libc::MS_PRIVATE,
+                    std::ptr::null(),
+                ) == 0;
+                let shm_ok = priv_ok
+                    && libc::mount(
+                        c"p2pide-shm".as_ptr(),
+                        c"/dev/shm".as_ptr(),
+                        c"tmpfs".as_ptr(),
+                        libc::MS_NOSUID | libc::MS_NODEV | libc::MS_NOEXEC,
+                        c"size=64m,nr_inodes=4096,mode=1777".as_ptr().cast(),
+                    ) == 0;
+                libc::_exit(if shm_ok { 0 } else { 1 });
             }
             if pid < 0 {
                 return false;
