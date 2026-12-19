@@ -233,7 +233,9 @@ fn validate_shared_endpoint(url: &str) -> Result<(), String> {
     }
     // Hostname: resolve and require EVERY resolved address be public.
     let mut resolved_any = false;
-    for sa in format!("{host}:0").to_socket_addrs().map_err(|_| "endpoint host does not resolve (CWE-918)".to_string())? {
+    for sa in
+        format!("{host}:0").to_socket_addrs().map_err(|_| "endpoint host does not resolve (CWE-918)".to_string())?
+    {
         resolved_any = true;
         if private_ip(sa.ip()) {
             return Err("endpoint resolves to a private/loopback address (CWE-918)".into());
