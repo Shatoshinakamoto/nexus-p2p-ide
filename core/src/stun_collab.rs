@@ -3,16 +3,20 @@
 //!          1. Real RFC 5389 STUN Binding Request (`0x0001`) & Binding Success Response (`0x0101`)
 //!             wire packet encoder/decoder (`XOR-MAPPED-ADDRESS` `0x0020`, magic cookie `0x2112A442`,
 //!             96-bit transaction ID verification) + live `UdpSocket` reflexive endpoint probe.
-//!          2. Typed invite codes, constant-time SHA-256 password verification, merge approval
-//!             modes (`PerMerge`, `ApproveAll`, `LiveShared`), and atomic room-advert persistence
-//!             via `crate::store`.
-//! Security Controls: CWE-20 (RFC 5389 packet bounds & magic cookie validation), CWE-200,
-//!                    CWE-208 (constant-time digest compare), CWE-294 (96-bit transaction ID match),
-//!                    CWE-306, CWE-400 (UDP read timeout & 548-byte datagram bound), FIPS 180-4 SHA-256.
+//!          2. Typed invite codes, merge approval modes (`PerMerge`, `ApproveAll`, `LiveShared`),
+//!             and atomic room-advert persistence via `crate::store`.
+//! Trust boundary: a `CollabRoomAdvert` is PUBLISHED in open room listings, so it must carry
+//!          zero secrets. It therefore holds no password material at all — only a
+//!          `password_required` flag. The password itself is verified host-side against the
+//!          salted KDF in `crate::collab_session_engine::CollabRoom`, never from the advert.
+//!          This removes the previously published unsalted single-SHA-256 password verifier
+//!          (CWE-916 fast hash / CWE-759 no salt / CWE-200 secret exposure in a public listing).
+//! Security Controls: CWE-20 (RFC 5389 packet bounds & magic cookie validation), CWE-200
+//!                    (no password verifier in the published advert), CWE-294 (96-bit transaction
+//!                    ID match), CWE-306, CWE-400 (UDP read timeout & 548-byte datagram bound).
 
 use crate::store::{self, StoreError};
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 use std::net::{Ipv4Addr, SocketAddr, SocketAddrV4, UdpSocket};
 use std::path::Path;
 use std::time::Duration;
@@ -121,7 +125,12 @@ pub fn probe_stun_binding_udp(
     tx_id: [u8; 12],
     timeout: Duration,
 ) -> Result<SocketAddrV4, String> {
-    let sock = UdpSocket::bind("127.0.0.1:0").map_err(|e| format!("udp bind: {e}"))?;
+    // SECURITY/CORRECTNESS: bind the unspecified address so the datagram can egress to a public
+    // STUN server. Binding 127.0.0.1 confined the socket to loopback, so a reflexive probe to a
+    // real server could never succeed (only a loopback self-test passed). 0.0.0.0:0 lets the OS
+    // pick the outbound interface and an ephemeral port; the destination is still the caller's
+    // explicit `stun_server`, and the read timeout below bounds the wait (CWE-400).
+    let sock = UdpSocket::bind("0.0.0.0:0").map_err(|e| format!("udp bind: {e}"))?;
     let capped = timeout.min(Duration::from_secs(5));
     sock.set_read_timeout(Some(capped)).map_err(|e| format!("set timeout: {e}"))?;
     sock.set_write_timeout(Some(capped)).map_err(|e| format!("set write timeout: {e}"))?;
@@ -143,39 +152,41 @@ pub enum MergeApprovalMode {
     LiveShared,
 }
 
-/// Collaborative room advert (safe to publish in public room listings — zero secrets).
+/// Collaborative room advert — PUBLISHED in open room listings, so it carries zero secrets.
+///
+/// SECURITY: this struct intentionally holds no password material. A room that needs a password
+/// advertises only `password_required = true`; the password is checked host-side against the
+/// salted KDF in `crate::collab_session_engine::CollabRoom`. Carrying a password hash here (the
+/// former `password_sha256`, an unsalted single SHA-256) would publish a verifier to anyone who
+/// can read the listing, enabling fast offline brute force (CWE-916 / CWE-759 / CWE-200).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CollabRoomAdvert {
     pub room_id: String,
     pub invite_code: String,
     pub is_public: bool,
+    /// Whether joining the room requires a password. The password itself is NOT stored here;
+    /// it is verified host-side (see struct-level SECURITY note).
     pub password_required: bool,
-    pub password_sha256: Option<String>,
     pub merge_mode: MergeApprovalMode,
     pub project_scope_summary: String,
     pub stun_endpoint: String,
 }
 
 impl CollabRoomAdvert {
-    /// Verifies join credentials fail-closed (constant-time digest comparison).
-    pub fn verify_join(&self, invite_code: &str, password: Option<&str>) -> Result<(), String> {
+    /// Routes a join request by its (public) invite code, fail-closed.
+    ///
+    /// The advert only confirms the invite code names this room. It never verifies the password:
+    /// adverts are published, so they hold no password verifier. When `password_required` is set,
+    /// a successful return here means "invite matches — now perform the host-side password check"
+    /// (`collab_session_engine::CollabRoom::verify_join`), it does NOT by itself admit the peer.
+    ///
+    /// Returns `Ok(password_still_required)`: `true` tells the caller a host-side password check
+    /// is still outstanding. Errors fail closed (invite mismatch).
+    pub fn verify_join(&self, invite_code: &str) -> Result<bool, String> {
         if invite_code.trim() != self.invite_code {
             return Err("invalid invite code".into());
         }
-        if self.password_required {
-            let expected = self
-                .password_sha256
-                .as_deref()
-                .ok_or_else(|| "room misconfigured: missing password hash".to_string())?;
-            let provided = password.ok_or_else(|| "room password required".to_string())?;
-            let got = format!("{:x}", Sha256::digest(provided.as_bytes()));
-            if got.len() != expected.len()
-                || got.as_bytes().iter().zip(expected.as_bytes()).fold(0u8, |d, (a, b)| d | (a ^ b)) != 0
-            {
-                return Err("incorrect room password".into());
-            }
-        }
-        Ok(())
+        Ok(self.password_required)
     }
 
     /// Returns true if an incoming peer edit requires an explicit host merge click.
@@ -205,22 +216,31 @@ mod tests {
     use super::*;
 
     #[test]
-    fn stun_room_enforces_invite_and_password_and_merge_mode() {
-        let pw_hash = format!("{:x}", Sha256::digest(b"room-secret"));
+    fn stun_room_advert_routes_invite_and_carries_no_password_secret() {
         let room = CollabRoomAdvert {
             room_id: "rm-1".into(),
             invite_code: "NX-COLLAB-77".into(),
             is_public: true,
             password_required: true,
-            password_sha256: Some(pw_hash),
             merge_mode: MergeApprovalMode::PerMerge,
             project_scope_summary: "Rust workspace diff review + shared terminal logs".into(),
             stun_endpoint: "stun:stun.l.google.com:19302".into(),
         };
-        assert!(room.verify_join("NX-COLLAB-77", Some("room-secret")).is_ok());
-        assert!(room.verify_join("NX-COLLAB-77", Some("wrong")).is_err());
-        assert!(room.verify_join("BAD", Some("room-secret")).is_err());
+        // A matching invite returns "password still required": the advert routes, it does not admit.
+        assert_eq!(room.verify_join("NX-COLLAB-77"), Ok(true));
+        // Fail closed on a wrong invite code.
+        assert!(room.verify_join("BAD").is_err());
         assert!(room.requires_manual_merge_click());
+
+        // SECURITY: the published advert must serialize no password verifier (CWE-200/759/916).
+        // Assert the serialized JSON contains no password hash field at all.
+        let json = serde_json::to_string(&room).unwrap();
+        assert!(!json.contains("password_sha256"), "advert must not publish a password hash");
+        assert!(!json.to_lowercase().contains("sha256"), "advert must publish no hash material");
+
+        // A public (no-password) room reports no outstanding password check.
+        let open = CollabRoomAdvert { password_required: false, ..room };
+        assert_eq!(open.verify_join("NX-COLLAB-77"), Ok(false));
     }
 
     #[test]
@@ -258,7 +278,6 @@ mod tests {
             invite_code: "INV-01".into(),
             is_public: false,
             password_required: false,
-            password_sha256: None,
             merge_mode: MergeApprovalMode::LiveShared,
             project_scope_summary: "UDP STUN verified".into(),
             stun_endpoint: format!("stun:{server_addr}"),

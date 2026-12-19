@@ -8,6 +8,18 @@
 //! Security:
 //!   * All persistence uses the OS app-data folder (`crate::net::data_dir(&app)`), never a webview path (CWE-22, CWE-73).
 //!   * Every mutation is validated in `p2p_ide_core` and recorded in the stderr security audit trail without secrets (NIST AU-2, CWE-532).
+//!
+//! SECURITY-WARNING (CWE-269 / CWE-285, NIST AC-6 — privilege escalation across the webview trust
+//! boundary): `#[tauri::command]`s are callable from the webview, which is the UNTRUSTED side. The
+//! grant commands below (`uacl_policy_grant`, and especially `uacl_policy_opt_in_all`, which opts
+//! into every scope) therefore let the webview grant itself any capability with no native user
+//! confirmation. Today the impact is contained because NOTHING enforces a UACL grant yet
+//! (`authorize_ide_unattended_autopilot` / `polyglot_lan_and_autopilot::authorize_*` are never
+//! called), so a grant changes a stored flag that gates nothing.
+//! TODO(security): BEFORE any code begins to ENFORCE these grants, every privilege-raising command
+//! here must be moved behind a NATIVE confirmation dialog (tauri-plugin-dialog) that the OS shows
+//! and the human approves — a parameter or flag passed in from the webview is NOT human approval.
+//! Until then, do not wire enforcement. Tracked in docs/SECURITY-LOG.md (2026-12-19).
 
 use p2p_ide_core::{
     bandwidth_fit_advisor::advise_bandwidth_bottleneck,
