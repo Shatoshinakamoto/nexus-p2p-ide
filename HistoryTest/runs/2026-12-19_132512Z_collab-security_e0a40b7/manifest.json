@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b74aefabef370a682d1c1b23f9a0ee053a0eb26c3604a5e14f1cda9ee5b843fe",
+   "size": 1706
+  },
+  "command.txt": {
+   "sha256": "4f5e53f9eaf4abf77fa104d8c75f92828e352a0c2645bbac3d49fb61e35d57d4",
+   "size": 83
+  },
+  "environment.md": {
+   "sha256": "d800b8319408c45630345e8bc8328f7fc91d0f440ba7ceb65fc3e45a5c6bb2d7",
+   "size": 205
+  },
+  "logs/output.log": {
+   "sha256": "44291a4206b47490fd2f242c66618356da348f88d6c0b0e7a2fca7a1995d7b8a",
+   "size": 16795
+  },
+  "results/summary.txt": {
+   "sha256": "8107a670466de86d0510fa26476e2d57af6b700e48396239a09d912ca8c900b1",
+   "size": 296
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e4c159387ccfbbe8a0fefaf15f4284c872979345632b2d87bb956f3a68c0437a",
+  "run_id": "2026-12-12_150346Z_tsc-check_4906953"
+ },
+ "run": {
+  "area": "collab-security",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "e0a40b7dd85d04352457933c23e03b1d8fd12fb3",
+  "count_unit": "",
+  "date_utc": "2026-12-19T13:25:12Z",
+  "dirty": false,
+  "duration_s": 11.3,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-19_132512Z_collab-security_e0a40b7",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Audit and finish all roadmaps thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "collab-room security fixes: core lib tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
