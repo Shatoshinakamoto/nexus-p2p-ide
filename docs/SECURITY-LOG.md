@@ -2,6 +2,20 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-19 — Collaborative-room security audit fixes (published password hash, STUN bind, endpoint SSRF, DoS bounds)
+- **Type:** patch + hardening + accepted risk
+- **CVE / CWE / advisory:** CWE-916 (fast hash), CWE-759 (no salt), CWE-200 (secret in a published listing), CWE-918 (SSRF), CWE-400 (resource exhaustion), CWE-269/CWE-285 (privilege escalation, documented open risk); NIST SP 800-63B, AC-6
+- **Severity:** no CVSS assigned (first-party code, pre-release, not yet wired into the shipped app); the published-hash and SSRF items are the material ones. KEV: n/a. No live CVE lookup performed — these are code-logic flaws, not dependency CVEs.
+- **Affected:** core/src/stun_collab.rs, core/src/collab_session_engine.rs, core/src/universal_matrix.rs (test caller), app/src-tauri/src/uacl_jarvis.rs (doc)
+- **What changed:**
+  - `CollabRoomAdvert` (published in open room listings) no longer carries `password_sha256`. That field was an unsalted single SHA-256 of the room password, published to anyone who could read the listing — fast offline brute force. The advert now carries only `password_required: bool`; `verify_join` routes by the public invite code and returns whether a host-side password check is still outstanding. The password is verified host-side against the salted hash in `CollabRoom` (`collab_session_engine`).
+  - `probe_stun_binding_udp` now binds `0.0.0.0:0` instead of `127.0.0.1:0`, so a reflexive probe can actually egress to a public STUN server (the old bind confined it to loopback; only a self-test could pass). Read timeout still bounds the wait (CWE-400).
+  - `register_shared_endpoint` replaced its two-string substring deny list with full host-based SSRF validation: http/https only, no userinfo, no IPv6 literal; rejects localhost/.local/.internal, private/loopback/link-local/metadata/broadcast IPv4 literals, numeric IPv4 tricks (e.g. `2130706433`), and hostnames that resolve to any non-public address. IP classification reuses the vetted `discovery::private_ip`.
+  - Per-room `patches`, `chat` and `shared_endpoints` collections are now bounded (`MAX_ROOM_ITEMS = 1024`, ring-buffer drop-oldest) so a room member cannot exhaust host memory.
+- **Why it is secure now:** no password verifier is published (SP 800-63B — password material stays host-side with a salted hash; the KDF upgrade to Argon2id/scrypt remains a follow-up, noted in code); SSRF is enforced by positive host classification, not a deny list (CWE-918); bounded buffers (CWE-400).
+- **Accepted / open risk:** (1) the host-side `CollabRoom` hash is a salted SHA-256, not a password KDF — lower risk because it is never persisted or published; upgrade tracked in code (`collab_session_engine` header). (2) `register_shared_endpoint` validates at registration time only; a hostname can re-resolve to a private address later (DNS rebinding) — the dialing client must re-validate at connect time (`TODO(security)` in code). (3) `uacl_jarvis` grant commands can be called by the untrusted webview with no native confirmation (CWE-269/285); impact is nil today because nothing enforces a UACL grant, but enforcement must not be wired until the privilege-raising commands sit behind a native OS dialog — documented in that file and here.
+- **Verification:** `cargo test --lib` in core/ — 247 passed, 0 failed, 2 ignored (includes the rewritten `stun_collab` advert/STUN tests and the hardened `collab_session_engine` SSRF test, which now asserts loopback, private, numeric-IP, userinfo and localhost endpoints are all refused and a public IP literal is accepted). HistoryTest run folder linked in the CHANGELOG entry.
+
 ## 2026-12-12 — Tauri commands for the opt-in orchestrator, routing and Codex sandbox pages are allow-listed and loopback-only (PRC-F-23, F-24, F-25)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none (controls for CWE-78, CWE-22, CWE-918, CWE-20, CWE-522, CWE-209, CWE-79, CWE-117)

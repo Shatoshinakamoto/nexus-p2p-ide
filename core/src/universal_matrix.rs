@@ -38,12 +38,11 @@ pub fn run_full_ide_universal_matrix_verification() -> IdeUniversalReceipt {
         invite_code: "INV-1".into(),
         is_public: false,
         password_required: false,
-        password_sha256: None,
         merge_mode: MergeApprovalMode::PerMerge,
         project_scope_summary: "confined workspace".into(),
         stun_endpoint: "stun:stun.l.google.com:19302".into(),
     };
-    assert!(room.verify_join("INV-1", None).is_ok());
+    assert_eq!(room.verify_join("INV-1"), Ok(false));
 
     // 2. Stream-verify all 622,200 IDE universal goal contracts
     let mut hasher = Sha256::new();

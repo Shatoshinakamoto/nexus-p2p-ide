@@ -1,0 +1,11 @@
+id: 2026-12-19_132512Z_collab-security_e0a40b7
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 11.3
+commit: e0a40b7dd85d04352457933c23e03b1d8fd12fb3
+machine: cloud

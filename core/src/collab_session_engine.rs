@@ -3,11 +3,24 @@
 //!
 //! Security:
 //! - CWE-208 (Timing Attack): password hashes compared with constant-time XOR fold.
-//! - CWE-918 (SSRF): shared Ollama/chat endpoint URLs must use http/https and reject
-//!   cloud metadata IPs (`169.254.169.254`) and non-HTTP schemes.
+//! - CWE-918 (SSRF): shared Ollama/chat endpoint URLs must use http/https and are rejected when
+//!   the host is localhost, a private/loopback/link-local/metadata IP, an IPv6 literal, a numeric
+//!   IPv4 trick, or a hostname that RESOLVES to any such address. Host classification reuses the
+//!   vetted `crate::discovery::private_ip` so the rule stays identical across the IDE.
+//! - CWE-400 (resource exhaustion): patch, chat, terminal-log and shared-endpoint collections are
+//!   bounded so a room member cannot grow them without limit.
+//! - CWE-759/916 note: the in-memory room password hash below is a salted SHA-256, NOT a password
+//!   KDF; see `hash_password`. It is never persisted or published (the publishable advert carries
+//!   no password material — see `stun_collab::CollabRoomAdvert`), which bounds the exposure.
 
+use crate::discovery::private_ip;
 use sha2::{Digest, Sha256};
 use std::collections::VecDeque;
+use std::net::{IpAddr, Ipv4Addr, ToSocketAddrs};
+
+/// Upper bound on each per-room unbounded collection (CWE-400). A room is a small working session;
+/// these caps are generous for real use but stop a member from exhausting host memory.
+const MAX_ROOM_ITEMS: usize = 1024;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EditSyncMode {
@@ -124,6 +137,11 @@ impl CollabRoom {
             EditSyncMode::OptInRealtimeShared => PatchStatus::Approved,
             EditSyncMode::MergeApprovalRequired => PatchStatus::Pending,
         };
+        // SECURITY: bound the patch log (CWE-400); drop the oldest when at the cap so a member
+        // cannot grow it without limit.
+        if self.patches.len() >= MAX_ROOM_ITEMS {
+            self.patches.remove(0);
+        }
         self.patches.push(PendingPatch {
             patch_id: patch_id.into(),
             author: author.into(),
@@ -146,6 +164,10 @@ impl CollabRoom {
     }
 
     pub fn post_chat(&mut self, sender: &str, channel: &str, body: &str) {
+        // SECURITY: bound the chat log (CWE-400); drop the oldest message when at the cap.
+        if self.chat.len() >= MAX_ROOM_ITEMS {
+            self.chat.remove(0);
+        }
         self.chat.push(ChatMessage {
             sender: sender.to_string(),
             channel: channel.to_string(),
@@ -154,16 +176,75 @@ impl CollabRoom {
     }
 
     pub fn register_shared_endpoint(&mut self, url: &str) -> Result<(), String> {
-        let lower = url.to_ascii_lowercase();
-        if !(lower.starts_with("http://") || lower.starts_with("https://")) {
-            return Err("only http/https endpoints allowed (CWE-918)".into());
-        }
-        if lower.contains("169.254.169.254") || lower.contains("metadata.google.internal") {
-            return Err("refused cloud metadata endpoint (CWE-918)".into());
+        // SECURITY: full host-based SSRF validation (CWE-918), replacing the old substring deny
+        // list that let `http://10.evil.com`, `http://2130706433/` and any non-listed private host
+        // through. Bound the collection too (CWE-400).
+        validate_shared_endpoint(url)?;
+        if self.shared_endpoints.len() >= MAX_ROOM_ITEMS {
+            return Err("too many shared endpoints".into());
         }
         self.shared_endpoints.push(url.to_string());
         Ok(())
     }
+}
+
+/// Validate a shared Ollama/chat endpoint URL against SSRF (CWE-918).
+///
+/// Accepts only `http`/`https` with a host that is neither localhost, a private/loopback/
+/// link-local/metadata/broadcast address, an IPv6 literal, nor a numeric IPv4 trick. A hostname
+/// is resolved and rejected if ANY resolved address is non-public. IP classification is delegated
+/// to `crate::discovery::private_ip` so every SSRF guard in the IDE applies the same rule.
+///
+/// TODO(security): this validates at registration time only; a hostname can later re-resolve to a
+/// private address (DNS rebinding). The client that dials a shared endpoint MUST re-validate the
+/// resolved socket address at connect time before sending the request.
+fn validate_shared_endpoint(url: &str) -> Result<(), String> {
+    if url.is_empty() || url.len() > 512 || url.contains([' ', '\t', '\r', '\n']) {
+        return Err("invalid endpoint URL (CWE-918)".into());
+    }
+    let rest = url
+        .strip_prefix("https://")
+        .or_else(|| url.strip_prefix("http://"))
+        .ok_or("only http/https endpoints allowed (CWE-918)")?;
+    let end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+    let auth = &rest[..end];
+    // Reject userinfo (credential-smuggling) and IPv6 literals in brackets.
+    if auth.is_empty() || auth.contains('@') || url.contains('[') {
+        return Err("endpoint host rejected (CWE-918)".into());
+    }
+    let host = auth.rsplit_once(':').map_or(auth, |(h, _)| h).to_ascii_lowercase();
+    if host.is_empty() {
+        return Err("endpoint host missing (CWE-918)".into());
+    }
+    if host == "localhost" || host.ends_with(".localhost") || host.ends_with(".local") || host.ends_with(".internal") {
+        return Err("refused loopback/link-local endpoint (CWE-918)".into());
+    }
+    // IPv4 literal: classify directly.
+    if let Ok(ip) = host.parse::<Ipv4Addr>() {
+        return if private_ip(IpAddr::V4(ip)) {
+            Err("refused private/loopback/metadata IP endpoint (CWE-918)".into())
+        } else {
+            Ok(())
+        };
+    }
+    // Numeric/octal/short IPv4 trick (e.g. 2130706433, 0x7f.1, 127.1): all-digits-and-dots host.
+    if host.trim_matches(|c: char| c.is_ascii_digit() || c == '.').is_empty() {
+        return Err("refused numeric IP host (CWE-918)".into());
+    }
+    // Hostname: resolve and require EVERY resolved address be public.
+    let mut resolved_any = false;
+    for sa in
+        format!("{host}:0").to_socket_addrs().map_err(|_| "endpoint host does not resolve (CWE-918)".to_string())?
+    {
+        resolved_any = true;
+        if private_ip(sa.ip()) {
+            return Err("endpoint resolves to a private/loopback address (CWE-918)".into());
+        }
+    }
+    if !resolved_any {
+        return Err("endpoint host does not resolve (CWE-918)".into());
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -196,8 +277,18 @@ mod tests {
         room.post_chat("alice", "voice-transcript", "merging branch now");
         assert_eq!(room.chat.len(), 1);
 
-        assert!(room.register_shared_endpoint("http://127.0.0.1:11434").is_ok());
+        // SECURITY (CWE-918): a shared endpoint must not target loopback, link-local/metadata,
+        // private ranges, numeric IPv4 tricks, userinfo or non-http(s) schemes. Previously a
+        // loopback endpoint was accepted; it must now be refused.
+        assert!(room.register_shared_endpoint("http://127.0.0.1:11434").is_err(), "loopback must be refused");
         assert!(room.register_shared_endpoint("http://169.254.169.254/latest/meta-data").is_err());
+        assert!(room.register_shared_endpoint("http://10.0.0.5:11434").is_err(), "private range refused");
+        assert!(room.register_shared_endpoint("http://2130706433/").is_err(), "numeric 127.0.0.1 refused");
+        assert!(room.register_shared_endpoint("http://user:pass@example.com/").is_err(), "userinfo refused");
+        assert!(room.register_shared_endpoint("http://localhost:11434").is_err(), "localhost refused");
         assert!(room.register_shared_endpoint("file:///etc/passwd").is_err());
+        // A public IP literal is accepted (classified directly, no DNS needed — keeps the test
+        // hermetic). Hostname resolution is exercised by the function's resolve path at runtime.
+        assert!(room.register_shared_endpoint("http://93.184.216.34:11434/api").is_ok(), "public IP accepted");
     }
 }

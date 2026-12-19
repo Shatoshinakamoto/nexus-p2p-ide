@@ -3,6 +3,16 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-19 - Collaborative-room security audit fixes
+### Fixed
+- `core/src/stun_collab.rs`: removed `password_sha256` from the published `CollabRoomAdvert` (an unsalted SHA-256 verifier published in open room listings — offline brute force, CWE-916/759/200). Password verification moves host-side; the advert now carries only `password_required` and routes by invite code.
+- `core/src/stun_collab.rs`: `probe_stun_binding_udp` binds `0.0.0.0:0` not `127.0.0.1:0`, so a reflexive STUN probe can reach a public server.
+- `core/src/collab_session_engine.rs`: `register_shared_endpoint` now does full host-based SSRF validation (reusing `discovery::private_ip`) instead of a two-string substring deny list (CWE-918); per-room `patches`/`chat`/`shared_endpoints` bounded at 1024 (CWE-400).
+### Security
+- `app/src-tauri/src/uacl_jarvis.rs`: documented the webview self-grant trust-boundary risk (CWE-269/285) as an open item; enforcement must not be wired until grants sit behind a native dialog. See [SECURITY-LOG](SECURITY-LOG.md#2026-12-19--collaborative-room-security-audit-fixes-published-password-hash-stun-bind-endpoint-ssrf-dos-bounds).
+### Changed
+- Run (commit e0a40b7): [core lib tests](../HistoryTest/runs/2026-12-19_132512Z_collab-security_e0a40b7/RUN.md) — 247 passed, 0 failed, 2 ignored.
+
 ## 2026-12-12 - Tauri commands and pages for Dev-Orchestrator, Routing and Codex sandbox (PRC-F-23, F-24, F-25)
 ### Added
 - `app/src-tauri/src/devorch.rs`: commands `devorch_*`, `routing_pages_*`, `codexbox_*`; sidecar stops at app exit. `run.rs`: runner `codex-local`.
