@@ -1,0 +1,23 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (target/debug/build/p2p-ide-core/7b746b42ecaa5417/out/p2p_ide_core-7b746b42ecaa5417)
+
+running 16 tests
+test sbom::tests::bad_digest_and_bad_purl_are_rejected ... ok
+test sbom::tests::latest_version_is_rejected ... ok
+test sbom::tests::cyclonedx_output_is_valid_json_with_expected_shape ... ok
+test sbom::tests::local_unverified_extension_has_no_hash_or_purl ... ok
+test sbom::tests::load_or_create_persists_one_identity ... ok
+test sbom::tests::parse_rejects_wrong_schema_and_oversize ... ok
+test sbom::tests::purl_segment_escapes_unsafe_characters ... ok
+test sbom::tests::sbom_from_extensions_is_sorted_and_pins_registry_hashes ... ok
+test sbom::tests::a_flipped_statement_byte_breaks_the_signature ... ok
+test sbom::tests::statement_with_no_subject_is_refused ... ok
+test sbom::tests::missing_subject_file_is_reported_not_matched ... ok
+test sbom::tests::subject_for_file_rejects_traversal ... ok
+test sbom::tests::swapped_embedded_key_is_rejected_even_with_matching_sig ... ok
+test sbom::tests::verify_fails_against_a_different_key ... ok
+test sbom::tests::sign_verify_roundtrip_ok ... ok
+test sbom::tests::a_tampered_subject_file_fails_the_content_check ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 383 filtered out; finished in 0.02s
+

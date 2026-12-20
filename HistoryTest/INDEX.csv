@@ -280,3 +280,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-20_152855Z_command-risk_2f6703f,2026-12-20T15:28:55Z,command-risk,2f6703f,,cloud container,pass,,,,"core command_risk: per-command risk classification badges (D04, audit #11)"
 2026-12-20_154004Z_ext-lockfile_04f7760,2026-12-20T15:40:04Z,ext-lockfile,04f7760,,cloud container,pass,,,,"core extension_lockfile: reproducible extension lockfiles (D08, audit #19)"
 2026-12-20_154805Z_startup-integrity_a08c8bd,2026-12-20T15:48:05Z,startup-integrity,a08c8bd,,cloud container,pass,,,,"core startup_integrity: zero-trust startup integrity self-check (D08, audit #15)"
+2026-12-20_160032Z_sbom_b8d309f,2026-12-20T16:00:32Z,sbom,b8d309f,,cloud container,pass,,,,SLSA provenance + CycloneDX SBOM (core::sbom)
