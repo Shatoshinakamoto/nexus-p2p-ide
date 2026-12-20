@@ -192,6 +192,17 @@ impl ChatStore {
     /// Saves a chat (new or replacing the one with the same id). Returns it as saved (title filled in, times set).
     pub fn save(&self, mut c: Chat) -> Result<Chat, ChatError> {
         check_chat(&c)?;
+        // SECURITY: redact secrets/API keys from every message before the transcript is written to
+        // disk (roadmap D05; data-at-rest protection, CWE-312/CWE-532/NIST SC-28). A key or token a
+        // user or tool pasted into the conversation must not be stored in cleartext under the app
+        // data folder. Best-effort masking of known shapes (see `secret_redactor`); the model
+        // exchange itself already happened, so masking the stored copy never changes behaviour.
+        for m in &mut c.messages {
+            let r = crate::secret_redactor::redact(&m.content);
+            if r.total() > 0 {
+                m.content = r.text;
+            }
+        }
         let path = self.path(&c.id)?;
         let exists = path.exists();
         if !exists && self.ids().len() >= MAX_CHATS {
@@ -204,6 +215,14 @@ impl ChatStore {
                 .find(|m| m.role == "user")
                 .map(|m| title_from(&m.content))
                 .unwrap_or_else(|| "New chat".into());
+        }
+        // SECURITY: a caller-supplied title can also carry a pasted secret; mask it too (a derived
+        // title already comes from redacted message content above). CWE-312/CWE-532.
+        let tr = crate::secret_redactor::redact(&c.title);
+        if tr.total() > 0 {
+            // A placeholder can be longer than the secret it replaced; keep the ≤120-char title
+            // invariant (enforced by `check_chat`) so a redacted chat still re-loads.
+            c.title = tr.text.chars().take(120).collect();
         }
         let now = store::now_s();
         if c.created <= 0 {
@@ -324,6 +343,28 @@ mod tests {
         s.delete(&a.id).unwrap();
         assert_eq!(s.load(&a.id), Err(ChatError::NotFound));
         assert_eq!(s.delete(&a.id), Err(ChatError::NotFound));
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    #[test]
+    fn save_redacts_secrets_from_messages_and_title() {
+        // A transcript carrying a pasted secret must be stored redacted (roadmap D05, CWE-312/532).
+        let d = dir("redact");
+        let s = ChatStore::new(&d, &scope_for(Some(Path::new("/work/x")))).unwrap();
+        // Secret-shaped fixtures are assembled at runtime so no secret literal is committed.
+        let gh = format!("{}{}", "ghp_", "0123456789abcdefghijABCDEFghijklmno");
+        let ak = format!("{}{}", "sk-", "abcdefghijklmnopqrstuvwxyz0123");
+        let mut c = chat(&format!("here is my key {gh} thanks"));
+        c.title = format!("leak {ak} in title");
+        let saved = s.save(c).unwrap();
+        // In-memory returned copy is already redacted...
+        assert!(!saved.messages[0].content.contains(&gh));
+        assert!(saved.messages[0].content.contains("[REDACTED:github-token]"));
+        assert!(!saved.title.contains(&ak));
+        // ...and so is the copy re-read from disk.
+        let loaded = s.load(&saved.id).unwrap();
+        assert_eq!(loaded, saved);
+        assert!(!loaded.messages[0].content.contains(&gh));
         std::fs::remove_dir_all(&d).unwrap();
     }
 
