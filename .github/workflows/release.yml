@@ -51,6 +51,9 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
+      # Check out the repo so we can build the tested `nexus-sbom` attestation tool below.
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
       - uses: actions/download-artifact@v4
         with:
           pattern: nexus-p2p-ide-*
@@ -60,9 +63,62 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # SECURITY: fail the whole step on any error so a partial release is never published
+          # silently (NIST SI-11, fail-closed). SHA256SUMS lets a consumer check integrity even
+          # without the signed provenance below (defence in depth; CWE-353).
+          set -euo pipefail
           cd release-assets
           sha256sum * > SHA256SUMS.txt
           gh release upload "${GITHUB_REF_NAME}" * --clobber --repo "${GITHUB_REPOSITORY}"
+      # Build the SBOM/provenance tool from source in this same checkout, so the attestation is
+      # produced by code that just passed the `core` CI gate (no pre-built, unverified binary).
+      - name: Build nexus-sbom attestation tool
+        run: cargo build --manifest-path core/Cargo.toml --release --bin nexus-sbom
+      - name: Attest release assets (signed SLSA provenance + CycloneDX SBOM)
+        env:
+          # SECURITY: the 32-byte Ed25519 signing seed (base64) is injected from a repository secret,
+          # never committed (CWE-798, NIST IA-5). When the secret is unset (e.g. a fork or an
+          # unconfigured repo) the step skips signing rather than minting a throwaway key a consumer
+          # could not pin, and the release still ships with SHA256SUMS.
+          PROVENANCE_SIGNING_SEED_B64: ${{ secrets.PROVENANCE_SIGNING_SEED_B64 }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${PROVENANCE_SIGNING_SEED_B64:-}" ]; then
+            echo "::notice::PROVENANCE_SIGNING_SEED_B64 not set - skipping signed provenance (SHA256SUMS still published)."
+            exit 0
+          fi
+          # Write the signing-key file the tool expects, OUTSIDE the release-assets dir so the secret
+          # is never uploaded, in a run-scoped temp dir with owner-only permissions (CWE-200, CWE-276).
+          KEY_DIR="$(mktemp -d "${RUNNER_TEMP:-/tmp}/provkeys.XXXXXX")"
+          umask 077
+          printf '{"schema":"p2p-ide-provenance-key/1","seed_b64":"%s"}' "${PROVENANCE_SIGNING_SEED_B64}" \
+            > "${KEY_DIR}/provenance-signing-key.json"
+          chmod 600 "${KEY_DIR}/provenance-signing-key.json"
+          # Attest every file currently in release-assets (the archives + SHA256SUMS.txt). Paths are
+          # relative to --root; the tool refuses traversal/symlinks and size-caps each read.
+          mapfile -t ARTIFACTS < <(cd release-assets && find . -maxdepth 1 -type f -printf '%P\n' | sort)
+          OUT="$(./core/target/release/nexus-sbom attest \
+            --root release-assets \
+            --tag "${GITHUB_REF_NAME}" \
+            --builder "github-actions://${GITHUB_REPOSITORY}/.github/workflows/release.yml@${GITHUB_SHA}" \
+            --invocation "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            --key-dir "${KEY_DIR}" \
+            --out-sbom release-assets/sbom.cyclonedx.json \
+            --out-prov release-assets/provenance.intoto.json \
+            "${ARTIFACTS[@]}")"
+          # OUT is "signed; public_key=<base64>" - publish the public key so consumers can pin it.
+          PUB="${OUT#*public_key=}"
+          printf '%s\n' "${PUB}" > release-assets/provenance-public-key.txt
+          echo "::notice::Signed provenance public key: ${PUB}"
+          # Remove the key file before anything else touches the workspace (defence in depth).
+          rm -rf "${KEY_DIR}"
+          # Upload only the attestation files + public key (archives already uploaded above).
+          gh release upload "${GITHUB_REF_NAME}" \
+            release-assets/sbom.cyclonedx.json \
+            release-assets/provenance.intoto.json \
+            release-assets/provenance-public-key.txt \
+            --clobber --repo "${GITHUB_REPOSITORY}"
 
   signpath-optional:
     name: Optional SignPath Foundation Code Signing

@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c cd core && CARGO_INCREMENTAL=0 cargo test -p p2p-ide-core --lib sbom_cli 2>&1

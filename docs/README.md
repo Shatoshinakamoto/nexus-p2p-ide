@@ -70,6 +70,7 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [commands/electron-host-e2e.md](commands/electron-host-e2e.md) | `app/tests/electron-host-e2e.sh`: real server with and without the Electron compatibility host (I6d) |
 | [commands/build-node-host.md](commands/build-node-host.md) | `scripts/build_node_host.py`: builds the Node extension host server from the editor's VS Code version |
 | [commands/history-test.md](commands/history-test.md) | The test history recorder `scripts/history_test.py` (copied from the P2P-AI repository) |
+| [commands/nexus-sbom.md](commands/nexus-sbom.md) | The `nexus-sbom` CLI: attest release artifacts with a signed SLSA provenance + CycloneDX SBOM, and verify against a pinned public key (audit #16) |
 | [files/third-party-notices.md](files/third-party-notices.md) | `app/src-tauri/THIRD-PARTY-NOTICES.txt`: the licence texts shipped in the installers, how it is generated and checked |
 | [features/vscode-extension.md](features/vscode-extension.md) | Side track X: the P2P-AI extension for VS Code and VSCodium (X1 chat and gateway picker, X2 agent tools with diff review, X3 missions), shared client and agent test cases with the IDE; threat model and controls |
 | [commands/vscode-extension.md](commands/vscode-extension.md) | The extension's npm scripts: check, build, test, integration test in real VS Code, package; chat and Missions view smoke scripts |
@@ -81,6 +82,7 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [features/installers.md](features/installers.md) | Windows and Linux installers and signed releases, built on the PC with the P2P-AI release script |
 | [files/app-icons.md](files/app-icons.md) | The app icons: P2P-AI logo with the IDE badge, how they are built |
 | [configuration/tauri-conf.md](configuration/tauri-conf.md) | `tauri.conf.json` (window, CSP) and `capabilities/default.json`, every key |
+| [configuration/release-signing.md](configuration/release-signing.md) | `PROVENANCE_SIGNING_SEED_B64` release-signing secret, the runtime key file, and publishing/pinning the provenance public key |
 | [commands/npm-audit-gate.md](commands/npm-audit-gate.md) | The npm audit gate `scripts/npm_audit_gate.py`: shipped deps always strict, dated dev-only exceptions |
 | [files/npm-audit-exceptions.md](files/npm-audit-exceptions.md) | `app/npm-audit-exceptions.json`: the dev-only advisory exceptions and why each is there |
 | [files/advisory-db.md](files/advisory-db.md) | Operator-supplied advisory database for the CVE gate: JSON schema, every field, SHA-256 digest pinning, change rules and misconfiguration risks |

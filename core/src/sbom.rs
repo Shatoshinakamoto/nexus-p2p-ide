@@ -821,6 +821,16 @@ fn decode_pub(b64: &str) -> Option<[u8; 32]> {
     B64.decode(b64.as_bytes()).ok()?.as_slice().try_into().ok()
 }
 
+/// Parses a base64-encoded 32-byte Ed25519 public key into a [`VerifyingKey`], for a consumer that
+/// pins the project's published key before calling [`SignedProvenance::verify`] /
+/// [`SignedProvenance::verify_and_check`]. Returns `None` for malformed input.
+///
+/// SECURITY: a wrong-length or non-base64 value is rejected (CWE-20), never coerced.
+pub fn verifying_key_from_b64(b64: &str) -> Option<VerifyingKey> {
+    let bytes = decode_pub(b64)?;
+    VerifyingKey::from_bytes(&bytes).ok()
+}
+
 /// Decodes a base64 64-byte signature.
 fn decode_sig(b64: &str) -> Option<Signature> {
     let v = B64.decode(b64.as_bytes()).ok()?;

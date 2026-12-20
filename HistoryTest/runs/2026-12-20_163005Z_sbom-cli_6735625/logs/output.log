@@ -1,0 +1,15 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running unittests src/lib.rs (target/debug/build/p2p-ide-core/8b6a52504fca2602/out/p2p_ide_core-8b6a52504fca2602)
+
+running 8 tests
+test sbom_cli::tests::flags_missing_value_is_usage_error ... ok
+test sbom_cli::tests::attest_with_no_artifacts_is_a_usage_error ... ok
+test sbom_cli::tests::run_unknown_subcommand_exits_2 ... ok
+test sbom_cli::tests::attest_rejects_a_traversal_artifact_path ... ok
+test sbom_cli::tests::run_attest_and_verify_via_argv ... ok
+test sbom_cli::tests::verify_fails_against_a_wrong_key ... ok
+test sbom_cli::tests::verify_fails_after_an_artifact_is_tampered ... ok
+test sbom_cli::tests::attest_then_verify_roundtrip_ok ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 415 filtered out; finished in 0.02s
+
