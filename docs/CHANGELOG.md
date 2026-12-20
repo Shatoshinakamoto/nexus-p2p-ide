@@ -12,6 +12,15 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 - Run (commit 61b5968): [core precommit_secret_scan unit tests](../HistoryTest/runs/2026-12-20_143411Z_precommit_61b5968/RUN.md) — 9 passed, 0 failed.
 ### Security
 - See [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--pre-commit-secret--key-redaction-check-roadmap-d02).
+## 2026-12-20 - Per-workspace lock & multi-window lease (roadmap D01, audit item #12)
+### Added
+- `core/src/workspace_lock.rs`: a per-workspace, cross-window advisory lease. `acquire(data_dir, root, window_id, pid, now)` claims a folder with `create_new` (O_CREAT|O_EXCL) so two windows cannot both hold it; a second window gets `LockError::Busy { holder_window, pid, age }` while the holder is live, and may take over once the holder stops renewing past `LEASE_TTL_SECS` (30 s). `Lease::renew` keeps it live and returns `Busy` if another window took over (fail closed, CWE-667); `Lease::release` frees it on clean close (ownership-checked). The lease lives in the app `data_dir` (shared across windows), **not** in the workspace, and is named by a hash of the canonical path (`projects::folder_key`) so no path/username/secret is stored (CWE-532/200). Symlinked lease files are refused (CWE-59); reads are bounded (CWE-400); the 128-bit window id comes from the OS CSPRNG (CWE-330); a backwards clock never makes a live lease look stale. Record updates are atomic (temp + rename). Pure `std` + `serde`/`serde_json`/`getrandom` (all existing deps); **no new dependency**.
+- `docs/features/workspace-lease.md`: feature page (overview, sequence diagram, threat model, API, usage, limitations).
+### Changed
+- This closes the audit's "two windows can edit the same folder" gap (lost update, CWE-367). Calling `acquire` on folder-open, `renew` on a timer and `release` on close lives partly in `app/src-tauri` (which cannot build in the headless CI container); that wiring is a follow-up — the library behaviour is what is verified here.
+- Run (commit f86f049): [core workspace_lock unit tests](../HistoryTest/runs/2026-12-20_140510Z_workspace-lock_f86f049/RUN.md) — 10 passed, 0 failed.
+### Security
+- See [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--per-workspace-lock--multi-window-lease-roadmap-d01).
 
 ## 2026-12-20 - Gitignore-aware fast file indexing (roadmap D02, audit item #13)
 ### Added

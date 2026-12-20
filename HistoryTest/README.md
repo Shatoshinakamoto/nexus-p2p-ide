@@ -152,6 +152,7 @@ This repository started on 2026-11-17; every run since then is here.
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-20 14:34:11 | precommit | `61b5968` | pass | [pre-commit secret & private-key gate unit + e2e tests](runs/2026-12-20_143411Z_precommit_61b5968/RUN.md) |
+| 2026-12-20 14:05:10 | workspace-lock | `f86f049` | pass | [core workspace_lock unit tests (cross-window lease)](runs/2026-12-20_140510Z_workspace-lock_f86f049/RUN.md) |
 | 2026-12-20 13:57:40 | file-index | `736bf45` | pass | [core file_index unit tests (gitignore matcher + confined walk)](runs/2026-12-20_135740Z_file-index_736bf45/RUN.md) |
 | 2026-12-20 13:44:11 | secret-redactor | `b5bea4f` | pass | [core::secret_redactor + chats save-redaction tests (D05 transcript redactor)](runs/2026-12-20_134411Z_secret-redactor_b5bea4f/RUN.md) |
 | 2026-12-20 13:31:25 | audit-chain | `3fa4324` | pass | [core::audit_chain unit tests (SHA-256 activity audit hash chain, D02)](runs/2026-12-20_133125Z_audit-chain_3fa4324/RUN.md) |

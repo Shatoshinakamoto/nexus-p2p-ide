@@ -1,0 +1,48 @@
+   Compiling p2p-ide-core v0.1.0 (/home/user/nexus-p2p-ide/core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.59s
+     Running unittests src/lib.rs (target/debug/build/p2p-ide-core/7b746b42ecaa5417/out/p2p_ide_core-7b746b42ecaa5417)
+
+running 10 tests
+test workspace_lock::tests::corrupt_lease_file_is_treated_as_stale ... ok
+test workspace_lock::tests::clock_going_backwards_never_makes_a_lease_stale ... ok
+test workspace_lock::tests::first_window_acquires_and_second_is_busy ... ok
+test workspace_lock::tests::different_folders_get_independent_leases ... ok
+test workspace_lock::tests::same_window_can_reacquire ... ok
+test workspace_lock::tests::renew_keeps_lease_live_and_blocks_takeover ... ok
+test workspace_lock::tests::renew_after_takeover_reports_busy ... ok
+test workspace_lock::tests::window_id_is_128_bits_of_hex_and_unique ... ok
+test workspace_lock::tests::release_lets_another_window_in_immediately ... ok
+test workspace_lock::tests::stale_lease_is_taken_over_after_ttl ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 259 filtered out; finished in 0.01s
+
+     Running tests/discovery.rs (target/debug/build/p2p-ide-core/6fc5f7a0391870b4/out/discovery-6fc5f7a0391870b4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running tests/nexus_engine.rs (target/debug/build/p2p-ide-core/7b9995a3833aaa3f/out/nexus_engine-7b9995a3833aaa3f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/node_host_real.rs (target/debug/build/p2p-ide-core/bfcf2302fc3acff2/out/node_host_real-bfcf2302fc3acff2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/projects.rs (target/debug/build/p2p-ide-core/6bf219f5da41350a/out/projects-6bf219f5da41350a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/tandemforge_engine.rs (target/debug/build/p2p-ide-core/c7e246929f089f27/out/tandemforge_engine-c7e246929f089f27)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+

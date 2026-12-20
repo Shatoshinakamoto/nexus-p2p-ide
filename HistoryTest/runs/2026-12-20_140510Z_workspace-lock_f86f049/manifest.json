@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "978c4a1d03fd2fdd88e5bf7c7ec38ad3dc509a53f94ae23ea4f83338443d58f1",
+   "size": 1910
+  },
+  "command.txt": {
+   "sha256": "1776b87817c80cd49939e8f2e42cde0132cb3065eda71a3d471d422625e1f4e6",
+   "size": 92
+  },
+  "environment.md": {
+   "sha256": "26ef77ea33cd75e263bb510cbb43d15a230b1ce6013d021e9e139e0246080747",
+   "size": 204
+  },
+  "logs/output.log": {
+   "sha256": "3657b1d3a2a27b54ddbdee9369c5ddfb78c2b47d0edfde55af10ffb390487007",
+   "size": 2282
+  },
+  "results/summary.txt": {
+   "sha256": "c5d97ee4fba832278f4e25387f9f7d6a5f85be1aefd6d782baa18decab4d9a9d",
+   "size": 261
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b61f6ada37e66d96d4fcf3d6c4180ae5edc9bb7fb9163c21563fd69392a78c48",
+  "run_id": "2026-12-20_133125Z_audit-chain_3fa4324"
+ },
+ "run": {
+  "area": "workspace-lock",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "f86f049",
+  "count_unit": "",
+  "date_utc": "2026-12-20T14:05:10Z",
+  "dirty": false,
+  "duration_s": 7.7,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-20_140510Z_workspace-lock_f86f049",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "roadmap-audit thread: D01 per-workspace lock & multi-window lease (audit #12)",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "core workspace_lock unit tests (cross-window lease)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
