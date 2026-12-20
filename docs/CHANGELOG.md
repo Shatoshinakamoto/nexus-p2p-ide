@@ -3,6 +3,16 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-20 - Gitignore-aware fast file indexing (roadmap D02, audit item #13)
+### Added
+- `core/src/file_index.rs`: a gitignore-aware file index for an open workspace. `Gitignore` compiles `.gitignore` files (root and nested) and answers `is_ignored(path, is_dir)` with git's last-match-wins semantics; `build(ws, max_files)` walks the tree once through the `workspace.rs` cap-std handle and returns a bounded, sorted list of the non-ignored files. Supports the documented gitignore(5) subset (comments, blank lines, `!` negation, directory-only `/`, anchoring, basename patterns, `*`/`?`/`[...]` with ranges and `[!..]`, `**`, `\` escaping). No regular-expression engine — glob matching is a linear two-pointer scan and `**` recursion is capped — so a crafted pattern cannot cause catastrophic backtracking (ReDoS, CWE-1333). Hard caps on files, patterns, pattern length and `.gitignore` size (CWE-400/770). `.git` and every ignored subtree are pruned (never read), symlinked directories are never descended (CWE-59), and a `!` inside an ignored directory cannot re-include a file (git parent-exclusion rule). Pure `std` + the in-tree `workspace` module; **no new dependency**.
+- `docs/features/gitignore-file-index.md`: feature page (overview, data flow, supported syntax, threat model, usage, limitations).
+### Changed
+- The index is the intended input for the open-file picker, workspace search scoping and agent context selection, so none of those offer build output, dependency trees or `.gitignore`-excluded local files. Wiring those surfaces to it lands separately (they live partly in `app/src-tauri`, which cannot build in the headless CI container).
+- Run (commit COMMIT_SHA): [core file_index unit tests](../HistoryTest/runs/RUN_FOLDER/RUN.md) — 16 passed, 0 failed.
+### Security
+- See [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--gitignore-aware-fast-file-indexing-roadmap-d02).
+
 ## 2026-12-20 - Tamper-evident activity audit hash chain (roadmap D02, audit item #4)
 ### Added
 - `core/src/audit_chain.rs`: an append-only, SHA-256 hash-chained JSON-lines activity audit log. Each record carries the hash of the record before it over a length-prefixed, domain-separated pre-image, so editing, deleting or reordering any past event breaks the chain and `verify_file`/`verify_records` report how far the intact prefix extends (NIST AU-9/AU-10). `AuditChain::open` verifies an existing file end to end and **fails closed** (`AuditError::BrokenChain`) rather than appending onto tampered history (CWE-345). Labels are validated against control bytes/NUL and length (CWE-117/400/20); only `event`/`kind`/`seq`/`time`/hashes are stored, never paths or secrets (CWE-532/200). Pure std + `sha2`/`serde` (already deps); no new dependency.
