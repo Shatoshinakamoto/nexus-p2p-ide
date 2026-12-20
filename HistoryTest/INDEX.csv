@@ -278,3 +278,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-20_151029Z_mission-snapshot_5b21c2d,2026-12-20T15:10:29Z,mission-snapshot,5b21c2d,,cloud container,pass,,,,mission snapshot rollback unit tests
 2026-12-20_152206Z_exec-receipt_17a5a63,2026-12-20T15:22:06Z,exec-receipt,17a5a63,,cloud container,pass,,,,"core exec_receipt: signed execution receipt archival (D04, audit #10)"
 2026-12-20_152855Z_command-risk_2f6703f,2026-12-20T15:28:55Z,command-risk,2f6703f,,cloud container,pass,,,,"core command_risk: per-command risk classification badges (D04, audit #11)"
+2026-12-20_154004Z_ext-lockfile_04f7760,2026-12-20T15:40:04Z,ext-lockfile,04f7760,,cloud container,pass,,,,"core extension_lockfile: reproducible extension lockfiles (D08, audit #19)"

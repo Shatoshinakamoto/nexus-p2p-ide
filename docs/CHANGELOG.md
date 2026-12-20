@@ -3,6 +3,17 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-20 - Reproducible extension lockfiles (roadmap D08, audit item #19)
+### Added
+- `core/src/extension_lockfile.rs`: a lockfile that pins each installed Open VSX extension's exact `version` and the SHA-256 of the verified `.vsix` (plus `verified_publisher`), so a settings export can be reproduced and verified — closing the gap that export recorded ids only. `from_installed`/`from_store` build it (local side-loaded or hashless installs go to `skipped_local`, never pinned); `parse` validates size/schema/ids/versions/hex and rejects unknown fields and duplicate ids; `install_plan()` returns pinned `(id, version)` pairs (never `latest`); `diff_against_installed`/`verify_store` return a `LockDiff` (`satisfied`/`missing`/`version_mismatch`/`hash_mismatch`/`extra`) with `is_reproduced()` and `has_integrity_finding()` — a same-version hash mismatch is a distinct, high-severity integrity finding (possible tampering/substitution). `serde`-serializable; **no new dependency**.
+- `docs/features/extension-lockfile.md`: feature page (flow diagram, threat model, API, usage, limitations).
+### Changed
+- `core/src/lib.rs`: `pub mod extension_lockfile;`.
+- Closes the audit's "settings export saves extension ids only, no versions or hashes" gap. Embedding the lockfile in the exported settings `Bundle` and driving install + live `LockDiff` from the app import flow live in `settings_io.rs`/`app/src-tauri` and are a contained follow-up; the lockfile library and verification are verified here.
+- Run (commit 04f7760): [core extension_lockfile unit tests](../HistoryTest/runs/2026-12-20_154004Z_ext-lockfile_04f7760/RUN.md) — 10 passed, 0 failed.
+### Security
+- See [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--reproducible-extension-lockfiles-roadmap-d08).
+
 ## 2026-12-20 - Per-command risk classification badges (roadmap D04, audit item #11)
 ### Added
 - `core/src/command_risk.rs`: advisory `classify(argv) -> RiskReport` returning a risk level (`low`/`medium`/`high`) plus fixed, human-readable reasons, for the run-approval UI. Flags destructive filesystem use, privilege escalation, shell/eval, remote fetch, network egress, package installs (detected at `argv[0]` or `argv[1]` so `sudo apt-get install` is caught), git history rewrites, permission changes, secret-file reads and general-purpose interpreters. Deny-by-default: a program not on the read-only/build-tool allow-list, and an empty argv, are at least `medium` (never silently `low`). Linear, bounded scanning only — no regex (ReDoS-free, CWE-1333); reasons are static strings (no argument content echoed, CWE-532/200). `serde`-serializable; **no new dependency**.
