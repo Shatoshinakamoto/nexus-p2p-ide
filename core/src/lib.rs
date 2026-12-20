@@ -37,6 +37,8 @@ pub mod electron_host;
 pub mod exec_receipt;
 pub mod ext_detail;
 pub mod ext_net;
+/// D08: reproducible, verifiable extension lockfile (pins version + SHA-256; detects drift/tampering).
+pub mod extension_lockfile;
 pub mod extensions;
 pub mod file_index;
 pub mod folder_explain;
