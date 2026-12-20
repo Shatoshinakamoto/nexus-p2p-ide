@@ -9,7 +9,7 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 - **Affected:** `core/src/mission_snapshot.rs` (p2p-ide-core); consumers are the (follow-up) app mission UI.
 - **What changed:** added labelled capture of the pre-mission workspace state (explicit file set or bounded tree scan) and a one-call restore that reverts/recreates files to the snapshot, version-checked, reporting conflicts, mission-created files (core cannot delete) and errors.
 - **Why it is secure now:** every read/write is confined and version-checked by the workspace; a developer's edit made during the restore is reported as a conflict rather than overwritten; capture and restore are bounded; the report's `is_clean()` is false while anything (conflicts, created-since, errors) remains, so the UI cannot present an incomplete rollback as complete. Formal compliance still requires independent assessment — these are controls, not a certification.
-- **Verification:** `cd core && cargo test --lib mission_snapshot` — 7 passed, 0 failed; `cargo test --doc` clean; `cargo clippy --lib --all-targets -- -D warnings` clean; `cargo fmt -p p2p-ide-core -- --check` clean. HistoryTest run folder: `HistoryTest/runs/RUN_FOLDER/`.
+- **Verification:** `cd core && cargo test --lib mission_snapshot` — 7 passed, 0 failed; `cargo test --doc` clean; `cargo clippy --lib --all-targets -- -D warnings` clean; `cargo fmt -p p2p-ide-core -- --check` clean. HistoryTest run folder: `HistoryTest/runs/2026-12-20_151029Z_mission-snapshot_5b21c2d/`.
 
 ## 2026-12-20 — Per-hunk edit acceptance & undo-after-accept (roadmap D03)
 - **Type:** hardening (new control; closes two MISSING audit controls, items #1/#2)

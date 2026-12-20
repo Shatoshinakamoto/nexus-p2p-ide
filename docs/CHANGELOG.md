@@ -9,7 +9,7 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 - `docs/features/mission-snapshot-rollback.md`: feature page (flow diagram, threat model, API, usage, limitations).
 ### Changed
 - Closes the audit's "no one-click mission rollback" gap. Persisting the snapshot across restarts and an Undo-mission button live in `app/src-tauri` (cannot build headless) and are a follow-up; the library behaviour is verified here.
-- Run (commit COMMIT_SHA): [core mission_snapshot unit tests](../HistoryTest/runs/RUN_FOLDER/RUN.md) — 7 passed, 0 failed.
+- Run (commit 5b21c2d): [core mission_snapshot unit tests](../HistoryTest/runs/2026-12-20_151029Z_mission-snapshot_5b21c2d/RUN.md) — 7 passed, 0 failed.
 ### Security
 - See [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--one-click-mission-snapshot-rollback-roadmap-d02).
 

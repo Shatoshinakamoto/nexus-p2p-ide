@@ -1,0 +1,14 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.25s
+     Running unittests src/lib.rs (target/debug/build/p2p-ide-core/7b746b42ecaa5417/out/p2p_ide_core-7b746b42ecaa5417)
+
+running 7 tests
+test mission_snapshot::tests::capture_tree_scans_the_workspace ... ok
+test mission_snapshot::tests::non_text_file_is_skipped_as_binary ... ok
+test mission_snapshot::tests::a_file_the_mission_deleted_is_recreated ... ok
+test mission_snapshot::tests::unchanged_files_are_not_rewritten ... ok
+test mission_snapshot::tests::created_files_are_reported_not_deleted ... ok
+test mission_snapshot::tests::restore_reports_conflict_is_impossible_here_but_recreate_handles_race_absent ... ok
+test mission_snapshot::tests::capture_then_restore_reverts_mission_edits ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 326 filtered out; finished in 0.01s
+
