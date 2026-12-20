@@ -32,6 +32,7 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [features/engine-routing.md](features/engine-routing.md) | I8a: optional engine policy and route per gateway (Ollama or NEXUS lanes, tier order), read-only status and refusals; threat model and controls |
 | [features/transcript-secret-redactor.md](features/transcript-secret-redactor.md) | D05: `core::secret_redactor` masks secrets/API keys in saved chat transcripts (ReDoS-free scanners); shapes table, threat model and controls |
 | [features/activity-audit-chain.md](features/activity-audit-chain.md) | D02: tamper-evident SHA-256 hash chain for the IDE activity audit trail (`core::audit_chain`); fail-closed verification, threat model and controls |
+| [features/workspace-lease.md](features/workspace-lease.md) | D01: per-workspace cross-window advisory lease (`core::workspace_lock`); O_EXCL claim, TTL takeover, fail-closed, threat model and controls |
 | [features/gitignore-file-index.md](features/gitignore-file-index.md) | D02: gitignore-aware fast file index for a workspace (`core::file_index`); regex-free glob matcher, bounded confined walk, threat model and controls |
 | [features/codex-local-sandbox.md](features/codex-local-sandbox.md) | PRC-F-25: macOS Seatbelt sandbox and "Codex sandbox on this computer" runner, remote Codex backend choice (opt-in); threat model and controls |
 | [features/ide-dev-orchestrator.md](features/ide-dev-orchestrator.md) | PRC-F-23: Dev-Orchestrator sidecar, slot board, My sandboxes and setup pages (opt-in) |
