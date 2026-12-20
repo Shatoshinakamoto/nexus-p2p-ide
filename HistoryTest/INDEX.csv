@@ -273,4 +273,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-20_135740Z_file-index_736bf45,2026-12-20T13:57:40Z,file-index,736bf45,,cloud container,pass,,,,core file_index unit tests (gitignore matcher + confined walk)
 2026-12-20_140510Z_workspace-lock_f86f049,2026-12-20T14:05:10Z,workspace-lock,f86f049,,cloud container,pass,,,,core workspace_lock unit tests (cross-window lease)
 2026-12-20_143411Z_precommit_61b5968,2026-12-20T14:34:11Z,precommit,61b5968,,cloud container,pass,,,,pre-commit secret & private-key gate unit + e2e tests
+2026-12-20_144404Z_supply-chain_44db512,2026-12-20T14:44:04Z,supply-chain,44db512,,cloud container,pass,,,,supply-chain & CVE diff gate unit tests
 2026-12-20_145434Z_perhunk_1318ca5,2026-12-20T14:54:34Z,perhunk,1318ca5,,cloud container,pass,,,,per-hunk accept & undo-after-accept unit tests

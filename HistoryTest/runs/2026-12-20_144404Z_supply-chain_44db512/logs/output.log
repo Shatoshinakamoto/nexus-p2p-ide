@@ -1,0 +1,17 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/lib.rs (target/debug/build/p2p-ide-core/7b746b42ecaa5417/out/p2p_ide_core-7b746b42ecaa5417)
+
+running 10 tests
+test supply_chain_gate::tests::advisory_summary_cannot_inject_control_characters ... ok
+test supply_chain_gate::tests::advisory_db_integrity_is_verified ... ok
+test supply_chain_gate::tests::cve_gate_is_failclosed_on_unparseable_versions ... ok
+test supply_chain_gate::tests::cve_gate_flags_vulnerable_cargo_version_and_clears_fixed_one ... ok
+test supply_chain_gate::tests::cve_gate_matches_npm_all_versions_and_ignores_other_ecosystem ... ok
+test supply_chain_gate::tests::pem_private_key_variants_are_flagged ... ok
+test supply_chain_gate::tests::range_matching_semantics ... ok
+test supply_chain_gate::tests::version_parsing_and_ordering ... ok
+test supply_chain_gate::tests::flags_supply_chain_and_container_violations_and_passes_clean_code ... ok
+test supply_chain_gate::tests::download_pipe_bypasses_from_the_audit_are_all_caught ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 298 filtered out; finished in 0.01s
+

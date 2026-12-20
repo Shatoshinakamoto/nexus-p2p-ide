@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f4a18afa6e8a96784157de03ef27bea2997c3158fc741138d53b1a2b559c64f9",
+   "size": 1624
+  },
+  "command.txt": {
+   "sha256": "0caae5433fcbc503abbbd158df284d50c4d9fe9fc33b5d8e44986bfea850a808",
+   "size": 101
+  },
+  "environment.md": {
+   "sha256": "ad59dbb65d74e8f113e808bc753ece80cb612332e29dbf23ba4b4d67c992e6ab",
+   "size": 202
+  },
+  "logs/output.log": {
+   "sha256": "402402dcfec5bab6adc42a3f11445977252e5b0d66f6e4eed0fca1e2d847ef38",
+   "size": 1153
+  },
+  "results/summary.txt": {
+   "sha256": "eb05d6bf0a94084cff290d1c1683fe0579913aaa0290639a0bdee1fe6b45e03a",
+   "size": 259
+  }
+ },
+ "previous": {
+  "manifest_sha256": "666311139935b8f4abdf06a29fcd20509549d9c9c2016fa754c0119002573057",
+  "run_id": "2026-12-20_140510Z_workspace-lock_f86f049"
+ },
+ "run": {
+  "area": "supply-chain",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "44db512",
+  "count_unit": "",
+  "date_utc": "2026-12-20T14:44:04Z",
+  "dirty": false,
+  "duration_s": 0.2,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-20_144404Z_supply-chain_44db512",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Claude Opus 4.8",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "supply-chain & CVE diff gate unit tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -12,6 +12,16 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 - Run (commit 1318ca5): [core edit_hunks unit tests](../HistoryTest/runs/2026-12-20_145434Z_perhunk_1318ca5/RUN.md) — 9 passed, 0 failed.
 ### Security
 - See [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--per-hunk-edit-acceptance--undo-after-accept-roadmap-d03).
+## 2026-12-20 - Supply-chain & CVE diff gate hardening (roadmap D03/P08, audit item #8)
+### Added
+- `core/src/supply_chain_gate.rs`: `scan_dependencies_against_db(path, text, &AdvisoryDb)` — a data-driven CVE gate that matches a manifest's declared Cargo/npm dependencies against an operator-supplied advisory database. `AdvisoryDb::from_json_verified(bytes, expected_sha256_hex)` loads the DB only after a constant-time SHA-256 digest check (NIST SI-7, CWE-345/CWE-494/CWE-208); `extract_dependencies` reads the `name = "x.y.z"` / `{ version = "…" }` and `"name": "x.y.z"` forms; a small audited SemVer comparator (`<`,`<=`,`>`,`>=`,`=`) matches `vulnerable_ranges`. Fail-closed: an advised package whose version cannot be parsed (range/git/path) is reported *Unverifiable — manual CVE review*, never silently passed (CWE-1035/CWE-937). Advisory `summary` text is control-character-stripped and length-capped before display (CWE-117). Reports only ids present in the DB; invents no CVE/score. **No new dependency** (comparator + hex are std).
+- `docs/features/supply-chain-cve-gate.md` and `docs/files/advisory-db.md` (advisory-DB schema, digest pinning, operator change rules).
+### Changed
+- Hardened `UIDE-SC-02` download-pipe detection. The old two-substring rule (`"curl "`+`"| bash"`) was bypassed by `curl x|bash`, `| sudo bash`, `bash <(curl …)` and `wget -qO- …|sh` (2026-12-19 audit). It now tokenises the pipeline (stripping `sudo`/`env`/path/`-flags`, basenaming absolute-path interpreters) and detects process/command substitution and PowerShell `iex (iwr …)`, while not flagging local pipes (`echo x | bash`). `UIDE-SC-05` now matches any `-----BEGIN … PRIVATE KEY-----` variant; per-line/line-count work is bounded (CWE-400).
+- Wiring the gate into the Tauri *Accept and save* dialog and shipping/refreshing the advisory DB are app-side follow-ups (the `core` crate builds headless, the shell does not).
+- Run (commit 44db512): [core supply_chain_gate unit tests](../HistoryTest/runs/2026-12-20_144404Z_supply-chain_44db512/RUN.md) — 10 passed, 0 failed.
+### Security
+- See [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--supply-chain--cve-diff-gate-hardening-roadmap-d03p08).
 
 ## 2026-12-20 - Pre-commit secret & key redaction check (roadmap D02, audit item #6)
 ### Added

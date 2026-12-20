@@ -33,6 +33,7 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [features/transcript-secret-redactor.md](features/transcript-secret-redactor.md) | D05: `core::secret_redactor` masks secrets/API keys in saved chat transcripts (ReDoS-free scanners); shapes table, threat model and controls |
 | [features/activity-audit-chain.md](features/activity-audit-chain.md) | D02: tamper-evident SHA-256 hash chain for the IDE activity audit trail (`core::audit_chain`); fail-closed verification, threat model and controls |
 | [features/workspace-lease.md](features/workspace-lease.md) | D01: per-workspace cross-window advisory lease (`core::workspace_lock`); O_EXCL claim, TTL takeover, fail-closed, threat model and controls |
+| [features/supply-chain-cve-gate.md](features/supply-chain-cve-gate.md) | D03/P08: supply-chain & CVE diff gate (`core::supply_chain_gate`); hardened download-pipe detection + SHA-256-verified advisory DB matcher, fail-closed, threat model and controls |
 | [features/gitignore-file-index.md](features/gitignore-file-index.md) | D02: gitignore-aware fast file index for a workspace (`core::file_index`); regex-free glob matcher, bounded confined walk, threat model and controls |
 | [features/precommit-secret-scan.md](features/precommit-secret-scan.md) | D02: pre-commit secret & private-key gate (`core::precommit_secret_scan`) that scans the staged diff and fails closed before a commit can leak a credential; threat model and controls |
 | [features/per-hunk-accept-undo.md](features/per-hunk-accept-undo.md) | D03: per-hunk partial acceptance of an agent change and undo-after-accept snapshot restore (`core::edit_hunks`); lossless, version-checked, bounded; threat model and controls |
@@ -75,4 +76,5 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [configuration/tauri-conf.md](configuration/tauri-conf.md) | `tauri.conf.json` (window, CSP) and `capabilities/default.json`, every key |
 | [commands/npm-audit-gate.md](commands/npm-audit-gate.md) | The npm audit gate `scripts/npm_audit_gate.py`: shipped deps always strict, dated dev-only exceptions |
 | [files/npm-audit-exceptions.md](files/npm-audit-exceptions.md) | `app/npm-audit-exceptions.json`: the dev-only advisory exceptions and why each is there |
+| [files/advisory-db.md](files/advisory-db.md) | Operator-supplied advisory database for the CVE gate: JSON schema, every field, SHA-256 digest pinning, change rules and misconfiguration risks |
 | [../HistoryTest/README.md](../HistoryTest/README.md) | The record of every test run |
