@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2b2eff61c4a38efbf760fdf3ec8ac8563a59dc9b2e409e0c12e71e24c485659e",
+   "size": 1727
+  },
+  "command.txt": {
+   "sha256": "6197be7f0072de170031b32822f6f9ab8004117fc322753a2225207714d78e77",
+   "size": 114
+  },
+  "environment.md": {
+   "sha256": "1d81ca857a66466c98640b9cce2ba00de3b664bf22e62bf9aeaa694ab2aca2e2",
+   "size": 204
+  },
+  "logs/output.log": {
+   "sha256": "a981d3fc5a1c926a74ba165f76628d6449af3a996dee17fe9745be67118d3375",
+   "size": 1469
+  },
+  "results/summary.txt": {
+   "sha256": "a5aa5e26282a2e23c304a824c80e34fcc007ed317204f562d4f6f5979be647d3",
+   "size": 261
+  }
+ },
+ "previous": {
+  "manifest_sha256": "f99645a3f591ac49e2570b21a480270a938e6af11102867f1c99a4f74732c517",
+  "run_id": "2026-12-20_160032Z_sbom_b8d309f"
+ },
+ "run": {
+  "area": "symbol-outline",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "1cf2683",
+  "count_unit": "",
+  "date_utc": "2026-12-20T16:12:15Z",
+  "dirty": false,
+  "duration_s": 0.3,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-20_161215Z_symbol-outline_1cf2683",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Claude Opus 4.8",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Lexical symbol outline (core::symbol_outline)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

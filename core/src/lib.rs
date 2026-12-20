@@ -78,6 +78,7 @@ pub mod stun_collab;
 pub mod supply_chain_gate;
 /// UIDE-1: Multi-agent swarm split-diff arena & quorum ranker.
 pub mod swarm_arena;
+pub mod symbol_outline;
 pub mod tandemforge;
 pub mod testparse;
 /// UIDE-3 & UIDE-6: Deterministic sandbox time-travel auto-bisector & zero-trust extension capability manifest.
