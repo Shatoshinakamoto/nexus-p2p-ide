@@ -62,6 +62,8 @@ pub enum ScmError {
     BadPatch,
     Staged,
     NotApplied,
+    /// The staged changes contain one or more secrets/keys (pre-commit redaction check refused the commit).
+    SecretsStaged,
 }
 
 impl ScmError {
@@ -85,6 +87,9 @@ impl ScmError {
             ScmError::Staged => "commit or unstage your own staged changes first, so the agent's commit holds only its change",
             ScmError::NotApplied => {
                 "the agent's change does not fit this folder's files (they differ from the previous checkpoint); nothing was changed"
+            }
+            ScmError::SecretsStaged => {
+                "the staged changes contain a secret or private key; remove or redact it before committing"
             }
             ScmError::Failed => "git could not do that",
         }
@@ -448,6 +453,19 @@ impl Repo {
         self.run(&["commit", "--no-verify", "-q", "-m", m])?;
         let id = self.run(&["rev-parse", "--short", "HEAD"])?;
         Ok(String::from_utf8_lossy(&id).trim().chars().filter(|c| c.is_ascii_hexdigit()).take(40).collect())
+    }
+
+    /// The staged diff (`git diff --cached`) with zero context lines, for the pre-commit secret scan.
+    ///
+    /// Returns the unified diff of everything currently staged, as text. Zero context (`-U0`) keeps the output to the
+    /// added/removed lines and their hunk headers, so the scanner reads only what is actually being committed.
+    ///
+    /// Security: read-only; inherits `run`'s hardening (cleared environment, hooks off, no network, output capped at
+    /// MAX_OUTPUT with `TooLarge`, and a timeout). Non-UTF-8 bytes are replaced (lossy) so a binary blob cannot derail
+    /// the scan; binary files appear only as a "Binary files differ" marker, which carries no secret.
+    pub fn staged_diff(&self) -> Result<String, ScmError> {
+        let out = self.run(&["diff", "--cached", "-U0", "--no-color", "--no-ext-diff"])?;
+        Ok(String::from_utf8_lossy(&out).into_owned())
     }
 
     /// The file as it is in the last commit (empty when it is new). `None` when it is not text.

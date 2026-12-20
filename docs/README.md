@@ -35,6 +35,7 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [features/workspace-lease.md](features/workspace-lease.md) | D01: per-workspace cross-window advisory lease (`core::workspace_lock`); O_EXCL claim, TTL takeover, fail-closed, threat model and controls |
 | [features/supply-chain-cve-gate.md](features/supply-chain-cve-gate.md) | D03/P08: supply-chain & CVE diff gate (`core::supply_chain_gate`); hardened download-pipe detection + SHA-256-verified advisory DB matcher, fail-closed, threat model and controls |
 | [features/gitignore-file-index.md](features/gitignore-file-index.md) | D02: gitignore-aware fast file index for a workspace (`core::file_index`); regex-free glob matcher, bounded confined walk, threat model and controls |
+| [features/precommit-secret-scan.md](features/precommit-secret-scan.md) | D02: pre-commit secret & private-key gate (`core::precommit_secret_scan`) that scans the staged diff and fails closed before a commit can leak a credential; threat model and controls |
 | [features/codex-local-sandbox.md](features/codex-local-sandbox.md) | PRC-F-25: macOS Seatbelt sandbox and "Codex sandbox on this computer" runner, remote Codex backend choice (opt-in); threat model and controls |
 | [features/ide-dev-orchestrator.md](features/ide-dev-orchestrator.md) | PRC-F-23: Dev-Orchestrator sidecar, slot board, My sandboxes and setup pages (opt-in) |
 | [features/ide-routing-pages.md](features/ide-routing-pages.md) | PRC-F-24: routing setup editing with the gateway's validation, presets, check, save and dry run |
