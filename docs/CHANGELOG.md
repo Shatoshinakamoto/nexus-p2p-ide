@@ -9,7 +9,7 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 - `docs/features/gitignore-file-index.md`: feature page (overview, data flow, supported syntax, threat model, usage, limitations).
 ### Changed
 - The index is the intended input for the open-file picker, workspace search scoping and agent context selection, so none of those offer build output, dependency trees or `.gitignore`-excluded local files. Wiring those surfaces to it lands separately (they live partly in `app/src-tauri`, which cannot build in the headless CI container).
-- Run (commit COMMIT_SHA): [core file_index unit tests](../HistoryTest/runs/RUN_FOLDER/RUN.md) — 16 passed, 0 failed.
+- Run (commit 736bf45): [core file_index unit tests](../HistoryTest/runs/2026-12-20_135740Z_file-index_736bf45/RUN.md) — 16 passed, 0 failed.
 ### Security
 - See [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--gitignore-aware-fast-file-indexing-roadmap-d02).
 
