@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "caec9d0456e42b7673b340770daafecde53619c23e4ca374dfdda5bb1b9527d7",
+   "size": 1686
+  },
+  "command.txt": {
+   "sha256": "81eac1d88d625450240c3656e2add1424af379972f5475e297967b1366410afe",
+   "size": 126
+  },
+  "environment.md": {
+   "sha256": "94732e20d5be00f14e5749e97d7406f14930b59f8271e13f7a558fd9b2cef326",
+   "size": 201
+  },
+  "logs/output.log": {
+   "sha256": "da29014996436542ab6b47ce556bff5614f92d8d2f9e74f77fba40f1b39ca906",
+   "size": 2183
+  },
+  "results/summary.txt": {
+   "sha256": "3ce5ad95a7df318f479dd63aa55db7fca11cd7df7da2ce138fdf128124240425",
+   "size": 291
+  }
+ },
+ "previous": {
+  "manifest_sha256": "9bf8aafcd1d99bcbd62efd6f91ec03b76ed24c492344b6a3f61fa098fd08fdf4",
+  "run_id": "2026-12-19_132512Z_collab-security_e0a40b7"
+ },
+ "run": {
+  "area": "audit-chain",
+  "branch_or_pr": "claude/ide-audit-chain-1797773460",
+  "collected_utc": "",
+  "commit": "3fa4324cb68193dd74fb61220a7e458bc64a928e",
+  "count_unit": "",
+  "date_utc": "2026-12-20T13:31:25Z",
+  "dirty": false,
+  "duration_s": 0.1,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-20_133125Z_audit-chain_3fa4324",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "thread: Audit and finish all roadmaps",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "core::audit_chain unit tests (SHA-256 activity audit hash chain, D02)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -13,6 +13,8 @@
 pub mod accounts;
 pub mod ade;
 pub mod agent;
+/// Tamper-evident SHA-256 hash chain for the IDE activity audit trail (NIST AU-9/AU-10).
+pub mod audit_chain;
 /// Bandwidth-over-capacity fit advisor (Video 26oVpZpUFmg).
 pub mod bandwidth_fit_advisor;
 pub mod chats;
