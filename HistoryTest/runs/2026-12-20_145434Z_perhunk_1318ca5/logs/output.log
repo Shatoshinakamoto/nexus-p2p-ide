@@ -1,0 +1,16 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s
+     Running unittests src/lib.rs (target/debug/build/p2p-ide-core/7b746b42ecaa5417/out/p2p_ide_core-7b746b42ecaa5417)
+
+running 9 tests
+test edit_hunks::tests::identical_text_has_no_hunks ... ok
+test edit_hunks::tests::applying_one_of_two_hunks_takes_only_that_change ... ok
+test edit_hunks::tests::apply_all_reproduces_after_and_apply_none_reproduces_before ... ok
+test edit_hunks::tests::separate_edits_become_separate_hunks ... ok
+test edit_hunks::tests::split_keep_is_lossless ... ok
+test edit_hunks::tests::snapshot_store_is_bounded_by_count ... ok
+test edit_hunks::tests::large_middle_degrades_to_one_hunk_but_stays_lossless ... ok
+test edit_hunks::tests::accept_hunks_writes_merge_and_undo_restores ... ok
+test edit_hunks::tests::undo_refuses_when_file_changed_after_accept ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 308 filtered out; finished in 0.01s
+

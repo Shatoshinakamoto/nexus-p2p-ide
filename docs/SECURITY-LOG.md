@@ -9,7 +9,7 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 - **Affected:** `core/src/edit_hunks.rs` (p2p-ide-core); the whole-file accept path in `core/src/agent.rs` is unchanged and still available.
 - **What changed:** added line-level hunking, selective application, and a bounded in-memory undo snapshot store whose restore is gated on the file still being exactly what the accept produced.
 - **Why it is secure now:** partial acceptance and undo both write only through the confined, version-checked workspace path; undo refuses (Conflict) rather than overwrite a later edit; application is byte-for-byte lossless; all work is bounded. Formal compliance still requires independent assessment — these are controls, not a certification.
-- **Verification:** `cd core && cargo test --lib edit_hunks` — 9 passed, 0 failed; `cargo test --doc` clean; `cargo clippy --lib --all-targets -- -D warnings` clean; `cargo fmt -p p2p-ide-core -- --check` clean. HistoryTest run folder: `HistoryTest/runs/RUN_FOLDER/`.
+- **Verification:** `cd core && cargo test --lib edit_hunks` — 9 passed, 0 failed; `cargo test --doc` clean; `cargo clippy --lib --all-targets -- -D warnings` clean; `cargo fmt -p p2p-ide-core -- --check` clean. HistoryTest run folder: `HistoryTest/runs/2026-12-20_145434Z_perhunk_1318ca5/`.
 
 ## 2026-12-20 — Pre-commit secret & key redaction check (roadmap D02)
 - **Type:** hardening (new feature with security controls; closes a MISSING roadmap/audit control, audit item #6)

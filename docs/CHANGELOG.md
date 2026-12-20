@@ -9,7 +9,7 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 - `docs/features/per-hunk-accept-undo.md`: feature page (flow diagram, threat model, API, usage, limitations).
 ### Changed
 - Closes the audit's "accepting a change is whole-file only" and "an accepted agent write cannot be rolled back" gaps. Wiring per-hunk checkboxes and an Undo button into the Tauri Accept dialog lives in `app/src-tauri` (cannot build headless) and is a follow-up; the library behaviour is what is verified here.
-- Run (commit COMMIT_SHA): [core edit_hunks unit tests](../HistoryTest/runs/RUN_FOLDER/RUN.md) — 9 passed, 0 failed.
+- Run (commit 1318ca5): [core edit_hunks unit tests](../HistoryTest/runs/2026-12-20_145434Z_perhunk_1318ca5/RUN.md) — 9 passed, 0 failed.
 ### Security
 - See [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--per-hunk-edit-acceptance--undo-after-accept-roadmap-d03).
 
