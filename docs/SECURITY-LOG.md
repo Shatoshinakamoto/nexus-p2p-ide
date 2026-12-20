@@ -2,6 +2,15 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-20 — Reproducible extension lockfiles (roadmap D08)
+- **Type:** hardening (new control; closes a MISSING audit control, item #19)
+- **CVE / CWE / advisory:** CWE-494 (download of code without integrity check — now version+SHA-256 pinned), CWE-345 (insufficient verification of authenticity — same-version hash mismatch is a distinct finding), CWE-829 (inclusion of functionality from an untrusted control sphere — pinned, verifiable set), CWE-20/CWE-400/CWE-694 (strict parsing, size/count caps, duplicate-id rejection), CWE-532/CWE-200/CWE-209 (ids-only output, fixed error messages). NIST SP 800-53 SI-7 (software/information integrity), CM-2 (baseline configuration); SSDF PS.2; SLSA; CISA Secure-by-Design. No CVE (first-party design gap). No invented IDs.
+- **Severity:** no CVSS assigned (first-party, pre-release). The gap: settings export recorded extension ids only, so an import could silently install a different or tampered build, and there was no way to verify an install against an expected set.
+- **Affected:** `core/src/extension_lockfile.rs` (p2p-ide-core); consumers are the (follow-up) settings export/import path and app UI.
+- **What changed:** added a lockfile that pins each registry extension's exact version + verified-`.vsix` SHA-256, with strict parse/validate, a pinned install plan, and a verify step that classifies drift and isolates same-version hash mismatches as integrity findings. Local side-loaded extensions are recorded as non-reproducible rather than pinned.
+- **Why it is secure now:** an exported set can be reinstalled to the exact pinned versions, and the installer's existing published-hash + Ed25519-signature checks are backed by a machine-independent pin, so a registry substitution under the same version is detected; the lockfile and its diffs leak no secrets or paths, and parsing is bounded and strict. Formal compliance still requires independent assessment — these are controls, not a certification.
+- **Verification:** `cd core && cargo test --lib extension_lockfile` — 10 passed, 0 failed; `cargo test --doc` clean; `cargo clippy --lib --all-targets -- -D warnings` clean; `cargo fmt -p p2p-ide-core -- --check` clean. HistoryTest run folder: `HistoryTest/runs/2026-12-20_154004Z_ext-lockfile_04f7760/`.
+
 ## 2026-12-20 — Per-command risk classification badges (roadmap D04)
 - **Type:** hardening (new advisory control; closes a MISSING audit control, item #11)
 - **CVE / CWE / advisory:** CWE-1333 (no regex — linear scanning, no catastrophic backtracking), CWE-400 (bounded per-argument scan), CWE-532/CWE-200 (fixed static reason strings, no argument content echoed); NIST SP 800-53 AC-6 (least-privilege awareness; supports informed approval). This is a human-facing hint layered on the no-shell runner contract (CWE-78 is handled there, not here). No CVE (first-party design gap). No invented IDs.
