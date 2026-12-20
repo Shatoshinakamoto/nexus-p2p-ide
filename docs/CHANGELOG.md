@@ -9,7 +9,7 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 - `docs/features/precommit-secret-scan.md`: feature page (data-flow diagram, threat model, usage, limitations).
 ### Changed
 - `core/src/scm.rs`: added read-only `Repo::staged_diff()` (`git diff --cached -U0`, inheriting the module's hooks-off/cleared-env/bounded hardening) and a new `ScmError::SecretsStaged`. This wires the previously-unwired secret/key check into the commit path at the core level; the Source Control commit button calling `guarded_commit` is the app-side follow-up (`app/src-tauri` cannot build in the headless CI container).
-- Run (commit COMMIT_SHA): [core precommit_secret_scan unit tests](../HistoryTest/runs/RUN_FOLDER/RUN.md) — 9 passed, 0 failed.
+- Run (commit 61b5968): [core precommit_secret_scan unit tests](../HistoryTest/runs/2026-12-20_143411Z_precommit_61b5968/RUN.md) — 9 passed, 0 failed.
 ### Security
 - See [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--pre-commit-secret--key-redaction-check-roadmap-d02).
 

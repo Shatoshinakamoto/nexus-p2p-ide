@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "5c56cbf34423f09cb916dee13bd65f5e8854d695de4408ecb7fd925a59844d5f",
+   "size": 1582
+  },
+  "command.txt": {
+   "sha256": "4a227770091236f0ed884f42fa8cae5ae09e111eee8dbc00fdfa7571b702840e",
+   "size": 105
+  },
+  "environment.md": {
+   "sha256": "990792e5cf8fdccdac81671ab5f570f70e3d5b8caefb4c9e775e17ed91cef1ff",
+   "size": 199
+  },
+  "logs/output.log": {
+   "sha256": "6f853a821f5f722f60cdaf7e44fc392c25787adcea4eb20ca0ac246210809b4b",
+   "size": 775
+  },
+  "results/summary.txt": {
+   "sha256": "07e1bc6240a21df11a7babd562dae26d759845cbe47af33d84ab2fe8d7ae55e2",
+   "size": 256
+  }
+ },
+ "previous": {
+  "manifest_sha256": "4beb453b3307509db72bdd5374792c8f970fcceeaa517f676f6b49fb8213e7ba",
+  "run_id": "2026-12-20_135740Z_file-index_736bf45"
+ },
+ "run": {
+  "area": "precommit",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "61b5968",
+  "count_unit": "",
+  "date_utc": "2026-12-20T14:34:11Z",
+  "dirty": false,
+  "duration_s": 0.5,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-20_143411Z_precommit_61b5968",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 9
+   }
+  },
+  "requested_by": "Claude Opus 4.8",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "pre-commit secret & private-key gate unit + e2e tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -1,0 +1,16 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running unittests src/lib.rs (target/debug/build/p2p-ide-core/7b746b42ecaa5417/out/p2p_ide_core-7b746b42ecaa5417)
+
+running 9 tests
+test precommit_secret_scan:[REDACTED:secret] ... ok
+test precommit_secret_scan:[REDACTED:secret] ... ok
+test precommit_secret_scan:[REDACTED:secret] ... ok
+test precommit_secret_scan:[REDACTED:secret] ... ok
+test precommit_secret_scan:[REDACTED:secret] ... ok
+test precommit_secret_scan:[REDACTED:secret] ... ok
+test precommit_secret_scan:[REDACTED:secret] ... ok
+test precommit_secret_scan:[REDACTED:secret] ... ok
+test precommit_secret_scan:[REDACTED:secret] ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 289 filtered out; finished in 0.34s
+
