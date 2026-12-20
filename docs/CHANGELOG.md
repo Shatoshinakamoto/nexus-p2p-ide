@@ -3,6 +3,16 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-20 - Pre-commit secret & key redaction check (roadmap D02, audit item #6)
+### Added
+- `core/src/precommit_secret_scan.rs`: scans the staged diff for secrets before a commit and refuses fail-closed. `scan_diff(diff)` is a pure, filesystem-free scanner that reuses `core::secret_redactor` (one source of truth for secret shapes) in two passes per file — per added line (precise line numbers for tokens/JWTs/Bearer/`key=value`) and over the file's whole added block (catches a multi-line PEM private-key block). `guarded_commit(repo, msg, SecretPolicy::Block|AllowWithOverride)` commits only when the scan is clean or the person explicitly overrides after seeing the findings; `scan_repo(repo)` runs the scan alone for the UI. Findings carry path, line, kind(s) and a **masked** preview — never the raw secret (CWE-532/200). No regex (CWE-1333); bounded findings/lines (CWE-400); fail-closed (CWE-693). No new dependency.
+- `docs/features/precommit-secret-scan.md`: feature page (data-flow diagram, threat model, usage, limitations).
+### Changed
+- `core/src/scm.rs`: added read-only `Repo::staged_diff()` (`git diff --cached -U0`, inheriting the module's hooks-off/cleared-env/bounded hardening) and a new `ScmError::SecretsStaged`. This wires the previously-unwired secret/key check into the commit path at the core level; the Source Control commit button calling `guarded_commit` is the app-side follow-up (`app/src-tauri` cannot build in the headless CI container).
+- Run (commit COMMIT_SHA): [core precommit_secret_scan unit tests](../HistoryTest/runs/RUN_FOLDER/RUN.md) — 9 passed, 0 failed.
+### Security
+- See [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--pre-commit-secret--key-redaction-check-roadmap-d02).
+
 ## 2026-12-20 - Gitignore-aware fast file indexing (roadmap D02, audit item #13)
 ### Added
 - `core/src/file_index.rs`: a gitignore-aware file index for an open workspace. `Gitignore` compiles `.gitignore` files (root and nested) and answers `is_ignored(path, is_dir)` with git's last-match-wins semantics; `build(ws, max_files)` walks the tree once through the `workspace.rs` cap-std handle and returns a bounded, sorted list of the non-ignored files. Supports the documented gitignore(5) subset (comments, blank lines, `!` negation, directory-only `/`, anchoring, basename patterns, `*`/`?`/`[...]` with ranges and `[!..]`, `**`, `\` escaping). No regular-expression engine — glob matching is a linear two-pointer scan and `**` recursion is capped — so a crafted pattern cannot cause catastrophic backtracking (ReDoS, CWE-1333). Hard caps on files, patterns, pattern length and `.gitignore` size (CWE-400/770). `.git` and every ignored subtree are pruned (never read), symlinked directories are never descended (CWE-59), and a `!` inside an ignored directory cannot re-include a file (git parent-exclusion rule). Pure `std` + the in-tree `workspace` module; **no new dependency**.
