@@ -1,0 +1,11 @@
+id: 2026-12-20_152855Z_command-risk_2f6703f
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 0.0
+commit: 2f6703f
+machine: cloud

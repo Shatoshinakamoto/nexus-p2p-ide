@@ -3,6 +3,17 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-20 - Per-command risk classification badges (roadmap D04, audit item #11)
+### Added
+- `core/src/command_risk.rs`: advisory `classify(argv) -> RiskReport` returning a risk level (`low`/`medium`/`high`) plus fixed, human-readable reasons, for the run-approval UI. Flags destructive filesystem use, privilege escalation, shell/eval, remote fetch, network egress, package installs (detected at `argv[0]` or `argv[1]` so `sudo apt-get install` is caught), git history rewrites, permission changes, secret-file reads and general-purpose interpreters. Deny-by-default: a program not on the read-only/build-tool allow-list, and an empty argv, are at least `medium` (never silently `low`). Linear, bounded scanning only — no regex (ReDoS-free, CWE-1333); reasons are static strings (no argument content echoed, CWE-532/200). `serde`-serializable; **no new dependency**.
+- `docs/features/command-risk-badges.md`: feature page (flow diagram, threat model, API, usage, limitations).
+### Changed
+- `core/src/lib.rs`: `pub mod command_risk;`.
+- Closes the audit's "no per-command risk badges" gap. Showing the badge on the Tauri approval prompt lives in `app/src-tauri` (cannot build headless) and is a follow-up; the classification library is verified here. This is advisory only — the per-run human approval gate and the sandbox runner remain the real controls.
+- Run (commit 2f6703f): [core command_risk unit tests](../HistoryTest/runs/2026-12-20_152855Z_command-risk_2f6703f/RUN.md) — 15 passed, 0 failed.
+### Security
+- See [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--per-command-risk-classification-badges-roadmap-d04).
+
 ## 2026-12-20 - One-click mission snapshot rollback (roadmap D02, audit item #3)
 ### Added
 - `core/src/mission_snapshot.rs`: capture + one-click rollback of a whole mission's workspace changes. `capture_paths(ws, mission_id, label, rels, now)` snapshots each named file's content + version (missing → `content:None`; non-UTF-8 → `skipped_binary`); `capture_tree` does a bounded whole-workspace scan. `restore(ws, &snap) -> RestoreReport` reverts each file to the snapshot: identical → `unchanged`, different → written back against the **current** version (`restored`), gone → `recreated`, a race → `conflicts` (left as-is, not clobbered, CWE-367). `created_files`/`restore_with_created` report mission-created files (`created_since`) — core has no delete API, so they are reported, never auto-deleted. Bounded by `MAX_SNAPSHOT_FILES=5000` + `MAX_SNAPSHOT_BYTES=64 MiB` (CWE-400/CWE-770). `MissionSnapshot` is `serde`-serializable. Pure `std` + `serde` + `crate::workspace`; **no new dependency**.
