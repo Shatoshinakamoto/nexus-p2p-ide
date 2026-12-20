@@ -3,6 +3,15 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-20 - Per-hunk edit acceptance & undo-after-accept (roadmap D03, audit items #1/#2)
+### Added
+- `core/src/edit_hunks.rs`: per-hunk partial acceptance of a proposed agent change and undo-after-accept snapshot restore. `compute_hunks(before, after)` is a line-level diff (common prefix/suffix trim + bounded LCS, `MAX_DIFF_LINES=4000`, large middle → one hunk); `apply_selected(before, hunks, accepted_ids)` rebuilds the file applying only selected hunks — **lossless** (line terminators preserved: accept-all reproduces `after` byte-for-byte, accept-none reproduces `before`). `accept_hunks(ws, &ProposedChange, ids, now, &mut SnapshotStore)` writes through the confined, version-checked `Workspace::write_text` and records an undo snapshot; `SnapshotStore::undo_last(ws)` restores the pre-accept content **only if the file is still what the accept produced** (else `WsError::Conflict`, snapshot kept — a later manual edit is never clobbered, CWE-367). Bounded snapshot memory (count cap + `DEFAULT_SNAPSHOT_BYTES=16 MiB`, CWE-400). Pure `std` + `serde` + `crate::workspace`; **no new dependency**.
+- `docs/features/per-hunk-accept-undo.md`: feature page (flow diagram, threat model, API, usage, limitations).
+### Changed
+- Closes the audit's "accepting a change is whole-file only" and "an accepted agent write cannot be rolled back" gaps. Wiring per-hunk checkboxes and an Undo button into the Tauri Accept dialog lives in `app/src-tauri` (cannot build headless) and is a follow-up; the library behaviour is what is verified here.
+- Run (commit 1318ca5): [core edit_hunks unit tests](../HistoryTest/runs/2026-12-20_145434Z_perhunk_1318ca5/RUN.md) — 9 passed, 0 failed.
+### Security
+- See [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--per-hunk-edit-acceptance--undo-after-accept-roadmap-d03).
 ## 2026-12-20 - Supply-chain & CVE diff gate hardening (roadmap D03/P08, audit item #8)
 ### Added
 - `core/src/supply_chain_gate.rs`: `scan_dependencies_against_db(path, text, &AdvisoryDb)` — a data-driven CVE gate that matches a manifest's declared Cargo/npm dependencies against an operator-supplied advisory database. `AdvisoryDb::from_json_verified(bytes, expected_sha256_hex)` loads the DB only after a constant-time SHA-256 digest check (NIST SI-7, CWE-345/CWE-494/CWE-208); `extract_dependencies` reads the `name = "x.y.z"` / `{ version = "…" }` and `"name": "x.y.z"` forms; a small audited SemVer comparator (`<`,`<=`,`>`,`>=`,`=`) matches `vulnerable_ranges`. Fail-closed: an advised package whose version cannot be parsed (range/git/path) is reported *Unverifiable — manual CVE review*, never silently passed (CWE-1035/CWE-937). Advisory `summary` text is control-character-stripped and length-capped before display (CWE-117). Reports only ids present in the DB; invents no CVE/score. **No new dependency** (comparator + hex are std).

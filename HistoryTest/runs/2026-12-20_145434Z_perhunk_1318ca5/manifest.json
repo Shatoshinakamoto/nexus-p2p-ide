@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "01f60d11189e203e502f57cc1d8aea7fb4e855f5735d0c4e30431f16bcc08acc",
+   "size": 1617
+  },
+  "command.txt": {
+   "sha256": "9e44497d7868488c229770e64cd3f8e4465e1f38aa4233e330b5ca0bef8a5a86",
+   "size": 94
+  },
+  "environment.md": {
+   "sha256": "5038913d0a8390b4cd8b745bdbee3b45dbb8ac3c725cfd60bab80678962b4446",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "ef634ea3c7c9919f934fa332bfa1b107093a5c7c87342a091fc21a10b29d2995",
+   "size": 959
+  },
+  "results/summary.txt": {
+   "sha256": "dad9ba9f4d4f25941697db2fdded11c3589717c4b0eb9bc9ac938f14e9594b40",
+   "size": 254
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3771931ad7e28598b660869ddc2f2acc037fd905ee9b028edb912bbf07f2f45a",
+  "run_id": "2026-12-20_143411Z_precommit_61b5968"
+ },
+ "run": {
+  "area": "perhunk",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "1318ca5",
+  "count_unit": "",
+  "date_utc": "2026-12-20T14:54:34Z",
+  "dirty": false,
+  "duration_s": 0.4,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-20_145434Z_perhunk_1318ca5",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Claude Opus 4.8",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "per-hunk accept & undo-after-accept unit tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

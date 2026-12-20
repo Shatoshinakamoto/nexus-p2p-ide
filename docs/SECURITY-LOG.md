@@ -2,6 +2,14 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-20 — Per-hunk edit acceptance & undo-after-accept (roadmap D03)
+- **Type:** hardening (new control; closes two MISSING audit controls, items #1/#2)
+- **CVE / CWE / advisory:** CWE-367 (version-checked write and undo so a concurrent/manual edit is never clobbered — the integrity gap being closed), CWE-22/CWE-59 (path confinement, enforced by `Workspace::write_text`), CWE-400 (bounded diff size + bounded snapshot memory), CWE-1333 (linear/bounded-DP matching, no backtracking regex), data-integrity (lossless line-terminator handling); NIST SP 800-53 SI-10 (input validation), SC-5 (resource availability), CM-3/CM-5 (reviewed, reversible change). No CVE (first-party design gap). No invented IDs.
+- **Severity:** no CVSS assigned (first-party, pre-release). The underlying gap: a developer could only accept an agent change whole-file and could not roll it back, so a bad accepted write had no safe undo.
+- **Affected:** `core/src/edit_hunks.rs` (p2p-ide-core); the whole-file accept path in `core/src/agent.rs` is unchanged and still available.
+- **What changed:** added line-level hunking, selective application, and a bounded in-memory undo snapshot store whose restore is gated on the file still being exactly what the accept produced.
+- **Why it is secure now:** partial acceptance and undo both write only through the confined, version-checked workspace path; undo refuses (Conflict) rather than overwrite a later edit; application is byte-for-byte lossless; all work is bounded. Formal compliance still requires independent assessment — these are controls, not a certification.
+- **Verification:** `cd core && cargo test --lib edit_hunks` — 9 passed, 0 failed; `cargo test --doc` clean; `cargo clippy --lib --all-targets -- -D warnings` clean; `cargo fmt -p p2p-ide-core -- --check` clean. HistoryTest run folder: `HistoryTest/runs/2026-12-20_145434Z_perhunk_1318ca5/`.
 ## 2026-12-20 — Supply-chain & CVE diff gate hardening (roadmap D03/P08)
 - **Type:** hardening + new control (fixes a bypassed detection rule and replaces a data-less "CVE gate" STUB; closes audit item #8)
 - **CVE / CWE / advisory:** CWE-78 (download piped to interpreter — the bypass being fixed), CWE-494 (code download without integrity check), CWE-95 (dynamic eval), CWE-250 (container privilege), CWE-798/CWE-312 (secret in source), CWE-1104 (unpinned component), CWE-1035/CWE-937 (known-vulnerable component), CWE-345/CWE-494 + CWE-208 (advisory-DB integrity via constant-time SHA-256), CWE-117/CWE-116 (advisory-text injection), CWE-400/CWE-1333 (bounded, regex-free matching); NIST SP 800-161 (C-SCRM), SI-7 (software integrity), SSDF PW.4/RV.1. No CVE (first-party control gap). No invented IDs or scores.
