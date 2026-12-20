@@ -10,7 +10,7 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 ### Changed
 - Hardened `UIDE-SC-02` download-pipe detection. The old two-substring rule (`"curl "`+`"| bash"`) was bypassed by `curl x|bash`, `| sudo bash`, `bash <(curl …)` and `wget -qO- …|sh` (2026-12-19 audit). It now tokenises the pipeline (stripping `sudo`/`env`/path/`-flags`, basenaming absolute-path interpreters) and detects process/command substitution and PowerShell `iex (iwr …)`, while not flagging local pipes (`echo x | bash`). `UIDE-SC-05` now matches any `-----BEGIN … PRIVATE KEY-----` variant; per-line/line-count work is bounded (CWE-400).
 - Wiring the gate into the Tauri *Accept and save* dialog and shipping/refreshing the advisory DB are app-side follow-ups (the `core` crate builds headless, the shell does not).
-- Run (commit COMMIT_SHA): [core supply_chain_gate unit tests](../HistoryTest/runs/RUN_FOLDER/RUN.md) — 10 passed, 0 failed.
+- Run (commit 44db512): [core supply_chain_gate unit tests](../HistoryTest/runs/2026-12-20_144404Z_supply-chain_44db512/RUN.md) — 10 passed, 0 failed.
 ### Security
 - See [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--supply-chain--cve-diff-gate-hardening-roadmap-d03p08).
 
