@@ -101,6 +101,36 @@ let report = SignedProvenance::verify_and_check(&bytes, &expected_pub, download_
 assert!(report.ok()); // signature + every artifact digest verified
 ```
 
+### 4.1 From the command line (`nexus-sbom`)
+
+The same primitives are exposed as a tested CLI so CI and operators need no Rust glue. See [`commands/nexus-sbom.md`](../commands/nexus-sbom.md) for every flag.
+
+```bash
+# Build the tool (GUI-free core crate):
+cargo build --manifest-path core/Cargo.toml --release --bin nexus-sbom
+
+# Attest a directory of release assets; prints "signed; public_key=<base64>".
+./core/target/release/nexus-sbom attest \
+  --root release-assets --tag v1.2.3 \
+  --builder "github-actions://OWNER/REPO/.github/workflows/release.yml@SHA" \
+  --invocation "https://github.com/OWNER/REPO/actions/runs/RUN_ID" \
+  --key-dir "$RUNNER_TEMP/provkeys" \
+  --out-sbom release-assets/sbom.cyclonedx.json \
+  --out-prov release-assets/provenance.intoto.json \
+  app-linux.tar.gz app-win.zip SHA256SUMS.txt
+
+# Verify against the pinned public key (exit 0 ok, 3 on any mismatch).
+./core/target/release/nexus-sbom verify \
+  --root release-assets --prov release-assets/provenance.intoto.json \
+  --pub "$(cat release-assets/provenance-public-key.txt)"
+```
+
+### 4.2 Release-workflow wiring
+
+`.github/workflows/release.yml` (`attach-release` job) now builds `nexus-sbom` from the just-tested checkout and, when the repository secret `PROVENANCE_SIGNING_SEED_B64` is set, attests every published asset and uploads `sbom.cyclonedx.json`, `provenance.intoto.json` and `provenance-public-key.txt` alongside the archives. When the secret is unset (forks, unconfigured repos) the step skips signing with a notice and the release still ships `SHA256SUMS.txt`. The secret and the key file are documented in [`configuration/release-signing.md`](../configuration/release-signing.md).
+
+The workflow is **tag-triggered** (`on: push: tags: v*`), so the signing path is not exercised by pull-request CI; the CLI it calls, however, is fully unit-tested in the `core` gate (see §8) and was smoke-tested end-to-end (attest -> verify -> tamper-detect) before merge.
+
 ## 5. Dependencies
 
 | Name | Version | Purpose | CVE check |
@@ -115,7 +145,8 @@ No dependency was added. Verify with `cargo tree -p p2p-ide-core` and `cargo aud
 
 ## 6. Limitations and known risks
 
-- The SLSA *level* this attestation can claim depends on the build platform's isolation; this module provides the signed provenance and SBOM, not a hardened builder. The release-workflow wiring (generate at build, publish the signer's public key, verify in an installer) is a follow-up; the library is verified here.
+- The SLSA *level* this attestation can claim depends on the build platform's isolation; this module provides the signed provenance and SBOM, not a hardened builder. The release-workflow wiring (generate at build, publish the signer's public key) is now in place (§4.2); verifying the attestation inside the installer/updater is the remaining follow-up.
+- The provenance is only as trustworthy as the signing key. `PROVENANCE_SIGNING_SEED_B64` must be a real repository secret with restricted access; a leaked seed lets an attacker mint attestations that verify. Rotate by setting a new seed and re-publishing the new public key.
 - Provenance binds artifacts to a *key*, not to an identity; trust in the key is established out of band (pin the published key, or anchor it to a keyless/OIDC identity later).
 - The SBOM currently enumerates installed extensions and any explicit components; it does not yet walk the Rust dependency graph (that needs a lockfile parser, a contained follow-up).
 

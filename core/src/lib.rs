@@ -64,6 +64,7 @@ pub mod routing;
 pub mod routing_pages;
 pub mod runner;
 pub mod sbom;
+pub mod sbom_cli;
 pub mod scm;
 /// Masks secrets/API keys in text before a transcript is stored (roadmap D05, CWE-312/532).
 pub mod secret_redactor;

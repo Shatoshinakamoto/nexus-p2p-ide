@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "fd10a63b4c494b885dea594083ddf24230d9f279fe5eca83e1435acaa3e57448",
+   "size": 1748
+  },
+  "command.txt": {
+   "sha256": "bba9889554019534c4333ac33048376be0242733324c73fa1f43b0fafbb25781",
+   "size": 149
+  },
+  "environment.md": {
+   "sha256": "78932f02635c80f59880bc0679431dad07f143ecb76319d4cbb7cd8c356e772c",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "2833dcdcadbfce63d776b6ab9881fa9c32d1a3361bc7ff375bda94d44c10c14b",
+   "size": 827
+  },
+  "results/summary.txt": {
+   "sha256": "99bf659cec3612c8d6c226c94770c2825304709dc9d296670211c1fe94afbac0",
+   "size": 255
+  }
+ },
+ "previous": {
+  "manifest_sha256": "637a4fc6f319e9ddd3c7dc3c69289f4a2c661b86773c8cc6596058eff3d85afe",
+  "run_id": "2026-12-20_161215Z_symbol-outline_1cf2683"
+ },
+ "run": {
+  "area": "sbom-cli",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "6735625",
+  "count_unit": "",
+  "date_utc": "2026-12-20T16:30:05Z",
+  "dirty": false,
+  "duration_s": 0.3,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-20_163005Z_sbom-cli_6735625",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Claude Opus 4.8",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "nexus-sbom CLI unit tests + end-to-end attest/verify smoke",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
