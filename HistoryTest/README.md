@@ -152,6 +152,7 @@ This repository started on 2026-11-17; every run since then is here.
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-20 15:28:55 | command-risk | `2f6703f` | pass | [core command_risk: per-command risk classification badges (D04, audit #11)](runs/2026-12-20_152855Z_command-risk_2f6703f/RUN.md) |
+| 2026-12-20 15:22:06 | exec-receipt | `17a5a63` | pass | [core exec_receipt: signed execution receipt archival (D04, audit #10)](runs/2026-12-20_152206Z_exec-receipt_17a5a63/RUN.md) |
 | 2026-12-20 15:10:29 | mission-snapshot | `5b21c2d` | pass | [mission snapshot rollback unit tests](runs/2026-12-20_151029Z_mission-snapshot_5b21c2d/RUN.md) |
 | 2026-12-20 14:54:34 | perhunk | `1318ca5` | pass | [per-hunk accept & undo-after-accept unit tests](runs/2026-12-20_145434Z_perhunk_1318ca5/RUN.md) |
 | 2026-12-20 14:44:04 | supply-chain | `44db512` | pass | [supply-chain & CVE diff gate unit tests](runs/2026-12-20_144404Z_supply-chain_44db512/RUN.md) |
