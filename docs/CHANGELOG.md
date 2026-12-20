@@ -3,6 +3,16 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-20 - Tamper-evident activity audit hash chain (roadmap D02, audit item #4)
+### Added
+- `core/src/audit_chain.rs`: an append-only, SHA-256 hash-chained JSON-lines activity audit log. Each record carries the hash of the record before it over a length-prefixed, domain-separated pre-image, so editing, deleting or reordering any past event breaks the chain and `verify_file`/`verify_records` report how far the intact prefix extends (NIST AU-9/AU-10). `AuditChain::open` verifies an existing file end to end and **fails closed** (`AuditError::BrokenChain`) rather than appending onto tampered history (CWE-345). Labels are validated against control bytes/NUL and length (CWE-117/400/20); only `event`/`kind`/`seq`/`time`/hashes are stored, never paths or secrets (CWE-532/200). Pure std + `sha2`/`serde` (already deps); no new dependency.
+- `docs/features/activity-audit-chain.md`: feature page (overview, data flow, threat model, usage, limitations).
+### Changed
+- This replaces the previous audit sink — a single `eprintln!` in the Tauri shell (`app/src-tauri/src/main.rs`) — with a tamper-evident backing store. The shell's `audit(event, kind)` vocabulary is mirrored as constants so routing the sink through the chain is a one-line change per call site; that wiring lands separately because `app/src-tauri` cannot build in the headless CI container (no WebKit/GTK).
+- Run (commit 3fa4324): [core audit_chain unit tests](../HistoryTest/runs/2026-12-20_133125Z_audit-chain_3fa4324/RUN.md) — 10 passed, 0 failed.
+### Security
+- See [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--tamper-evident-activity-audit-hash-chain-roadmap-d02).
+
 ## 2026-12-19 - Collaborative-room security audit fixes
 ### Fixed
 - `core/src/stun_collab.rs`: removed `password_sha256` from the published `CollabRoomAdvert` (an unsalted SHA-256 verifier published in open room listings — offline brute force, CWE-916/759/200). Password verification moves host-side; the advert now carries only `password_required` and routes by invite code.
