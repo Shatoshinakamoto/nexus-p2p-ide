@@ -32,6 +32,7 @@ pub mod electron_host;
 pub mod ext_detail;
 pub mod ext_net;
 pub mod extensions;
+pub mod file_index;
 pub mod folder_explain;
 pub mod gateways;
 pub mod gwapi;
@@ -52,6 +53,8 @@ pub mod routing;
 pub mod routing_pages;
 pub mod runner;
 pub mod scm;
+/// Masks secrets/API keys in text before a transcript is stored (roadmap D05, CWE-312/532).
+pub mod secret_redactor;
 pub mod settings_io;
 pub mod settings_share;
 pub mod store;
