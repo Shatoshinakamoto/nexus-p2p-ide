@@ -2,6 +2,15 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-20 — One-click mission snapshot rollback (roadmap D02)
+- **Type:** hardening (new control; closes a MISSING audit control, item #3)
+- **CVE / CWE / advisory:** CWE-367 (restore writes are version-checked so a concurrent/manual edit is reported, not clobbered — the integrity gap being closed), CWE-22/CWE-59 (path confinement, via `Workspace`), CWE-400/CWE-770 (bounded file count + byte budget), data-integrity (byte-for-byte capture/restore); NIST SP 800-53 CM-3/CM-5 (reviewed, reversible change), SC-5 (resource availability), SI-10 (input validation). No CVE (first-party design gap). No invented IDs.
+- **Severity:** no CVSS assigned (first-party, pre-release). The gap: an Autopilot/Auto-Improve mission could change many files with no single-action undo, so a bad mission had to be unwound file-by-file.
+- **Affected:** `core/src/mission_snapshot.rs` (p2p-ide-core); consumers are the (follow-up) app mission UI.
+- **What changed:** added labelled capture of the pre-mission workspace state (explicit file set or bounded tree scan) and a one-call restore that reverts/recreates files to the snapshot, version-checked, reporting conflicts, mission-created files (core cannot delete) and errors.
+- **Why it is secure now:** every read/write is confined and version-checked by the workspace; a developer's edit made during the restore is reported as a conflict rather than overwritten; capture and restore are bounded; the report's `is_clean()` is false while anything (conflicts, created-since, errors) remains, so the UI cannot present an incomplete rollback as complete. Formal compliance still requires independent assessment — these are controls, not a certification.
+- **Verification:** `cd core && cargo test --lib mission_snapshot` — 7 passed, 0 failed; `cargo test --doc` clean; `cargo clippy --lib --all-targets -- -D warnings` clean; `cargo fmt -p p2p-ide-core -- --check` clean. HistoryTest run folder: `HistoryTest/runs/RUN_FOLDER/`.
+
 ## 2026-12-20 — Per-hunk edit acceptance & undo-after-accept (roadmap D03)
 - **Type:** hardening (new control; closes two MISSING audit controls, items #1/#2)
 - **CVE / CWE / advisory:** CWE-367 (version-checked write and undo so a concurrent/manual edit is never clobbered — the integrity gap being closed), CWE-22/CWE-59 (path confinement, enforced by `Workspace::write_text`), CWE-400 (bounded diff size + bounded snapshot memory), CWE-1333 (linear/bounded-DP matching, no backtracking regex), data-integrity (lossless line-terminator handling); NIST SP 800-53 SI-10 (input validation), SC-5 (resource availability), CM-3/CM-5 (reviewed, reversible change). No CVE (first-party design gap). No invented IDs.

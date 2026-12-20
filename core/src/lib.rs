@@ -44,6 +44,8 @@ pub mod licence;
 pub mod localbox;
 pub mod long_run;
 pub mod mcp_tools;
+/// D02: one-click mission snapshot capture and version-checked rollback of a whole mission's file changes.
+pub mod mission_snapshot;
 pub mod nexus;
 pub mod nexus_node;
 pub mod node_host;

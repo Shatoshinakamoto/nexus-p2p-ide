@@ -3,6 +3,16 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-20 - One-click mission snapshot rollback (roadmap D02, audit item #3)
+### Added
+- `core/src/mission_snapshot.rs`: capture + one-click rollback of a whole mission's workspace changes. `capture_paths(ws, mission_id, label, rels, now)` snapshots each named file's content + version (missing → `content:None`; non-UTF-8 → `skipped_binary`); `capture_tree` does a bounded whole-workspace scan. `restore(ws, &snap) -> RestoreReport` reverts each file to the snapshot: identical → `unchanged`, different → written back against the **current** version (`restored`), gone → `recreated`, a race → `conflicts` (left as-is, not clobbered, CWE-367). `created_files`/`restore_with_created` report mission-created files (`created_since`) — core has no delete API, so they are reported, never auto-deleted. Bounded by `MAX_SNAPSHOT_FILES=5000` + `MAX_SNAPSHOT_BYTES=64 MiB` (CWE-400/CWE-770). `MissionSnapshot` is `serde`-serializable. Pure `std` + `serde` + `crate::workspace`; **no new dependency**.
+- `docs/features/mission-snapshot-rollback.md`: feature page (flow diagram, threat model, API, usage, limitations).
+### Changed
+- Closes the audit's "no one-click mission rollback" gap. Persisting the snapshot across restarts and an Undo-mission button live in `app/src-tauri` (cannot build headless) and are a follow-up; the library behaviour is verified here.
+- Run (commit COMMIT_SHA): [core mission_snapshot unit tests](../HistoryTest/runs/RUN_FOLDER/RUN.md) — 7 passed, 0 failed.
+### Security
+- See [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--one-click-mission-snapshot-rollback-roadmap-d02).
+
 ## 2026-12-20 - Per-hunk edit acceptance & undo-after-accept (roadmap D03, audit items #1/#2)
 ### Added
 - `core/src/edit_hunks.rs`: per-hunk partial acceptance of a proposed agent change and undo-after-accept snapshot restore. `compute_hunks(before, after)` is a line-level diff (common prefix/suffix trim + bounded LCS, `MAX_DIFF_LINES=4000`, large middle → one hunk); `apply_selected(before, hunks, accepted_ids)` rebuilds the file applying only selected hunks — **lossless** (line terminators preserved: accept-all reproduces `after` byte-for-byte, accept-none reproduces `before`). `accept_hunks(ws, &ProposedChange, ids, now, &mut SnapshotStore)` writes through the confined, version-checked `Workspace::write_text` and records an undo snapshot; `SnapshotStore::undo_last(ws)` restores the pre-accept content **only if the file is still what the accept produced** (else `WsError::Conflict`, snapshot kept — a later manual edit is never clobbered, CWE-367). Bounded snapshot memory (count cap + `DEFAULT_SNAPSHOT_BYTES=16 MiB`, CWE-400). Pure `std` + `serde` + `crate::workspace`; **no new dependency**.
