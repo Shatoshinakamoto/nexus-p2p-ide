@@ -3,6 +3,17 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-20 - SLSA provenance and SBOM (roadmap P12, audit item #17)
+### Added
+- `core/src/sbom.rs`: generate a CycloneDX 1.5 SBOM and a signed SLSA provenance attestation for what the IDE ships or installs. `Sbom::from_installed_extensions(&[Installed])` / `Sbom::new(components)` validate, de-duplicate and sort components (deterministic, diffable), rejecting floating versions (`"latest"`), bad digests and bad purls; a local unverified `.vsix` gets no hash/purl and `verified_publisher = false` (truthful provenance). `to_cyclonedx_json()` emits the SBOM; `digest()` is its content hash. `Subject::for_file(root, rel)` hashes a release artifact (path-confined, symlink-refused, size-capped). `ProvenanceBuilder::new(build_type, builder_id).build(subjects, resolved, finished_on)` builds an in-toto Statement v1 with an SLSA provenance v1 predicate (refuses a statement with no subject). `ProvenanceSigner::{generate, from_seed, load_or_create(data_dir)}` is an Ed25519 identity (persisted owner-only, atomically); `sign(&statement)` yields a `SignedProvenance`. `SignedProvenance::verify_and_check(bytes, &expected_pub, root)` parses, verifies the signature against the pinned key (embedded key must equal expected key - a regenerated/re-signed attestation is rejected), then re-hashes every subject file and returns a `SubjectReport` whose `ok()` is true only when nothing drifted. Domain-separated, length-prefixed signing pre-image; bounded parse size and component/subject counts. All deps already present; **no new dependency**.
+- `docs/features/slsa-provenance-sbom.md`: feature page (flow diagram, threat model, API, usage, limitations).
+### Changed
+- `core/src/lib.rs`: `pub mod sbom;`.
+- Closes the audit's "SLSA-Provenance-SBOM MISSING" gap and adds the verification half of the "Signed Release Checksums & SBOMs" item. Wiring the release workflow to emit the SBOM + signed provenance and publish the signer's public key lives in CI/`app` and is a contained follow-up; the library is verified here.
+- Run (commit `b8d309f`): [core sbom unit tests](../HistoryTest/runs/2026-12-20_160032Z_sbom_b8d309f/RUN.md) — 16 passed, 0 failed.
+### Security
+- See `docs/SECURITY-LOG.md` (2026-12-20 — SLSA provenance and SBOM).
+
 ## 2026-12-20 - Zero-trust startup integrity self-check (roadmap D08, audit item #15)
 ### Added
 - `core/src/startup_integrity.rs`: a signed baseline manifest of critical files (`rel`, SHA-256, `len`) and a fail-closed startup check. `IntegrityManifest::build(root, rels, now)` hashes each file (symlink-refused, bounded, path-confined), sorts entries; `sign(&SigningKey)` wraps it as a `SignedManifest` (Ed25519 over a domain-separated, length-prefixed pre-image). `SignedManifest::verify(&expected_pubkey)` refuses the manifest unless it is signed by the key the app trusts (a regenerated baseline under another key is rejected); `verify_and_check(bytes, &expected, root)` parses, verifies the signature, then re-hashes every file and returns an `IntegrityReport` (`matched`/`missing`/`changed`/`unreadable`) whose `ok()` is true only when nothing drifted. Strict bounded parsing, duplicate-path rejection, paths/secrets kept out of errors. All deps already present; **no new dependency**.

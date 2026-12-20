@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "29c8975841d6dc0f73dc24265f5cda606cb6e28d3a9b8252f856e3d41abef472",
+   "size": 1587
+  },
+  "command.txt": {
+   "sha256": "b3062b807c3254efa80965719e59d193ff233354af633cd95148326b0a3ac437",
+   "size": 104
+  },
+  "environment.md": {
+   "sha256": "a3ad1b87a996f9833b941894c40380b2e5050dc74ae77e922e2126904c812e8f",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "80526728ddbaa91760e157e1c34f5246fcb76b3b600ca6d75fdeb7ed7c61b07b",
+   "size": 1372
+  },
+  "results/summary.txt": {
+   "sha256": "37db522218c09baa975e56e88fa9684a09691deab2621521e9febbea65d6add9",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d56caf591b7160fbce462074ceaffb2c0a88735e7b847bc1ad43f5f4bfd9111c",
+  "run_id": "2026-12-20_154805Z_startup-integrity_a08c8bd"
+ },
+ "run": {
+  "area": "sbom",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "b8d309f",
+  "count_unit": "",
+  "date_utc": "2026-12-20T16:00:32Z",
+  "dirty": false,
+  "duration_s": 0.2,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-20_160032Z_sbom_b8d309f",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Claude Opus 4.8",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "SLSA provenance + CycloneDX SBOM (core::sbom)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
