@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "89aabfadfc975eef3b8bf62cf0f06b065f9dc8ffd4a3ab55e086af468a6e0185",
+   "size": 1884
+  },
+  "command.txt": {
+   "sha256": "be4f53cfb03ce4c5d2bf6d38cac0f248b051c2398622e101a69a42760806d573",
+   "size": 68
+  },
+  "environment.md": {
+   "sha256": "0ea280e3a90f84e645d7b6e8c21f71efc87bd71dabc550220fa764cd7421549c",
+   "size": 207
+  },
+  "logs/output.log": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  "results/summary.txt": {
+   "sha256": "5df432f874d90a29a1f69c672c1d0fa22d22ab45622ddc025531d6f2f9b263e0",
+   "size": 264
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b90c3b156a09ada298fa24b2e2b989ced93e5d42a63bf0008eadb4090ff62a8e",
+  "run_id": "2026-12-20_154004Z_ext-lockfile_04f7760"
+ },
+ "run": {
+  "area": "startup-integrity",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "a08c8bd",
+  "count_unit": "",
+  "date_utc": "2026-12-20T15:48:05Z",
+  "dirty": false,
+  "duration_s": 0.0,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-20_154805Z_startup-integrity_a08c8bd",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Claude Opus 4.8",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "core startup_integrity: zero-trust startup integrity self-check (D08, audit #15)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
