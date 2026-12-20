@@ -1,0 +1,11 @@
+id: 2026-12-20_154805Z_startup-integrity_a08c8bd
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 0.0
+commit: a08c8bd
+machine: cloud

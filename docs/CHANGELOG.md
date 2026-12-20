@@ -3,6 +3,17 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-20 - Zero-trust startup integrity self-check (roadmap D08, audit item #15)
+### Added
+- `core/src/startup_integrity.rs`: a signed baseline manifest of critical files (`rel`, SHA-256, `len`) and a fail-closed startup check. `IntegrityManifest::build(root, rels, now)` hashes each file (symlink-refused, bounded, path-confined), sorts entries; `sign(&SigningKey)` wraps it as a `SignedManifest` (Ed25519 over a domain-separated, length-prefixed pre-image). `SignedManifest::verify(&expected_pubkey)` refuses the manifest unless it is signed by the key the app trusts (a regenerated baseline under another key is rejected); `verify_and_check(bytes, &expected, root)` parses, verifies the signature, then re-hashes every file and returns an `IntegrityReport` (`matched`/`missing`/`changed`/`unreadable`) whose `ok()` is true only when nothing drifted. Strict bounded parsing, duplicate-path rejection, paths/secrets kept out of errors. All deps already present; **no new dependency**.
+- `docs/features/startup-integrity-check.md`: feature page (flow diagram, threat model, API, usage, limitations).
+### Changed
+- `core/src/lib.rs`: `pub mod startup_integrity;`.
+- Closes the audit's "no startup integrity self-check" gap. Choosing the critical-file set, embedding the trusted key, generating the manifest at release and calling `verify_and_check` on launch live in `app/src-tauri` (cannot build headless) and are a contained follow-up; the library is verified here.
+- Run (commit a08c8bd): [core startup_integrity unit tests](../HistoryTest/runs/2026-12-20_154805Z_startup-integrity_a08c8bd/RUN.md) — 11 passed, 0 failed.
+### Security
+- See [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--zero-trust-startup-integrity-self-check-roadmap-d08).
+
 ## 2026-12-20 - Reproducible extension lockfiles (roadmap D08, audit item #19)
 ### Added
 - `core/src/extension_lockfile.rs`: a lockfile that pins each installed Open VSX extension's exact `version` and the SHA-256 of the verified `.vsix` (plus `verified_publisher`), so a settings export can be reproduced and verified — closing the gap that export recorded ids only. `from_installed`/`from_store` build it (local side-loaded or hashless installs go to `skipped_local`, never pinned); `parse` validates size/schema/ids/versions/hex and rejects unknown fields and duplicate ids; `install_plan()` returns pinned `(id, version)` pairs (never `latest`); `diff_against_installed`/`verify_store` return a `LockDiff` (`satisfied`/`missing`/`version_mismatch`/`hash_mismatch`/`extra`) with `is_reproduced()` and `has_integrity_finding()` — a same-version hash mismatch is a distinct, high-severity integrity finding (possible tampering/substitution). `serde`-serializable; **no new dependency**.

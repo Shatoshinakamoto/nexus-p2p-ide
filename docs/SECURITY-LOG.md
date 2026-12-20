@@ -2,6 +2,15 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-20 — Zero-trust startup integrity self-check (roadmap D08)
+- **Type:** hardening (new control; closes a MISSING audit control, item #15)
+- **CVE / CWE / advisory:** CWE-345 (insufficient verification of data authenticity — files re-hashed against a signed baseline), CWE-347 (signature verification — Ed25519, embedded-key-pinned, regenerated baseline rejected), CWE-494 (integrity check before trusting loaded files), CWE-22/CWE-59 (relative-path confinement, symlink-refused reads), CWE-400 (per-file/entry/size caps), CWE-209/532/200 (no paths or secrets in errors). NIST SP 800-53 SI-7 and SI-7(1) (software/firmware/information integrity and its verification), IA-9 (service identification/authentication); FIPS 186-5 (Ed25519), FIPS 180-4 (SHA-256). No CVE (first-party design gap). No invented IDs.
+- **Severity:** no CVSS assigned (first-party, pre-release). The gap: critical app files were loaded at startup with no check that they matched a trusted baseline, so tampering or substitution went undetected.
+- **Affected:** `core/src/startup_integrity.rs` (p2p-ide-core); consumer is the (follow-up) app launch path.
+- **What changed:** added a signed baseline manifest of critical files and a fail-closed startup verifier that checks the signature against the app's trusted key, then re-hashes every file and reports drift.
+- **Why it is secure now:** the baseline's authenticity is pinned to a trusted public key (an attacker who tampers files and re-signs with their own key is rejected), every listed file is re-hashed and any mismatch fails the check closed, path handling is confined and symlink-safe, and reads are bounded. Formal compliance still requires independent assessment — these are controls, not a certification.
+- **Verification:** `cd core && cargo test --lib startup_integrity` — 11 passed, 0 failed; `cargo test --doc` clean; `cargo clippy --lib --all-targets -- -D warnings` clean; `cargo fmt -p p2p-ide-core -- --check` clean. HistoryTest run folder: `HistoryTest/runs/2026-12-20_154805Z_startup-integrity_a08c8bd/`.
+
 ## 2026-12-20 — Reproducible extension lockfiles (roadmap D08)
 - **Type:** hardening (new control; closes a MISSING audit control, item #19)
 - **CVE / CWE / advisory:** CWE-494 (download of code without integrity check — now version+SHA-256 pinned), CWE-345 (insufficient verification of authenticity — same-version hash mismatch is a distinct finding), CWE-829 (inclusion of functionality from an untrusted control sphere — pinned, verifiable set), CWE-20/CWE-400/CWE-694 (strict parsing, size/count caps, duplicate-id rejection), CWE-532/CWE-200/CWE-209 (ids-only output, fixed error messages). NIST SP 800-53 SI-7 (software/information integrity), CM-2 (baseline configuration); SSDF PS.2; SLSA; CISA Secure-by-Design. No CVE (first-party design gap). No invented IDs.
