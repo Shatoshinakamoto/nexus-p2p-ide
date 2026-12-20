@@ -3,6 +3,15 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-20 - Pre-commit secret & key redaction check (roadmap D02, audit item #6)
+### Added
+- `core/src/precommit_secret_scan.rs`: scans the staged diff for secrets before a commit and refuses fail-closed. `scan_diff(diff)` is a pure, filesystem-free scanner that reuses `core::secret_redactor` (one source of truth for secret shapes) in two passes per file — per added line (precise line numbers for tokens/JWTs/Bearer/`key=value`) and over the file's whole added block (catches a multi-line PEM private-key block). `guarded_commit(repo, msg, SecretPolicy::Block|AllowWithOverride)` commits only when the scan is clean or the person explicitly overrides after seeing the findings; `scan_repo(repo)` runs the scan alone for the UI. Findings carry path, line, kind(s) and a **masked** preview — never the raw secret (CWE-532/200). No regex (CWE-1333); bounded findings/lines (CWE-400); fail-closed (CWE-693). No new dependency.
+- `docs/features/precommit-secret-scan.md`: feature page (data-flow diagram, threat model, usage, limitations).
+### Changed
+- `core/src/scm.rs`: added read-only `Repo::staged_diff()` (`git diff --cached -U0`, inheriting the module's hooks-off/cleared-env/bounded hardening) and a new `ScmError::SecretsStaged`. This wires the previously-unwired secret/key check into the commit path at the core level; the Source Control commit button calling `guarded_commit` is the app-side follow-up (`app/src-tauri` cannot build in the headless CI container).
+- Run (commit 61b5968): [core precommit_secret_scan unit tests](../HistoryTest/runs/2026-12-20_143411Z_precommit_61b5968/RUN.md) — 9 passed, 0 failed.
+### Security
+- See [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--pre-commit-secret--key-redaction-check-roadmap-d02).
 ## 2026-12-20 - Per-workspace lock & multi-window lease (roadmap D01, audit item #12)
 ### Added
 - `core/src/workspace_lock.rs`: a per-workspace, cross-window advisory lease. `acquire(data_dir, root, window_id, pid, now)` claims a folder with `create_new` (O_CREAT|O_EXCL) so two windows cannot both hold it; a second window gets `LockError::Busy { holder_window, pid, age }` while the holder is live, and may take over once the holder stops renewing past `LEASE_TTL_SECS` (30 s). `Lease::renew` keeps it live and returns `Busy` if another window took over (fail closed, CWE-667); `Lease::release` frees it on clean close (ownership-checked). The lease lives in the app `data_dir` (shared across windows), **not** in the workspace, and is named by a hash of the canonical path (`projects::folder_key`) so no path/username/secret is stored (CWE-532/200). Symlinked lease files are refused (CWE-59); reads are bounded (CWE-400); the 128-bit window id comes from the OS CSPRNG (CWE-330); a backwards clock never makes a live lease look stale. Record updates are atomic (temp + rename). Pure `std` + `serde`/`serde_json`/`getrandom` (all existing deps); **no new dependency**.

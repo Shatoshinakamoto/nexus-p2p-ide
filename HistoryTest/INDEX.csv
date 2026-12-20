@@ -272,3 +272,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-20_134411Z_secret-redactor_b5bea4f,2026-12-20T13:44:11Z,secret-redactor,b5bea4f,claude/ide-transcript-redactor-1797773706,cloud container,pass,,,,core::secret_redactor + chats save-redaction tests (D05 transcript redactor)
 2026-12-20_135740Z_file-index_736bf45,2026-12-20T13:57:40Z,file-index,736bf45,,cloud container,pass,,,,core file_index unit tests (gitignore matcher + confined walk)
 2026-12-20_140510Z_workspace-lock_f86f049,2026-12-20T14:05:10Z,workspace-lock,f86f049,,cloud container,pass,,,,core workspace_lock unit tests (cross-window lease)
+2026-12-20_143411Z_precommit_61b5968,2026-12-20T14:34:11Z,precommit,61b5968,,cloud container,pass,,,,pre-commit secret & private-key gate unit + e2e tests
