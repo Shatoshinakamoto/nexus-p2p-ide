@@ -22,6 +22,8 @@ pub mod client;
 pub mod codexbox;
 /// Pillar B.5: Full collaborative STUN session, shared terminal logs, merge approvals, invite auth & endpoint broker.
 pub mod collab_session_engine;
+/// D04: advisory per-command risk classification (low/medium/high + reasons) for the run-approval UI.
+pub mod command_risk;
 pub mod container;
 pub mod context;
 pub mod dev_orch;

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "66fb55c78547496cd7ce5f200e4f1a515b902d662a335fe6dfe853fa36277418",
+   "size": 1821
+  },
+  "command.txt": {
+   "sha256": "be4f53cfb03ce4c5d2bf6d38cac0f248b051c2398622e101a69a42760806d573",
+   "size": 68
+  },
+  "environment.md": {
+   "sha256": "a1ce01499b640d63ba1012cd1916bc2c0ad29333af3e7bc96d5f31cc3495193e",
+   "size": 202
+  },
+  "logs/output.log": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  "results/summary.txt": {
+   "sha256": "69be670eb3f6f084f536f8c99857782ab4be61628f30f1fd192df797939ae0ef",
+   "size": 259
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ec3d5e6c88bdb7918e1c9ffe297664a032e06d0f542321d7a4abd0a116f4b34c",
+  "run_id": "2026-12-20_151029Z_mission-snapshot_5b21c2d"
+ },
+ "run": {
+  "area": "command-risk",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "2f6703f",
+  "count_unit": "",
+  "date_utc": "2026-12-20T15:28:55Z",
+  "dirty": false,
+  "duration_s": 0.0,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-20_152855Z_command-risk_2f6703f",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Claude Opus 4.8",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "core command_risk: per-command risk classification badges (D04, audit #11)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

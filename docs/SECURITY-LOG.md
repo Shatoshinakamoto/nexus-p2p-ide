@@ -2,6 +2,14 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-20 — Per-command risk classification badges (roadmap D04)
+- **Type:** hardening (new advisory control; closes a MISSING audit control, item #11)
+- **CVE / CWE / advisory:** CWE-1333 (no regex — linear scanning, no catastrophic backtracking), CWE-400 (bounded per-argument scan), CWE-532/CWE-200 (fixed static reason strings, no argument content echoed); NIST SP 800-53 AC-6 (least-privilege awareness; supports informed approval). This is a human-facing hint layered on the no-shell runner contract (CWE-78 is handled there, not here). No CVE (first-party design gap). No invented IDs.
+- **Severity:** no CVSS assigned (first-party, pre-release; advisory). The gap: the run-approval prompt showed only the raw argument list, with no summary of how risky a command is.
+- **Affected:** `core/src/command_risk.rs` (p2p-ide-core); consumer is the (follow-up) app approval UI.
+- **What changed:** added a conservative classifier that maps an argument list to `low`/`medium`/`high` with reasons, deny-by-default (unknown program / empty argv never `low`), so the person can give informed consent before approving a run.
+- **Why it is secure now:** the classifier is read-only (no execution, no I/O), fails safe (unrecognised tools are flagged, not vouched for), has no ReDoS surface, and leaks no argument content in its reasons. It is explicitly advisory — the per-run human approval gate and the sandbox runner remain the enforcement boundary, so a `low` badge authorises nothing. Formal compliance still requires independent assessment — this is a control, not a certification.
+- **Verification:** `cd core && cargo test --lib command_risk` — 15 passed, 0 failed; `cargo test --doc` clean; `cargo clippy --lib --all-targets -- -D warnings` clean; `cargo fmt -p p2p-ide-core -- --check` clean. HistoryTest run folder: `HistoryTest/runs/2026-12-20_152855Z_command-risk_2f6703f/`.
 ## 2026-12-20 — Signed execution receipt archival (roadmap D04)
 - **Type:** hardening (new control; closes a MISSING audit control, item #10)
 - **CVE / CWE / advisory:** CWE-347 (improper verification of a cryptographic signature — now Ed25519-signed), CWE-345 (insufficient verification of data authenticity — hash chain + signer-id-binds-key), CWE-694 (length-prefixed, domain-separated pre-image prevents field-boundary ambiguity), CWE-532/CWE-200 (no secrets at rest: command redacted, output only digested), CWE-400 (bounded reads/record count), CWE-59/CWE-276/CWE-330 (key file: symlink-refused, 0600, CSPRNG seed), CWE-367 (caller-supplied time, no signing-time TOCTOU), CWE-209 (generic errors). NIST SP 800-53 AU-9 (protection of audit information), AU-10 (non-repudiation), IA-9 (service identification/authentication), SC-12/SC-28 (key establishment & data at rest); FIPS 186-5 (Ed25519), FIPS 180-4 (SHA-256). No CVE (first-party design gap). No invented IDs.
