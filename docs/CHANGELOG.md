@@ -3,6 +3,16 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-20 - Per-workspace lock & multi-window lease (roadmap D01, audit item #12)
+### Added
+- `core/src/workspace_lock.rs`: a per-workspace, cross-window advisory lease. `acquire(data_dir, root, window_id, pid, now)` claims a folder with `create_new` (O_CREAT|O_EXCL) so two windows cannot both hold it; a second window gets `LockError::Busy { holder_window, pid, age }` while the holder is live, and may take over once the holder stops renewing past `LEASE_TTL_SECS` (30 s). `Lease::renew` keeps it live and returns `Busy` if another window took over (fail closed, CWE-667); `Lease::release` frees it on clean close (ownership-checked). The lease lives in the app `data_dir` (shared across windows), **not** in the workspace, and is named by a hash of the canonical path (`projects::folder_key`) so no path/username/secret is stored (CWE-532/200). Symlinked lease files are refused (CWE-59); reads are bounded (CWE-400); the 128-bit window id comes from the OS CSPRNG (CWE-330); a backwards clock never makes a live lease look stale. Record updates are atomic (temp + rename). Pure `std` + `serde`/`serde_json`/`getrandom` (all existing deps); **no new dependency**.
+- `docs/features/workspace-lease.md`: feature page (overview, sequence diagram, threat model, API, usage, limitations).
+### Changed
+- This closes the audit's "two windows can edit the same folder" gap (lost update, CWE-367). Calling `acquire` on folder-open, `renew` on a timer and `release` on close lives partly in `app/src-tauri` (which cannot build in the headless CI container); that wiring is a follow-up — the library behaviour is what is verified here.
+- Run (commit COMMIT_SHA): [core workspace_lock unit tests](../HistoryTest/runs/RUN_FOLDER/RUN.md) — 10 passed, 0 failed.
+### Security
+- See [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--per-workspace-lock--multi-window-lease-roadmap-d01).
+
 ## 2026-12-20 - Tamper-evident activity audit hash chain (roadmap D02, audit item #4)
 ### Added
 - `core/src/audit_chain.rs`: an append-only, SHA-256 hash-chained JSON-lines activity audit log. Each record carries the hash of the record before it over a length-prefixed, domain-separated pre-image, so editing, deleting or reordering any past event breaks the chain and `verify_file`/`verify_records` report how far the intact prefix extends (NIST AU-9/AU-10). `AuditChain::open` verifies an existing file end to end and **fails closed** (`AuditError::BrokenChain`) rather than appending onto tampered history (CWE-345). Labels are validated against control bytes/NUL and length (CWE-117/400/20); only `event`/`kind`/`seq`/`time`/hashes are stored, never paths or secrets (CWE-532/200). Pure std + `sha2`/`serde` (already deps); no new dependency.
