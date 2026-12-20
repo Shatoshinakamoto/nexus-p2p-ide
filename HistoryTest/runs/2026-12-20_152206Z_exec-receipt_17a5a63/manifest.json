@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "1dd7430c4a0377a4629ade6bdb5e406fdd06961c348f6df4996e4f122a09aeb2",
+   "size": 1875
+  },
+  "command.txt": {
+   "sha256": "be4f53cfb03ce4c5d2bf6d38cac0f248b051c2398622e101a69a42760806d573",
+   "size": 68
+  },
+  "environment.md": {
+   "sha256": "fb23b3d6e8526365e0479824e83be98894d963c91e239ea7f1d2bdc9ed5696e1",
+   "size": 202
+  },
+  "logs/output.log": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  "results/summary.txt": {
+   "sha256": "eebb4eab68ddbe4369c2b9aedef9a32ac999234606a0358c73487495c92d5132",
+   "size": 259
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ec3d5e6c88bdb7918e1c9ffe297664a032e06d0f542321d7a4abd0a116f4b34c",
+  "run_id": "2026-12-20_151029Z_mission-snapshot_5b21c2d"
+ },
+ "run": {
+  "area": "exec-receipt",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "17a5a63",
+  "count_unit": "",
+  "date_utc": "2026-12-20T15:22:06Z",
+  "dirty": false,
+  "duration_s": 0.0,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-20_152206Z_exec-receipt_17a5a63",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Claude Opus 4.8",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "core exec_receipt: signed execution receipt archival (D04, audit #10)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -3,6 +3,17 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-20 - Signed execution receipt archival (roadmap D04, audit item #10)
+### Added
+- `core/src/exec_receipt.rs`: an append-only, signed, hash-chained archive of command/test executions. `ExecOutcome::from_parts(argv, cwd, exit_code, duration_ms, stdout, stderr)` builds the recorded facts — the command is the joined argv redacted via `core::secret_redactor` and length-capped, and stdout/stderr are reduced to SHA-256 digests (never stored verbatim). `ReceiptSigner` holds an Ed25519 key (`from_seed`, `generate`, or `load_or_create(data_dir)` persisting one owner-only, atomically-created, symlink-refused key file). `ReceiptArchive::open(path)` verifies the whole file end to end and **fails closed** (`Broken { verified }`) rather than appending onto tampered history; `append(signer, outcome, now_unix)` signs and appends a record chained to the tip (caller-supplied time, deterministic). `verify_records` / `verify_file` return records only when the chain is fully intact; `verify_file_signed_by(path, signer_id)` additionally pins the archive to one signer (non-repudiation). Each record carries `signer_pub`, a 40-hex `signer_id`, the base64 `sig`, `prev_hash` and `record_hash`. All dependencies already in the tree; **no new dependency**.
+- `docs/features/signed-execution-receipts.md`: feature page (flow diagram, threat model, API, usage, limitations).
+### Changed
+- `core/src/lib.rs`: `pub mod exec_receipt;`.
+- Closes the audit's "no signed execution receipts" gap. Appending a receipt after every run and a receipts viewer live in `app/src-tauri` (cannot build headless) and are a follow-up; the library behaviour is verified here.
+- Run (commit 17a5a63): [core exec_receipt unit tests](../HistoryTest/runs/2026-12-20_152206Z_exec-receipt_17a5a63/RUN.md) — 14 passed, 0 failed.
+### Security
+- See [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--signed-execution-receipt-archival-roadmap-d04).
+
 ## 2026-12-20 - One-click mission snapshot rollback (roadmap D02, audit item #3)
 ### Added
 - `core/src/mission_snapshot.rs`: capture + one-click rollback of a whole mission's workspace changes. `capture_paths(ws, mission_id, label, rels, now)` snapshots each named file's content + version (missing → `content:None`; non-UTF-8 → `skipped_binary`); `capture_tree` does a bounded whole-workspace scan. `restore(ws, &snap) -> RestoreReport` reverts each file to the snapshot: identical → `unchanged`, different → written back against the **current** version (`restored`), gone → `recreated`, a race → `conflicts` (left as-is, not clobbered, CWE-367). `created_files`/`restore_with_created` report mission-created files (`created_since`) — core has no delete API, so they are reported, never auto-deleted. Bounded by `MAX_SNAPSHOT_FILES=5000` + `MAX_SNAPSHOT_BYTES=64 MiB` (CWE-400/CWE-770). `MissionSnapshot` is `serde`-serializable. Pure `std` + `serde` + `crate::workspace`; **no new dependency**.

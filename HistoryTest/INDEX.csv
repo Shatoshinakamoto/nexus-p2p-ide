@@ -276,3 +276,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-20_144404Z_supply-chain_44db512,2026-12-20T14:44:04Z,supply-chain,44db512,,cloud container,pass,,,,supply-chain & CVE diff gate unit tests
 2026-12-20_145434Z_perhunk_1318ca5,2026-12-20T14:54:34Z,perhunk,1318ca5,,cloud container,pass,,,,per-hunk accept & undo-after-accept unit tests
 2026-12-20_151029Z_mission-snapshot_5b21c2d,2026-12-20T15:10:29Z,mission-snapshot,5b21c2d,,cloud container,pass,,,,mission snapshot rollback unit tests
+2026-12-20_152206Z_exec-receipt_17a5a63,2026-12-20T15:22:06Z,exec-receipt,17a5a63,,cloud container,pass,,,,"core exec_receipt: signed execution receipt archival (D04, audit #10)"
