@@ -1,35 +1,33 @@
 //! File: core/src/supply_chain_gate.rs
 //! Purpose: `UIDE-7` Pre-Accept Cryptographic Supply-Chain & Security Diff Gate for NEXUS P2P IDE.
-//!          Scans proposed agent edits (`Cargo.toml`, `package.json`, `Dockerfile`, shell/source)
-//!          before the developer clicks "Accept and save" and flags dangerous patterns, and matches
-//!          declared dependencies against an operator-supplied, integrity-verified advisory database
-//!          (RUSTSEC / GHSA / CVE ids) so a known-vulnerable version is caught before acceptance.
+//! Scans proposed agent edits (`Cargo.toml`, `package.json`, `Dockerfile`, shell/source) before the
+//! developer clicks "Accept and save" and flags dangerous patterns, and matches declared dependencies
+//! against an operator-supplied, integrity-verified advisory database (RUSTSEC / GHSA / CVE ids) so a
+//! known-vulnerable version is caught before acceptance.
 //!
-//!          Two independent entry points:
-//!            * `scan_proposed_diff(path, text)` — pattern gate over proposed file content:
-//!                - Unpinned wildcard / `latest` dependency versions   (CWE-494 / CWE-1104)
-//!                - Download-piped-to-interpreter in any shell form     (CWE-78 / CWE-494)
-//!                - Dynamic code execution (`eval(`, `new Function(`)   (CWE-95)
-//!                - Privileged container / host-network directives      (CWE-250)
-//!                - Private-key material pasted into a diff             (CWE-798 / CWE-312)
-//!            * `scan_dependencies_against_db(path, text, &AdvisoryDb)` — data-driven CVE match of the
-//!              manifest's declared dependencies against vulnerable version ranges.
+//! Two independent entry points.
+//! `scan_proposed_diff(path, text)` is the pattern gate over proposed file content: unpinned wildcard /
+//! `latest` dependency versions (CWE-494 / CWE-1104); download-piped-to-interpreter in any shell form
+//! (CWE-78 / CWE-494); dynamic code execution `eval(` / `new Function(` (CWE-95); privileged container /
+//! host-network directives (CWE-250); private-key material pasted into a diff (CWE-798 / CWE-312).
+//! `scan_dependencies_against_db(path, text, &AdvisoryDb)` is the data-driven CVE match of the manifest's
+//! declared dependencies against vulnerable version ranges.
 //!
 //! Trust boundaries: `relative_path` and `proposed_text` are UNTRUSTED agent/LLM output; the advisory
-//!   database is operator-controlled but its bytes are treated as untrusted until the SHA-256 digest is
-//!   verified. Nothing here executes or fetches anything — it only classifies text (no network, no shell).
+//! database is operator-controlled but its bytes are treated as untrusted until the SHA-256 digest is
+//! verified. Nothing here executes or fetches anything - it only classifies text (no network, no shell).
 //!
 //! Security Controls: CWE-78 (OS command injection in installer scripts), CWE-95 (eval), CWE-250
-//!   (privilege), CWE-494 (download of code without integrity check), CWE-798/CWE-312 (secret in source),
-//!   CWE-1104 (unmaintained/unpinned component), CWE-1035/CWE-937 (known-vulnerable dependency),
-//!   CWE-345/CWE-494 (advisory-DB integrity via SHA-256), NIST SP 800-161 (C-SCRM), NIST SI-7 (software
-//!   integrity), NIST SSDF PW.4/RV.1. Defence against ReDoS (CWE-1333): all matching is linear substring /
-//!   tokenisation with bounded inputs — no backtracking regex.
+//! (privilege), CWE-494 (download of code without integrity check), CWE-798/CWE-312 (secret in source),
+//! CWE-1104 (unmaintained/unpinned component), CWE-1035/CWE-937 (known-vulnerable dependency),
+//! CWE-345/CWE-494 (advisory-DB integrity via SHA-256), NIST SP 800-161 (C-SCRM), NIST SI-7 (software
+//! integrity), NIST SSDF PW.4/RV.1. Defence against ReDoS (CWE-1333): all matching is linear substring /
+//! tokenisation with bounded inputs - no backtracking regex.
 //!
-//! Dependencies: `serde`/`serde_json` (already in the workspace) for the advisory-DB wire format;
-//!   `sha2` (already in the workspace, FIPS-approved SHA-256 per NIST FVP) for DB integrity. No `regex`,
-//!   `semver` or `hex` crate is pulled in — the comparator and hex encoding are small, audited std code,
-//!   which keeps the supply-chain surface of a *supply-chain gate* minimal (CISA Secure-by-Design).
+//! Dependencies: `serde`/`serde_json` (already in the workspace) for the advisory-DB wire format; `sha2`
+//! (already in the workspace, FIPS-approved SHA-256 per NIST FVP) for DB integrity. No `regex`, `semver`
+//! or `hex` crate is pulled in - the comparator and hex encoding are small, audited std code, which keeps
+//! the supply-chain surface of a supply-chain gate minimal (CISA Secure-by-Design).
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
