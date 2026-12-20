@@ -1,0 +1,92 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.30s
+     Running unittests src/lib.rs (target/debug/build/p2p-ide-core/8b6a52504fca2602/out/p2p_ide_core-8b6a52504fca2602)
+
+running 13 tests
+test secret_redactor:[REDACTED:secret] ... ok
+test secret_redactor:[REDACTED:secret] ... ok
+test secret_redactor:[REDACTED:secret] ... ok
+test secret_redactor:[REDACTED:secret] ... ok
+test secret_redactor:[REDACTED:secret] ... ok
+test secret_redactor:[REDACTED:secret] ... ok
+test secret_redactor:[REDACTED:secret] ... ok
+test secret_redactor:[REDACTED:secret] ... ok
+test secret_redactor:[REDACTED:secret] ... ok
+test secret_redactor:[REDACTED:secret] ... ok
+test secret_redactor:[REDACTED:secret] ... ok
+test secret_redactor:[REDACTED:secret] ... ok
+test secret_redactor:[REDACTED:secret] ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 250 filtered out; finished in 0.01s
+
+     Running tests/discovery.rs (target/debug/build/p2p-ide-core/b7adb203123effa5/out/discovery-b7adb203123effa5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running tests/nexus_engine.rs (target/debug/build/p2p-ide-core/8d04a35a723d4cd6/out/nexus_engine-8d04a35a723d4cd6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/node_host_real.rs (target/debug/build/p2p-ide-core/7b0640888590dac0/out/node_host_real-7b0640888590dac0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/projects.rs (target/debug/build/p2p-ide-core/4dff23b82f5998b9/out/projects-4dff23b82f5998b9)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/tandemforge_engine.rs (target/debug/build/p2p-ide-core/5c7ea5820f9c6238/out/tandemforge_engine-5c7ea5820f9c6238)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests src/lib.rs (target/debug/build/p2p-ide-core/8b6a52504fca2602/out/p2p_ide_core-8b6a52504fca2602)
+
+running 5 tests
+test chats::tests::scopes_keep_workspaces_apart_and_hide_the_path ... ok
+test chats::tests::save_redacts_secrets_from_messages_and_title ... ok
+test chats::tests::bad_chats_and_ids_are_refused ... ok
+test chats::tests::titles_and_previews_are_one_line_and_bounded ... ok
+test chats::tests::save_list_load_search_delete ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 258 filtered out; finished in 1.11s
+
+     Running tests/discovery.rs (target/debug/build/p2p-ide-core/b7adb203123effa5/out/discovery-b7adb203123effa5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running tests/nexus_engine.rs (target/debug/build/p2p-ide-core/8d04a35a723d4cd6/out/nexus_engine-8d04a35a723d4cd6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/node_host_real.rs (target/debug/build/p2p-ide-core/7b0640888590dac0/out/node_host_real-7b0640888590dac0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/projects.rs (target/debug/build/p2p-ide-core/4dff23b82f5998b9/out/projects-4dff23b82f5998b9)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/tandemforge_engine.rs (target/debug/build/p2p-ide-core/5c7ea5820f9c6238/out/tandemforge_engine-5c7ea5820f9c6238)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+

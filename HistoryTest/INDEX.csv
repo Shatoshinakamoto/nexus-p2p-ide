@@ -268,3 +268,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-12_150346Z_app-unit_4906953,2026-12-12T15:03:46Z,app-unit,4906953,,cloud container,pass,19,0,0,app npm test
 2026-12-12_150346Z_tsc-check_4906953,2026-12-12T15:03:46Z,tsc-check,4906953,,cloud container,pass,,,,app tsc --noEmit
 2026-12-19_132512Z_collab-security_e0a40b7,2026-12-19T13:25:12Z,collab-security,e0a40b7,,cloud container,pass,,,,collab-room security fixes: core lib tests
+2026-12-20_134411Z_secret-redactor_b5bea4f,2026-12-20T13:44:11Z,secret-redactor,b5bea4f,claude/ide-transcript-redactor-1797773706,cloud container,pass,,,,core::secret_redactor + chats save-redaction tests (D05 transcript redactor)

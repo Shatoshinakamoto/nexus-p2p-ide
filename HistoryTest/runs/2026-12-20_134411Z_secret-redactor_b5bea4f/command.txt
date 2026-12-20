@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -lc cd core && CARGO_INCREMENTAL=0 cargo test secret_redactor && CARGO_INCREMENTAL=0 cargo test chats::

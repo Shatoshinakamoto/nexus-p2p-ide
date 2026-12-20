@@ -3,6 +3,16 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-20 - Transcript secret & API-key redactor (roadmap D05, audit item #7)
+### Added
+- `core/src/secret_redactor.rs`: `redact(&str) -> Redaction` masks well-known secret shapes (PEM private keys; GitHub/GitLab/Slack/Google/AWS/OpenAI-style tokens; JWTs; `Bearer` tokens; `key=value` assignments to sensitive key names) with `[REDACTED:<kind>]`, returning per-kind counts. Hand-written linear scanners — **no regex engine, no backtracking** (ReDoS-free, CWE-1333); per-candidate span cap (CWE-400). std only, **no new dependency**.
+- `docs/features/transcript-secret-redactor.md`: feature page (shapes table, data flow, threat model, limitations).
+### Changed
+- `core/src/chats.rs`: `ChatStore::save` now redacts every message (and a caller-supplied title, clamped to 120 chars) **before** writing the transcript to disk, so a key or token pasted into a conversation is not stored in cleartext under the app data folder (CWE-312/CWE-532; NIST SC-28). The live model exchange is unaffected.
+- Run (commit b5bea4f): [core secret_redactor + chats redaction tests](../HistoryTest/runs/2026-12-20_134411Z_secret-redactor_b5bea4f/RUN.md) — secret_redactor 13 passed, chats:: 5 passed.
+### Security
+- See [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--transcript-secret--api-key-redactor-roadmap-d05).
+
 ## 2026-12-19 - Collaborative-room security audit fixes
 ### Fixed
 - `core/src/stun_collab.rs`: removed `password_sha256` from the published `CollabRoomAdvert` (an unsalted SHA-256 verifier published in open room listings — offline brute force, CWE-916/759/200). Password verification moves host-side; the advert now carries only `password_required` and routes by invite code.
