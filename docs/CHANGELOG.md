@@ -13,6 +13,15 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 ### Security
 - See [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--gitignore-aware-fast-file-indexing-roadmap-d02).
 
+## 2026-12-20 - Transcript secret & API-key redactor (roadmap D05, audit item #7)
+### Added
+- `core/src/secret_redactor.rs`: `redact(&str) -> Redaction` masks well-known secret shapes (PEM private keys; GitHub/GitLab/Slack/Google/AWS/OpenAI-style tokens; JWTs; `Bearer` tokens; `key=value` assignments to sensitive key names) with `[REDACTED:<kind>]`, returning per-kind counts. Hand-written linear scanners — **no regex engine, no backtracking** (ReDoS-free, CWE-1333); per-candidate span cap (CWE-400). std only, **no new dependency**.
+- `docs/features/transcript-secret-redactor.md`: feature page (shapes table, data flow, threat model, limitations).
+### Changed
+- `core/src/chats.rs`: `ChatStore::save` now redacts every message (and a caller-supplied title, clamped to 120 chars) **before** writing the transcript to disk, so a key or token pasted into a conversation is not stored in cleartext under the app data folder (CWE-312/CWE-532; NIST SC-28). The live model exchange is unaffected.
+- Run (commit b5bea4f): [core secret_redactor + chats redaction tests](../HistoryTest/runs/2026-12-20_134411Z_secret-redactor_b5bea4f/RUN.md) — secret_redactor 13 passed, chats:: 5 passed.
+### Security
+- See [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--transcript-secret--api-key-redactor-roadmap-d05).
 ## 2026-12-20 - Tamper-evident activity audit hash chain (roadmap D02, audit item #4)
 ### Added
 - `core/src/audit_chain.rs`: an append-only, SHA-256 hash-chained JSON-lines activity audit log. Each record carries the hash of the record before it over a length-prefixed, domain-separated pre-image, so editing, deleting or reordering any past event breaks the chain and `verify_file`/`verify_records` report how far the intact prefix extends (NIST AU-9/AU-10). `AuditChain::open` verifies an existing file end to end and **fails closed** (`AuditError::BrokenChain`) rather than appending onto tampered history (CWE-345). Labels are validated against control bytes/NUL and length (CWE-117/400/20); only `event`/`kind`/`seq`/`time`/hashes are stored, never paths or secrets (CWE-532/200). Pure std + `sha2`/`serde` (already deps); no new dependency.

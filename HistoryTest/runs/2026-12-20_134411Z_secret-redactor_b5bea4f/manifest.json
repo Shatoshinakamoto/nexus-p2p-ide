@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2e041243418f1ab3f8b58e3b80b3f50d2a4f88fe70d133e85550155805c2eb13",
+   "size": 1843
+  },
+  "command.txt": {
+   "sha256": "f64c3160caed2cf45cdd5340d6e473b26111df3e38b484ad781cc4eaa8d82efb",
+   "size": 172
+  },
+  "environment.md": {
+   "sha256": "5238f6f467583bb7ecf4a357fa65e617758c9ecb8647263414742db2c036ee1c",
+   "size": 205
+  },
+  "logs/output.log": {
+   "sha256": "ec40a08fc18d5fbac24ca46458d058ea59bbff56945e2ecd540c6ea726dea20c",
+   "size": 3874
+  },
+  "results/summary.txt": {
+   "sha256": "c8a51d0aa130bef65842bd4284cfd4e84346c6e35d4a207fd1bb49cbd3f625ab",
+   "size": 295
+  }
+ },
+ "previous": {
+  "manifest_sha256": "9bf8aafcd1d99bcbd62efd6f91ec03b76ed24c492344b6a3f61fa098fd08fdf4",
+  "run_id": "2026-12-19_132512Z_collab-security_e0a40b7"
+ },
+ "run": {
+  "area": "secret-redactor",
+  "branch_or_pr": "claude/ide-transcript-redactor-1797773706",
+  "collected_utc": "",
+  "commit": "b5bea4f1c68b2d6cea5eb3fa8657e18416c85cc6",
+  "count_unit": "",
+  "date_utc": "2026-12-20T13:44:11Z",
+  "dirty": true,
+  "duration_s": 1.6,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-20_134411Z_secret-redactor_b5bea4f",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 13
+   }
+  },
+  "requested_by": "thread: Audit and finish all roadmaps",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "core::secret_redactor + chats save-redaction tests (D05 transcript redactor)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
