@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "51352ad078a6f2154f7ec9ca67405f20c6f1c2143f2f6561b0792fcbd67dc146",
+   "size": 1936
+  },
+  "command.txt": {
+   "sha256": "a5f1334437afa74f17c24e1b3463bfe2af54a16d5a963eafaee4276a12196a57",
+   "size": 88
+  },
+  "environment.md": {
+   "sha256": "080dada9fee07178227e7b4a5968e9db1453be8e69c147b7bee78f1db288d31a",
+   "size": 200
+  },
+  "logs/output.log": {
+   "sha256": "c59b23c1088fb32b71747ddd5300345c66418d1a14fcb8213e72c76a111c6155",
+   "size": 2704
+  },
+  "results/summary.txt": {
+   "sha256": "43a77a53bc9dfbc93964f746e2da5aaeafb5fb51faa6fc3c6841c8f7bb38c7dc",
+   "size": 258
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b61f6ada37e66d96d4fcf3d6c4180ae5edc9bb7fb9163c21563fd69392a78c48",
+  "run_id": "2026-12-20_133125Z_audit-chain_3fa4324"
+ },
+ "run": {
+  "area": "file-index",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "736bf45",
+  "count_unit": "",
+  "date_utc": "2026-12-20T13:57:40Z",
+  "dirty": false,
+  "duration_s": 13.7,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-20_135740Z_file-index_736bf45",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "roadmap-audit thread: D02 gitignore-aware file indexing (audit #13)",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "core file_index unit tests (gitignore matcher + confined walk)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

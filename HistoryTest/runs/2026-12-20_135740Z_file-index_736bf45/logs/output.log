@@ -1,0 +1,54 @@
+   Compiling p2p-ide-core v0.1.0 (/home/user/nexus-p2p-ide/core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.57s
+     Running unittests src/lib.rs (target/debug/build/p2p-ide-core/7b746b42ecaa5417/out/p2p_ide_core-7b746b42ecaa5417)
+
+running 16 tests
+test file_index::tests::blank_lines_and_comments_compile_to_nothing ... ok
+test file_index::tests::char_class_ranges_and_negation ... ok
+test file_index::tests::basename_glob_matches_at_any_depth ... ok
+test file_index::tests::anchored_pattern_matches_only_at_root ... ok
+test file_index::tests::directory_only_pattern_does_not_match_a_file ... ok
+test file_index::tests::doublestar_cap_rejects_overlong_pattern ... ok
+test file_index::tests::escaped_hash_is_a_literal_not_a_comment ... ok
+test file_index::tests::hostile_star_pattern_does_not_hang ... ok
+test file_index::tests::leading_doublestar_matches_any_depth ... ok
+test file_index::tests::middle_doublestar_matches_zero_or_more_dirs ... ok
+test file_index::tests::negation_reincludes_in_same_scope ... ok
+test file_index::tests::trailing_doublestar_matches_subtree_root_and_children ... ok
+test file_index::tests::trailing_unescaped_space_is_trimmed_but_escaped_space_kept ... ok
+test file_index::tests::index_respects_file_cap ... ok
+test file_index::tests::nested_gitignore_does_not_leak_to_siblings ... ok
+test file_index::tests::index_prunes_git_and_ignored_dirs_and_honours_nested_gitignore ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 259 filtered out; finished in 0.00s
+
+     Running tests/discovery.rs (target/debug/build/p2p-ide-core/6fc5f7a0391870b4/out/discovery-6fc5f7a0391870b4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running tests/nexus_engine.rs (target/debug/build/p2p-ide-core/7b9995a3833aaa3f/out/nexus_engine-7b9995a3833aaa3f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/node_host_real.rs (target/debug/build/p2p-ide-core/bfcf2302fc3acff2/out/node_host_real-bfcf2302fc3acff2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/projects.rs (target/debug/build/p2p-ide-core/6bf219f5da41350a/out/projects-6bf219f5da41350a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/tandemforge_engine.rs (target/debug/build/p2p-ide-core/c7e246929f089f27/out/tandemforge_engine-c7e246929f089f27)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
