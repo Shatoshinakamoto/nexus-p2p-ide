@@ -68,6 +68,8 @@ pub mod scm;
 pub mod secret_redactor;
 pub mod settings_io;
 pub mod settings_share;
+/// D08: zero-trust startup integrity self-check (signed baseline of critical files, fail-closed verify).
+pub mod startup_integrity;
 pub mod store;
 /// Pillar B.5: Custom STUN collaborative IDE room protocol & merge-approval modes.
 pub mod stun_collab;
