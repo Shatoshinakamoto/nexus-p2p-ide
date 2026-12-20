@@ -28,6 +28,8 @@ pub mod dev_orch;
 pub mod discovery;
 /// Curated ecosystem interop bridge & bidirectional decentralized/centralized gateway discovery.
 pub mod ecosystem_and_discovery;
+/// D03: per-hunk partial edit acceptance and undo-after-accept snapshot restore for the agent review flow.
+pub mod edit_hunks;
 pub mod electron_host;
 pub mod ext_detail;
 pub mod ext_net;

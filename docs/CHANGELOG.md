@@ -3,6 +3,16 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-20 - Per-hunk edit acceptance & undo-after-accept (roadmap D03, audit items #1/#2)
+### Added
+- `core/src/edit_hunks.rs`: per-hunk partial acceptance of a proposed agent change and undo-after-accept snapshot restore. `compute_hunks(before, after)` is a line-level diff (common prefix/suffix trim + bounded LCS, `MAX_DIFF_LINES=4000`, large middle → one hunk); `apply_selected(before, hunks, accepted_ids)` rebuilds the file applying only selected hunks — **lossless** (line terminators preserved: accept-all reproduces `after` byte-for-byte, accept-none reproduces `before`). `accept_hunks(ws, &ProposedChange, ids, now, &mut SnapshotStore)` writes through the confined, version-checked `Workspace::write_text` and records an undo snapshot; `SnapshotStore::undo_last(ws)` restores the pre-accept content **only if the file is still what the accept produced** (else `WsError::Conflict`, snapshot kept — a later manual edit is never clobbered, CWE-367). Bounded snapshot memory (count cap + `DEFAULT_SNAPSHOT_BYTES=16 MiB`, CWE-400). Pure `std` + `serde` + `crate::workspace`; **no new dependency**.
+- `docs/features/per-hunk-accept-undo.md`: feature page (flow diagram, threat model, API, usage, limitations).
+### Changed
+- Closes the audit's "accepting a change is whole-file only" and "an accepted agent write cannot be rolled back" gaps. Wiring per-hunk checkboxes and an Undo button into the Tauri Accept dialog lives in `app/src-tauri` (cannot build headless) and is a follow-up; the library behaviour is what is verified here.
+- Run (commit COMMIT_SHA): [core edit_hunks unit tests](../HistoryTest/runs/RUN_FOLDER/RUN.md) — 9 passed, 0 failed.
+### Security
+- See [SECURITY-LOG](SECURITY-LOG.md#2026-12-20--per-hunk-edit-acceptance--undo-after-accept-roadmap-d03).
+
 ## 2026-12-20 - Pre-commit secret & key redaction check (roadmap D02, audit item #6)
 ### Added
 - `core/src/precommit_secret_scan.rs`: scans the staged diff for secrets before a commit and refuses fail-closed. `scan_diff(diff)` is a pure, filesystem-free scanner that reuses `core::secret_redactor` (one source of truth for secret shapes) in two passes per file — per added line (precise line numbers for tokens/JWTs/Bearer/`key=value`) and over the file's whole added block (catches a multi-line PEM private-key block). `guarded_commit(repo, msg, SecretPolicy::Block|AllowWithOverride)` commits only when the scan is clean or the person explicitly overrides after seeing the findings; `scan_repo(repo)` runs the scan alone for the UI. Findings carry path, line, kind(s) and a **masked** preview — never the raw secret (CWE-532/200). No regex (CWE-1333); bounded findings/lines (CWE-400); fail-closed (CWE-693). No new dependency.
