@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "edc6f965f95a40e8dcab81f50184932ae3605a29bf9c50c5f79165518f5714ce",
+   "size": 1582
+  },
+  "command.txt": {
+   "sha256": "85eec732deebd7492d9009b0cd2f621ceafed453c82a380dbb0881b28d662e9a",
+   "size": 100
+  },
+  "environment.md": {
+   "sha256": "94931afb8968f06a2cba065123e12740d20a0d88aa52dd9039a604db6d971a06",
+   "size": 206
+  },
+  "logs/output.log": {
+   "sha256": "fd2a8525f643679d2d85af0ce61537d49cdc4968306685d73e525c76e8d7ce8f",
+   "size": 867
+  },
+  "results/summary.txt": {
+   "sha256": "9b895559727dc4314a4e505258cb9ad7968bd54826cfb40b3d71181ecc29eee6",
+   "size": 263
+  }
+ },
+ "previous": {
+  "manifest_sha256": "4dbc00c3b7f48ef48a1b4f1a1df278c9b3751f5f00179d7e5b260db9b8c1444f",
+  "run_id": "2026-12-20_145434Z_perhunk_1318ca5"
+ },
+ "run": {
+  "area": "mission-snapshot",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "5b21c2d",
+  "count_unit": "",
+  "date_utc": "2026-12-20T15:10:29Z",
+  "dirty": false,
+  "duration_s": 0.4,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-20_151029Z_mission-snapshot_5b21c2d",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Claude Opus 4.8",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "mission snapshot rollback unit tests",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
