@@ -1,0 +1,23 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (target/debug/build/p2p-ide-core/7b746b42ecaa5417/out/p2p_ide_core-7b746b42ecaa5417)
+
+running 16 tests
+test symbol_outline::tests::go_func_method_and_type ... ok
+test symbol_outline::tests::jsts_template_literal_ignored ... ok
+test symbol_outline::tests::fns_is_not_fn ... ok
+test symbol_outline::tests::jsts_class_methods_and_arrow_const ... ok
+test symbol_outline::tests::keyword_inside_string_or_comment_is_not_a_symbol ... ok
+test symbol_outline::tests::language_from_path_maps_extensions ... ok
+test symbol_outline::tests::line_numbers_are_one_based_and_exact ... ok
+test symbol_outline::tests::python_nests_methods_by_indentation ... ok
+test symbol_outline::tests::python_triple_quoted_docstring_is_ignored ... ok
+test symbol_outline::tests::rust_block_comment_spanning_lines_is_ignored ... ok
+test symbol_outline::tests::rust_impl_nests_methods_under_impl ... ok
+test symbol_outline::tests::rust_impl_trait_for_type_names_the_type ... ok
+test symbol_outline::tests::rust_raw_string_contents_ignored ... ok
+test symbol_outline::tests::unterminated_string_does_not_swallow_following_lines ... ok
+test symbol_outline::tests::pathological_all_braces_is_bounded_and_terminates ... ok
+test symbol_outline::tests::oversized_input_is_truncated_not_rejected ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 399 filtered out; finished in 0.17s
+
