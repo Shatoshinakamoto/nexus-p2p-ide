@@ -3,6 +3,11 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-21 - Plan: network benchmark scoring (NBS)
+### Added
+- [roadmap/NETWORK-BENCHMARK-SCORING.md](roadmap/NETWORK-BENCHMARK-SCORING.md): this repository's rows of the network
+  benchmark scoring plan (full plan: nexus-engine `docs/roadmap/NETWORK-BENCHMARK-SCORING-PLAN.md`). Docs only.
+
 ## 2026-12-21 - Plan: community sharing hub (CSH)
 ### Added
 - [roadmap/COMMUNITY-SHARING-HUB.md](roadmap/COMMUNITY-SHARING-HUB.md): this repository's rows of the decentralized
