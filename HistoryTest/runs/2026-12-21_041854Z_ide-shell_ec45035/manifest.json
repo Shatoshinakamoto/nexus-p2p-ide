@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "59635114618dc0acdebde18e47625d19e5ba158d815f2cd3535dba9d86b41508",
+   "size": 1555
+  },
+  "command.txt": {
+   "sha256": "970f93dce3174dae267a2612c7c17ddcf9cb61f1fd3a82b216ad56d60adca9fa",
+   "size": 155
+  },
+  "environment.md": {
+   "sha256": "6a48e6bf0445cf7f5623d7dc9041aa103193982b8d2117db7ab6d73464858127",
+   "size": 199
+  },
+  "logs/output.log": {
+   "sha256": "bf03cb7102c48175e5c27ed88977d11da2b3be71a18fc5bda9663faa83f02189",
+   "size": 60
+  },
+  "results/summary.txt": {
+   "sha256": "2f5c6153f2e23e4be5847b1f407cdf6c873b543b14e37db3f2b3eb33d73b2767",
+   "size": 289
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d4dd9f76b2a6dea7f0a67693beced50b76700a105083730ddbf25adf5129254e",
+  "run_id": "2026-12-21_041833Z_ide-core_ec45035"
+ },
+ "run": {
+  "area": "ide-shell",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "ec4503588dfa8018b93fc31e2e552e040b876b88",
+  "count_unit": "",
+  "date_utc": "2026-12-21T04:18:54Z",
+  "dirty": true,
+  "duration_s": 0.9,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-21_041854Z_ide-shell_ec45035",
+  "kind": "build",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "A2A-3 shell: fmt + clippy -D warnings (Tauri, WebKitGTK installed)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b416e45878a1bba3fa662b0700bc25718ecd7af209313c39cf6e006e5b7f0b8f",
+   "size": 1681
+  },
+  "command.txt": {
+   "sha256": "386c9edbe794cbc262d4bd65b6b2a73648fdff7b80d12438a2756813e93dd41e",
+   "size": 184
+  },
+  "environment.md": {
+   "sha256": "53a16d0248b42c52d66b14008f852858cafd88f7676f6700cebf89c6f6244843",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "720fde32439c6764ea406ef7f167d4b2e3e46143c99e1f7df7985b1efb051e19",
+   "size": 31542
+  },
+  "results/summary.txt": {
+   "sha256": "77abd66afb3d20b66e446656ef94a77237b575f90a729df260c037580530e212",
+   "size": 289
+  }
+ },
+ "previous": {
+  "manifest_sha256": "34dd9c2fc0e166de86a4cc49796dbafa4f2fd380c016acaa05c5073dd345ef10",
+  "run_id": "2026-12-20_163005Z_sbom-cli_6735625"
+ },
+ "run": {
+  "area": "ide-core",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "ec4503588dfa8018b93fc31e2e552e040b876b88",
+  "count_unit": "",
+  "date_utc": "2026-12-21T04:18:33Z",
+  "dirty": true,
+  "duration_s": 13.7,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-21_041833Z_ide-core_ec45035",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 22
+   }
+  },
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "A2A-3 core: fmt, clippy -D warnings, full cargo test (incl. 5 A2A tests)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

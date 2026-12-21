@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "edcdf86c5e4c3b982f71b0242cbe409138dc72d791aae2343a585cfd9ba293de",
+   "size": 1655
+  },
+  "command.txt": {
+   "sha256": "fbcdfdaeb9fde3761f6f3e93462b531569545c4e7f7bb8bbb81fb7b7d3af5f8b",
+   "size": 275
+  },
+  "environment.md": {
+   "sha256": "cc243b60601be2ee2d297f82adc7e6f604ea017363386457b8a2d8113e7f2396",
+   "size": 206
+  },
+  "logs/output.log": {
+   "sha256": "6bc552613ddcbaaec0434876ea5b87ea4bfaa3aed1e8ac5a44c56e5b22e070d4",
+   "size": 84265
+  },
+  "results/summary.txt": {
+   "sha256": "7511d1b0f625dbd65bb89d8bfc2f893d088582d9f8808a4802d88b5cfdfd78b8",
+   "size": 257
+  }
+ },
+ "previous": {
+  "manifest_sha256": "7cb6faba3fe0f9443c7216a525020ee6281a1544a7c124efb3be2dc4403e9af2",
+  "run_id": "2026-12-21_041855Z_ide-webview_ec45035"
+ },
+ "run": {
+  "area": "ide-supply-chain",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "ec4503588dfa8018b93fc31e2e552e040b876b88",
+  "count_unit": "tests",
+  "date_utc": "2026-12-21T04:20:43Z",
+  "dirty": true,
+  "duration_s": 5.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-21_042043Z_ide-supply-chain_ec45035",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": 14,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "A2A-3 supply-chain job: npm audit gate + cargo audit 0.22.1 on both lock files",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

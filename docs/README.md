@@ -12,6 +12,7 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [roadmap/HYBRID-IDE-ADE-PLAN.md](roadmap/HYBRID-IDE-ADE-PLAN.md) | Hybrid IDE + ADE plan (HX ids): brainstorm, Develop-tab and network features, Open VSX display, inspirations and licences, PC pass list |
 | [features/licence-awareness.md](features/licence-awareness.md) | I8b: licence refusals as actionable messages and the served model's licence receipt; threat model and controls |
 | [features/develop-parity-contract.md](features/develop-parity-contract.md) | I8e: how Agent workspace records map onto NEXUS Develop records and ids; approvals never travel |
+| [features/a2a-dispatch.md](features/a2a-dispatch.md) | A2A-3: send an Agent workspace item to an allow-listed, signature-pinned A2A 1.0 agent (opt-in, off in Offline Mode); threat model and controls |
 | [features/ade-board.md](features/ade-board.md) | HX-1/HX-5: the agent-workspace board and the Open VSX extension detail record; threat model and controls |
 | [features/mcp-nx-tools.md](features/mcp-nx-tools.md) | HX-17: read-only list of the MCP tools NEXUS Proxy's MCP-NX layer knows; threat model and controls |
 | [features/nexus-node-status.md](features/nexus-node-status.md) | HX-14/HX-15: read-only peer-swarm and network-training status of the local NEXUS Runtime; threat model and controls |

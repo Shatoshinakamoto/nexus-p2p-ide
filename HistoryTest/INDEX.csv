@@ -283,3 +283,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-20_160032Z_sbom_b8d309f,2026-12-20T16:00:32Z,sbom,b8d309f,,cloud container,pass,,,,SLSA provenance + CycloneDX SBOM (core::sbom)
 2026-12-20_161215Z_symbol-outline_1cf2683,2026-12-20T16:12:15Z,symbol-outline,1cf2683,,cloud container,pass,,,,Lexical symbol outline (core::symbol_outline)
 2026-12-20_163005Z_sbom-cli_6735625,2026-12-20T16:30:05Z,sbom-cli,6735625,,cloud container,pass,,,,nexus-sbom CLI unit tests + end-to-end attest/verify smoke
+2026-12-21_041833Z_ide-core_ec45035,2026-12-21T04:18:33Z,ide-core,ec45035,,cloud container,pass,,,,"A2A-3 core: fmt, clippy -D warnings, full cargo test (incl. 5 A2A tests)"
+2026-12-21_041854Z_ide-shell_ec45035,2026-12-21T04:18:54Z,ide-shell,ec45035,,cloud container,pass,,,,"A2A-3 shell: fmt + clippy -D warnings (Tauri, WebKitGTK installed)"
+2026-12-21_041855Z_ide-webview_ec45035,2026-12-21T04:18:55Z,ide-webview,ec45035,,cloud container,pass,19,0,0,"A2A-3 webview: npm test, build, ui-smoke (Playwright 1.63.0)"
+2026-12-21_042043Z_ide-supply-chain_ec45035,2026-12-21T04:20:43Z,ide-supply-chain,ec45035,,cloud container,pass,14,0,0,A2A-3 supply-chain job: npm audit gate + cargo audit 0.22.1 on both lock files

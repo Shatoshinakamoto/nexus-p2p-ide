@@ -3,6 +3,17 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-21 - A2A dispatch from the Agent workspace (plan A2A-3, owner decision "Full core opt in")
+### Added
+- `core/src/a2a.rs`: A2A 1.0 client for the IDE. Allow-list `<app data>/a2a/agents.json` (same format as NEXUS `nexus a2a`), pinned Ed25519 card keys checked against the card's JWS EdDSA signature over its RFC 8785 form on add and on every call, https-only addresses (http only to this computer), JSON-RPC only on the card's own host, tokens only from `NEXUS_A2A_TOKEN_*` variables, remote text cleaned and labelled untrusted, 4 MiB answer cap. URLs parsed with ureq's `http::Uri` (no new dependency).
+- `app/src-tauri/src/a2a.rs`: commands `a2a_status`, `a2a_agents`, `a2a_add`, `a2a_remove`, `a2a_dispatch`, `a2a_task`, `a2a_decide`. Remote answers become board notes written as the **model** actor; approving a remote write is a person click quoting the approval id and arguments SHA-256.
+- `app/src/components/A2APanel.tsx`: "Outside agents (A2A)" section in the Agent workspace; `ipc.ts` wrappers.
+- `core/tests/a2a.rs` (5 tests, mock agent on loopback) and `core/tests/vectors/a2a_go_card.json` (a card signed by the NEXUS P2P Go gateway, proving Go signer / Rust verifier agreement); 4 new ui-smoke checks.
+- `docs/features/a2a-dispatch.md`.
+### Security
+- Off unless `NEXUS_A2A_CLIENT=1` and NEXUS Offline Mode is off (fail closed). CWE-345/347, CWE-918, CWE-319, CWE-522, CWE-74/150, OWASP LLM01; see `SECURITY-LOG.md`.
+- Runs (commit `ec45035`): [core](../HistoryTest/runs/2026-12-21_041833Z_ide-core_ec45035/RUN.md) lib 421 + A2A 5 passed, 0 failed; [shell](../HistoryTest/runs/2026-12-21_041854Z_ide-shell_ec45035/RUN.md) fmt/clippy clean; [webview](../HistoryTest/runs/2026-12-21_041855Z_ide-webview_ec45035/RUN.md) npm test 19/19, ui-smoke 172/172; [supply chain](../HistoryTest/runs/2026-12-21_042043Z_ide-supply-chain_ec45035/RUN.md) npm audit gate passed, cargo audit no vulnerabilities.
+
 ## 2026-12-20 - nexus-sbom CLI and release-workflow provenance wiring (audit item #16)
 ### Added
 - `core/src/sbom_cli.rs` + `core/src/bin/nexus-sbom.rs`: the **`nexus-sbom`** command-line tool over the `core::sbom` library. `nexus-sbom attest` builds a CycloneDX SBOM of named release artifacts and an Ed25519-signed SLSA/in-toto provenance over the SBOM and every artifact (each pinned by SHA-256), writing both and printing the signer's **public** key; `nexus-sbom verify` checks a provenance against a pinned public key and re-hashes every subject, failing closed (exit 3) on any mismatch. Tiny built-in `--flag value` parser (no new dependency); artifact count bounded (max 4096); the signing key is read from an operator-controlled dir and never printed. Exit codes: 0 ok / 1 io-or-sbom / 2 usage / 3 verify.

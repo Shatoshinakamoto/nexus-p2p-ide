@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "7c2ce953db3c981f2f3a435df68e240f78ef70d17b2a0620463abb2c287a6204",
+   "size": 1637
+  },
+  "command.txt": {
+   "sha256": "1e2c69f7307feec0c1ab9c4afbb2e56bf1cca8ef2bc894e98b09c54688830544",
+   "size": 119
+  },
+  "environment.md": {
+   "sha256": "adc9a32319952f4f7900fb1c0339901d127228a0764c616dafa2084d5f114d6b",
+   "size": 247
+  },
+  "logs/output.log": {
+   "sha256": "c7ba1649415fd9098aa8f6f483b6a2e47b5a7d8b5a4fa13d0d7e680e57c55b06",
+   "size": 37322
+  },
+  "results/summary.txt": {
+   "sha256": "bf2852b13d3b4dda6ccef95bb8703b01d92af9ed93852ecac0546842bcaaed1a",
+   "size": 256
+  }
+ },
+ "previous": {
+  "manifest_sha256": "29349b10eb0b92d58f3e0b896e5ed40f58ba657ce89512aad046bd449c2d4ef2",
+  "run_id": "2026-12-21_041854Z_ide-shell_ec45035"
+ },
+ "run": {
+  "area": "ide-webview",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "ec4503588dfa8018b93fc31e2e552e040b876b88",
+  "count_unit": "packages",
+  "date_utc": "2026-12-21T04:18:55Z",
+  "dirty": true,
+  "duration_s": 42.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-21_041855Z_ide-webview_ec45035",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 19,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 3
+   }
+  },
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "A2A-3 webview: npm test, build, ui-smoke (Playwright 1.63.0)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

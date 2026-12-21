@@ -1,0 +1,11 @@
+id: 2026-12-21_041854Z_ide-shell_ec45035
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 0.9
+commit: ec4503588dfa8018b93fc31e2e552e040b876b88
+machine: cloud
