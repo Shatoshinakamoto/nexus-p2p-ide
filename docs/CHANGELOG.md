@@ -7,6 +7,7 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 ### Added
 - [roadmap/OMASHEET-CONCEPTS.md](roadmap/OMASHEET-CONCEPTS.md): this repo's rows of the omasheet concepts plan (ideas from omasheet, MIT, no code copied); full
   plan in nexus-engine `docs/roadmap/OMASHEET-CONCEPTS-PLAN.md`, shared `.nxs` format OMS-X1.
+
 ## 2026-12-21 - Sheprd concepts: agent path locks (SHP-1) and turn checkpoints (SHP-2)
 ### Added
 - [roadmap/SHEPRD-CONCEPTS-PLAN.md](roadmap/SHEPRD-CONCEPTS-PLAN.md): brainstorm and plan (SHP-1..25 for NEXUS, the IDE
