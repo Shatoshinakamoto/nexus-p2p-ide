@@ -3,6 +3,11 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-21 - Plan: community sharing hub (CSH)
+### Added
+- [roadmap/COMMUNITY-SHARING-HUB.md](roadmap/COMMUNITY-SHARING-HUB.md): this repository's rows of the decentralized
+  community sharing hub plan (full plan: nexus-engine `docs/roadmap/COMMUNITY-SHARING-HUB-PLAN.md`). Docs only.
+
 ## 2026-12-21 - A2A dispatch from the Agent workspace (plan A2A-3, owner decision "Full core opt in")
 ### Added
 - `core/src/a2a.rs`: A2A 1.0 client for the IDE. Allow-list `<app data>/a2a/agents.json` (same format as NEXUS `nexus a2a`), pinned Ed25519 card keys checked against the card's JWS EdDSA signature over its RFC 8785 form on add and on every call, https-only addresses (http only to this computer), JSON-RPC only on the card's own host, tokens only from `NEXUS_A2A_TOKEN_*` variables, remote text cleaned and labelled untrusted, 4 MiB answer cap. URLs parsed with ureq's `http::Uri` (no new dependency).
