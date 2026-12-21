@@ -218,6 +218,20 @@ impl Repo {
     /// `run` with `input` written to git's standard input (a patch for `git apply -`, a message for `commit -F -`),
     /// so neither ever becomes a command-line argument or a file in the repository (CWE-88).
     fn run_with(&self, args: &[&str], input: Option<&[u8]>) -> Result<Vec<u8>, ScmError> {
+        self.run_env(args, input, &[])
+    }
+
+    /// `run_with` plus extra environment variables for this one call (SHP-2 turn checkpoints set `GIT_INDEX_FILE`
+    /// to a private temporary index so the person's own staging area is never touched, and a fixed author identity).
+    ///
+    /// Security: the extra names come only from this crate's code (never from the webview), and are applied after
+    /// the cleared environment, so they cannot re-enable anything the fixed `-c` options below turn off (CWE-526).
+    pub(crate) fn run_env(
+        &self,
+        args: &[&str],
+        input: Option<&[u8]>,
+        extra_env: &[(&str, &std::ffi::OsStr)],
+    ) -> Result<Vec<u8>, ScmError> {
         let null = if cfg!(windows) { "NUL" } else { "/dev/null" };
         let mut cmd = Command::new(&self.git);
         // SECURITY: a cleared environment, then only what git needs to find the person's own settings (CWE-526).
@@ -240,6 +254,10 @@ impl Repo {
             if let Some(v) = std::env::var_os(k) {
                 cmd.env(k, v);
             }
+        }
+        // SHP-2: crate-chosen extras (a private index file, a fixed checkpoint identity).
+        for (k, v) in extra_env {
+            cmd.env(k, v);
         }
         cmd.env("GIT_TERMINAL_PROMPT", "0")
             .env("GIT_LITERAL_PATHSPECS", "1")

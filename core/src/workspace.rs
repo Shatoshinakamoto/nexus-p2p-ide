@@ -279,6 +279,27 @@ impl Workspace {
         Ok(out)
     }
 
+    /// Removes one file (or symbolic link) of the workspace (SHP-2: a checkpoint restore removes files created after
+    /// the checkpoint). A folder is never removed.
+    ///
+    /// * `rel` -- `/`-separated path relative to the root, checked by the same allow-list as every file call.
+    ///
+    /// Security: the path is checked (CWE-22, CWE-73) and removed through the root handle, so a link in the middle of
+    /// the path cannot redirect the removal outside the workspace (cap-std, CWE-59); a link itself is removed, never
+    /// its target. Missing files are not an error (idempotent restore).
+    pub fn remove_file(&self, rel: &str) -> Result<(), WsError> {
+        let path = self.join_checked(rel)?;
+        if rel.is_empty() {
+            return Err(WsError::BadPath);
+        }
+        match self.dir.symlink_metadata(&path) {
+            Ok(m) if m.is_dir() => Err(WsError::WrongKind),
+            Ok(_) => self.dir.remove_file(&path).map_err(io_err),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            Err(e) => Err(io_err(e)),
+        }
+    }
+
     /// Opens an existing folder of the workspace as its own handle (`""` gives a second handle to the root).
     ///
     /// Security: resolved beneath the root handle; a link that leads outside fails here (CWE-59). Later operations use

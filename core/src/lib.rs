@@ -15,11 +15,15 @@ pub mod a2a;
 pub mod accounts;
 pub mod ade;
 pub mod agent;
+/// SHP-1: path-scoped advisory locks between agents in one checkout (FIFO waiters, deadlock refusal).
+pub mod agent_locks;
 /// Tamper-evident SHA-256 hash chain for the IDE activity audit trail (NIST AU-9/AU-10).
 pub mod audit_chain;
 /// Bandwidth-over-capacity fit advisor (Video 26oVpZpUFmg).
 pub mod bandwidth_fit_advisor;
 pub mod chats;
+/// SHP-2: turn checkpoints of the open repository as hidden Git refs (capture, list, diff, restore).
+pub mod checkpoints;
 pub mod client;
 pub mod codexbox;
 /// Pillar B.5: Full collaborative STUN session, shared terminal logs, merge approvals, invite auth & endpoint broker.

@@ -12,6 +12,7 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [roadmap/HYBRID-IDE-ADE-PLAN.md](roadmap/HYBRID-IDE-ADE-PLAN.md) | Hybrid IDE + ADE plan (HX ids): brainstorm, Develop-tab and network features, Open VSX display, inspirations and licences, PC pass list |
 | [roadmap/COMMUNITY-SHARING-HUB.md](roadmap/COMMUNITY-SHARING-HUB.md) | Plan (2026-12-21, CSH ids): this repo's rows for the decentralized community sharing hub; full plan in nexus-engine |
 | [roadmap/NETWORK-BENCHMARK-SCORING.md](roadmap/NETWORK-BENCHMARK-SCORING.md) | Plan (2026-12-21, NBS ids): this repo's rows for network benchmark scoring; full plan in nexus-engine |
+| [roadmap/SHEPRD-CONCEPTS-PLAN.md](roadmap/SHEPRD-CONCEPTS-PLAN.md) | Plan (2026-12-21, SHP ids): concepts from the Sheprd agent workspace for NEXUS, this IDE, TandemForge and nexus-p2p-network; SHP-1/SHP-2 core built here |
 | [features/licence-awareness.md](features/licence-awareness.md) | I8b: licence refusals as actionable messages and the served model's licence receipt; threat model and controls |
 | [features/develop-parity-contract.md](features/develop-parity-contract.md) | I8e: how Agent workspace records map onto NEXUS Develop records and ids; approvals never travel |
 | [features/a2a-dispatch.md](features/a2a-dispatch.md) | A2A-3: send an Agent workspace item to an allow-listed, signature-pinned A2A 1.0 agent (opt-in, off in Offline Mode); threat model and controls |
@@ -36,6 +37,8 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [features/transcript-secret-redactor.md](features/transcript-secret-redactor.md) | D05: `core::secret_redactor` masks secrets/API keys in saved chat transcripts (ReDoS-free scanners); shapes table, threat model and controls |
 | [features/activity-audit-chain.md](features/activity-audit-chain.md) | D02: tamper-evident SHA-256 hash chain for the IDE activity audit trail (`core::audit_chain`); fail-closed verification, threat model and controls |
 | [features/workspace-lease.md](features/workspace-lease.md) | D01: per-workspace cross-window advisory lease (`core::workspace_lock`); O_EXCL claim, TTL takeover, fail-closed, threat model and controls |
+| [features/agent-path-locks.md](features/agent-path-locks.md) | SHP-1: path-scoped advisory locks between agents (`core::agent_locks`): atomic claims, FIFO waiters, deadlock refusal, person-only force unlock |
+| [features/turn-checkpoints.md](features/turn-checkpoints.md) | SHP-2: turn checkpoints as hidden Git refs (`core::checkpoints`): capture with a private index, list, diff, restore with a safety checkpoint |
 | [features/supply-chain-cve-gate.md](features/supply-chain-cve-gate.md) | D03/P08: supply-chain & CVE diff gate (`core::supply_chain_gate`); hardened download-pipe detection + SHA-256-verified advisory DB matcher, fail-closed, threat model and controls |
 | [features/gitignore-file-index.md](features/gitignore-file-index.md) | D02: gitignore-aware fast file index for a workspace (`core::file_index`); regex-free glob matcher, bounded confined walk, threat model and controls |
 | [features/precommit-secret-scan.md](features/precommit-secret-scan.md) | D02: pre-commit secret & private-key gate (`core::precommit_secret_scan`) that scans the staged diff and fails closed before a commit can leak a credential; threat model and controls |

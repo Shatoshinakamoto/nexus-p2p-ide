@@ -3,6 +3,22 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-21 - Sheprd concepts: agent path locks (SHP-1) and turn checkpoints (SHP-2)
+### Added
+- [roadmap/SHEPRD-CONCEPTS-PLAN.md](roadmap/SHEPRD-CONCEPTS-PLAN.md): brainstorm and plan (SHP-1..25 for NEXUS, the IDE
+  and TandemForge, SHP-N1..N15 for nexus-p2p-network) from the Sheprd agent workspace (Apache-2.0; concepts only, no
+  code copied). Same file in nexus-engine (master), nexus-p2p-network and TandemForge.
+- `core/src/agent_locks.rs`: path-scoped advisory locks between agents: atomic multi-path claims, component-prefix
+  conflicts, idle expiry, turn-scoped leases, FIFO waiters with a starvation barrier, deadlock refusal by wait-for
+  graph cycle search, person-only force unlock, audit events, persisted table. [features/agent-path-locks.md](features/agent-path-locks.md).
+- `core/src/checkpoints.rs`: turn checkpoints as hidden Git refs (`refs/p2p-ide/checkpoints/`): capture of tracked and
+  untracked, not-ignored files through a private index, list, diff, restore with a safety checkpoint, newest 50 per
+  branch. [features/turn-checkpoints.md](features/turn-checkpoints.md).
+- `scm::Repo::run_env` (crate-internal: per-call extra environment such as `GIT_INDEX_FILE`) and
+  `Workspace::remove_file` (cap-std removal of one file or link).
+### Security
+- CWE-362/367/833/22/59/88/117/400/20; see `SECURITY-LOG.md`. UI wiring of both is the next step (plan rows stay `[~]`).
+
 ## 2026-12-21 - Plan: network benchmark scoring (NBS)
 ### Added
 - [roadmap/NETWORK-BENCHMARK-SCORING.md](roadmap/NETWORK-BENCHMARK-SCORING.md): this repository's rows of the network
