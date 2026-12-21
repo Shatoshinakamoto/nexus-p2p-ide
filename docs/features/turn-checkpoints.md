@@ -96,5 +96,4 @@ The person's own `git` (found on an absolute PATH entry outside the open folder)
 
 `core/src/checkpoints.rs` tests (7): id and label rules; untracked-but-not-ignored capture with the index unchanged;
 list, diff and restore round trip including undo; refusals (bad id, unknown id, other branch, merge in progress);
-50-per-branch pruning; repository without commit; planted foreign refs ignored. Runs: see `HistoryTest/runs/` entries
-of 2026-12-21 with area `ide-core` (linked from `docs/CHANGELOG.md`).
+50-per-branch pruning; repository without commit; planted foreign refs ignored. Run: [2026-12-21_100002Z_ide-core_e87b7a9](../../HistoryTest/runs/2026-12-21_100002Z_ide-core_e87b7a9/RUN.md) (449 passed, 0 failed).

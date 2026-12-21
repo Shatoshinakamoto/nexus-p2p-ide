@@ -9,7 +9,7 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 - **Affected:** `core/src/agent_locks.rs`, `core/src/checkpoints.rs`, `core/src/scm.rs` (`run_env`), `core/src/workspace.rs` (`remove_file`), `core/src/lib.rs`.
 - **What changed:** see `docs/features/agent-path-locks.md` and `docs/features/turn-checkpoints.md`.
 - **Why it is secure now:** both modules validate every input from the webview or model output before use, refuse instead of guessing, and keep the person in control of destructive steps (force unlock, restore). Locks are advisory for cooperating agents and are not a security boundary. Accepted risk: untracked, not-ignored files (for example an unignored `.env`) are stored in the local Git object database by a checkpoint; documented in the feature page. Formal compliance needs an assessment.
-- **Verification:** core CI replay (fmt, clippy -D warnings, test --locked): lib 437 passed, 0 failed; 16 new tests. HistoryTest run folder listed in `docs/CHANGELOG.md` (area `ide-core`, 2026-12-21).
+- **Verification:** core CI replay (fmt, clippy -D warnings, test --locked): lib 437 passed, 0 failed; 16 new tests. `HistoryTest/runs/2026-12-21_100002Z_ide-core_e87b7a9/`. Shell and supply-chain jobs not re-run (inputs unchanged; see the run's NOTES.md).
 
 ## 2026-12-21 — A2A dispatch to outside agents, opt-in (plan A2A-3)
 - **Type:** hardening (new opt-in network feature built with its controls)

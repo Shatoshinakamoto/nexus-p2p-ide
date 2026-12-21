@@ -18,6 +18,7 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
   `Workspace::remove_file` (cap-std removal of one file or link).
 ### Security
 - CWE-362/367/833/22/59/88/117/400/20; see `SECURITY-LOG.md`. UI wiring of both is the next step (plan rows stay `[~]`).
+- Run (commit `e87b7a9`): [core](../HistoryTest/runs/2026-12-21_100002Z_ide-core_e87b7a9/RUN.md) fmt and clippy clean, 449 passed (lib 437), 0 failed.
 
 ## 2026-12-21 - Plan: network benchmark scoring (NBS)
 ### Added

@@ -103,5 +103,4 @@ dependency.
 
 `core/src/agent_locks.rs` tests (9): path rules, atomic claims and renewal, FIFO grants, starvation barrier, two- and
 three-way deadlock refusal, idle expiry and turn scope, person-only force unlock, hostile inputs, persistence and
-tampered tables. Runs: see `HistoryTest/runs/` entries of 2026-12-21 with area `ide-core` (linked from
-`docs/CHANGELOG.md`).
+tampered tables. Run: [2026-12-21_100002Z_ide-core_e87b7a9](../../HistoryTest/runs/2026-12-21_100002Z_ide-core_e87b7a9/RUN.md) (449 passed, 0 failed).

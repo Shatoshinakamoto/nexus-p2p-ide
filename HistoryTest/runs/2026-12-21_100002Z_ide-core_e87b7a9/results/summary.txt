@@ -1,0 +1,11 @@
+id: 2026-12-21_100002Z_ide-core_e87b7a9
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 16.0
+commit: e87b7a902694a41b7a46aa99fefe04af0e84c7de
+machine: cloud

@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "7bcc9950e93c33370b8441a0c263edc28dc12cb0188c8692327d2e460d9bf8d1",
+   "size": 1911
+  },
+  "command.txt": {
+   "sha256": "9e2f09528986feb8a776df515985371d750cc84350566468e622bc63fb539951",
+   "size": 169
+  },
+  "environment.md": {
+   "sha256": "e227e5c7b7d3ce7b6dc7284ac1e5368571893f01ac1bb6a50744500a85f4b790",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "3900d573ad08f66c9894bf446416bc6859313ef5dd286de428a0d79434c084d7",
+   "size": 32622
+  },
+  "results/summary.txt": {
+   "sha256": "79857d7f67cb3df2aba99531b79db338b571651d84387d5f2865970ce7217c9f",
+   "size": 289
+  }
+ },
+ "previous": {
+  "manifest_sha256": "373d8db5d90f543d172a2d364bc5de54aaf153585b6316389b7c911e9d5fb299",
+  "run_id": "2026-12-21_042043Z_ide-supply-chain_ec45035"
+ },
+ "run": {
+  "area": "ide-core",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "e87b7a902694a41b7a46aa99fefe04af0e84c7de",
+  "count_unit": "",
+  "date_utc": "2026-12-21T10:00:02Z",
+  "dirty": false,
+  "duration_s": 16.0,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-21_100002Z_ide-core_e87b7a9",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 22
+   }
+  },
+  "requested_by": "thread: Brainstorm Sheprd ideas (SHP-1, SHP-2)",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Core CI replay after agent path locks and turn checkpoints",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
