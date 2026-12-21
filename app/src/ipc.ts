@@ -559,6 +559,23 @@ export const adeAct = (action: string, payload: Record<string, unknown>) => call
 /** Applies the ```ade blocks of an assistant reply; always as the model (person-only actions are refused). */
 export const adeApplyReply = (reply: string) => call<AdeBlockResult[]>("ade_apply_reply", { reply });
 
+// ---- A2A-3: hand a board item to an allow-listed A2A 1.0 agent (src-tauri/src/a2a.rs, docs/features/a2a-dispatch.md)
+// Opt-in: the shell refuses unless NEXUS_A2A_CLIENT=1 and NEXUS Offline Mode is off. Remote text is untrusted: render
+// it as text only (CWE-79). Approve/reject only from the person's click on the question they can see.
+export interface A2AAgent { name: string; card_url: string; key: string; token_env: string | null }
+export interface A2AQuestion { approval_id: string; tool: string; access: string; arguments: string; arguments_sha256: string; expires_at: string }
+export interface A2ATask { id: string; state: string; text: string; question: A2AQuestion | null; untrusted: true; agent: string; noted: boolean }
+export const a2aStatus = () => call<{ enabled: boolean; switch: string }>("a2a_status");
+export const a2aAgents = () => call<A2AAgent[]>("a2a_agents");
+/** Fetches the card and checks its signature with `key` before saving. Only from the person's click. */
+export const a2aAdd = (name: string, cardUrl: string, key: string, tokenEnv: string) =>
+  call<{ agents: A2AAgent[]; card_name: string }>("a2a_add", { name, cardUrl, key, tokenEnv: tokenEnv || null });
+export const a2aRemove = (name: string) => call<A2AAgent[]>("a2a_remove", { name });
+export const a2aDispatch = (agent: string, itemId: string) => call<A2ATask>("a2a_dispatch", { agent, itemId });
+export const a2aTask = (agent: string, taskId: string) => call<A2ATask>("a2a_task", { agent, taskId });
+export const a2aDecide = (agent: string, taskId: string, approvalId: string, argumentsSha256: string, approve: boolean) =>
+  call<A2ATask>("a2a_decide", { agent, taskId, approvalId, argumentsSha256, approve });
+
 /** Open VSX detail of one extension. Plain text: render as text; links open only on the person's click. */
 export interface ExtDetail {
   namespace: string; name: string; version: string; display_name: string; description: string; publisher: string; verified: boolean;

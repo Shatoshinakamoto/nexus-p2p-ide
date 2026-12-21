@@ -10,6 +10,8 @@
 //! ([`tandemforge`]) and uses it as a model engine.
 //! Dependencies: serde, serde_json, sha2, ureq (see Cargo.toml).
 
+/// A2A 1.0 client: send board items to allow-listed, signed A2A agents (opt-in, off in Offline Mode).
+pub mod a2a;
 pub mod accounts;
 pub mod ade;
 pub mod agent;

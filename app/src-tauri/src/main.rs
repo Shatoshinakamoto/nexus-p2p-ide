@@ -23,6 +23,7 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod a2a;
 mod account;
 mod ade;
 mod agent;
@@ -305,6 +306,13 @@ fn main() {
             devorch::codexbox_get,
             devorch::codexbox_set,
             devorch::codexbox_backends_body,
+            a2a::a2a_status,
+            a2a::a2a_agents,
+            a2a::a2a_add,
+            a2a::a2a_remove,
+            a2a::a2a_dispatch,
+            a2a::a2a_task,
+            a2a::a2a_decide,
             ade::ade_get,
             ade::ade_act,
             ade::ade_apply_reply,

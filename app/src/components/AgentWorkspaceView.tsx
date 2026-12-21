@@ -14,6 +14,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { Check, CircleDot, ListTodo, Trash2, X } from "lucide-react";
+import { A2APanel } from "./A2APanel.tsx";
 import { adeAct, adeCheckRun, adeEnabled, adeExportDevelop, adeGet, setAdeEnabled, type AdeBoard, type AdeItem, type AdeKind, type AdeState } from "../ipc.ts";
 
 interface Props {
@@ -170,6 +171,8 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
           <div key={n.id} className="rounded border border-ide-line p-2"><div className="text-ide-bright">{n.title}</div>{n.body && <p className="whitespace-pre-wrap text-xs">{n.body}</p>}<div className="text-xs text-ide-dim">by {n.by}</div></div>
         ))}
       </section>
+
+      <A2APanel items={board.items} onNotice={onNotice} onChanged={() => void load()} />
 
       <section aria-label="Instructions" className="flex flex-col gap-1">
         <h2 className="text-xs uppercase tracking-wide text-ide-dim">Instructions for agents (only you can change these)</h2>

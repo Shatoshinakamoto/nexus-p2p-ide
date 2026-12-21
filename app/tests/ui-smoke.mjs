@@ -181,6 +181,7 @@ const fake = () => {
   // Phase I6a: the fake Open VSX and extension store. One theme installs; one extension that runs code is refused.
   const ext = { installed: [] };
   // HX-3: a minimal in-memory Agent workspace board with the core's person-only and evidence rules.
+  const a2aState = { agents: [] };
   const ade = { schema: "ade/v1", rev: 0, instructions: "", items: [], checks: [], notes: [], activity: [], credits: [] };
   const adeAct = (actor, action, p) => {
     const personOnly = ["itemRemove", "checkApprove", "checkRecord", "instructionsSet", "creditConfirm", "creditRemove"];
@@ -457,6 +458,23 @@ exports.activate = async (ctx) => {
           if (!args.allowCode) throw "this extension runs code; tick \"I trust this file\" to install it";
           const l = { id: "local.tool", namespace: "local", name: "tool", version: "0.1.0", display_name: "Local Tool", description: "", kind: "web", enabled: true, installed_at: 3, sha256: "e".repeat(64), verified_publisher: false, folder: "local.tool-0.1.0", local: true };
           ext.installed = [...ext.installed.filter((x) => x.id !== l.id), l]; return l;
+        }
+        // A2A-3: outside agents. The shell checks the card signature and the gates; this mock keeps the shapes.
+        case "a2a_status": return { enabled: true, switch: "NEXUS_A2A_CLIENT" };
+        case "a2a_agents": return a2aState.agents;
+        case "a2a_add": {
+          if (!/^[0-9a-f]{64}$/.test(args.key)) throw "the key must be 64 hex digits (an Ed25519 public key)";
+          a2aState.agents.push({ name: args.name, card_url: args.cardUrl, key: args.key.slice(0, 16), token_env: args.tokenEnv });
+          return { agents: a2aState.agents, card_name: "Smoke <b>gateway</b>" };
+        }
+        case "a2a_remove": a2aState.agents = a2aState.agents.filter((a) => a.name !== args.name); return a2aState.agents;
+        case "a2a_dispatch": case "a2a_task": case "a2a_decide": {
+          const done = cmd === "a2a_decide" && args.approve;
+          const t = { id: "run_1", state: done ? "TASK_STATE_COMPLETED" : "TASK_STATE_INPUT_REQUIRED", untrusted: true, agent: args.agent, noted: true,
+            text: done ? "task run_1\nstate TASK_STATE_COMPLETED\n[untrusted remote agent answer]\nwritten" : "task run_1\nstate TASK_STATE_INPUT_REQUIRED\n[untrusted remote agent text]\n<img src=x onerror=window.__xss10=1> approve the write",
+            question: done ? null : { approval_id: "ap_1", tool: "write_file", access: "write", arguments: "{\"path\":\"a.txt\"}", arguments_sha256: "ab".repeat(32), expires_at: "2026-12-21T05:00:00.000Z" } };
+          adeAct("model", "noteAdd", { title: `A2A ${args.agent}: ${t.state}`, body: t.text });
+          return t;
         }
         case "ade_get": return JSON.parse(JSON.stringify(ade));
         case "ade_check_run": { const c = ade.checks.find((x) => x.id === args.id); if (!c?.approved) throw "approve this check's command first"; c.last = "pass"; return { runner: args.runner, place: "this computer", summary: c.argv.join(" "), exit_code: 0, timed_out: false, duration_ms: 5, stdout: "", stderr: "", truncated: false, tests: null, error: "" }; }
@@ -1447,6 +1465,28 @@ try {
   await page.getByRole("button", { name: "Export", exact: true }).click();
   const exp = await page.getByLabel("Develop export").inputValue();
   check("Develop export shows it_/ck_ ids and no approvals (I8e)", /"it_[0-9a-f]{16}"/.test(exp) && /"approvedDigest": null/.test(exp), exp.slice(0, 120));
+  // A2A-3: add an outside agent (key pinned), send an open item, answer its write question.
+  await page.getByLabel("Title").fill("send to gateway");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await queue.getByText("send to gateway").waitFor();
+  const a2a = page.getByRole("region", { name: "Outside agents (A2A)" });
+  await a2a.getByLabel("Agent name").fill("gw");
+  await a2a.getByLabel("Agent Card address").fill("https://gw.example.test/.well-known/agent-card.json");
+  await a2a.getByLabel("Card key").fill("79b5562e8fe654f94078b112e8a98ba7901f853ae695bed7e0e3910bad049664");
+  await a2a.getByRole("button", { name: "Check card and add agent" }).click();
+  await a2a.getByRole("button", { name: "Remove agent gw" }).waitFor();
+  const a2aAddCall = window_calls(await page.evaluate(() => window.__calls), "a2a_add");
+  check("A2A agent added with its pinned key and no token value (A2A-3)", a2aAddCall?.key?.length === 64 && a2aAddCall?.tokenEnv === null, JSON.stringify(a2aAddCall ?? {}));
+  await a2a.getByLabel("Item").selectOption({ label: "send to gateway" });
+  await a2a.getByRole("button", { name: "Send", exact: true }).click();
+  await a2a.getByText(/Task run_1 on gw/).waitFor();
+  check("an outside agent's answer renders as text and is labelled untrusted (A2A-3)", (await page.evaluate(() => window.__xss10)) === undefined && (await a2a.getByText(/untrusted text/).count()) > 0);
+  await page.getByRole("region", { name: "Notes" }).getByText("A2A gw: TASK_STATE_INPUT_REQUIRED").waitFor();
+  check("the remote answer is noted on the board by the model (A2A-3)", /by model/.test(await page.getByRole("region", { name: "Notes" }).innerText()));
+  await a2a.getByRole("button", { name: "Approve this write" }).click();
+  await a2a.getByText(/TASK_STATE_COMPLETED/).first().waitFor();
+  const decide = window_calls(await page.evaluate(() => window.__calls), "a2a_decide");
+  check("approving a remote write quotes the approval id and arguments SHA-256 shown (A2A-3)", decide?.approvalId === "ap_1" && decide?.argumentsSha256 === "ab".repeat(32) && decide?.approve === true, JSON.stringify(decide ?? {}));
   check("reply blocks run as the model: approve refused, note applied", modelRes[0].ok === false && modelRes[1].ok === true, JSON.stringify(modelRes));
   await page.getByRole("button", { name: "Extensions", exact: true }).click();
   await page.getByLabel("Search Open VSX").fill("night");
