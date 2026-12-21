@@ -3,7 +3,10 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
-<<<<<<< Updated upstream
+## 2026-12-21 - Plan: omasheet concepts (OMS)
+### Added
+- [roadmap/OMASHEET-CONCEPTS.md](roadmap/OMASHEET-CONCEPTS.md): this repo's rows of the omasheet concepts plan (ideas from omasheet, MIT, no code copied); full
+  plan in nexus-engine `docs/roadmap/OMASHEET-CONCEPTS-PLAN.md`, shared `.nxs` format OMS-X1.
 ## 2026-12-21 - Sheprd concepts: agent path locks (SHP-1) and turn checkpoints (SHP-2)
 ### Added
 - [roadmap/SHEPRD-CONCEPTS-PLAN.md](roadmap/SHEPRD-CONCEPTS-PLAN.md): brainstorm and plan (SHP-1..25 for NEXUS, the IDE
@@ -20,12 +23,6 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 ### Security
 - CWE-362/367/833/22/59/88/117/400/20; see `SECURITY-LOG.md`. UI wiring of both is the next step (plan rows stay `[~]`).
 - Run (commit `e87b7a9`): [core](../HistoryTest/runs/2026-12-21_100002Z_ide-core_e87b7a9/RUN.md) fmt and clippy clean, 449 passed (lib 437), 0 failed.
-=======
-## 2026-12-21 - Plan: omasheet concepts (OMS)
-### Added
-- [roadmap/OMASHEET-CONCEPTS.md](roadmap/OMASHEET-CONCEPTS.md): this repo's rows of the omasheet concepts plan (ideas from omasheet, MIT, no code copied); full
-  plan in nexus-engine `docs/roadmap/OMASHEET-CONCEPTS-PLAN.md`, shared `.nxs` format OMS-X1.
->>>>>>> Stashed changes
 
 ## 2026-12-21 - Plan: network benchmark scoring (NBS)
 ### Added
