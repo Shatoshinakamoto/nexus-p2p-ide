@@ -4,7 +4,7 @@ description: Lists of public gateways with signatures, sign-in with an account, 
 group: Engines and gateways
 order: 30
 status: tested
-status_note: Sign-in was tried on Linux with a real account service and a real gateway. The list was tested with test directories only, and nothing of this page was tried on Windows or macOS.
+status_note: Sign-in was tried on Linux with a real account service and a real gateway. The list was tested with test directories only. On Windows the box for accounts was only looked at, and on macOS nothing was tried.
 ref: docs/features/public-gateways.md, docs/features/account-sign-in.md, docs/files/app-data.md
 flow: signed-gateway-directory, tls-pin-verifier
 ---
@@ -39,7 +39,8 @@ For each gateway you see the start of its identity number, the region, the model
 see how you get a key ([[Sign-up gives a key]] or [[Key from the operator]]), and what the operator says about your
 messages: "Says it does not log prompts", or "Logs prompts, kept 30 days".
 
-3. Press [[Add]]. The gateway is now in your own list, without a key.
+3. Press [[Add]]. The gateway is now in your own list, without a key. If it is not the first one there, choose it with the
+   round button on its card before you use it.
 4. Get a key. The sign-up address and the terms can be copied with a click. The editor does not open them for you.
 5. Press [[Add key]] on the card, paste the key, and then press [[Check]].
 

@@ -67,18 +67,21 @@ Leave this terminal open. When you close it, the engine stops.</p>
 </div></section>
 <section class="step" id="step-2" data-step="2"><h3 class="step-title"><span class="step-num">2</span>Look if the editor finds it<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
 <p>Start the editor and open the view <b class="ui-label">Gateways</b> in the bar on the left. In the box <b class="ui-label">NEXUS Engine on this computer</b> you see two
-programs. NEXUS Proxy is &quot;not detected&quot;, because you did not start it. NEXUS Runtime is &quot;running&quot;, with the number of its models.</p>
+programs. NEXUS Proxy is &quot;not detected&quot; and its button is grey, because you did not start it. NEXUS Runtime is &quot;running&quot;. Under it
+stands for example &quot;0/1 loaded&quot;: there is one model, and it is not in the memory yet. That happens at your first question.</p>
 <p>If the editor was open before the engine, press the round arrow in this box.</p>
 </div></section>
 <section class="step" id="step-3" data-step="3"><h3 class="step-title"><span class="step-num">3</span>Connect it<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
 <p>Press <b class="ui-label">Connect Runtime</b>. At the bottom of the window you read:</p>
 <div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">Connected to NEXUS Runtime: 1 model on this computer</code></pre></div>
+<p>If your folder holds two model files, as it does after the whole tutorial of the engine, you read &quot;2 models&quot; here.</p>
 <p>At the top of the view there is a new card, &quot;NEXUS Runtime (this computer)&quot;, with the note &quot;local engine (no key needed)&quot;. Press
 <b class="ui-label">Check</b> on the card if you want to see how fast it answers, for example &quot;5 ms, 1 model&quot;.</p>
 </div></section>
 <section class="step" id="step-4" data-step="4"><h3 class="step-title"><span class="step-num">4</span>Choose the model<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
-<p>Open <b class="ui-label">Agent chat</b>. The menu at the top holds the models of the engine. The first one is already chosen. Its full name also stands in
-the field for your message: &quot;Message qwen2.5-0.5b-instruct-q4_k_m (Ctrl+Enter to send)&quot;.</p>
+<p>Open <b class="ui-label">Agent chat</b>. The menu at the top holds the models of the engine. The first one is already chosen. With two models take
+the one that ends with <code>q4_k_m</code>, because it is smaller. The full name also stands in the field for your message: &quot;Message
+qwen2.5-0.5b-instruct-q4_k_m (Ctrl+Enter to send)&quot;.</p>
 <p>You need no open folder for this. Without a folder the model sees only what you write.</p>
 </div></section>
 <section class="step" id="step-5" data-step="5"><h3 class="step-title"><span class="step-num">5</span>Ask a question<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
@@ -148,7 +151,7 @@ left you read &quot;No gateway&quot;.</p>
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>30cfe2c</code> of 2026-12-22.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>562eb95</code> of 2026-12-22.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

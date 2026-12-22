@@ -46,7 +46,8 @@ Leave this terminal open. When you close it, the engine stops.
 
 ::::step Look if the editor finds it
 Start the editor and open the view [[Gateways]] in the bar on the left. In the box [[NEXUS Engine on this computer]] you see two
-programs. NEXUS Proxy is "not detected", because you did not start it. NEXUS Runtime is "running", with the number of its models.
+programs. NEXUS Proxy is "not detected" and its button is grey, because you did not start it. NEXUS Runtime is "running". Under it
+stands for example "0/1 loaded": there is one model, and it is not in the memory yet. That happens at your first question.
 
 If the editor was open before the engine, press the round arrow in this box.
 ::::
@@ -58,13 +59,16 @@ Press [[Connect Runtime]]. At the bottom of the window you read:
 Connected to NEXUS Runtime: 1 model on this computer
 ```
 
+If your folder holds two model files, as it does after the whole tutorial of the engine, you read "2 models" here.
+
 At the top of the view there is a new card, "NEXUS Runtime (this computer)", with the note "local engine (no key needed)". Press
 [[Check]] on the card if you want to see how fast it answers, for example "5 ms, 1 model".
 ::::
 
 ::::step Choose the model
-Open [[Agent chat]]. The menu at the top holds the models of the engine. The first one is already chosen. Its full name also stands in
-the field for your message: "Message qwen2.5-0.5b-instruct-q4_k_m (Ctrl+Enter to send)".
+Open [[Agent chat]]. The menu at the top holds the models of the engine. The first one is already chosen. With two models take
+the one that ends with `q4_k_m`, because it is smaller. The full name also stands in the field for your message: "Message
+qwen2.5-0.5b-instruct-q4_k_m (Ctrl+Enter to send)".
 
 You need no open folder for this. Without a folder the model sees only what you write.
 ::::

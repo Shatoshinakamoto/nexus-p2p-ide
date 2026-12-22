@@ -4,7 +4,7 @@ description: The same chat, review and missions inside VS Code or VSCodium.
 group: Extensions
 order: 30
 status: tested
-status_note: Built and used in VS Code 1.151 on Linux in December 2026. Nothing was tried in VSCodium, on Windows or on macOS, and it is in no marketplace.
+status_note: Built and used in VS Code 1.151 on Linux in December 2026. On Windows only the automatic tests of its parts ran. In VSCodium and on macOS nothing was tried. It is in no marketplace.
 ref: docs/features/vscode-extension.md, docs/commands/vscode-extension.md
 flow: i8a-vscode-companion
 tutorial: vscode-companion

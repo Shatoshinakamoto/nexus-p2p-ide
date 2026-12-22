@@ -81,8 +81,9 @@ the three dots at the top, choose the entry to install from a VSIX file, and pic
 <p>Make a folder <code>demo</code> with one file, <code>hello.py</code>. It has a mistake on purpose:</p>
 <div class="code" data-lang="python" data-title="python"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-keyword">def</span> <span class="hljs-title function_">add</span>(<span class="hljs-params">a, b</span>):
     <span class="hljs-keyword">return</span> a - b</code></pre></div>
-<p>Open the folder in VS Code. VS Code asks if you trust it, or shows &quot;Restricted Mode&quot; at the bottom. Say yes, because it is your own
-folder. Without trust, the assistant cannot look at files.</p>
+<p>Open the folder in VS Code. VS Code asks if you trust it, or shows a bar at the top that speaks of &quot;Restricted Mode&quot;. In the first
+case say yes, because it is your own folder. In the second case click &quot;Manage&quot; in that bar and then &quot;Trust&quot;. Without trust, the
+assistant cannot look at files.</p>
 </div></section>
 <section class="step" id="step-4" data-step="4"><h3 class="step-title"><span class="step-num">4</span>Add your gateway and its key<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
 <p>Click the new symbol &quot;P2P-AI&quot; in the bar on the left. You see the view <b class="ui-label">Chat</b> with the buttons <b class="ui-label">Add a gateway</b> and
@@ -121,7 +122,8 @@ The file on your disk is still the old one.</p>
 </div></section>
 <section class="step" id="step-8" data-step="8"><h3 class="step-title"><span class="step-num">8</span>Remove it again, if you like<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
 <div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">code --uninstall-extension p2p-ai.p2p-ai</code></pre></div>
-<p>Before that, remove the gateway with the command <b class="ui-label">Remove Gateway</b> (Ctrl+Shift+P). This deletes the key too.</p>
+<p>Before that, remove the gateway with the command <b class="ui-label">Remove Gateway</b> (Ctrl+Shift+P). Choose it in the list and press &quot;Remove&quot; when
+VS Code asks again. This deletes the key too.</p>
 </div></section>
 <aside class="callout honest"><p class="callout-title">What this does not show</p><div class="callout-body">
 <ul>
@@ -147,7 +149,7 @@ The file on your disk is still the old one.</p>
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>30cfe2c</code> of 2026-12-22.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>562eb95</code> of 2026-12-22.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

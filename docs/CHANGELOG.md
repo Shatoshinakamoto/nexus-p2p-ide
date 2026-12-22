@@ -19,6 +19,9 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 ### Changed
 - The builder is the one of the NEXUS Engine and NEXUS Database sites. Pages are text files in `site/content/` and no
   longer text inside the program.
+- The ten pictures in `docs/images/` show the current window and a sample project whose four tests really run
+  ([commands/docs-screenshots.md](commands/docs-screenshots.md), run
+  [2026-12-22_174035Z](../HistoryTest/runs/2026-12-22_174035Z_docs-shots_562eb95/RUN.md)). The site build copies them.
 - The credits page is made from [CREDITS.md](../CREDITS.md), so it cannot fall behind it.
 - [README.md](../README.md): there is no published release, so the first step is to build the app; the status section
   names the parts that are built since phase I5.

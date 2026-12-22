@@ -48,7 +48,7 @@
 <div class="page-meta"><p class="meta-status"><span class="status status-partial" title="Some of it works. The note says what is missing.">partly built</span> <span class="meta-note">Search, install and publish were tested on Linux with a real gateway and the real sharing tool, both on one computer. The view was not yet looked at in the desktop window on a PC, and it needs a gateway with a hub.</span></p><p class="meta-links"><a class="pill" href="../reference/features/community-panel.html">Full document: Community panel</a><a class="pill" href="../reference/configuration/community-publish.html">Full document: community-publish.json - the program the Publish tab uses</a></p></div>
 
 <aside class="callout plain"><p class="callout-title">A shelf for swapping recipes</p><div class="callout-body">
-<p>Think of a shelf in a library where people leave recipes for others. Each recipe lies in a closed envelope with a seal.
+<p>Think of a shelf in a library where people leave recipes for others. Each one lies in a closed envelope with a seal.
 The seal shows who closed the envelope, and that nobody opened it since. It does not show if the recipe is good.</p>
 <p>The <b class="ui-label">Community hub</b> is such a shelf for texts that help an AI assistant: skills, prompts and the like. A skill is a text
 that explains to an assistant how to do a certain job. You can look for one, copy it into your folder, or put your own on
@@ -99,13 +99,14 @@ shows a summary, the licence, the files with their sizes, and warnings, for exam
 <h2 id="install-into-your-folder">Install into your folder</h2>
 <p>The editor does not download packages. NEXUS does that, from other computers. So there are two steps:</p>
 <ol>
-<li>Fetch the package with NEXUS, on its page for swarms.</li>
-<li>Open your folder in the editor, open the page of the same package, press <b class="ui-label">Install…</b> and choose the folder that NEXUS
-made.</li>
+<li>Fetch the package with NEXUS, on its page for swarms. NEXUS puts it into <code>swarm/share/installed/</code> in its own data folder,
+usually <code>~/.nexus</code>, in a folder that has the long number of the package as its name.</li>
+<li>Open your folder in the editor, open the page of the same package, press <b class="ui-label">Install…</b> and choose that folder with the number.</li>
 </ol>
 <p>The editor compares the size and the fingerprint of every file with the signed description. If all is right, it copies the
 files to <code>.nexus/community/</code>, sorted by kind and name, for example
-<code>.nexus/community/skill/careful-review-1.0.0/</code>. It never replaces a folder that is already there, and it leaves programs out.
+<code>.nexus/community/skill/careful-review-1.0.0/</code>. It never replaces a folder that is already there. Files that are not text, such
+as pictures and compiled programs, are left out.
 If the package has scripts, you must first tick <b class="ui-label">I understand it contains scripts (they are copied, never run)</b>.</p>
 <p>Six kinds can be installed: skill, prompt, workflow, quorum, router and mcp. The others, such as models, are for NEXUS.</p>
 <p>A copied text does nothing by itself. Read it before you ask an assistant to follow it. A text from a stranger can tell an
@@ -118,18 +119,33 @@ git <span class="hljs-built_in">clone</span> https://github.com/Shatoshinakamoto
 <span class="hljs-built_in">cd</span> nexus-engine
 cargo build --release -p nexus-share</code></pre></div>
 <p>This took eight and a half minutes on four processor cores. Then press <b class="ui-label">Choose nexus-share…</b> in the tab <b class="ui-label">Publish</b> and pick
-<code>target/release/nexus-share</code>.</p>
+<code>target/release/nexus-share</code>. If the program lies in a folder of your <code>PATH</code>, the editor finds it by itself.</p>
 <ol>
-<li>Choose a folder or single files, and fill in kind, name, version, title, summary and licence.</li>
-<li>Press <b class="ui-label">Review package</b>. The editor searches your files for private things, such as keys, email addresses and folder
-paths with your user name.</li>
-<li>Read the list. &quot;removed&quot; means that the text was blanked in the copy. &quot;read this yourself&quot; means that you decide. &quot;must be
-fixed&quot; means that you have to change the file first.</li>
-<li>Tick <b class="ui-label">I have read this list and want to share these files</b> and press <b class="ui-label">Make package</b>.</li>
+<li>
+<p>Choose a folder or single files inside the open folder, and fill in the form. The name has small letters, digits and dashes,
+for example <code>careful-review</code>, and the version looks like <code>1.0.0</code>. A skill needs one file <code>SKILL.md</code> that starts like this:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">---
+name: careful-review
+description: How to review a change step by step
+---</code></pre></div>
+</li>
+<li>
+<p>Press <b class="ui-label">Review package</b>. The editor searches your files for private things, such as keys, email addresses and folder
+paths with your user name.</p>
+</li>
+<li>
+<p>Read the list. &quot;removed&quot; means that the text was blanked in the copy. &quot;read this yourself&quot; means that you decide. &quot;must be
+fixed&quot; means that you have to change the file first.</p>
+</li>
+<li>
+<p>Tick <b class="ui-label">I have read this list and want to share these files</b> and press <b class="ui-label">Make package</b>.</p>
+</li>
 </ol>
-<p>Your own files stay as they are. The package is made from a copy. Until now nothing has left your computer.</p>
-<p>To show the package to others, press the button &quot;List on&quot; with the name of your gateway. It sends only the signed description.
-The files themselves stay with you, and NEXUS has to offer them to others.</p>
+<p>Your own files stay as they are. The package is made from a copy, and nothing has left your computer yet. The first time, the
+keys for your signature are made in <code>~/.nexus/share-keys</code>. Show them to nobody and keep a copy: they are your name as a publisher.</p>
+<p>To show the package to others, press the button &quot;List on&quot; with the name of your gateway. It sends the signed description: your
+texts, the names and sizes of the files, and your public key. The files themselves stay with you, and NEXUS has to offer them to
+others.</p>
 <aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
 <ul>
 <li>Search and opening go through your active gateway, with your key or your sign-in. Nothing is asked before you press a button.</li>
@@ -145,8 +161,8 @@ The files themselves stay with you, and NEXUS has to offer them to others.</p>
 <li>The search for private data works with patterns. It finds common forms and misses others. Read your files yourself before
 you share them. What others have fetched, you cannot take back.</li>
 <li>A signature says which key signed a package, not who the person is or if the content is good.</li>
-<li>Packages can carry a second signature that should hold against future quantum computers. The editor can add one, but it does
-not check it in packages of others.</li>
+<li>Packages can carry a second signature that should hold against future quantum computers. The editor adds one to yours if you
+leave the box ticked, but it does not check it in packages of others.</li>
 <li>The page of a package shows the name of the file with the description, not its text.</li>
 <li>Everything was tried on one computer. A package that travelled between two computers was not a part of these tests.</li>
 </ul>
@@ -177,7 +193,7 @@ not check it in packages of others.</li>
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>30cfe2c</code> of 2026-12-22.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>562eb95</code> of 2026-12-22.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

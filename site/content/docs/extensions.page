@@ -30,10 +30,14 @@ marketplace.
    extension needs, and its description. Links are shown as text and do not open.
 3. Press [[Install]]. The word changes to [[Installing…]] and then to "Installed". The extension is loaded without a restart.
 
+Some extensions need others, and a pack is only a list of others. The page names them, but they are not installed with it. Install
+each one yourself.
+
 "For this folder:" suggests extensions that fit your files. The editor works this out from the file names on your computer and
 asks nobody. A click on a suggestion starts a search.
 
-Your extensions stand at the bottom of the view. [[On]] switches one off for a while. The bin removes it.
+Your extensions stand at the bottom of the view. [[On]] switches one off for a while. After you switch a web extension on again, it
+may need a restart of the editor. The bin removes an extension.
 
 ## Three kinds, and what works
 
@@ -54,16 +58,19 @@ uses unfinished functions of VS Code ("proposed APIs") is refused.
 We tried two web extensions. "indent-rainbow", which colours the indentation, worked in most tries. "markdownlint" loaded, but showed no marks
 in the text. So expect that some work and some do not. If a new extension does nothing, close the editor and open it again.
 
-## The checks before anything is unpacked
+## The checks
 
 :::secure What is checked at each install
 1. The address: only Open VSX and its file store, only over `https`.
 2. The size: 50 MiB for the package at most.
 3. The fingerprint (SHA-256): a number computed from the whole file. It must be the one that Open VSX publishes (CWE-494).
 4. The signature: made by Open VSX over the file. If it is missing or wrong, nothing is installed (CWE-347).
-5. The paths inside: a name that leads out of the target folder, or a link, stops the install (CWE-22, CWE-59).
-6. The unpacked size: 10,000 files, 50 MiB for one file, 300 MiB together (CWE-409).
-7. The label: publisher and name inside must be the ones that you asked for.
+5. The label: publisher and name inside must be the ones that you asked for.
+6. The paths inside: a name that leads out of the target folder, or a link, stops the install (CWE-22, CWE-59).
+7. The unpacked size: 10,000 files, 50 MiB for one file, 300 MiB together (CWE-409).
+
+Points 1 to 5 come before anything is unpacked. Points 6 and 7 are watched while it is unpacked, and if one fails, the files that
+are already there are deleted again.
 :::
 
 We changed one single byte in a downloaded theme, and the editor's check answered:
@@ -73,7 +80,8 @@ the download does not match its published SHA-256; nothing was installed
 ```
 
 [[Install from .vsix file…]] takes a package from your disk. There is no fingerprint and no signature to compare, so the list
-marks it as "from file, not verified". If it contains a program, you must tick that you trust it.
+marks it as "from file, not verified". The paths and sizes are checked all the same. If it contains a program, you must tick that
+you trust it.
 
 ## Web extensions and the internet
 
@@ -89,7 +97,7 @@ with [[Stop internet]] in the list. Addresses in your own network and on your ow
 - The checks show that you got the file that Open VSX published. The fingerprint and the key of the signature come from Open VSX
   too. They do not help if that service itself is attacked, or if the author has bad intentions.
 - All web extensions share one closed part. A hostile one could use the internet permission that you gave to another.
-- There are no automatic updates.
+- There are no automatic updates. For a new version, remove the extension and install it again.
 - The app does not use the proxy server of your system for Open VSX. In a company network that needs one, search does not work.
 - The repository holds code for a lock file, a list that fixes the versions for a whole team. The app does not use it yet.
 - The trials for this page ran on Linux with real packages from Open VSX, in the built window opened in a browser. In the desktop

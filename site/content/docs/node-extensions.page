@@ -4,7 +4,7 @@ description: A separate process for larger extensions: trust, download, start an
 group: Extensions
 order: 20
 status: tested
-status_note: Ran on a Windows PC in the desktop app with one spelling extension, and on Linux with the editor in a browser window. It does not run on macOS or on ARM processors.
+status_note: Ran on a Windows PC in the desktop app with one spelling extension, with and without the Electron box, and on Linux with the editor in a browser window. It does not run on macOS or on ARM processors.
 ref: docs/features/node-extensions-design.md, docs/commands/build-node-host.md
 flow: node-ext-host-isolation
 ---
@@ -32,14 +32,14 @@ panel "Node extensions" in the same view leads you through the rest. A folder mu
 
 After you install, remove or switch off such an extension, press [[Restart Node extensions]].
 [[Stop Node extensions]] ends the process, and [[Stop trusting this folder]] takes back your yes and ends it too. It also ends
-when you close the editor. It never starts by itself, even in a trusted folder.
+when you open another folder or close the editor. It never starts by itself, even in a trusted folder.
 
 ## What is on and what is off
 
 | Part | State |
 |---|---|
 | The panel | shown always, does nothing by itself |
-| Trust for a folder | off, one click for each folder |
+| Trust for a folder | off, one click for each folder. The editor remembers it until you take it back |
 | The process | off, one click at each start of the editor |
 | Compatibility with Electron | off, a box in the same panel |
 
@@ -91,7 +91,7 @@ These limits are about the download and the start. There is no limit on processo
 - Your keys are not handed to it. But a program with your rights can try to get at everything that you can get at.
 - While the process runs, web extensions can reach files through it too, also outside the open folder.
 - You cannot stop one Node extension alone. Switch it off in the list and restart the process.
-- One extension, a spelling checker, was tried in the desktop app on a Windows PC. Others may fail.
+- One extension, a spelling checker, was tried in the desktop app on a Windows PC, in November 2026. Others may fail.
 :::
 
 :::code Where this lives in the code
@@ -101,6 +101,7 @@ These limits are about the download and the start. There is no limit on processo
   [nodeHost.ts](repo:app/src/nodeHost.ts)
 - Build script: [scripts/build_node_host.py](repo:scripts/build_node_host.py)
 - Runs: [Windows PC](repo:HistoryTest/runs/2026-11-22_100316Z_desktop-node-ext_311cb8d/RUN.md),
+  [Windows PC with the Electron box](repo:HistoryTest/runs/2026-11-22_200619Z_desktop-node-ext-electron_cc16e75/RUN.md),
   [Linux, editor in a browser](repo:HistoryTest/runs/2026-11-22_053720Z_ui-node-host-real_832a0a7/RUN.md)
 :::
 

@@ -15,8 +15,8 @@ tutorial: connect-a-local-engine
 With a gateway you order a meal from a restaurant: someone else cooks, and your order leaves the house. With NEXUS
 Engine you cook at home. The AI model is a file on your own disk, and your own processor does the work.
 
-The editor is the table in this picture. It does not cook. It only needs to know where the kitchen is, and for this kind
-of engine it accepts no address outside your own computer.
+The editor is the table in this picture. It does not cook. It only needs to know where the kitchen is, and it looks for this
+kitchen only inside your own computer.
 :::
 
 [NEXUS Engine](https://nexus-engine-docs-sigma.vercel.app/) is a separate, open source project. The editor does not
@@ -44,10 +44,11 @@ computer)" or "NEXUS Runtime (this computer)", and makes it the active one. You 
 you read for example "Connected to NEXUS Runtime: 1 model on this computer".
 
 If the program listens at another port, press [[Custom local port]], type a number from 1024 to 65535, and choose
-[[Connect as Proxy]] or [[Connect as Runtime]].
+[[Connect as Proxy]] or [[Connect as Runtime]]. This is enough for the chat. Extra tools and the box about sharing, see
+below, use only the usual port or the one from the settings file.
 
-There is no button to disconnect. Choose another entry in the list, or press [[Remove]] on the card and then
-[[Confirm]]. This removes the entry in the editor. The engine keeps running until you stop it yourself.
+To disconnect, choose another entry in the list, or press [[Remove]] on the card and then [[Confirm]]. The engine itself keeps
+running until you stop it.
 
 ## What the parts do
 
@@ -70,18 +71,21 @@ The assistant gets only those that NEXUS marks as reading, at most 24, and only 
 with a folder open and [[Tools]] on. When it wants to use one, a card names the tool and waits. [[Allow tool]] lets this
 one call go. [[Decline]], [[Stop]], or no answer for five minutes means no. The next call asks again.
 
+This works with every entry in your list, also with a gateway on the internet. NEXUS Proxy runs the tool on your computer,
+and the result goes to the model of the chat. With such a gateway the result leaves your computer.
+
 The mark "reads only" comes from NEXUS. The editor relies on it and does not test what a tool does.
 
 ## Does the model fit in memory?
 
-If a model needs more working memory than is free, the computer becomes slow or the model does not start. NEXUS Runtime can
-estimate this. If you started it with `NEXUS_FIT_ROUTE=1`, a word stands beside the model: "fits", "tight" or "won't fit".
-Point at it to see the numbers. It is a forecast, not a test, and you can send a message in every case.
+If a model needs more working memory than is free, the computer becomes slow or the model does not start. Started with
+`NEXUS_FIT_ROUTE=1`, NEXUS Runtime estimates this, and a word stands beside the model: "fits", "tight" or "won't fit". Point at
+it to see the numbers. It is a forecast, and you can send a message in every case.
 
 ## What your computer shares
 
-NEXUS can share models with other computers and take part in training. The box [[What this computer shares]] shows whether
-that is on, for example "Peer swarms: on". The editor only reads this. You change it in NEXUS Desktop.
+NEXUS can share models with other computers and take part in training. The box shows whether that is on, for example "Peer
+swarms: on". The editor only reads this. You change it in NEXUS Desktop.
 
 :::secure How it is kept safe
 - An entry for NEXUS Engine can only be `http://127.0.0.1` with a port of 1024 or higher. That address always means your
@@ -96,6 +100,8 @@ that is on, for example "Peer swarms: on". The editor only reads this. You chang
   name. Connect only to what you started.
 - "On your computer" is true for NEXUS Runtime. NEXUS Proxy passes your text on to the program behind it. Where that one
   runs is a setting of the proxy, and the editor cannot see it.
+- NEXUS Proxy shortens long results of tools before the model sees them, at more than 250 tokens (parts of words) if you did
+  not change it. From a long file the model may get only an outline.
 - If NEXUS Proxy is protected with a management token, the editor gets no list of the extra tools.
 - The chat shows the name of the entry that you use. It does not show which program behind the proxy gave the answer.
 :::

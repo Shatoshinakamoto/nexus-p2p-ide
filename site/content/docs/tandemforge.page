@@ -31,9 +31,10 @@ not a part of this project. This page helps you only if you already have it. If 
 
 The editor first asks TandemForge for its list of models with this code. Only if that works, the code is saved. At the
 bottom of the window you read for example "Paired with TandemForge: 1 model on this computer". The new entry "TandemForge
-(this computer)" is now the active one. Open [[Agent chat]], pick a model and write.
+(this computer)" is now the active one. Open [[Agent chat]], pick a model and write. If the model can work with tools, the
+switch [[Tools]] lets it read your open folder and propose changes.
 
-The names of the TandemForge menu come from the texts in the editor and from the description in the repository.
+This page was written without TandemForge itself. The names in its menu come from the texts of the editor.
 
 ## What you see in the list
 
@@ -67,6 +68,7 @@ The editor reads this file again before each use. So you can restart TandemForge
 | "paste the pairing code from TandemForge (Settings > Connected apps); it starts with tfa_" | Copy the whole code |
 | "TandemForge did not accept this code; connect the IDE again in TandemForge" | The code is wrong or was withdrawn. Make a new one |
 | "TandemForge's engine file could not be read; update TandemForge or restart it" | Do what it says |
+| "the system keychain could not store or read the key" | Your system has no key store, or it is locked. Without one, pairing fails |
 
 :::secure How it is kept safe
 - From the file `engine.json` the editor takes the port and nothing else. The address is always `127.0.0.1`, your own
@@ -78,6 +80,8 @@ The editor reads this file again before each use. So you can restart TandemForge
 
 :::honest What it does not do
 - The editor cannot start TandemForge and cannot load models in it.
+- The editor believes the file `engine.json`. It cannot tell if another program under your account wrote it. Paste a code only
+  while TandemForge itself is running.
 - Answers appear in one piece, not word by word, because that is how TandemForge sends them.
 - There are no missions with TandemForge. They need a gateway.
 - What TandemForge does with your text inside is a matter of that program. Its source is not public, so you cannot look it

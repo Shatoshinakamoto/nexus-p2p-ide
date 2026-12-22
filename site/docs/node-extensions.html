@@ -45,7 +45,7 @@
 <p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Extensions</span></p>
 <article class="content prose">
 <h1 id="extensions-that-need-node">Extensions that need Node</h1>
-<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="The code is on the main branch and tests or recorded runs cover the main parts.">built and tested</span> <span class="meta-note">Ran on a Windows PC in the desktop app with one spelling extension, and on Linux with the editor in a browser window. It does not run on macOS or on ARM processors.</span></p><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-node-ext-host-isolation">See it step by step: Node extensions run in a separate process</a><a class="pill" href="../reference/features/node-extensions-design.html">Full document: Node extensions (phase I6c): design</a><a class="pill" href="../reference/commands/build-node-host.html">Full document: scripts/build_node_host.py - build the Node extension host server</a></p></div>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="The code is on the main branch and tests or recorded runs cover the main parts.">built and tested</span> <span class="meta-note">Ran on a Windows PC in the desktop app with one spelling extension, with and without the Electron box, and on Linux with the editor in a browser window. It does not run on macOS or on ARM processors.</span></p><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-node-ext-host-isolation">See it step by step: Node extensions run in a separate process</a><a class="pill" href="../reference/features/node-extensions-design.html">Full document: Node extensions (phase I6c): design</a><a class="pill" href="../reference/commands/build-node-host.html">Full document: scripts/build_node_host.py - build the Node extension host server</a></p></div>
 
 <aside class="callout plain"><p class="callout-title">A helper with a key to your house</p><div class="callout-body">
 <p>Some helpers can do their job at the front door. Others need to come in and use your tools. Before you give such a helper a
@@ -66,7 +66,7 @@ the button says <b class="ui-label">Start Node extensions</b>.</li>
 </ol>
 <p>After you install, remove or switch off such an extension, press <b class="ui-label">Restart Node extensions</b>.
 <b class="ui-label">Stop Node extensions</b> ends the process, and <b class="ui-label">Stop trusting this folder</b> takes back your yes and ends it too. It also ends
-when you close the editor. It never starts by itself, even in a trusted folder.</p>
+when you open another folder or close the editor. It never starts by itself, even in a trusted folder.</p>
 <h2 id="what-is-on-and-what-is-off">What is on and what is off</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -82,7 +82,7 @@ when you close the editor. It never starts by itself, even in a trusted folder.<
 </tr>
 <tr>
 <td>Trust for a folder</td>
-<td>off, one click for each folder</td>
+<td>off, one click for each folder. The editor remembers it until you take it back</td>
 </tr>
 <tr>
 <td>The process</td>
@@ -147,7 +147,7 @@ programs and use the internet. The questions and lists of the editor do not appl
 <li>Your keys are not handed to it. But a program with your rights can try to get at everything that you can get at.</li>
 <li>While the process runs, web extensions can reach files through it too, also outside the open folder.</li>
 <li>You cannot stop one Node extension alone. Switch it off in the list and restart the process.</li>
-<li>One extension, a spelling checker, was tried in the desktop app on a Windows PC. Others may fail.</li>
+<li>One extension, a spelling checker, was tried in the desktop app on a Windows PC, in November 2026. Others may fail.</li>
 </ul>
 </div></aside>
 <aside class="callout source"><p class="callout-title">Where this lives in the code</p><div class="callout-body">
@@ -158,6 +158,7 @@ programs and use the internet. The questions and lists of the editor do not appl
 <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/nodeHost.ts" rel="noopener noreferrer" class="src-link">nodeHost.ts</a></li>
 <li>Build script: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/scripts/build_node_host.py" rel="noopener noreferrer" class="src-link">scripts/build_node_host.py</a></li>
 <li>Runs: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_100316Z_desktop-node-ext_311cb8d/RUN.md" rel="noopener noreferrer" class="src-link">Windows PC</a>,
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_200619Z_desktop-node-ext-electron_cc16e75/RUN.md" rel="noopener noreferrer" class="src-link">Windows PC with the Electron box</a>,
 <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_053720Z_ui-node-host-real_832a0a7/RUN.md" rel="noopener noreferrer" class="src-link">Linux, editor in a browser</a></li>
 </ul>
 </div></aside>
@@ -178,7 +179,7 @@ programs and use the internet. The questions and lists of the editor do not appl
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>30cfe2c</code> of 2026-12-22.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>562eb95</code> of 2026-12-22.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

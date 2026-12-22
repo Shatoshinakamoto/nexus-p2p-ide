@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "258d465e645ab51e95dd00f56496e9a7de46c02e651467e800dfe4caa951ab1b",
+   "size": 1845
+  },
+  "command.txt": {
+   "sha256": "a4de2cf1ddc51c3ea721e6260445bcf44483c0fdbeebbfb793281c337ba73f99",
+   "size": 131
+  },
+  "environment.md": {
+   "sha256": "80a4e6a730eecd2be8ab10092762fc792ace74767706fdbce5043e314b9305fa",
+   "size": 200
+  },
+  "logs/output.log": {
+   "sha256": "bf2434fc9768a7a0ca60014362d01a77f19fb11c59bdd1ca962f8da203ec31ed",
+   "size": 17254
+  },
+  "results/summary.txt": {
+   "sha256": "59d321e775213690cbbf5786c3f82b1f02559ef5d1e40b41eae176d1d9b00208",
+   "size": 259
+  }
+ },
+ "previous": {
+  "manifest_sha256": "81cd3a70f57de77cb1131ba5b6df807da5ae18e90745999977838b39a180296d",
+  "run_id": "2026-12-22_145828Z_site_17f6b35"
+ },
+ "run": {
+  "area": "docs-shots",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "562eb958d38b1b06ead6a3af8b5314919c99e834",
+  "count_unit": "",
+  "date_utc": "2026-12-22T17:40:35Z",
+  "dirty": false,
+  "duration_s": 29.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_174035Z_docs-shots_562eb95",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 10,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Update all project sites and visual labs",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "IDE documentation screenshots (10) from the built webview with the ui-smoke fake bridge",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

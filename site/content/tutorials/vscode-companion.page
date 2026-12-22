@@ -73,8 +73,9 @@ def add(a, b):
     return a - b
 ```
 
-Open the folder in VS Code. VS Code asks if you trust it, or shows "Restricted Mode" at the bottom. Say yes, because it is your own
-folder. Without trust, the assistant cannot look at files.
+Open the folder in VS Code. VS Code asks if you trust it, or shows a bar at the top that speaks of "Restricted Mode". In the first
+case say yes, because it is your own folder. In the second case click "Manage" in that bar and then "Trust". Without trust, the
+assistant cannot look at files.
 ::::
 
 ::::step Add your gateway and its key
@@ -136,7 +137,8 @@ With [[Reject]] the proposal would disappear and the file would stay as it was.
 code --uninstall-extension p2p-ai.p2p-ai
 ```
 
-Before that, remove the gateway with the command [[Remove Gateway]] (Ctrl+Shift+P). This deletes the key too.
+Before that, remove the gateway with the command [[Remove Gateway]] (Ctrl+Shift+P). Choose it in the list and press "Remove" when
+VS Code asks again. This deletes the key too.
 ::::
 
 :::honest What this does not show

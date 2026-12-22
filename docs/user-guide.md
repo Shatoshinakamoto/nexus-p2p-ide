@@ -185,4 +185,4 @@ node tests/docs-shots.mjs            # writes docs/images/*.png
 ```
 
 Details: [commands/docs-screenshots.md](commands/docs-screenshots.md). Test evidence for the current pictures:
-[HistoryTest run](../HistoryTest/runs/2026-11-17_225231Z_docs-shots_64acea3/RUN.md).
+[HistoryTest run](../HistoryTest/runs/2026-12-22_174035Z_docs-shots_562eb95/RUN.md).

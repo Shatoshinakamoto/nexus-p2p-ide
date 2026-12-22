@@ -4,7 +4,7 @@ description: The board of development sandboxes and the routing pages. Both are 
 group: Engines and gateways
 order: 50
 status: partial
-status_note: Both views are built and tested with stand-ins. With the public gateway program of December 2026 the Start button fails, because the program asks for two settings that the editor does not pass.
+status_note: Both views are built and tested with stand-ins. The editor cannot start the gateway program from the public source of December 2026 yet, so the board and the routing cannot be used with it.
 ref: docs/features/ide-dev-orchestrator.md, docs/features/ide-routing-pages.md
 ---
 # Pages for the owner of a gateway
@@ -26,36 +26,38 @@ Both are off until you set them up. Both talk only to a gateway program that the
 to a gateway on the internet.
 
 :::warn What works today
-The editor starts the gateway program with a fixed list of settings. The program in the public source of December 2026 needs
-two more, and without them it stops at once. The view then says "the Dev-Orchestrator program could not be started". So you
-cannot use the board and the routing pages with that program at the moment. The other parts work: the settings, the limits, and
-the command lines for other computers.
+The editor does not yet work together with the gateway program from the public source of December 2026. That program needs more
+settings than the editor gives it. If you press [[Start]], you read "the Dev-Orchestrator program could not be started". So the
+board and the routing cannot be used with it at the moment, and building the program for this view alone is not worth the time.
+The other parts work: the settings, the limits, and the command lines for other computers.
 :::
 
 ## The key
 
 You type no key in these views. At each start the editor makes a new random key for the owner's functions. It keeps the key in
-memory and hands it only to the program that it starts. When the editor closes, the program stops and the key is gone.
+memory and hands it only to the program that it starts. When you press [[Stop]] or close the editor, the program ends and the key is gone.
 
 ## Set up the board
 
 1. Get the gateway program. It is in the public repository
-   [nexus-p2p-network](https://github.com/Shatoshinakamoto/nexus-p2p-network), in the folder `P2P-AI-Gateways/Go`. It needs Go:
+   [nexus-p2p-network](https://github.com/Shatoshinakamoto/nexus-p2p-network), in the folder `P2P-AI-Gateways/Go`. It needs Go
+   1.27.4 or newer:
 
    ```bash
    go build -o gateway ./cmd/gateway
+   chmod 755 gateway
    sha256sum gateway
    ```
 
-   The second command prints the fingerprint of the file, 64 signs long.
+   The second command makes sure that other accounts cannot change the file, or the editor refuses it. The third prints the
+   fingerprint of the file, 64 signs long.
 2. Open the view "Dev-Orchestrator (opt-in)" and tick [[Turn the Dev-Orchestrator on]].
 3. Type the full path of the program and its fingerprint. The program must not lie in the open folder. If you build it again,
    the fingerprint changes and you type the new one.
 4. Leave the two ports, 18080 and 18090, or choose free ones.
 5. If you like, open [[Slot caps (lower only)]] and allow fewer places. More than the built-in number is refused.
-6. Press [[Save]].
-
-The next button would be [[Start]]. See the box above.
+6. Press [[Save]]. Only now the tick counts, and [[Start]] is no longer grey. See the box above. If you take the tick away, a
+   running program is stopped at once.
 
 When the program runs, the view shows [[Slot board]] with the places in use, [[My sandboxes]] with the computers that lend a
 sandbox, and [[Recent refusals]]. With the number of a computer you can use [[Release slots]] or [[Unblock]].
@@ -72,6 +74,8 @@ deploy/volunteer/setup.sh --role dev-orchestrator --public-host orch.example.org
 The script is in the repository named above. The editor only shows the lines and never runs them.
 
 ## Set up the routing
+
+While no program runs, this view says "the Dev-Orchestrator is not running". You can look at the examples, but not check or save.
 
 A combo is a list of models in an order: the first is asked first, the next one takes over if it cannot. The view offers three
 examples to start from: `ollama-fallback`, `nexus-first` and `smart-decision`. You can remove combos, add your own with
@@ -93,8 +97,8 @@ which model would get it, without an answer from a model.
   it.
 - Because the program listens only on this computer, helpers on other computers cannot connect to it yet.
 - Not every rule can be changed in the form. How `combo:auto` decides, and limits per combo, come from the example or from a file.
-- For this page the views were clicked with a stand-in. The part behind them was tried with the real gateway on Linux, with the
-  two missing settings added by hand: then the board, the check, saving and the dry run worked. No real computer filled a place
+- For this page the views were clicked with a stand-in. The part behind them was tried on Linux with the real gateway,
+  which we had started by hand with more settings: then the board, the check, saving and the dry run worked. No real computer filled a place
   on the board.
 :::
 

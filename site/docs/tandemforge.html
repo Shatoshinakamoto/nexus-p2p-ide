@@ -66,8 +66,9 @@ IDE to use its local models.&quot; If it does not, press <b class="ui-label">Ref
 </ol>
 <p>The editor first asks TandemForge for its list of models with this code. Only if that works, the code is saved. At the
 bottom of the window you read for example &quot;Paired with TandemForge: 1 model on this computer&quot;. The new entry &quot;TandemForge
-(this computer)&quot; is now the active one. Open <b class="ui-label">Agent chat</b>, pick a model and write.</p>
-<p>The names of the TandemForge menu come from the texts in the editor and from the description in the repository.</p>
+(this computer)&quot; is now the active one. Open <b class="ui-label">Agent chat</b>, pick a model and write. If the model can work with tools, the
+switch <b class="ui-label">Tools</b> lets it read your open folder and propose changes.</p>
+<p>This page was written without TandemForge itself. The names in its menu come from the texts of the editor.</p>
 <h2 id="what-you-see-in-the-list">What you see in the list</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -144,6 +145,10 @@ this number into a small file, <code>engine.json</code>, in its own data folder:
 <td>&quot;TandemForge's engine file could not be read; update TandemForge or restart it&quot;</td>
 <td>Do what it says</td>
 </tr>
+<tr>
+<td>&quot;the system keychain could not store or read the key&quot;</td>
+<td>Your system has no key store, or it is locked. Without one, pairing fails</td>
+</tr>
 </tbody>
 </table></div>
 <aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
@@ -158,6 +163,8 @@ name and the address.</li>
 <aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
 <ul>
 <li>The editor cannot start TandemForge and cannot load models in it.</li>
+<li>The editor believes the file <code>engine.json</code>. It cannot tell if another program under your account wrote it. Paste a code only
+while TandemForge itself is running.</li>
 <li>Answers appear in one piece, not word by word, because that is how TandemForge sends them.</li>
 <li>There are no missions with TandemForge. They need a gateway.</li>
 <li>What TandemForge does with your text inside is a matter of that program. Its source is not public, so you cannot look it
@@ -193,7 +200,7 @@ for the models and stores the code: <a href="https://github.com/Shatoshinakamoto
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>30cfe2c</code> of 2026-12-22.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>562eb95</code> of 2026-12-22.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

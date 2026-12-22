@@ -63,9 +63,12 @@ marketplace.</p>
 extension needs, and its description. Links are shown as text and do not open.</li>
 <li>Press <b class="ui-label">Install</b>. The word changes to <b class="ui-label">Installing…</b> and then to &quot;Installed&quot;. The extension is loaded without a restart.</li>
 </ol>
+<p>Some extensions need others, and a pack is only a list of others. The page names them, but they are not installed with it. Install
+each one yourself.</p>
 <p>&quot;For this folder:&quot; suggests extensions that fit your files. The editor works this out from the file names on your computer and
 asks nobody. A click on a suggestion starts a search.</p>
-<p>Your extensions stand at the bottom of the view. <b class="ui-label">On</b> switches one off for a while. The bin removes it.</p>
+<p>Your extensions stand at the bottom of the view. <b class="ui-label">On</b> switches one off for a while. After you switch a web extension on again, it
+may need a restart of the editor. The bin removes an extension.</p>
 <h2 id="three-kinds-and-what-works">Three kinds, and what works</h2>
 <p>What an extension may do depends on what is inside.</p>
 <div class="table-wrap"><table>
@@ -113,22 +116,25 @@ asks nobody. A click on a suggestion starts a search.</p>
 uses unfinished functions of VS Code (&quot;proposed APIs&quot;) is refused.</p>
 <p>We tried two web extensions. &quot;indent-rainbow&quot;, which colours the indentation, worked in most tries. &quot;markdownlint&quot; loaded, but showed no marks
 in the text. So expect that some work and some do not. If a new extension does nothing, close the editor and open it again.</p>
-<h2 id="the-checks-before-anything-is-unpacked">The checks before anything is unpacked</h2>
+<h2 id="the-checks">The checks</h2>
 <aside class="callout secure"><p class="callout-title">What is checked at each install</p><div class="callout-body">
 <ol>
 <li>The address: only Open VSX and its file store, only over <code>https</code>.</li>
 <li>The size: 50 MiB for the package at most.</li>
 <li>The fingerprint (SHA-256): a number computed from the whole file. It must be the one that Open VSX publishes (CWE-494).</li>
 <li>The signature: made by Open VSX over the file. If it is missing or wrong, nothing is installed (CWE-347).</li>
+<li>The label: publisher and name inside must be the ones that you asked for.</li>
 <li>The paths inside: a name that leads out of the target folder, or a link, stops the install (CWE-22, CWE-59).</li>
 <li>The unpacked size: 10,000 files, 50 MiB for one file, 300 MiB together (CWE-409).</li>
-<li>The label: publisher and name inside must be the ones that you asked for.</li>
 </ol>
+<p>Points 1 to 5 come before anything is unpacked. Points 6 and 7 are watched while it is unpacked, and if one fails, the files that
+are already there are deleted again.</p>
 </div></aside>
 <p>We changed one single byte in a downloaded theme, and the editor's check answered:</p>
 <div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">the download does not match its published SHA-256; nothing was installed</code></pre></div>
 <p><b class="ui-label">Install from .vsix file…</b> takes a package from your disk. There is no fingerprint and no signature to compare, so the list
-marks it as &quot;from file, not verified&quot;. If it contains a program, you must tick that you trust it.</p>
+marks it as &quot;from file, not verified&quot;. The paths and sizes are checked all the same. If it contains a program, you must tick that
+you trust it.</p>
 <h2 id="web-extensions-and-the-internet">Web extensions and the internet</h2>
 <p>Web extensions run in a worker, a closed part of the window. They can see and change the files that are open in the editor. While
 the separate process for Node extensions runs, they can reach other files through it too. They have no way to the internet until
@@ -141,7 +147,7 @@ with <b class="ui-label">Stop internet</b> in the list. Addresses in your own ne
 <li>The checks show that you got the file that Open VSX published. The fingerprint and the key of the signature come from Open VSX
 too. They do not help if that service itself is attacked, or if the author has bad intentions.</li>
 <li>All web extensions share one closed part. A hostile one could use the internet permission that you gave to another.</li>
-<li>There are no automatic updates.</li>
+<li>There are no automatic updates. For a new version, remove the extension and install it again.</li>
 <li>The app does not use the proxy server of your system for Open VSX. In a company network that needs one, search does not work.</li>
 <li>The repository holds code for a lock file, a list that fixes the versions for a whole team. The app does not use it yet.</li>
 <li>The trials for this page ran on Linux with real packages from Open VSX, in the built window opened in a browser. In the desktop
@@ -171,13 +177,13 @@ window on Windows, one extension was installed and used in November 2026. Nothin
 <p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/extensions.page"><code>site/content/docs/extensions.page</code></a>.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/gateway-owner-pages.html"><span>Previous</span>Pages for the owner of a gateway</a><a class="pager-next" href="../docs/node-extensions.html"><span>Next</span>Extensions that need Node</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#find-and-install">Find and install</a></li><li class="toc-l2"><a href="#three-kinds-and-what-works">Three kinds, and what works</a></li><li class="toc-l2"><a href="#the-checks-before-anything-is-unpacked">The checks before anything is unpacked</a></li><li class="toc-l2"><a href="#web-extensions-and-the-internet">Web extensions and the internet</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#find-and-install">Find and install</a></li><li class="toc-l2"><a href="#three-kinds-and-what-works">Three kinds, and what works</a></li><li class="toc-l2"><a href="#the-checks">The checks</a></li><li class="toc-l2"><a href="#web-extensions-and-the-internet">Web extensions and the internet</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>30cfe2c</code> of 2026-12-22.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>562eb95</code> of 2026-12-22.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
