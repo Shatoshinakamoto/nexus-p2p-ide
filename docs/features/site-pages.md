@@ -119,5 +119,7 @@ browser loads none of them.
 
 ## 8. Test evidence
 
+- [2026-12-22_184801Z_site_90ffe1b](../../HistoryTest/runs/2026-12-22_184801Z_site_90ffe1b/RUN.md): the same checks, and every page opened in a browser at desktop and phone size
+  with [`browse.mjs`](../commands/site-browse.md).
 - [2026-12-22_175141Z_site_1ba38af](../../HistoryTest/runs/2026-12-22_175141Z_site_1ba38af/RUN.md): site tests, `check.mjs` and
   `check-ecosystem.mjs` on the built site.
