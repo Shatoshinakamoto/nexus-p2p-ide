@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "472800dc3b9a3b1554a2d2fb07f1e3663c3f63ab366f24abe548924c074de218",
+   "size": 2485
+  },
+  "command.txt": {
+   "sha256": "6502c367c0d811f529ba6a353c2bf248f9db26329f3872c34fdbdbf5b58e1137",
+   "size": 161
+  },
+  "environment.md": {
+   "sha256": "69851df71ab32b2a3a97807600807c059f26ed7a5d0caee39cd4b54522c51ba3",
+   "size": 131
+  },
+  "logs/ide-real-merge.log": {
+   "sha256": "e2ff61cb07c1c53f975f5e997ec73095f441001251115be38033182f98254f10",
+   "size": 457
+  },
+  "results/summary.txt": {
+   "sha256": "3a794d9cbd8baed77ed2fa73dd5c2dd2e4a6e47342d63a47de130291c9c8c7e8",
+   "size": 363
+  }
+ },
+ "previous": {
+  "manifest_sha256": "f20def03df3c5d3f118eb5ce3c3ae156955ecda96306e1f1636e0baaad06654a",
+  "run_id": "2026-12-22_113959Z_tools-mender_dbbf92f"
+ },
+ "run": {
+  "area": "tools-mender",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-22T11:41:28Z",
+  "commit": "00bab488e073f5c9e01f720a22f0e56c9cad2b80",
+  "count_unit": "",
+  "date_utc": "2026-12-22T11:41:28Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_114128Z_tools-mender_00bab48",
+  "kind": "manual",
+  "machine": "cloud",
+  "passed": 4,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "thread: Bring LTX Desktop ideas into NEXUS (LTX-X1, LTX-I1)",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Conflict mender: first real use, merging origin/main (3 new commits) into the branch that adds the mender",
+  "verdict": "pass",
+  "verdict_reason": "Every conflicted file was resolved by the tool, both sides' entries are present once, and no marker is left."
+ },
+ "schema": 1
+}

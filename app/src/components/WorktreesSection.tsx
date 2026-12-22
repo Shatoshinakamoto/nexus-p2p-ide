@@ -85,7 +85,7 @@ export function WorktreesSection({ refreshTick, onNotice, onOpen }: Props) {
             <div className="flex flex-wrap items-center gap-x-2">
               <span className="basis-full truncate text-ide-bright" title={w.branch}>{w.agent} · {w.branch}</span>
               <span className="mr-auto text-ide-dim">
-                {w.current ? "open now" : w.state === "missing" ? "folder is gone" : w.state === "damaged" ? "changed outside the app; check it by hand" : new Date(w.created_ms).toLocaleString()}
+                {w.current ? "open now" : w.state === "missing" ? "folder is gone" : w.state === "damaged" ? "changed outside the app; check it by hand" : w.state === "leftover" ? "partly removed; Finish removes the rest" : new Date(w.created_ms).toLocaleString()}
               </span>
               {w.current ? (
                 <button type="button" disabled={busy} onClick={() => void run(() => onOpen(null))} className="rounded border border-ide-line px-1 hover:bg-ide-hover">Back to main folder</button>

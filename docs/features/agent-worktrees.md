@@ -32,7 +32,14 @@ flowchart LR
   remote-tracking branch, and commits on no branch at all (made on a detached HEAD). At most 50 of each are shown, with
   the totals.
 * **States:** `ready`; `missing` (folder deleted by hand, can still be finished); `damaged` (the folder is something else
-  now, so the app does not touch it).
+  now, so the app does not touch it); `leftover` (a real folder at the worktree's place with no `.git` entry, which is
+  what a removal that git could not finish leaves behind: **Finish** lists every file still in it and, after the
+  second click, deletes the rest and the record).
+* **Finishing safely (2026-12-22, PC check SHP-PC-3):** before git removes anything the app moves the folder to
+  `<id>.leaving` and back. On Windows that fails while another program has a file in it open, so the person gets
+  "a file in that worktree is open in another program" and nothing is changed. Before this check git had already
+  deleted the `.git` link, its registration and some files when it met the open file. Worktree git calls also pin
+  `core.longpaths=true`, so paths over 260 characters work on Windows.
 * **Linked worktrees in general:** source control, checkpoints and the agent's commits now also work when the open folder
   is a linked worktree the person made. Checkpoints are kept per branch, and a branch is checked out in one worktree only.
 
@@ -97,6 +104,8 @@ The person's own `git` (tested with 2.43.0), and `serde`, `serde_json`, `sha2`, 
 | Message | Fix |
 |---|---|
 | "that branch already exists" | Choose another agent or branch name |
+| "a file in that worktree is open in another program" | Close the file (editor, terminal, viewer) and press **Finish** again; nothing was changed |
+| A worktree shows "partly removed; Finish removes the rest" | A removal was interrupted. Press **Finish**, read the list of files still there, confirm. Its branch and commits are kept unless you tick the box |
 | "it holds work that would be lost, or it changed since you looked" | Press **Finish** again and read the new report |
 | "that folder is no longer the worktree the app made" | Look at the folder; run `git worktree list` and remove it yourself |
 | "this folder's link to its main repository is broken" | The folder or the main repository was moved: `git worktree repair` |
@@ -111,3 +120,5 @@ copied or hostile, and swapped folders; names and clean-up after a failure; the 
 replay: [`HistoryTest/runs/2026-12-22_090521Z_ide-app_bdfc937`](../../HistoryTest/runs/2026-12-22_090521Z_ide-app_bdfc937/RUN.md)
 (core 521 passed, 0 failed, 6 ignored; webview unit 19 passed; ui-smoke 227 passed, 0 failed).
 Not tested: the Tauri command wrappers (compiled and clippy-clean only), Git LFS, Windows, macOS.
+
+Windows fixes of 2026-12-22 (PC check SHP-PC-3), full ci.yml replay on Linux: [`HistoryTest/runs/2026-12-22_113124Z_ide-app_9f08eb7`](../../HistoryTest/runs/2026-12-22_113124Z_ide-app_9f08eb7/RUN.md). The Windows recheck on the PC is pending.

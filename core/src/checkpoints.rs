@@ -313,7 +313,11 @@ impl TempIndex {
         // SECURITY: an unguessable name from the OS CSPRNG, so another local process cannot pre-create it (CWE-377).
         getrandom::getrandom(&mut r).map_err(|_| CheckpointError::Io)?;
         let name: String = r.iter().map(|b| format!("{b:02x}")).collect();
-        Ok(TempIndex(dir.join(format!("index-{name}"))))
+        let file = dir.join(format!("index-{name}"));
+        // Git does not take Windows' `\\?\` form (it reports "Invalid argument" for the index lock file), which a
+        // canonicalized data folder carries. A UNC path (`\\?\UNC\...`) is left as it is.
+        let plain = file.to_str().and_then(|s| s.strip_prefix(r"\\?\")).filter(|s| !s.starts_with("UNC\\"));
+        Ok(TempIndex(plain.map(PathBuf::from).unwrap_or(file)))
     }
 }
 
@@ -435,7 +439,9 @@ impl Checkpoints {
             // SECURITY: out of the private index BEFORE `add -u`, which would otherwise store the file's content.
             self.git_idx(idx, &["update-index", "--force-remove", "-z", "--stdin"], Some(&zjoin(&skipped)))?;
         }
-        self.git_idx(idx, &["add", "-u", "--", "."], None)?;
+        // No pathspec: git 2.56 fails `add -u -- .` on an index made from an empty tree ("pathspec did not match"),
+        // and without one `add -u` covers the whole tree since git 2.0 (the call runs at the repository root).
+        self.git_idx(idx, &["add", "-u"], None)?;
         for p in zsplit(&self.git_idx(idx, &["ls-files", "-z", "--others", "--exclude-standard"], None)?) {
             if !lossy_secret(p) {
                 // A nested repository is reported as `name/`; git records it as a link to its commit.

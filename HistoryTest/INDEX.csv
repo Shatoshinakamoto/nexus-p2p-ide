@@ -310,3 +310,6 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_100426Z_ide-app_c3bb91d,2026-12-22T10:04:26Z,ide-app,c3bb91d,,cloud container,pass,23,0,0,"Full ci.yml replay after the rebase onto repository memory (SHP-5): rewind and fork (SHP-9, IDE half)"
 2026-12-22_111125Z_site_1113f5b,2026-12-22T11:11:25Z,site,1113f5b,claude/project-thread-y2fgpw,cloud container,pass,2,0,0,Site checks after linking the NEXUS sites from one list
 2026-12-22_111145Z_site_1113f5b,2026-12-22T11:11:45Z,site,1113f5b,claude/project-thread-y2fgpw,cloud container,partial,60,31,0,"Audit of the 60 visuals on the site: all draw, 31 named source files do not exist"
+2026-12-22_113124Z_ide-app_9f08eb7,2026-12-22T11:31:24Z,ide-app,9f08eb7,,cloud container,pass,23,0,0,"Full ci.yml replay: worktree removal safety, long paths, empty-commit checkpoint, A2A panel width"
+2026-12-22_113959Z_tools-mender_dbbf92f,2026-12-22T11:39:59Z,tools-mender,dbbf92f,,cloud container,pass,26,0,0,"Conflict mender: the new CI step (25 tests, then the marker check)"
+2026-12-22_114128Z_tools-mender_00bab48,2026-12-22T11:41:28Z,tools-mender,00bab48,,cloud container,pass,4,0,,"Conflict mender: first real use, merging origin/main (3 new commits) into the branch that adds the mender"

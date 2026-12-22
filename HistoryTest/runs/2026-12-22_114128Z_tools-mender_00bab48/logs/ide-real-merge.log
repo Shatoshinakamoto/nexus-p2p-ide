@@ -1,0 +1,7 @@
+MENDED   docs/CHANGELOG.md: kept 1 new entries from ours and 1 from theirs (0 edited, 0 removed, 0 identical on both sides)
+MENDED   docs/SECURITY-LOG.md: kept 1 new entries from ours and 1 from theirs (0 edited, 0 removed, 0 identical on both sides)
+REBUILT  HistoryTest/INDEX.csv: from the run folders
+REBUILT  HistoryTest/README.md: from the run folders
+mend: 4 mended, 0 left for you
+mend wall time: 0.56 s
+mend: 0 tracked file(s) with conflict markers

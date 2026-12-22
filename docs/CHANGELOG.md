@@ -26,6 +26,32 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 
 ### Removed
 - The hand-written project lists on the home page, the credits page and in the footer.
+## 2026-12-22 - LTX concepts plan and conflict mender (LTX-X1, LTX-I1)
+### Added
+- `docs/roadmap/LTX-CONCEPTS-PLAN.md`: copy of the nexus-engine plan with the ideas taken from LTX Desktop, the
+  Lightricks repositories and ltx.io (ideas only). Rows LTX-I1..I7 are this repository's. Credits in `CREDITS.md`.
+- `scripts/mend_conflicts.py`, `scripts/test_mend_conflicts.py` (25 tests) and `docs/commands/mend-conflicts.md`:
+  after a merge, keeps both sides' entries of `docs/CHANGELOG.md` and `docs/SECURITY-LOG.md` from Git's base, ours
+  and theirs versions, rebuilds the HistoryTest index, and refuses everything it is not sure about. `--check` fails
+  when a tracked text file still holds conflict markers. Same file as in nexus-engine.
+### Changed
+- `.github/workflows/ci.yml`, job `supply-chain`: new step "No merge conflict markers in tracked files" (the tool's
+  tests, then `--check`).
+
+## 2026-12-22 - Windows fixes from the second PC pass: worktree removal, long paths, empty commits, panel width
+### Fixed
+- Agent worktrees (SHP-PC-3): finishing a worktree while another program has a file in it open no longer leaves a
+  half-deleted folder. The folder is moved aside and back first; if that fails nothing is changed and the message says
+  to close the file. A folder that an interrupted removal left behind (state `leftover`) can now be finished: its
+  remaining files are listed and removed after the second click. Paths over 260 characters work
+  (`core.longpaths=true` on worktree git calls). `core/src/agent_worktrees.rs`, `WorktreesSection.tsx`.
+- Checkpoints: a repository whose commit is empty works with git 2.56 (`git add -u` without a pathspec); this also
+  turned the GitHub "core" check red. A data folder in Windows' `\\?\` form no longer breaks the private index.
+- Path locks: the wait for the lock table is 15 s instead of 3 s (one timeout was seen under a heavy build).
+- Outside agents (A2A) panel: the long SHA-256 line and the form rows wrap instead of widening the panel
+  (`A2APanel.tsx`); ui-smoke measures the panel at four widths while the write question shows.
+- Tests: `core/tests/agent_worktrees.rs` no longer depends on Git for Windows' `core.autocrlf` or passes `\\?\` paths
+  to git.
 
 ## 2026-12-22 - Repository memory: notes shared by all worktrees (SHP-5)
 ### Added

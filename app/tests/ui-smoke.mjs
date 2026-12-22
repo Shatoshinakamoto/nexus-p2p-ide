@@ -2092,6 +2092,24 @@ try {
   check("an outside agent's answer renders as text and is labelled untrusted (A2A-3)", (await page.evaluate(() => window.__xss10)) === undefined && (await a2a.getByText(/untrusted text/).count()) > 0);
   await page.getByRole("region", { name: "Notes" }).getByText("A2A gw: TASK_STATE_INPUT_REQUIRED").waitFor();
   check("the remote answer is noted on the board by the model (A2A-3)", /by model/.test(await page.getByRole("region", { name: "Notes" }).innerText()));
+  // The panel must stay inside its space at any width, also while the write question with its long SHA-256 shows (seen overflowing in a Windows window check, 2026-12-22).
+  for (const width of [1400, 900, 620, 380]) {
+    await page.setViewportSize({ width, height: 900 });
+    const over = await a2a.evaluate((el) => {
+      const edge = el.getBoundingClientRect().right;
+      let worst = 0, what = "";
+      for (const c of el.querySelectorAll("*")) {
+        // An element that scrolls or cuts its own content is allowed to hold wider content.
+        let p = c.parentElement, clipped = false;
+        for (; p && p !== el; p = p.parentElement) if (getComputedStyle(p).overflowX !== "visible") clipped = true;
+        const d = c.getBoundingClientRect().right - edge;
+        if (!clipped && d > worst) { worst = d; what = `${c.tagName} ${c.id || c.getAttribute("aria-label") || (c.textContent ?? "").slice(0, 30)}`; }
+      }
+      return { worst: Math.round(worst), what, scroll: el.scrollWidth - el.clientWidth };
+    });
+    check(`the Outside agents panel stays inside its space at ${width} px`, over.worst <= 1 && over.scroll <= 1, JSON.stringify(over));
+  }
+  await page.setViewportSize({ width: 1400, height: 900 });
   await a2a.getByRole("button", { name: "Approve this write" }).click();
   await a2a.getByText(/TASK_STATE_COMPLETED/).first().waitFor();
   const decide = window_calls(await page.evaluate(() => window.__calls), "a2a_decide");

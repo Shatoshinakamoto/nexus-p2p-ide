@@ -1,0 +1,11 @@
+id: 2026-12-22_113959Z_tools-mender_dbbf92f
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 26
+failed: 0
+skipped: 0
+count_unit: not recorded
+exit_code: 0
+duration_s: 12.1
+commit: dbbf92fa8b46e9bd7a6876ccd3b5bbce3b15fb86
+machine: cloud

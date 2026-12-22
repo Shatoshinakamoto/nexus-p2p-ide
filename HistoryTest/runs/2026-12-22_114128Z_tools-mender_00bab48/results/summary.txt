@@ -1,0 +1,11 @@
+id: 2026-12-22_114128Z_tools-mender_00bab48
+verdict: pass
+verdict_reason: Every conflicted file was resolved by the tool, both sides' entries are present once, and no marker is left.
+passed: 4
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 00bab488e073f5c9e01f720a22f0e56c9cad2b80
+machine: cloud
