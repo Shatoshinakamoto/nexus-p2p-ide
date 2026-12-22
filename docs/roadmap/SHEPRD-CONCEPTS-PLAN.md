@@ -193,7 +193,7 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   `2026-12-22_081849Z_fleet_fa66789`, `2026-12-22_082516Z_fleet_fa66789`.
 * 2026-12-22: SHP-2 in nexus-p2p-ide leaves untracked likely secrets out of checkpoints (asked by hand, never automatic),
   records them, and a restore changes only files the safety checkpoint holds. Tests added for the `budget_set` and
-  folder-switch fixes. An engine port should take over the same restore rule. Evidence: nexus-p2p-ide RUNDIR1.
+  folder-switch fixes. An engine port should take over the same restore rule. Evidence: nexus-p2p-ide `HistoryTest/runs/2026-12-22_085955Z_ide-app_2d05cb1/`.
 
 ## 7. PC checks
 

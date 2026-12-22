@@ -114,4 +114,4 @@ Full ci.yml replay: [`HistoryTest/runs/2026-12-22_080837Z_ide-app_f10731d`](../.
 Replacing the budget (2026-12-22): the step moved from the shell to `agent_turn::replace_budget` and has 2 tests; one starts a
 turn at the exact moment the running check is made, and fails when the check is put before the lock again. The neighbouring
 fix, dropping a turn's proposals when another folder was opened meanwhile, moved to `agent_turn::switch_folder` and
-`return_pending` with 2 tests, which fail without the folder check or when the lock is let go early. Run: RUN1.
+`return_pending` with 2 tests, which fail without the folder check or when the lock is let go early. Run: [`HistoryTest/runs/2026-12-22_085955Z_ide-app_2d05cb1`](../../HistoryTest/runs/2026-12-22_085955Z_ide-app_2d05cb1/RUN.md) (core 509 passed, 0 failed, 6 ignored; webview unit 19 passed; ui-smoke 214 passed, 0 failed).

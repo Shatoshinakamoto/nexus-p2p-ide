@@ -9,7 +9,7 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 - **Affected:** `core/src/checkpoints.rs`, `core/src/agent_turn.rs`, `app/src-tauri/src/{checkpoints,agent,budget,main}.rs`, `app/src/components/CheckpointsSection.tsx`, `app/src/ipc.ts`.
 - **What changed:** untracked files with secret-like names are never read into git storage unless the person picks them for one checkpoint. A restore no longer uses `reset --hard`: it changes only files the safety checkpoint holds, never removes a likely secret, and names what it left alone. Before, an ignored file that the checkpoint or its commit also held was overwritten without a copy.
 - **Why it is secure now:** left-out files are taken off the list before git hashes anything (checked in the object store), and every path a restore would write or remove is compared with what was saved first, failing towards "leave it". This narrows the accepted risk of 2026-12-21; what remains: recognition goes by name, so a password in an ordinary untracked file is still stored, and older checkpoints may hold secrets until Git prunes them. Formal compliance needs an assessment.
-- **Verification:** VERIFY1
+- **Verification:** ci.yml replay: core 509 passed, 0 failed, 6 ignored; webview unit 19 passed; ui-smoke 214 passed, 0 failed; shell fmt/clippy clean. No dependency changed, so the supply-chain job was not run. Every new guard was removed in turn and a test failed each time. `HistoryTest/runs/2026-12-22_085955Z_ide-app_2d05cb1/`.
 
 ## 2026-12-22 — Publishing from the workspace (plan CSH-23, rest)
 - **Type:** hardening (new feature with its own controls)

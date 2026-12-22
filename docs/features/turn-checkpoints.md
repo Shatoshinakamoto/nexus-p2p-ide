@@ -187,5 +187,5 @@ Likely secrets (2026-12-22): 13 core tests with real git, one per row of the res
 then taken out of git, ignored, committed or gone; older checkpoints with and without the file; included, overwritten and
 undone; a file or folder in the way; forged names; more than 50 files. Each protection was removed in turn and at least one
 test failed every time. 8 ui-smoke checks (named as text, first choice, Cancel, left out, included, record, notice). Run:
-RUN1.
+[`HistoryTest/runs/2026-12-22_085955Z_ide-app_2d05cb1`](../../HistoryTest/runs/2026-12-22_085955Z_ide-app_2d05cb1/RUN.md) (core 509 passed, 0 failed, 6 ignored; webview unit 19 passed; ui-smoke 214 passed, 0 failed).
 Not tested: the shell's 10-second wait and background threads (compiled and clippy-clean only), Windows.
