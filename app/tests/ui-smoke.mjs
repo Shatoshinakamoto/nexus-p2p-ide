@@ -1284,7 +1284,9 @@ try {
   const rwNotice = await page.getByText(/the files are back as they were/).innerText();
   check("SHP-9 a confirmed rewind sends the typed words and names the safety checkpoint and the files left alone, as text",
     rw2?.restoreFiles === true && rw2.confirm === "rewind files" && rw2.index === 5 && rwNotice.includes("before restore") && rwNotice.includes("keys/<i>x</i>.pem"), rwNotice);
-  await msgBox.fill("");
+  // Text typed but not sent stays in the box while the fork is made (PC check 2026-12-22: it was carried into the
+  // fork's new chat).
+  await msgBox.fill("not sent yet: <b>ask about retries</b>");
   // Fork: the excerpt is shown for review and editing; an oversized one cannot be sent; nothing is run or sent.
   const sendsBeforeFork = await sendCount();
   await page.getByRole("button", { name: "Fork from answer 5" }).click();
@@ -1312,12 +1314,31 @@ try {
   await msgLog.getByText(/Below is an excerpt of an earlier conversation/).waitFor();
   check("SHP-9 Open the fork opens the worktree by id and shows its chat with the excerpt; still nothing was sent",
     window_calls(await page.evaluate(() => window.__calls), "agent_worktree_open")?.id === "forker-0000000f" && /My note: keep it\./.test(await msgLog.innerText()) && (await sendCount()) === sendsBeforeFork);
+  const heldBar = page.getByRole("group", { name: "Unsent text from another folder" });
+  check("SHP-9 unsent text is not carried into the fork's chat: the box is empty and the text is kept aside, not sent",
+    (await msgBox.inputValue()) === "" && (await heldBar.count()) === 1 && /38 characters/.test(await heldBar.innerText()) && (await sendCount()) === sendsBeforeFork, await msgBox.inputValue());
   // Back to the main folder and the chat from before, for the checks that follow. (The tree is folded again here.)
   await page.getByRole("button", { name: "Source control", exact: true }).click();
   await wtBox.getByRole("button", { name: "Back to main folder" }).click();
   await page.locator("header").getByText("shop-api").waitFor();
   await page.getByRole("navigation", { name: "Files" }).getByText("src").click();
   await page.getByRole("button", { name: "Agent chat", exact: true }).click();
+  // The kept text is still offered after another change of folder, and comes back as text with one click.
+  const boxBack = await msgBox.inputValue();
+  await heldBar.getByRole("button", { name: "Put it in the message box" }).click();
+  check("SHP-9 the kept text comes back only when asked, as text, and the offer is gone afterwards",
+    boxBack === "" && (await msgBox.inputValue()) === "not sent yet: <b>ask about retries</b>" && (await heldBar.count()) === 0 && (await sendCount()) === sendsBeforeFork, await msgBox.inputValue());
+  await msgBox.fill("more for later");
+  await page.getByRole("button", { name: "Source control", exact: true }).click();
+  await wtBox.getByRole("button", { name: /^Open worktree of forker/ }).click();
+  await page.locator("header").getByText("forker-0000000f").waitFor();
+  await page.getByRole("button", { name: "Source control", exact: true }).click();
+  await wtBox.getByRole("button", { name: "Back to main folder" }).click();
+  await page.locator("header").getByText("shop-api").waitFor();
+  await page.getByRole("navigation", { name: "Files" }).getByText("src").click();
+  await page.getByRole("button", { name: "Agent chat", exact: true }).click();
+  await heldBar.getByRole("button", { name: "Discard" }).click();
+  check("SHP-9 kept text can be discarded: the box stays empty and nothing was sent", (await msgBox.inputValue()) === "" && (await heldBar.count()) === 0 && (await sendCount()) === sendsBeforeFork);
   await page.getByRole("button", { name: "Chat history" }).click();
   await page.getByRole("list", { name: "Saved chats" }).getByText("Explain the timeout").click();
   await msgLog.getByText(/from the gateway/).waitFor();
@@ -2199,6 +2220,55 @@ try {
   const det = page.getByRole("region", { name: "Details of Night Theme" });
   await det.getByText("MIT").waitFor();
   check("extension detail shows licence and rating as text, links not clickable", (await page.evaluate(() => window.__xss9)) === undefined && /4\.5 \/ 5/.test(await det.innerText()) && (await det.locator("a").count()) === 0);
+
+  // The window itself never scrolls, in any view (PC window check 2026-12-22: in Agent workspace the whole window
+  // got a second scroll bar and scrolling it left empty space below the status bar). Cause then: `sr-only` labels are
+  // position: absolute, and inside a scrolling panel that is not a positioned element they are laid out against the
+  // page, far below the window. Measured for every view, at two window heights.
+  const viewNames = await page.getByRole("navigation", { name: "Views" }).getByRole("button").evaluateAll((bs) => bs.map((b) => b.getAttribute("aria-label")));
+  for (const height of [900, 520]) {
+    await page.setViewportSize({ width: 1400, height });
+    const grown = [];
+    for (const name of viewNames) {
+      await page.getByRole("navigation", { name: "Views" }).getByRole("button", { name, exact: true }).click();
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const m = await page.evaluate(() => {
+        const d = document.scrollingElement;
+        const over = { h: d.scrollHeight - window.innerHeight, w: d.scrollWidth - window.innerWidth };
+        window.scrollTo(0, 100000); // what dragging the window's scroll bar would do
+        const moved = Math.round(window.scrollY);
+        window.scrollTo(0, 0);
+        const bar = document.querySelector("footer")?.getBoundingClientRect();
+        // When it fails, name what sticks out of the window: an element below or right of it that no scrolling or
+        // clipping ancestor holds back.
+        let what = "";
+        if (over.h > 0 || over.w > 0) {
+          for (const c of document.body.querySelectorAll("*")) {
+            const r = c.getBoundingClientRect();
+            if (r.bottom <= window.innerHeight + 0.5 && r.right <= window.innerWidth + 0.5) continue;
+            // Which ancestors can hold an element back depends on its position: an absolute one is only clipped by
+            // ancestors from its containing block (the nearest positioned ancestor) upwards.
+            let held = false, abs = getComputedStyle(c).position === "absolute";
+            for (let p = c.parentElement; p && p !== document.body; p = p.parentElement) {
+              const st = getComputedStyle(p);
+              if (abs && st.position === "static") continue;
+              abs = st.position === "absolute";
+              if (st.overflowY !== "visible" || st.overflowX !== "visible") { held = true; break; }
+            }
+            if (!held) { what = `${c.tagName.toLowerCase()}.${String(c.className).slice(0, 60)} "${(c.textContent ?? "").slice(0, 30)}"`; break; }
+          }
+        }
+        return { ...over, moved, bar: bar ? Math.round(window.innerHeight - bar.bottom) : null, what };
+      });
+      if (m.h > 0 || m.w > 0 || m.moved !== 0 || (m.bar !== null && m.bar !== 0)) grown.push(`${name}: ${JSON.stringify(m)}`);
+    }
+    check(`the window never scrolls in any of the ${viewNames.length} views at ${height} px high`, viewNames.length >= 10 && grown.length === 0, grown.join(" | ").slice(0, 600));
+  }
+  await page.setViewportSize({ width: 1400, height: 900 });
+  // Native scroll bars and form controls follow the dark theme (PC window check 2026-12-22: the side panel's scroll
+  // bar track was bright white).
+  const scheme = await page.evaluate(() => ({ root: getComputedStyle(document.documentElement).colorScheme, side: getComputedStyle(document.querySelector('aside[aria-label="Side bar"]')).colorScheme, bars: getComputedStyle(document.querySelector('aside[aria-label="Side bar"]')).scrollbarColor }));
+  check("scroll bars and form controls are drawn for a dark theme", scheme.root === "dark" && scheme.side === "dark" && /rgb/.test(scheme.bars ?? ""), JSON.stringify(scheme));
 
   // The failed connections are expected (nothing listens on the host port in this test); keep any other error.
   const nodeErrs = errors.splice(errBefore);

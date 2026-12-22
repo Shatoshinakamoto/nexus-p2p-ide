@@ -15,11 +15,25 @@
   --color-ide-bright: #e6e6e6;
   --color-ide-accent: #0078d4;    /* status bar, buttons; white text 4.5:1+ */
   --color-ide-focus: #4fc1ff;
+  --color-ide-scroll: #6e6e6e;    /* scroll bar thumb: 3.2:1 on #1f1f1f, 3.5:1 on #181818 (WCAG 1.4.11) */
   --font-sans: "Segoe UI", system-ui, -apple-system, Ubuntu, sans-serif;
   --font-mono: "Cascadia Code", Consolas, "DejaVu Sans Mono", monospace;
 }
 
 html, body, #root { height: 100%; margin: 0; }
+/* The app is one dark theme. Saying so makes the browser draw its own parts dark too: scroll bars, select lists,
+   check boxes. Without it WebView2 drew a bright white scroll bar track (PC window check 2026-12-22). The thumb
+   colour is a token; the track shows the panel behind it. */
+:root { color-scheme: dark; scrollbar-color: var(--color-ide-scroll) transparent; }
+/* The window itself never scrolls: the shell fills it and every panel scrolls by itself. */
+html, body { overflow: hidden; }
+@layer base {
+  /* A scrolling box holds what is positioned inside it. Tailwind's `sr-only` labels are position: absolute; in a
+     scrolling panel that is not itself positioned they were laid out against the page, far below the window, and
+     the whole window got a second scroll bar (PC window check 2026-12-22). This rule is in the base layer, so an
+     `absolute`, `fixed` or `sticky` utility on the same element still wins. */
+  .overflow-auto, .overflow-y-auto, .overflow-x-auto, .overflow-scroll, .overflow-y-scroll, .overflow-x-scroll { position: relative; }
+}
 body { background: var(--color-ide-bg); color: var(--color-ide-text); font-family: var(--font-sans); font-size: 13px; }
 :focus-visible { outline: 2px solid var(--color-ide-focus); outline-offset: -1px; }
 button { font: inherit; color: inherit; }

@@ -58,6 +58,8 @@ interface Props {
 
 const empty = (gateway: string, model: string): Chat => ({ id: "", title: "", gateway, model, created: 0, updated: 0, messages: [] });
 const now = () => Math.floor(Date.now() / 1000);
+/** Most characters of unsent text kept when the folder changes (the newest part is kept beyond that). */
+const HELD_MAX = 100_000;
 
 /** Renders untrusted answer text: plain text, with ``` fenced blocks shown as code. React escapes everything. */
 function Text({ text }: { text: string }) {
@@ -97,6 +99,13 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
   const [fit, setFit] = useState<ModelFit | null>(null);
   const [chat, setChat] = useState<Chat>(empty("", ""));
   const [draft, setDraft] = useState("");
+  // Unsent text from the folder that was open before. The message box belongs to the chat on screen, so text typed
+  // for another folder's chat is not carried along (PC check 2026-12-22: it rode into a fork's new chat, one key
+  // press from being sent there). It is kept here instead, and comes back only when the person asks.
+  const [held, setHeld] = useState("");
+  const draftNow = useRef("");
+  useEffect(() => { draftNow.current = draft; }, [draft]); // declared before the folder effect, so it runs first
+  const folderSeen = useRef(workspaceKey);
   const [busy, setBusy] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [history, setHistory] = useState<ChatSummary[]>([]);
@@ -147,6 +156,15 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
 
   // A different folder has a different history and no pending changes: start fresh.
   useEffect(() => {
+    // Only on a real change of folder (this effect also runs when the component mounts).
+    if (folderSeen.current !== workspaceKey) {
+      folderSeen.current = workspaceKey;
+      const unsent = draftNow.current;
+      // Nothing typed is thrown away: text already held stays in front of the newer text. Bounded, because the
+      // box itself has no limit (CWE-400): beyond the cap the oldest part goes.
+      if (unsent.trim()) setHeld((h) => (h ? `${h}\n\n${unsent}` : unsent).slice(-HELD_MAX));
+      setDraft("");
+    }
     setChat(empty("", ""));
     setHits(null);
     setShowHistory(false);
@@ -516,6 +534,14 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
             ))}
           </ul>
         </section>
+      ) : null}
+      {held ? (
+        <div role="group" aria-label="Unsent text from another folder" className="flex shrink-0 flex-wrap items-center gap-2 border-t border-ide-line px-3 py-1 text-xs text-ide-dim">
+          {/* role="status": the box was emptied without the person asking, so assistive technology is told (WCAG 4.1.3). */}
+          <span role="status" className="min-w-0 flex-1">Text you had not sent in the folder before is kept ({held.length} characters). It was not sent.</span>
+          <button type="button" onClick={() => { setDraft((d) => (d.trim() ? `${d}\n\n${held}` : held)); setHeld(""); }} className="rounded border border-ide-line px-2 py-0.5 text-ide-bright hover:bg-ide-hover">Put it in the message box</button>
+          <button type="button" onClick={() => setHeld("")} className="rounded border border-ide-line px-2 py-0.5 text-ide-bright hover:bg-ide-hover">Discard</button>
+        </div>
       ) : null}
       {hasFolder ? <BudgetBar refreshTick={budgetTick} busy={busy} onNotice={onNotice} /> : null}
       <form className="flex flex-col gap-1 border-t border-ide-line p-2" onSubmit={(e) => { e.preventDefault(); void send(); }}>

@@ -22,6 +22,53 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
   hostile text, and a stand-in site that breaks each rule).
   Run: [2026-12-22_141051Z_site_362212e](../HistoryTest/runs/2026-12-22_141051Z_site_362212e/RUN.md)
 
+## 2026-12-22 - FocusQueue planning rows corrected; the owner's licence decision in the ideas plan (FQK)
+
+### Fixed
+- `docs/roadmap/universal-500k-wave2/E01.tsv`: the 2,500 generated FocusQueue rows said `verified_contract`, 250 of them
+  as `NativePort`. FocusQueue publishes no licence and nothing of it was ported. The rows now say
+  `ideas_only_no_licence`, as in nexus-engine since its pull request 530, and
+  [the index page](roadmap/UNIVERSAL-500K-WAVE2-ECOSYSTEM-INDEX.md) explains it.
+
+### Changed
+- [roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md](roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md), refreshed from the
+  nexus-engine master: the owner decided that every repository keeps its licence and that code derived from Kairos-IDE
+  goes only into a separate, unofficial AGPL-3.0 fork (new section 4.6). Nothing from that fork enters this repository.
+  The letter to the author is rewritten; it is ready and not sent, and only the owner sends it.
+- `CREDITS.md`: the Kairos-IDE row says the same.
+
+Documentation only. No code, `LICENSE` or `NOTICE` file changed.
+
+## 2026-12-22 - Fixes from the third PC pass: window scroll bar, dark scroll bars, unsent text and forks
+
+### Fixed
+- The window no longer gets a scroll bar of its own. In Agent workspace the whole window could be scrolled by about
+  1,300 pixels, which left empty space below the status bar (PC check at 8e9cdf3). Hidden labels for screen readers
+  are positioned elements; inside a scrolling panel that was not itself positioned they were laid out against the
+  page, far below the window. A scrolling panel now holds what is positioned inside it (`app/src/styles.css`, base
+  layer), and the window itself cannot scroll. A new check walks every view and found the same fault in Extensions
+  (113 pixels) and, in a low window, in Routing pages (15 pixels), where the view had no scrolling of its own; the
+  side bar now scrolls such a view (`app/src/App.tsx`).
+- Scroll bars are dark. WebView2 drew a bright white scroll bar track in the side panel; the page now declares the
+  dark colour scheme, which also covers select lists and check boxes, and the scroll bar thumb has its own colour
+  token (`--color-ide-scroll`, 3.2:1 or more against the panels).
+- Agent chat: text typed but not sent is no longer carried into the chat of another folder. After **Fork** and
+  **Open the fork** the text sat in the new chat's message box (PC check SHP-PC-5). On every change of folder the box
+  is now emptied and the text is kept aside: a bar above the message box says so and offers **Put it in the message
+  box** and **Discard**. It is never sent by itself and never written to disk (`app/src/components/ChatView.tsx`).
+  See [features/rewind-and-fork.md](features/rewind-and-fork.md).
+- Tests: `core/tests/repo_memory.rs` no longer hands git a path in Windows' `\\?\` form (`git worktree add` refused
+  it there; the feature itself passed its PC check).
+
+### Added
+- `app/tests/ui-smoke.mjs`: for each of the 13 views at two window heights, the window must not be scrollable (also
+  not by a script) and the status bar must end at the window's edge, and a failure names the element that sticks out;
+  the page must declare the dark colour scheme and a scroll bar colour; unsent text must stay out of a fork's chat,
+  come back only on request and never be sent.
+- Run: [full ci.yml replay](../HistoryTest/runs/2026-12-22_133044Z_ide-app_8f42aef/RUN.md): core 572 passed, 0 failed, 6 ignored; shell
+  format and lint clean; webview unit 23 of 23; ui-smoke 272 passed, 0 failed. Linux only: the Windows window is PC
+  check SHP-PC-6 in [the plan](roadmap/SHEPRD-CONCEPTS-PLAN.md), recheck pending.
+
 ## 2026-12-22 - Site credits: FocusQueue has no licence; ideas plan refreshed (FQK)
 
 ### Fixed
@@ -35,6 +82,7 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
   licence route for any code derived from Kairos-IDE. No `LICENSE` or `NOTICE` file changed.
 - Run: [site and docs checks](../HistoryTest/runs/2026-12-22_130554Z_site_79ee0b3/RUN.md) (site build, site
   check, ecosystem check, 8 workflow tests, mender check, roadmap inventory check and its 4 tests: all pass).
+
 ## 2026-12-22 - Public site: visuals are written from the code and checked against it
 
 ### Added

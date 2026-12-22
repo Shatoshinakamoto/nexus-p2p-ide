@@ -161,6 +161,7 @@ export function App() {
     }
   };
 
+  const sideView = side();
   return (
     <Tooltip.Provider>
       <div className="flex h-full flex-col">
@@ -188,7 +189,8 @@ export function App() {
               </Tip>
             ))}
           </nav>
-          <aside aria-label="Side bar" className={`flex ${view === "chat" || view === "network" || view === "missions" || view === "run" || view === "ade" || view === "devorch" || view === "routing" || view === "codexbox" || view === "community" ? "w-96" : "w-64"} shrink-0 flex-col border-r border-ide-line bg-ide-side`}>
+          {/* overflow-hidden: nothing in the side bar may grow the window; each view scrolls inside it. */}
+          <aside aria-label="Side bar" className={`flex ${view === "chat" || view === "network" || view === "missions" || view === "run" || view === "ade" || view === "devorch" || view === "routing" || view === "codexbox" || view === "community" ? "w-96" : "w-64"} min-h-0 shrink-0 flex-col overflow-hidden border-r border-ide-line bg-ide-side`}>
             <div className="px-4 py-2 text-[11px] uppercase tracking-wide text-ide-dim">{VIEWS.find((v) => v.id === view)?.label}</div>
             {ws ? (
               <div className={view === "explorer" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
@@ -203,7 +205,9 @@ export function App() {
             <div className={view === "chat" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
               <ChatView gateway={activeGateway} workspaceKey={String(wsGen)} onNotice={onNotice} onOpenGateways={() => setView("network")} hasFolder={ws !== null} onReview={onReview} onFileWritten={onFileWritten} changesTick={changesTick} runner={runner} image={runImage} onOpenWorktree={openWorktree} />
             </div>
-            {side()}
+            {/* A view that brings no scrolling of its own (a short form, an empty state) scrolls here when the
+                window is low. Views with their own scrolling fill this box exactly, so it never scrolls twice. */}
+            {sideView ? <div className="flex min-h-0 flex-1 flex-col overflow-auto">{sideView}</div> : null}
           </aside>
           <div className="relative flex min-h-0 min-w-0 flex-1">
             <Editor ref={editor} onActiveChange={onActive} onCursor={onCursor} onNotice={onNotice} />
