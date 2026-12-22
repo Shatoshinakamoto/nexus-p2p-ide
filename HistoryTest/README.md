@@ -152,6 +152,7 @@ This repository started on 2026-11-17; every run since then is here.
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-22 12:12:01 | tools-mender | `3f9d90a` | pass | [Conflict mender fix: an old entry that only gained a blank line is edited, not removed (28 tests, marker check, replay o](runs/2026-12-22_121201Z_tools-mender_3f9d90a/RUN.md) |
+| 2026-12-22 12:09:25 | site | `9a20216` | pass | [site-live workflow script tests and site checks](runs/2026-12-22_120925Z_site_9a20216/RUN.md) |
 | 2026-12-22 12:05:10 | docs | `d6e022a` | pass | [Docs checks after merging main into the FocusQueue and Kairos-IDE plan branch (FQK)](runs/2026-12-22_120510Z_docs_d6e022a/RUN.md) |
 | 2026-12-22 11:57:40 | docs | `c926435` | pass | [Docs checks after adding the FocusQueue and Kairos-IDE concepts plan (FQK)](runs/2026-12-22_115740Z_docs_c926435/RUN.md) |
 | 2026-12-22 11:50:10 | site | `74ec0ce` | pass | [Site checks after merging main into the site branch](runs/2026-12-22_115010Z_site_74ec0ce/RUN.md) |
