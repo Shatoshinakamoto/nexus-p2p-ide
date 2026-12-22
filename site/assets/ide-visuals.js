@@ -1,2596 +1,47 @@
 /**
  * File: site/assets/ide-visuals.js
- * Purpose: Interactive SVG architecture & security-flow visualizers, category filters,
- *          and theme/nav toggles for NEXUS P2P IDE (60 bespoke 4-stage visualizers).
- * Security: Strict CSP compliant (no inline script, no style attr, no innerHTML — uses
- *           createElement / createElementNS / textContent only, CWE-79).
+ * Purpose: Page script of the NEXUS P2P IDE site. On every page it runs the light/dark switch and the phone menu.
+ *          On the Visuals page it turns each flow's plain list of four steps into a clickable diagram, and runs
+ *          the group filter and the text filter.
+ * Inputs:  the page's own markup, written by site/tools/build.mjs from the checked flow files (site/tools/flows).
+ *          Each flow is a <section data-viz-flow> that holds an <ol data-viz-steps> with one <li> per step. This
+ *          script reads the step label, kind and title from that list. It holds no flow text of its own, so the
+ *          page reads the same with JavaScript off, and there is one copy of every sentence.
+ * Outputs: DOM nodes on the same page. Nothing is sent anywhere and nothing is stored except the theme choice.
+ * Trust boundary: the markup is produced at build time from validated, escaped data. This script still treats
+ *          what it reads as text only.
+ * Security controls:
+ *   - CWE-79: text is placed with textContent and nodes are made with createElement / createElementNS; there is
+ *     no innerHTML, no eval and no style attribute, so the page keeps `script-src 'self'; style-src 'self'`.
+ *   - CWE-20: the step kind read from the page is used only when it is in the fixed KIND_LABELS table.
+ *   - CWE-400: one interval timer per flow at most, stopped when the reader presses the button again.
+ * Dependencies: none (browser built-ins only).
  */
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-const FLOWS = {
-  "agent": {
-    "cat": "security",
-    "catLabel": "Security & Confinement",
-    "zones": [
-      "Webview UI (Untrusted)",
-      "Rust Tauri Core (Confined)",
-      "Approval & Sandbox"
-    ],
-    "stages": [
-      {
-        "node": "Native Folder Picker",
-        "sub": "core/src/fs.rs",
-        "title": "1. Folder Open & Path Confinement",
-        "body": "You pick a project folder through the native OS dialog. Rust core/ confines every read, search, and diff strictly inside that root, rejecting symlink escapes and oversized files (CWE-22, CWE-400).",
-        "meta": "Boundary: core/src/fs.rs · Read-only until diff acceptance",
-        "metric": "0 symlink escapes"
-      },
-      {
-        "node": "OS Keychain Seal",
-        "sub": "core/src/gateways.rs",
-        "title": "2. Gateway & OS Keychain",
-        "body": "Agent chat connects to your chosen NEXUS P2P Network gateway or local NEXUS Engine profile. Gateway API keys live in the OS keychain and are never echoed to the webview (CWE-312).",
-        "meta": "Boundary: core/src/gateways.rs · TLS + signed directory",
-        "metric": "Keychain sealed"
-      },
-      {
-        "node": "Monaco Diff Queue",
-        "sub": "Review.tsx",
-        "title": "3. Diff-Before-Write Review",
-        "body": "The agent proposes edits as pending buffers and can never silently overwrite files. Every change queues under Changes to review with side-by-side Monaco diff and stale-disk hash check.",
-        "meta": "Boundary: app/src/views/Review.tsx · Accept / Reject",
-        "metric": "SHA-256 mtime guard"
-      },
-      {
-        "node": "Zero-Egress Sandbox",
-        "sub": "core/src/sandbox.rs",
-        "title": "4. Per-Run Sandbox & Git Audit",
-        "body": "Test commands display exact argv and backend (OS Job/bwrap, Docker --network=none, or Gateway runner) and wait for Allow run, followed by local git hunk audit.",
-        "meta": "Boundary: core/src/sandbox.rs · Zero network egress",
-        "metric": "Explicit human gate"
-      }
-    ]
-  },
-  "ecosystem": {
-    "cat": "gateway",
-    "catLabel": "Gateways & Ecosystem",
-    "zones": [
-      "IDE / VS Code Client",
-      "P2P Gateway & Engine",
-      "Attribution & Review"
-    ],
-    "stages": [
-      {
-        "node": "IDE / VS Code Prompt",
-        "sub": "HX-12 / I8a",
-        "title": "1. IDE Chat & Engine Routing",
-        "body": "You send a prompt from Agent Chat or the VS Code companion extension. The IDE attaches your selected gateway, SPDX licence policy, and target model profile.",
-        "meta": "Files: docs/features/engine-routing.md · vscode-extension/",
-        "metric": "SPDX policy attached"
-      },
-      {
-        "node": "P2P Gateway Dispatch",
-        "sub": "p2pai :8080 -> :11436",
-        "title": "2. Gateway & NEXUS Engine Dispatch",
-        "body": "The NEXUS P2P Network gateway authenticates your bearer token, enforces trust-tier rules, and routes inference to local NEXUS Engine or a verified peer.",
-        "meta": "Runtime: nexus-runtime serve --port 11436",
-        "metric": "TLS + Ed25519 peer"
-      },
-      {
-        "node": "MCP-NX Read Gate",
-        "sub": "HX-17 per-call card",
-        "title": "3. Read-Only MCP-NX Tools & NXDB",
-        "body": "When enabled, the agent requests read-only MCP-NX / NXDB lookups through a mandatory per-call approval card before inspecting runtime or knowledge partitions.",
-        "meta": "Boundary: docs/features/mcp-nx-tools.md · Read-only",
-        "metric": "Per-call approval"
-      },
-      {
-        "node": "Served-Engine Badge",
-        "sub": "served_model_engine",
-        "title": "4. Attribution Badge & Diff Review",
-        "body": "Every streamed reply carries served_model_engine provenance and proposed code edits land in the Monaco diff queue rather than touching disk directly.",
-        "meta": "Feature: HX-12 / I8a · Transparent provenance",
-        "metric": "100% provenance"
-      }
-    ]
-  },
-  "extensions": {
-    "cat": "extensions",
-    "catLabel": "Extensions & Profiles",
-    "zones": [
-      "Open Registry",
-      "Rust Integrity Gate",
-      "Isolated Runtime"
-    ],
-    "stages": [
-      {
-        "node": "Eclipse Open VSX",
-        "sub": "open-vsx.org",
-        "title": "1. Open VSX Registry Lookup",
-        "body": "NEXUS P2P IDE queries strictly the open-source Eclipse Open VSX registry over HTTPS and never contacts proprietary marketplace telemetry endpoints.",
-        "meta": "Registry: open-vsx.org · Zero Microsoft telemetry",
-        "metric": "0 telemetry beacons"
-      },
-      {
-        "node": "VSIX Size & Schema",
-        "sub": "CWE-400 bounds",
-        "title": "2. Archive Size & Manifest Check",
-        "body": "Before buffering or extracting, Rust core validates content-length caps, zip-slip path rules, and package.json contribution point schemas.",
-        "meta": "Check: Bounded archive stream · CWE-22 / CWE-400",
-        "metric": "Zip-slip blocked"
-      },
-      {
-        "node": "SHA-256 & Signature",
-        "sub": "CWE-345 verify",
-        "title": "3. Cryptographic Digest Verification",
-        "body": "Computes the VSIX SHA-256 digest and publisher signature against the signed registry metadata; mismatches abort installation fail-closed.",
-        "meta": "Check: SHA-256 + publisher signature · NIST SI-7",
-        "metric": "Fail-closed verify"
-      },
-      {
-        "node": "Node Ext Host",
-        "sub": "monaco-vscode-api",
-        "title": "4. Isolated Node Extension Host",
-        "body": "Verified extensions execute inside a separate Node extension host process without direct access to Tauri privileged commands or OS keychain secrets.",
-        "meta": "Runtime: I6a-I6d isolated host · Strict webview CSP",
-        "metric": "IPC air-gapped"
-      }
-    ]
-  },
-  "profiles": {
-    "cat": "extensions",
-    "catLabel": "Extensions & Profiles",
-    "zones": [
-      "Profile Manifest",
-      "Workspace Coordination",
-      "Encrypted Share"
-    ],
-    "stages": [
-      {
-        "node": "Distro Profile JSON",
-        "sub": "I9 / G-12",
-        "title": "1. Typed Distribution Profile",
-        "body": "Downstream builds load a schema-validated distribution profile setting default gateways, branding, and locked safety policies without forking core/.",
-        "meta": "Spec: docs/features/distribution-profile.md",
-        "metric": "Zero-fork build"
-      },
-      {
-        "node": "ADE Kanban Board",
-        "sub": "G-20 shared record",
-        "title": "2. ADE Workspace Task Board",
-        "body": "Synchronizes engineering tasks using the shared NEXUS Engine Desktop Develop record format; agents can request review but cannot mark cards done.",
-        "meta": "Spec: docs/features/ade-board.md · Evidence-before-done",
-        "metric": "Human sign-off"
-      },
-      {
-        "node": "Memory Snapshot",
-        "sub": "User-reviewed MD",
-        "title": "3. Deterministic Project Memory",
-        "body": "Loads user-audited project memory snapshots across sessions while fencing untrusted repo instructions against silent prompt injection.",
-        "meta": "Spec: docs/features/project-memory-snapshot.md",
-        "metric": "OWASP LLM01 fenced"
-      },
-      {
-        "node": "NXE Share Envelope",
-        "sub": "HX-16 HKDF AEAD",
-        "title": "4. NXE Non-Secret Share Code",
-        "body": "Packages non-secret gateway URLs and preferences into an HKDF-authenticated NXE share code while keeping OS keychain credentials strictly local.",
-        "meta": "Spec: docs/features/settings-export.md · Keychain excluded",
-        "metric": "AEAD + 0 secrets"
-      }
-    ]
-  },
-  "monaco-tabs-dirty-state": {
-    "cat": "editor",
-    "catLabel": "Editor & Workspace",
-    "zones": [
-      "Monaco Workbench",
-      "Confined Rust FS / AST",
-      "Atomic Workspace State"
-    ],
-    "stages": [
-      {
-        "node": "Monaco Buffer / UI",
-        "sub": "React + TypeScript",
-        "title": "1. Monaco Buffer / UI (Monaco Multi-Tab &)",
-        "body": "Tracks dirty buffers and refuses silent overwrite if disk mtime/hash changed. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/fs.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Path & Size Guard",
-        "sub": "core/src/fs.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Path & Size Guard Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/fs.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/fs.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "SHA-256 / AST Engine",
-        "sub": "Deterministic slice",
-        "title": "3. SHA-256 / AST Engine Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Atomic View Commit",
-        "sub": "Zero silent write",
-        "title": "4. Atomic View Commit & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#5/60).",
-        "meta": "Evidence: core/src/fs.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "workspace-search-confinement": {
-    "cat": "editor",
-    "catLabel": "Editor & Workspace",
-    "zones": [
-      "Monaco Workbench",
-      "Confined Rust FS / AST",
-      "Atomic Workspace State"
-    ],
-    "stages": [
-      {
-        "node": "Monaco Buffer / UI",
-        "sub": "React + TypeScript",
-        "title": "1. Monaco Buffer / UI (Path-Confined Workspace Search)",
-        "body": "Scans only regular files inside the opened folder, skipping .git and symlink escapes. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/search.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Path & Size Guard",
-        "sub": "core/src/search.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Path & Size Guard Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/search.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/search.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "SHA-256 / AST Engine",
-        "sub": "Deterministic slice",
-        "title": "3. SHA-256 / AST Engine Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Atomic View Commit",
-        "sub": "Zero silent write",
-        "title": "4. Atomic View Commit & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#6/60).",
-        "meta": "Evidence: core/src/search.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "diff-before-write-queue": {
-    "cat": "editor",
-    "catLabel": "Editor & Workspace",
-    "zones": [
-      "Monaco Workbench",
-      "Confined Rust FS / AST",
-      "Atomic Workspace State"
-    ],
-    "stages": [
-      {
-        "node": "Monaco Buffer / UI",
-        "sub": "React + TypeScript",
-        "title": "1. Monaco Buffer / UI (Diff-Before-Write Review Queue)",
-        "body": "Stages agent file edits as pending diffs until explicit Accept or Reject. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: app/src/views/Review.tsx \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Path & Size Guard",
-        "sub": "app/src/views/Review.tsx \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Path & Size Guard Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside app/src/views/Review.tsx \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: app/src/views/Review.tsx \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "SHA-256 / AST Engine",
-        "sub": "Deterministic slice",
-        "title": "3. SHA-256 / AST Engine Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Atomic View Commit",
-        "sub": "Zero silent write",
-        "title": "4. Atomic View Commit & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#7/60).",
-        "meta": "Evidence: app/src/views/Review.tsx \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "per-run-approval-card": {
-    "cat": "sandbox",
-    "catLabel": "Sandboxes & Runners",
-    "zones": [
-      "Agent Run Proposal",
-      "Human Approval & Airlock",
-      "Isolated Execution"
-    ],
-    "stages": [
-      {
-        "node": "Proposed Command",
-        "sub": "Exact argv + cwd",
-        "title": "1. Proposed Command (Per-Run Command Approval)",
-        "body": "Requires explicit Allow run on exact argv + sandbox backend before any execution. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/sandbox.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Human Approval Card",
-        "sub": "Allow / Decline",
-        "title": "2. Human Approval Card Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/sandbox.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/sandbox.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "Zero-Egress Runner",
-        "sub": "core/src/sandbox.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "3. Zero-Egress Runner Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Bounded Diagnostic",
-        "sub": "Exit code + spans",
-        "title": "4. Bounded Diagnostic & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#8/60).",
-        "meta": "Evidence: core/src/sandbox.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "missions-autopilot-dag": {
-    "cat": "sandbox",
-    "catLabel": "Sandboxes & Runners",
-    "zones": [
-      "Agent Run Proposal",
-      "Human Approval & Airlock",
-      "Isolated Execution"
-    ],
-    "stages": [
-      {
-        "node": "Proposed Command",
-        "sub": "Exact argv + cwd",
-        "title": "1. Proposed Command (Missions Autopilot &)",
-        "body": "Splits multi-step goals into bounded plan, edit, and verify steps with checkpoints. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/missions.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Human Approval Card",
-        "sub": "Allow / Decline",
-        "title": "2. Human Approval Card Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/missions.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/missions.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "Zero-Egress Runner",
-        "sub": "core/src/missions.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "3. Zero-Egress Runner Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Bounded Diagnostic",
-        "sub": "Exit code + spans",
-        "title": "4. Bounded Diagnostic & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#9/60).",
-        "meta": "Evidence: core/src/missions.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "os-keychain-seal": {
-    "cat": "gateway",
-    "catLabel": "Gateways & Ecosystem",
-    "zones": [
-      "IDE Client Layer",
-      "Keychain & Transport Gate",
-      "NEXUS Runtime / NXDB"
-    ],
-    "stages": [
-      {
-        "node": "IDE Route / Tool Call",
-        "sub": "Typed request",
-        "title": "1. IDE Route / Tool Call (OS Keychain Gateway)",
-        "body": "Stores gateway tokens in Windows Credential Manager / Keychain, never in webview state. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/gateways.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Keychain & TLS Gate",
-        "sub": "core/src/gateways.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Keychain & TLS Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/gateways.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/gateways.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "NEXUS / NXDB Endpoint",
-        "sub": "Verified peer/local",
-        "title": "3. NEXUS / NXDB Endpoint Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Provenance Receipt",
-        "sub": "Attribution + guard",
-        "title": "4. Provenance Receipt & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#10/60).",
-        "meta": "Evidence: core/src/gateways.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "signed-gateway-directory": {
-    "cat": "gateway",
-    "catLabel": "Gateways & Ecosystem",
-    "zones": [
-      "IDE Client Layer",
-      "Keychain & Transport Gate",
-      "NEXUS Runtime / NXDB"
-    ],
-    "stages": [
-      {
-        "node": "IDE Route / Tool Call",
-        "sub": "Typed request",
-        "title": "1. IDE Route / Tool Call (Ed25519 Signed Gateway)",
-        "body": "Verifies Ed25519 signatures on public gateway lists before showing endpoints. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/directory.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Keychain & TLS Gate",
-        "sub": "core/src/directory.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Keychain & TLS Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/directory.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/directory.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "NEXUS / NXDB Endpoint",
-        "sub": "Verified peer/local",
-        "title": "3. NEXUS / NXDB Endpoint Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Provenance Receipt",
-        "sub": "Attribution + guard",
-        "title": "4. Provenance Receipt & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#11/60).",
-        "meta": "Evidence: core/src/directory.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "openvsx-zero-telemetry": {
-    "cat": "extensions",
-    "catLabel": "Extensions & Profiles",
-    "zones": [
-      "Package / Profile Input",
-      "Digest & Capability Gate",
-      "Isolated Host"
-    ],
-    "stages": [
-      {
-        "node": "Manifest / Package",
-        "sub": "Schema check",
-        "title": "1. Manifest / Package (Open VSX Zero-Telemetry)",
-        "body": "Fetches extensions strictly from open-vsx.org with zero Microsoft endpoints. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/extensions.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "SHA-256 & Sig Gate",
-        "sub": "core/src/extensions.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. SHA-256 & Sig Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/extensions.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/extensions.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "Capability Sandbox",
-        "sub": "Scoped permissions",
-        "title": "3. Capability Sandbox Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Isolated Activation",
-        "sub": "Zero Tauri privs",
-        "title": "4. Isolated Activation & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#12/60).",
-        "meta": "Evidence: core/src/extensions.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "extension-sha256-verify": {
-    "cat": "extensions",
-    "catLabel": "Extensions & Profiles",
-    "zones": [
-      "Package / Profile Input",
-      "Digest & Capability Gate",
-      "Isolated Host"
-    ],
-    "stages": [
-      {
-        "node": "Manifest / Package",
-        "sub": "Schema check",
-        "title": "1. Manifest / Package (Extension VSIX SHA-256)",
-        "body": "Checks archive digest and manifest bounds before unpacking into Node extension host. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/extensions.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "SHA-256 & Sig Gate",
-        "sub": "core/src/extensions.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. SHA-256 & Sig Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/extensions.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/extensions.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "Capability Sandbox",
-        "sub": "Scoped permissions",
-        "title": "3. Capability Sandbox Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Isolated Activation",
-        "sub": "Zero Tauri privs",
-        "title": "4. Isolated Activation & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#13/60).",
-        "meta": "Evidence: core/src/extensions.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "node-ext-host-isolation": {
-    "cat": "extensions",
-    "catLabel": "Extensions & Profiles",
-    "zones": [
-      "Package / Profile Input",
-      "Digest & Capability Gate",
-      "Isolated Host"
-    ],
-    "stages": [
-      {
-        "node": "Manifest / Package",
-        "sub": "Schema check",
-        "title": "1. Manifest / Package (Isolated Node Extension)",
-        "body": "Separates @codingame/monaco-vscode-api extensions from Tauri privileged commands. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: app/src/ext-host/ \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "SHA-256 & Sig Gate",
-        "sub": "app/src/ext-host/ \\u00b7 CWE-20 / CWE-22",
-        "title": "2. SHA-256 & Sig Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside app/src/ext-host/ \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: app/src/ext-host/ \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "Capability Sandbox",
-        "sub": "Scoped permissions",
-        "title": "3. Capability Sandbox Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Isolated Activation",
-        "sub": "Zero Tauri privs",
-        "title": "4. Isolated Activation & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#14/60).",
-        "meta": "Evidence: app/src/ext-host/ \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "git-local-hunk-stage": {
-    "cat": "editor",
-    "catLabel": "Editor & Workspace",
-    "zones": [
-      "Monaco Workbench",
-      "Confined Rust FS / AST",
-      "Atomic Workspace State"
-    ],
-    "stages": [
-      {
-        "node": "Monaco Buffer / UI",
-        "sub": "React + TypeScript",
-        "title": "1. Monaco Buffer / UI (Local Git Hunk)",
-        "body": "Runs local git binary with bounded output and zero credential prompting. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/git.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Path & Size Guard",
-        "sub": "core/src/git.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Path & Size Guard Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/git.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/git.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "SHA-256 / AST Engine",
-        "sub": "Deterministic slice",
-        "title": "3. SHA-256 / AST Engine Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Atomic View Commit",
-        "sub": "Zero silent write",
-        "title": "4. Atomic View Commit & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#15/60).",
-        "meta": "Evidence: core/src/git.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "docker-zero-egress-runner": {
-    "cat": "sandbox",
-    "catLabel": "Sandboxes & Runners",
-    "zones": [
-      "Agent Run Proposal",
-      "Human Approval & Airlock",
-      "Isolated Execution"
-    ],
-    "stages": [
-      {
-        "node": "Proposed Command",
-        "sub": "Exact argv + cwd",
-        "title": "1. Proposed Command (Docker / Podman)",
-        "body": "Executes tests with --network=none, read-only rootfs, and memory/PID limits. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/sandbox.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Human Approval Card",
-        "sub": "Allow / Decline",
-        "title": "2. Human Approval Card Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/sandbox.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/sandbox.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "Zero-Egress Runner",
-        "sub": "core/src/sandbox.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "3. Zero-Egress Runner Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Bounded Diagnostic",
-        "sub": "Exit code + spans",
-        "title": "4. Bounded Diagnostic & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#16/60).",
-        "meta": "Evidence: core/src/sandbox.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "windows-job-object-runner": {
-    "cat": "sandbox",
-    "catLabel": "Sandboxes & Runners",
-    "zones": [
-      "Agent Run Proposal",
-      "Human Approval & Airlock",
-      "Isolated Execution"
-    ],
-    "stages": [
-      {
-        "node": "Proposed Command",
-        "sub": "Exact argv + cwd",
-        "title": "1. Proposed Command (Windows Job Object)",
-        "body": "Applies JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE and active-process memory caps. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/win_sandbox.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Human Approval Card",
-        "sub": "Allow / Decline",
-        "title": "2. Human Approval Card Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/win_sandbox.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/win_sandbox.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "Zero-Egress Runner",
-        "sub": "core/src/win_sandbox.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "3. Zero-Egress Runner Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Bounded Diagnostic",
-        "sub": "Exit code + spans",
-        "title": "4. Bounded Diagnostic & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#17/60).",
-        "meta": "Evidence: core/src/win_sandbox.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "gateway-remote-runner": {
-    "cat": "sandbox",
-    "catLabel": "Sandboxes & Runners",
-    "zones": [
-      "Agent Run Proposal",
-      "Human Approval & Airlock",
-      "Isolated Execution"
-    ],
-    "stages": [
-      {
-        "node": "Proposed Command",
-        "sub": "Exact argv + cwd",
-        "title": "1. Proposed Command (Remote P2P Gateway)",
-        "body": "Dispatches test suites to an authenticated P2P gateway worker with signed receipts. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/gateways.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Human Approval Card",
-        "sub": "Allow / Decline",
-        "title": "2. Human Approval Card Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/gateways.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/gateways.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "Zero-Egress Runner",
-        "sub": "core/src/gateways.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "3. Zero-Egress Runner Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Bounded Diagnostic",
-        "sub": "Exit code + spans",
-        "title": "4. Bounded Diagnostic & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#18/60).",
-        "meta": "Evidence: core/src/gateways.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "hx12-engine-routing": {
-    "cat": "gateway",
-    "catLabel": "Gateways & Ecosystem",
-    "zones": [
-      "IDE Client Layer",
-      "Keychain & Transport Gate",
-      "NEXUS Runtime / NXDB"
-    ],
-    "stages": [
-      {
-        "node": "IDE Route / Tool Call",
-        "sub": "Typed request",
-        "title": "1. IDE Route / Tool Call (HX-12 Ecosystem Engine)",
-        "body": "Attaches gateway, licence policy, and model profile to every IDE agent prompt. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: docs/features/engine-routing.md \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Keychain & TLS Gate",
-        "sub": "docs/features/engine-routing.md \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Keychain & TLS Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside docs/features/engine-routing.md \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: docs/features/engine-routing.md \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "NEXUS / NXDB Endpoint",
-        "sub": "Verified peer/local",
-        "title": "3. NEXUS / NXDB Endpoint Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Provenance Receipt",
-        "sub": "Attribution + guard",
-        "title": "4. Provenance Receipt & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#19/60).",
-        "meta": "Evidence: docs/features/engine-routing.md \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "hx16-nxe-share-codes": {
-    "cat": "gateway",
-    "catLabel": "Gateways & Ecosystem",
-    "zones": [
-      "IDE Client Layer",
-      "Keychain & Transport Gate",
-      "NEXUS Runtime / NXDB"
-    ],
-    "stages": [
-      {
-        "node": "IDE Route / Tool Call",
-        "sub": "Typed request",
-        "title": "1. IDE Route / Tool Call (HX-16 NXE Non-Secret)",
-        "body": "Exports and imports encrypted non-secret IDE settings bundles with tamper checks. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/settings_bundle.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Keychain & TLS Gate",
-        "sub": "core/src/settings_bundle.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Keychain & TLS Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/settings_bundle.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/settings_bundle.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "NEXUS / NXDB Endpoint",
-        "sub": "Verified peer/local",
-        "title": "3. NEXUS / NXDB Endpoint Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Provenance Receipt",
-        "sub": "Attribution + guard",
-        "title": "4. Provenance Receipt & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#20/60).",
-        "meta": "Evidence: core/src/settings_bundle.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "hx17-mcp-nx-tool-gate": {
-    "cat": "gateway",
-    "catLabel": "Gateways & Ecosystem",
-    "zones": [
-      "IDE Client Layer",
-      "Keychain & Transport Gate",
-      "NEXUS Runtime / NXDB"
-    ],
-    "stages": [
-      {
-        "node": "IDE Route / Tool Call",
-        "sub": "Typed request",
-        "title": "1. IDE Route / Tool Call (HX-17 MCP-NX Tool)",
-        "body": "Holds every MCP-NX tool call for user inspection before forwarding to gateway. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/mcp.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Keychain & TLS Gate",
-        "sub": "core/src/mcp.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Keychain & TLS Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/mcp.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/mcp.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "NEXUS / NXDB Endpoint",
-        "sub": "Verified peer/local",
-        "title": "3. NEXUS / NXDB Endpoint Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Provenance Receipt",
-        "sub": "Attribution + guard",
-        "title": "4. Provenance Receipt & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#21/60).",
-        "meta": "Evidence: core/src/mcp.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "g20-ade-board-sync": {
-    "cat": "gateway",
-    "catLabel": "Gateways & Ecosystem",
-    "zones": [
-      "IDE Client Layer",
-      "Keychain & Transport Gate",
-      "NEXUS Runtime / NXDB"
-    ],
-    "stages": [
-      {
-        "node": "IDE Route / Tool Call",
-        "sub": "Typed request",
-        "title": "1. IDE Route / Tool Call (G-20 ADE Shared)",
-        "body": "Synchronizes team mission cards and test receipts over authenticated P2P boards. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/ade.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Keychain & TLS Gate",
-        "sub": "core/src/ade.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Keychain & TLS Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/ade.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/ade.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "NEXUS / NXDB Endpoint",
-        "sub": "Verified peer/local",
-        "title": "3. NEXUS / NXDB Endpoint Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Provenance Receipt",
-        "sub": "Attribution + guard",
-        "title": "4. Provenance Receipt & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#22/60).",
-        "meta": "Evidence: core/src/ade.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "i8a-vscode-companion": {
-    "cat": "extensions",
-    "catLabel": "Extensions & Profiles",
-    "zones": [
-      "Package / Profile Input",
-      "Digest & Capability Gate",
-      "Isolated Host"
-    ],
-    "stages": [
-      {
-        "node": "Manifest / Package",
-        "sub": "Schema check",
-        "title": "1. Manifest / Package (I8a VS Code)",
-        "body": "Shares the same gateway keychain, parity rules, and attribution headers in VS Code. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: docs/features/vscode-extension.md \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "SHA-256 & Sig Gate",
-        "sub": "docs/features/vscode-extension.md \\u00b7 CWE-20 / CWE-22",
-        "title": "2. SHA-256 & Sig Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside docs/features/vscode-extension.md \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: docs/features/vscode-extension.md \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "Capability Sandbox",
-        "sub": "Scoped permissions",
-        "title": "3. Capability Sandbox Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Isolated Activation",
-        "sub": "Zero Tauri privs",
-        "title": "4. Isolated Activation & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#23/60).",
-        "meta": "Evidence: docs/features/vscode-extension.md \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "i9-distro-profile-branding": {
-    "cat": "extensions",
-    "catLabel": "Extensions & Profiles",
-    "zones": [
-      "Package / Profile Input",
-      "Digest & Capability Gate",
-      "Isolated Host"
-    ],
-    "stages": [
-      {
-        "node": "Manifest / Package",
-        "sub": "Schema check",
-        "title": "1. Manifest / Package (I9 Downstream Distribution)",
-        "body": "Customizes default gateway directories, themes, and safety defaults cleanly. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/profiles.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "SHA-256 & Sig Gate",
-        "sub": "core/src/profiles.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. SHA-256 & Sig Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/profiles.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/profiles.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "Capability Sandbox",
-        "sub": "Scoped permissions",
-        "title": "3. Capability Sandbox Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Isolated Activation",
-        "sub": "Zero Tauri privs",
-        "title": "4. Isolated Activation & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#24/60).",
-        "meta": "Evidence: core/src/profiles.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "strict-webview-csp": {
-    "cat": "security",
-    "catLabel": "Security & Confinement",
-    "zones": [
-      "Webview Request",
-      "Rust Core Policy Gate",
-      "Verified Commit"
-    ],
-    "stages": [
-      {
-        "node": "UI / Agent Trigger",
-        "sub": "Typed Tauri IPC",
-        "title": "1. UI / Agent Trigger (Strict Tauri Webview)",
-        "body": "Enforces script-src self and style-src self with zero inline eval or remote origins. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: src-tauri/tauri.conf.json \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Rust Boundary Gate",
-        "sub": "src-tauri/tauri.conf.json \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Rust Boundary Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside src-tauri/tauri.conf.json \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: src-tauri/tauri.conf.json \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "Policy & Hash Check",
-        "sub": "Fail-closed AC-3",
-        "title": "3. Policy & Hash Check Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Audited State Update",
-        "sub": "HistoryTest receipt",
-        "title": "4. Audited State Update & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#25/60).",
-        "meta": "Evidence: src-tauri/tauri.conf.json \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "symlink-escape-blocker": {
-    "cat": "security",
-    "catLabel": "Security & Confinement",
-    "zones": [
-      "Webview Request",
-      "Rust Core Policy Gate",
-      "Verified Commit"
-    ],
-    "stages": [
-      {
-        "node": "UI / Agent Trigger",
-        "sub": "Typed Tauri IPC",
-        "title": "1. UI / Agent Trigger (CWE-22 Symlink &)",
-        "body": "Canonicalizes every path and rejects .. segments or out-of-root symlinks. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/fs.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Rust Boundary Gate",
-        "sub": "core/src/fs.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Rust Boundary Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/fs.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/fs.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "Policy & Hash Check",
-        "sub": "Fail-closed AC-3",
-        "title": "3. Policy & Hash Check Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Audited State Update",
-        "sub": "HistoryTest receipt",
-        "title": "4. Audited State Update & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#26/60).",
-        "meta": "Evidence: core/src/fs.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "oversized-file-guard": {
-    "cat": "security",
-    "catLabel": "Security & Confinement",
-    "zones": [
-      "Webview Request",
-      "Rust Core Policy Gate",
-      "Verified Commit"
-    ],
-    "stages": [
-      {
-        "node": "UI / Agent Trigger",
-        "sub": "Typed Tauri IPC",
-        "title": "1. UI / Agent Trigger (CWE-400 Oversized File)",
-        "body": "Caps file reads and search previews before loading into Monaco buffers. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/fs.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Rust Boundary Gate",
-        "sub": "core/src/fs.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Rust Boundary Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/fs.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/fs.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "Policy & Hash Check",
-        "sub": "Fail-closed AC-3",
-        "title": "3. Policy & Hash Check Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Audited State Update",
-        "sub": "HistoryTest receipt",
-        "title": "4. Audited State Update & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#27/60).",
-        "meta": "Evidence: core/src/fs.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "secret-scrub-transcript": {
-    "cat": "security",
-    "catLabel": "Security & Confinement",
-    "zones": [
-      "Webview Request",
-      "Rust Core Policy Gate",
-      "Verified Commit"
-    ],
-    "stages": [
-      {
-        "node": "UI / Agent Trigger",
-        "sub": "Typed Tauri IPC",
-        "title": "1. UI / Agent Trigger (Transcript Secret &)",
-        "body": "Scrubs bearer tokens, API keys, and private paths before saving agent logs. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/audit.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Rust Boundary Gate",
-        "sub": "core/src/audit.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Rust Boundary Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/audit.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/audit.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "Policy & Hash Check",
-        "sub": "Fail-closed AC-3",
-        "title": "3. Policy & Hash Check Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Audited State Update",
-        "sub": "HistoryTest receipt",
-        "title": "4. Audited State Update & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#28/60).",
-        "meta": "Evidence: core/src/audit.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "audit-hash-chain": {
-    "cat": "security",
-    "catLabel": "Security & Confinement",
-    "zones": [
-      "Webview Request",
-      "Rust Core Policy Gate",
-      "Verified Commit"
-    ],
-    "stages": [
-      {
-        "node": "UI / Agent Trigger",
-        "sub": "Typed Tauri IPC",
-        "title": "1. UI / Agent Trigger (SHA-256 Activity Audit)",
-        "body": "Links every edit acceptance and command approval into a verifiable hash chain. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/audit.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Rust Boundary Gate",
-        "sub": "core/src/audit.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Rust Boundary Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/audit.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/audit.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "Policy & Hash Check",
-        "sub": "Fail-closed AC-3",
-        "title": "3. Policy & Hash Check Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Audited State Update",
-        "sub": "HistoryTest receipt",
-        "title": "4. Audited State Update & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#29/60).",
-        "meta": "Evidence: core/src/audit.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "cargo-test-parser": {
-    "cat": "sandbox",
-    "catLabel": "Sandboxes & Runners",
-    "zones": [
-      "Agent Run Proposal",
-      "Human Approval & Airlock",
-      "Isolated Execution"
-    ],
-    "stages": [
-      {
-        "node": "Proposed Command",
-        "sub": "Exact argv + cwd",
-        "title": "1. Proposed Command (Rust Cargo Test)",
-        "body": "Parses compiler diagnostics and test failures into structured jump-to-line spans. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/test_parse.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Human Approval Card",
-        "sub": "Allow / Decline",
-        "title": "2. Human Approval Card Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/test_parse.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/test_parse.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "Zero-Egress Runner",
-        "sub": "core/src/test_parse.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "3. Zero-Egress Runner Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Bounded Diagnostic",
-        "sub": "Exit code + spans",
-        "title": "4. Bounded Diagnostic & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#30/60).",
-        "meta": "Evidence: core/src/test_parse.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "pytest-jest-parser": {
-    "cat": "sandbox",
-    "catLabel": "Sandboxes & Runners",
-    "zones": [
-      "Agent Run Proposal",
-      "Human Approval & Airlock",
-      "Isolated Execution"
-    ],
-    "stages": [
-      {
-        "node": "Proposed Command",
-        "sub": "Exact argv + cwd",
-        "title": "1. Proposed Command (Pytest & Node)",
-        "body": "Extracts failing assertions and file spans without flooding model context. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/test_parse.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Human Approval Card",
-        "sub": "Allow / Decline",
-        "title": "2. Human Approval Card Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/test_parse.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/test_parse.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "Zero-Egress Runner",
-        "sub": "core/src/test_parse.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "3. Zero-Egress Runner Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Bounded Diagnostic",
-        "sub": "Exit code + spans",
-        "title": "4. Bounded Diagnostic & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#31/60).",
-        "meta": "Evidence: core/src/test_parse.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "cow-workspace-draft": {
-    "cat": "editor",
-    "catLabel": "Editor & Workspace",
-    "zones": [
-      "Monaco Workbench",
-      "Confined Rust FS / AST",
-      "Atomic Workspace State"
-    ],
-    "stages": [
-      {
-        "node": "Monaco Buffer / UI",
-        "sub": "React + TypeScript",
-        "title": "1. Monaco Buffer / UI (Copy-on-Write Multi-File Agent)",
-        "body": "Applies multi-file refactors atomically only after diff review passes. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/drafts.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Path & Size Guard",
-        "sub": "core/src/drafts.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Path & Size Guard Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/drafts.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/drafts.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "SHA-256 / AST Engine",
-        "sub": "Deterministic slice",
-        "title": "3. SHA-256 / AST Engine Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Atomic View Commit",
-        "sub": "Zero silent write",
-        "title": "4. Atomic View Commit & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#32/60).",
-        "meta": "Evidence: core/src/drafts.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "stale-disk-conflict-merge": {
-    "cat": "editor",
-    "catLabel": "Editor & Workspace",
-    "zones": [
-      "Monaco Workbench",
-      "Confined Rust FS / AST",
-      "Atomic Workspace State"
-    ],
-    "stages": [
-      {
-        "node": "Monaco Buffer / UI",
-        "sub": "React + TypeScript",
-        "title": "1. Monaco Buffer / UI (Stale-Disk Conflict Detection)",
-        "body": "Checks SHA-256 of on-disk file before applying any accepted agent edit. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/fs.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Path & Size Guard",
-        "sub": "core/src/fs.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Path & Size Guard Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/fs.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/fs.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "SHA-256 / AST Engine",
-        "sub": "Deterministic slice",
-        "title": "3. SHA-256 / AST Engine Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Atomic View Commit",
-        "sub": "Zero silent write",
-        "title": "4. Atomic View Commit & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#33/60).",
-        "meta": "Evidence: core/src/fs.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "multi-cursor-lsp-sync": {
-    "cat": "editor",
-    "catLabel": "Editor & Workspace",
-    "zones": [
-      "Monaco Workbench",
-      "Confined Rust FS / AST",
-      "Atomic Workspace State"
-    ],
-    "stages": [
-      {
-        "node": "Monaco Buffer / UI",
-        "sub": "React + TypeScript",
-        "title": "1. Monaco Buffer / UI (Monaco Multi-Cursor &)",
-        "body": "Streams Language Server diagnostics into Monaco markers with zero UI lag. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: app/src/editor/ \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Path & Size Guard",
-        "sub": "app/src/editor/ \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Path & Size Guard Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside app/src/editor/ \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: app/src/editor/ \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "SHA-256 / AST Engine",
-        "sub": "Deterministic slice",
-        "title": "3. SHA-256 / AST Engine Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Atomic View Commit",
-        "sub": "Zero silent write",
-        "title": "4. Atomic View Commit & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#34/60).",
-        "meta": "Evidence: app/src/editor/ \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "fit-card-model-picker": {
-    "cat": "gateway",
-    "catLabel": "Gateways & Ecosystem",
-    "zones": [
-      "IDE Client Layer",
-      "Keychain & Transport Gate",
-      "NEXUS Runtime / NXDB"
-    ],
-    "stages": [
-      {
-        "node": "IDE Route / Tool Call",
-        "sub": "Typed request",
-        "title": "1. IDE Route / Tool Call (Fit-Card Model &)",
-        "body": "Ranks remote and local models by signed tok/s and RAM fit before chat start. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/fit.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Keychain & TLS Gate",
-        "sub": "core/src/fit.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Keychain & TLS Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/fit.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/fit.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "NEXUS / NXDB Endpoint",
-        "sub": "Verified peer/local",
-        "title": "3. NEXUS / NXDB Endpoint Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Provenance Receipt",
-        "sub": "Attribution + guard",
-        "title": "4. Provenance Receipt & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#35/60).",
-        "meta": "Evidence: core/src/fit.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "licence-policy-badge": {
-    "cat": "gateway",
-    "catLabel": "Gateways & Ecosystem",
-    "zones": [
-      "IDE Client Layer",
-      "Keychain & Transport Gate",
-      "NEXUS Runtime / NXDB"
-    ],
-    "stages": [
-      {
-        "node": "IDE Route / Tool Call",
-        "sub": "Typed request",
-        "title": "1. IDE Route / Tool Call (Model Licence Compatibility)",
-        "body": "Displays detected SPDX licence and blocks incompatible commercial/research routing. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/licence.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Keychain & TLS Gate",
-        "sub": "core/src/licence.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Keychain & TLS Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/licence.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/licence.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "NEXUS / NXDB Endpoint",
-        "sub": "Verified peer/local",
-        "title": "3. NEXUS / NXDB Endpoint Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Provenance Receipt",
-        "sub": "Attribution + guard",
-        "title": "4. Provenance Receipt & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#36/60).",
-        "meta": "Evidence: core/src/licence.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "sse-stream-cancel": {
-    "cat": "gateway",
-    "catLabel": "Gateways & Ecosystem",
-    "zones": [
-      "IDE Client Layer",
-      "Keychain & Transport Gate",
-      "NEXUS Runtime / NXDB"
-    ],
-    "stages": [
-      {
-        "node": "IDE Route / Tool Call",
-        "sub": "Typed request",
-        "title": "1. IDE Route / Tool Call (SSE Mid-Stream Cancellation)",
-        "body": "Propagates Stop button abort cleanly through Tauri IPC to gateway and runtime. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/chat.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Keychain & TLS Gate",
-        "sub": "core/src/chat.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Keychain & TLS Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/chat.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/chat.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "NEXUS / NXDB Endpoint",
-        "sub": "Verified peer/local",
-        "title": "3. NEXUS / NXDB Endpoint Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Provenance Receipt",
-        "sub": "Attribution + guard",
-        "title": "4. Provenance Receipt & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#37/60).",
-        "meta": "Evidence: core/src/chat.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "context-token-budget": {
-    "cat": "editor",
-    "catLabel": "Editor & Workspace",
-    "zones": [
-      "Monaco Workbench",
-      "Confined Rust FS / AST",
-      "Atomic Workspace State"
-    ],
-    "stages": [
-      {
-        "node": "Monaco Buffer / UI",
-        "sub": "React + TypeScript",
-        "title": "1. Monaco Buffer / UI (Agent Context Window)",
-        "body": "Caps attached files and outlines by UTF-8 byte & token budget before dispatch. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/context.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Path & Size Guard",
-        "sub": "core/src/context.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Path & Size Guard Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/context.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/context.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "SHA-256 / AST Engine",
-        "sub": "Deterministic slice",
-        "title": "3. SHA-256 / AST Engine Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Atomic View Commit",
-        "sub": "Zero silent write",
-        "title": "4. Atomic View Commit & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#38/60).",
-        "meta": "Evidence: core/src/context.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "symbol-outline-slicer": {
-    "cat": "editor",
-    "catLabel": "Editor & Workspace",
-    "zones": [
-      "Monaco Workbench",
-      "Confined Rust FS / AST",
-      "Atomic Workspace State"
-    ],
-    "stages": [
-      {
-        "node": "Monaco Buffer / UI",
-        "sub": "React + TypeScript",
-        "title": "1. Monaco Buffer / UI (AST / Symbol)",
-        "body": "Sends compact symbol outlines instead of whole 100 KB source files. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/outline.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Path & Size Guard",
-        "sub": "core/src/outline.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Path & Size Guard Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/outline.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/outline.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "SHA-256 / AST Engine",
-        "sub": "Deterministic slice",
-        "title": "3. SHA-256 / AST Engine Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Atomic View Commit",
-        "sub": "Zero silent write",
-        "title": "4. Atomic View Commit & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#39/60).",
-        "meta": "Evidence: core/src/outline.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "blind-vault-env-inject": {
-    "cat": "security",
-    "catLabel": "Security & Confinement",
-    "zones": [
-      "Webview Request",
-      "Rust Core Policy Gate",
-      "Verified Commit"
-    ],
-    "stages": [
-      {
-        "node": "UI / Agent Trigger",
-        "sub": "Typed Tauri IPC",
-        "title": "1. UI / Agent Trigger (Blind Credential Env)",
-        "body": "Injects keychain secrets only into approved runner env, never into prompt text. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/vault.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Rust Boundary Gate",
-        "sub": "core/src/vault.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Rust Boundary Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/vault.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/vault.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "Policy & Hash Check",
-        "sub": "Fail-closed AC-3",
-        "title": "3. Policy & Hash Check Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Audited State Update",
-        "sub": "HistoryTest receipt",
-        "title": "4. Audited State Update & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#40/60).",
-        "meta": "Evidence: core/src/vault.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "loopback-cors-guard": {
-    "cat": "gateway",
-    "catLabel": "Gateways & Ecosystem",
-    "zones": [
-      "IDE Client Layer",
-      "Keychain & Transport Gate",
-      "NEXUS Runtime / NXDB"
-    ],
-    "stages": [
-      {
-        "node": "IDE Route / Tool Call",
-        "sub": "Typed request",
-        "title": "1. IDE Route / Tool Call (Loopback-Only Local Runtime)",
-        "body": "Connects to 127.0.0.1 NEXUS Engine ports while refusing non-loopback origins. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/gateways.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Keychain & TLS Gate",
-        "sub": "core/src/gateways.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Keychain & TLS Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/gateways.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/gateways.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "NEXUS / NXDB Endpoint",
-        "sub": "Verified peer/local",
-        "title": "3. NEXUS / NXDB Endpoint Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Provenance Receipt",
-        "sub": "Attribution + guard",
-        "title": "4. Provenance Receipt & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#41/60).",
-        "meta": "Evidence: core/src/gateways.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "tls-pin-verifier": {
-    "cat": "gateway",
-    "catLabel": "Gateways & Ecosystem",
-    "zones": [
-      "IDE Client Layer",
-      "Keychain & Transport Gate",
-      "NEXUS Runtime / NXDB"
-    ],
-    "stages": [
-      {
-        "node": "IDE Route / Tool Call",
-        "sub": "Typed request",
-        "title": "1. IDE Route / Tool Call (Gateway TLS &)",
-        "body": "Validates gateway TLS chains and pinned Ed25519 node keys on every session. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/tls.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Keychain & TLS Gate",
-        "sub": "core/src/tls.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Keychain & TLS Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/tls.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/tls.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "NEXUS / NXDB Endpoint",
-        "sub": "Verified peer/local",
-        "title": "3. NEXUS / NXDB Endpoint Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Provenance Receipt",
-        "sub": "Attribution + guard",
-        "title": "4. Provenance Receipt & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#42/60).",
-        "meta": "Evidence: core/src/tls.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "proxy-ssrf-cidr-block": {
-    "cat": "gateway",
-    "catLabel": "Gateways & Ecosystem",
-    "zones": [
-      "IDE Client Layer",
-      "Keychain & Transport Gate",
-      "NEXUS Runtime / NXDB"
-    ],
-    "stages": [
-      {
-        "node": "IDE Route / Tool Call",
-        "sub": "Typed request",
-        "title": "1. IDE Route / Tool Call (Gateway Connector SSRF)",
-        "body": "Blocks private/link-local IP ranges on web/doc connector lookups. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/ssrf.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Keychain & TLS Gate",
-        "sub": "core/src/ssrf.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Keychain & TLS Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/ssrf.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/ssrf.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "NEXUS / NXDB Endpoint",
-        "sub": "Verified peer/local",
-        "title": "3. NEXUS / NXDB Endpoint Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Provenance Receipt",
-        "sub": "Attribution + guard",
-        "title": "4. Provenance Receipt & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#43/60).",
-        "meta": "Evidence: core/src/ssrf.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "prompt-injection-fence": {
-    "cat": "security",
-    "catLabel": "Security & Confinement",
-    "zones": [
-      "Webview Request",
-      "Rust Core Policy Gate",
-      "Verified Commit"
-    ],
-    "stages": [
-      {
-        "node": "UI / Agent Trigger",
-        "sub": "Typed Tauri IPC",
-        "title": "1. UI / Agent Trigger (OWASP LLM01 Untrusted)",
-        "body": "Labels repository/web snippets as untrusted data inside separate system blocks. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/chat.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Rust Boundary Gate",
-        "sub": "core/src/chat.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Rust Boundary Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/chat.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/chat.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "Policy & Hash Check",
-        "sub": "Fail-closed AC-3",
-        "title": "3. Policy & Hash Check Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Audited State Update",
-        "sub": "HistoryTest receipt",
-        "title": "4. Audited State Update & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#44/60).",
-        "meta": "Evidence: core/src/chat.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "terminal-pty-caps": {
-    "cat": "sandbox",
-    "catLabel": "Sandboxes & Runners",
-    "zones": [
-      "Agent Run Proposal",
-      "Human Approval & Airlock",
-      "Isolated Execution"
-    ],
-    "stages": [
-      {
-        "node": "Proposed Command",
-        "sub": "Exact argv + cwd",
-        "title": "1. Proposed Command (Bounded Terminal /)",
-        "body": "Truncates pathological stdout/stderr floods cleanly with head+tail preservation. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/sandbox.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Human Approval Card",
-        "sub": "Allow / Decline",
-        "title": "2. Human Approval Card Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/sandbox.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/sandbox.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "Zero-Egress Runner",
-        "sub": "core/src/sandbox.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "3. Zero-Egress Runner Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Bounded Diagnostic",
-        "sub": "Exit code + spans",
-        "title": "4. Bounded Diagnostic & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#45/60).",
-        "meta": "Evidence: core/src/sandbox.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "tauri-ipc-allowlist": {
-    "cat": "security",
-    "catLabel": "Security & Confinement",
-    "zones": [
-      "Webview Request",
-      "Rust Core Policy Gate",
-      "Verified Commit"
-    ],
-    "stages": [
-      {
-        "node": "UI / Agent Trigger",
-        "sub": "Typed Tauri IPC",
-        "title": "1. UI / Agent Trigger (Tauri IPC Command)",
-        "body": "Exposes only typed, argument-validated Rust commands to the React webview. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: src-tauri/src/main.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Rust Boundary Gate",
-        "sub": "src-tauri/src/main.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Rust Boundary Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside src-tauri/src/main.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: src-tauri/src/main.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "Policy & Hash Check",
-        "sub": "Fail-closed AC-3",
-        "title": "3. Policy & Hash Check Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Audited State Update",
-        "sub": "HistoryTest receipt",
-        "title": "4. Audited State Update & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#46/60).",
-        "meta": "Evidence: src-tauri/src/main.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "installer-sha256-manifest": {
-    "cat": "extensions",
-    "catLabel": "Extensions & Profiles",
-    "zones": [
-      "Package / Profile Input",
-      "Digest & Capability Gate",
-      "Isolated Host"
-    ],
-    "stages": [
-      {
-        "node": "Manifest / Package",
-        "sub": "Schema check",
-        "title": "1. Manifest / Package (Signed MSI /)",
-        "body": "Publishes verifiable SHA256SUMS and Authenticode/developer signatures per release. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: scripts/package.mjs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "SHA-256 & Sig Gate",
-        "sub": "scripts/package.mjs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. SHA-256 & Sig Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside scripts/package.mjs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: scripts/package.mjs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "Capability Sandbox",
-        "sub": "Scoped permissions",
-        "title": "3. Capability Sandbox Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Isolated Activation",
-        "sub": "Zero Tauri privs",
-        "title": "4. Isolated Activation & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#47/60).",
-        "meta": "Evidence: scripts/package.mjs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "offline-first-airgap": {
-    "cat": "gateway",
-    "catLabel": "Gateways & Ecosystem",
-    "zones": [
-      "IDE Client Layer",
-      "Keychain & Transport Gate",
-      "NEXUS Runtime / NXDB"
-    ],
-    "stages": [
-      {
-        "node": "IDE Route / Tool Call",
-        "sub": "Typed request",
-        "title": "1. IDE Route / Tool Call (Air-Gapped Local Engine)",
-        "body": "Operates 100% offline against local NEXUS Engine + NXDB stores with zero egress. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/offline.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Keychain & TLS Gate",
-        "sub": "core/src/offline.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Keychain & TLS Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/offline.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/offline.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "NEXUS / NXDB Endpoint",
-        "sub": "Verified peer/local",
-        "title": "3. NEXUS / NXDB Endpoint Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Provenance Receipt",
-        "sub": "Attribution + guard",
-        "title": "4. Provenance Receipt & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#48/60).",
-        "meta": "Evidence: core/src/offline.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "nxdb-store-attach": {
-    "cat": "gateway",
-    "catLabel": "Gateways & Ecosystem",
-    "zones": [
-      "IDE Client Layer",
-      "Keychain & Transport Gate",
-      "NEXUS Runtime / NXDB"
-    ],
-    "stages": [
-      {
-        "node": "IDE Route / Tool Call",
-        "sub": "Typed request",
-        "title": "1. IDE Route / Tool Call (NXDB Routed Knowledge)",
-        "body": "Queries local SHA-256 verified NXDB partitions from IDE Agent Chat. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/nxdb.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Keychain & TLS Gate",
-        "sub": "core/src/nxdb.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Keychain & TLS Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/nxdb.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/nxdb.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "NEXUS / NXDB Endpoint",
-        "sub": "Verified peer/local",
-        "title": "3. NEXUS / NXDB Endpoint Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Provenance Receipt",
-        "sub": "Attribution + guard",
-        "title": "4. Provenance Receipt & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#49/60).",
-        "meta": "Evidence: core/src/nxdb.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "nxdb-guard-status-pill": {
-    "cat": "gateway",
-    "catLabel": "Gateways & Ecosystem",
-    "zones": [
-      "IDE Client Layer",
-      "Keychain & Transport Gate",
-      "NEXUS Runtime / NXDB"
-    ],
-    "stages": [
-      {
-        "node": "IDE Route / Tool Call",
-        "sub": "Typed request",
-        "title": "1. IDE Route / Tool Call (NXDB Child-Safety Guard)",
-        "body": "Displays live locked child_safety and switchable guard states from /v1/nexus/nxdb/guards. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: app/src/components/ \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Keychain & TLS Gate",
-        "sub": "app/src/components/ \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Keychain & TLS Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside app/src/components/ \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: app/src/components/ \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "NEXUS / NXDB Endpoint",
-        "sub": "Verified peer/local",
-        "title": "3. NEXUS / NXDB Endpoint Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Provenance Receipt",
-        "sub": "Attribution + guard",
-        "title": "4. Provenance Receipt & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#50/60).",
-        "meta": "Evidence: app/src/components/ \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "mission-budget-limiter": {
-    "cat": "sandbox",
-    "catLabel": "Sandboxes & Runners",
-    "zones": [
-      "Agent Run Proposal",
-      "Human Approval & Airlock",
-      "Isolated Execution"
-    ],
-    "stages": [
-      {
-        "node": "Proposed Command",
-        "sub": "Exact argv + cwd",
-        "title": "1. Proposed Command (Mission Step &)",
-        "body": "Halts autonomous loops cleanly at max steps or zero-progress stagnation. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/missions.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Human Approval Card",
-        "sub": "Allow / Decline",
-        "title": "2. Human Approval Card Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/missions.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/missions.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "Zero-Egress Runner",
-        "sub": "core/src/missions.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "3. Zero-Egress Runner Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Bounded Diagnostic",
-        "sub": "Exit code + spans",
-        "title": "4. Bounded Diagnostic & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#51/60).",
-        "meta": "Evidence: core/src/missions.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "rollback-snapshot-stack": {
-    "cat": "sandbox",
-    "catLabel": "Sandboxes & Runners",
-    "zones": [
-      "Agent Run Proposal",
-      "Human Approval & Airlock",
-      "Isolated Execution"
-    ],
-    "stages": [
-      {
-        "node": "Proposed Command",
-        "sub": "Exact argv + cwd",
-        "title": "1. Proposed Command (One-Click Mission Snapshot)",
-        "body": "Restores workspace files to pre-mission hashes if verification fails. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/drafts.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Human Approval Card",
-        "sub": "Allow / Decline",
-        "title": "2. Human Approval Card Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/drafts.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/drafts.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "Zero-Egress Runner",
-        "sub": "core/src/drafts.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "3. Zero-Egress Runner Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Bounded Diagnostic",
-        "sub": "Exit code + spans",
-        "title": "4. Bounded Diagnostic & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#52/60).",
-        "meta": "Evidence: core/src/drafts.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "history-test-archiver": {
-    "cat": "sandbox",
-    "catLabel": "Sandboxes & Runners",
-    "zones": [
-      "Agent Run Proposal",
-      "Human Approval & Airlock",
-      "Isolated Execution"
-    ],
-    "stages": [
-      {
-        "node": "Proposed Command",
-        "sub": "Exact argv + cwd",
-        "title": "1. Proposed Command (IDE HistoryTest Evidence)",
-        "body": "Records reproducible command, SHA, and pass/fail logs into HistoryTest/runs/. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: scripts/history_test.py \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Human Approval Card",
-        "sub": "Allow / Decline",
-        "title": "2. Human Approval Card Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside scripts/history_test.py \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: scripts/history_test.py \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "Zero-Egress Runner",
-        "sub": "scripts/history_test.py \\u00b7 CWE-20 / CWE-22",
-        "title": "3. Zero-Egress Runner Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Bounded Diagnostic",
-        "sub": "Exit code + spans",
-        "title": "4. Bounded Diagnostic & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#53/60).",
-        "meta": "Evidence: scripts/history_test.py \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "theme-dark-light-sync": {
-    "cat": "editor",
-    "catLabel": "Editor & Workspace",
-    "zones": [
-      "Monaco Workbench",
-      "Confined Rust FS / AST",
-      "Atomic Workspace State"
-    ],
-    "stages": [
-      {
-        "node": "Monaco Buffer / UI",
-        "sub": "React + TypeScript",
-        "title": "1. Monaco Buffer / UI (Zero-Flash Dark/Light Theme)",
-        "body": "Applies saved theme preference before first paint with strict CSP class toggles. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: assets/theme.js \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Path & Size Guard",
-        "sub": "assets/theme.js \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Path & Size Guard Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside assets/theme.js \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: assets/theme.js \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "SHA-256 / AST Engine",
-        "sub": "Deterministic slice",
-        "title": "3. SHA-256 / AST Engine Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Atomic View Commit",
-        "sub": "Zero silent write",
-        "title": "4. Atomic View Commit & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#54/60).",
-        "meta": "Evidence: assets/theme.js \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "keyboard-shortcut-grammar": {
-    "cat": "editor",
-    "catLabel": "Editor & Workspace",
-    "zones": [
-      "Monaco Workbench",
-      "Confined Rust FS / AST",
-      "Atomic Workspace State"
-    ],
-    "stages": [
-      {
-        "node": "Monaco Buffer / UI",
-        "sub": "React + TypeScript",
-        "title": "1. Monaco Buffer / UI (Validated Keyboard Shortcut)",
-        "body": "Parses and binds custom IDE keybindings through a strict allow-listed grammar. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/shortcuts.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Path & Size Guard",
-        "sub": "core/src/shortcuts.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Path & Size Guard Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/shortcuts.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/shortcuts.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "SHA-256 / AST Engine",
-        "sub": "Deterministic slice",
-        "title": "3. SHA-256 / AST Engine Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Atomic View Commit",
-        "sub": "Zero silent write",
-        "title": "4. Atomic View Commit & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#55/60).",
-        "meta": "Evidence: core/src/shortcuts.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "multi-window-workspace-lock": {
-    "cat": "editor",
-    "catLabel": "Editor & Workspace",
-    "zones": [
-      "Monaco Workbench",
-      "Confined Rust FS / AST",
-      "Atomic Workspace State"
-    ],
-    "stages": [
-      {
-        "node": "Monaco Buffer / UI",
-        "sub": "React + TypeScript",
-        "title": "1. Monaco Buffer / UI (Per-Workspace Lock &)",
-        "body": "Prevents two IDE windows from racing on the same .nexus draft state. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/lock.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Path & Size Guard",
-        "sub": "core/src/lock.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Path & Size Guard Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/lock.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/lock.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "SHA-256 / AST Engine",
-        "sub": "Deterministic slice",
-        "title": "3. SHA-256 / AST Engine Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Atomic View Commit",
-        "sub": "Zero silent write",
-        "title": "4. Atomic View Commit & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#56/60).",
-        "meta": "Evidence: core/src/lock.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "telemetry-opt-in-switch": {
-    "cat": "extensions",
-    "catLabel": "Extensions & Profiles",
-    "zones": [
-      "Package / Profile Input",
-      "Digest & Capability Gate",
-      "Isolated Host"
-    ],
-    "stages": [
-      {
-        "node": "Manifest / Package",
-        "sub": "Schema check",
-        "title": "1. Manifest / Package (Opt-In Local Diagnostics)",
-        "body": "Keeps all diagnostics off by default with one-click local export and delete. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/diagnostics.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "SHA-256 & Sig Gate",
-        "sub": "core/src/diagnostics.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. SHA-256 & Sig Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/diagnostics.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/diagnostics.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "Capability Sandbox",
-        "sub": "Scoped permissions",
-        "title": "3. Capability Sandbox Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Isolated Activation",
-        "sub": "Zero Tauri privs",
-        "title": "4. Isolated Activation & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#57/60).",
-        "meta": "Evidence: core/src/diagnostics.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "wasm-plugin-sandbox": {
-    "cat": "sandbox",
-    "catLabel": "Sandboxes & Runners",
-    "zones": [
-      "Agent Run Proposal",
-      "Human Approval & Airlock",
-      "Isolated Execution"
-    ],
-    "stages": [
-      {
-        "node": "Proposed Command",
-        "sub": "Exact argv + cwd",
-        "title": "1. Proposed Command (Capability-Scoped Plugin Sandbox)",
-        "body": "Restricts third-party helpers to declared read/write scopes and CPU budgets. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: core/src/plugins.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Human Approval Card",
-        "sub": "Allow / Decline",
-        "title": "2. Human Approval Card Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/plugins.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: core/src/plugins.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "Zero-Egress Runner",
-        "sub": "core/src/plugins.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "3. Zero-Egress Runner Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Bounded Diagnostic",
-        "sub": "Exit code + spans",
-        "title": "4. Bounded Diagnostic & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#58/60).",
-        "meta": "Evidence: core/src/plugins.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "served-engine-attribution": {
-    "cat": "gateway",
-    "catLabel": "Gateways & Ecosystem",
-    "zones": [
-      "IDE Client Layer",
-      "Keychain & Transport Gate",
-      "NEXUS Runtime / NXDB"
-    ],
-    "stages": [
-      {
-        "node": "IDE Route / Tool Call",
-        "sub": "Typed request",
-        "title": "1. IDE Route / Tool Call (Served-Engine Attribution Footer)",
-        "body": "Displays exact gateway node id, model hash, and quant policy per reply. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: app/src/views/Chat.tsx \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Keychain & TLS Gate",
-        "sub": "app/src/views/Chat.tsx \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Keychain & TLS Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside app/src/views/Chat.tsx \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: app/src/views/Chat.tsx \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "NEXUS / NXDB Endpoint",
-        "sub": "Verified peer/local",
-        "title": "3. NEXUS / NXDB Endpoint Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Provenance Receipt",
-        "sub": "Attribution + guard",
-        "title": "4. Provenance Receipt & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#59/60).",
-        "meta": "Evidence: app/src/views/Chat.tsx \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  },
-  "zero-trust-startup-check": {
-    "cat": "security",
-    "catLabel": "Security & Confinement",
-    "zones": [
-      "Webview Request",
-      "Rust Core Policy Gate",
-      "Verified Commit"
-    ],
-    "stages": [
-      {
-        "node": "UI / Agent Trigger",
-        "sub": "Typed Tauri IPC",
-        "title": "1. UI / Agent Trigger (Zero-Trust Startup Integrity)",
-        "body": "Verifies keychain, profile schema, and CSP invariants before opening workspace. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.",
-        "meta": "Entry: src-tauri/src/main.rs \\u00b7 CWE-20 / CWE-22 · Typed IPC & schema check (CWE-20)",
-        "metric": "Stage 1/4 · Typed input"
-      },
-      {
-        "node": "Rust Boundary Gate",
-        "sub": "src-tauri/src/main.rs \\u00b7 CWE-20 / CWE-22",
-        "title": "2. Rust Boundary Gate Confinement",
-        "body": "Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside src-tauri/src/main.rs \\u00b7 CWE-20 / CWE-22 before touching OS resources.",
-        "meta": "Boundary: src-tauri/src/main.rs \\u00b7 CWE-20 / CWE-22 · CWE-22 / CWE-400 confinement",
-        "metric": "Stage 2/4 · Confined"
-      },
-      {
-        "node": "Policy & Hash Check",
-        "sub": "Fail-closed AC-3",
-        "title": "3. Policy & Hash Check Verification",
-        "body": "Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.",
-        "meta": "Control: Fail-closed policy gate · NIST AC-3 / SI-7",
-        "metric": "Stage 3/4 · Fail-closed"
-      },
-      {
-        "node": "Audited State Update",
-        "sub": "HistoryTest receipt",
-        "title": "4. Audited State Update & Audit",
-        "body": "Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#60/60).",
-        "meta": "Evidence: src-tauri/src/main.rs \\u00b7 CWE-20 / CWE-22 · Verified output & audit trace",
-        "metric": "Stage 4/4 · Verified"
-      }
-    ]
-  }
+/** Step kinds the page may name, with the short label drawn inside the diagram. Mirrors KINDS in tools/flows.mjs. */
+const KIND_LABELS = {
+  input: 'You do this',
+  check: 'Checks',
+  refuse: 'Refuses',
+  ask: 'Asks you first',
+  store: 'Stores',
+  run: 'Runs',
+  send: 'Sends',
+  show: 'Shows',
 };
 
+/** Below this width the diagram is drawn top to bottom so its text stays readable on a phone. */
+const NARROW = '(max-width: 640px)';
+
+/**
+ * Make one SVG element.
+ * @param {string} tag element name
+ * @param {Record<string, string|number>} [attrs] attributes to set
+ * @returns {SVGElement} the new element
+ * Security: createElementNS and setAttribute only; no markup is parsed (CWE-79).
+ */
 function svgEl(tag, attrs = {}) {
   const el = document.createElementNS(SVG_NS, tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -2599,11 +50,22 @@ function svgEl(tag, attrs = {}) {
   return el;
 }
 
+/**
+ * Shorten text to fit a diagram label.
+ * @param {unknown} s the text
+ * @param {number} max most characters to keep
+ * @returns {string} the text, ending in an ellipsis when it was cut
+ */
 function trunc(s, max) {
   const str = String(s || '');
   return str.length > max ? str.slice(0, max - 1) + '…' : str;
 }
 
+/**
+ * Wire the light/dark switch and the phone menu button. Safe to call on a page that has neither.
+ * @returns {void}
+ * Security: the only stored value is the word "light" or "dark" (no personal data).
+ */
 function initThemeAndNav() {
   const toggle = document.querySelector('[data-theme-toggle]');
   if (toggle) {
@@ -2623,58 +85,121 @@ function initThemeAndNav() {
   }
 }
 
-function buildSvgStage(flow, onSelect) {
+/**
+ * Read one flow from the page.
+ * @param {Element} panel a <section data-viz-flow>
+ * @returns {{zones: string[], stages: {node: string, title: string, kind: string, item: Element}[]}|null} the flow,
+ *          or null when the section has no step list
+ * Security: values are read as text; a kind that is not in KIND_LABELS is dropped (CWE-20).
+ */
+function readFlow(panel) {
+  const list = panel.querySelector('[data-viz-steps]');
+  if (!list) return null;
+  const items = [...list.children].filter((el) => el.tagName === 'LI');
+  if (!items.length) return null;
+  const stages = items.map((item) => {
+    const titleEl = item.querySelector('.viz-step-title');
+    // The heading holds "1. Title" and, after it, the kind pill. Only its first text node is the title.
+    const first = titleEl && titleEl.firstChild ? String(titleEl.firstChild.textContent || '') : '';
+    const kind = item.getAttribute('data-kind') || '';
+    return {
+      node: item.getAttribute('data-node') || '',
+      title: first.trim(),
+      kind: Object.hasOwn(KIND_LABELS, kind) ? kind : '',
+      item,
+    };
+  });
+  const zones = ['a', 'b', 'c'].map((k) => list.getAttribute('data-zone-' + k) || '');
+  return { zones, stages, list };
+}
+
+/**
+ * Draw the diagram of one flow: three boundary boxes, one box per step, connecting lines and a moving dot.
+ * @param {{zones: string[], stages: object[]}} flow the flow read from the page
+ * @param {(idx: number) => void} onSelect called when the reader picks a step
+ * @param {boolean} vertical true to stack the steps top to bottom (phone), false for left to right
+ * @returns {{svg: SVGElement, setActive: (idx: number) => void}} the drawing and a function that marks a step
+ * Security: text enters through textContent only (CWE-79).
+ */
+function buildSvgStage(flow, onSelect, vertical) {
+  const count = flow.stages.length;
+  // Boxes: [x, y, width, height] for each step, and for the three boundary zones (step 1, the middle, the last).
+  const nodes = [];
+  const zones = [];
+  let width;
+  let height;
+  if (vertical) {
+    width = 320;
+    const nodeH = 54;
+    const gap = 10;
+    let y = 6;
+    const zoneRanges = [[0, 1], [1, count - 1], [count - 1, count]];
+    for (const [from, to] of zoneRanges) {
+      if (to <= from) { zones.push(null); continue; }
+      const top = y;
+      y += 22; // room for the zone label
+      for (let i = from; i < to; i += 1) {
+        nodes[i] = [16, y, 288, nodeH];
+        y += nodeH + gap;
+      }
+      zones.push([6, top, 308, y - top]);
+      y += gap;
+    }
+    height = y;
+  } else {
+    width = 760;
+    height = 154;
+    const xs = [22, 214, 396, 580];
+    for (let i = 0; i < count; i += 1) nodes[i] = [xs[i] === undefined ? 22 + i * 186 : xs[i], 42, 158, 86];
+    zones.push([10, 10, 184, 134], [202, 10, 360, 134], [570, 10, 180, 134]);
+  }
+
   const svg = svgEl('svg', {
-    viewBox: '0 0 760 154',
-    class: 'viz-svg',
+    viewBox: '0 0 ' + width + ' ' + height,
+    class: vertical ? 'viz-svg is-vertical' : 'viz-svg',
     role: 'img',
-    'aria-label': 'Interactive 4-stage architecture pipeline diagram',
+    'aria-label': 'Diagram of the ' + count + ' steps. Pick a step to read it.',
   });
 
-  // Trust-boundary zone boxes (3 zones spanning the 4 nodes)
-  const zoneSpecs = [
-    { x: 10, w: 184, label: flow.zones[0] || 'Client Boundary' },
-    { x: 202, w: 360, label: flow.zones[1] || 'Rust Core Gate' },
-    { x: 570, w: 180, label: flow.zones[2] || 'Verified Target' },
-  ];
-  for (const z of zoneSpecs) {
-    svg.appendChild(svgEl('rect', { x: z.x, y: 10, width: z.w, height: 134, rx: 10, class: 'viz-zone-rect' }));
-    const zt = svgEl('text', { x: z.x + 10, y: 26, class: 'viz-zone-label' });
-    zt.textContent = trunc(z.label, 28);
+  zones.forEach((z, i) => {
+    if (!z) return;
+    svg.appendChild(svgEl('rect', { x: z[0], y: z[1], width: z[2], height: z[3], rx: 10, class: 'viz-zone-rect' }));
+    const zt = svgEl('text', { x: z[0] + 10, y: z[1] + 16, class: 'viz-zone-label' });
+    zt.textContent = trunc(flow.zones[i], vertical ? 40 : 28);
     svg.appendChild(zt);
-  }
+  });
 
-  const nodeX = [22, 214, 396, 580];
-  const nodeW = 158;
-  const nodeY = 42;
-  const nodeH = 86;
-
-  // Connector edges between the 4 nodes
+  // Lines between neighbouring steps: left to right, or top to bottom on a phone.
   const edges = [];
-  for (let i = 0; i < 3; i++) {
-    const x1 = nodeX[i] + nodeW;
-    const x2 = nodeX[i + 1];
-    const y = nodeY + nodeH / 2;
-    const line = svgEl('line', { x1, y1: y, x2, y2: y, class: 'viz-edge' });
+  for (let i = 0; i < count - 1; i += 1) {
+    const [x, y, w, h] = nodes[i];
+    const [nx, ny] = nodes[i + 1];
+    const e = vertical
+      ? { x1: x + w / 2, y1: y + h, x2: x + w / 2, y2: ny }
+      : { x1: x + w, y1: y + h / 2, x2: nx, y2: y + h / 2 };
+    const line = svgEl('line', { x1: e.x1, y1: e.y1, x2: e.x2, y2: e.y2, class: 'viz-edge' });
     svg.appendChild(line);
-    edges.push({ line, x1, x2, y });
+    edges.push({ line, ...e });
   }
 
-  const packet = svgEl('circle', { cx: nodeX[0] + nodeW / 2, cy: nodeY + nodeH / 2, r: 5, class: 'viz-packet' });
+  const packet = svgEl('circle', { cx: 0, cy: 0, r: 5, class: 'viz-packet' });
 
-  // 4 clickable architecture nodes
   const nodeGroups = flow.stages.map((st, idx) => {
-    const x = nodeX[idx];
+    const [x, y, w] = nodes[idx];
     const g = svgEl('g', { class: 'viz-node-group', tabindex: '0', role: 'button', 'aria-label': st.title });
-    const rect = svgEl('rect', { x, y: nodeY, width: nodeW, height: nodeH, rx: 9, class: 'viz-node-rect' });
-    const stepTxt = svgEl('text', { x: x + 11, y: nodeY + 21, class: 'viz-node-step' });
-    stepTxt.textContent = 'STAGE ' + (idx + 1);
-    const titleTxt = svgEl('text', { x: x + 11, y: nodeY + 45, class: 'viz-node-title' });
-    titleTxt.textContent = trunc(st.node, 20);
-    const subTxt = svgEl('text', { x: x + 11, y: nodeY + 66, class: 'viz-node-sub' });
-    subTxt.textContent = trunc(st.sub, 23);
-
-    g.append(rect, stepTxt, titleTxt, subTxt);
+    const rect = svgEl('rect', { x, y, width: w, height: nodes[idx][3], rx: 9, class: 'viz-node-rect' });
+    const stepTxt = svgEl('text', { x: x + 11, y: y + (vertical ? 17 : 21), class: 'viz-node-step' });
+    const titleTxt = svgEl('text', { x: x + 11, y: y + (vertical ? 36 : 45), class: 'viz-node-title' });
+    titleTxt.textContent = trunc(st.node, vertical ? 34 : 20);
+    g.append(rect, stepTxt, titleTxt);
+    if (st.kind) {
+      // The kind sits under the label on a wide screen and at the right edge of the box on a phone.
+      const sub = svgEl('text', vertical
+        ? { x: x + w - 11, y: y + 17, class: 'viz-node-sub', 'text-anchor': 'end' }
+        : { x: x + 11, y: y + 66, class: 'viz-node-sub' });
+      sub.textContent = KIND_LABELS[st.kind];
+      g.appendChild(sub);
+    }
     g.addEventListener('click', () => onSelect(idx));
     g.addEventListener('keydown', (ev) => {
       if (ev.key === 'Enter' || ev.key === ' ') {
@@ -2683,7 +208,7 @@ function buildSvgStage(flow, onSelect) {
       }
     });
     svg.appendChild(g);
-    return { g, stepTxt, x };
+    return { g, stepTxt };
   });
 
   svg.appendChild(packet);
@@ -2693,83 +218,66 @@ function buildSvgStage(flow, onSelect) {
       n.g.setAttribute('class', i === activeIdx
         ? 'viz-node-group viz-node-active'
         : (i < activeIdx ? 'viz-node-group viz-node-done' : 'viz-node-group'));
-      n.stepTxt.textContent = i < activeIdx ? ('STAGE ' + (i + 1) + ' ✓') : ('STAGE ' + (i + 1) + (i === activeIdx ? ' ●' : ''));
+      n.stepTxt.textContent = 'STEP ' + (i + 1) + (i < activeIdx ? ' ✓' : (i === activeIdx ? ' ●' : ''));
     });
     edges.forEach((e, i) => {
       e.line.setAttribute('class', i < activeIdx
         ? 'viz-edge viz-edge-done'
         : (i === activeIdx ? 'viz-edge viz-edge-active' : 'viz-edge'));
     });
-    const targetX = activeIdx < 3
-      ? Math.round((edges[activeIdx].x1 + edges[activeIdx].x2) / 2)
-      : (nodeX[3] + nodeW - 14);
-    packet.setAttribute('cx', String(targetX));
-    packet.setAttribute('cy', String(activeIdx < 3 ? (nodeY + nodeH / 2) : (nodeY + 18)));
+    // The dot rests on the line that leaves the current step, or in the corner of the last step.
+    const e = edges[activeIdx];
+    const last = nodes[count - 1];
+    packet.setAttribute('cx', String(Math.round(e ? (e.x1 + e.x2) / 2 : last[0] + last[2] - 14)));
+    packet.setAttribute('cy', String(Math.round(e ? (e.y1 + e.y2) / 2 : last[1] + (vertical ? 36 : 18))));
   }
 
   return { svg, setActive };
 }
 
+/**
+ * Turn every flow on the page into a clickable diagram and wire the two filters.
+ * @returns {void}
+ * Security: reads the page's own markup and writes text with textContent (CWE-79); see the file header.
+ */
 function initVisualizers() {
   const panels = [...document.querySelectorAll('[data-viz-flow]')];
   if (!panels.length) return;
+  const narrow = window.matchMedia(NARROW);
 
   panels.forEach((panel) => {
-    const key = panel.getAttribute('data-viz-flow');
-    const flow = key ? FLOWS[key] : null;
-    if (!flow || !flow.stages || !flow.stages.length) return;
-    panel.setAttribute('data-viz-cat', flow.cat);
+    const flow = readFlow(panel);
+    if (!flow) return;
 
-    const h2 = panel.querySelector('h2');
-    if (h2 && !panel.querySelector('.viz-head')) {
-      const head = document.createElement('div');
-      head.className = 'viz-head';
-      h2.parentNode.insertBefore(head, h2);
-      head.appendChild(h2);
-      const pill = document.createElement('span');
-      pill.className = 'viz-cat-pill';
-      pill.textContent = flow.catLabel;
-      head.appendChild(pill);
-    }
-
-    const btnWrap = panel.querySelector('[data-viz-buttons]');
-    const titleEl = panel.querySelector('[data-viz-title]');
-    const bodyEl = panel.querySelector('[data-viz-body]');
-    const metaEl = panel.querySelector('[data-viz-meta]');
-    if (!btnWrap || !titleEl || !bodyEl || !metaEl) return;
-
-    // Insert SVG diagram stage right above stage buttons
+    // Diagram, then one button per step, then the step list with a single step shown.
     const svgHost = document.createElement('div');
     svgHost.className = 'viz-svg-host';
-    btnWrap.parentNode.insertBefore(svgHost, btnWrap);
-
-    // Add metric badge alongside meta row
-    const metaRow = document.createElement('div');
-    metaRow.className = 'viz-meta-row';
-    metaEl.parentNode.insertBefore(metaRow, metaEl);
-    metaRow.appendChild(metaEl);
-    const metricEl = document.createElement('span');
-    metricEl.className = 'viz-metric';
-    metaRow.appendChild(metricEl);
+    const btnWrap = document.createElement('div');
+    btnWrap.className = 'viz-stages';
+    flow.list.parentNode.insertBefore(svgHost, flow.list);
+    flow.list.parentNode.insertBefore(btnWrap, flow.list);
+    flow.list.classList.add('is-enhanced');
 
     const buttons = [];
     let currentIdx = 0;
     let timer = 0;
-
     let stageView = null;
+
     const select = (idx) => {
       currentIdx = idx;
-      const item = flow.stages[idx];
-      titleEl.textContent = item.title;
-      bodyEl.textContent = item.body;
-      metaEl.textContent = item.meta;
-      metricEl.textContent = item.metric || ('Stage ' + (idx + 1) + '/' + flow.stages.length);
+      flow.stages.forEach((st, i) => { st.item.hidden = i !== idx; });
       buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === idx)));
       if (stageView) stageView.setActive(idx);
     };
 
-    stageView = buildSvgStage(flow, select);
-    svgHost.appendChild(stageView.svg);
+    const draw = () => {
+      stageView = buildSvgStage(flow, select, narrow.matches);
+      svgHost.replaceChildren(stageView.svg);
+      stageView.setActive(currentIdx);
+    };
+    draw();
+    // Redraw when the screen crosses the phone width (for example when a phone is turned).
+    narrow.addEventListener('change', draw);
 
     flow.stages.forEach((s, idx) => {
       const b = document.createElement('button');
@@ -2785,19 +293,19 @@ function initVisualizers() {
     autoBtn.type = 'button';
     autoBtn.className = 'viz-auto-btn';
     autoBtn.setAttribute('aria-pressed', 'false');
-    autoBtn.textContent = '▶ Auto-Step';
+    autoBtn.textContent = '▶ Play the steps';
     autoBtn.addEventListener('click', () => {
       if (timer) {
         clearInterval(timer);
         timer = 0;
         autoBtn.setAttribute('aria-pressed', 'false');
-        autoBtn.textContent = '▶ Auto-Step';
+        autoBtn.textContent = '▶ Play the steps';
       } else {
         autoBtn.setAttribute('aria-pressed', 'true');
-        autoBtn.textContent = '⏸ Stepping';
+        autoBtn.textContent = '⏸ Stop';
         timer = window.setInterval(() => {
           select((currentIdx + 1) % flow.stages.length);
-        }, 1800);
+        }, 2600);
       }
     });
     btnWrap.appendChild(autoBtn);
@@ -2805,7 +313,7 @@ function initVisualizers() {
     select(0);
   });
 
-  // Category & search filter bar if present
+  // Group filter and text filter.
   const filterBtns = [...document.querySelectorAll('[data-viz-filter]')];
   const searchInput = document.querySelector('[data-viz-search]');
   const countBadge = document.querySelector('[data-viz-count]');
@@ -2816,12 +324,13 @@ function initVisualizers() {
     let shown = 0;
     for (const p of panels) {
       const catMatch = activeCat === 'all' || p.getAttribute('data-viz-cat') === activeCat;
+      // textContent also covers the steps that are not on screen, so a search finds any step of a flow.
       const textMatch = !q || p.textContent.toLowerCase().includes(q);
       const ok = catMatch && textMatch;
       p.hidden = !ok;
       if (ok) shown += 1;
     }
-    if (countBadge) countBadge.textContent = shown + ' / ' + panels.length + ' visualizers';
+    if (countBadge) countBadge.textContent = shown + ' / ' + panels.length + ' visuals';
   }
 
   for (const btn of filterBtns) {

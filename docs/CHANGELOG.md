@@ -32,6 +32,51 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
   format and lint clean; webview unit 23 of 23; ui-smoke 272 passed, 0 failed. Linux only: the Windows window is PC
   check SHP-PC-6 in [the plan](roadmap/SHEPRD-CONCEPTS-PLAN.md), recheck pending.
 
+## 2026-12-22 - Site credits: FocusQueue has no licence; ideas plan refreshed (FQK)
+
+### Fixed
+- `site/tools/build.mjs` and the generated `site/credits/index.html`: FocusQueue was listed in a shared row under
+  "Various / MIT". It now has a row of its own that says "No licence published" and "ideas only", as `CREDITS.md`
+  already did. FocusQueue has no licence and none of its code was copied.
+
+### Changed
+- [Plan](roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md), the same text as the master copy in nexus-engine: row FQK-1
+  part (b) is recorded as done, the draft letter wording follows, and new open decision 11 asks the owner for a
+  licence route for any code derived from Kairos-IDE. No `LICENSE` or `NOTICE` file changed.
+- Run: [site and docs checks](../HistoryTest/runs/2026-12-22_130554Z_site_79ee0b3/RUN.md) (site build, site
+  check, ecosystem check, 8 workflow tests, mender check, roadmap inventory check and its 4 tests: all pass).
+
+## 2026-12-22 - Public site: visuals are written from the code and checked against it
+
+### Added
+- `site/tools/flows/<id>.json`: one flow file per panel of the Visuals page. Every step names a source file of this
+  repository and the names in it that do the work. First flow written from the code:
+  `workspace-search-confinement` (`Workspace::search` in `core/src/workspace.rs`).
+- `site/tools/flows.mjs` (the rules), `site/tools/check-flows.mjs` (command line checker) and
+  `site/tools/flows.test.mjs` (13 tests with hostile inputs). Docs:
+  [features/site-visual-flows.md](features/site-visual-flows.md),
+  [files/site-visual-flows.md](files/site-visual-flows.md),
+  [commands/site-check-flows.md](commands/site-check-flows.md).
+- The Visuals page reads completely with JavaScript off: each panel is a plain list of its four steps, each with a
+  link to the source file. On a screen narrower than 640 px the diagram is drawn top to bottom.
+
+### Changed
+- `site/tools/build.mjs` writes the Visuals page from the flow files and stops when one is malformed.
+  `site/tools/check.mjs` fails when a flow cites a file or a name that is not in the repository.
+- `site/assets/ide-visuals.js` no longer holds the text of the panels (2,843 lines before, 352 now). It draws the
+  diagram from the page.
+- The 59 panels not yet rewritten moved to `site/tools/flows-legacy.json` and are labelled "Not checked against the
+  code" on the page.
+
+### Removed
+- The "metric" badges ("0 symlink escapes", "Stage 2/4 · Confined" and so on) and the file names under each box of
+  the old panels. Nothing measured the first, and 32 of the file names (for example `core/src/fs.rs`,
+  `core/src/sandbox.rs`, `core/src/search.rs`) are not in this repository.
+
+### Fixed
+- On a phone, a long code name in a panel made the whole page wider than the screen. The old diagram needed
+  sideways scrolling on a phone.
+
 ## 2026-12-22 - Public site: only real site changes are deployed
 
 ### Added

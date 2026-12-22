@@ -141,6 +141,12 @@ html[data-theme="light"] .viz-svg-host {
   min-width: 620px;
   display: block;
 }
+/* Phone drawing: the steps are stacked, so the picture fits the screen and needs no sideways scroll. */
+.viz-svg.is-vertical {
+  min-width: 0;
+  max-width: 420px;
+  margin: 0 auto;
+}
 .viz-zone-rect {
   fill: none;
   stroke: var(--border, #334155);
@@ -280,4 +286,102 @@ html[data-theme="light"] .viz-node-title {
   border-radius: 6px;
   border: 1px solid var(--border, #334155);
   background: rgba(34, 197, 94, 0.1);
+}
+
+/* ---- Visuals page: flows written from the code (site/tools/flows.mjs) ---- */
+/* The group pill and the status chip sit together at the right of the heading and wrap under it on a phone. */
+.viz-head-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+/* One line under the summary that says whether the feature is switched on, or that the visual is unchecked. */
+.viz-status-note {
+  font-size: 0.86rem;
+  opacity: 0.85;
+  margin: 0.2rem 0 0.6rem;
+}
+/* The four steps as a plain list. This is what a reader without JavaScript sees. */
+.prose .viz-steps,
+.viz-steps {
+  list-style: none;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  display: grid;
+  /* minmax(0, 1fr): a step may shrink below its longest word, so a long code name cannot widen the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.7rem;
+}
+.prose .viz-step,
+.viz-step {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 0.9rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border, #263248);
+  background: rgba(56, 189, 248, 0.06);
+}
+.viz-step[hidden] {
+  display: none;
+}
+.prose .viz-step-title,
+.viz-step-title {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+.viz-step p {
+  margin: 0 0 0.5rem;
+}
+.viz-step p:last-child {
+  margin-bottom: 0;
+}
+/* The source line of a step. A long path wraps instead of widening the page on a phone. */
+.viz-code {
+  font-size: 0.84rem;
+  opacity: 0.92;
+  overflow-wrap: anywhere;
+}
+/* What a step does, as a small label after its title. */
+.viz-kind {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border, #334155);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.viz-kind-check,
+.viz-kind-store {
+  border-color: rgba(34, 197, 94, 0.55);
+}
+.viz-kind-refuse {
+  border-color: rgba(248, 113, 113, 0.6);
+}
+.viz-kind-ask {
+  border-color: rgba(251, 191, 36, 0.65);
+}
+/* An older illustration is drawn with a dashed edge so it is not mistaken for a checked one. */
+.viz-panel[data-viz-legacy] {
+  border-style: dashed;
+}
+@media (max-width: 640px) {
+  .viz-panel {
+    padding: 0.9rem;
+  }
+  .viz-search-wrap {
+    width: 100%;
+  }
+  .viz-search-input {
+    min-width: 0;
+    flex: 1;
+  }
+  .viz-auto-btn {
+    margin-left: 0;
+  }
 }

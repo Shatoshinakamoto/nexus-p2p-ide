@@ -11,6 +11,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadEcosystem, ecoBar, ecoFooter, ecoTable, ecoCredits } from './ecosystem.mjs';
+import { pageFlows, flowsPageHtml } from './flows.mjs';
 
 const SITE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_DIR = join(SITE_DIR, '..');
@@ -20,6 +21,20 @@ const SITE_ORIGIN = 'https://nexus-p2p-ide-docs.vercel.app';
 /** The shared list of public NEXUS sites (validated on load); this site's id in it is `ide`. */
 const ECO = loadEcosystem();
 const ECO_ID = 'ide';
+
+/**
+ * The flows of the Visuals page: every checked flow file, then the older illustrations that have no file yet.
+ * SECURITY: a flow file that fails validation stops the build (fail closed), so a malformed file can never reach
+ * the public page (CWE-20, CWE-79). Whether the cited code exists is the checker's job (check.mjs, check-flows.mjs).
+ */
+const FLOWS_PAGE = pageFlows(SITE_DIR);
+for (const e of FLOWS_PAGE.entries) {
+  if (e.problems.length) {
+    console.error(`flow ${e.id}: ${e.problems.join('; ')}`);
+    process.exit(1);
+  }
+}
+const FLOW_COUNT = FLOWS_PAGE.flows.length;
 
 const NAV = [
   { title: 'Overview', url: 'index.html', match: 'home' },
@@ -325,401 +340,9 @@ node tests/docs-shots.mjs</code></pre>
     section: 'visuals',
     body: `
 <h1>Interactive Architecture Visuals</h1>
-<p>Click any stage node in the SVG architecture diagrams below (or press <strong>Auto-Step</strong>) to trace trust boundaries, Rust <code>core/</code> confinement gates, ecosystem routing, and fail-closed security controls across all 60 NEXUS P2P IDE subsystems.</p>
-<div class="viz-toolbar" role="region" aria-label="Filter architecture visualizers">
-  <div class="viz-filter-group">
-    <button type="button" class="viz-filter-btn" data-viz-filter="all" aria-pressed="true">All (60)</button>
-    <button type="button" class="viz-filter-btn" data-viz-filter="editor" aria-pressed="false">Editor &amp; Workspace</button>
-    <button type="button" class="viz-filter-btn" data-viz-filter="security" aria-pressed="false">Security &amp; Confinement</button>
-    <button type="button" class="viz-filter-btn" data-viz-filter="sandbox" aria-pressed="false">Sandboxes &amp; Runners</button>
-    <button type="button" class="viz-filter-btn" data-viz-filter="gateway" aria-pressed="false">Gateways &amp; Ecosystem</button>
-    <button type="button" class="viz-filter-btn" data-viz-filter="extensions" aria-pressed="false">Extensions &amp; Profiles</button>
-  </div>
-  <div class="viz-search-wrap">
-    <input type="search" class="viz-search-input" data-viz-search placeholder="Filter 60 visualizers (e.g. NXDB, CWE-22, MCP)…" aria-label="Filter visualizers">
-    <span class="viz-count-badge" data-viz-count>60 / 60 visualizers</span>
-  </div>
-</div>
-
-<section class="viz-panel" data-viz-flow="agent">
-  <h2>1. Agent Edit &amp; Sandboxed Execution Pipeline</h2>
-  <p>Trace how an agent request moves from folder confinement through diff review and sandboxed execution without ever bypassing user approval.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail">
-    <h4 data-viz-title></h4>
-    <p data-viz-body></p>
-    <div class="viz-meta" data-viz-meta></div>
-  </div>
-</section>
-
-<section class="viz-panel" data-viz-flow="ecosystem">
-  <h2>2. Full NEXUS Ecosystem Routing &amp; MCP-NX Tools (HX-12 / HX-17)</h2>
-  <p>Follow a prompt from NEXUS P2P IDE or the VS Code extension through a NEXUS P2P Network gateway to NEXUS Engine, returning served-engine attribution and approved MCP-NX tool calls.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail">
-    <h4 data-viz-title></h4>
-    <p data-viz-body></p>
-    <div class="viz-meta" data-viz-meta></div>
-  </div>
-</section>
-
-<section class="viz-panel" data-viz-flow="extensions">
-  <h2>3. Open VSX Extension Verification Pipeline (I6)</h2>
-  <p>Inspect how NEXUS P2P IDE installs and isolates VS Code-compatible extensions with zero Microsoft telemetry.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail">
-    <h4 data-viz-title></h4>
-    <p data-viz-body></p>
-    <div class="viz-meta" data-viz-meta></div>
-  </div>
-</section>
-
-<section class="viz-panel" data-viz-flow="profiles">
-  <h2>4. Distribution Profiles, ADE Boards &amp; NXE Share Codes (I9 / G-20 / HX-16)</h2>
-  <p>Explore how downstream distributions customize NEXUS P2P IDE, coordinate tasks on ADE boards, and share non-secret settings securely.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail">
-    <h4 data-viz-title></h4>
-    <p data-viz-body></p>
-    <div class="viz-meta" data-viz-meta></div>
-  </div>
-</section>
-<section class="viz-panel" data-viz-flow="monaco-tabs-dirty-state">
-  <h2>5. Monaco Multi-Tab & Stale-Disk Guard</h2>
-  <p>Tracks dirty buffers and refuses silent overwrite if disk mtime/hash changed.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="workspace-search-confinement">
-  <h2>6. Path-Confined Workspace Search</h2>
-  <p>Scans only regular files inside the opened folder, skipping .git and symlink escapes.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="diff-before-write-queue">
-  <h2>7. Diff-Before-Write Review Queue</h2>
-  <p>Stages agent file edits as pending diffs until explicit Accept or Reject.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="per-run-approval-card">
-  <h2>8. Per-Run Command Approval Card</h2>
-  <p>Requires explicit Allow run on exact argv + sandbox backend before any execution.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="missions-autopilot-dag">
-  <h2>9. Missions Autopilot & Auto-Improve Loop</h2>
-  <p>Splits multi-step goals into bounded plan, edit, and verify steps with checkpoints.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="os-keychain-seal">
-  <h2>10. OS Keychain Gateway Secret Sealing</h2>
-  <p>Stores gateway tokens in Windows Credential Manager / Keychain, never in webview state.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="signed-gateway-directory">
-  <h2>11. Ed25519 Signed Gateway Directory</h2>
-  <p>Verifies Ed25519 signatures on public gateway lists before showing endpoints.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="openvsx-zero-telemetry">
-  <h2>12. Open VSX Zero-Telemetry Installer</h2>
-  <p>Fetches extensions strictly from open-vsx.org with zero Microsoft endpoints.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="extension-sha256-verify">
-  <h2>13. Extension VSIX SHA-256 & Size Gate</h2>
-  <p>Checks archive digest and manifest bounds before unpacking into Node extension host.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="node-ext-host-isolation">
-  <h2>14. Isolated Node Extension Host Bridge</h2>
-  <p>Separates @codingame/monaco-vscode-api extensions from Tauri privileged commands.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="git-local-hunk-stage">
-  <h2>15. Local Git Hunk Staging & Diffs</h2>
-  <p>Runs local git binary with bounded output and zero credential prompting.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="docker-zero-egress-runner">
-  <h2>16. Docker / Podman Zero-Egress Runner</h2>
-  <p>Executes tests with --network=none, read-only rootfs, and memory/PID limits.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="windows-job-object-runner">
-  <h2>17. Windows Job Object Test Runner</h2>
-  <p>Applies JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE and active-process memory caps.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="gateway-remote-runner">
-  <h2>18. Remote P2P Gateway Test Runner</h2>
-  <p>Dispatches test suites to an authenticated P2P gateway worker with signed receipts.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="hx12-engine-routing">
-  <h2>19. HX-12 Ecosystem Engine Routing</h2>
-  <p>Attaches gateway, licence policy, and model profile to every IDE agent prompt.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="hx16-nxe-share-codes">
-  <h2>20. HX-16 NXE Non-Secret Share Codes</h2>
-  <p>Exports and imports encrypted non-secret IDE settings bundles with tamper checks.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="hx17-mcp-nx-tool-gate">
-  <h2>21. HX-17 MCP-NX Tool Call Approval Gate</h2>
-  <p>Holds every MCP-NX tool call for user inspection before forwarding to gateway.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="g20-ade-board-sync">
-  <h2>22. G-20 ADE Shared Task Board Sync</h2>
-  <p>Synchronizes team mission cards and test receipts over authenticated P2P boards.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="i8a-vscode-companion">
-  <h2>23. I8a VS Code Companion Extension</h2>
-  <p>Shares the same gateway keychain, parity rules, and attribution headers in VS Code.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="i9-distro-profile-branding">
-  <h2>24. I9 Downstream Distribution Profiles</h2>
-  <p>Customizes default gateway directories, themes, and safety defaults cleanly.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="strict-webview-csp">
-  <h2>25. Strict Tauri Webview CSP Enforcer</h2>
-  <p>Enforces script-src self and style-src self with zero inline eval or remote origins.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="symlink-escape-blocker">
-  <h2>26. CWE-22 Symlink & Traversal Blocker</h2>
-  <p>Canonicalizes every path and rejects .. segments or out-of-root symlinks.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="oversized-file-guard">
-  <h2>27. CWE-400 Oversized File Read Guard</h2>
-  <p>Caps file reads and search previews before loading into Monaco buffers.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="secret-scrub-transcript">
-  <h2>28. Transcript Secret & Key Redactor</h2>
-  <p>Scrubs bearer tokens, API keys, and private paths before saving agent logs.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="audit-hash-chain">
-  <h2>29. SHA-256 Activity Audit Hash Chain</h2>
-  <p>Links every edit acceptance and command approval into a verifiable hash chain.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="cargo-test-parser">
-  <h2>30. Rust Cargo Test Output Airlock</h2>
-  <p>Parses compiler diagnostics and test failures into structured jump-to-line spans.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="pytest-jest-parser">
-  <h2>31. Pytest & Node Test Summary Parser</h2>
-  <p>Extracts failing assertions and file spans without flooding model context.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="cow-workspace-draft">
-  <h2>32. Copy-on-Write Multi-File Agent Draft</h2>
-  <p>Applies multi-file refactors atomically only after diff review passes.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="stale-disk-conflict-merge">
-  <h2>33. Stale-Disk Conflict Detection</h2>
-  <p>Checks SHA-256 of on-disk file before applying any accepted agent edit.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="multi-cursor-lsp-sync">
-  <h2>34. Monaco Multi-Cursor & LSP Diagnostics</h2>
-  <p>Streams Language Server diagnostics into Monaco markers with zero UI lag.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="fit-card-model-picker">
-  <h2>35. Fit-Card Model & Gateway Selector</h2>
-  <p>Ranks remote and local models by signed tok/s and RAM fit before chat start.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="licence-policy-badge">
-  <h2>36. Model Licence Compatibility Badge</h2>
-  <p>Displays detected SPDX licence and blocks incompatible commercial/research routing.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="sse-stream-cancel">
-  <h2>37. SSE Mid-Stream Cancellation & Abort</h2>
-  <p>Propagates Stop button abort cleanly through Tauri IPC to gateway and runtime.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="context-token-budget">
-  <h2>38. Agent Context Window Token Budgeter</h2>
-  <p>Caps attached files and outlines by UTF-8 byte & token budget before dispatch.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="symbol-outline-slicer">
-  <h2>39. AST / Symbol Outline Context Slicer</h2>
-  <p>Sends compact symbol outlines instead of whole 100 KB source files.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="blind-vault-env-inject">
-  <h2>40. Blind Credential Env Injection</h2>
-  <p>Injects keychain secrets only into approved runner env, never into prompt text.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="loopback-cors-guard">
-  <h2>41. Loopback-Only Local Runtime Bridge</h2>
-  <p>Connects to 127.0.0.1 NEXUS Engine ports while refusing non-loopback origins.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="tls-pin-verifier">
-  <h2>42. Gateway TLS & Cert Pin Verifier</h2>
-  <p>Validates gateway TLS chains and pinned Ed25519 node keys on every session.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="proxy-ssrf-cidr-block">
-  <h2>43. Gateway Connector SSRF CIDR Block</h2>
-  <p>Blocks private/link-local IP ranges on web/doc connector lookups.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="prompt-injection-fence">
-  <h2>44. OWASP LLM01 Untrusted File Fence</h2>
-  <p>Labels repository/web snippets as untrusted data inside separate system blocks.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="terminal-pty-caps">
-  <h2>45. Bounded Terminal / Runner Output Cap</h2>
-  <p>Truncates pathological stdout/stderr floods cleanly with head+tail preservation.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="tauri-ipc-allowlist">
-  <h2>46. Tauri IPC Command Allow-List</h2>
-  <p>Exposes only typed, argument-validated Rust commands to the React webview.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="installer-sha256-manifest">
-  <h2>47. Signed MSI / AppImage SHA-256 Sums</h2>
-  <p>Publishes verifiable SHA256SUMS and Authenticode/developer signatures per release.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="offline-first-airgap">
-  <h2>48. Air-Gapped Local Engine Mode</h2>
-  <p>Operates 100% offline against local NEXUS Engine + NXDB stores with zero egress.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="nxdb-store-attach">
-  <h2>49. NXDB Routed Knowledge Store Attach</h2>
-  <p>Queries local SHA-256 verified NXDB partitions from IDE Agent Chat.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="nxdb-guard-status-pill">
-  <h2>50. NXDB Child-Safety Guard Status Pill</h2>
-  <p>Displays live locked child_safety and switchable guard states from /v1/nexus/nxdb/guards.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="mission-budget-limiter">
-  <h2>51. Mission Step & Token Budget Limiter</h2>
-  <p>Halts autonomous loops cleanly at max steps or zero-progress stagnation.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="rollback-snapshot-stack">
-  <h2>52. One-Click Mission Snapshot Rollback</h2>
-  <p>Restores workspace files to pre-mission hashes if verification fails.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="history-test-archiver">
-  <h2>53. IDE HistoryTest Evidence Archiver</h2>
-  <p>Records reproducible command, SHA, and pass/fail logs into HistoryTest/runs/.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="theme-dark-light-sync">
-  <h2>54. Zero-Flash Dark/Light Theme Sync</h2>
-  <p>Applies saved theme preference before first paint with strict CSP class toggles.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="keyboard-shortcut-grammar">
-  <h2>55. Validated Keyboard Shortcut Grammar</h2>
-  <p>Parses and binds custom IDE keybindings through a strict allow-listed grammar.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="multi-window-workspace-lock">
-  <h2>56. Per-Workspace Lock & Lease Guard</h2>
-  <p>Prevents two IDE windows from racing on the same .nexus draft state.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="telemetry-opt-in-switch">
-  <h2>57. Opt-In Local Diagnostics Switch</h2>
-  <p>Keeps all diagnostics off by default with one-click local export and delete.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="wasm-plugin-sandbox">
-  <h2>58. Capability-Scoped Plugin Sandbox</h2>
-  <p>Restricts third-party helpers to declared read/write scopes and CPU budgets.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="served-engine-attribution">
-  <h2>59. Served-Engine Attribution Footer</h2>
-  <p>Displays exact gateway node id, model hash, and quant policy per reply.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
-<section class="viz-panel" data-viz-flow="zero-trust-startup-check">
-  <h2>60. Zero-Trust Startup Integrity Check</h2>
-  <p>Verifies keychain, profile schema, and CSP invariants before opening workspace.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
-</section>
+<p>Each visual walks one feature of NEXUS P2P IDE in four steps. Pick a step in the diagram, or press <strong>Play the steps</strong>. Every step names the source file and the names in it that do the work, and links to that file.</p>
+<div class="callout callout-note"><p class="callout-title">What a visual shows, and what it does not</p><p>A visual marked <strong>On by default</strong>, <strong>Off until you switch it on</strong> or <strong>Experimental</strong> was written from the code: the site build refuses it when a file or name it cites is not in the repository. A visual marked <strong>Not checked against the code</strong> is an older illustration that is being rewritten or removed. No visual shows a measurement.</p></div>
+${flowsPageHtml(FLOWS_PAGE.flows, REPO)}
 `,
   },
   {
@@ -763,7 +386,8 @@ ${SHOTS.map((s) => `  <figure class="shot-card"><img src="../screenshots/${s.fil
     <tr><td><strong>NEXUS Engine Desktop</strong> (same owner)</td><td>MIT OR Apache-2.0</td><td>Agent workspace board (<code>HX-1..HX-4</code>, <code>G-20</code>), evidence-before-done rule, and compatible NXE share-code envelope layout (<code>HX-16</code>).</td><td><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">Shatoshinakamoto/nexus-engine</a></td></tr>
     <tr><td><strong>Hermes Agent Kanban</strong> (Nous Research)</td><td>MIT</td><td>Model-driven review workflow where models request review rather than marking work done.</td><td><a rel="noopener noreferrer" href="https://hermes-agent.nousresearch.com/docs/user-guide/features/kanban">hermes-agent docs</a></td></tr>
     <tr><td><strong>OpenAI Codex &amp; OpenCode</strong></td><td>Apache-2.0 / MIT</td><td>Sandbox design and agent plan-act-review workflow.</td><td><a rel="noopener noreferrer" href="https://github.com/openai/codex">openai/codex</a> · <a rel="noopener noreferrer" href="https://github.com/anomalyco/opencode">anomalyco/opencode</a></td></tr>
-    <tr><td><strong>FocusQueue</strong>, <strong>OpenClaw</strong>, <strong>Google Antigravity</strong></td><td>Various / MIT</td><td>Ordered focus queue, chat-channel agent reachability, and agent manager concepts.</td><td><a rel="noopener noreferrer" href="https://github.com/haelyra/FocusQueue">FocusQueue</a> · <a rel="noopener noreferrer" href="https://github.com/openclaw/openclaw">OpenClaw</a> · <a rel="noopener noreferrer" href="https://antigravity.google/">Antigravity</a></td></tr>
+    <tr><td><strong>FocusQueue</strong> (haelyra)</td><td>No licence published</td><td>Ordered focus queue (ideas only; we read its public documents and some source files, and no code was copied).</td><td><a rel="noopener noreferrer" href="https://github.com/haelyra/FocusQueue">FocusQueue</a></td></tr>
+    <tr><td><strong>OpenClaw</strong>, <strong>Google Antigravity</strong></td><td>Various / MIT</td><td>Chat-channel agent reachability and agent manager concepts.</td><td><a rel="noopener noreferrer" href="https://github.com/openclaw/openclaw">OpenClaw</a> · <a rel="noopener noreferrer" href="https://antigravity.google/">Antigravity</a></td></tr>
     <tr><td><strong>TandemForge &amp; NEXUS P2P Network</strong> (same owner)</td><td>Apache-2.0</td><td>Local OS sandbox architecture (<code>I5c</code>), local engine pairing (<code>I7</code>), gateway discovery, missions, and licence routing protocols.</td><td><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">Shatoshinakamoto/nexus-p2p-network</a></td></tr>
   </tbody>
 </table>

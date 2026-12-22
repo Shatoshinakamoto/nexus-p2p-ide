@@ -318,4 +318,6 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_120510Z_docs_d6e022a,2026-12-22T12:05:10Z,docs,d6e022a,,cloud container,pass,4,0,0,Docs checks after merging main into the FocusQueue and Kairos-IDE plan branch (FQK)
 2026-12-22_120925Z_site_9a20216,2026-12-22T12:09:25Z,site,9a20216,claude/project-thread-y2fgpw,cloud container,pass,8,0,0,site-live workflow script tests and site checks
 2026-12-22_121201Z_tools-mender_3f9d90a,2026-12-22T12:12:01Z,tools-mender,3f9d90a,,cloud container,pass,30,0,0,"Conflict mender fix: an old entry that only gained a blank line is edited, not removed (28 tests, marker check, replay o"
+2026-12-22_130554Z_site_79ee0b3,2026-12-22T13:05:54Z,site,79ee0b3,claude/project-thread-s298rl,cloud container,pass,4,0,0,Site and docs checks after the FocusQueue credits row fix and the FQK plan refresh
 2026-12-22_133044Z_ide-app_8f42aef,2026-12-22T13:30:44Z,ide-app,8f42aef,,cloud container,pass,23,0,0,"Third PC pass fixes: window scrolling, dark scroll bars, unsent text and forks, repo_memory test"
+2026-12-22_133045Z_site_92d0f97,2026-12-22T13:30:45Z,site,92d0f97,claude/project-thread-y2fgpw,cloud container,pass,21,0,0,Visuals page rules: flow files checked against the code (13 tests) plus site checks
