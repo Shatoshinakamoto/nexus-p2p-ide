@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c python3 -I scripts/mend_conflicts.py --check && python3 scripts/universal_roadmap_inventory.py --check && python3 -I -m unittest discover -s scripts -p test_universal_roadmap_inventory.py
