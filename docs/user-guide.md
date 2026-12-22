@@ -94,6 +94,10 @@ The agent's models run on a P2P-AI **gateway**. Open the **Gateways** view (the 
 6. **P2P-AI accounts**: under **P2P-AI accounts**, sign in with your account service in your browser once (change any
    one-time password when asked), then press **Use account** on a gateway and enter the gateway's account id so
    short-lived 5-minute tokens are fetched automatically instead of storing a static key.
+7. **Benchmark scores** (optional): choose the score files that NEXUS Engine wrote, and the model lists show how good
+   each model is. You can also set a **minimum score** for chat, agent work, Autopilot and Auto Improve; a model that is
+   not good enough, or that nobody measured, then gets nothing from you. See
+   [features/benchmark-scores.md](features/benchmark-scores.md).
 
 ![Gateways and the public list](images/gateways.png)
 
@@ -105,6 +109,8 @@ Open **Agent chat** (the speech bubble). Pick a model, type your question, and p
   small line in the chat, so you always see what it looked at.
 - It never writes files itself. Any edit it suggests lands in **Changes to review** at the bottom of the panel.
 - The clock button opens your **chat history**, which you can search; **+** starts a new chat.
+- With benchmark files chosen (Gateways, **Benchmark scores**), a line under the model says what is known about it. A
+  model below your minimum is marked in the list, and a message to it is not sent; the chat says why.
 - **Repository memory** (in Agent workspace) keeps Markdown notes about the repository, shared by all its worktrees. If
   you tick the box there, the assistant gets the notes that fit your message, marked as notes; it can propose a note, and
   you accept or reject it. See [features/repository-memory.md](features/repository-memory.md).

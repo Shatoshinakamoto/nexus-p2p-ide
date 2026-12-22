@@ -16,6 +16,8 @@
  * SHP-9 (docs/features/rewind-and-fork.md, RewindFork.tsx): on a stopped, saved chat each of the person's prompts has
  * "Rewind to here" and each answer "Fork from here". The id of the checkpoint taken when an Agent turn started (if the
  * person switched automatic checkpoints on) is stored on that turn's prompt, so a rewind can offer the files too.
+ * NBS-51 (docs/features/benchmark-scores.md): the model list says which models are below the person's minimum score for
+ * chat or agent work, with the scores of the chosen one below it; the shell refuses such a model before anything is sent.
  * Trust boundary: model answers are untrusted text. They are rendered with React text nodes only (code fences in a
  * <pre>), never as HTML or Markdown-to-HTML, so an answer cannot inject markup or script (CWE-79). Links in answers
  * are not clickable. Nothing an answer says is run. Tool lines show only the tool name and its target as text.
@@ -29,6 +31,8 @@ import {
 import { ForkPanel, RewindPanel } from "./RewindFork.tsx";
 import { ContextRing } from "./ContextRing.tsx";
 import { BudgetBar } from "./BudgetBar.tsx";
+import { ModelScores, useBenchModels } from "./ModelScores.tsx";
+import { optionText } from "../lib/benchScores.ts";
 
 /** A change open in the diff view, with what Accept and Reject do. */
 export interface Review { change: ChangeText; accept: () => void; reject: () => void }
@@ -87,6 +91,9 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
   const [changes, setChanges] = useState<ChangeView[]>([]);
   const [models, setModels] = useState<string[]>([]);
   const [model, setModel] = useState("");
+  // NBS-51: with Tools on (and a folder) the model does agent work, else it only answers.
+  const bench = useBenchModels(models);
+  const benchRole = tools && hasFolder ? "agent" : "chat";
   // I8a: read-only label of the routing this gateway was asked for ("" = gateway decides).
   const [routeLabel, setRouteLabel] = useState("");
   // HX-12 / I8a: which engine kind the gateway says served the last answer (text only; "" when not reported).
@@ -398,7 +405,7 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
       <div className="flex items-center gap-1 px-3 pb-2">
         <select aria-label="Model" value={model} onChange={(e) => setModel(e.target.value)} className="min-w-0 flex-1 rounded border border-ide-line bg-ide-bg px-1 py-1 text-ide-bright">
           {models.length === 0 ? <option value="">{canUse ? "no models yet" : "add a key or link an account first"}</option> : null}
-          {models.map((m) => <option key={m} value={m}>{m}</option>)}
+          {models.map((m) => <option key={m} value={m}>{optionText(m, bench.models[m], benchRole)}</option>)}
         </select>
         {model ? (
           <ContextRing
@@ -437,6 +444,7 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
         <button type="button" aria-label="New chat" title="New chat" onClick={() => setChat(empty("", ""))} className="rounded p-1 hover:bg-ide-hover"><Plus size={16} aria-hidden /></button>
         <button type="button" aria-label="Chat history" aria-pressed={showHistory} title="History" onClick={() => { setShowHistory(!showHistory); void loadHistory(); }} className="rounded p-1 hover:bg-ide-hover"><History size={16} aria-hidden /></button>
       </div>
+      {model ? <div className="px-3 empty:hidden [&>*]:pb-1.5"><ModelScores views={bench} model={model} role={benchRole} /></div> : null}
       {gateway.kind === "nexus" && gateway.name.startsWith("NEXUS Runtime") && tools && hasFolder ? (
         <p className="px-3 pb-1.5 text-[11px] text-ide-dim">NEXUS Runtime supports chat only; connect NEXUS Proxy for Agent tools.</p>
       ) : null}

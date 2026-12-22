@@ -42,6 +42,7 @@ use crate::run::{run_on, RunBusy};
 use crate::{audit, AppState};
 use p2p_ide_core::agent::{self, AgentEvent, ChangeView, TurnEnd};
 use p2p_ide_core::agent_turn::{accept_change, return_pending, BudgetTurn, TurnCall};
+use p2p_ide_core::bench_scores::Role;
 use p2p_ide_core::checkpoints::{AUTO_REVIEWED, AUTO_TURN_END};
 use p2p_ide_core::client::{Msg, NetError};
 use p2p_ide_core::runner::{RunRequest, RunResult};
@@ -166,6 +167,12 @@ pub async fn agent_send(
     let mut tools = agent::tool_defs_for(run_target.is_some());
     let use_nexus = nexus_tools.unwrap_or(false);
     let joined = tauri::async_runtime::spawn_blocking(move || {
+        // SECURITY: the person's minimum score for agent work is checked first, so a model that is not good enough gets
+        // nothing and costs no turn (NBS-51, CWE-636).
+        let client = match crate::bench::admit(&app2, Role::Agent, &model, client) {
+            Ok(c) => c,
+            Err(e) => return (Err(e), pending),
+        };
         // SHP-14: reserve one turn of the task budget BEFORE anything is dispatched; a paused or spent budget refuses
         // the turn here (CWE-400). An early return below drops `turn`, which gives the reservation back.
         let turn = match BudgetTurn::reserve(&budget, audit) {

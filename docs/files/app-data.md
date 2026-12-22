@@ -187,6 +187,13 @@ CWE-22). Deleting the `extensions/` folder removes every extension; nothing else
 
 The chosen colour theme is kept in the webview's local storage under `p2p-ide.colorTheme` (a theme id, no secrets).
 
+## bench-scores.json (NBS-51)
+
+Which benchmark files the IDE reads, this computer's class, the minimum scores per kind of work and entries picked by
+hand: every key is in [configuration/bench-scores.md](../configuration/bench-scores.md). No secret. A damaged file is
+never "no minimum": nothing is sent until it is reset in the Gateways view (CWE-636). Deleting it removes every minimum.
+The benchmark files themselves stay where you chose them; the IDE only reads them.
+
 ## community-publish.json and community/ (CSH-23)
 
 `community-publish.json` holds the chosen `nexus-share` program:

@@ -2,6 +2,28 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-22 - Benchmark scores in the model lists, and minimum scores per kind of work (NBS-51)
+
+### Added
+- **Gateways > Benchmark scores**: choose the two files that NEXUS Engine's `nexus-bench` writes. The model lists of
+  Agent chat and Missions then show a model's score, how much of it was only published by others, and what the model
+  reached on this kind of computer ([features/benchmark-scores.md](features/benchmark-scores.md)).
+- **Minimum scores** for chat, agent work, Autopilot and Auto Improve: on a score (0 to 1000) or on one benchmark. A
+  model that is below a minimum, or that nobody measured, gets nothing; the chat and the Missions view say why. Behind
+  a P2P-AI gateway the gateway checks a benchmark minimum for each of its computers (`requirements.min_score`).
+- Entries can be picked by hand when a model's name differs from the one in the file.
+- `core/src/bench_scores.rs`, nine `bench_*` commands in `app/src-tauri/src/bench.rs`, the settings file
+  [`bench-scores.json`](configuration/bench-scores.md), `scripts/min_score_e2e.sh`
+  ([page](commands/settings-share-checks.md)) and two pictures from `app/tests/docs-shots.mjs`.
+
+### Changed
+- `chat_send`, `agent_send` and `mission_start` ask `BenchStore::admit` first. Without a minimum nothing changes and no
+  file is read.
+- `core/src/client.rs`: a gateway's refusal of a minimum score is said in fixed words, never as a bare status number.
+
+### Tests
+RUNS_PLACEHOLDER
+
 ## 2026-12-22 - LTX concepts plan: Sana measured against SD-Turbo (copy refreshed)
 
 ### Changed

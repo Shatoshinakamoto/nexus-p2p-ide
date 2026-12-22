@@ -30,6 +30,8 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [features/ade-board.md](features/ade-board.md) | HX-1/HX-5: the agent-workspace board and the Open VSX extension detail record; threat model and controls |
 | [features/mcp-nx-tools.md](features/mcp-nx-tools.md) | HX-17: read-only list of the MCP tools NEXUS Proxy's MCP-NX layer knows; threat model and controls |
 | [features/community-panel.md](features/community-panel.md) | CSH-23: Community hub view: search, signed item view, hash-checked text installs into the workspace, and publishing from it with a redaction review |
+| [features/benchmark-scores.md](features/benchmark-scores.md) | NBS-51: benchmark scores in the model lists and minimum scores per kind of work (chat, agent work, missions), checked before anything is sent; threat model and controls |
+| [configuration/bench-scores.md](configuration/bench-scores.md) | `bench-scores.json`: the benchmark files, this computer's class, the minimum scores and entries picked by hand, every key |
 | [configuration/community-publish.md](configuration/community-publish.md) | `community-publish.json`: which `nexus-share` program the Publish tab uses |
 | [features/nexus-node-status.md](features/nexus-node-status.md) | HX-14/HX-15: read-only peer-swarm and network-training status of the local NEXUS Runtime; threat model and controls |
 | [features/context-ring.md](features/context-ring.md) | HX-13: Chat context ring (window from /api/show, usage estimate); threat model and limits |
@@ -38,7 +40,7 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [features/distribution-profile.md](features/distribution-profile.md) | I9/G-12: distribution profiles (build name, settings preset, links) for downstream builds such as the private master IDE |
 | [files/ide-profile-v1.md](files/ide-profile-v1.md) | Format of `p2p-ide-profile/v1`, every key |
 | [files/ide-settings-v1.md](files/ide-settings-v1.md) | Format of the IDE settings file `p2p-ide-settings/v1`, every key |
-| [commands/settings-share-checks.md](commands/settings-share-checks.md) | Gateway and runtime check scripts: share-code relay e2e, envelope cross-check, project licence view e2e, NEXUS fit e2e |
+| [commands/settings-share-checks.md](commands/settings-share-checks.md) | Gateway and runtime check scripts: share-code relay e2e, envelope cross-check, project licence view e2e, NEXUS fit e2e, MCP tools e2e, minimum benchmark scores e2e |
 | [user-guide.md](user-guide.md) | **The user guide, a screenshot tour**: every view of the IDE, what it does and how to use it |
 | [commands/docs-screenshots.md](commands/docs-screenshots.md) | `app/tests/docs-shots.mjs`: retakes the screenshots in `docs/images/` |
 | [CHANGELOG.md](CHANGELOG.md) | Every addition, change, fix and removal, newest first |

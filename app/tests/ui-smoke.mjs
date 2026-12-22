@@ -163,6 +163,28 @@ const fake = () => {
     return { entries, truncated: false };
   };
   // Gateways and chats of the fake core. Keys are kept apart, as the OS keychain would, and never returned.
+  // NBS-51: benchmark files, minimum scores and hand-picked entries. The rules live in core/src/bench_scores.rs and are
+  // tested there; this fake keeps the shapes and decides type minimums only.
+  const bench = { files: { scores: false, hardware: false }, cls: null, floors: {}, picks: {}, damaged: false, cancel: false };
+  window.__bench = bench;
+  const benchEntries = [
+    { entry: "bafytiny", name: "tiny-model", score: 412, provisional: true, imported: 1000 },
+    { entry: "bafybig", name: "big-model", score: 801, provisional: false, imported: 0 },
+    { entry: "bafyodd", name: "<img src=x onerror=window.__xss_bench=1>tiny-model Q4", score: 655, provisional: false, imported: 250 },
+  ];
+  const benchEntry = (m) => benchEntries.find((e) => e.entry === (bench.picks[m] ?? benchEntries.find((x) => x.name === m)?.entry));
+  const benchWhy = (m, role) => (bench.floors[role] ?? []).flatMap((f) => {
+    if (!("type" in f)) return [];
+    const need = `text to text score at least ${f.min} of 1000`; const e = bench.files.scores ? benchEntry(m) : undefined;
+    return !e ? [`${need}: ${m}: no benchmark entry`] : e.score < f.min ? [`${need}: ${m} has ${e.score}`] : [];
+  });
+  const benchGate = (m, role, title) => { const w = benchWhy(m, role); if (w.length) throw `not sent, your minimum score for ${title} is not met. ${w.join(". ")}`; };
+  const benchFile = (kind, models) => (bench.files[kind] ? { path: `/home/smoke/${kind}.json`, state: "ok", message: "", models, created_at: "2026-12-22T10:58:42Z" } : { path: null, state: "off", message: "no benchmark file is chosen", models: 0, created_at: null });
+  const benchStatus = () => {
+    if (bench.damaged) throw "the saved benchmark settings are damaged; reset them in Gateways, Benchmark scores";
+    return { scores: benchFile("scores", benchEntries.length), hardware: benchFile("hardware", 1), hardware_class: bench.cls, classes: bench.files.hardware ? ["gpu-24g", "cpu-avx2-32g"] : [], admitted_only: false, floors: JSON.parse(JSON.stringify(bench.floors)),
+      measures: [...(bench.files.scores ? [{ kind: "type", id: "t2t", title: "text to text", unit: "milli" }] : []), ...(bench.files.hardware ? [{ kind: "benchmark", id: "humaneval-plus", title: "HumanEval+ <i>x</i>", unit: "fraction" }] : [])] };
+  };
   const gws = []; let active = null; let dirs = []; const pending = new Map(); const keys = new Map(); const chats = new Map(); let nextId = 1;
   const hex = () => (nextId++).toString(16).padStart(16, "0");
   const view = (g) => ({ id: g.id, name: g.name, url: g.url, kind: g.kind, dev: !["tandemforge", "nexus"].includes(g.kind) && g.url.startsWith("http://"), pinned: false, has_key: keys.has(g.id), account: g.account ?? null });
@@ -310,6 +332,24 @@ exports.activate = async (ctx) => {
           return { latency_ms: 12, models: ["tiny-model", "big-model"] };
         }
         // HX-13: tiny-model reports a 100-token window (so a short chat fills it), others say nothing.
+        case "bench_status": return benchStatus();
+        case "bench_models": return args.models.map((m) => {
+          benchStatus();
+          const e = bench.files.scores ? benchEntry(m) : undefined;
+          const roles = Object.keys(bench.floors);
+          return { model: m, matched: !bench.files.scores ? "off" : !e ? "none" : bench.picks[m] ? "picked" : "name", entry: e?.entry ?? null, name: e?.name ?? null, universal: null, imported_milli: e?.imported ?? 0,
+            types: e ? [{ signature: "t2t", title: "text to text", score: e.score, provisional: e.provisional }] : [],
+            measured: e && bench.files.hardware && bench.cls === "gpu-24g" ? [{ benchmark: "humaneval-plus", title: "HumanEval+ <i>x</i>", shown: "61.6 %", hosts: 3, items: 164, newest: "2026-12-20T00:00:00Z" }] : [],
+            refused: Object.fromEntries(roles.map((r) => [r, benchWhy(m, r)]).filter(([, w]) => w.length)),
+            gateway: Object.fromEntries(roles.map((r) => [r, bench.floors[r].filter((f) => "benchmark" in f).map((f) => `HumanEval+ at least ${Math.round(f.min * 1000) / 10} %`)]).filter(([, w]) => w.length)) };
+        });
+        case "bench_pick_file": if (bench.cancel) return null; bench.files[args.kind] = true; return benchStatus();
+        case "bench_clear_file": bench.files[args.kind] = false; return benchStatus();
+        case "bench_set_class": if (!/^[a-z0-9-]{0,48}$/.test(args.class.trim())) throw "a class is letters, digits and '-', like gpu-24g"; bench.cls = args.class.trim() || null; return benchStatus();
+        case "bench_set_floors": if (args.floors.length) bench.floors[args.role] = args.floors; else delete bench.floors[args.role]; return benchStatus();
+        case "bench_set_pick": if (args.entry === null) delete bench.picks[args.model]; else bench.picks[args.model] = args.entry; return benchStatus();
+        case "bench_search": return benchEntries.filter((e) => args.text.toLowerCase().split(/\s+/).filter(Boolean).every((w) => e.name.toLowerCase().includes(w))).map((e) => ({ entry: e.entry, name: e.name, text_score: e.score, imported: e.imported > 0 }));
+        case "bench_reset": Object.assign(bench, { files: { scores: false, hardware: false }, cls: null, floors: {}, picks: {}, damaged: false }); return benchStatus();
         case "settings_export": return true;
         case "settings_import_preview": return { bundle: "{}", preview: { add: ["Team <b>gw</b>"], already_saved: ["Home"], extensions_to_install: ["redhat.java"] } };
         case "settings_import_apply": {
@@ -334,6 +374,7 @@ exports.activate = async (ctx) => {
         case "chat_fit": return args.model === "tiny-model" ? { verdict: "tight", ram_needed_bytes: 6 * 1024 ** 3, ram_available_bytes: 8 * 1024 ** 3, ctx: 4096, basis: "gguf-header" } : null;
         case "chat_context_window": return args.model === "tiny-model" ? 100 : null;
         case "chat_send": {
+          benchGate(args.model, "chat", "chat");
           const cb = callbacks.get(args.onEvent.id);
           const pieces = ["Hello ", "from the gateway. ", "<img src=x onerror=\"window.__xss=1\">", "\n```js\nconst a = 1;\n```"];
           pieces.forEach((text, index) => cb({ index, message: { kind: "delta", text } }));
@@ -341,6 +382,7 @@ exports.activate = async (ctx) => {
           return { finish_reason: "stop", chars: pieces.join("").length, licence: { spdx: "Apache-2.0", obligations: ["attribution"] }, served_engine: "nexus-proxy" };
         }
         case "agent_send": {
+          benchGate(args.model, "agent", "agent work");
           const cb = callbacks.get(args.onEvent.id);
           if (bud) {
             // SHP-14: the shell reserves a turn BEFORE dispatch; a paused or spent budget refuses the turn.
@@ -409,6 +451,7 @@ exports.activate = async (ctx) => {
         case "switches_set": mp.sw = { ...mp.sw, autopilot: args.autopilot, auto_improve: args.autoImprove }; return mp.sw;
         case "missions_list": return mp.missions;
         case "mission_start": {
+          benchGate(args.model, args.kind, args.kind === "autopilot" ? "Autopilot" : "Auto Improve");
           const m = { id: "msn_1", kind: args.kind, project_id: "prj_1", model: args.model, goal: args.goal, state: "running", reason: "", cycle: 1, max_cycles: 20, tokens: 1200,
             run_id: "run_1", waiting_approval: true, checks_passed: 0, checks_total: args.checks.length, tasks_done: 0, tasks_total: 1, proposals_created: 0, updated_at: 1,
             tasks: [{ title: "<img src=x onerror=\"window.__xss3=1\">Fix orders()", state: "working" }], checks: [] };
@@ -1744,6 +1787,114 @@ try {
   check("paired TandemForge is listed and active, code in the keychain, never shown", /paired \(code in keychain\)/.test(tfText) && (await tfRow.getByRole("radio").isChecked()) && !(await page.content()).includes("Q".repeat(43)), tfText.replace(/\s+/g, " "));
   check("the loopback TandemForge entry is not marked INSECURE and has no key or CA buttons", !/INSECURE/.test(tfText) && (await tfRow.getByRole("button", { name: /key|CA/i }).count()) === 0, tfText.replace(/\s+/g, " "));
   await page.screenshot({ path: process.env.SHOT_TF ?? join(here, "..", "ui-smoke-tf.png") });
+
+  // NBS-51: benchmark files, minimum scores per kind of work, entries picked by hand; then the model lists.
+  const views = page.getByRole("navigation", { name: "Views" });
+  const bp = page.getByRole("region", { name: "Benchmark scores" });
+  const benchCall = async (cmd) => window_calls(await page.evaluate(() => window.__calls), cmd);
+  await bp.getByText("Choose a file first; it says what a minimum can be set on.").waitFor();
+  check("NBS-51 nothing is asked of a model until the person sets a minimum", /None\. Every model may do every kind of work\./.test(await bp.innerText()) && (await bp.getByText("none chosen").count()) === 2);
+  await page.evaluate(() => { window.__bench.cancel = true; });
+  await bp.getByRole("button", { name: "Choose file: Scores" }).click();
+  await page.waitForFunction(() => window.__calls.some((c) => c.cmd === "bench_pick_file"));
+  await page.evaluate(() => { window.__bench.cancel = false; });
+  check("NBS-51 closing the file dialog changes nothing", (await bp.getByText("none chosen").count()) === 2 && Object.keys(await benchCall("bench_pick_file")).join() === "kind");
+  await bp.getByRole("button", { name: "Choose file: Results per kind of computer" }).click();
+  await bp.getByText("Choose the scores file too").waitFor();
+  await bp.getByRole("button", { name: "Choose file: Scores" }).click();
+  await bp.getByText("3 models, made 2026-12-22").waitFor();
+  check("NBS-51 both files show their size and date, and that any computer may have signed the results", /1 model, made 2026-12-22/.test(await bp.innerText()) && /not only from admitted ones/.test(await bp.innerText()) && (await bp.getByText("Choose the scores file too").count()) === 0);
+  const cls = bp.getByLabel("This computer is");
+  await cls.fill("GPU 24");
+  await bp.getByRole("button", { name: "Save class" }).click();
+  await page.getByText(/a class is letters, digits and '-'/).first().waitFor();
+  await cls.fill("gpu-24g");
+  await cls.press("Enter");
+  await page.getByText("Saved this computer's class").first().waitFor();
+  check("NBS-51 this computer's class is checked and saved, and the file's classes are offered", (await benchCall("bench_set_class")).class === "gpu-24g" && (await bp.locator("datalist option").count()) === 2 && (await bp.getByRole("button", { name: "Save class" }).isDisabled()));
+  // A type minimum (0 to 1000). The number is checked before it is sent; the core checks it again.
+  const add = bp.getByRole("form", { name: "Add a minimum score" });
+  await add.getByLabel("Minimum", { exact: true }).fill("600.5");
+  await add.getByRole("button", { name: "Add minimum" }).click();
+  await page.getByText("a type score is a whole number from 0 to 1000").first().waitFor();
+  check("NBS-51 a number that is no score is refused before it is sent", (await benchCall("bench_set_floors")) === undefined);
+  await add.getByLabel("Minimum", { exact: true }).fill("600");
+  await add.getByLabel("Minimum", { exact: true }).press("Enter");
+  const floors = bp.getByRole("list", { name: "Minimum scores" });
+  await floors.getByText("text to text score at least 600 of 1000").waitFor();
+  check("NBS-51 a minimum is saved for one kind of work", JSON.stringify(await benchCall("bench_set_floors")) === '{"role":"agent","floors":[{"type":"t2t","min":600,"view":"all"}]}', JSON.stringify(await benchCall("bench_set_floors")));
+  await add.getByLabel("Benchmark or type").selectOption("benchmark:humaneval-plus");
+  await add.getByLabel("Minimum", { exact: true }).fill("58.2");
+  await add.getByRole("button", { name: "Add minimum" }).click();
+  await floors.getByText("at least 58.2 %").waitFor();
+  check("NBS-51 a benchmark minimum is typed in percent and stored as a share, beside the first one", JSON.stringify((await benchCall("bench_set_floors")).floors[1]) === '{"benchmark":"humaneval-plus","min":0.582}' && (await floors.locator("li").count()) === 2 && (await bp.locator("i").count()) === 0);
+  await add.getByLabel("Kind of work").selectOption("autopilot");
+  const offered = await add.getByLabel("Benchmark or type").locator("option").allInnerTexts();
+  check("NBS-51 missions can only have a type score as minimum, and the panel says why", offered.join() === "score: text to text" && /which check no benchmark for them/.test(await bp.innerText()), offered.join());
+  await add.getByLabel("Minimum", { exact: true }).fill("500");
+  await add.getByLabel("published results don't count").check();
+  await add.getByRole("button", { name: "Add minimum" }).click();
+  await floors.getByText("Autopilot missions:").waitFor();
+  check("NBS-51 published results can be left out", (await benchCall("bench_set_floors")).floors[0].view === "network" && /at least 500 of 1000, published results don't count/.test(await floors.innerText()));
+  await page.screenshot({ path: process.env.SHOT_BENCH ?? join(here, "..", "ui-smoke-bench.png") });
+  // The chat's model list: agent work is refused for tiny-model (412), chat is not.
+  await views.getByRole("button", { name: "Agent chat", exact: true }).click();
+  await page.getByLabel("Model").locator("option", { hasText: "big-model" }).waitFor({ state: "attached" });
+  const chatTools = page.getByRole("button", { name: "Tools", exact: true });
+  if ((await chatTools.getAttribute("aria-pressed")) !== "true") await chatTools.click();
+  const scoreLine = page.getByRole("status", { name: "Benchmark scores" });
+  await scoreLine.getByText("text to text score at least 600 of 1000: tiny-model has 412").waitFor();
+  const lineText = (await scoreLine.innerText()).replace(/\s+/g, " ");
+  const optionTexts = (await page.getByLabel("Model").locator("option").allInnerTexts()).join();
+  check("NBS-51 the model list marks a model below the minimum and says why, with its scores and where they come from",
+    optionTexts === "tiny-model (below your minimum),big-model" && /text to text 412 of 1000 \(few benchmarks\) · published by others, not measured · on this kind of computer: HumanEval\+ <i>x<\/i> 61\.6 %/.test(lineText) && /The gateway checks: HumanEval\+ at least/.test(lineText) && (await scoreLine.locator("i").count()) === 0, `${optionTexts} | ${lineText}`);
+  await page.getByRole("button", { name: "New chat" }).click();
+  await page.getByLabel("Message", { exact: true }).fill("fix it");
+  await page.keyboard.press("Control+Enter");
+  await page.getByRole("log", { name: "Messages" }).getByText(/not sent, your minimum score for agent work is not met/).waitFor();
+  check("NBS-51 a refused turn says so in the chat, and the message stays there", (await page.getByRole("log", { name: "Messages" }).getByText("fix it").count()) === 1);
+  await chatTools.click();
+  await page.waitForFunction(() => !/below your minimum/.test(document.querySelector('select[aria-label="Model"]')?.textContent ?? ""));
+  check("NBS-51 the same model may still chat with Tools off", !/Below your minimum/.test(await scoreLine.innerText()));
+  await chatTools.click();
+  await page.getByLabel("Model").selectOption("big-model");
+  await scoreLine.getByText("text to text 801 of 1000").waitFor();
+  check("NBS-51 a model above the minimum has no warning", !/Below your minimum/.test(await scoreLine.innerText()));
+  // Pick an entry by hand: the gateway's short name belongs to a file with a longer name.
+  await views.getByRole("button", { name: "Gateways", exact: true }).click();
+  await bp.getByRole("button", { name: "List this gateway's models" }).click();
+  await bp.getByLabel("Model to match").waitFor();
+  await bp.getByLabel("Search benchmark entries").fill("no such words");
+  await bp.getByLabel("Search benchmark entries").press("Enter");
+  await bp.getByText("No entry has all of these words.").waitFor();
+  await bp.getByLabel("Search benchmark entries").fill("tiny q4");
+  await bp.getByRole("button", { name: "Search entries" }).click();
+  const found = bp.getByRole("list", { name: "Benchmark entries found" });
+  await found.locator("li").waitFor();
+  const foundText = await found.innerText();
+  await found.getByRole("button", { name: /^Use the entry/ }).click();
+  await bp.getByRole("button", { name: "Match by name again" }).waitFor();
+  check("NBS-51 an entry is found by its words and picked by hand; its name is text", /<img src=x/.test(foundText) && /655 of 1000, published by others/.test(foundText) && JSON.stringify(await benchCall("bench_set_pick")) === '{"model":"tiny-model","entry":"bafyodd"}' && (await bp.locator("img").count()) === 0 && (await page.evaluate(() => window.__xss_bench)) === undefined, foundText.replace(/\s+/g, " "));
+  await bp.getByText(/text to text 655 of 1000/).waitFor();
+  await bp.getByRole("button", { name: "Match by name again" }).click();
+  await bp.getByText(/text to text 412 of 1000/).waitFor();
+  check("NBS-51 matching by name again brings the first entry back", (await benchCall("bench_set_pick")).entry === null);
+  await floors.getByRole("button", { name: /^Remove minimum for Agent work.*58\.2 %$/ }).click();
+  await floors.getByText("at least 58.2 %").waitFor({ state: "detached" });
+  check("NBS-51 one minimum can be removed and the others stay", JSON.stringify((await benchCall("bench_set_floors")).floors) === '[{"type":"t2t","min":600,"view":"all"}]' && (await floors.locator("li").count()) === 2);
+  // Every field and button of the panel has a name, and the keyboard reaches them all.
+  const unnamed = await bp.locator("button, input, select").evaluateAll((els) => els.filter((e) => !(e.getAttribute("aria-label") || e.textContent?.trim() || e.closest("label")?.textContent?.trim())).length);
+  const skipped = await bp.locator("button, input, select").evaluateAll((els) => els.filter((e) => e.tabIndex < 0).length);
+  check("NBS-51 every control has a name and can be reached with the keyboard", unnamed === 0 && skipped === 0, `${unnamed} without a name, ${skipped} skipped`);
+  // Damaged settings: nothing can be sent, the panel says so and Reset is the way out.
+  await page.evaluate(() => { window.__bench.damaged = true; window.dispatchEvent(new Event("focus")); }); // back in the window
+  await views.getByRole("button", { name: "Agent chat", exact: true }).click();
+  await page.getByRole("status", { name: "Benchmark scores" }).getByText(/saved benchmark settings are damaged/).waitFor();
+  await views.getByRole("button", { name: "Gateways", exact: true }).click();
+  await bp.getByRole("alert").getByText(/saved benchmark settings are damaged/).waitFor();
+  await bp.getByRole("button", { name: "Reset benchmark settings" }).click();
+  await bp.getByText("None. Every model may do every kind of work.").waitFor();
+  check("NBS-51 damaged settings are said in the chat and in the panel, and Reset forgets them all", (await bp.getByRole("alert").count()) === 0 && (await bp.getByText("none chosen").count()) === 2);
 
   // NEXUS Engine on this computer: Proxy + Runtime, XSS-safe telemetry, custom port check, Chat & Missions UX.
   const nx = page.getByRole("region", { name: "NEXUS Engine on this computer" });

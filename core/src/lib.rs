@@ -25,6 +25,8 @@ pub mod agent_worktrees;
 pub mod audit_chain;
 /// Bandwidth-over-capacity fit advisor (Video 26oVpZpUFmg).
 pub mod bandwidth_fit_advisor;
+/// NBS-51: benchmark scores for the model picker, and minimum scores per kind of work (chat, agent, missions).
+pub mod bench_scores;
 /// SHP-14: task budgets (turns, tokens, seconds) with one root ledger shared by delegated child agents.
 pub mod budgets;
 pub mod chats;

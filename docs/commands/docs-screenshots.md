@@ -1,7 +1,8 @@
 # Documentation screenshots: `app/tests/docs-shots.mjs`
 
-**Added 2026-11-17.** Retakes the ten pictures in `docs/images/` used by [README.md](../../README.md) and the
-[user guide](../user-guide.md), so they always match the current interface.
+**Added 2026-11-17; the two benchmark pictures 2026-12-22.** Retakes the twelve pictures in `docs/images/` used by
+[README.md](../../README.md), the [user guide](../user-guide.md) and
+[features/benchmark-scores.md](../features/benchmark-scores.md), so they always match the current interface.
 
 ## Synopsis
 
@@ -29,9 +30,11 @@ stops the script with a Playwright error and a non-zero exit code.
 3. Walks the IDE like a user: welcome, open folder and editor, search, source control, add and check a gateway and a
    public directory, ask the agent, review the change, start an Autopilot mission, run the tests, and the run approval
    card. Window size 1400 x 860.
+4. Opens a second window with twice the picture points and takes two parts of it: the **Benchmark scores** panel, and
+   Agent chat with a model below the minimum.
 
 Pictures: `welcome`, `editor`, `search`, `source-control`, `gateways`, `agent-chat`, `review-change`, `missions`,
-`run-and-test`, `run-approval` (`.png`).
+`run-and-test`, `run-approval`, `benchmark-scores`, `benchmark-minimum` (`.png`).
 
 ## Security
 

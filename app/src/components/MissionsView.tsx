@@ -7,6 +7,8 @@
  * project, starts a mission with a goal (and, for Autopilot, the checks that say when it is done), watches it,
  * approves or rejects the write calls it asks for, triages Auto Improve's proposals, and brings the finished work
  * back into "Changes to review", where each file is accepted or rejected in the diff view as in Agent chat.
+ * NBS-51 (docs/features/benchmark-scores.md): the model list says which models are below the person's minimum score for
+ * the chosen kind of mission; the shell refuses such a mission before anything is sent.
  * Trust boundary: everything shown here comes from the gateway (untrusted). It is cleaned in Rust and rendered with
  * React text nodes only; approval arguments are shown verbatim in a <pre>; proposal sources are plain text, never
  * links (CWE-79, OWASP LLM01). Nothing a mission or proposal says is run by the IDE.
@@ -22,6 +24,8 @@ import {
 import { Tip } from "./Tip.tsx";
 import { LongRunPanel } from "./LongRunPanel.tsx";
 import { ProjectLicencePanel } from "./ProjectLicencePanel.tsx";
+import { ModelScores, useBenchModels } from "./ModelScores.tsx";
+import { optionText } from "../lib/benchScores.ts";
 
 interface Props {
   gateway: GatewayView | null;
@@ -58,6 +62,7 @@ export function MissionsView({ gateway, folderName, onNotice, onOpenGateways, on
   const [kind, setKind] = useState<"autopilot" | "improve">("autopilot");
   const [goal, setGoal] = useState("");
   const [model, setModel] = useState("");
+  const bench = useBenchModels(models);
   const [checks, setChecks] = useState<CheckRow[]>([{ id: "tests", kind: "tests", framework: "pytest", command: "" }]);
   const [stopArmed, setStopArmed] = useState<string | null>(null);
   // I8c: where the mission's checks would run, and the person's per-mission yes for a public sandbox (never stored).
@@ -262,8 +267,9 @@ export function MissionsView({ gateway, folderName, onNotice, onOpenGateways, on
         </div>
         <textarea aria-label="Mission goal" value={goal} onChange={(e) => setGoal(e.target.value)} rows={3} placeholder={kind === "autopilot" ? "What should be done? e.g. Make the tests pass" : "What should it look for? e.g. Integrations for CI systems"} className="rounded border border-ide-line bg-ide-bg px-2 py-1" />
         <select aria-label="Mission model" value={model} onChange={(e) => setModel(e.target.value)} className="rounded border border-ide-line bg-ide-bg px-1 py-1">
-          {models.map((m) => <option key={m} value={m}>{m}</option>)}
+          {models.map((m) => <option key={m} value={m}>{optionText(m, bench.models[m], kind)}</option>)}
         </select>
+        <ModelScores views={bench} model={model} role={kind} />
         {kind === "autopilot" ? (
           <div className="flex flex-col gap-1" aria-label="Done when">
             <span className="text-xs text-ide-dim">Done when these checks pass (run by the gateway, not the model):</span>

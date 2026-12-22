@@ -914,3 +914,45 @@ export const publishConfirm = (id: string) => call<PublishedPackage>("community_
 export const publishDiscard = (id: string) => call<void>("community_publish_discard", { id });
 /** Outward-facing: sends the signed manifest to the hub of the gateway shown on the button. */
 export const publishList = (cid: string, gateway: string) => call<void>("community_publish_list", { cid, gateway });
+
+/* Benchmark scores and minimum scores (NBS-51, docs/features/benchmark-scores.md). What the webview shows is a hint:
+   the core checks every minimum again before anything is sent (CWE-602). */
+export type BenchRole = "chat" | "agent" | "autopilot" | "improve";
+/** A benchmark's own value (0.6 = 60 %), or a 0 to 1000 score for a model type. */
+export type BenchFloor = { benchmark: string; min: number } | { type: string; min: number; view: "all" | "network" };
+export interface BenchFile { path: string | null; state: "off" | "ok" | "error"; message: string; models: number; created_at: string | null }
+/** Something a minimum can be set on; `unit` is `milli` for a type score, else the benchmark's own unit. */
+export interface BenchMeasure { kind: "type" | "benchmark"; id: string; title: string; unit: string }
+export interface BenchStatus {
+  scores: BenchFile; hardware: BenchFile; hardware_class: string | null; classes: string[]; admitted_only: boolean;
+  measures: BenchMeasure[]; floors: Partial<Record<BenchRole, BenchFloor[]>>;
+}
+export interface BenchModel {
+  /** `off` = no scores file is chosen, `error` = it can't be used, `shared` = two entries have this name. */
+  model: string; matched: "picked" | "name" | "shared" | "none" | "off" | "error"; entry: string | null; name: string | null;
+  types: { signature: string; title: string; score: number; provisional: boolean }[];
+  universal: number | null;
+  /** Share of the evidence that was published elsewhere, thousandths. */
+  imported_milli: number;
+  /** Measured on this computer's class; empty when the active gateway runs its models elsewhere. */
+  measured: { benchmark: string; title: string; shown: string; hosts: number; items: number; newest: string }[];
+  /** Kind of work -> why this model may not do it. */
+  refused: Partial<Record<BenchRole, string[]>>;
+  /** Kind of work -> minimums only the gateway can check. */
+  gateway: Partial<Record<BenchRole, string[]>>;
+}
+export interface BenchHit { entry: string; name: string; text_score: number | null; imported: boolean }
+/** Sent on `window` after a benchmark setting changed, so open model lists read the scores again. */
+export const BENCH_CHANGED_EVENT = "ide-bench-changed";
+export const benchStatus = () => call<BenchStatus>("bench_status");
+export const benchModels = (models: string[]) => call<BenchModel[]>("bench_models", { models });
+/** Chooses a file in the OS dialog; null when the person cancelled. */
+export const benchPickFile = (kind: "scores" | "hardware") => call<BenchStatus | null>("bench_pick_file", { kind });
+export const benchClearFile = (kind: "scores" | "hardware") => call<BenchStatus>("bench_clear_file", { kind });
+export const benchSetClass = (name: string) => call<BenchStatus>("bench_set_class", { class: name });
+export const benchSetFloors = (role: BenchRole, floors: BenchFloor[]) => call<BenchStatus>("bench_set_floors", { role, floors });
+/** Picks a model's entry by hand; null matches it by name again. */
+export const benchSetPick = (model: string, entry: string | null) => call<BenchStatus>("bench_set_pick", { model, entry });
+export const benchSearch = (text: string) => call<BenchHit[]>("bench_search", { text });
+/** Forgets every benchmark setting, also when the saved ones are damaged. */
+export const benchReset = () => call<BenchStatus>("bench_reset");

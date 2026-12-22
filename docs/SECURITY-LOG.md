@@ -2,6 +2,16 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-22 — A minimum benchmark score is enforced before anything is sent (NBS-51)
+- **Type:** hardening (new feature with a security decision in it)
+- **CVE / CWE / advisory:** none. CWE-636 (not failing securely), CWE-602 (check on the wrong side), CWE-367 (check and use), CWE-345 (claims taken for measurements), CWE-20, CWE-400 and CWE-770 (files from outside), CWE-59, CWE-79, CWE-117, CWE-209, CWE-532
+- **Severity:** not scored; new code, nothing was exploitable before
+- **Affected:** `core/src/bench_scores.rs` (new), `core/src/client.rs`, `app/src-tauri/src/{bench,net,agent,missions}.rs`, `app/src/components/{ModelScores,BenchScoresPanel,ChatView,MissionsView}.tsx`. No dependency was added, so no CVE lookup was needed
+- **What changed:** the person can set the least score a model needs before it gets a chat message, a turn with tools or a mission. The check is in the Rust core, on the connection that sends. A minimum on one benchmark is handed to a gateway only after it proved that it knows the field, because an older server would ignore the field and answer with any model
+- **Why it is secure now:** everything that can't be decided is a refusal: a missing, damaged or swapped file, an unknown model, a result for another kind of computer, a server that can't check, damaged settings (NIST SC-24, SI-10). The question to the gateway holds one dot and nothing of the conversation. Names from the files are shown as text; paths, prompts and gateway text stay out of messages and logs
+- **Accepted risk:** the two files are not signed (the records behind them are, and `nexus-bench` checks them), so whoever can write them decides which models pass. A mission is checked when it starts, not when it is resumed. Tasks sent to another agent and the VS Code extension follow no minimum yet ([limits](features/benchmark-scores.md#6-limitations--known-risks))
+- **Verification:** RUNS_PLACEHOLDER
+
 ## 2026-12-22 — Public site: security claims without code are gone, and the check that keeps them out is strict
 - **Type:** hardening (documentation accuracy)
 - **CVE / CWE / advisory:** none; CWE-1104, NIST SP 800-53 SA-5 and SA-11 (statements about controls must match the system)

@@ -31,6 +31,7 @@ mod account;
 mod ade;
 mod agent;
 mod agent_commits;
+mod bench;
 mod budget;
 mod checkpoints;
 mod community;
@@ -282,6 +283,15 @@ fn main() {
             net::gateway_set_active,
             net::routing_get,
             net::routing_set,
+            bench::bench_status,
+            bench::bench_models,
+            bench::bench_pick_file,
+            bench::bench_clear_file,
+            bench::bench_set_class,
+            bench::bench_set_floors,
+            bench::bench_set_pick,
+            bench::bench_search,
+            bench::bench_reset,
             net::gateway_check,
             net::tandemforge_status,
             net::tandemforge_connect,

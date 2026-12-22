@@ -27,6 +27,7 @@
 
 use crate::net::{active_gateway, active_is_public, data_dir};
 use crate::{audit, AppState};
+use p2p_ide_core::bench_scores::Role;
 use p2p_ide_core::client::{Client, NetError};
 use p2p_ide_core::long_run::{self, CursorStore, EventPage, RunPlan, ToolLane, ToolPlan};
 use p2p_ide_core::projects::{
@@ -326,12 +327,17 @@ pub async fn mission_start(
     let public = active_is_public(&app)?;
     let ack = confirm_public_sandbox.unwrap_or(false);
     let mut body = json!({"project_id": pid, "kind": kind, "goal": goal, "model": model});
-    match kind.as_str() {
-        "autopilot" => body["acceptance"] = acceptance(&checks).map_err(String::from)?,
-        "improve" if checks.is_empty() => {}
+    let role = match kind.as_str() {
+        "autopilot" => {
+            body["acceptance"] = acceptance(&checks).map_err(String::from)?;
+            Role::Autopilot
+        }
+        "improve" if checks.is_empty() => Role::Improve,
         _ => return Err("a mission is Autopilot or Auto Improve".into()),
-    }
+    };
     blocking(move || {
+        // SECURITY: the person's minimum score for this kind of mission, before anything starts (NBS-51, CWE-636).
+        let client = crate::bench::admit(&app, role, &model, client)?;
         // I8c: where the checks would run. A listing that cannot be read (older gateway, tools off) keeps the
         // behaviour from before I8c; a listing that says "no command tool" stops an Autopilot start here.
         let assumed = ToolLane { exec: true, ..Default::default() };

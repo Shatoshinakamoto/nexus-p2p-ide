@@ -8,6 +8,7 @@
 //! |---|---|
 //! | [`Client::models`] | `GET /v1/models` -> `{data: [{id}]}` |
 //! | [`Client::chat_stream`] | `POST /v1/chat/completions` with `stream: true` -> server-sent events of `chat.completion.chunk` |
+//! | [`Client::knows_min_score`] | the same route with a minimum score that must be refused (NBS-51) |
 //!
 //! Inputs and trust boundaries: the conversation and model name come from the webview (untrusted, checked here);
 //! every gateway answer is untrusted: parsed into fixed shapes with size caps and handed to the webview as plain
@@ -247,11 +248,15 @@ pub fn parse_sse_line(line: &str) -> Result<SseItem, NetError> {
 /// A client bound to one gateway and its key.
 pub struct Client {
     pub(crate) base: String,
+    /// What kind of gateway this is (NBS-51: it says where the models run).
+    kind: Kind,
     key: Option<String>,
     pub(crate) short: ureq::Agent,
     pub(crate) long: ureq::Agent,
     /// Optional engine policy / route headers for chat calls (I8a, routing.rs). Default: none sent.
     routing: crate::routing::RoutePrefs,
+    /// A minimum benchmark score the gateway must check for each chat call (NBS-51, bench_scores.rs). Default: none.
+    min_score: Option<Value>,
 }
 
 impl std::fmt::Debug for Client {
@@ -313,10 +318,12 @@ impl Client {
         };
         Ok(Client {
             base: gw.url.clone(),
+            kind: gw.kind,
             key,
             short: make(Duration::from_secs(15)),
             long: make(Duration::from_secs(600)),
             routing: crate::routing::RoutePrefs::default(),
+            min_score: None,
         })
     }
 
@@ -325,6 +332,54 @@ impl Client {
     pub fn with_routing(mut self, prefs: crate::routing::RoutePrefs) -> Client {
         self.routing = prefs;
         self
+    }
+
+    /// NBS-51: every chat and agent call of this client asks the gateway for this `requirements.min_score`. Use it only
+    /// after [`Client::knows_min_score`] said yes: a server that doesn't know the field would ignore it (CWE-636).
+    pub fn with_min_score(mut self, min_score: Option<Value>) -> Client {
+        self.min_score = min_score;
+        self
+    }
+
+    /// NBS-51: who can check a benchmark minimum for `model` on this client's gateway. Kind and address are the ones
+    /// this client sends to, so switching gateways in the meantime can't mix two of them up (CWE-367).
+    pub fn place(&self, model: &str) -> Result<crate::bench_scores::Place, NetError> {
+        crate::bench_scores::place_for(self.kind, &self.base, || self.knows_min_score(model))
+    }
+
+    /// A chat request body as text, with the minimum score when one is asked for.
+    fn chat_body(&self, mut body: Value) -> String {
+        if let Some(v) = &self.min_score {
+            body["requirements"] = json!({ "min_score": v });
+        }
+        body.to_string()
+    }
+
+    /// NBS-51: whether this gateway understands `requirements.min_score`, asked with a request it must refuse: the
+    /// benchmark has no name. A P2P-AI gateway with the feature answers HTTP 400 with one fixed sentence before any
+    /// model work. A server that ignores the field answers normally (one word), and that means no.
+    ///
+    /// Security: a positive check (CWE-636): anything but that exact sentence is "no" or an error. The request holds a
+    /// single dot, nothing of the conversation (CWE-200). Whether the feature is switched on is answered by the real
+    /// request, which such a gateway refuses when it is off.
+    pub fn knows_min_score(&self, model: &str) -> Result<bool, NetError> {
+        check_model(model)?;
+        let body = json!({
+            "model": model, "messages": [{"role": "user", "content": "."}], "stream": false, "max_tokens": 1,
+            "requirements": {"min_score": {"benchmark": "", "min": 0}},
+        });
+        let resp = self
+            .authorize(self.short.post(format!("{}/v1/chat/completions", self.base)))
+            .header("Content-Type", "application/json")
+            .send(body.to_string().as_bytes())
+            .map_err(map_ureq)?;
+        let status = resp.status().as_u16();
+        if status != 400 {
+            return check_status(status).map(|_| false);
+        }
+        let mut body = Vec::new();
+        let _ = resp.into_body().into_reader().take(crate::routing::MAX_REFUSAL_BYTES).read_to_end(&mut body);
+        Ok(crate::bench_scores::is_min_score_answer(&body))
     }
 
     /// Adds the routing headers to a chat request. SECURITY: values are re-checked against the gateway's allow-list
@@ -525,7 +580,7 @@ impl Client {
     ) -> Result<StreamEnd, NetError> {
         check_model(model)?;
         check_messages(messages)?;
-        let body = json!({"model": model, "messages": messages, "stream": true}).to_string();
+        let body = self.chat_body(json!({"model": model, "messages": messages, "stream": true}));
         if body.len() > MAX_REQUEST_BYTES {
             return Err(NetError::BadRequest("the chat is larger than 2 MiB; start a new chat"));
         }
@@ -556,7 +611,7 @@ impl Client {
         on_delta: &mut dyn FnMut(&str) -> bool,
     ) -> Result<(StreamEnd, Vec<ToolCall>), NetError> {
         check_model(model)?;
-        let body = json!({"model": model, "messages": messages, "tools": tools, "stream": true}).to_string();
+        let body = self.chat_body(json!({"model": model, "messages": messages, "tools": tools, "stream": true}));
         if body.len() > MAX_REQUEST_BYTES {
             return Err(NetError::BadRequest("the chat and the files read are larger than 2 MiB; start a new chat"));
         }
@@ -672,13 +727,15 @@ fn check_chat_status(resp: ureq::http::Response<ureq::Body>) -> Result<ureq::htt
     if status == 400 {
         let mut body = Vec::new();
         let _ = resp.into_body().into_reader().take(crate::routing::MAX_REFUSAL_BYTES).read_to_end(&mut body);
-        return Err(crate::routing::refusal(&body).map(NetError::Gateway).unwrap_or(NetError::Status(400)));
+        // NBS-51: a minimum score the gateway can't or won't check is said in plain words (fixed text, CWE-209).
+        let known = crate::routing::refusal(&body).or_else(|| crate::bench_scores::refusal(&body));
+        return Err(known.map(NetError::Gateway).unwrap_or(NetError::Status(400)));
     }
     if status == 403 || status == 503 {
         // I8b: a licence refusal becomes a fixed, actionable message; anything else keeps the old meaning.
         let mut body = Vec::new();
         let _ = resp.into_body().into_reader().take(crate::routing::MAX_REFUSAL_BYTES).read_to_end(&mut body);
-        if let Some(m) = crate::licence::refusal(status, &body) {
+        if let Some(m) = crate::licence::refusal(status, &body).or_else(|| crate::bench_scores::refusal(&body)) {
             return Err(NetError::Gateway(m));
         }
         return Err(check_status(status).err().unwrap_or(NetError::Status(status)));

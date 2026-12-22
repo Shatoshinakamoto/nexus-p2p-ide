@@ -1,5 +1,6 @@
 // tests/docs-shots.mjs -- takes the documentation screenshots of the IDE (welcome, editor, search, source control,
-// gateways, agent chat, change review, missions, run and test, run approval) for README.md and docs/user-guide.md.
+// gateways, agent chat, change review, missions, run and test, run approval, benchmark scores, a model below the
+// minimum) for README.md, docs/user-guide.md and docs/features/benchmark-scores.md.
 // Run: `npm run build && node tests/docs-shots.mjs [output folder]` (default: ../docs/images).
 //
 // Purpose: keep the pictures in docs/images/ reproducible. It reuses the fake Tauri bridge of tests/ui-smoke.mjs (the
@@ -76,6 +77,7 @@ function tidy() {
     if (typeof v === "string") {
       if (!v.includes("<")) return v;
       if (v === "<b>bold</b> idea") return "Run the tests on every push, so a broken change is caught before review.";
+      if (v === "HumanEval+ <i>x</i>") return "HumanEval+"; // NBS-51
       return v.replace(/<script>.*?<\/script>/g, "").replace(/<img[^>]*>/g, "").replace(/<[^>]*>/g, "");
     }
     if (Array.isArray(v)) return v.filter((x) => !(typeof x === "string" && /^<img/.test(x))).map(clean);
@@ -107,7 +109,7 @@ function tidy() {
       }
       case "scm_log": return [{ id: "4f2a9c1", subject: "Add the orders endpoint", author: "You", time: 1794800000 }, { id: "a71be03", subject: "First commit", author: "You", time: 1794700000 }];
       case "agent_send": {
-        if (args.runs) return invoke(cmd, args);
+        if (args.runs || window.__bench.floors.agent) return invoke(cmd, args); // with a minimum set, the fake decides
         const cb = callbacks.get(args.onEvent.id);
         const evs = [
           { kind: "tool", name: "read_file", target: "src/server.py", ok: true },
@@ -130,11 +132,17 @@ function tidy() {
 }
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: 1, colorScheme: "dark" });
-await page.addInitScript(`(${fakeSource})();`);
-await page.addInitScript(tidy);
-if (conf.app?.security?.freezePrototype) await page.addInitScript(() => Object.freeze(Object.prototype));
-await page.goto(`http://127.0.0.1:${port}/`);
+/** Opens the IDE with the fake bridge in a new window; `scale` is the number of picture points per screen point. */
+const open = async (scale) => {
+  const p = await browser.newPage({ viewport: { width: 1400, height: 860 }, deviceScaleFactor: scale, colorScheme: "dark" });
+  p.setDefaultTimeout(10000);
+  await p.addInitScript(`(${fakeSource})();`);
+  await p.addInitScript(tidy);
+  if (conf.app?.security?.freezePrototype) await p.addInitScript(() => Object.freeze(Object.prototype));
+  await p.goto(`http://127.0.0.1:${port}/`);
+  return p;
+};
+const page = await open(1);
 const taken = [];
 const shot = async (name) => { await page.waitForTimeout(600); await page.screenshot({ path: join(out, `${name}.png`) }); taken.push(`${name}.png`); };
 const files = page.getByRole("navigation", { name: "Files" });
@@ -213,6 +221,43 @@ await page.getByLabel("Message", { exact: true }).fill("Run the tests, please");
 await page.keyboard.press("Control+Enter");
 await page.getByRole("alertdialog", { name: "Run request" }).waitFor();
 await shot("run-approval");
+
+// NBS-51: one part of the window each, so with twice the points.
+const near = await open(2);
+const part = async (name, place) => { await near.waitForTimeout(600); await place.screenshot({ path: join(out, `${name}.png`) }); taken.push(`${name}.png`); };
+await near.getByRole("button", { name: "Open folder" }).first().click();
+await near.getByRole("button", { name: "Agent chat", exact: true }).click();
+await near.getByRole("button", { name: "Open Gateways" }).click();
+await near.getByRole("button", { name: "Add gateway" }).click();
+await near.getByLabel("Gateway name").fill("Home");
+await near.getByLabel("Gateway address").fill("https://gateway.example.org");
+await near.getByLabel("Gateway key").fill("p2p_example_placeholder_key");
+await near.getByRole("button", { name: "Add by address" }).click();
+await near.getByRole("list", { name: "Saved gateways" }).getByText("key in keychain").waitFor();
+const scores = near.getByRole("region", { name: "Benchmark scores" });
+await scores.getByRole("button", { name: "Choose file: Results per kind of computer" }).click();
+await scores.getByRole("button", { name: "Choose file: Scores" }).click();
+await scores.getByLabel("This computer is").fill("gpu-24g");
+await scores.getByRole("button", { name: "Save class" }).click();
+const add = scores.getByRole("form", { name: "Add a minimum score" });
+const minimums = scores.getByRole("list", { name: "Minimum scores" });
+for (const [work, measure, min, said] of [["agent", "type:t2t", "600", "at least 600"], ["agent", "benchmark:humaneval-plus", "60", "at least 60"], ["autopilot", "type:t2t", "700", "at least 700"]]) {
+  await add.getByLabel("Kind of work").selectOption(work);
+  await add.getByLabel("Benchmark or type").selectOption(measure);
+  await add.getByLabel("Minimum", { exact: true }).fill(min);
+  await add.getByRole("button", { name: "Add minimum" }).click();
+  await minimums.getByText(said).first().waitFor();
+}
+await part("benchmark-scores", scores);
+await near.getByRole("button", { name: "Agent chat", exact: true }).click();
+await near.getByLabel("Model").locator("option", { hasText: "tiny-model" }).waitFor({ state: "attached" });
+const tools = near.getByRole("button", { name: "Tools", exact: true });
+if ((await tools.getAttribute("aria-pressed")) !== "true") await tools.click();
+await near.getByLabel("Message", { exact: true }).fill("Can the request timeout be set without editing the code?");
+await near.keyboard.press("Control+Enter");
+await near.getByText(/not sent, your minimum score for agent work is not met/).waitFor();
+await near.setViewportSize({ width: 1400, height: 480 }); // less empty space between the answer and the message box
+await part("benchmark-minimum", near.getByRole("log", { name: "Messages" }).locator("xpath=.."));
 
 await browser.close();
 server.close();
