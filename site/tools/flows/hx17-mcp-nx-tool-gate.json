@@ -27,7 +27,7 @@
     {
       "node": "Approval card",
       "title": "You allow or decline each call",
-      "body": "When the assistant calls such a tool, its turn waits. A card shows the tool id and the first 300 characters of the arguments. If there is more, the card does not show it and does not say so. The call is sent only after you press Allow tool. Decline, Stop or no answer within 5 minutes means the tool does not run.",
+      "body": "When the assistant calls such a tool, its turn waits. A card shows the tool id and the start of its arguments. The call is sent only after you press Allow tool. Decline, Stop or no answer within 5 minutes means the tool does not run.",
       "kind": "ask",
       "path": "app/src-tauri/src/agent.rs",
       "symbols": ["ask_person", "DECIDE_WAIT", "agent_decide"]
