@@ -67,4 +67,4 @@ Node.js standard library only. Nothing was added, so there was no package to loo
 
 ## 8. Test evidence
 
-RUNLINK
+[HistoryTest/runs/2026-12-22_141051Z_site_362212e](../../HistoryTest/runs/2026-12-22_141051Z_site_362212e/RUN.md): 36 tests passed, 0 failed; site checker, flow checker and cross-site link checker without problems.
