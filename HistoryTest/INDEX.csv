@@ -324,3 +324,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_140359Z_docs_785480e,2026-12-22T14:03:59Z,docs,785480e,,cloud container,pass,4,0,0,Docs checks after the FocusQueue row correction and the licence decision (FQK)
 2026-12-22_141051Z_site_362212e,2026-12-22T14:10:51Z,site,362212e,claude/project-thread-y2fgpw,cloud container,pass,36,0,0,"Site: roadmap page from the plan files, goal totals removed, private name rule (36 tests) plus site checks"
 2026-12-22_145626Z_site_bc397e9,2026-12-22T14:56:26Z,site,bc397e9,,cloud container,pass,36,0,0,"Documentation site: every visual checked against the code, strict mode"
+2026-12-22_145828Z_site_17f6b35,2026-12-22T14:58:28Z,site,17f6b35,,cloud container,pass,36,0,0,Documentation site: checks after rewording nine visuals
