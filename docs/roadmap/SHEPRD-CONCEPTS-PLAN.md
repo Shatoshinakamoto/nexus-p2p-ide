@@ -216,7 +216,7 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   `RewindFork.tsx` in Agent chat). An Agent turn's start checkpoint is linked to its prompt; a rewind restores files only
   through `Checkpoints::restore` after the typed words, else it cuts the conversation only and says why files are not
   offered. A fork makes an agent worktree and a chat with a reviewed text excerpt. Open: the engine half, forking from the
-  files as they were at an answer, reloading editor tabs after a restore. Evidence: nexus-p2p-ide `HistoryTest/runs/RUNFOLDER/`.
+  files as they were at an answer, reloading editor tabs after a restore. Evidence: nexus-p2p-ide `HistoryTest/runs/2026-12-22_100056Z_ide-app_8fac7e8/`.
 
 ## 7. PC checks
 
