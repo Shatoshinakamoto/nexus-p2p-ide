@@ -100,8 +100,8 @@ None new (std, serde, React and lucide-react as already pinned), so no new CVE c
 
 ## 8. Test evidence
 
-* Core: 9 tests in `core/src/test_rail.rs` (each format, output cut at any byte, hostile text, limits, updates during a run)
+* Core: 10 tests in `core/src/test_rail.rs` (each format, output cut at any byte, hostile text, limits, updates during a run)
   and one real run in the Linux sandbox (`a_test_rail_follows_a_run_in_the_sandbox`).
 * Webview: 4 unit tests (`app/tests/testRail.test.ts`) and 9 ui-smoke checks, with the fake core standing in for the shell.
 * By hand on 2026-12-22: real pytest, unittest, go, cargo and node test projects through the local sandbox.
-* RUNLINK
+* Full ci.yml replay: [`HistoryTest/runs/2026-12-22_091627Z_ide-app_8badb87`](../../HistoryTest/runs/2026-12-22_091627Z_ide-app_8badb87/RUN.md) (core 532 passed, 0 failed, 6 ignored; webview unit 23 passed; ui-smoke 236 passed, 0 failed).

@@ -1,0 +1,11 @@
+id: 2026-12-22_091627Z_ide-app_8badb87
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 23
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 107.5
+commit: 8badb874e86cba6199d0bf0d8138f6447c820d6b
+machine: cloud

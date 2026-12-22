@@ -200,7 +200,7 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   worktree and announcing, cross-machine reports. Evidence: nexus-p2p-ide `HistoryTest/runs/2026-12-22_090521Z_ide-app_bdfc937/`.
 * 2026-12-22: SHP-8 test rail built in nexus-p2p-ide: `core/src/test_rail.rs` reads results from the output of the local
   runners while a run is going and Run and test lists them in a side panel; the exit status stays the verdict. The
-  gateway sandbox gives its output only at the end. Open: the engine's `nexus rail` command. Evidence: nexus-p2p-ide `RUNPLAN`.
+  gateway sandbox gives its output only at the end. Open: the engine's `nexus rail` command. Evidence: nexus-p2p-ide `HistoryTest/runs/2026-12-22_091627Z_ide-app_8badb87/`.
 
 ## 7. PC checks
 

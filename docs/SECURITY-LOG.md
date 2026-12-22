@@ -9,7 +9,7 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 - **Affected:** `core/src/{test_rail,testparse,runner,localbox,localbox_win,container,codexbox}.rs`, `app/src-tauri/src/{run,agent,ade}.rs`, `app/src/components/{TestRail,RunView}.tsx`, `app/src/lib/testRail.ts`, `app/src/{App.tsx,ipc.ts}`.
 - **What changed:** see `docs/features/test-rail.md`.
 - **Why it is secure now:** the output is only counted, shortened and shown as text; it is never run, followed or given to the chat model by the rail. Accepted risk: a program under test can print fake results, so the verdict comes from the exit status alone. Formal compliance needs an assessment.
-- **Verification:** RUNSEC
+- **Verification:** ci.yml replay: core 532 passed, 0 failed, 6 ignored; webview unit 23 passed; ui-smoke 236 passed, 0 failed; shell fmt/clippy clean. No dependency changed, so the supply-chain job was not run. `HistoryTest/runs/2026-12-22_091627Z_ide-app_8badb87/`.
 
 ## 2026-12-22 — Settings check could be bypassed with a `commondir` file; linked worktrees allowed (plan SHP-3)
 - **Type:** patch and hardening

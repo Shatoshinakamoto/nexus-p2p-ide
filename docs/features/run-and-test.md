@@ -152,3 +152,4 @@ React and lucide-react (already pinned). cargo audit and npm audit on 2026-11-17
 * [cargo audit and npm audit: 0 vulnerabilities](../../HistoryTest/runs/2026-11-17_125944Z_security-scan_618354d/RUN.md)
 * [Live again after merging main (cap-std workspace, #8): 13/13](../../HistoryTest/runs/2026-11-17_131135Z_live-gateway_a6170be/RUN.md)
 * [Windows PC build at 391278c: core 59 + 5 + 2, webview, audit, shell, release binary, all pass](../../HistoryTest/runs/2026-11-17_130113Z_windows_391278c/RUN.md)
+* [Test rail (SHP-8), full ci.yml replay: core 532 passed, 0 failed, 6 ignored; webview unit 23 passed; ui-smoke 236 passed, 0 failed](../../HistoryTest/runs/2026-12-22_091627Z_ide-app_8badb87/RUN.md)
