@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "70dca40e836397bf928bb68b058806b4cd7d6fc94582ea19321182be08503a3e",
+   "size": 1565
+  },
+  "command.txt": {
+   "sha256": "9e2f09528986feb8a776df515985371d750cc84350566468e622bc63fb539951",
+   "size": 169
+  },
+  "environment.md": {
+   "sha256": "c9b8744c4ae774c9f5dc32776ff9d481d8d5009ee8913488196c494ce07fd291",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "5d87c414ea099dd38132ef2cf4078616d238d2f95a1037a09b30d120677801bf",
+   "size": 33277
+  },
+  "results/summary.txt": {
+   "sha256": "f6f73236751728baeb756489f103c968e4c132a8511f0211a2434bcb2161975b",
+   "size": 225
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a21e136c993230f39184e17c453bfedaae9aee61c02d5fd8f5da71e76db8d132",
+  "run_id": "2026-12-21_100002Z_ide-core_e87b7a9"
+ },
+ "run": {
+  "area": "ide-core",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "83f4d17",
+  "count_unit": "",
+  "date_utc": "2026-12-22T03:56:40Z",
+  "dirty": false,
+  "duration_s": 16.7,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_035640Z_ide-core_83f4d17",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 447,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 22
+   }
+  },
+  "requested_by": "claude",
+  "shortened_logs": [],
+  "skipped": 2,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Core CI replay after SHP-6 review notes and SHP-14 task budgets",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

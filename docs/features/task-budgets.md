@@ -72,4 +72,4 @@ None new (std, serde).
 
 ## 8. Test evidence
 
-`core/src/budgets.rs` tests (5). Run folder: see the 2026-12-22 `ide-core` run in `HistoryTest/`.
+`core/src/budgets.rs` tests (5). Run folder: [`HistoryTest/runs/2026-12-22_035640Z_ide-core_83f4d17`](../../HistoryTest/runs/2026-12-22_035640Z_ide-core_83f4d17/RUN.md).

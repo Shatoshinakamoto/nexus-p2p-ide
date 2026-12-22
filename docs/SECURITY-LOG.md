@@ -9,7 +9,7 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 - **Affected:** `core/src/review_notes.rs`, `core/src/budgets.rs`, `core/src/lib.rs`.
 - **What changed:** see `docs/features/review-notes.md` and `docs/features/task-budgets.md`.
 - **Why it is secure now:** untrusted file text cannot break out of its block in the review prompt, and agents can spend a budget but never raise it. The fence does not stop a model from being persuaded by quoted text; tool calls keep their approvals. Formal compliance needs an assessment.
-- **Verification:** core CI replay (fmt, clippy -D warnings, test --locked): lib 447 passed, 0 failed; 10 new tests. Run folder in `HistoryTest/runs/` dated 2026-12-22 (area `ide-core`).
+- **Verification:** core CI replay (fmt, clippy -D warnings, test --locked): lib 447 passed, 0 failed; 10 new tests. `HistoryTest/runs/2026-12-22_035640Z_ide-core_83f4d17/`.
 
 ## 2026-12-21 — Agent path locks and turn checkpoints (plan SHP-1, SHP-2)
 - **Type:** hardening (new controls against lost updates between agents and for recovery of agent turns)
