@@ -2,7 +2,8 @@
  * CheckpointsSection.tsx -- turn checkpoints in the Source Control view (plan SHP-2, docs/features/turn-checkpoints.md):
  * take a checkpoint of the whole working tree with an optional label, list this branch's checkpoints, show what
  * changed since one, and restore one after a second click. The current state is saved as a checkpoint before any
- * restore, so a restore can itself be undone.
+ * restore, so a restore can itself be undone. A switch (off by default, per folder) lets the IDE take checkpoints by
+ * itself around agent turns; the text beside it says that untracked files such as an unignored .env are copied too.
  *
  * Trust boundary: labels and diff text come from git and from files an agent may have written (untrusted); React
  * renders them as text, never HTML (CWE-79). Ids and labels are checked again in the Rust core.
@@ -10,7 +11,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { History, RotateCcw } from "lucide-react";
-import { checkpointCreate, checkpointDiff, checkpointList, checkpointRestore, type Checkpoint } from "../ipc.ts";
+import { checkpointAutoGet, checkpointAutoSet, checkpointCreate, checkpointDiff, checkpointList, checkpointRestore, type Checkpoint } from "../ipc.ts";
 
 interface Props {
   refreshTick: number;
@@ -27,11 +28,14 @@ export function CheckpointsSection({ refreshTick, onNotice, onRestored }: Props)
   const [busy, setBusy] = useState(false);
   const [diff, setDiff] = useState<{ id: string; text: string } | null>(null);
   const [confirm, setConfirm] = useState<string | null>(null);
+  // null: not known yet, so the switch is not usable (it never shows a guess).
+  const [auto, setAuto] = useState<boolean | null>(null);
 
   const reload = useCallback(async () => {
     try { setItems(await checkpointList()); } catch (e) { onNotice((e as Error).message); }
   }, [onNotice]);
   useEffect(() => { void reload(); }, [reload, refreshTick]);
+  useEffect(() => { checkpointAutoGet().then(setAuto, () => setAuto(null)); }, [refreshTick]);
 
   const run = async (f: () => Promise<void>) => {
     setBusy(true);
@@ -64,6 +68,12 @@ export function CheckpointsSection({ refreshTick, onNotice, onRestored }: Props)
         <button type="button" disabled={busy} onClick={() => void take()} className="rounded border border-ide-line px-2 py-0.5 hover:bg-ide-hover disabled:opacity-50">Take checkpoint</button>
       </div>
       <p className="text-xs text-ide-dim">Saves every file, new ones too (not ignored ones), without touching what is staged. The newest 50 are kept.</p>
+      <label className="flex items-center gap-1 text-xs text-ide-bright">
+        <input type="checkbox" checked={auto === true} disabled={busy || auto === null} aria-describedby="cp-auto-note"
+          onChange={(e) => { const on = e.target.checked; void run(async () => { setAuto(await checkpointAutoSet(on)); }); }} />
+        Take checkpoints automatically around agent turns
+      </label>
+      <p id="cp-auto-note" className="text-xs text-ide-dim">Off by default, for this folder only. New files that Git does not ignore, such as an unignored .env with passwords, are copied into this folder's local Git storage. Add them to .gitignore first.</p>
       <ul>
         {items.map((c) => (
           <li key={c.id} className="py-0.5 text-xs">

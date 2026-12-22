@@ -461,6 +461,10 @@ export const checkpointCreate = (label: string) => call<Checkpoint>("checkpoint_
 export const checkpointDiff = (a: string, b: string | null) => call<string>("checkpoint_diff", { a, b });
 /** Restores a checkpoint; the current state is saved as a checkpoint first (returned). */
 export const checkpointRestore = (id: string) => call<Checkpoint>("checkpoint_restore", { id });
+/** Whether the open folder gets automatic checkpoints around agent turns (default off). */
+export const checkpointAutoGet = () => call<boolean>("checkpoint_auto_get");
+/** The person's switch for automatic checkpoints in the open folder; returns the new setting. */
+export const checkpointAutoSet = (on: boolean) => call<boolean>("checkpoint_auto_set", { on });
 
 // ---- Agent path locks (SHP-1): src-tauri/src/locks.rs, docs/features/agent-path-locks.md
 // Holder ids, paths and reasons are written by agents (untrusted): render them as text only (CWE-79).

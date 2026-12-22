@@ -498,6 +498,87 @@ pub fn save(file: &Path, t: &LockTable) -> Result<(), LockError> {
     std::fs::rename(&tmp, file).map_err(|_| LockError::Full)
 }
 
+/// Milliseconds since the Unix epoch (0 if the clock is before it).
+fn now_ms() -> u64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
+}
+
+/// What a write claim through [`TurnLocks`] found.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum WriteClaim {
+    /// The caller holds the path until [`TurnLocks::release`].
+    Granted,
+    /// These other agents hold the path (or wait for it in front of us); do not write.
+    Held(Vec<String>),
+    /// The lock table could not be used (damaged, full, disk error). The locks are advisory, so the caller goes on
+    /// without one; the version check on write still catches a lost update (CWE-367).
+    Unavailable,
+}
+
+/// One agent's turn-scoped locks in the persisted table of one checkout. Each call loads, changes and saves the table
+/// under the process-wide `io` mutex and lets go of it before returning, so it is never held while a model answers or a
+/// person decides. Never waits for another agent (no parking), so it cannot deadlock (CWE-833).
+///
+/// Dropping it releases every lease it took: success, error, Stop and a panic that unwinds all end the same way. A
+/// killed process leaves its leases to the idle expiry.
+#[derive(Debug)]
+pub struct TurnLocks {
+    file: PathBuf,
+    holder: String,
+    io: std::sync::Arc<std::sync::Mutex<()>>,
+    /// True once a claim was granted, so a turn that wrote nothing never touches the table file.
+    claimed: std::sync::atomic::AtomicBool,
+}
+
+impl TurnLocks {
+    /// * `file` -- from [`table_path`]; * `holder` -- this agent's id ([`holder_ok`]); * `io` -- the process-wide mutex
+    ///   that every reader and writer of the table shares (CWE-362).
+    pub fn new(file: PathBuf, holder: String, io: std::sync::Arc<std::sync::Mutex<()>>) -> TurnLocks {
+        TurnLocks { file, holder, io, claimed: std::sync::atomic::AtomicBool::new(false) }
+    }
+
+    fn io(&self) -> std::sync::MutexGuard<'_, ()> {
+        // The mutex guards no data of its own, so a poisoned one is still good to use.
+        self.io.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    /// Claims `rel` for this turn (or renews it) without waiting.
+    pub fn claim(&self, rel: &str) -> WriteClaim {
+        let _io = self.io();
+        let Ok(mut t) = load(&self.file) else { return WriteClaim::Unavailable };
+        match t.claim(&self.holder, &[rel], true, "chat assistant is changing this file", false, now_ms()) {
+            Ok((Claim::Granted, _)) => {
+                if save(&self.file, &t).is_err() {
+                    return WriteClaim::Unavailable;
+                }
+                self.claimed.store(true, std::sync::atomic::Ordering::SeqCst);
+                WriteClaim::Granted
+            }
+            Ok((Claim::Blocked { by, .. }, _)) => WriteClaim::Held(by),
+            Err(_) => WriteClaim::Unavailable,
+        }
+    }
+
+    /// Releases this holder's turn-scoped leases (also called on drop). Safe to call again.
+    pub fn release(&self) {
+        if !self.claimed.swap(false, std::sync::atomic::Ordering::SeqCst) {
+            return;
+        }
+        let _io = self.io();
+        if let Ok(mut t) = load(&self.file) {
+            if t.release_turn(&self.holder, now_ms()).is_ok() {
+                let _ = save(&self.file, &t);
+            }
+        }
+    }
+}
+
+impl Drop for TurnLocks {
+    fn drop(&mut self) {
+        self.release();
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

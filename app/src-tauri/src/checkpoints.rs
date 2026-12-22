@@ -5,6 +5,9 @@
 //! and restore one. p2p_ide_core::checkpoints does the work with the person's installed git (hidden refs under
 //! `refs/p2p-ide/checkpoints/`, a private index under the app's data folder).
 //!
+//! Automatic checkpoints around an agent turn ([`auto_start`], [`auto_later`]) run only when the person switched them on
+//! for the folder; they never fail or hold up a turn for more than [`AUTO_WAIT`].
+//!
 //! Trust boundaries: ids and labels come from the webview (checked in the core: id allow-list, label cleaned and
 //! capped); git's diff output is untrusted text shown by React as text (CWE-79).
 //!
@@ -14,15 +17,22 @@
 //!     on git's index lock (CWE-362).
 //!   * Restore is only offered to the person in the view (two clicks), and the core saves the current state as a
 //!     checkpoint first and refuses during a merge, rebase or on another branch (NIST CP-9/CP-10).
+//!   * The automatic switch is off by default and per folder: a checkpoint copies untracked, not-ignored files (an
+//!     unignored `.env`) into the repository's local object store (CWE-538, NIST CM-7).
 //!   * Audit lines with fixed words only, never labels or paths (NIST AU-3, CWE-532).
 //!
 //! Dependencies: tauri, p2p-ide-core.
 
 use crate::{audit, AppState};
-use p2p_ide_core::checkpoints::{Checkpoint, CheckpointError, Checkpoints};
+use p2p_ide_core::checkpoints::{self, AutoOutcome, Checkpoint, CheckpointError, Checkpoints};
 use p2p_ide_core::workspace::Workspace;
 use std::sync::atomic::{AtomicBool, Ordering};
-use tauri::{AppHandle, State};
+use std::sync::{mpsc, Arc};
+use std::time::{Duration, Instant};
+use tauri::{AppHandle, Manager, State};
+
+/// The longest an agent turn waits for its automatic start checkpoint before it goes on without one.
+const AUTO_WAIT: Duration = Duration::from_secs(10);
 
 fn workspace(state: &State<AppState>) -> Result<Workspace, String> {
     state
@@ -107,4 +117,66 @@ pub async fn checkpoint_restore(app: AppHandle, state: State<'_, AppState>, id: 
     let out = blocking(move || Checkpoints::open(&ws, &data).and_then(|c| c.restore(&id)).map_err(msg)).await;
     audit("checkpoint", if out.is_ok() { "restored" } else { "restore_refused" });
     out
+}
+
+/// Whether automatic checkpoints around agent turns are on for the open folder (default: off).
+#[tauri::command]
+pub fn checkpoint_auto_get(app: AppHandle, state: State<AppState>) -> Result<bool, String> {
+    let (ws, data) = open(&app, &state)?;
+    Ok(checkpoints::auto_enabled(&data, ws.root()))
+}
+
+/// The person's switch for automatic checkpoints in the open folder. Returns the new setting.
+#[tauri::command]
+pub fn checkpoint_auto_set(app: AppHandle, state: State<AppState>, on: bool) -> Result<bool, String> {
+    let (ws, data) = open(&app, &state)?;
+    checkpoints::set_auto(&data, ws.root(), on).map_err(msg)?;
+    audit("checkpoint", if on { "auto_on" } else { "auto_off" });
+    Ok(on)
+}
+
+/// Takes one automatic checkpoint if the person switched them on (blocking; for a worker thread). Never fails: a folder
+/// that is not a repository, a busy git or a git error only leaves an audit line.
+fn auto_now(app: &AppHandle, ws: &Workspace, label: &'static str, cancel: &AtomicBool) {
+    let Ok(data) = crate::net::data_dir(app) else { return };
+    if !checkpoints::auto_enabled(&data, ws.root()) {
+        return;
+    }
+    let state = app.state::<AppState>();
+    // SECURITY: the same one-git-write-at-a-time flag as Source Control; busy means skip, not wait (CWE-362).
+    let Ok(_busy) = Busy::take(&state.scm_busy) else {
+        return audit("checkpoint", "auto_skipped");
+    };
+    match checkpoints::auto(ws, &data, label, cancel) {
+        AutoOutcome::Taken(_) => audit("checkpoint", "auto_created"),
+        AutoOutcome::Skipped => audit("checkpoint", "auto_skipped"),
+        AutoOutcome::Off | AutoOutcome::Unchanged => {}
+    }
+}
+
+/// The checkpoint at the start of an agent turn. Waits for it at most [`AUTO_WAIT`], and not after Stop; a checkpoint
+/// that comes too late is dropped, so its label never lies about the state it holds. Blocking; call on a worker thread.
+pub(crate) fn auto_start(app: &AppHandle, ws: &Workspace, stop: &AtomicBool) {
+    let cancel = Arc::new(AtomicBool::new(false));
+    let (tx, rx) = mpsc::channel::<()>();
+    let (app, ws, cancel2) = (app.clone(), ws.clone(), cancel.clone());
+    std::thread::spawn(move || {
+        auto_now(&app, &ws, checkpoints::AUTO_TURN_START, &cancel2);
+        let _ = tx.send(());
+    });
+    let t = Instant::now();
+    while let Err(mpsc::RecvTimeoutError::Timeout) = rx.recv_timeout(Duration::from_millis(100)) {
+        if stop.load(Ordering::SeqCst) || t.elapsed() > AUTO_WAIT {
+            cancel.store(true, Ordering::SeqCst);
+            audit("checkpoint", "auto_skipped");
+            return;
+        }
+    }
+}
+
+/// A checkpoint after a turn or a review, in the background, so nothing waits for it. Nothing is recorded when no file
+/// changed since the newest checkpoint.
+pub(crate) fn auto_later(app: &AppHandle, ws: Workspace, label: &'static str) {
+    let app = app.clone();
+    std::thread::spawn(move || auto_now(&app, &ws, label, &AtomicBool::new(false)));
 }

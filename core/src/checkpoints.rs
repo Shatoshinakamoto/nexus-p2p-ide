@@ -38,6 +38,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 /// Ref namespace for checkpoints. Not under `refs/heads` or `refs/tags`, so normal pushes and fetches ignore it.
 pub const REF_PREFIX: &str = "refs/p2p-ide/checkpoints/";
@@ -51,6 +52,13 @@ pub const MAX_UNTRACKED_FILE_BYTES: u64 = 50 << 20;
 pub const MAX_UNTRACKED_TOTAL_BYTES: u64 = 512 << 20;
 /// Longest label kept, in characters.
 pub const MAX_LABEL_CHARS: usize = 200;
+/// Labels of the checkpoints the IDE takes by itself around an agent turn (only when the person switched them on).
+pub const AUTO_TURN_START: &str = "agent turn start";
+pub const AUTO_TURN_END: &str = "agent turn end";
+/// Taken when the last proposed change was reviewed: that is when an agent turn's changes reach the disk.
+pub const AUTO_REVIEWED: &str = "agent changes reviewed";
+/// Automatic checkpoints beyond this many are pruned before any of the person's own.
+pub const KEEP_AUTO: usize = 10;
 /// First line of every checkpoint commit message; anything else under the ref prefix is ignored when listing.
 const MAGIC: &str = "p2p-ide-checkpoint v1";
 
@@ -275,6 +283,33 @@ impl Checkpoints {
     /// Returns the new checkpoint. Older checkpoints of the same branch beyond `KEEP_PER_BRANCH` are deleted.
     pub fn create(&self, label: &str) -> Result<Checkpoint, CheckpointError> {
         let (tree, head) = self.snapshot_tree()?;
+        self.record(&tree, head, label)
+    }
+
+    /// Takes a checkpoint unless the newest one of this branch already records exactly the same files on the same
+    /// commit (`Ok(None)`). Also `Ok(None)` when `cancel` was set while the files were being recorded: the caller
+    /// stopped waiting, so the state may no longer be the one the label promises.
+    ///
+    /// Refused with `Busy` during a merge, rebase, cherry-pick or revert.
+    pub fn create_if_changed(&self, label: &str, cancel: &AtomicBool) -> Result<Option<Checkpoint>, CheckpointError> {
+        if self.in_progress()? {
+            return Err(CheckpointError::Busy);
+        }
+        let (tree, head) = self.snapshot_tree()?;
+        if let Some(last) = self.list()?.first() {
+            let last_tree = text(self.git(&["rev-parse", "--verify", "-q", &format!("{}^{{tree}}", last.commit)])?);
+            if last_tree == tree && last.head == head {
+                return Ok(None);
+            }
+        }
+        if cancel.load(Ordering::SeqCst) {
+            return Ok(None);
+        }
+        self.record(&tree, head, label).map(Some)
+    }
+
+    /// Stores `tree` (taken on commit `head`) as a new checkpoint of the current branch and prunes old ones.
+    fn record(&self, tree: &str, head: String, label: &str) -> Result<Checkpoint, CheckpointError> {
         let branch = self.branch();
         let label = clean_label(label);
         let created_ms = now_ms();
@@ -290,7 +325,7 @@ impl Checkpoints {
             ("GIT_COMMITTER_EMAIL", OsStr::new("checkpoint@p2p-ide.invalid")),
         ];
         let commit =
-            text(self.repo.run_env(&["commit-tree", &tree, "-p", &head, "-F", "-"], Some(msg.as_bytes()), &ident)?);
+            text(self.repo.run_env(&["commit-tree", tree, "-p", &head, "-F", "-"], Some(msg.as_bytes()), &ident)?);
         if !hex_ok(&commit) {
             return Err(CheckpointError::Git(ScmError::Failed));
         }
@@ -302,12 +337,14 @@ impl Checkpoints {
     }
 
     fn prune(&self, branch: &str) -> Result<(), CheckpointError> {
-        let list = self.list_branch_key(&branch_key(branch))?;
-        if list.len() > KEEP_PER_BRANCH {
-            for c in &list[KEEP_PER_BRANCH..] {
-                let refname = format!("{REF_PREFIX}{}/{}", branch_key(&c.branch), c.id);
-                self.git(&["update-ref", "-d", &refname, &c.commit])?;
-            }
+        let mut list = self.list_branch_key(&branch_key(branch))?;
+        while list.len() > KEEP_PER_BRANCH {
+            // Newest first. Automatic ones go first, so many agent turns cannot push out the person's own checkpoints.
+            let autos: Vec<usize> = (0..list.len()).filter(|i| is_auto(&list[*i].label)).collect();
+            let oldest = if autos.len() > KEEP_AUTO { autos[autos.len() - 1] } else { list.len() - 1 };
+            let c = list.remove(oldest);
+            let refname = format!("{REF_PREFIX}{}/{}", branch_key(&c.branch), c.id);
+            self.git(&["update-ref", "-d", &refname, &c.commit])?;
         }
         Ok(())
     }
@@ -440,6 +477,56 @@ impl Checkpoints {
         self.git_idx(&idx, &["read-tree", &target.commit], None)?;
         self.git_idx(&idx, &["checkout-index", "-a", "-f"], None)?;
         Ok(safety)
+    }
+}
+
+fn is_auto(label: &str) -> bool {
+    [AUTO_TURN_START, AUTO_TURN_END, AUTO_REVIEWED].contains(&label)
+}
+
+/// The person's switch for one folder: `<data_dir>/checkpoint-auto/<folder key>` exists when it is on.
+fn auto_file(data_dir: &Path, root: &Path) -> PathBuf {
+    data_dir.join("checkpoint-auto").join(crate::projects::folder_key(root))
+}
+
+/// Whether the person switched automatic checkpoints on for this folder. Off by default and on any doubt.
+///
+/// Security: opt-in per folder, because a checkpoint copies untracked, not-ignored files (an unignored `.env`) into the
+/// repository's local object store (CWE-538, NIST CM-7).
+pub fn auto_enabled(data_dir: &Path, root: &Path) -> bool {
+    crate::store::read_capped(&auto_file(data_dir, root), 16).is_ok_and(|b| b == b"on")
+}
+
+/// Stores the person's switch for this folder.
+pub fn set_auto(data_dir: &Path, root: &Path, on: bool) -> Result<(), CheckpointError> {
+    let f = auto_file(data_dir, root);
+    if on { crate::store::write_atomic(&f, b"on") } else { crate::store::remove(&f) }.map_err(|_| CheckpointError::Io)
+}
+
+/// What an automatic checkpoint did.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AutoOutcome {
+    /// The person has not switched automatic checkpoints on for this folder.
+    Off,
+    Taken(Checkpoint),
+    /// The newest checkpoint already holds these files, or the caller stopped waiting.
+    Unchanged,
+    /// Not possible now (no git repository, no commit yet, a merge under way, too many files, git failed). Never an
+    /// error for the turn.
+    Skipped,
+}
+
+/// Takes an automatic checkpoint if the person allowed it for this folder. Never fails.
+///
+/// * `label` -- one of the `AUTO_*` labels; * `cancel` -- set by a caller that stops waiting.
+pub fn auto(ws: &Workspace, data_dir: &Path, label: &str, cancel: &AtomicBool) -> AutoOutcome {
+    if !auto_enabled(data_dir, ws.root()) {
+        return AutoOutcome::Off;
+    }
+    match Checkpoints::open(ws, data_dir).and_then(|c| c.create_if_changed(label, cancel)) {
+        Ok(Some(c)) => AutoOutcome::Taken(c),
+        Ok(None) => AutoOutcome::Unchanged,
+        Err(_) => AutoOutcome::Skipped,
     }
 }
 
@@ -589,6 +676,50 @@ mod tests {
         assert_eq!(list.len(), KEEP_PER_BRANCH);
         assert_eq!(list[0].id, *ids.last().unwrap());
         assert!(!list.iter().any(|c| c.id == ids[0]), "oldest pruned");
+    }
+
+    #[test]
+    fn automatic_checkpoints_are_opt_in_skip_unchanged_and_never_fail() {
+        let (d, data) = repo("auto");
+        let ws = Workspace::open(&d).unwrap();
+        let go = AtomicBool::new(false);
+        assert_eq!(auto(&ws, &data, AUTO_TURN_START, &go), AutoOutcome::Off, "off by default");
+        assert!(open(&d, &data).list().unwrap().is_empty());
+        set_auto(&data, ws.root(), true).unwrap();
+        assert!(matches!(auto(&ws, &data, AUTO_TURN_START, &go), AutoOutcome::Taken(_)));
+        assert_eq!(auto(&ws, &data, AUTO_TURN_END, &go), AutoOutcome::Unchanged, "no file changed");
+        std::fs::write(d.join("a.txt"), "changed\n").unwrap();
+        // A caller that stopped waiting gets no late, mislabelled checkpoint.
+        assert_eq!(auto(&ws, &data, AUTO_TURN_START, &AtomicBool::new(true)), AutoOutcome::Unchanged);
+        assert!(matches!(auto(&ws, &data, AUTO_TURN_END, &go), AutoOutcome::Taken(c) if c.label == AUTO_TURN_END));
+        std::fs::write(d.join("a.txt"), "again\n").unwrap();
+        let head = git(&d, &["rev-parse", "HEAD"]);
+        std::fs::write(d.join(".git/MERGE_HEAD"), head).unwrap();
+        assert_eq!(auto(&ws, &data, AUTO_TURN_END, &go), AutoOutcome::Skipped, "merge under way");
+        std::fs::remove_file(d.join(".git/MERGE_HEAD")).unwrap();
+        set_auto(&data, ws.root(), false).unwrap();
+        assert_eq!(auto(&ws, &data, AUTO_TURN_END, &go), AutoOutcome::Off);
+        assert_eq!(open(&d, &data).list().unwrap().len(), 2);
+        // Not a git repository: skipped, not an error.
+        let plain = tmpdir("auto-plain");
+        let ws = Workspace::open(&plain).unwrap();
+        assert!(!auto_enabled(&data, ws.root()), "the switch is per folder");
+        set_auto(&data, ws.root(), true).unwrap();
+        assert_eq!(auto(&ws, &data, AUTO_TURN_START, &go), AutoOutcome::Skipped);
+    }
+
+    #[test]
+    fn automatic_checkpoints_do_not_push_out_the_persons_own() {
+        let (d, data) = repo("autoprune");
+        let cp = open(&d, &data);
+        let mine = cp.create("mine").unwrap();
+        for i in 0..(KEEP_PER_BRANCH + 2) {
+            std::fs::write(d.join("a.txt"), format!("{i}\n")).unwrap();
+            cp.create(AUTO_TURN_START).unwrap();
+        }
+        let list = cp.list().unwrap();
+        assert_eq!(list.len(), KEEP_PER_BRANCH);
+        assert!(list.iter().any(|c| c.id == mine.id), "the oldest is the person's own and stays");
     }
 
     #[test]

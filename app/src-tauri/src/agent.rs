@@ -20,9 +20,11 @@
 //!     while the network call runs; opening another folder clears the pending list (main.rs).
 //!   * Audit lines with fixed words only, never paths, tool names or text: agent turn, change accepted, change
 //!     rejected, run allowed, run declined, nexus-tool allowed, nexus-tool declined (NIST AU-3, CWE-117, CWE-532).
-//!   * SHP-14: with a task budget set (budget.rs), one turn is reserved BEFORE the turn is dispatched and the turn is
-//!     refused when the budget is paused or spent; afterwards the turn is settled with its estimated tokens and its
-//!     seconds, or the reservation is returned when the gateway refused the turn before any answer (CWE-400).
+//!   * SHP-14: with a task budget set (budget.rs), core agent_turn.rs reserves one turn BEFORE the turn is dispatched
+//!     and refuses it when the budget is paused or spent; afterwards the turn is settled, or given back when the
+//!     gateway refused it before any answer (CWE-400).
+//!   * SHP-1: the turn claims a path lock before each proposed change, and Accept claims it again for the write
+//!     (CWE-362). Advisory between agents; the review and the version check do not depend on it.
 //!   * HX-17: with "NEXUS tools" on, the local NEXUS Proxy's READ-ONLY MCP-NX tools are added for the turn; each call
 //!     needs the person's Allow on the same approval card (runner word "nexus") before core mcp_tools::execute_on
 //!     sends it (OWASP LLM06, NIST AC-3).
@@ -33,8 +35,11 @@ use crate::net::active_client;
 use crate::run::{run_on, RunBusy};
 use crate::{audit, AppState};
 use p2p_ide_core::agent::{self, AgentEvent, ChangeView, TurnEnd};
+use p2p_ide_core::agent_turn::{accept_change, BudgetTurn, TurnCall};
+use p2p_ide_core::checkpoints::{AUTO_REVIEWED, AUTO_TURN_END};
 use p2p_ide_core::client::{Msg, NetError};
 use p2p_ide_core::runner::{RunRequest, RunResult};
+use p2p_ide_core::workspace::Workspace;
 use serde::Serialize;
 use std::sync::atomic::Ordering;
 use std::sync::mpsc::{self, RecvTimeoutError};
@@ -75,7 +80,7 @@ fn ask_person(
     Ok((id, allowed))
 }
 
-fn workspace(state: &State<AppState>) -> Result<p2p_ide_core::workspace::Workspace, String> {
+fn workspace(state: &State<AppState>) -> Result<Workspace, String> {
     state
         .workspace
         .lock()
@@ -125,40 +130,40 @@ pub async fn agent_send(
         _ => "gateway",
     };
     let decision = state.run_decision.clone();
+    // SHP-1: this turn's path locks; dropped (released) with the worker closure below however the turn ends.
+    let locks = crate::locks::turn_locks(&app, &state, ws.root(), "ide-chat")?;
     let sync_busy = state.sync_busy.clone();
     // SECURITY: one turn at a time per window, shared with plain chat (CWE-400).
     if state.chat_busy.swap(true, Ordering::SeqCst) {
         return Err("an answer is still coming in; stop it first".into());
     }
-    // SHP-14: reserve one turn of the task budget BEFORE anything is dispatched; a paused or spent budget refuses
-    // the turn here (CWE-400). `reserved` is false when no budget is set.
-    let reserved = match crate::budget::reserve(&state) {
-        Ok(r) => r,
-        Err(e) => {
-            state.chat_busy.store(false, Ordering::SeqCst);
-            return Err(e);
-        }
-    };
     state.chat_stop.store(false, Ordering::SeqCst);
     let mut pending = match state.pending.lock() {
         Ok(mut p) => std::mem::take(&mut *p),
         Err(_) => {
-            if reserved {
-                crate::budget::release(&state);
-            }
             state.chat_busy.store(false, Ordering::SeqCst);
             return Err("internal error".into());
         }
     };
-    audit("agent", "turn");
-    // SHP-14: the turn's cost for the budget: an estimate of the tokens sent now, the answer's tokens counted below
-    // from the streamed text (gateways do not report usage to this client yet), and the turn's wall-clock seconds.
-    let tokens_in = p2p_ide_core::context::estimate(messages.iter().map(|m| m.content.as_str()));
-    let started = Instant::now();
+    let budget = state.budget.clone();
+    let root = ws.root().to_path_buf();
+    let (app2, ws2) = (app.clone(), ws.clone());
     let stop = state.chat_stop.clone();
     let mut tools = agent::tool_defs_for(run_target.is_some());
     let use_nexus = nexus_tools.unwrap_or(false);
     let joined = tauri::async_runtime::spawn_blocking(move || {
+        // SHP-14: reserve one turn of the task budget BEFORE anything is dispatched; a paused or spent budget refuses
+        // the turn here (CWE-400). An early return below drops `turn`, which gives the reservation back.
+        let turn = match BudgetTurn::reserve(&budget, audit) {
+            Ok(t) => t,
+            Err(e) => return (Err(e), pending),
+        };
+        audit("agent", "turn");
+        // SHP-2: the state before the turn, if the person switched automatic checkpoints on for this folder.
+        crate::checkpoints::auto_start(&app2, &ws2, &stop);
+        if stop.load(Ordering::SeqCst) {
+            return (Ok(Err(NetError::Stopped)), pending);
+        }
         // HX-17: with "NEXUS tools" on, add the local NEXUS Proxy's READ-ONLY MCP-NX tools to this turn's tools.
         // SECURITY: write and destructive tools are never offered (core mcp_tools::agent_defs); each call is still
         // approved by the person below; the proxy keeps its own allow-list, levels and guardrail (OWASP LLM06).
@@ -216,45 +221,40 @@ pub async fn agent_send(
             }
         };
         let has_nexus = !nexus_map.is_empty();
-        // SHP-14: characters of answer text streamed in this turn (for the budget's token estimate).
-        let mut out_chars: u64 = 0;
-        let r = agent::run_turn_with(
-            &ws,
-            &mut pending,
-            &messages,
-            &mut step,
-            if has_runner { Some(&mut run) } else { None },
-            if has_nexus { Some(&mut nexus) } else { None },
-            &mut |e| {
-                if let AgentEvent::Delta { text } = &e {
-                    out_chars = out_chars.saturating_add(text.chars().count() as u64);
-                }
-                !stop.load(Ordering::SeqCst) && on_event.send(e).is_ok()
-            },
-        );
-        (r, pending, out_chars)
+        // The core claims a path lock before each proposed change, releases the locks and settles the budget turn.
+        let call = TurnCall {
+            ws: &ws,
+            pending: &mut pending,
+            history: &messages,
+            locks: &locks,
+            runner: if has_runner { Some(&mut run) } else { None },
+            extra: if has_nexus { Some(&mut nexus) } else { None },
+        };
+        let r = turn.run(call, &mut step, &mut |e| !stop.load(Ordering::SeqCst) && on_event.send(e).is_ok());
+        // SHP-2: the state after the turn, only if files changed meanwhile (the turn itself only proposes changes).
+        crate::checkpoints::auto_later(&app2, ws2, AUTO_TURN_END);
+        (Ok(r), pending)
     })
     .await;
-    let (result, out_chars) = match joined {
-        Ok((r, pending, out_chars)) => {
-            if let Ok(mut p) = state.pending.lock() {
-                *p = pending;
+    let result = match joined {
+        Ok((r, pending)) => {
+            // SECURITY: proposals belong to the folder they were made in. If the person opened another folder while
+            // the answer came in, they are dropped, never carried over (CWE-367).
+            // The workspace stays locked until they are back, so opening a folder cannot slip in between.
+            if let Ok(open) = state.workspace.lock() {
+                if open.as_ref().is_some_and(|w| w.root() == root) {
+                    if let Ok(mut p) = state.pending.lock() {
+                        *p = pending;
+                    }
+                }
             }
-            (r, out_chars)
+            r
         }
-        Err(_) => (Err(NetError::Upstream), 0),
+        Err(_) => Ok(Err(NetError::Upstream)),
     };
-    if reserved {
-        // SHP-14: a turn that answered (or was stopped by the person) is spent; a turn the gateway refused before any
-        // answer text gives its reserved turn back.
-        if result.is_ok() || matches!(result, Err(NetError::Stopped)) || out_chars > 0 {
-            crate::budget::settle(&state, tokens_in.saturating_add(out_chars.div_ceil(4)), started.elapsed().as_secs());
-        } else {
-            crate::budget::release(&state);
-        }
-    }
     state.chat_busy.store(false, Ordering::SeqCst);
-    match result {
+    // Outer error: the budget refused the turn and nothing was sent.
+    match result? {
         Ok(end) => Ok(end),
         Err(NetError::Stopped) => Err("stopped".into()),
         Err(NetError::NotOffered) => {
@@ -286,28 +286,41 @@ pub fn change_get(state: State<AppState>, rel: String) -> Result<ChangeText, Str
     Ok(ChangeText { rel, before: f.before.clone(), after: f.after.clone(), created: f.base_version.is_none() })
 }
 
-/// Writes one pending change (the person pressed Accept). Returns the file's new version.
-#[tauri::command]
-pub fn change_accept(state: State<AppState>, rel: String) -> Result<String, String> {
-    let ws = workspace(&state)?;
-    let mut p = state.pending.lock().map_err(|_| "internal error".to_string())?;
-    match p.accept(&ws, &rel) {
-        Ok(v) => {
-            audit("change", "accepted");
-            Ok(v)
-        }
-        Err(p2p_ide_core::workspace::WsError::Conflict) => {
-            Err("the file changed on disk after the assistant read it; reject this change and ask again".into())
-        }
-        Err(e) => Err(e.message().to_string()),
+/// After the last waiting change was accepted or rejected, records what the review left on disk (SHP-2; only when the
+/// person switched automatic checkpoints on, only if files changed, in the background).
+fn review_done(app: &AppHandle, ws: Workspace, left: usize) {
+    if left == 0 {
+        crate::checkpoints::auto_later(app, ws, AUTO_REVIEWED);
     }
+}
+
+/// Writes one pending change (the person pressed Accept). Returns the file's new version.
+///
+/// This is the only place where the assistant's change reaches the disk, often after its turn ended, so the path lock
+/// is claimed again here for the write (SHP-1); a path another agent holds is refused and the change stays pending.
+#[tauri::command]
+pub fn change_accept(app: AppHandle, state: State<AppState>, rel: String) -> Result<String, String> {
+    let ws = workspace(&state)?;
+    let locks = crate::locks::turn_locks(&app, &state, ws.root(), "ide-review")?;
+    let mut p = state.pending.lock().map_err(|_| "internal error".to_string())?;
+    let v = accept_change(&ws, &mut p, &rel, &locks, audit)?;
+    audit("change", "accepted");
+    let left = p.files.len();
+    drop(p);
+    review_done(&app, ws, left);
+    Ok(v)
 }
 
 /// Drops one pending change (the person pressed Reject).
 #[tauri::command]
-pub fn change_reject(state: State<AppState>, rel: String) -> Result<(), String> {
-    if state.pending.lock().map_err(|_| "internal error".to_string())?.reject(&rel) {
+pub fn change_reject(app: AppHandle, state: State<AppState>, rel: String) -> Result<(), String> {
+    let ws = workspace(&state)?;
+    let mut p = state.pending.lock().map_err(|_| "internal error".to_string())?;
+    if p.reject(&rel) {
         audit("change", "rejected");
+        let left = p.files.len();
+        drop(p);
+        review_done(&app, ws, left);
     }
     Ok(())
 }

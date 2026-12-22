@@ -86,9 +86,14 @@ struct AppState {
     /// SHP-6: the open folder's review notes (one review per open folder; cleared when another folder opens).
     review: Mutex<p2p_ide_core::review_notes::Review>,
     /// SHP-14: the Agent chat task's budget ledger, if the person set one (cleared when another folder opens).
-    budget: Mutex<Option<p2p_ide_core::budgets::Ledger>>,
+    /// Shared (Arc) with the turn's worker thread, which reserves and settles.
+    budget: Arc<Mutex<Option<p2p_ide_core::budgets::Ledger>>>,
     /// SHP-1: one read-modify-write of the open folder's agent lock table at a time in this process (CWE-362).
-    locks_io: Mutex<()>,
+    /// Never held across an await, a model step or an approval wait.
+    locks_io: Arc<Mutex<()>>,
+    /// This window's id in the lock table: `ide-chat:<id>` for a turn, `ide-review:<id>` while an accepted change is
+    /// written. Unique, not secret.
+    window_id: String,
 }
 
 /// What the webview learns about the open workspace: its name only.
@@ -215,8 +220,9 @@ fn main() {
             acct_busy: AtomicBool::new(false),
             acct_cancel: Arc::new(AtomicBool::new(false)),
             review: Mutex::new(p2p_ide_core::review_notes::Review::new()),
-            budget: Mutex::new(None),
-            locks_io: Mutex::new(()),
+            budget: Arc::new(Mutex::new(None)),
+            locks_io: Arc::new(Mutex::new(())),
+            window_id: p2p_ide_core::store::new_id(),
         })
         .invoke_handler(tauri::generate_handler![
             pick_folder,
@@ -299,6 +305,8 @@ fn main() {
             checkpoints::checkpoint_create,
             checkpoints::checkpoint_diff,
             checkpoints::checkpoint_restore,
+            checkpoints::checkpoint_auto_get,
+            checkpoints::checkpoint_auto_set,
             locks::agent_locks_list,
             locks::agent_lock_force_unlock,
             review::review_notes_list,

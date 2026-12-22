@@ -4,6 +4,7 @@
 //! Purpose: show the person which agent holds which paths of the open folder (and who waits), and let the person --
 //! only the person -- break a lock that is in the way. p2p_ide_core::agent_locks holds the rules; the table of the open
 //! folder is persisted in the app's data folder under a name derived from the folder hash (`agent_locks::table_path`).
+//! Also hands the chat agent its own turn-scoped lock handle ([`turn_locks`]).
 //!
 //! Trust boundaries: holder ids, paths and reasons in the table were written by agents (untrusted model output); they
 //! were allow-listed by the core when claimed and are checked again on load (`agent_locks::load` fails closed). The
@@ -20,7 +21,7 @@
 //! Dependencies: tauri, serde, p2p-ide-core.
 
 use crate::{audit, AppState};
-use p2p_ide_core::agent_locks::{self, Actor, LockEvent, LockTable};
+use p2p_ide_core::agent_locks::{self, Actor, LockEvent, LockTable, TurnLocks};
 use serde::Serialize;
 use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -38,6 +39,20 @@ fn table_file(app: &AppHandle, state: &State<AppState>) -> Result<PathBuf, Strin
         guard.as_ref().ok_or_else(|| "open a folder first".to_string())?.root().to_path_buf()
     };
     Ok(agent_locks::table_path(&crate::net::data_dir(app)?, &root))
+}
+
+/// The lock handle for one agent turn (`role` "ide-chat") or one accepted change ("ide-review") in the folder `root`.
+/// Dropping it releases what it claimed.
+///
+/// * `role` -- a fixed word from this crate; the holder id is `<role>:<window id>`.
+pub(crate) fn turn_locks(
+    app: &AppHandle,
+    state: &State<AppState>,
+    root: &std::path::Path,
+    role: &'static str,
+) -> Result<TurnLocks, String> {
+    let file = agent_locks::table_path(&crate::net::data_dir(app)?, root);
+    Ok(TurnLocks::new(file, format!("{role}:{}", state.window_id), state.locks_io.clone()))
 }
 
 /// One lease as the panel shows it.

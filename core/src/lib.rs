@@ -17,6 +17,8 @@ pub mod ade;
 pub mod agent;
 /// SHP-1: path-scoped advisory locks between agents in one checkout (FIFO waiters, deadlock refusal).
 pub mod agent_locks;
+/// One Agent chat turn with its budget and path locks around it (SHP-1, SHP-14).
+pub mod agent_turn;
 /// Tamper-evident SHA-256 hash chain for the IDE activity audit trail (NIST AU-9/AU-10).
 pub mod audit_chain;
 /// Bandwidth-over-capacity fit advisor (Video 26oVpZpUFmg).

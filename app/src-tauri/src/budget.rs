@@ -1,13 +1,13 @@
 //! budget.rs -- the shell's task budget for Agent chat turns (plan SHP-14, docs/features/task-budgets.md).
 //!
 //! Purpose: the person gives the Agent chat task a budget of turns, tokens and/or seconds. The window keeps ONE ledger
-//! (p2p_ide_core::budgets::Ledger, the root "root"); `agent::agent_send` RESERVES a turn before the turn is
-//! dispatched, RELEASES it when the gateway refuses the turn before any answer, and SETTLES it with the turn's tokens
-//! and seconds afterwards. When a limit is reached the ledger pauses; only the person can extend it or resume it here.
+//! (p2p_ide_core::budgets::Ledger, the root "root"); `agent::agent_send` runs each turn through
+//! p2p_ide_core::agent_turn::BudgetTurn, which RESERVES a turn before it is dispatched, RELEASES it when the gateway
+//! refuses the turn before any answer, and SETTLES it with the turn's tokens and seconds afterwards. When a limit is reached the ledger pauses; only the person can extend it or resume it here.
 //! A new folder starts with no budget (main.rs `pick_folder`).
 //!
-//! Token figures are an ESTIMATE (`p2p_ide_core::context::estimate`, about 4 characters per token over the messages
-//! sent and the answer text received): gateways do not report usage to this client yet. Seconds are wall-clock time
+//! Token figures are an ESTIMATE (`p2p_ide_core::context::estimate`, about 4 characters per token over everything
+//! sent in each model step and the answer text and tool calls received): gateways do not report usage to this client yet. Seconds are wall-clock time
 //! of the turn, including time spent waiting on the person's approval cards.
 //!
 //! Trust boundaries: limits and extensions come from the webview (the person's UI); they are range-checked here
@@ -20,13 +20,11 @@
 //! Dependencies: tauri, serde, p2p-ide-core.
 
 use crate::{audit, AppState};
-use p2p_ide_core::budgets::{Actor, Axis, BudgetError, Ledger, Limits, Spent, State as LedgerState};
+use p2p_ide_core::budgets::{Actor, Axis, Ledger, Limits, Spent, State as LedgerState};
 use serde::Serialize;
 use std::sync::atomic::Ordering;
 use tauri::State;
 
-/// The root agent id of the chat task's ledger.
-const ROOT: &str = "root";
 /// Upper bounds for one limit or one extension (CWE-20): 10 000 turns, 1e9 tokens, 7 days.
 const MAX_TURNS: u64 = 10_000;
 const MAX_TOKENS: u64 = 1_000_000_000;
@@ -94,10 +92,12 @@ pub fn budget_set(
     seconds: Option<u64>,
 ) -> Result<BudgetView, String> {
     let limits = checked(turns, tokens, seconds)?;
+    // SECURITY: the ledger is locked BEFORE the busy check. `agent_send` sets the flag before it reserves, so a turn
+    // that starts now either shows as busy here or reserves in the new ledger; its reservation is never lost (CWE-367).
+    let mut l = ledger(&state)?;
     if state.chat_busy.load(Ordering::SeqCst) {
         return Err("wait for the answer to finish, then change the budget".into());
     }
-    let mut l = ledger(&state)?;
     *l = if limits == Limits::default() { None } else { Some(Ledger::new(limits)) };
     audit("budget", if l.is_some() { "set" } else { "cleared" });
     Ok(view(&l))
@@ -139,42 +139,4 @@ pub fn budget_pause(state: State<AppState>) -> Result<BudgetView, String> {
     led.pause();
     audit("budget", "paused");
     Ok(view(&l))
-}
-
-/// Reserves one turn before an agent turn is dispatched. Ok(false): no budget is set (nothing reserved). Err: the
-/// turn must not be sent (limit reached and now paused, or already paused).
-///
-/// Security: checked BEFORE dispatch, so no prompt goes out over budget (CWE-400).
-pub(crate) fn reserve(state: &State<AppState>) -> Result<bool, String> {
-    let mut l = ledger(state)?;
-    let Some(led) = l.as_mut() else { return Ok(false) };
-    match led.reserve(ROOT) {
-        Ok(()) => Ok(true),
-        Err(e) => {
-            if matches!(e, BudgetError::Exhausted(_)) {
-                audit("budget", "reached");
-            }
-            Err(e.message().to_string())
-        }
-    }
-}
-
-/// The turn was refused before any answer: give the reserved turn back.
-pub(crate) fn release(state: &State<AppState>) {
-    if let Ok(mut l) = state.budget.lock() {
-        if let Some(led) = l.as_mut() {
-            let _ = led.release(ROOT);
-        }
-    }
-}
-
-/// The turn ran: count it with its (estimated) tokens and seconds. Pauses the budget when that reaches a limit.
-pub(crate) fn settle(state: &State<AppState>, tokens: u64, seconds: u64) {
-    if let Ok(mut l) = state.budget.lock() {
-        if let Some(led) = l.as_mut() {
-            if let Ok(Some(_)) = led.settle(ROOT, tokens, seconds) {
-                audit("budget", "reached");
-            }
-        }
-    }
 }

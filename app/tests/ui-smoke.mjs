@@ -411,6 +411,8 @@ exports.activate = async (ctx) => {
         case "scm_log": return scm.log;
         case "checkpoint_list": return scm.cps;
         case "checkpoint_create": { const c = { id: `176000000000${scm.cps.length}-0000000${scm.cps.length}`, commit: "c".repeat(40), head: "h".repeat(40), branch: "main", label: args.label, created_ms: 1760000000000 }; scm.cps.unshift(c); return c; }
+        case "checkpoint_auto_get": return scm.cpAuto === true;
+        case "checkpoint_auto_set": if (typeof args.on !== "boolean") throw "bad args"; scm.cpAuto = args.on; return scm.cpAuto;
         case "checkpoint_diff": return "diff --git a/src/orders.py b/src/orders.py\n-<img src=x onerror=\"window.__xss_cp=1\">\n";
         case "agent_locks_list": return JSON.parse(JSON.stringify(locks));
         case "agent_lock_force_unlock": {
@@ -830,6 +832,16 @@ try {
   await page.getByRole("region", { name: "Staged changes" }).getByText("Staged (0)").waitFor();
   check("after the commit the message box is empty and Staged is empty", (await page.getByLabel("Commit message").inputValue()) === "");
   // SHP-2 turn checkpoints in Source Control.
+  const cpAuto = page.getByRole("checkbox", { name: "Take checkpoints automatically around agent turns" });
+  await cpAuto.waitFor();
+  check("automatic checkpoints are off by default and nothing switches them on", !(await cpAuto.isChecked()) && (await page.evaluate(() => window.__calls)).every((c) => c.cmd !== "checkpoint_auto_set"));
+  check("the switch says that an unignored .env is copied into local Git storage", /unignored \.env/.test(await page.locator("#cp-auto-note").innerText()) && (await cpAuto.getAttribute("aria-describedby")) === "cp-auto-note");
+  await cpAuto.click();
+  await page.waitForFunction(() => window.__calls.some((c) => c.cmd === "checkpoint_auto_set" && c.args.on === true));
+  await page.waitForFunction(() => [...document.querySelectorAll("input[type=checkbox][aria-describedby=cp-auto-note]")].some((x) => x.checked && !x.disabled));
+  await cpAuto.click();
+  await page.waitForFunction(() => window.__calls.some((c) => c.cmd === "checkpoint_auto_set" && c.args.on === false));
+  check("the person switches automatic checkpoints on and off again", true);
   await page.getByLabel("Checkpoint label").fill("before <b>agent</b>");
   await page.getByRole("button", { name: "Take checkpoint" }).click();
   const cpRegion = page.getByRole("region", { name: "Checkpoints" });
