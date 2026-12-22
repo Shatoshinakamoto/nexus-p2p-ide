@@ -126,5 +126,5 @@ checkpoint listed); shell clippy and webview jobs: [`HistoryTest/runs/2026-12-22
 
 Automatic (2026-12-22): 2 core tests (opt-in, unchanged skipped, merge and non-git folder skipped, a cancelled one is not
 recorded; the person's own checkpoint survives 52 automatic ones) and 3 ui-smoke checks (off by default, warning tied to the
-switch, on and off). Full ci.yml replay: [`HistoryTest/runs/2026-12-22_080624Z_ide-app_9dafff9`](../../HistoryTest/runs/2026-12-22_080624Z_ide-app_9dafff9/RUN.md) (core 477 passed, 0 failed, 5 ignored; webview unit 19 passed; ui-smoke 197 passed, 0 failed).
+switch, on and off). Full ci.yml replay: [`HistoryTest/runs/2026-12-22_080837Z_ide-app_f10731d`](../../HistoryTest/runs/2026-12-22_080837Z_ide-app_f10731d/RUN.md) (core 492 passed, 0 failed, 6 ignored; webview unit 19 passed; ui-smoke 206 passed, 0 failed).
 Not tested: the shell's 10-second wait and background threads (compiled and clippy-clean only), Windows.

@@ -184,7 +184,7 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
 * 2026-12-22: SHP-1, SHP-2 and SHP-14 gaps closed in nexus-p2p-ide: the chat agent claims path locks (before each proposal
   and on Accept), automatic checkpoints around agent turns behind a per-folder switch (default off), and the budget hook
   moved to core and tested against an HTTP fake gateway (two counting faults fixed). Rows stay `[~]` for the engine and
-  TandemForge ports and budgets of Missions and plain chat. Evidence: nexus-p2p-ide `HistoryTest/runs/2026-12-22_080624Z_ide-app_9dafff9/`.
+  TandemForge ports and budgets of Missions and plain chat. Evidence: nexus-p2p-ide `HistoryTest/runs/2026-12-22_080837Z_ide-app_f10731d/`.
 
 ## 7. PC checks
 

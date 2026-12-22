@@ -109,4 +109,4 @@ them found two faults, now fixed with regression tests: a turn whose first step 
 later step was refused was given back for free, and only the first request's messages were counted, so text read by tools
 was free. Token figures are therefore higher than before for the same work. Reading the code also found a small race in
 `budget_set` (a turn starting at that moment could lose its reservation), fixed by order of locking, without a test.
-Full ci.yml replay: [`HistoryTest/runs/2026-12-22_080624Z_ide-app_9dafff9`](../../HistoryTest/runs/2026-12-22_080624Z_ide-app_9dafff9/RUN.md) (core 477 passed, 0 failed, 5 ignored; webview unit 19 passed; ui-smoke 197 passed, 0 failed).
+Full ci.yml replay: [`HistoryTest/runs/2026-12-22_080837Z_ide-app_f10731d`](../../HistoryTest/runs/2026-12-22_080837Z_ide-app_f10731d/RUN.md) (core 492 passed, 0 failed, 6 ignored; webview unit 19 passed; ui-smoke 206 passed, 0 failed).

@@ -144,5 +144,5 @@ second click; only that path is sent and the lease is gone); full ci.yml replay:
 
 Chat agent (2026-12-22): `core/tests/agent_turn.rs` (10) runs whole turns with the real client against an HTTP fake
 gateway: refusal text the model sees, parent-folder locks, release on success, error and Stop, no claims for refused
-paths, Accept refused and then allowed after an unlock, damaged table. Full ci.yml replay: [`HistoryTest/runs/2026-12-22_080624Z_ide-app_9dafff9`](../../HistoryTest/runs/2026-12-22_080624Z_ide-app_9dafff9/RUN.md)
-(core 477 passed, 0 failed, 5 ignored; webview unit 19 passed; ui-smoke 197 passed, 0 failed). Not tested: the Tauri command wrappers themselves (compiled and clippy-clean only), Windows.
+paths, Accept refused and then allowed after an unlock, damaged table. Full ci.yml replay: [`HistoryTest/runs/2026-12-22_080837Z_ide-app_f10731d`](../../HistoryTest/runs/2026-12-22_080837Z_ide-app_f10731d/RUN.md)
+(core 492 passed, 0 failed, 6 ignored; webview unit 19 passed; ui-smoke 206 passed, 0 failed). Not tested: the Tauri command wrappers themselves (compiled and clippy-clean only), Windows.

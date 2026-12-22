@@ -1,0 +1,1141 @@
+=== job core
+    Checking p2p-ide-core v0.1.0 (/home/user/nexus-p2p-ide/core)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 18.29s
+   Compiling p2p-ide-core v0.1.0 (/home/user/nexus-p2p-ide/core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 23.59s
+     Running unittests src/lib.rs (target/debug/deps/p2p_ide_core-e2eb98bad5a1ec7d)
+
+running 460 tests
+test accounts::tests::audiences_follow_the_go_rule ... ok
+test accounts::tests::home_addresses_are_allow_listed ... ok
+test accounts::tests::callback_checks_path_state_iss_and_duplicates ... ok
+test accounts::tests::an_edited_file_cannot_point_an_id_at_another_home ... ok
+test accounts::tests::pkce_is_s256_of_a_43_char_verifier_and_fresh_each_time ... ok
+test accounts::tests::query_codec_round_trips_and_refuses_bad_escapes ... ok
+test accounts::tests::token_errors_map_to_fixed_kinds ... ok
+test ade::tests::caps_hold ... ok
+test ade::tests::changing_command_voids_approval ... ok
+test ade::tests::credits_need_the_person_to_confirm ... ok
+test ade::tests::develop_export_maps_and_drops_approvals ... ok
+test ade::tests::digest_is_length_prefixed ... ok
+test accounts::tests::tokens_are_cached_rotation_is_stored_and_a_dead_session_signs_out ... ok
+test ade::tests::model_blocks_are_parsed_and_capped ... ok
+test ade::tests::model_cannot_approve_record_remove_or_set_instructions ... ok
+test ade::tests::model_summary_has_titles_only ... ok
+test ade::tests::model_cannot_finish_without_evidence ... ok
+test ade::tests::record_with_stale_digest_is_refused ... ok
+test ade::tests::rejects_bad_input ... ok
+test agent::tests::a_turn_keeps_distinct_licence_receipts_i8b ... ok
+test ade::tests::store_roundtrip_and_path_safety ... ok
+test agent::tests::a_turn_runs_tools_and_ends_with_text ... ok
+test agent::tests::a_turn_takes_a_call_written_as_text ... ok
+test agent::tests::a_turn_stops_at_the_step_budget_and_on_stop ... ok
+test agent::tests::calls_written_as_text_are_read_only_when_they_are_the_whole_reply ... ok
+test agent::tests::extra_tools_get_only_unknown_names_hx17 ... ok
+test agent::tests::multi_line_edits_match_windows_line_endings ... ok
+test agent::tests::read_tools_work_and_hide_secrets ... ok
+test agent::tests::edits_stay_pending_until_accepted ... ok
+test agent::tests::secrets_are_denied ... ok
+test agent::tests::run_tools_go_through_the_runner_only ... ok
+test agent::vectors::deny_and_norm_cases ... ok
+test agent::vectors::argument_cases ... ok
+test agent::vectors::rel_path_cases ... ok
+test agent::vectors::tool_defs_and_prompt_match ... ok
+test agent_locks::tests::atomic_claims_and_renewal ... ok
+test agent_locks::tests::deadlock_is_refused_with_the_cycle ... ok
+test agent_locks::tests::hostile_inputs_are_refused ... ok
+test agent_locks::tests::idle_expiry_and_turn_scope ... ok
+test agent_locks::tests::only_the_person_can_force_unlock ... ok
+test agent_locks::tests::path_rules ... ok
+test agent::vectors::edit_range_and_delta_cases ... ok
+test agent_locks::tests::starvation_barrier_blocks_newcomers_behind_an_older_waiter ... ok
+test agent_locks::tests::waiters_are_granted_fifo_on_release ... ok
+test audit_chain::tests::deleting_a_middle_record_is_detected ... ok
+test audit_chain::tests::empty_chain_verifies_as_zero ... ok
+test agent_locks::tests::persist_round_trip_and_refuse_tampered_tables ... ok
+test audit_chain::tests::file_round_trip_appends_and_verifies ... ok
+test audit_chain::tests::invalid_labels_are_rejected ... ok
+test audit_chain::tests::open_refuses_to_append_onto_a_broken_file ... ok
+test audit_chain::tests::open_refuses_when_only_the_tail_is_tampered ... ok
+test audit_chain::tests::recomputing_hash_after_tamper_still_breaks_the_link ... ok
+test audit_chain::tests::reordering_two_records_is_detected ... ok
+test audit_chain::tests::tampering_a_field_breaks_the_chain_at_that_record ... ok
+test bandwidth_fit_advisor::tests::ide_advisor_flags_ram_bandwidth_bottleneck ... ok
+test audit_chain::tests::well_formed_chain_verifies_fully ... ok
+test budgets::tests::children_share_the_root_ledger ... ok
+test budgets::tests::child_rules_and_overflow ... ok
+test budgets::tests::limit_pauses_before_dispatch_and_person_extends ... ok
+test budgets::tests::refused_delivery_costs_no_turn ... ok
+test budgets::tests::seconds_limit_and_manual_pause ... ok
+test chats::tests::bad_chats_and_ids_are_refused ... ok
+test chats::tests::save_redacts_secrets_from_messages_and_title ... ok
+test chats::tests::scopes_keep_workspaces_apart_and_hide_the_path ... ok
+test chats::tests::titles_and_previews_are_one_line_and_bounded ... ok
+test accounts::tests::loopback_wait_stops_on_cancel_and_deadline ... ok
+test accounts::tests::loopback_ignores_strangers_then_takes_the_code ... ok
+test checkpoints::tests::create_records_untracked_but_not_ignored_and_leaves_index_alone ... ok
+test checkpoints::tests::foreign_refs_under_prefix_are_ignored ... ok
+test checkpoints::tests::id_and_label_rules ... ok
+test chats::tests::save_list_load_search_delete ... ok
+test checkpoints::tests::automatic_checkpoints_are_opt_in_skip_unchanged_and_never_fail ... ok
+test checkpoints::tests::refuses_repository_without_commit ... ok
+test checkpoints::tests::restore_refuses_bad_ids_other_branches_and_merges ... ok
+test client::tests::a_pinned_ca_without_a_certificate_is_refused ... ok
+test client::tests::a_routing_refusal_becomes_a_fixed_message_and_other_400s_do_not_echo ... ok
+test client::tests::agent_step_sends_tools_and_returns_calls ... ok
+test client::tests::context_window_reads_api_show_hx13 ... ok
+test client::tests::licence_refusals_and_receipts_i8b ... ok
+test client::tests::model_lists_are_cleaned ... ok
+test client::tests::nexus_client_allows_keyless_loopback_and_omits_authorization ... ok
+test client::tests::nexus_fit_only_for_local_nexus_hx13 ... ok
+test client::tests::no_key_and_unreachable_gateways_fail_cleanly ... ok
+test client::tests::real_nexus_fit_hx13 ... ok
+test client::tests::real_relay_round_trip_hx16 ... ok
+test client::tests::requests_are_checked_before_sending ... ok
+test client::tests::routing_headers_are_sent_only_when_chosen ... ok
+test client::tests::served_engine_comes_from_the_last_chunk_hx12 ... ok
+test client::tests::settings_share_relay_calls_hx16 ... ok
+test client::tests::sse_lines_parse_to_fixed_items ... ok
+test client::tests::status_codes_map_to_fixed_errors_and_redirects_are_not_followed ... ok
+test client::tests::stream_reader_collects_stops_and_caps ... ok
+test client::tests::streamed_tool_calls_are_assembled_by_index ... ok
+test client::tests::streams_a_chat_from_a_fake_gateway_with_the_key_in_the_header ... ok
+test codexbox::tests::helper_command_line_matches_the_documented_one ... ok
+test codexbox::tests::helper_is_pinned_and_refused_when_changed_writable_or_inside_the_folder ... ok
+test codexbox::tests::hostile_paths_cannot_become_profile_syntax ... ok
+test codexbox::tests::linux_path_runs_through_the_pinned_helper_and_keeps_secrets_out ... ok
+test codexbox::tests::macos_path_calls_sandbox_exec_with_the_generated_profile ... ok
+test codexbox::tests::off_by_default_nothing_runs ... ok
+test codexbox::tests::profile_is_constant_deny_default_and_has_no_network ... ok
+test codexbox::tests::remote_backend_choice_is_an_allow_list ... ok
+test codexbox::tests::settings_default_off_and_are_checked ... ok
+test checkpoints::tests::list_diff_and_restore_round_trip ... ok
+test collab_session_engine::tests::collab_room_auth_merge_approvals_logs_and_endpoint_ssrf_guard ... ok
+test command_risk::tests::build_and_test_tooling_is_low ... ok
+test command_risk::tests::destructive_filesystem_is_high ... ok
+test command_risk::tests::empty_argv_is_medium_not_low ... ok
+test command_risk::tests::git_history_rewrite_is_high_plain_push_is_low ... ok
+test command_risk::tests::interpreter_on_a_script_is_medium ... ok
+test command_risk::tests::level_ordering_and_badges ... ok
+test command_risk::tests::no_panic_on_hostile_or_huge_input ... ok
+test command_risk::tests::package_install_is_medium ... ok
+test command_risk::tests::privilege_escalation_is_high ... ok
+test command_risk::tests::read_only_tools_are_low ... ok
+test command_risk::tests::reasons_are_deduplicated_and_messages_present ... ok
+test command_risk::tests::remote_fetch_is_high_network_is_medium ... ok
+test command_risk::tests::secret_exposure_flagged ... ok
+test command_risk::tests::shell_and_eval_are_high ... ok
+test command_risk::tests::unknown_program_is_at_least_medium_fail_safe ... ok
+test community::tests::listings_keep_allow_listed_fields_only ... ok
+test community::tests::search_paths_are_encoded_and_checked ... ok
+test community_publish::tests::findings_are_placed_by_line_without_text ... ok
+test community_publish::tests::form_fields_are_allow_listed ... ok
+test community_publish::tests::names_that_look_like_options_or_escape_are_refused ... ok
+test community_publish::tests::path_lookup_skips_relative_entries_and_reports_missing ... ok
+test community_publish::tests::second_look_blocks_known_shapes_and_ignores_markers ... ok
+test community_publish::tests::tool_errors_become_fixed_text ... ok
+test container::tests::images_follow_the_framework_and_unknown_ones_are_refused ... ok
+test container::tests::run_arguments_are_locked_down ... ok
+test context::tests::estimate_is_about_four_chars_per_token ... ok
+test context::tests::fit_answer_is_allow_listed ... ok
+test context::tests::reads_num_ctx_then_largest_context_length ... ok
+test context::tests::refuses_bad_keys_values_and_sizes ... ok
+test dev_orch::tests::board_and_routing_calls_go_to_the_loopback_sidecar_with_the_admin_key ... ok
+test dev_orch::tests::default_is_off_and_caps_only_go_down ... ok
+test dev_orch::tests::peer_ids_and_setup_pages_are_allow_listed ... ok
+test dev_orch::tests::sidecar_environment_is_locked_down ... ok
+test dev_orch::tests::sidecar_starts_pinned_program_with_cleared_environment_and_stops ... ok
+test dev_orch::tests::slot_board_is_read_defensively ... ok
+test discovery::tests::api_origin_only_takes_an_origin ... ok
+test discovery::tests::directories_are_checked_and_saved ... ok
+test discovery::tests::public_only_never_connects_to_loopback ... ok
+test discovery::tests::strict_json_refuses_duplicates_and_floats ... ok
+test discovery::tests::urls_refuse_private_and_tricky_hosts ... ok
+test ecosystem_and_discovery::tests::ide_ecosystem_tools_and_failsafe_gateway_discovery ... ok
+test edit_hunks::tests::accept_hunks_writes_merge_and_undo_restores ... ok
+test edit_hunks::tests::apply_all_reproduces_after_and_apply_none_reproduces_before ... ok
+test edit_hunks::tests::applying_one_of_two_hunks_takes_only_that_change ... ok
+test edit_hunks::tests::identical_text_has_no_hunks ... ok
+test edit_hunks::tests::large_middle_degrades_to_one_hunk_but_stays_lossless ... ok
+test edit_hunks::tests::separate_edits_become_separate_hunks ... ok
+test edit_hunks::tests::snapshot_store_is_bounded_by_count ... ok
+test edit_hunks::tests::split_keep_is_lossless ... ok
+test edit_hunks::tests::undo_refuses_when_file_changed_after_accept ... ok
+test electron_host::tests::classify_and_scan_native_modules ... ok
+test electron_host::tests::download_checks_the_hash ... ok
+test electron_host::tests::ensure_installed_downloads_once_and_needs_the_program ... ok
+test electron_host::tests::launcher_adds_only_run_as_node ... ok
+test electron_host::tests::pins_are_well_formed_and_cover_the_server_platforms ... ok
+test electron_host::tests::switch_is_off_by_default_and_only_on_means_on ... ok
+test electron_host::tests::unpack_keeps_files_skips_the_setuid_helper_and_refuses_bad_entries ... ok
+test exec_receipt::tests::a_record_signed_by_another_key_is_rejected_when_pinned ... ok
+test exec_receipt::tests::append_then_reopen_verifies_and_chains ... ok
+test exec_receipt::tests::command_secrets_are_redacted_and_control_chars_stripped ... ok
+test exec_receipt::tests::deleting_a_middle_record_breaks_the_chain ... ok
+test exec_receipt::tests::empty_archive_tip_is_genesis_and_verifies ... ok
+test exec_receipt::tests::forged_signer_id_not_matching_the_key_is_rejected ... ok
+test exec_receipt::tests::invalid_outcome_is_rejected_before_append ... ok
+test exec_receipt::tests::key_file_is_persisted_and_reused ... ok
+test exec_receipt::tests::output_is_stored_only_as_a_digest ... ok
+test exec_receipt::tests::oversized_or_malformed_lines_are_rejected ... ok
+test exec_receipt::tests::reordering_records_breaks_the_chain ... ok
+test exec_receipt::tests::signature_verifies_under_the_recorded_key ... ok
+test exec_receipt::tests::symlinked_key_path_is_refused ... ok
+test exec_receipt::tests::tampering_with_an_outcome_breaks_verification ... ok
+test ext_detail::tests::browse_builds_safe_urls ... ok
+test ext_detail::tests::fetch_checks_names_and_errors ... ok
+test ext_detail::tests::links_are_strict ... ok
+test ext_detail::tests::parses_and_cleans ... ok
+test ext_detail::tests::recommend_is_offline_and_capped ... ok
+test ext_net::tests::calls_carry_bodies_as_base64 ... ok
+test ext_net::tests::methods_and_headers_are_checked ... ok
+test ext_net::tests::only_public_https_hosts ... ok
+test ext_net::tests::redirects_are_checked_each_time ... ok
+test extension_lockfile::tests::diff_reports_satisfied_missing_version_and_hash ... ok
+test extension_lockfile::tests::exact_reproduction_is_reproduced_with_no_findings ... ok
+test extension_lockfile::tests::from_installed_pins_version_and_hash_and_sorts ... ok
+test extension_lockfile::tests::hash_compare_is_case_insensitive ... ok
+test extension_lockfile::tests::install_plan_pins_exact_versions ... ok
+test extension_lockfile::tests::local_and_hashless_installs_are_skipped_not_pinned ... ok
+test extension_lockfile::tests::parse_rejects_bad_schema_fields_and_duplicates ... ok
+test extension_lockfile::tests::parse_rejects_unknown_fields_and_oversize ... ok
+test extension_lockfile::tests::roundtrip_through_json_parses_and_validates ... ok
+test extension_lockfile::tests::skipped_local_is_not_counted_as_extra ... ok
+test extensions::tests::input_allow_lists ... ok
+test extensions::tests::installs_a_local_vsix_marked_unverified_hx8 ... ok
+test extensions::tests::installs_a_signed_declarative_extension_and_reads_its_files ... ok
+test extensions::tests::live_open_vsx_install ... ignored
+test extensions::tests::read_file_cannot_leave_the_extension ... ok
+test extensions::tests::refuses_a_bad_or_missing_signature ... ok
+test extensions::tests::refuses_a_changed_file ... ok
+test extensions::tests::refuses_a_manifest_for_another_extension ... ok
+test extensions::tests::refuses_node_extensions_and_installs_web_ones ... ok
+test extensions::tests::refuses_zip_slip_and_leaves_nothing ... ok
+test extensions::tests::search_parses_and_drops_bad_rows ... ok
+test file_index::tests::anchored_pattern_matches_only_at_root ... ok
+test file_index::tests::basename_glob_matches_at_any_depth ... ok
+test file_index::tests::blank_lines_and_comments_compile_to_nothing ... ok
+test file_index::tests::char_class_ranges_and_negation ... ok
+test file_index::tests::directory_only_pattern_does_not_match_a_file ... ok
+test file_index::tests::doublestar_cap_rejects_overlong_pattern ... ok
+test file_index::tests::escaped_hash_is_a_literal_not_a_comment ... ok
+test file_index::tests::hostile_star_pattern_does_not_hang ... ok
+test file_index::tests::index_prunes_git_and_ignored_dirs_and_honours_nested_gitignore ... ok
+test file_index::tests::index_respects_file_cap ... ok
+test file_index::tests::leading_doublestar_matches_any_depth ... ok
+test file_index::tests::middle_doublestar_matches_zero_or_more_dirs ... ok
+test file_index::tests::negation_reincludes_in_same_scope ... ok
+test file_index::tests::nested_gitignore_does_not_leak_to_siblings ... ok
+test file_index::tests::trailing_doublestar_matches_subtree_root_and_children ... ok
+test file_index::tests::trailing_unescaped_space_is_trimmed_but_escaped_space_kept ... ok
+test folder_explain::tests::counts_languages_folders_manifests_and_docs ... ok
+test folder_explain::tests::prompt_fences_data_and_never_names_secret_files ... ok
+test folder_explain::tests::readme_excerpt_is_capped ... ok
+test gateway_vectors::model_cases ... ok
+test gateway_vectors::sse_cases ... ok
+test gateway_vectors::status_cases ... ok
+test gateway_vectors::url_name_and_key_cases ... ok
+test gateways::account_link_tests::a_gateway_links_to_an_account_but_tandemforge_never_does ... ok
+test gateways::account_link_tests::nexus_entries_stay_on_loopback_without_accounts_or_dev_flag ... ok
+test gateways::tandemforge_tests::one_tandemforge_entry_on_loopback_with_its_code_in_the_keychain ... ok
+test gateways::tests::add_list_activate_remove_keeps_keys_out_of_the_file ... ok
+test gateways::tests::an_edited_file_with_a_bad_url_is_refused ... ok
+test gateways::tests::error_messages_carry_no_input ... ok
+test gateways::tests::names_keys_and_cas_are_checked ... ok
+test gateways::tests::setup_folder_gives_port_and_ca_but_never_secrets ... ok
+test gateways::tests::urls_are_allow_listed ... ok
+test gwapi::tests::errors_use_fixed_messages_only ... ok
+test gwapi::tests::paths_are_encoded_and_names_checked ... ok
+test jarvis_and_openbot_ide::tests::ide_jarvis_wake_captions_openbot_staff_slot_and_persistence ... ok
+test licence::tests::project_view_keeps_allow_listed_tokens_hx9 ... ok
+test licence::tests::real_gateway_project_licence_hx9 ... ok
+test licence::tests::receipts_are_allow_listed ... ok
+test licence::tests::refusals_map_codes_not_text ... ok
+test licence::tests::shared_vectors ... ok
+test codexbox::tests::time_limit_kills_the_group ... ok
+test localbox::tests::the_seccomp_program_is_well_formed ... ok
+test long_run::tests::cursors_never_go_back_and_are_capped ... ok
+test long_run::tests::events ... ok
+test long_run::tests::plans ... ok
+test long_run::tests::run_plans ... ok
+test long_run::tests::safe_text_strips_bidi_and_controls ... ok
+test long_run::tests::tool_lanes ... ok
+test mcp_tools::tests::agent_defs_offer_read_only_tools_only_hx17 ... ok
+test mcp_tools::tests::execute_refuses_bad_input_before_io_hx17 ... ok
+test mcp_tools::tests::execute_sends_only_fixed_fields_hx17 ... ok
+test mcp_tools::tests::listing_keeps_allow_listed_fields_only_hx17 ... ok
+test mcp_tools::tests::long_lists_are_cut_and_marked_hx17 ... ok
+test mcp_tools::tests::non_loopback_is_refused_before_io_hx17 ... ok
+test mcp_tools::tests::reads_a_fake_proxy_with_get_only_hx17 ... ok
+test mcp_tools::tests::real_proxy_execute_hx17 ... ok
+test mcp_tools::tests::real_proxy_listing_hx17 ... ok
+test mcp_tools::tests::results_map_statuses_and_held_calls_hx17 ... ok
+test mcp_tools::tests::statuses_map_to_views_hx17 ... ok
+test mission_snapshot::tests::a_file_the_mission_deleted_is_recreated ... ok
+test mission_snapshot::tests::capture_then_restore_reverts_mission_edits ... ok
+test mission_snapshot::tests::capture_tree_scans_the_workspace ... ok
+test mission_snapshot::tests::created_files_are_reported_not_deleted ... ok
+test mission_snapshot::tests::non_text_file_is_skipped_as_binary ... ok
+test mission_snapshot::tests::restore_reports_conflict_is_impossible_here_but_recreate_handles_race_absent ... ok
+test mission_snapshot::tests::unchanged_files_are_not_rewritten ... ok
+test nexus::tests::ports_and_engine_urls_are_checked ... ok
+test nexus::tests::probes_proxy_and_runtime_and_refuses_wrong_service ... ok
+test nexus::tests::studio_settings_normalizes_loopback_and_refuses_links_and_remotes ... ok
+test nexus_node::tests::refuses_non_loopback_and_reads_a_fake_runtime_with_get_only ... ok
+test nexus_node::tests::swarm_view_keeps_only_allow_listed_fields ... ok
+test nexus_node::tests::training_view_handles_token_caps_and_errors ... ok
+test node_host::tests::download_needs_the_pinned_hash ... ok
+test node_host::tests::editor_folder_drops_the_verbatim_prefix_and_refuses_shares ... ok
+test node_host::tests::env_and_port_parsing ... ok
+test node_host::tests::pins_fail_closed_and_check_shape ... ok
+test node_host::tests::stage_copies_only_enabled_node_extensions ... ok
+test node_host::tests::start_needs_trust_and_passes_no_secrets ... ok
+test node_host::tests::trust_is_per_canonical_folder ... ok
+test node_host::tests::unpack_refuses_unsafe_entries ... ok
+test polyglot_lan_and_autopilot::tests::ide_polyglot_lan_and_unattended_autopilot_gate ... ok
+test precommit_secret_scan:[REDACTED:secret] ... ok
+test precommit_secret_scan:[REDACTED:secret] ... ok
+test precommit_secret_scan:[REDACTED:secret] ... ok
+test precommit_secret_scan:[REDACTED:secret] ... ok
+test localbox::tests::local_runs_are_confined ... ok
+test precommit_secret_scan:[REDACTED:secret] ... ok
+test precommit_secret_scan:[REDACTED:secret] ... ok
+test precommit_secret_scan:[REDACTED:secret] ... ok
+test precommit_secret_scan:[REDACTED:secret] ... ok
+test profile::tests::default_profile_is_empty ... ok
+test profile::tests::full_profile_is_normalised ... ok
+test profile::tests::hostile_links_are_refused ... ok
+test profile::tests::preset_gets_settings_checks ... ok
+test profile::tests::schema_limits_and_unknown_fields ... ok
+test projects::tests::acceptance_checks_are_strict ... ok
+test projects::tests::checkpoints_are_read_and_checked ... ok
+test projects::tests::downloads_must_match_their_digest_and_be_text ... ok
+test projects::tests::gateway_paths_follow_the_grammar ... ok
+test projects::tests::gateway_views_are_cleaned_and_capped ... ok
+test projects::tests::links_are_saved_per_folder_and_gateway ... ok
+test projects::tests::push_and_pull_plans_compare_digests ... ok
+test projects::tests::push_keeps_secrets_and_odd_names_home ... ok
+test projects::vectors::acceptance_checks ... ok
+test projects::vectors::error_codes ... ok
+test projects::vectors::grammar_ids_encoding_and_names ... ok
+test projects::vectors::push_and_pull_plans ... ok
+test projects::vectors::view_shapes ... ok
+test review_notes::tests::busy_agent_gets_a_withdrawable_batch ... ok
+test review_notes::tests::delivery_rules ... ok
+test review_notes::tests::hostile_file_line_cannot_close_the_fence ... ok
+test review_notes::tests::inputs_are_checked ... ok
+test review_notes::tests::notes_become_one_prompt_then_only_new_or_edited ... ok
+test routing::vectors::header_and_label_cases ... ok
+test routing::vectors::policy_cases ... ok
+test routing::vectors::refusal_cases ... ok
+test routing::vectors::route_cases ... ok
+test routing::vectors::store_round_trip_and_clear ... ok
+test routing_pages::tests::admin_answers_are_read_defensively ... ok
+test routing_pages::tests::decider_url_is_loopback_only ... ok
+test routing_pages::tests::dry_run_body_is_checked ... ok
+test routing_pages::tests::parse_is_closed_and_size_capped ... ok
+test routing_pages::tests::presets_are_valid_and_round_trip ... ok
+test routing_pages::tests::validation_matches_the_gateway_rules ... ok
+test runner::tests::gateway_answers_are_cleaned_and_capped ... ok
+test runner::tests::requests_are_checked ... ok
+test runner::tests::words_split_like_the_missions_view ... ok
+test sbom::tests::a_flipped_statement_byte_breaks_the_signature ... ok
+test sbom::tests::a_tampered_subject_file_fails_the_content_check ... ok
+test sbom::tests::bad_digest_and_bad_purl_are_rejected ... ok
+test sbom::tests::cyclonedx_output_is_valid_json_with_expected_shape ... ok
+test sbom::tests::latest_version_is_rejected ... ok
+test sbom::tests::load_or_create_persists_one_identity ... ok
+test sbom::tests::local_unverified_extension_has_no_hash_or_purl ... ok
+test sbom::tests::missing_subject_file_is_reported_not_matched ... ok
+test sbom::tests::parse_rejects_wrong_schema_and_oversize ... ok
+test sbom::tests::purl_segment_escapes_unsafe_characters ... ok
+test sbom::tests::sbom_from_extensions_is_sorted_and_pins_registry_hashes ... ok
+test sbom::tests::sign_verify_roundtrip_ok ... ok
+test sbom::tests::statement_with_no_subject_is_refused ... ok
+test sbom::tests::subject_for_file_rejects_traversal ... ok
+test sbom::tests::swapped_embedded_key_is_rejected_even_with_matching_sig ... ok
+test sbom::tests::verify_fails_against_a_different_key ... ok
+test sbom_cli::tests::attest_rejects_a_traversal_artifact_path ... ok
+test sbom_cli::tests::attest_then_verify_roundtrip_ok ... ok
+test sbom_cli::tests::attest_with_no_artifacts_is_a_usage_error ... ok
+test sbom_cli::tests::flags_missing_value_is_usage_error ... ok
+test sbom_cli::tests::run_attest_and_verify_via_argv ... ok
+test sbom_cli::tests::run_unknown_subcommand_exits_2 ... ok
+test sbom_cli::tests::verify_fails_after_an_artifact_is_tampered ... ok
+test sbom_cli::tests::verify_fails_against_a_wrong_key ... ok
+test scm::tests::checkpoint_patches_are_checked_and_cut_to_the_diff ... ok
+test scm::tests::log_is_parsed_and_cleaned ... ok
+test precommit_secret_scan:[REDACTED:secret] ... ok
+test scm::tests::real_git_applies_an_agent_checkpoint ... ok
+test scm::tests::repository_settings_that_run_programs_are_refused ... ok
+test scm::tests::status_is_parsed_and_odd_paths_get_no_actions ... ok
+test secret_redactor:[REDACTED:secret] ... ok
+test secret_redactor:[REDACTED:secret] ... ok
+test secret_redactor:[REDACTED:secret] ... ok
+test secret_redactor:[REDACTED:secret] ... ok
+test secret_redactor:[REDACTED:secret] ... ok
+test secret_redactor:[REDACTED:secret] ... ok
+test secret_redactor:[REDACTED:secret] ... ok
+test secret_redactor:[REDACTED:secret] ... ok
+test secret_redactor:[REDACTED:secret] ... ok
+test secret_redactor:[REDACTED:secret] ... ok
+test secret_redactor:[REDACTED:secret] ... ok
+test secret_redactor:[REDACTED:secret] ... ok
+test secret_redactor:[REDACTED:secret] ... ok
+test secret_redactor:[REDACTED:secret] ... ok
+test settings_io::tests::export_has_no_secrets_ids_or_local_engines_and_round_trips ... ok
+test settings_io::tests::hostile_bundles_are_refused ... ok
+test settings_share::tests::code_parse_display_and_lookup_id_match_nexus_rules ... ok
+test settings_share::tests::print_envelope_for_cross_check ... ignored
+test settings_share::tests::revoke_tokens_hash_like_the_relay_expects ... ok
+test settings_share::tests::seal_open_round_trip_and_tamper_checks ... ok
+test startup_integrity::tests::a_changed_file_is_detected ... ok
+test startup_integrity::tests::a_missing_file_is_detected ... ok
+test startup_integrity::tests::build_sign_verify_roundtrip_ok ... ok
+test startup_integrity::tests::oversize_file_is_reported_not_loaded ... ok
+test startup_integrity::tests::parse_rejects_oversize_bad_schema_and_duplicates ... ok
+test startup_integrity::tests::regenerated_baseline_by_attacker_key_is_rejected_against_trusted_key ... ok
+test startup_integrity::tests::report_lists_every_problem_at_once ... ok
+test startup_integrity::tests::signature_from_the_wrong_key_is_rejected ... ok
+test startup_integrity::tests::symlinked_critical_file_is_unreadable_not_matched ... ok
+test startup_integrity::tests::tampering_with_an_entry_after_signing_breaks_the_signature ... ok
+test startup_integrity::tests::traversal_and_absolute_paths_are_rejected ... ok
+test store::tests::files_are_owner_only_and_links_refused ... ok
+test store::tests::ids_are_unique_and_checked ... ok
+test store::tests::write_read_replace_and_caps ... ok
+test stun_collab::tests::real_udp_rfc5389_stun_binding_loopback_and_room_persistence ... ok
+test stun_collab::tests::stun_room_advert_routes_invite_and_carries_no_password_secret ... ok
+test supply_chain_gate::tests::advisory_db_integrity_is_verified ... ok
+test supply_chain_gate::tests::advisory_summary_cannot_inject_control_characters ... ok
+test supply_chain_gate::tests::cve_gate_flags_vulnerable_cargo_version_and_clears_fixed_one ... ok
+test supply_chain_gate::tests::cve_gate_is_failclosed_on_unparseable_versions ... ok
+test supply_chain_gate::tests::cve_gate_matches_npm_all_versions_and_ignores_other_ecosystem ... ok
+test supply_chain_gate::tests::download_pipe_bypasses_from_the_audit_are_all_caught ... ok
+test supply_chain_gate::tests::flags_supply_chain_and_container_violations_and_passes_clean_code ... ok
+test supply_chain_gate::tests::pem_private_key_variants_are_flagged ... ok
+test supply_chain_gate::tests::range_matching_semantics ... ok
+test supply_chain_gate::tests::version_parsing_and_ordering ... ok
+test swarm_arena::tests::arena_ranks_clean_passing_candidate_first_and_disqualifies_unsafe_patch ... ok
+test symbol_outline::tests::fns_is_not_fn ... ok
+test symbol_outline::tests::go_func_method_and_type ... ok
+test symbol_outline::tests::jsts_class_methods_and_arrow_const ... ok
+test symbol_outline::tests::jsts_template_literal_ignored ... ok
+test symbol_outline::tests::keyword_inside_string_or_comment_is_not_a_symbol ... ok
+test symbol_outline::tests::language_from_path_maps_extensions ... ok
+test symbol_outline::tests::line_numbers_are_one_based_and_exact ... ok
+test scm::tests::real_git_round_trip_without_hooks ... ok
+test symbol_outline::tests::pathological_all_braces_is_bounded_and_terminates ... ok
+test symbol_outline::tests::python_nests_methods_by_indentation ... ok
+test symbol_outline::tests::python_triple_quoted_docstring_is_ignored ... ok
+test symbol_outline::tests::rust_block_comment_spanning_lines_is_ignored ... ok
+test symbol_outline::tests::rust_impl_nests_methods_under_impl ... ok
+test symbol_outline::tests::rust_impl_trait_for_type_names_the_type ... ok
+test symbol_outline::tests::rust_raw_string_contents_ignored ... ok
+test symbol_outline::tests::unterminated_string_does_not_swallow_following_lines ... ok
+test tandemforge::tests::codes_and_urls ... ok
+test tandemforge::tests::data_dirs_per_os ... ok
+test tandemforge::tests::reads_the_port_strictly ... ok
+test testparse::tests::frameworks_match_the_gateway ... ok
+test testparse::tests::hostile_output_is_bounded ... ok
+test testparse::tests::summaries_are_read ... ok
+test time_travel_bisector::tests::uide3_autobisect_and_uide6_zero_trust_extension_manifest ... ok
+test uacl_opt_in::tests::ide_uacl_granular_opt_in_all_warning_and_atomic_store_persistence ... ok
+test universal_matrix::tests::verifies_all_622200_nexus_p2p_ide_universal_goals ... ok
+test workspace::tests::create_new_file_only_in_existing_folder ... ok
+test workspace::tests::error_messages_never_contain_paths ... ok
+test workspace::tests::folder_swapped_for_a_link_after_open_is_still_refused ... ok
+test workspace::tests::listing_is_sorted_folders_first ... ok
+test workspace::tests::name_is_folder_name_only ... ok
+test workspace::tests::open_refuses_relative_missing_file_and_root ... ok
+test workspace::tests::read_and_save_with_version_check ... ok
+test workspace::tests::search_finds_plain_text_and_skips_build_folders ... ok
+test workspace::tests::size_and_text_limits ... ok
+test workspace::tests::symlink_out_of_workspace_is_refused ... ok
+test workspace::tests::traversal_and_odd_paths_are_refused ... ok
+test workspace::tests::workspace_follows_its_folder_when_it_is_renamed ... ok
+test workspace_lock::tests::clock_going_backwards_never_makes_a_lease_stale ... ok
+test workspace_lock::tests::corrupt_lease_file_is_treated_as_stale ... ok
+test workspace_lock::tests::different_folders_get_independent_leases ... ok
+test workspace_lock::tests::first_window_acquires_and_second_is_busy ... ok
+test workspace_lock::tests::release_lets_another_window_in_immediately ... ok
+test workspace_lock::tests::renew_after_takeover_reports_busy ... ok
+test workspace_lock::tests::renew_keeps_lease_live_and_blocks_takeover ... ok
+test workspace_lock::tests::same_window_can_reacquire ... ok
+test workspace_lock::tests::stale_lease_is_taken_over_after_ttl ... ok
+test workspace_lock::tests::window_id_is_128_bits_of_hex_and_unique ... ok
+test symbol_outline::tests::oversized_input_is_truncated_not_rejected ... ok
+test checkpoints::tests::automatic_checkpoints_do_not_push_out_the_persons_own ... ok
+test checkpoints::tests::keeps_newest_fifty_per_branch ... ok
+
+test result: ok. 458 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 20.01s
+
+     Running unittests src/bin/nexus-sbom.rs (target/debug/deps/nexus_sbom-8e8b8029277a795e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/a2a.rs (target/debug/deps/a2a-128cbb866a9ab92e)
+
+running 6 tests
+test address_rules ... ok
+test allow_list_round_trip_and_fail_closed ... ok
+test request_shapes ... ok
+test go_signed_card_verifies ... ok
+test dispatch_end_to_end_and_fail_closed ... ok
+test hub_directory_is_verified_before_adoption ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/agent_turn.rs (target/debug/deps/agent_turn-e258fab24910edf4)
+
+running 10 tests
+test a_turn_refused_after_a_tool_step_is_still_spent ... ok
+test a_refused_turn_gives_the_reservation_back ... ok
+test a_turn_is_reserved_then_settled_and_the_limit_stops_the_next_one_before_dispatch ... ok
+test a_damaged_lock_table_does_not_stop_the_work ... ok
+test stop_settles_the_turn_and_releases_its_locks ... ok
+test accepting_a_change_claims_the_path_for_the_write ... ok
+test another_agents_path_is_refused_with_a_reason_the_model_sees ... ok
+test paths_the_tools_refuse_never_reach_the_lock_table ... ok
+test without_a_budget_nothing_is_counted_and_locks_still_work ... ok
+test text_read_by_tools_counts_and_the_person_extends ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/community.rs (target/debug/deps/community-14334b3828605c00)
+
+running 3 tests
+test install_checks_every_file_and_never_overwrites ... ok
+test matching_package_installs_text_files_only_once ... ok
+test real_manifests_verify ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/community_publish.rs (target/debug/deps/community_publish-134bce56369dec05)
+
+running 9 tests
+test a_secret_the_packer_missed_blocks_the_publish ... ok
+test a_program_that_lies_about_the_package_is_refused ... ok
+test real_nexus_share_end_to_end ... ignored, needs NEXUS_SHARE_BIN, a built nexus-share
+test a_draft_changed_after_the_review_is_refused ... ok
+test listing_sends_the_exact_manifest_of_a_known_package_only ... ok
+test output_time_and_program_are_bounded ... ok
+test review_names_places_and_never_the_secret ... ok
+test sources_must_be_plain_paths_inside_the_folder_without_links ... ok
+test the_program_is_chosen_safely ... ok
+
+test result: ok. 8 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.22s
+
+     Running tests/discovery.rs (target/debug/deps/discovery-363071d5758f7191)
+
+running 5 tests
+test bad_directories_are_skipped_without_fetching ... ok
+test forged_probe_gives_no_latency ... ok
+test tampering_and_bad_fields_are_refused ... ok
+test listing_verifies_dedupes_probes_and_counts_rejections ... ok
+test shared_vectors_verify_like_the_node ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/nexus_engine.rs (target/debug/deps/nexus_engine-8b70a468a4b7dad2)
+
+running 1 test
+test ide_core_uses_real_nexus_proxy_and_runtime ... ignored, needs running nexus-proxy and nexus-runtime backends; run via scripts/live_nexus_e2e.py
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/node_host_real.rs (target/debug/deps/node_host_real-4a506419513c5a1c)
+
+running 1 test
+test the_pinned_server_downloads_starts_and_needs_its_token ... ignored, downloads the real pinned server (about 90 MB); run on the PC
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/projects.rs (target/debug/deps/projects-efebefc732850800)
+
+running 2 tests
+test a_commit_on_a_changed_project_is_refused_not_overwritten ... ok
+test push_sends_the_folder_without_secrets_and_pull_brings_changes_for_review ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/tandemforge_engine.rs (target/debug/deps/tandemforge_engine-fcadb6e2e2cf37be)
+
+running 1 test
+test ide_core_uses_tandemforge_as_its_engine ... ignored, needs a running TandemForge backend; see the file header
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests p2p_ide_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== job shell
+    Checking p2p-ide-core v0.1.0 (/home/user/nexus-p2p-ide/core)
+    Checking p2p-ide v0.1.0 (/home/user/nexus-p2p-ide/app/src-tauri)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 17.26s
+=== job webview
+
+added 121 packages, and audited 129 packages in 16s
+
+13 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+> p2p-ai-ide@0.1.0 test
+> node --test tests/*.test.ts
+
+TAP version 13
+# Subtest: peer ids are 40 hex digits only
+ok 1 - peer ids are 40 hex digits only
+  ---
+  duration_ms: 1.151633
+  type: 'test'
+  ...
+# Subtest: host names refuse shell and URL characters
+ok 2 - host names refuse shell and URL characters
+  ---
+  duration_ms: 0.283596
+  type: 'test'
+  ...
+# Subtest: sha256 and clean absolute paths
+ok 3 - sha256 and clean absolute paths
+  ---
+  duration_ms: 0.226289
+  type: 'test'
+  ...
+# Subtest: ports
+ok 4 - ports
+  ---
+  duration_ms: 0.102176
+  type: 'test'
+  ...
+# Subtest: slot caps can only be lowered
+ok 5 - slot caps can only be lowered
+  ---
+  duration_ms: 2.377092
+  type: 'test'
+  ...
+# Subtest: settings and codex pin problems
+ok 6 - settings and codex pin problems
+  ---
+  duration_ms: 0.215833
+  type: 'test'
+  ...
+# Subtest: shellLine quotes so a pasted line cannot carry a second command
+ok 7 - shellLine quotes so a pasted line cannot carry a second command
+  ---
+  duration_ms: 0.154204
+  type: 'test'
+  ...
+# Subtest: poolLine
+ok 8 - poolLine
+  ---
+  duration_ms: 0.133665
+  type: 'test'
+  ...
+# Subtest: routing names and models
+ok 9 - routing names and models
+  ---
+  duration_ms: 0.933954
+  type: 'test'
+  ...
+# Subtest: combo problems and edits
+ok 10 - combo problems and edits
+  ---
+  duration_ms: 0.826933
+  type: 'test'
+  ...
+# Subtest: addCombo stops at the combo limit
+ok 11 - addCombo stops at the combo limit
+  ---
+  duration_ms: 0.183375
+  type: 'test'
+  ...
+# Subtest: baseName and dirName split on /
+ok 12 - baseName and dirName split on /
+  ---
+  duration_ms: 0.906024
+  type: 'test'
+  ...
+# Subtest: crumbs
+ok 13 - crumbs
+  ---
+  duration_ms: 0.669656
+  type: 'test'
+  ...
+# Subtest: languageFor maps extensions and names
+ok 14 - languageFor maps extensions and names
+  ---
+  duration_ms: 0.13311
+  type: 'test'
+  ...
+# Subtest: sizeLabel
+ok 15 - sizeLabel
+  ---
+  duration_ms: 0.139777
+  type: 'test'
+  ...
+# Subtest: minorOf keeps major.minor
+ok 16 - minorOf keeps major.minor
+  ---
+  duration_ms: 2.740632
+  type: 'test'
+  ...
+# Subtest: minorOf refuses what isn't a version
+ok 17 - minorOf refuses what isn't a version
+  ---
+  duration_ms: 0.207086
+  type: 'test'
+  ...
+# Subtest: sameMinor matches only the same minor version
+ok 18 - sameMinor matches only the same minor version
+  ---
+  duration_ms: 0.213245
+  type: 'test'
+  ...
+# Subtest: sameMinor fails closed on bad input
+ok 19 - sameMinor fails closed on bad input
+  ---
+  duration_ms: 0.214966
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 248.015992
+
+> p2p-ai-ide@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.3.8 building client environment for production...
+transforming...
+[plugin rolldown:vite-resolve] Module "node:fs/promises" has been externalized for browser compatibility, imported by "/home/user/nexus-p2p-ide/app/node_modules/@vscode/diff/dist/wire.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin rolldown:vite-resolve] Module "node:fs/promises" has been externalized for browser compatibility, imported by "/home/user/nexus-p2p-ide/app/node_modules/@vscode/diff/dist/wire.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin rolldown:vite-resolve] Module "node:fs/promises" has been externalized for browser compatibility, imported by "/home/user/nexus-p2p-ide/app/node_modules/@vscode/diff/dist/wire.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin rolldown:vite-resolve] Module "node:fs/promises" has been externalized for browser compatibility, imported by "/home/user/nexus-p2p-ide/app/node_modules/@vscode/diff/dist/wire.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+✓ 4525 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/__vite-browser-external-BTL7rvht.js                           0.10 kB
+dist/assets/__vite-browser-external-UYcPPjIt.js                           0.10 kB
+dist/assets/jschardet-Cm2z8TWA.js                                         0.20 kB
+dist/index.html                                                           1.60 kB │ gzip:     0.76 kB
+dist/assets/webWorkerExtensionHostIframe-Cln55oZg.html                    3.77 kB │ gzip:     1.49 kB
+dist/assets/javascript-CQTOjwzq.code-snippets                             4.11 kB
+dist/assets/JSONC.tmLanguage-DGdrviQG.json                                4.19 kB │ gzip:     1.22 kB
+dist/assets/dark_modern-DjNuLzCv.json                                     4.90 kB │ gzip:     1.20 kB
+dist/assets/typescript-BgDXb0oW.code-snippets                             5.04 kB
+dist/assets/xml.tmLanguage-D5DjnjsA.json                                  5.61 kB │ gzip:     1.36 kB
+dist/assets/light_modern-C1KegOb-.json                                    5.86 kB │ gzip:     1.39 kB
+dist/assets/Regular_Expressions_(JavaScript)-CTzfUj5i.tmLanguage          5.86 kB
+dist/assets/sassdoc.tmLanguage-DP-P7vDa.json                              6.60 kB │ gzip:     1.75 kB
+dist/assets/php-Cx7DJLWi.code-snippets                                    6.69 kB
+dist/assets/dark_vs-HiVtBCT7.json                                         6.71 kB │ gzip:     1.74 kB
+dist/assets/hc_black-DVuf3XgW.json                                        7.19 kB │ gzip:     1.77 kB
+dist/assets/light_vs-CVY2fmuV.json                                        7.64 kB │ gzip:     1.96 kB
+dist/assets/MagicRegExp.tmLanguage-XKSD9R-M.json                          8.37 kB │ gzip:     1.64 kB
+dist/assets/hc_light-vGZ7P-MS.json                                        8.88 kB │ gzip:     1.82 kB
+dist/assets/yaml-embedded.tmLanguage-BH_-t3A6.json                        9.45 kB │ gzip:     2.32 kB
+dist/assets/batchfile.tmLanguage-Cr0jobHw.json                           13.08 kB │ gzip:     3.45 kB
+dist/assets/lua.tmLanguage-CiPPwmTA.json                                 15.46 kB │ gzip:     3.36 kB
+dist/assets/2026-light-BCxctWqn.json                                     16.44 kB │ gzip:     3.30 kB
+dist/assets/2026-dark-CPx3nGrS.json                                      16.52 kB │ gzip:     3.41 kB
+dist/assets/rust.tmLanguage-DTyCCW7C.json                                17.83 kB │ gzip:     3.59 kB
+dist/assets/yaml-1.0.tmLanguage-CD_pQ-0c.json                            21.00 kB │ gzip:     3.62 kB
+dist/assets/powershell.tmLanguage-CjsUwbrl.json                          22.02 kB │ gzip:     4.84 kB
+dist/assets/sql.tmLanguage-DfXeY0NU.json                                 24.51 kB │ gzip:     8.01 kB
+dist/assets/java.tmLanguage-C3lOwSRs.json                                27.44 kB │ gzip:     4.74 kB
+dist/assets/yaml-1.2.tmLanguage-wtZJkEWj.json                            30.02 kB │ gzip:     4.86 kB
+dist/assets/scss.tmLanguage-XDR0qDuI.json                                30.41 kB │ gzip:     4.71 kB
+dist/assets/yaml-1.1.tmLanguage-B4SOQ8XS.json                            31.62 kB │ gzip:     4.74 kB
+dist/assets/worker-BQocTGt8.js                                           34.54 kB
+dist/assets/shell-unix-bash.tmLanguage-DVSAOcrv.json                     41.43 kB │ gzip:     6.47 kB
+dist/assets/dist-CCcH9WeK.js                                             41.59 kB
+dist/assets/ruby.tmLanguage-BrD9Tc5B.json                                50.17 kB │ gzip:     7.25 kB
+dist/assets/go.tmLanguage-B4WmyOob.json                                  51.82 kB │ gzip:     6.55 kB
+dist/assets/html.tmLanguage-DqURBG9A.json                                60.40 kB │ gzip:    12.17 kB
+dist/assets/markdown.tmLanguage-Di6u7FjP.json                            60.46 kB │ gzip:     5.97 kB
+dist/assets/main-BFTn1-MB.js                                             60.85 kB
+dist/assets/css.tmLanguage-CTvkaWsh.json                                 65.56 kB │ gzip:    16.10 kB
+dist/assets/c.tmLanguage-BcaaOJ5Z.json                                   72.13 kB │ gzip:    11.15 kB
+dist/assets/MagicPython.tmLanguage-DSrfAYO2.json                         78.24 kB │ gzip:    11.27 kB
+dist/assets/less.tmLanguage-nKZ-UilS.json                               101.40 kB │ gzip:    15.67 kB
+dist/assets/csharp.tmLanguage-CUdO_Lb2.json                             101.76 kB │ gzip:    11.73 kB
+dist/assets/swift.tmLanguage-CayRaeEm.json                              103.68 kB │ gzip:    18.58 kB
+dist/assets/php.tmLanguage-k_C0Npjy.json                                115.28 kB │ gzip:    29.95 kB
+dist/assets/diff_wasm_bg-c6YkaZRL-c6YkaZRL.wasm                         118.88 kB │ gzip:    53.32 kB
+dist/assets/codicon-DsB5k-Si.ttf                                        154.32 kB
+dist/assets/JavaScript.tmLanguage-mfGXB9Lg.json                         188.34 kB │ gzip:    17.68 kB
+dist/assets/TypeScriptReact.tmLanguage-Ii5i6L-Z.json                    189.08 kB │ gzip:    17.67 kB
+dist/assets/JavaScriptReact.tmLanguage-yXjQJDfq.json                    191.35 kB │ gzip:    17.81 kB
+dist/assets/TypeScript.tmLanguage-B8aV4xMT.json                         193.97 kB │ gzip:    17.75 kB
+dist/assets/snippets.tmLanguage-Bt1Bw9n-.json                           252.44 kB │ gzip:    11.91 kB
+dist/assets/worker-CRcBW2e-.js                                          267.72 kB
+dist/assets/cpp.embedded.macro.tmLanguage-Xer0BwxK.json                 294.17 kB │ gzip:    23.69 kB
+dist/assets/iconv-lite-umd-DSFtfLsK.js                                  297.03 kB
+dist/assets/editor.worker-B4yTDktF.js                                   380.64 kB
+dist/assets/onig-Du5pRr7Y.wasm                                          466.61 kB │ gzip:   159.69 kB
+dist/assets/cuda-cpp.tmLanguage-CLki45UZ.json                           484.20 kB │ gzip:    37.78 kB
+dist/assets/cpp.tmLanguage-BVhtIoT9.json                                516.78 kB │ gzip:    38.47 kB
+dist/assets/platform.tmLanguage-BtxvkeXe.json                           561.56 kB │ gzip:   197.32 kB
+dist/assets/extHostWorker-SaJBdeds.js                                 2,033.22 kB
+dist/assets/monaco-vscode-remote-agent-service-override-izd5lpUj.css      3.36 kB │ gzip:     0.77 kB
+dist/assets/configuration-CIdG7wL6.css                                   58.55 kB │ gzip:     9.02 kB
+dist/assets/index-COvPGev5.css                                          216.22 kB │ gzip:    31.40 kB
+dist/assets/__vite-browser-external-BDfy7Drd.js                           0.10 kB │ gzip:     0.11 kB
+dist/assets/_commonjsHelpers-DMmVv2OA.js                                  0.11 kB │ gzip:     0.12 kB
+dist/assets/jschardet-BGQVn0dm.js                                         0.19 kB │ gzip:     0.16 kB
+dist/assets/rolldown-runtime-XKyaHtl9.js                                  0.72 kB │ gzip:     0.42 kB
+dist/assets/preload-helper-7y9sWmk5.js                                    1.61 kB │ gzip:     0.82 kB
+dist/assets/main2-CmH8rwDf.js                                            11.28 kB │ gzip:     4.23 kB
+dist/assets/dist-Cv5Gc7RY.js                                             41.14 kB │ gzip:    12.21 kB
+dist/assets/main-dz8xoVG6.js                                             60.69 kB │ gzip:    17.19 kB
+dist/assets/monaco-vscode-remote-agent-service-override-ZbBmd5-T.js     143.18 kB │ gzip:    39.47 kB
+dist/assets/iconv-lite-umd-O0nqJ1jJ.js                                  296.89 kB │ gzip:   179.84 kB
+dist/assets/configuration.service-CclzUle7.js                         2,403.64 kB │ gzip:   634.34 kB
+dist/assets/index-w95oxXpY.js                                         5,808.85 kB │ gzip: 1,483.90 kB
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-tooltip/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-tooltip/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-popper/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-popper/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-portal/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-portal/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-presence/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-presence/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-focus-scope/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-focus-scope/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-primitive/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-primitive/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-visually-hidden/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-visually-hidden/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-arrow/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-arrow/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/lucide-react/dist/esm/context.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/lucide-react/dist/esm/context.mjs:2:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m2 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/lucide-react/dist/esm/Icon.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/lucide-react/dist/esm/Icon.mjs:2:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m2 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+✓ built in 4.32s
+
+> p2p-ai-ide@0.1.0 ui-smoke
+> node tests/ui-smoke.mjs
+
+PASS welcome state shows Open folder
+PASS status bar shows the gateway chip and the mission switches (off until a project says otherwise)
+PASS explorer lists folders first -- src, README.md
+PASS Monaco opens the file with its text
+PASS typing marks the tab unsaved
+PASS Ctrl+S saves the edited text
+PASS save sends the loaded version (lost-update guard)
+PASS multi-cursor edits two lines at once -- "X# edited\nXimport os\n\n"
+PASS conflicting save is refused and explained
+PASS reload replaces the editor copy with the disk version
+PASS two files open in two tabs -- server.py, README.md
+PASS status bar shows the new tab's language -- No gateway Tools: Local Reloaded server.py from disk Autopilot off Auto Improve off Ln 1, Col 1 markdown
+PASS search finds matches -- 1 result in 1 file
+PASS a refused repository says why and offers no actions
+PASS source control lists the branch's changes; odd file names are text -- CHANGES (2) Stage all src/orders.py modified <img src=x onerror=window.__xss5=1>.md new
+PASS Commit is off until something is staged and a message is written
+PASS staging sends one file's path -- {"rel":"src/orders.py"}
+PASS a file's diff against the last commit is view-only (no Accept or Reject)
+PASS Commit sends the message and the history shows it as text
+PASS after the commit the message box is empty and Staged is empty
+PASS automatic checkpoints are off by default and nothing switches them on
+PASS the switch says that an unignored .env is copied into local Git storage
+PASS the person switches automatic checkpoints on and off again
+PASS Take checkpoint sends the label and lists it as text
+PASS checkpoint changes are shown as text (no HTML)
+PASS restore needs a second click
+PASS after a restore the state before it is listed as a checkpoint
+PASS the Extensions view opens with nothing installed
+PASS Missions without a gateway points to the Gateways view
+PASS chat without a gateway points to the Gateways view
+PASS a bad gateway address is refused with the core's message
+PASS added gateway is listed with its key in the keychain, key never shown -- Home manual https://gw.example.org key in keychain Check Replace key Use account Routing Pin CA Remove
+PASS status bar chip names the active gateway
+PASS Check shows latency and model count
+PASS a plain-http loopback gateway is marked INSECURE — DEV ONLY
+PASS removing a gateway takes two clicks
+PASS public list fetches nothing until a directory is added
+PASS a private directory address is refused with the core's message
+PASS public list shows latency, access mode and the prompt-logging notice -- fe812c12 eu 41 ms llama3.2:1b, <img src=x onerror="window.__xss2=1"> Sign-up gives a key · chat, openai_api Logs prompts, kept 30 days API https://pub.example.o
+PASS advert text is shown as text (no element, no script, links not clickable)
+PASS skipped adverts are counted by reason
+PASS adding a public gateway sends only its advert id (the core takes the address) -- {"gatewayId":"fe812c12f3ab4ce6ac5db69ac352f906cb1b11ef","key":null}
+PASS an added public gateway is marked Added in the list
+PASS HX-13 fit prediction shows a fixed verdict word with sizes, marked as a prediction -- Memory: tight on this computer (needs about 6.0 GiB of 8.0 GiB free at 4.1k tokens; prediction)
+PASS HX-19 Explain this folder puts a draft in the box and sends nothing -- 0 -> 0
+PASS HX-13 context ring shows window share and grows with the draft (estimate) -- Context: about 0 of 100 tokens (0%, estimate) -> Context: about 11 of 100 tokens (11%, estimate)
+PASS streamed answer is shown as text (no element from the answer, no script ran) -- imgs=0
+PASS code fences in an answer render as a code block
+PASS with a folder open and Tools on, the turn runs with tools and carries the model and message -- {"model":"tiny-model","messages":[{"role":"user","content":"Explain the timeout\nplease"}],"runs":false,"runner":"gatewa
+PASS tool steps are shown in the chat (name and target only) -- Explain the timeout please Hello read_file src/orders.py failed: read_file .env from the gateway. <img src=x onerror="window.__xss=1"> const a = 1; 
+PASS a tools turn shows every distinct served model licence (I8b)
+PASS HX-12 a tools turn shows which engines served it
+PASS proposed edits are listed under Changes and not written yet
+PASS the diff view shows the proposed text as text (no element from it)
+PASS SHP-6 a click on a changed line of the diff picks it for a note
+PASS SHP-6 a line note carries the path, line, side and the quoted line -- {"path":"src/orders.py","line":2,"side":"added","quote":"    return [\"<b>fixed</b>\"]","text":"Use a <b>set</b> here"}
+PASS SHP-6 notes and quoted lines render as text (no markup)
+PASS SHP-6 Send to agent puts one prompt in the chat box and sends nothing
+PASS SHP-6 after a send the button offers Resend all
+PASS SHP-6 while the agent waits on the person the prompt is only offered for Copy (as text)
+PASS SHP-6 a batch for a busy agent is held and can be withdrawn
+PASS Accept writes the reviewed file
+PASS an open clean tab reloads after the change is accepted
+PASS Reject drops a change without writing it
+PASS SHP-14 Set budget sends the person's limits
+PASS SHP-14 reaching the turn limit pauses the task and says why
+PASS SHP-14 a turn over budget is refused with the shell's message
+PASS SHP-14 Resume is refused while the limit is still reached
+PASS SHP-14 the person extends, then resumes
+PASS SHP-14 Clear budget removes the limits
+PASS with Tools off the turn is a plain chat, and tool lines are not sent to the model -- ["user","assistant","assistant","user","assistant","user","user"]
+PASS the served model licence is shown after a plain chat answer (I8b)
+PASS HX-12 a plain answer shows the engine that served it
+PASS the chat is saved in history with a title from the first message
+PASS history search finds the chat by answer text
+PASS deleting a chat takes two clicks
+PASS Missions on a plain model endpoint says it has no projects instead of offering a link
+PASS sending the folder reports what was sent and what stayed home
+PASS switching Autopilot on for the project shows in the status bar
+PASS HX-9 project licences show accepted set, required flags, uses and unknown policy as text, no switches -- Allowed model licences Refresh Accepted: apache-2.0 (Apache-2.0: permissive, attribution), <b>mit</b> Must allow: commercial-allowed Uses: train Unknown licences: refused Read only. Change it in the project's flow file; the gateway enforces it.
+PASS Autopilot starts with the goal, model and a tests check -- {"kind":"autopilot","goal":"Make the tests pass","model":"tiny-model","checks":[{"id":"tests","kind":"tests","framework":"pytest"}],"confirmPublicSandbox":false}
+PASS an approval shows the call's arguments as text (no element, no script)
+PASS Approve sends the decision bound to the arguments' digest -- {"runId":"run_1","approvalId":"apr_1","decision":"approve","argumentsSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+PASS proposals show text only and their sources are not links
+PASS a proposal can be dismissed
+PASS stopping a mission takes two clicks
+PASS task titles from the gateway are shown as text
+PASS Collect changes shows the new version
+PASS pulled files wait in Changes to review and are not written
+PASS explorer keeps expanded folders across views
+PASS switching views keeps the chat in progress (one chat, saved after each turn) -- ["","0000000000000004","0000000000000004","0000000000000004"]
+PASS the gateway, local sandbox and container runners are offered -- ["Gateway sandbox (no network, changes not kept)","Local sandbox on this computer (no network, changes not kept)","Local container, Docker or Podman"]
+PASS a test run shows the verdict, counts and failing tests -- Failed (exit code 1) run_tests pytest · on node-1 · 2.3 s Tests: 3 passed, 1 failed, 0 skipped tests/test_orders.py::test_<b>total</b> Output collected 4 items 
+PASS run output is shown as text (no element, no script)
+PASS a test run sends the runner, framework and time limit -- {"runner":"gateway","input":{"kind":"tests","framework":"pytest","cwd":"","timeout_s":120},"image":"python","onStage":{"id":5}}
+PASS a command is sent as words; shell signs are plain words -- {"kind":"command","argv":["echo","a b",";","ls","$HOME"],"cwd":"","timeout_s":120}
+PASS a run on the local sandbox goes to the local runner
+PASS a missing image offers Get image and no run
+PASS Get image asks for that image by its id
+PASS a container run sends the runner and the chosen image -- {"runner":"container","input":{"kind":"command","argv":["echo","a b",";","ls","$HOME"],"cwd":"","timeout_s":120},"image":"node","onStage":{"id":9}}
+PASS cargo tests need the Rust image, which is built here
+PASS showing Run and test again reads the runner list again
+PASS Runs is off until the person turns it on
+PASS a run request shows exactly what would run and where, as text
+PASS nothing runs before Allow
+PASS Allow answers the request's own id -- {"id":"0000000000000005","allow":true}
+PASS the chat's runs use the runner chosen in Run and test
+PASS the chat shows the run and its result
+PASS Decline answers no and the card goes away
+PASS HX-17 NEXUS tools are off until the person turns them on
+PASS HX-17 the NEXUS tool card shows the tool id and arguments as text before anything runs
+PASS HX-17 an allowed NEXUS tool call shows as a tool line
+PASS extension search results render as text (no markup from Open VSX)
+PASS an extension that runs code is refused with the phase that adds its host
+PASS Install puts the theme in the installed list with its verified badge
+PASS picking the installed theme recolours the editor -- rgb(18, 52, 86)
+PASS Remove takes the extension off the list and out of the theme picker
+PASS removing the theme in use goes back to Dark Modern -- rgb(31, 31, 31)
+PASS a web extension installs and is listed as one
+PASS the first internet request of a web extension asks the person, naming the site -- Allow internet for Hover Web? Hover Web wants to reach example.org. If you allow it, it can reach public https sites while it is on, and can send them what it s
+PASS the web extension's code runs in the worker host and its hover shows in the editor -- WEBEXT xhr=blocked ipc=blocked http=blocked tauri=none dom=none open=refused local=open lxhr=blocked lws=blocked live=blocked borrow=none
+PASS Not now: no request is made and the extension gets an error -- WEBEXT xhr=blocked ipc=blocked http=blocked tauri=none dom=none open=refused local=open lxhr=blocked lws=blocked live=blocked borrow=none
+PASS the web extension can't reach other local ports (XMLHttpRequest or WebSocket), so the Node host's CSP opening stays out of the worker -- WEBEXT xhr=blocked ipc=blocked http=blocked tauri=none dom=none open=refused local=open lxhr=blocked lws=blocked live=blocked borrow=none hits=0
+PASS the web extension can't reach the network itself, the Tauri bridge or the page -- WEBEXT xhr=blocked ipc=blocked http=blocked tauri=none dom=none open=refused local=open lxhr=blocked lws=blocked live=blocked borrow=none
+PASS the web extension can't open a link or window on its own -- []
+PASS Allow internet saves the grant for that extension only -- {"id":"smoke.hover-web","allowed":true}
+PASS an allowed extension's https request goes through the core and gets the answer -- WEBEXT xhr=blocked ipc=blocked http=blocked tauri=none dom=none open=refused local=open lxhr=blocked lws=blocked live=200:hello-from-site borrow=blocked
+PASS a call with no extension code on the stack is refused even while allowed -- WEBEXT xhr=blocked ipc=blocked http=blocked tauri=none dom=none open=refused local=open lxhr=blocked lws=blocked live=200:hello-from-site borrow=blocked
+PASS a forged hello later on is ignored, so forged requests get nothing made -- none
+PASS Stop internet takes it away at once -- WEBEXT xhr=blocked ipc=blocked http=blocked tauri=none dom=none open=refused local=open lxhr=blocked lws=blocked live=blocked borrow=blocked
+PASS the IDE page itself still can't evaluate strings (only the extension host iframe can)
+PASS the extension host runs in a hidden, sandboxed iframe of the app's own origin -- allow-scripts allow-same-origin|none
+PASS removing the web extension stops its code (no hover from it)
+PASS TandemForge running here is found without typing a port
+PASS a code TandemForge does not know is refused, and the field is cleared
+PASS paired TandemForge is listed and active, code in the keychain, never shown -- TandemForge (this computer) TandemForge http://127.0.0.1:41234 paired (code in keychain) Check Remove
+PASS the loopback TandemForge entry is not marked INSECURE and has no key or CA buttons -- TandemForge (this computer) TandemForge http://127.0.0.1:41234 paired (code in keychain) Check Remove
+PASS NEXUS telemetry shows as text (no element from simd string)
+PASS HX-16 import preview lists new, existing and extensions as text, warns no key -- Will add: Team <b>gw</b> Already saved: Home Install these from Extensions yourself: redhat.java New gateways have no key: add one or link an account afterwards. Apply Cancel
+PASS HX-16 Apply adds the gateway and closes the preview
+PASS HX-16 share code made with one use and one day -- {"days":1,"maxUses":1}
+PASS HX-16 opening a share code shows the same preview before Apply
+PASS I9 profile name and link render as text, no link element -- This build: Master <b>build</b> Boards: https://master.example.org/boards Use this build's preset
+PASS I9 preset opens the same preview before Apply
+PASS HX-15 swarm status shows state, peers and swarms (read-only) -- What this computer shares Refresh Read only. Change these in NEXUS Desktop. Peer swarms: on · running · 3 peers · 2 swarms · LAN listening Node id abcdef0123456789… Network training: on for some models · privacy noise required <b>m1</b>: learning m2: off
+PASS HX-14 network training lists models as text, privacy noise noted, no toggles
+PASS HX-17 MCP tools list shows servers, classes and params as text, nothing to run -- MCP tools in NEXUS Proxy All Read only Write Destructive Refresh Read only. The IDE lists these tools; it does not run them. 3 tools fs read_file (reads only) · Read a file <img src=x onerror="window.
+PASS HX-17 class filter asks the proxy for that class only -- {"class":"destructive"}
+PASS connected NEXUS Proxy shows as local engine without key, INSECURE flag, or CA/account buttons -- NEXUS Proxy (this computer) NEXUS Engine http://127.0.0.1:11435 local engine (no key needed) Check Remove
+PASS NEXUS custom privileged port (<1024) is refused cleanly
+PASS Missions with NEXUS Engine shows local-engine guidance instead of missing-key prompt
+PASS NEXUS Runtime loads models, warns Tools is chat-only, and chats without an API key
+PASS an account service address without https is refused
+PASS signed in: the account and 'choose your own password' are shown
+PASS a short new password is refused and both fields are cleared
+PASS password changed; the warning is gone
+PASS the link form offers the signed-in account service
+PASS the gateway card shows it signs in with the account
+PASS account-linked gateway without an API key loads models in Chat
+PASS account-linked gateway without an API key opens Missions instead of asking for a key
+PASS signed out: the account is gone and the gateway card asks to sign in
+PASS 'Use key instead' unlinks the account
+PASS Node extensions start only in a trusted folder, and the panel says what they can do
+PASS trusting is its own click, and the download is named before it happens
+PASS Electron compatibility is off by default and nothing about it was called
+PASS the compatibility hint names the extension as text, never markup
+PASS turning compatibility on is one call from the click, and the start names both downloads
+PASS the host starts with the download allowed only after that click, then the window reloads -- [{"cmd":"node_host_start","args":{"allowDownload":true}},{"cmd":"node_host_start","args":{"allowDownload":false}}]
+PASS after the reload the editor connects to the Node host on 127.0.0.1 only -- ws://127.0.0.1:42709/stable-0123456789abcdef0123456789abcdef01234567?reconnectionToken=[REDACTED:secret]&reconnection=false&skipWebSocketFrames=false ws://127.0.0.1:42709/stable-0123456789abcdef0123456789abcdef01234567?reconnectionToken=[REDACTED:secret]&reconnection=false&skipWebSocketFrames=false
+PASS the editor announces the server's pinned commit -- ws://127.0.0.1:42709/stable-0123456789abcdef0123456789abcdef01234567?reconnectionToken=[REDACTED:secret]&reconnection=false&skipWebSocketFrames=false
+PASS the connection token reaches the host over the socket, not the URL or the page's own storage -- 264 bytes
+PASS the running host says it uses Electron, and the Electron download came with the same allowed start
+PASS taking trust back stops the host, and the reloaded editor connects to nothing
+PASS a Node host built from another VS Code version is not offered or connected -- NODE EXTENSIONS (0)
+
+Node extensions can't run with this version of the IDE yet: the editor is built on VS Code 1.145.2, but the available Node extension host is built on VS Code 1.0.0. They must match. Web extensions still work.
+PASS SHP-1 the Path locks panel lists holder, path, age and waiters as text -- PATH LOCKS (2) Agents claim the files they are about to edit so two agents never rewrite the same file. A lock ends when its agent releases it or after 15 min w
+PASS SHP-1 force unlock needs a second click
+PASS SHP-1 force unlock sends that path only and the lease is gone
+PASS an Agent workspace item renders as text (no markup)
+PASS an item with an unapproved check cannot be finished
+PASS an approved check runs on the chosen runner and records its result (HX-10)
+PASS after approve + pass the person finishes the item
+PASS a model's credit needs the person's confirmation (HX-11)
+PASS Develop export shows it_/ck_ ids and no approvals (I8e) -- {
+ "schema": "develop-export/v1",
+ "items": [
+  {
+   "id": "it_0000000000000001",
+   "state": "done"
+  }
+ ],
+ "checks": 
+PASS A2A agent added with its pinned key and no token value (A2A-3) -- {"name":"gw","cardUrl":"https://gw.example.test/.well-known/agent-card.json","key":"79b5562e8fe654f94078b112e8a98ba7901f853ae695bed7e0e3910bad049664","tokenEnv":null}
+PASS an outside agent's answer renders as text and is labelled untrusted (A2A-3)
+PASS the remote answer is noted on the board by the model (A2A-3)
+PASS approving a remote write quotes the approval id and arguments SHA-256 shown (A2A-3) -- {"agent":"gw","taskId":"run_1","approvalId":"ap_1","argumentsSha256":"abababababababababababababababababababababababababababababababab","approve":true}
+PASS hub member names render as text only (A2A-4a)
+PASS adopting sends only hub, member id, name and token variable (A2A-4a) -- {"hub":"gw","memberId":"member-1","name":"m1","tokenEnv":null}
+PASS reply blocks run as the model: approve refused, note applied -- [{"action":"x","ok":false,"message":"only the person can do that"},{"action":"noteAdd","ok":true,"message":""}]
+PASS a missing nexus-share is said plainly, with how to get it, and the form cannot be sent (CSH-23)
+PASS choosing the program sends no path from the page (CSH-23)
+PASS the form sends relative sources, categories as a list and the typed fields (CSH-23) -- {"sources":["skills/lint"],"kind":"skill","name":"lint-helper","version":"1.0.0","title":"Lint helper","summary":"Helps lint.","licence":"MIT","categories":["skills","skills/code-review"],"mature":false,"pq":true}
+PASS a key that is still in the files blocks the package (CSH-23)
+PASS the review shows rule, file, line, count and hidden files left out (CSH-23)
+PASS the package needs the reading tick first (CSH-23)
+PASS confirming names the reviewed draft and lists nothing by itself (CSH-23)
+PASS package titles are text, never HTML (CSH-23)
+PASS listing is its own click and names the gateway shown on the button (CSH-23)
+PASS a code extension from a file is refused without the trust tick (HX-8)
+PASS an extension from a file is listed as not verified (HX-8)
+PASS extensions browse by category and sort, with a second page (HX-7) -- {"query":"","category":"Themes","sort":"downloadCount","offset":20}
+PASS the folder's file types suggest searches, offline (HX-7)
+PASS extension detail shows licence and rating as text, links not clickable
+PASS no CSP violations under the shipped CSP
+PASS no page errors
+
+206 passed, 0 failed
+exit codes: core 0 shell 0 webview 0
