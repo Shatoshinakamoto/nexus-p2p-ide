@@ -72,7 +72,7 @@ Develop, `nexus` CLI), **I** nexus-p2p-ide, **T** TandemForge, **N** nexus-p2p-n
 | SHP-2 | A | I, E | **Turn checkpoints as hidden Git refs** (`refs/nexus/checkpoints/<branch>/<n>`): a temporary index captures tracked + untracked non-ignored files without touching the person's index; newest 50 per branch; diff between two; restore saves the current state first and refuses during merge/rebase | [~] I built incl. UI 2026-12-22 (Checkpoints in Source Control; automatic checkpoints around agent turns, opt-in per folder; likely secrets left out, restore never touches an unsaved file); E open |
 | SHP-3 | B | I, E | **Agent worktrees.** "New worktree for this agent / mission" (git worktree add under the app's data folder, never inside the repo), one branch per agent, cleanup on finish; Develop threads and IDE missions can each own one | [~] I built incl. UI 2026-12-22 (Source Control > Agent worktrees; removal only after a report and a second click); Missions wiring and E open |
 | SHP-4 | B | I, E | **Overlap reports ("pods").** Each agent announces `plan PATH [SYMBOL]`; the store reports other agents (other worktrees, and via swarm other machines) touching the same path or symbol; `staged` check before commit. Hint only, never permission | [~] I built incl. UI 2026-12-22 (plans shared by a repository's worktrees, staged check, chat agent announces its proposed paths); other machines over swarm, Missions and E open |
-| SHP-5 | B | E, I | **Repository memory shared across worktrees.** Markdown is the source of truth, SQLite FTS index rebuildable; scoped reads (an unscoped query is refused); `MEMORY.md` injected with its own character budget and per-turn recall with a *separate* budget (Sheprd's notes on Moltis's bug: recall pushed out by a long MEMORY.md). Reuse catdb / NXDB as the index | [ ] |
+| SHP-5 | B | E, I | **Repository memory shared across worktrees.** Markdown is the source of truth, SQLite FTS index rebuildable; scoped reads (an unscoped query is refused); `MEMORY.md` injected with its own character budget and per-turn recall with a *separate* budget (Sheprd's notes on Moltis's bug: recall pushed out by a long MEMORY.md). Reuse catdb / NXDB as the index | [~] I built incl. UI 2026-12-22 (Agent workspace > Repository memory; notes shared by all worktrees; assistant use off by default, two separate budgets, propose-then-accept; keyword index rebuilt in memory from the Markdown, no SQLite); E half, plain chat and Missions open |
 
 ### 4.2 Review loop
 | Id | Rank | Repo | Row | Status |
@@ -207,6 +207,11 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   all of them. Also a device key for the Go node's own dialer and p2pegress (open under SHP-N2), and the first run of
   `serve --dial-allow-fleet` with the real binaries. Runs `2026-12-22_085331Z_reach_ba5f99f` (58 of 59 packages; the failure
   was an older race in the gateway, fixed), `2026-12-22_091734Z_reach_dea5875` (59 of 59 on newest main), `2026-12-22_091010Z_gateway_548337d`, `2026-12-22_091515Z_reach_548337d`.
+* 2026-12-22: SHP-5 repository memory built in nexus-p2p-ide (`core/src/repo_memory.rs`, Agent workspace > Repository
+  memory): Markdown notes per repository in the app's data folder, shared by all worktrees; a read without a repository is
+  refused; `MEMORY.md` and per-message recall go to the Agent chat as labelled data within two separate budgets (off until
+  the person turns it on); the assistant can only propose a note. The index is rebuilt in memory from the files (the core
+  has no SQLite crate). Open: the engine half, plain chat, Missions, sync between machines. Evidence: nexus-p2p-ide `HistoryTest/runs/RUNID/`.
 
 ## 7. PC checks
 
@@ -217,3 +222,7 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   fail, two processes wrote the same temporary file and damaged the table. Fixed the same day (unique temporary
   names, OS file lock around load-change-save, damaged table set aside); PC recheck pending.
 * SHP-PC-3: make, open and finish an agent worktree on Windows (long paths, a file open in another program, CRLF).
+* SHP-PC-4: repository memory on Windows (nexus-p2p-ide, SHP-5). Open a repository and one agent worktree of it in two
+  IDE windows; both must show the same notes. Save the same note from both windows at once (one must be refused with
+  "the note changed in another window", the file must never be damaged); try the names `CON.md`, `a:b.md` and
+  `Build.md` (all refused); place a shortcut or symbolic link named `x.md` in the `notes` folder (not listed). Not yet run.

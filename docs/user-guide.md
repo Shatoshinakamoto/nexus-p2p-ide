@@ -105,6 +105,9 @@ Open **Agent chat** (the speech bubble). Pick a model, type your question, and p
   small line in the chat, so you always see what it looked at.
 - It never writes files itself. Any edit it suggests lands in **Changes to review** at the bottom of the panel.
 - The clock button opens your **chat history**, which you can search; **+** starts a new chat.
+- **Repository memory** (in Agent workspace) keeps Markdown notes about the repository, shared by all its worktrees. If
+  you tick the box there, the assistant gets the notes that fit your message, marked as notes; it can propose a note, and
+  you accept or reject it. See [features/repository-memory.md](features/repository-memory.md).
 
 ![Agent chat with a proposed change](images/agent-chat.png)
 

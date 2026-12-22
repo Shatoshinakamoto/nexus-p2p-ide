@@ -2,6 +2,15 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-22 — Repository memory: notes reach the chat model as labelled data; the model may only propose (plan SHP-5)
+- **Type:** hardening (new feature with its own controls) and accepted risk
+- **CVE / CWE / advisory:** none (first-party). CWE-22 / CWE-73 (note names allow-listed), CWE-59 / CWE-367 (no links followed; `O_NOFOLLOW` and a second check on the open handle on Unix), CWE-639 (no read without a repository scope), CWE-312 / CWE-532 (secret patterns refused on save and masked when sent), CWE-362 / CWE-377 (OS file lock, version check, unique temporary names), CWE-400 / CWE-770 (caps on notes, sizes, query, hits, proposals and both prompt budgets), CWE-209 / CWE-117 (fixed messages and audit words). OWASP LLM01, LLM06; NIST AC-3, AC-4, AU-3.
+- **Severity:** no CVSS (new feature, no known vulnerability). KEV: no.
+- **Affected:** `core/src/repo_memory.rs` (new), `core/src/review_notes.rs` (`fence_for` shared inside the crate), `app/src-tauri/src/{memory,agent,main}.rs`, `app/src/components/{RepoMemoryPanel,AgentWorkspaceView}.tsx`, `app/src/ipc.ts`.
+- **What changed:** see `docs/features/repository-memory.md`. Notes are stored outside the working tree, per repository; the assistant gets them only after the person turns that on for the repository, in front of the person's message, inside fences the note text cannot close, within two separate budgets; `propose_note` only adds to a review list and can never name `MEMORY.md`.
+- **Why it is secure now:** every name, text, scope and file is checked as untrusted; nothing a model writes is saved without the person's Accept; notes never enter the system prompt. **Accepted risks:** a model still reads note text, so prompt injection is reduced, not removed; the secret screen knows shapes only; on Windows the link check before opening a note is not atomic. Formal compliance needs an assessment.
+- **Verification:** 15 unit tests, 2 git integration tests, 2 fake-gateway turn tests, 12 ui-smoke checks (hostile names, links, tool arguments, fence breaking, concurrent writers). ci.yml replay: RUNSUMMARY. No dependency or lockfile changed, so the supply-chain job was not run.
+
 ## 2026-12-22 — Lock table shared by two windows could be damaged; checkpoint restore changed line endings (PC checks SHP-PC-2, SHP-PC-1)
 - **Type:** patch
 - **CVE / CWE / advisory:** none (first-party). CWE-362 / CWE-367 (two processes interleaved load-change-save of the lock table), CWE-377 (both wrote the same `<table>.json.tmp`), CWE-459 (a damaged table stayed until deleted by hand); integrity of restored files (NIST CP-10, SI-7).

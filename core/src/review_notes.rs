@@ -153,7 +153,7 @@ fn clean_quote(q: &str) -> String {
 }
 
 /// A fence of backticks longer than any run of backticks in `s` (at least three).
-fn fence_for(s: &str) -> String {
+pub(crate) fn fence_for(s: &str) -> String {
     let mut longest = 0;
     let mut run = 0;
     for c in s.chars() {

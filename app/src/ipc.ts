@@ -527,6 +527,31 @@ export const agentLocksList = () => call<LocksView>("agent_locks_list");
 /** Breaks every lease conflicting with these paths. The person's command only: call it from the two-click button. */
 export const agentLockForceUnlock = (paths: string[]) => call<LocksView>("agent_lock_force_unlock", { paths });
 
+// ---- Repository notes (SHP-5): src-tauri/src/memory.rs, docs/features/repository-memory.md
+// Notes of the open folder's repository, shared by all its worktrees. Note text is untrusted (the person, a model or
+// another program wrote it): render it as text only.
+
+export interface MemoryNote { name: string; title: string; bytes: number; version: string; index: boolean }
+export interface MemoryNoteText { name: string; text: string; version: string }
+export interface MemoryHit { name: string; title: string; snippet: string; score: number }
+/** A note the assistant proposed; saved only when the person accepts it. */
+export interface MemoryProposal { id: string; name: string; text: string; replaces: boolean }
+/** `assistant`: the chat assistant gets the notes (off by default). The two budgets are counted apart. */
+export interface MemorySettings { assistant: boolean; index_chars: number; recall_chars: number }
+export interface MemoryView { notes: MemoryNote[]; proposals: MemoryProposal[]; settings: MemorySettings; max_notes: number; max_note_bytes: number; max_budget: number }
+/** What one turn would send: the labelled block and how much of each budget it used. */
+export interface MemoryTurnNotes { text: string; index_chars: number; index_cut: boolean; recalled: { name: string; chars: number; cut: boolean }[]; recall_chars: number; masked: number }
+export const memoryList = () => call<MemoryView>("memory_list");
+export const memoryRead = (name: string) => call<MemoryNoteText>("memory_read", { name });
+/** `baseVersion` is the version that was loaded; null makes a new note. */
+export const memorySave = (name: string, text: string, baseVersion: string | null) => call<MemoryNote>("memory_save", { name, text, baseVersion });
+export const memoryDelete = (name: string, baseVersion: string) => call<void>("memory_delete", { name, baseVersion });
+export const memorySearch = (query: string) => call<MemoryHit[]>("memory_search", { query });
+export const memorySettingsSet = (s: MemorySettings) => call<MemorySettings>("memory_settings_set", { assistant: s.assistant, indexChars: s.index_chars, recallChars: s.recall_chars });
+export const memoryPreview = (query: string) => call<MemoryTurnNotes | null>("memory_preview", { query });
+export const memoryAccept = (id: string) => call<MemoryNote>("memory_accept", { id });
+export const memoryReject = (id: string) => call<void>("memory_reject", { id });
+
 // ---- Review notes (SHP-6): src-tauri/src/review.rs, docs/features/review-notes.md
 
 export type NoteSide = "added" | "removed" | "unchanged" | "file";

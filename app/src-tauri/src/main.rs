@@ -6,7 +6,7 @@
 //! list a folder, read a file, save a file and search (here), plus the gateway and chat commands in `net.rs`, the
 //! chat tools in `agent.rs` and the Missions view in `missions.rs`; agent path locks (`locks.rs`, SHP-1), review
 //! notes (`review.rs`, SHP-6), the chat task budget (`budget.rs`, SHP-14), agent worktrees (`worktrees.rs`, SHP-3) and
-//! overlap reports (`overlap.rs`, SHP-4).
+//! overlap reports (`overlap.rs`, SHP-4), repository notes (`memory.rs`, SHP-5).
 //! All file and network work is done by p2p-ide-core.
 //!
 //! Trust boundaries: the webview is untrusted input to every command (it renders file contents and, later, model
@@ -38,6 +38,7 @@ mod community_publish;
 mod devorch;
 mod ext;
 mod locks;
+mod memory;
 mod missions;
 mod net;
 mod nodehost;
@@ -98,6 +99,9 @@ struct AppState {
     /// This window's id in the lock table: `ide-chat:<id>` for a turn, `ide-review:<id>` while an accepted change is
     /// written. Unique, not secret.
     window_id: String,
+    /// SHP-5: notes the assistant proposed for a repository, waiting for the person (memory only; each is bound to
+    /// its repository and shown only there). Shared (Arc) with the turn's worker thread.
+    note_proposals: Arc<Mutex<p2p_ide_core::repo_memory::Proposals>>,
 }
 
 /// What the webview learns about the open workspace: its name only.
@@ -234,6 +238,7 @@ fn main() {
             budget: Arc::new(Mutex::new(None)),
             locks_io: Arc::new(Mutex::new(())),
             window_id: p2p_ide_core::store::new_id(),
+            note_proposals: Arc::new(Mutex::new(Default::default())),
         })
         .invoke_handler(tauri::generate_handler![
             pick_folder,
@@ -329,6 +334,15 @@ fn main() {
             overlap::overlap_withdraw,
             overlap::overlap_clear,
             overlap::overlap_staged,
+            memory::memory_list,
+            memory::memory_read,
+            memory::memory_save,
+            memory::memory_delete,
+            memory::memory_search,
+            memory::memory_settings_set,
+            memory::memory_preview,
+            memory::memory_accept,
+            memory::memory_reject,
             locks::agent_locks_list,
             locks::agent_lock_force_unlock,
             review::review_notes_list,

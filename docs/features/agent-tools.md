@@ -62,6 +62,10 @@ sequenceDiagram
 | `change_accept` | `rel` | the file's new version |
 | `change_reject` | `rel` | nothing |
 
+With [repository memory](repository-memory.md) turned on for the repository, a turn also carries the repository's notes in
+front of the newest message (marked as data, within two separate limits) and offers one more tool, `propose_note`, which
+only adds a note to a review list.
+
 ## 3. How it is secure
 
 Threat model (STRIDE, brief). Assets: the person's code and any secrets in the folder, the integrity of the files.

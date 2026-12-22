@@ -2,6 +2,21 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-22 - Repository memory: notes shared by all worktrees (SHP-5)
+### Added
+- Agent workspace has a **Repository memory** panel: plain Markdown notes about the open repository, shared by its main
+  checkout and every worktree, kept in the app's data folder (`core/src/repo_memory.rs`,
+  `app/src-tauri/src/memory.rs`, `app/src/components/RepoMemoryPanel.tsx`). Read, add, edit, search, delete.
+- Off by default, per repository: the Agent chat assistant can get the index note `MEMORY.md` and the notes that match
+  the message, each within its **own** character limit, marked as untrusted notes. **Show what is sent** shows the
+  exact text. With it on, the assistant can propose a note (`propose_note`); it is saved only after Accept.
+- Shell commands `memory_list`, `memory_read`, `memory_save`, `memory_delete`, `memory_search`,
+  `memory_settings_set`, `memory_preview`, `memory_accept`, `memory_reject`.
+  [features/repository-memory.md](features/repository-memory.md).
+### Changed
+- `agent_send` puts the notes block in front of the newest message and offers `propose_note` when the person turned
+  notes on for the repository; otherwise a turn is unchanged.
+
 ## 2026-12-22 - Windows fixes from the PC checks: checkpoint line endings and long paths, shared lock table
 ### Fixed
 - Checkpoints (SHP-PC-1): a restore no longer turns LF files into CRLF when the person's git has `core.autocrlf=true`

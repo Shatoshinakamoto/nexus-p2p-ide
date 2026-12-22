@@ -78,6 +78,9 @@ pub mod polyglot_lan_and_autopilot;
 pub mod precommit_secret_scan;
 pub mod profile;
 pub mod projects;
+/// SHP-5: Markdown notes of a repository, shared by its worktrees; given to the chat assistant as labelled data within
+/// two separate budgets (index note, per-turn recall); the assistant may only propose a note.
+pub mod repo_memory;
 /// SHP-6: line-anchored review notes on an agent's changes, sent to the agent as one prompt (new or edited only).
 pub mod review_notes;
 pub mod routing;

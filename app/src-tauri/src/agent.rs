@@ -28,6 +28,10 @@
 //!   * HX-17: with "NEXUS tools" on, the local NEXUS Proxy's READ-ONLY MCP-NX tools are added for the turn; each call
 //!     needs the person's Allow on the same approval card (runner word "nexus") before core mcp_tools::execute_on
 //!     sends it (OWASP LLM06, NIST AC-3).
+//!   * SHP-5: when the person turned it on for this repository (memory.rs), the repository notes ride in front of the
+//!     person's newest message as labelled, fenced DATA within two separate budgets, and `propose_note` is offered: a
+//!     call only puts a proposal on the list; the note is saved when the person accepts it in the panel (OWASP LLM01,
+//!     LLM06). Off, or in a folder that is no repository, the turn is exactly as before.
 //!
 //! Dependencies: tauri, p2p-ide-core.
 
@@ -135,6 +139,9 @@ pub async fn agent_send(
     // SHP-4: `None` in a folder that is not a repository, or that source control refuses.
     let plans = crate::overlap::plans(&app, &state, &ws, "ide-chat").ok();
     let sync_busy = state.sync_busy.clone();
+    // SHP-5: `None` in a folder that is not a repository; the notes are used only if the person turned that on.
+    let memory = crate::memory::memory(&app, &state).ok();
+    let note_proposals = state.note_proposals.clone();
     // SECURITY: one turn at a time per window, shared with plain chat (CWE-400).
     if state.chat_busy.swap(true, Ordering::SeqCst) {
         return Err("an answer is still coming in; stop it first".into());
@@ -178,6 +185,23 @@ pub async fn agent_send(
         if let Some(list) = tools.as_array_mut() {
             list.extend(nexus_defs);
         }
+        // SHP-5: the conversation as it is sent: with the repository notes in front of the newest message when the
+        // person turned that on (else unchanged), and then the tool that proposes a note.
+        // SECURITY: notes are labelled, fenced data within their own budgets (core repo_memory.rs; OWASP LLM01).
+        let memory = memory.filter(|m| m.settings().assistant);
+        let messages = match &memory {
+            Some(m) => {
+                let (sent, used) = m.for_turn(&messages);
+                if used.is_some() {
+                    audit("memory", "notes_sent");
+                }
+                sent
+            }
+            None => messages,
+        };
+        if let (Some(_), Some(list)) = (&memory, tools.as_array_mut()) {
+            list.push(p2p_ide_core::repo_memory::tool_def());
+        }
         let tools = tools;
         let mut step =
             |m: &[serde_json::Value], on: &mut dyn FnMut(&str) -> bool| client.agent_step(&model, m, &tools, on);
@@ -206,7 +230,7 @@ pub async fn agent_send(
         let events2 = on_event.clone();
         let stop2 = stop.clone();
         let decision2 = decision.clone();
-        let mut nexus = |c: &p2p_ide_core::client::ToolCall| -> Option<(String, String, bool)> {
+        let nexus = |c: &p2p_ide_core::client::ToolCall| -> Option<(String, String, bool)> {
             let id = nexus_map.iter().find(|(n, _)| *n == c.name).map(|(_, id)| id.clone())?;
             let args: String = c.arguments.chars().take(300).collect();
             let summary = format!("{id} {args}");
@@ -223,6 +247,22 @@ pub async fn agent_send(
             }
         };
         let has_nexus = !nexus_map.is_empty();
+        // SHP-5: `propose_note` only puts a proposal on this window's list; nothing is written until the person
+        // accepts it (OWASP LLM06). Every other name goes on to the NEXUS tools, as before.
+        let mut extra = |c: &p2p_ide_core::client::ToolCall| -> Option<(String, String, bool)> {
+            match &memory {
+                Some(m) if c.name == p2p_ide_core::repo_memory::TOOL_NAME => {
+                    audit("memory", "note_proposed");
+                    Some(match note_proposals.lock() {
+                        Ok(mut p) => p.propose(m, &c.arguments),
+                        Err(_) => (String::new(), "error: internal error".into(), false),
+                    })
+                }
+                _ if has_nexus => nexus(c),
+                _ => None,
+            }
+        };
+        let has_extra = has_nexus || memory.is_some();
         // The core claims a path lock before each proposed change, releases the locks and settles the budget turn.
         // SHP-4: the paths it proposes to change are announced to agents in this repository's other worktrees.
         let tell = |rel: &str| {
@@ -237,7 +277,7 @@ pub async fn agent_send(
             locks: &locks,
             announce: Some(&tell),
             runner: if has_runner { Some(&mut run) } else { None },
-            extra: if has_nexus { Some(&mut nexus) } else { None },
+            extra: if has_extra { Some(&mut extra) } else { None },
         };
         let r = turn.run(call, &mut step, &mut |e| !stop.load(Ordering::SeqCst) && on_event.send(e).is_ok());
         // SHP-2: the state after the turn, only if files changed meanwhile (the turn itself only proposes changes).

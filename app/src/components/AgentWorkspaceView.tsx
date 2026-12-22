@@ -9,6 +9,7 @@
  *
  * SHP-1 (docs/features/agent-path-locks.md): a Path locks panel lists which agent holds which paths of the folder and
  * who waits, with a person-only Force unlock behind two clicks; shown whether or not the board is on.
+ * SHP-5 (docs/features/repository-memory.md): a Repository memory panel (RepoMemoryPanel.tsx), also shown either way.
  * OPT-IN: off by default; nothing is read or written until the person turns it on here.
  * Trust boundary: titles, bodies and commands may come from a model; React renders them as text only (CWE-79).
  * A check's command is shown in full with its approval state before the person approves it (no hidden argv).
@@ -18,6 +19,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Check, CircleDot, ListTodo, Trash2, X } from "lucide-react";
 import { A2APanel } from "./A2APanel.tsx";
 import { PathLocksPanel } from "./PathLocksPanel.tsx";
+import { RepoMemoryPanel } from "./RepoMemoryPanel.tsx";
 import { adeAct, adeCheckRun, adeEnabled, adeExportDevelop, adeGet, setAdeEnabled, type AdeBoard, type AdeItem, type AdeKind, type AdeState } from "../ipc.ts";
 
 interface Props {
@@ -83,6 +85,8 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
         <button type="button" onClick={() => { setAdeEnabled(true); setOn(true); }} className="rounded bg-ide-accent px-3 py-1.5 text-white">Turn on Agent workspace</button>
         {/* SHP-1: path locks are shown even with the board off; they protect files, not board items. */}
         <PathLocksPanel hasFolder={hasFolder} onNotice={onNotice} />
+        {/* SHP-5: repository notes do not depend on the board either. */}
+        <RepoMemoryPanel hasFolder={hasFolder} onNotice={onNotice} />
       </div>
     );
   }
@@ -107,6 +111,7 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
       </form>
 
       <PathLocksPanel hasFolder={hasFolder} onNotice={onNotice} />
+      <RepoMemoryPanel hasFolder={hasFolder} onNotice={onNotice} />
 
       {COLUMNS.map((col) => {
         const items = board.items.filter((i) => i.state === col.state && i.kind !== "note");
