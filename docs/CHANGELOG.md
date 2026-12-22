@@ -2,6 +2,16 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-22 - Plan: concepts from FocusQueue and Kairos-IDE (FQK)
+### Added
+- [`docs/roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md`](roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md): a copy of the plan
+  kept in nexus-engine (`FQK-1`..`FQK-42`). For this IDE it plans a version flag and a running marker (FQK-41), board
+  record v2 and import from NEXUS (FQK-42, FQK-8), a start block that fits a budget (FQK-16), receipts for note
+  proposals (FQK-15), held turns (FQK-26) and an archive-first finish (FQK-30). In NEXUS Desktop's "Choose your IDE"
+  design this IDE stays the default. Docs only: no code change.
+- `CREDITS.md`: the FocusQueue row is widened and a Kairos-IDE row is added. FocusQueue publishes no licence and
+  Kairos-IDE is AGPL-3.0-only, so both are credited for ideas only; no code was copied and nothing is bundled.
+
 ## 2026-12-22 - LTX concepts plan and conflict mender (LTX-X1, LTX-I1)
 ### Added
 - `docs/roadmap/LTX-CONCEPTS-PLAN.md`: copy of the nexus-engine plan with the ideas taken from LTX Desktop, the
