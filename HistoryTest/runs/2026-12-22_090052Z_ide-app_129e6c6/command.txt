@@ -1,0 +1,7 @@
+# run in repository folder `app`, as an argument list (no shell)
+bash -c set -uo pipefail
+export CARGO_BUILD_JOBS=2 NODE_PATH="$(npm root -g)"
+echo "=== job core"; (set -e; cd ../core; cargo fmt --check; cargo clippy --all-targets --locked -- -D warnings; cargo test --locked) 2>&1; a=$?
+echo "=== job shell"; (set -e; cd src-tauri; mkdir -p ../dist; echo '<!doctype html><title>ci</title>' > ../dist/index.html; cargo fmt --check; cargo clippy --all-targets --locked -- -D warnings) 2>&1; b=$?
+echo "=== job webview"; (set -e; npm ci --ignore-scripts; npm test; npm run build; npm run ui-smoke) 2>&1; c=$?
+echo "exit codes: core $a shell $b webview $c"; [ "$a$b$c" = 000 ]

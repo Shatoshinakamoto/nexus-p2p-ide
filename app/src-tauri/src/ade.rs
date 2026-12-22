@@ -195,7 +195,7 @@ pub async fn ade_check_run(
         ..Default::default()
     };
     let req = p2p_ide_core::runner::check(&ws, &input).map_err(str::to_string)?;
-    let mut run = crate::run::run_on(&app, &state, &runner, image.as_deref().unwrap_or("python"))?;
+    let mut run = crate::run::run_on(&app, &state, &runner, image.as_deref().unwrap_or("python"), None)?;
     let busy = crate::run::RunBusy::take(&state.sync_busy)?;
     audit("ade_check", "started");
     tauri::async_runtime::spawn_blocking(move || {

@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "25e3c71223e16be47371278cb7edf5941bd5086374eec7e78825b318c3b1413c",
+   "size": 1644
+  },
+  "command.txt": {
+   "sha256": "fde1dc667e9739096ec78331923e2eabd466705c8332ccdb87828913dda247f5",
+   "size": 812
+  },
+  "environment.md": {
+   "sha256": "6f27307ea5c1d12767652a64ef045b933a730681129b4d0bfed7673db94d617e",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "9cbd38a06fd50ebea20fbe5b2c44cce968a95297b34be6e09d6a0a8eaf4a9dc1",
+   "size": 83046
+  },
+  "results/summary.txt": {
+   "sha256": "28103ba3445b9f6a181873652251d108ea16e06400496d06384eb943d0cfddc1",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "efb271c7e9ef8580e769f7061704b24d3a4d105d76b1bb83f6d7b18e881a671a",
+  "run_id": "2026-12-22_091303Z_ide-app_6dddb3a"
+ },
+ "run": {
+  "area": "ide-app",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "8badb874e86cba6199d0bf0d8138f6447c820d6b",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T09:16:27Z",
+  "dirty": true,
+  "duration_s": 107.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_091627Z_ide-app_8badb87",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 23,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 26
+   }
+  },
+  "requested_by": "coordinator task: SHP-8 test rail",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Full ci.yml replay: test rail (SHP-8), final tree",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -9,17 +9,26 @@
  * Phase I5b (docs/features/run-and-test.md): with **Runs** on (off by default) the assistant may also ask to run the
  * project's tests or one program in the gateway sandbox. Each request shows an approval card with exactly what would
  * run; nothing runs until the person presses Allow, and Decline, Stop or no answer means it does not run.
+ * SHP-14 (docs/features/task-budgets.md): a Task budget bar above the message box sets optional turn, token and second
+ * limits for Agent turns (Tools on); the shell reserves a turn before each one and pauses at a limit; only the person
+ * extends or resumes. SHP-6: review notes from the diff view arrive in the message box through CHAT_DRAFT_EVENT and
+ * are sent only when the person presses Send.
+ * SHP-9 (docs/features/rewind-and-fork.md, RewindFork.tsx): on a stopped, saved chat each of the person's prompts has
+ * "Rewind to here" and each answer "Fork from here". The id of the checkpoint taken when an Agent turn started (if the
+ * person switched automatic checkpoints on) is stored on that turn's prompt, so a rewind can offer the files too.
  * Trust boundary: model answers are untrusted text. They are rendered with React text nodes only (code fences in a
  * <pre>), never as HTML or Markdown-to-HTML, so an answer cannot inject markup or script (CWE-79). Links in answers
  * are not clickable. Nothing an answer says is run. Tool lines show only the tool name and its target as text.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, Eye, FileDiff, FlaskConical, History, Plus, Search, Send, Square, Trash2, Wrench, X } from "lucide-react";
+import { Check, Eye, FileDiff, FlaskConical, GitFork, History, Plus, Search, Send, Square, Trash2, Undo2, Wrench, X } from "lucide-react";
 import {
   agentDecide, agentSend, changeAccept, changeGet, changeReject, changesList, chatDelete, chatLoad, chatSave, chatSend, chatsList,
   chatsSearch, chatStop, gatewayCheck, routingGet,
-  type ChangeText, type ChangeView, type Chat, type ChatHit, type ChatMessage, type ChatSummary, type GatewayView, type Msg, adeApplyReply, adeEnabled, chatContextWindow, chatFit, estimateTokens, folderExplain, licenceText, servedText, type ModelFit } from "../ipc.ts";
+  type ChangeText, type ChangeView, type Chat, type ChatHit, type ChatMessage, type ChatSummary, type GatewayView, type Msg, adeApplyReply, adeEnabled, chatContextWindow, chatFit, estimateTokens, folderExplain, licenceText, servedText, type ModelFit, CHAT_DRAFT_EVENT, chatRewindUndo, chatTurnCheckpoint, type Forked, type Rewound } from "../ipc.ts";
+import { ForkPanel, RewindPanel } from "./RewindFork.tsx";
 import { ContextRing } from "./ContextRing.tsx";
+import { BudgetBar } from "./BudgetBar.tsx";
 
 /** A change open in the diff view, with what Accept and Reject do. */
 export interface Review { change: ChangeText; accept: () => void; reject: () => void }
@@ -43,6 +52,8 @@ interface Props {
   runner?: string;
   /** The container image for commands (phase I5d), chosen in Run and test. */
   image?: string;
+  /** SHP-9: opens an agent worktree as the current folder (the same step as in Source Control). */
+  onOpenWorktree?: (id: string | null) => Promise<void>;
 }
 
 const empty = (gateway: string, model: string): Chat => ({ id: "", title: "", gateway, model, created: 0, updated: 0, messages: [] });
@@ -64,7 +75,7 @@ function Text({ text }: { text: string }) {
   );
 }
 
-export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasFolder, onReview, onFileWritten, changesTick = 0, runner = "gateway", image = "python" }: Props) {
+export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasFolder, onReview, onFileWritten, changesTick = 0, runner = "gateway", image = "python", onOpenWorktree }: Props) {
   const [tools, setTools] = useState(true);
   // SECURITY: runs are off until the person turns them on; even then each run needs its own Allow (OWASP LLM06).
   const [runs, setRuns] = useState(false);
@@ -93,6 +104,23 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
   const [hits, setHits] = useState<ChatHit[] | null>(null);
   const [deleteArmed, setDeleteArmed] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null);
+  // SHP-14: bumped after every agent turn so the task budget reloads its counts.
+  const [budgetTick, setBudgetTick] = useState(0);
+  // SHP-9: the open rewind or fork panel (index into the saved chat), the chat whose newest rewind can be undone, and
+  // the fork chat to show once its worktree is the open folder.
+  const [act, setAct] = useState<{ kind: "rewind" | "fork"; index: number } | null>(null);
+  const [undoFor, setUndoFor] = useState<string | null>(null);
+  const openAfter = useRef<string | null>(null);
+
+  // SHP-6: review notes put their prompt in the message box (never sent from here; the person presses Send).
+  useEffect(() => {
+    const put = (e: Event) => {
+      const text = (e as CustomEvent<string>).detail;
+      if (typeof text === "string" && text) setDraft((d) => (d.trim() ? `${d}\n\n${text}` : text));
+    };
+    window.addEventListener(CHAT_DRAFT_EVENT, put);
+    return () => window.removeEventListener(CHAT_DRAFT_EVENT, put);
+  }, []);
 
   useEffect(() => {
     setRouteLabel("");
@@ -122,8 +150,14 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
     setChat(empty("", ""));
     setHits(null);
     setShowHistory(false);
+    setAct(null);
+    setUndoFor(null);
     void refreshChanges();
-  }, [workspaceKey, refreshChanges]);
+    // SHP-9: the folder is a fork's worktree that was just opened: show the chat that carries its excerpt.
+    const forked = openAfter.current;
+    openAfter.current = null;
+    if (forked) void chatLoad(forked).then(setChat).catch((e) => onNotice((e as Error).message));
+  }, [workspaceKey, refreshChanges, onNotice]);
 
   // Files brought back from a mission join the same list.
   useEffect(() => {
@@ -184,6 +218,8 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
     const text = draft.trim();
     if (!text || busy || !gateway || !model) return;
     setDraft("");
+    setAct(null);
+    setUndoFor(null);
     const useTools = tools && hasFolder;
     const useRuns = useTools && runs;
     const userMsg: ChatMessage = { role: "user", content: text, at: now() };
@@ -245,10 +281,14 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
     } finally {
       setBusy(false);
       setAsk(null);
+      if (useTools) setBudgetTick((t) => t + 1);
     }
     const kept = turn.filter((m) => !(m.role === "assistant" && m.content === ""));
     if (failed) kept.push({ role: "error", content: failed === "stopped" ? "Stopped." : failed, at: now() });
-    const final: Chat = { ...base, messages: [...base.messages, ...kept] };
+    // SHP-9: keep the id of this turn's start checkpoint (none unless the person switched them on) with its prompt.
+    const held = useTools ? await chatTurnCheckpoint().catch(() => null) : null;
+    const prompt: ChatMessage = held ? { ...userMsg, checkpoint: held } : userMsg;
+    const final: Chat = { ...base, messages: [...base.messages.slice(0, -1), prompt, ...kept] };
     if (useTools) await refreshChanges();
     try {
       const saved = await chatSave(final);
@@ -270,6 +310,45 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
       onNotice((e as Error).message);
     }
   };
+
+  // SHP-9: the core cut the saved chat; show it, give the prompt back, and offer to put the messages back.
+  const rewound = (r: Rewound) => {
+    setAct(null);
+    setChat(r.chat);
+    setUndoFor(r.chat.id);
+    setDraft((d) => (d.trim() ? `${r.prompt}\n\n${d}` : r.prompt));
+    if (r.restored) {
+      onReview(null);
+      void refreshChanges();
+      const kept = r.restored.kept;
+      onNotice(`Rewound, and the files are back as they were. The state before is saved as "${r.restored.saved.label}".${kept.total ? ` Left as they are now: ${kept.names.slice(0, 5).join(", ")}${kept.total > 5 ? ` and ${kept.total - 5} more` : ""}` : ""}`);
+    } else {
+      onNotice(`Rewound: ${r.removed} ${r.removed === 1 ? "message" : "messages"} removed. No file was changed.`);
+    }
+  };
+  const undoRewind = async () => {
+    try {
+      setChat(await chatRewindUndo(chat.id));
+      setUndoFor(null);
+      onNotice("The removed messages are back. Files were not changed.");
+    } catch (e) {
+      setUndoFor(null);
+      onNotice((e as Error).message);
+    }
+  };
+  const openFork = async (f: Forked) => {
+    if (!onOpenWorktree) return;
+    openAfter.current = f.chat_id;
+    try {
+      await onOpenWorktree(f.worktree.id);
+      setAct(null);
+    } catch (e) {
+      openAfter.current = null;
+      onNotice((e as Error).message);
+    }
+  };
+  // Rewind and fork work on the saved chat, so they are offered only when it is saved and no answer is coming in.
+  const canAct = !busy && chat.id !== "";
 
   const remove = async (id: string) => {
     if (deleteArmed !== id) { setDeleteArmed(id); onNotice("Click delete again to remove that chat"); return; }
@@ -390,6 +469,12 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
                   Apply to Agent workspace
                 </button>
               ) : null}
+              {canAct && m.role === "user" ? (
+                <button type="button" aria-label={`Rewind to before prompt ${i + 1}`} title="Rewind the chat to before this prompt" onClick={() => setAct({ kind: "rewind", index: i })} className="ml-1 inline-flex items-center gap-0.5 rounded px-1 align-middle text-[11px] opacity-70 hover:bg-ide-hover hover:opacity-100"><Undo2 size={11} aria-hidden />Rewind</button>
+              ) : null}
+              {canAct && hasFolder && m.role === "assistant" && m.content.trim() !== "" ? (
+                <button type="button" aria-label={`Fork from answer ${i + 1}`} title="Fork from this answer into a new agent worktree" onClick={() => setAct({ kind: "fork", index: i })} className="ml-1 inline-flex items-center gap-0.5 rounded px-1 align-middle text-[11px] text-ide-dim hover:bg-ide-hover"><GitFork size={11} aria-hidden />Fork</button>
+              ) : null}
             </div>
           ))}
           <div ref={end} />
@@ -406,6 +491,14 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
             <button type="button" onClick={() => void decide(false)} className="rounded border border-ide-line px-2 py-1 text-xs text-ide-bright">Decline</button>
           </div>
         </section>
+      ) : null}
+      {canAct && act?.kind === "rewind" ? <RewindPanel chatId={chat.id} index={act.index} onNotice={onNotice} onDone={rewound} onClose={() => setAct(null)} /> : null}
+      {canAct && act?.kind === "fork" ? <ForkPanel chatId={chat.id} index={act.index} onNotice={onNotice} onOpen={(f) => void openFork(f)} onClose={() => setAct(null)} /> : null}
+      {canAct && undoFor === chat.id && !act ? (
+        <div role="group" aria-label="Rewind undo" className="flex shrink-0 items-center gap-2 border-t border-ide-line px-3 py-1 text-xs text-ide-dim">
+          <span className="min-w-0 flex-1">The chat was rewound. The removed messages are kept until you send something new.</span>
+          <button type="button" onClick={() => void undoRewind()} className="rounded border border-ide-line px-2 py-0.5 text-ide-bright hover:bg-ide-hover">Put them back</button>
+        </div>
       ) : null}
       {changes.length > 0 ? (
         <section aria-label="Changes" className="flex max-h-48 shrink-0 flex-col gap-1 overflow-y-auto border-t border-ide-line px-3 py-2">
@@ -424,6 +517,7 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
           </ul>
         </section>
       ) : null}
+      {hasFolder ? <BudgetBar refreshTick={budgetTick} busy={busy} onNotice={onNotice} /> : null}
       <form className="flex flex-col gap-1 border-t border-ide-line p-2" onSubmit={(e) => { e.preventDefault(); void send(); }}>
         <textarea
           aria-label="Message"

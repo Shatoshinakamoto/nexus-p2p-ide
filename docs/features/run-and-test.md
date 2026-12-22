@@ -18,7 +18,8 @@ The **Run and test** view (flask icon in the activity bar) runs the open folder'
 and shows the result:
 
 * **Tests:** pick a framework (`cargo`, `go`, `make`, `npm`, `pytest`, `unittest`). The result shows passed, failed
-  and skipped counts, the names of failing tests, and the output.
+  and skipped counts, the names of failing tests, and the output. While the run goes on, a side panel lists each test as
+  it ends (2026-12-22, [test-rail.md](test-rail.md)); the exit status stays the verdict.
 * **Command:** type a program and its arguments, such as `python3 -m pytest -q`. There is no shell: words are split
   on spaces, `"quotes"` keep spaces in one word, and `;`, `|`, `$HOME` or `*` reach the program as plain text.
 * **Where to run:** the **Gateway sandbox** runs on a node of the folder's linked project (link it in Missions). It
@@ -66,10 +67,12 @@ sequenceDiagram
   `stdout`, `stderr` (64 KiB each kept), `truncated`, `tests {passed, failed, skipped, total, failures[]}`, `error`.
   The model gets at most 16 KiB (counts, failing names, the end of each stream).
 * Stages are reported while a run goes on: `sending`, `copying`, `running`.
+* Test runs started by the person ask pytest, unittest and go for one line per test (`-v`). Such output is longer, so the
+  start and the end of each stream are kept, with a note where text was left out.
 
 | Command | Arguments | Returns |
 |---|---|---|
-| `run_start` | `runner` (`gateway`), `input` (`RunInput`), `onStage` channel | `RunResult` |
+| `run_start` | `runner` (`gateway`), `input` (`RunInput`), `onStage` channel, `onRail` channel (`RailUpdate`, [test-rail.md](test-rail.md)) | `RunResult` |
 | `agent_send` | adds `runs` (bool, default false) | as before; events add `approval {id, summary, runner}` and `run {id, result}` |
 | `agent_decide` | `id`, `allow` | nothing; refused when that id is not waiting |
 
@@ -149,3 +152,4 @@ React and lucide-react (already pinned). cargo audit and npm audit on 2026-11-17
 * [cargo audit and npm audit: 0 vulnerabilities](../../HistoryTest/runs/2026-11-17_125944Z_security-scan_618354d/RUN.md)
 * [Live again after merging main (cap-std workspace, #8): 13/13](../../HistoryTest/runs/2026-11-17_131135Z_live-gateway_a6170be/RUN.md)
 * [Windows PC build at 391278c: core 59 + 5 + 2, webview, audit, shell, release binary, all pass](../../HistoryTest/runs/2026-11-17_130113Z_windows_391278c/RUN.md)
+* [Test rail (SHP-8), full ci.yml replay: core 532 passed, 0 failed, 6 ignored; webview unit 23 passed; ui-smoke 236 passed, 0 failed](../../HistoryTest/runs/2026-12-22_091627Z_ide-app_8badb87/RUN.md)

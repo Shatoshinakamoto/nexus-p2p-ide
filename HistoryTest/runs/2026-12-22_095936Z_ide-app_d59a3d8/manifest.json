@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "8cd7eda84d6e664c977335ea11b53a6bc599de704db13e1a95ac598b64b1e3bd",
+   "size": 2032
+  },
+  "command.txt": {
+   "sha256": "96fbb927aad52938c5e815b826e19f8786f1056d512b4b6e255357b7c313e828",
+   "size": 812
+  },
+  "environment.md": {
+   "sha256": "83b06f7d5c10bd74f4bd7d2c41a304f757a6449fab45f484f5df0b8be1d82b92",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "c07aeed26accf50b0ab2b1151a7e0346e732841806a148880a5e8bd410a4323f",
+   "size": 86477
+  },
+  "results/summary.txt": {
+   "sha256": "7b625632e9aa5bcbac7111604b257cfa3f80f95b68461104655808a1ec49e637",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d2d57c7f2fea9c784fbb4a6fd9852dcdf64103d2f04b88618f248eec13422988",
+  "run_id": "2026-12-22_093539Z_ide-app_5dfdf32"
+ },
+ "run": {
+  "area": "ide-app",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "d59a3d864f11c2ee4ad569b1a98269769d336692",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T09:59:36Z",
+  "dirty": true,
+  "duration_s": 150.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_095936Z_ide-app_d59a3d8",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 23,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 26
+   }
+  },
+  "requested_by": "worker ide-repo-memory: plan row SHP-5, IDE half",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Full ci.yml replay: repository memory shared by all worktrees (SHP-5)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

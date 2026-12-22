@@ -9,13 +9,15 @@
  * downloaded only when the person presses Get image). The runner and the command image are shared with the chat.
  *
  * Trust boundary: everything a run prints is untrusted program output. It is rendered by React as text in <pre>
- * blocks, never as HTML or links (CWE-79). The command is split into words here and checked again in the Rust core;
+ * blocks, never as HTML or links (CWE-79). Tests that end while the run goes on are shown in the test rail beside the editor
+ * (SHP-8, TestRail.tsx); the verdict comes from the exit status alone. The command is split into words here and checked again in the Rust core;
  * there is no shell, so `;`, `|` or `$()` are just text for the program (CWE-78).
  * Dependencies: React, lucide-react icons.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useState, type SetStateAction } from "react";
 import { Play } from "lucide-react";
 import { containerImages, containerPrepare, FRAMEWORKS, imageFor, runnersList, runStart, splitWords, type ImageView, type RunnerView, type RunResult } from "../ipc.ts";
+import { railAdd, railStart, verdictOf, type RailRun } from "../lib/testRail.ts";
 
 interface Props {
   /** The runner in use (shared with the chat's runs). */
@@ -32,7 +34,12 @@ interface Props {
   visible: boolean;
   /** The active gateway's id (or null): a change re-reads the runner list. */
   gatewayId: string | null;
+  /** The test rail's state (SHP-8); null hides it. */
+  onRail: (r: SetStateAction<RailRun | null>) => void;
 }
+
+/** Numbers runs, also across a change of folder. */
+let runKey = 0;
 
 /** Words for the stages a gateway run goes through. */
 const STAGES: Record<string, string> = {
@@ -52,7 +59,7 @@ const LABELS: Record<string, string> = {
   "codex-local": "Codex-style sandbox on this computer (opt-in, no network, changes not kept)",
 };
 
-export function RunView({ runner, onRunner: setRunner, image, onImage: setImage, onNotice, onOpenMissions, visible, gatewayId }: Props) {
+export function RunView({ runner, onRunner: setRunner, image, onImage: setImage, onNotice, onOpenMissions, visible, gatewayId, onRail }: Props) {
   const [runners, setRunners] = useState<RunnerView[]>([]);
   // Which runners work now (the gateway needs a linked folder; the local sandbox needs Landlock and namespaces).
   const refresh = () => { runnersList().then(setRunners).catch((e) => onNotice((e as Error).message)); };
@@ -99,22 +106,26 @@ export function RunView({ runner, onRunner: setRunner, image, onImage: setImage,
     setResult(null);
     setError("");
     setStage("starting");
+    const key = ++runKey;
+    // Late updates of a run that is no longer in the rail (closed, another folder, a newer run) change nothing.
+    const update = (f: (r: RailRun) => RailRun) => onRail((r) => (r?.key === key ? f(r) : r));
+    onRail(railStart(key, kind === "tests" ? framework : argv.join(" "), kind === "tests", runner !== "gateway"));
     try {
       const input = kind === "tests"
         ? { kind, framework, cwd, timeout_s: timeout }
         : { kind, argv, cwd, timeout_s: timeout };
-      setResult(await runStart(runner, input, (st) => setStage(runner !== "gateway" && st === "copying" ? "copying_local" : st), image));
+      const r = await runStart(runner, input, (st) => setStage(runner !== "gateway" && st === "copying" ? "copying_local" : st), image, (u) => update((x) => railAdd(x, u)));
+      setResult(r);
+      update((x) => ({ ...x, verdict: verdictOf(r) }));
     } catch (e) {
       const m = (e as Error).message;
       setError(m);
       onNotice(m);
+      update((x) => ({ ...x, verdict: { ok: false, text: `Could not run: ${m}` } }));
     } finally {
       setStage("");
     }
   };
-
-  const verdict = (r: RunResult) =>
-    r.error ? `Could not run: ${r.error}` : r.timed_out ? "Stopped: the time limit was reached" : r.exit_code === 0 ? "Passed (exit code 0)" : `Failed (exit code ${r.exit_code ?? "none"})`;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-auto px-3 pb-4">
@@ -193,10 +204,10 @@ export function RunView({ runner, onRunner: setRunner, image, onImage: setImage,
 
       {result ? (
         <section aria-label="Run result" className="flex flex-col gap-1">
-          <p role="status" className={result.exit_code === 0 && !result.timed_out && !result.error ? "text-[#89d185]" : "text-[#f48771]"}>{verdict(result)}</p>
+          <p role="status" className={verdictOf(result).ok ? "text-[#89d185]" : "text-[#f48771]"}>{verdictOf(result).text}</p>
           <p className="text-xs text-ide-dim">{result.summary}{result.place ? ` · on ${result.place}` : ""} · {(result.duration_ms / 1000).toFixed(1)} s</p>
           {result.tests ? (
-            <p className="text-xs text-ide-bright">Tests: {result.tests.passed} passed, {result.tests.failed} failed, {result.tests.skipped} skipped</p>
+            <p className="text-xs text-ide-bright">{result.summary.startsWith("run_tests go") ? "Packages" : "Tests"}: {result.tests.passed} passed, {result.tests.failed} failed, {result.tests.skipped} skipped</p>
           ) : null}
           {result.tests?.failures.length ? (
             <ul aria-label="Failing tests" className="text-xs text-[#f48771]">

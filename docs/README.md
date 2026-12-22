@@ -19,6 +19,8 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [features/a2a-dispatch.md](features/a2a-dispatch.md) | A2A-3: send an Agent workspace item to an allow-listed, signature-pinned A2A 1.0 agent (opt-in, off in Offline Mode); threat model and controls |
 | [features/ade-board.md](features/ade-board.md) | HX-1/HX-5: the agent-workspace board and the Open VSX extension detail record; threat model and controls |
 | [features/mcp-nx-tools.md](features/mcp-nx-tools.md) | HX-17: read-only list of the MCP tools NEXUS Proxy's MCP-NX layer knows; threat model and controls |
+| [features/community-panel.md](features/community-panel.md) | CSH-23: Community hub view: search, signed item view, hash-checked text installs into the workspace, and publishing from it with a redaction review |
+| [configuration/community-publish.md](configuration/community-publish.md) | `community-publish.json`: which `nexus-share` program the Publish tab uses |
 | [features/nexus-node-status.md](features/nexus-node-status.md) | HX-14/HX-15: read-only peer-swarm and network-training status of the local NEXUS Runtime; threat model and controls |
 | [features/context-ring.md](features/context-ring.md) | HX-13: Chat context ring (window from /api/show, usage estimate); threat model and limits |
 | [features/explain-folder.md](features/explain-folder.md) | HX-19: "Explain this folder" chat draft from a local overview; prompt-injection fencing |
@@ -39,9 +41,14 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [features/activity-audit-chain.md](features/activity-audit-chain.md) | D02: tamper-evident SHA-256 hash chain for the IDE activity audit trail (`core::audit_chain`); fail-closed verification, threat model and controls |
 | [features/workspace-lease.md](features/workspace-lease.md) | D01: per-workspace cross-window advisory lease (`core::workspace_lock`); O_EXCL claim, TTL takeover, fail-closed, threat model and controls |
 | [features/agent-path-locks.md](features/agent-path-locks.md) | SHP-1: path-scoped advisory locks between agents (`core::agent_locks`): atomic claims, FIFO waiters, deadlock refusal, person-only force unlock |
-| [features/turn-checkpoints.md](features/turn-checkpoints.md) | SHP-2: turn checkpoints as hidden Git refs (`core::checkpoints`): capture with a private index, list, diff, restore with a safety checkpoint |
+| [features/turn-checkpoints.md](features/turn-checkpoints.md) | SHP-2: turn checkpoints as hidden Git refs (`core::checkpoints`): capture with a private index, likely secrets left out, list, diff, restore with a safety checkpoint that never touches unsaved files |
+| [features/agent-worktrees.md](features/agent-worktrees.md) | SHP-3: one Git worktree and branch per agent in the app's data folder (`core::agent_worktrees`); checked removal; source control and checkpoints in linked worktrees |
+| [features/repository-memory.md](features/repository-memory.md) | SHP-5: Markdown notes of a repository shared by all its worktrees (`core::repo_memory`); given to the chat assistant as labelled data within two separate budgets; the assistant may only propose a note |
+| [features/overlap-reports.md](features/overlap-reports.md) | SHP-4: announced plans (path, symbol) shared by a repository's worktrees and a staged check before commit (`core::overlap`); hints only |
 | [features/review-notes.md](features/review-notes.md) | SHP-6: line-anchored review notes sent to the agent as one prompt (`core::review_notes`): new/edited only, withdraw, never to an agent asking the person |
 | [features/task-budgets.md](features/task-budgets.md) | SHP-14: task budgets of turns/tokens/seconds with one root ledger shared by helper agents (`core::budgets`) |
+| [features/rewind-and-fork.md](features/rewind-and-fork.md) | SHP-9: rewind a stopped chat to before a prompt (files only through the turn's checkpoint, with typed confirmation) and fork from an answer into a new agent worktree with a reviewed text excerpt (`core::rewind_fork`) |
+| [features/test-rail.md](features/test-rail.md) | SHP-8: test rail (`core::test_rail`): a side panel lists each test while a run is going; the exit status stays the verdict |
 | [features/supply-chain-cve-gate.md](features/supply-chain-cve-gate.md) | D03/P08: supply-chain & CVE diff gate (`core::supply_chain_gate`); hardened download-pipe detection + SHA-256-verified advisory DB matcher, fail-closed, threat model and controls |
 | [features/gitignore-file-index.md](features/gitignore-file-index.md) | D02: gitignore-aware fast file index for a workspace (`core::file_index`); regex-free glob matcher, bounded confined walk, threat model and controls |
 | [features/precommit-secret-scan.md](features/precommit-secret-scan.md) | D02: pre-commit secret & private-key gate (`core::precommit_secret_scan`) that scans the staged diff and fails closed before a commit can leak a credential; threat model and controls |

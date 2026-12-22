@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "37bdfe7ea21e0afb73aef9b440a19bf1b29204ef5eeb6340463412938bb0a219",
+   "size": 1949
+  },
+  "command.txt": {
+   "sha256": "e4957b4bf2e58fd1e0722710e4f2dcfbebc73beda08cf32f94472086493c3495",
+   "size": 674
+  },
+  "environment.md": {
+   "sha256": "62a22a6bf781900f2cbfb20a4cd23c70932253c73fc1a595da3d0bb9a5a3a973",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "61638f58903bf29b9dfdecf22eebe63484c5e7abd57fe0404dd9124a8c9ea30d",
+   "size": 78680
+  },
+  "results/summary.txt": {
+   "sha256": "0516cc0a86a3c761f82e62a23a8a9d263439b306f5747c4a31957e72b59cd11b",
+   "size": 257
+  }
+ },
+ "previous": {
+  "manifest_sha256": "109065ccd4432154ef29df50aaf33699c7c8913da985c82e7b42071b3ce4a4cf",
+  "run_id": "2026-12-22_081625Z_ide-app_6031d87"
+ },
+ "run": {
+  "area": "ide-app",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "129e6c6774d282e7dd183fe9c18aff95679d7eac",
+  "count_unit": "",
+  "date_utc": "2026-12-22T09:00:52Z",
+  "dirty": true,
+  "duration_s": 82.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_090052Z_ide-app_129e6c6",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 742,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 26
+   }
+  },
+  "requested_by": "coordinator task: SHP-3 and SHP-4",
+  "shortened_logs": [],
+  "skipped": 6,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Full ci.yml replay: agent worktrees and overlap reports (SHP-3, SHP-4)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

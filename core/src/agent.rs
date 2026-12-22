@@ -619,6 +619,35 @@ fn text_tool_calls(text: &str, runs: bool) -> Vec<ToolCall> {
     out
 }
 
+/// The write-lock seam (SHP-1): called with the checked path of every `edit_file` / `create_file` BEFORE the change is
+/// proposed. `Err` is the text the model sees; the change is then not proposed. Advisory coordination between agents,
+/// not a security boundary: `Workspace` confinement and the person's review stay in force either way.
+pub type GuardFn<'a> = dyn FnMut(&str) -> Result<(), String> + 'a;
+
+/// The path a write tool call wants to change, or None when the call is not a write or its arguments are not valid
+/// (then [`run_tool`] answers with the exact argument error and nothing is claimed).
+///
+/// Security: same strict argument shape, deny list and path allow-list as the tool itself (CWE-20, CWE-22), so model
+/// text that could never be written cannot put entries in the shared lock table (CWE-400).
+fn write_target(ws: &Workspace, call: &ToolCall) -> Option<String> {
+    let allowed: &[&str] = match call.name.as_str() {
+        "edit_file" => &["path", "old_text", "new_text"],
+        "create_file" => &["path", "content"],
+        _ => return None,
+    };
+    let p = path_arg(&args(&call.arguments, allowed).ok()?).ok()?;
+    ws.check_rel(&p).ok()?;
+    Some(p)
+}
+
+/// The optional seams of a turn, all supplied by the shell: approved runs, extra tools and the write-lock check.
+#[derive(Default)]
+pub struct Seams<'s, 'r, 'x, 'g> {
+    pub runner: Option<&'s mut RunFn<'r>>,
+    pub extra: Option<&'s mut ExtraFn<'x>>,
+    pub guard: Option<&'s mut GuardFn<'g>>,
+}
+
 /// Runs one agent turn: the conversation (user and assistant messages, oldest first) plus tools, until the model
 /// answers without a tool call, the step budget ends, or `on_event` returns false (Stop).
 pub fn run_turn(
@@ -639,10 +668,24 @@ pub fn run_turn_with(
     pending: &mut Pending,
     history: &[crate::client::Msg],
     step: &mut StepFn,
-    mut runner: Option<&mut RunFn>,
-    mut extra: Option<&mut ExtraFn>,
+    runner: Option<&mut RunFn>,
+    extra: Option<&mut ExtraFn>,
     on_event: &mut dyn FnMut(AgentEvent) -> bool,
 ) -> Result<TurnEnd, NetError> {
+    run_turn_seams(ws, pending, history, step, Seams { runner, extra, guard: None }, on_event)
+}
+
+/// [`run_turn`] with every seam, including the write-lock check (SHP-1). `agent_turn::BudgetTurn::run` is the caller
+/// that the shell uses.
+pub fn run_turn_seams(
+    ws: &Workspace,
+    pending: &mut Pending,
+    history: &[crate::client::Msg],
+    step: &mut StepFn,
+    seams: Seams,
+    on_event: &mut dyn FnMut(AgentEvent) -> bool,
+) -> Result<TurnEnd, NetError> {
+    let Seams { mut runner, mut extra, mut guard } = seams;
     crate::client::check_messages(history)?;
     let mut msgs: Vec<Value> = vec![json!({"role": "system", "content": system_prompt(runner.is_some())})];
     msgs.extend(history.iter().map(|m| json!({"role": m.role, "content": m.content})));
@@ -720,7 +763,12 @@ pub fn run_turn_with(
                     },
                 }
             } else if is_own_tool(&c.name) {
-                run_tool(ws, pending, c)
+                // SHP-1: claim the path before the change is proposed, so another agent's work on it is respected.
+                let refused = match (guard.as_deref_mut(), write_target(ws, c)) {
+                    (Some(g), Some(rel)) => g(&rel).err().map(|e| (rel, format!("error: {e}"), false)),
+                    _ => None,
+                };
+                refused.unwrap_or_else(|| run_tool(ws, pending, c))
             } else {
                 // HX-17: not one of ours; offer it to the shell's extra tools, else refuse it as unknown.
                 match extra.as_deref_mut().and_then(|x| x(c)) {

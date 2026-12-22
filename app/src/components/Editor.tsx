@@ -29,6 +29,8 @@ export interface EditorHandle {
   /** Tells the editor a file was written outside it (an accepted assistant change): a clean tab reloads, a tab with
    * unsaved edits shows the conflict bar so nothing is lost. */
   fileWritten: (rel: string) => void;
+  /** Whether any open file has unsaved edits. */
+  hasUnsaved: () => boolean;
 }
 
 interface Props {
@@ -207,7 +209,7 @@ export function Editor({ ref, onActiveChange, onCursor, onNotice }: Props) {
     else void reload(rel);
   };
 
-  useImperativeHandle(ref, () => ({ open, reset, fileWritten }));
+  useImperativeHandle(ref, () => ({ open, reset, fileWritten, hasUnsaved: () => tabsRef.current.some((t) => t.dirty) }));
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-ide-bg">

@@ -1,0 +1,11 @@
+id: 2026-12-22_080046Z_community_62e10d9
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 700
+failed: 0
+skipped: 0
+count_unit: not recorded
+exit_code: 0
+duration_s: 103.0
+commit: 62e10d9080949a1732cc8b235964d93edd7ee89e
+machine: cloud

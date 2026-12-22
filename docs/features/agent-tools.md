@@ -46,6 +46,8 @@ sequenceDiagram
 * **Pending changes:** one entry per file with the disk text, the proposed text and the disk version it was based on.
   Later reads by the model see its own proposed text, so several edits to one file build on each other. The list
   lives in memory for the open folder and is cleared when another folder opens.
+* A path that another agent holds is refused, both when a change is proposed and on Accept
+  ([agent-path-locks.md](agent-path-locks.md)).
 * **Accept** uses the editor's own save (atomic, version-checked). If the file changed on disk after the assistant
   read it, the accept is refused. An open editor tab without unsaved edits reloads; one with unsaved edits shows the
   conflict bar.
@@ -59,6 +61,10 @@ sequenceDiagram
 | `change_get` | `rel` | `{rel, before, after, created}` |
 | `change_accept` | `rel` | the file's new version |
 | `change_reject` | `rel` | nothing |
+
+With [repository memory](repository-memory.md) turned on for the repository, a turn also carries the repository's notes in
+front of the newest message (marked as data, within two separate limits) and offers one more tool, `propose_note`, which
+only adds a note to a review list.
 
 ## 3. How it is secure
 

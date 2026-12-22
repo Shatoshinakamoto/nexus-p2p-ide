@@ -15,6 +15,8 @@
 //!   * The runner is chosen here from a fixed list (`gateway`, `local-os`, `container`), and a container image
 //!     from the core's fixed, digest-pinned list; anything else is refused, never guessed (deny by default).
 //!   * Images are downloaded or built only by `container_prepare`, which the person starts with **Get image**.
+//!   * SHP-8: `run_start` also streams which tests passed or failed (`p2p_ide_core::test_rail`): self-reported by the
+//!     program, bounded in the core, shown as text. The verdict is the exit status in the result, never the rail.
 //!   * Audit lines with fixed words only, never commands or output: run started (NIST AU-3, CWE-117, CWE-532).
 //!
 //! Dependencies: tauri, p2p-ide-core.
@@ -23,6 +25,7 @@ use crate::missions::linked;
 use crate::net::data_dir;
 use crate::{audit, AppState};
 use p2p_ide_core::runner::{self, RunInput, RunResult};
+use p2p_ide_core::test_rail::{Rail, RailUpdate};
 use p2p_ide_core::{codexbox, container, localbox};
 use serde::Serialize;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -83,16 +86,26 @@ pub(crate) type RunFnBox =
 /// Blocking: call it from a worker thread. Used by the view and by the chat's approved runs.
 ///
 /// * `image` -- for `container` commands: an image id from the core's list (tests pick their own).
+/// * `rail` -- gets the program's output while it runs (SHP-8). The gateway sends output only when the run is over, so
+///   there the rail is filled at the end.
 pub(crate) fn run_on(
     app: &AppHandle,
     state: &State<'_, AppState>,
     runner: &str,
     image: &str,
+    rail: Option<Rail>,
 ) -> Result<RunFnBox, String> {
     match runner {
         "gateway" => {
             let (client, pid, ws) = linked(app, state)?;
-            Ok(Box::new(move |req, stage| runner::gateway_run(&client, &ws, &pid, req, stage).map_err(|e| e.message())))
+            Ok(Box::new(move |req, stage| {
+                let r = runner::gateway_run(&client, &ws, &pid, req, stage).map_err(|e| e.message())?;
+                if let Some(rail) = &rail {
+                    rail.feed(0, r.stdout.as_bytes());
+                    rail.feed(1, r.stderr.as_bytes());
+                }
+                Ok(r)
+            }))
         }
         localbox::RUNNER => {
             let ws = state
@@ -102,7 +115,7 @@ pub(crate) fn run_on(
                 .clone()
                 .ok_or("open a folder first")?;
             let dir = data_dir(app)?;
-            Ok(Box::new(move |req, stage| localbox::run(&ws, req, &dir, stage)))
+            Ok(Box::new(move |req, stage| localbox::run_rail(&ws, req, &dir, stage, rail.clone())))
         }
         codexbox::RUNNER => {
             let ws = state
@@ -115,7 +128,8 @@ pub(crate) fn run_on(
             // SECURITY: the core re-checks the switch, the pinned helper (path, SHA-256, owner rights, not inside the
             // folder) or sandbox-exec on every run; the OS name comes from the build, never the webview (CWE-426).
             Ok(Box::new(move |req, stage| {
-                codexbox::run(&ws, req, &dir, std::env::consts::OS, std::path::Path::new(codexbox::SANDBOX_EXEC), stage)
+                let sx = std::path::Path::new(codexbox::SANDBOX_EXEC);
+                codexbox::run_rail(&ws, req, &dir, std::env::consts::OS, sx, stage, rail.clone())
             }))
         }
         container::RUNNER => {
@@ -128,7 +142,7 @@ pub(crate) fn run_on(
             let dir = data_dir(app)?;
             // SECURITY: only an id from the fixed list; checked again by container::image_for (CWE-20).
             let image = container::IMAGES.iter().find(|i| i.id == image).map(|i| i.id).unwrap_or("python");
-            Ok(Box::new(move |req, stage| container::run(&ws, req, image, &dir, stage)))
+            Ok(Box::new(move |req, stage| container::run_rail(&ws, req, image, &dir, stage, rail.clone())))
         }
         // SECURITY: deny by default; only built runners are accepted (NIST CM-7).
         _ => Err("this runner is not available yet".into()),
@@ -141,6 +155,7 @@ pub(crate) fn run_on(
 /// * `input` -- what to run (see `runner::RunInput`).
 /// * `image` -- for `container` commands: `python`, `node`, `go` or `rust` (default `python`).
 /// * `on_stage` -- gets `sending`, `copying`, `running` as each stage starts.
+/// * `on_rail` -- gets the tests that ended, in small batches (at most ten a second), the last one before this returns.
 ///
 /// Returns the cleaned result; errors are fixed messages.
 #[tauri::command]
@@ -151,14 +166,19 @@ pub async fn run_start(
     input: RunInput,
     image: Option<String>,
     on_stage: Channel<String>,
+    on_rail: Channel<RailUpdate>,
 ) -> Result<RunResult, String> {
     let ws = state.workspace.lock().map_err(|_| "internal error".to_string())?.clone().ok_or("open a folder first")?;
     let req = runner::check(&ws, &input).map_err(str::to_string)?;
-    let mut run = run_on(&app, &state, &runner, image.as_deref().unwrap_or("python"))?;
+    let (rail, rail_end) = Rail::start(&req.framework, move |u| {
+        let _ = on_rail.send(u);
+    });
+    let mut run = run_on(&app, &state, &runner, image.as_deref().unwrap_or("python"), Some(rail))?;
     let busy = RunBusy::take(&state.sync_busy)?;
     audit("run", "started");
     tauri::async_runtime::spawn_blocking(move || {
         let _busy = busy;
+        let _rail_end = rail_end;
         run(&req, &mut |s| {
             let _ = on_stage.send(s.to_string());
         })

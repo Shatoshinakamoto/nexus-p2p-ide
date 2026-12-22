@@ -291,3 +291,20 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_035640Z_ide-core_83f4d17,2026-12-22T03:56:40Z,ide-core,83f4d17,,cloud container,pass,447,0,2,Core CI replay after SHP-6 review notes and SHP-14 task budgets
 2026-12-22_040852Z_ide-ci_a18e3f7,2026-12-22T04:08:52Z,ide-ci,a18e3f7,,cloud container,pass,14,0,0,Full CI replay for A2A-4a adopt-from-directory in the IDE
 2026-12-22_041814Z_ide-app_3da371a,2026-12-22T04:18:14Z,ide-app,3da371a,,cloud container,pass,19,0,0,Shell + webview CI replay after SHP-2 checkpoints UI
+2026-12-22_055950Z_community_ab12117,2026-12-22T05:59:50Z,community,ab12117,,cloud container,pass,,,,"CSH-23 Community hub view: ci.yml replay (core, shell, webview, UI smoke)"
+2026-12-22_073833Z_ide-app_87f9284,2026-12-22T07:38:33Z,ide-app,87f9284,,cloud container,pass,19,0,0,"Full ci.yml replay after SHP-1/6/14 UI (path locks, review notes, task budget)"
+2026-12-22_080046Z_community_62e10d9,2026-12-22T08:00:46Z,community,62e10d9,,cloud container,pass,700,0,0,"CSH-23 publish from the workspace: ci.yml replay, real nexus-share and real Go hub"
+2026-12-22_080450Z_community_9d5970f,2026-12-22T08:04:50Z,community,9d5970f,,cloud container,pass,716,0,,"CSH-23 publish after merging the SHP app views: ci.yml replay, real nexus-share and Go hub"
+2026-12-22_080624Z_ide-app_9dafff9,2026-12-22T08:06:24Z,ide-app,9dafff9,,cloud container,pass,19,0,0,"Full ci.yml replay after chat-agent path locks, automatic checkpoints and budget hook tests (SHP-1/2/14)"
+2026-12-22_080837Z_ide-app_f10731d,2026-12-22T08:08:37Z,ide-app,f10731d,,cloud container,pass,19,0,0,"Full ci.yml replay of the merged tree: chat-agent path locks, automatic checkpoints, budget hook tests (SHP-1/2/14) with"
+2026-12-22_081625Z_ide-app_6031d87,2026-12-22T08:16:25Z,ide-app,6031d87,,cloud container,pass,19,0,0,Webview job after the checkpoint label fix
+2026-12-22_085955Z_ide-app_2d05cb1,2026-12-22T08:59:55Z,ide-app,2d05cb1,,cloud container,pass,19,0,0,"Full ci.yml replay: checkpoints leave likely secrets out, restore keeps unsaved files, budget and folder-switch tests (S"
+2026-12-22_090052Z_ide-app_129e6c6,2026-12-22T09:00:52Z,ide-app,129e6c6,,cloud container,pass,742,0,6,"Full ci.yml replay: agent worktrees and overlap reports (SHP-3, SHP-4)"
+2026-12-22_090521Z_ide-app_bdfc937,2026-12-22T09:05:21Z,ide-app,bdfc937,,cloud container,pass,767,0,6,"Full ci.yml replay of the merged tree: agent worktrees and overlap reports (SHP-3, SHP-4)"
+2026-12-22_091303Z_ide-app_6dddb3a,2026-12-22T09:13:03Z,ide-app,6dddb3a,,cloud container,pass,23,0,0,Full ci.yml replay: test rail (SHP-8)
+2026-12-22_091627Z_ide-app_8badb87,2026-12-22T09:16:27Z,ide-app,8badb87,,cloud container,pass,23,0,0,"Full ci.yml replay: test rail (SHP-8), final tree"
+2026-12-22_093327Z_ide-app_eba6e6d,2026-12-22T09:33:27Z,ide-app,eba6e6d,,cloud container,fail,23,0,0,Full ci.yml replay: checkpoint line-ending/long-path fix and cross-process lock table fix
+2026-12-22_093539Z_ide-app_5dfdf32,2026-12-22T09:35:39Z,ide-app,5dfdf32,,cloud container,pass,23,0,0,Full ci.yml replay after the fix of one outdated test: checkpoint and lock table fixes
+2026-12-22_095936Z_ide-app_d59a3d8,2026-12-22T09:59:36Z,ide-app,d59a3d8,,cloud container,pass,23,0,0,Full ci.yml replay: repository memory shared by all worktrees (SHP-5)
+2026-12-22_100056Z_ide-app_8fac7e8,2026-12-22T10:00:56Z,ide-app,8fac7e8,,cloud container,pass,23,0,0,"Full ci.yml replay: rewind and fork in Agent chat (SHP-9, IDE half)"
+2026-12-22_100426Z_ide-app_c3bb91d,2026-12-22T10:04:26Z,ide-app,c3bb91d,,cloud container,pass,23,0,0,"Full ci.yml replay after the rebase onto repository memory (SHP-5): rewind and fork (SHP-9, IDE half)"

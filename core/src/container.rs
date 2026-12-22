@@ -38,8 +38,9 @@
 //! Dependencies: the Docker or Podman command line (installed by the person); the core's workspace, runner,
 //! testparse and localbox (snapshot, cache, output helpers) modules. No new crates.
 
-use crate::localbox::{cache_dir, clean, read_capped, snapshot, JobDir};
+use crate::localbox::{cache_dir, clean, snapshot, JobDir};
 use crate::runner::{RunRequest, RunResult};
+use crate::test_rail::{read_with, Rail};
 use crate::workspace::Workspace;
 use serde::Serialize;
 use std::path::{Path, PathBuf};
@@ -356,19 +357,32 @@ pub(crate) fn run_args(
     a
 }
 
-/// Runs a checked request in a container.
-///
-/// * `image_id` -- for commands, the image the person chose (`python`, `node`, `go`, `rust`); tests pick their own.
-/// * `data_dir` -- the IDE's data folder (job folders and the per-folder cache).
-/// * `stage` -- called with `copying` and `running`.
-///
-/// Errors are fixed messages. The result's `place` is `a container on this computer`.
+/// [`run_rail`] without a test rail.
 pub fn run(
     ws: &Workspace,
     req: &RunRequest,
     image_id: &str,
     data_dir: &Path,
     stage: &mut dyn FnMut(&'static str),
+) -> Result<RunResult, String> {
+    run_rail(ws, req, image_id, data_dir, stage, None)
+}
+
+/// Runs a checked request in a container.
+///
+/// * `rail` -- gets the output while the program runs (SHP-8); tests are then named one by one.
+/// * `image_id` -- for commands, the image the person chose (`python`, `node`, `go`, `rust`); tests pick their own.
+/// * `data_dir` -- the IDE's data folder (job folders and the per-folder cache).
+/// * `stage` -- called with `copying` and `running`.
+///
+/// Errors are fixed messages. The result's `place` is `a container on this computer`.
+pub fn run_rail(
+    ws: &Workspace,
+    req: &RunRequest,
+    image_id: &str,
+    data_dir: &Path,
+    stage: &mut dyn FnMut(&'static str),
+    rail: Option<Rail>,
 ) -> Result<RunResult, String> {
     let e = engine().ok_or("install Podman or Docker to use containers")?;
     let image = image_for(req, image_id)?;
@@ -392,7 +406,7 @@ pub fn run(
     }
 
     let (argv, extra_env): (Vec<String>, Vec<(&str, &str)>) = if req.tool == "run_tests" {
-        let (a, e) = crate::testparse::framework_command(&req.framework).ok_or("unknown test framework")?;
+        let (a, e) = crate::runner::test_command(req, rail.is_some())?;
         (a.iter().map(|s| s.to_string()).collect(), e)
     } else {
         (req.argv.clone(), vec![])
@@ -429,8 +443,9 @@ pub fn run(
     cmd.args(&args).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
     no_window(&mut cmd);
     let mut child = cmd.spawn().map_err(|_| "the container engine could not be started")?;
-    let out = child.stdout.take().map(|o| std::thread::spawn(move || read_capped(o)));
-    let err = child.stderr.take().map(|o| std::thread::spawn(move || read_capped(o)));
+    let taps = (rail.clone().map(|r| (r, 0)), rail.map(|r| (r, 1)));
+    let out = child.stdout.take().map(|o| std::thread::spawn(move || read_with(o, taps.0)));
+    let err = child.stderr.take().map(|o| std::thread::spawn(move || read_with(o, taps.1)));
     let limit = Duration::from_secs(u64::from(req.timeout_s));
     let mut timed_out = false;
     let status = loop {

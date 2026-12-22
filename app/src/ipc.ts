@@ -84,7 +84,8 @@ export function servedText(engines: string[]): string {
   const words = engines.map((e) => ENGINE_WORDS[e]).filter((w): w is string => !!w);
   return words.length ? `served by ${words.join(" and ")}` : "";
 }
-export interface ChatMessage { role: "user" | "assistant" | "error" | "tool"; content: string; at: number }
+/** `checkpoint` (SHP-9): on a prompt of an Agent turn, the id of the checkpoint taken when that turn started, if one was. */
+export interface ChatMessage { role: "user" | "assistant" | "error" | "tool"; content: string; at: number; checkpoint?: string }
 export interface Chat { id: string; title: string; gateway: string; model: string; created: number; updated: number; messages: ChatMessage[] }
 export interface ChatSummary { id: string; title: string; updated: number; count: number }
 export interface ChatHit { id: string; title: string; preview: string }
@@ -294,14 +295,20 @@ export interface RunResult {
 }
 /** The test frameworks the sandbox knows (the same list as the gateway's run_tests). */
 export const FRAMEWORKS = ["cargo", "go", "make", "npm", "pytest", "unittest"] as const;
+/** One test of a run. A later update with the same id replaces its state. `name` is program output: untrusted text. */
+export interface RailTest { id: number; name: string; state: "passed" | "failed" | "skipped" }
+/** The test rail (SHP-8): tests that ended since the last update, and the counts so far; `more`: a limit was reached. */
+export interface RailUpdate { tests: RailTest[]; passed: number; failed: number; skipped: number; more: boolean }
 /**
  * Runs tests or a command for the person on `runner` (`gateway` in phase I5b). `onStage` gets `sending`, `copying`
- * and `running` as each stage starts.
+ * and `running` as each stage starts; `onRail` the tests as they end (it informs only: the exit status is the verdict).
  */
-export async function runStart(runner: string, input: RunInput, onStage: (s: string) => void, image = "python"): Promise<RunResult> {
+export async function runStart(runner: string, input: RunInput, onStage: (s: string) => void, image = "python", onRail: (u: RailUpdate) => void = () => undefined): Promise<RunResult> {
   const ch = new Channel<string>();
   ch.onmessage = onStage;
-  return call<RunResult>("run_start", { runner, input, image, onStage: ch });
+  const rail = new Channel<RailUpdate>();
+  rail.onmessage = onRail;
+  return call<RunResult>("run_start", { runner, input, image, onStage: ch, onRail: rail });
 }
 /** A container image from the core's fixed, digest-pinned list (phase I5d); `get` says what Get image does. */
 export interface ImageView { id: string; label: string; present: boolean; get: "pull" | "build" }
@@ -449,18 +456,167 @@ export const scmUnstage = (rel: string | null) => call<void>("scm_unstage", { re
 export const scmCommit = (message: string) => call<string>("scm_commit", { message });
 export const scmLog = () => call<ScmCommit[]>("scm_log");
 
+// ---- Rewind and fork (SHP-9): src-tauri/src/rewind.rs, docs/features/rewind-and-fork.md
+
+/** Whether a rewind can also put the files back, and in plain words why not. */
+export interface RewindFiles { available: boolean; reason: string; label: string; created_ms: number }
+/** What a rewind to one prompt would do. `confirm_words` is what the person types to put the files back. */
+export interface RewindPreview { index: number; removed: number; prompt: string; files: RewindFiles; confirm_words: string }
+/** What a rewind did: the cut chat, the removed prompt, and (when files were put back) the restore's report. */
+export interface Rewound { chat: Chat; prompt: string; removed: number; restored: Restored | null }
+/** A drafted fork excerpt: text only, capped at `max_bytes`; `header` is the fixed text put in front of it. */
+export interface ForkExcerpt { text: string; left_out: number; max_bytes: number; header: string }
+/** What a fork made: the worktree, and the chat saved in its history (null when that chat could not be saved). */
+export interface Forked { worktree: AgentWorktree; chat_id: string | null }
+/** The id of the checkpoint taken when the newest Agent turn started, or null when none was taken. */
+export const chatTurnCheckpoint = () => call<string | null>("chat_turn_checkpoint");
+export const chatRewindPreview = (chatId: string, index: number) => call<RewindPreview>("chat_rewind_preview", { chatId, index });
+/** Cuts the chat to before the prompt at `index`; with `restoreFiles` the typed `confirm` words are checked in the core. */
+export const chatRewind = (chatId: string, index: number, restoreFiles: boolean, confirm: string) =>
+  call<Rewound>("chat_rewind", { chatId, index, restoreFiles, confirm });
+/** Puts the messages of the newest rewind back, if the chat did not change since. */
+export const chatRewindUndo = (chatId: string) => call<Chat>("chat_rewind_undo", { chatId });
+export const chatForkPreview = (chatId: string, index: number) => call<ForkExcerpt>("chat_fork_preview", { chatId, index });
+/** Makes a worktree for `agent` and a chat there that starts with the reviewed `excerpt`. Nothing is run or sent. */
+export const chatFork = (chatId: string, index: number, agent: string, excerpt: string) =>
+  call<Forked>("chat_fork", { chatId, index, agent, excerpt });
+
 // ---- Turn checkpoints (SHP-2): src-tauri/src/checkpoints.rs, docs/features/turn-checkpoints.md
 
 /** One checkpoint of the whole working tree, kept as a hidden Git ref. */
-export interface Checkpoint { id: string; commit: string; head: string; branch: string; label: string; created_ms: number }
+export interface Checkpoint { id: string; commit: string; head: string; branch: string; label: string; created_ms: number; skipped: Names; included: Names; skip_recorded: boolean }
+/** A capped list of file names (untrusted text) and how many there really are. */
+export interface Names { names: string[]; total: number }
+/** What a restore did: the checkpoint of the state before it, and the files it left as they are. */
+export interface Restored { saved: Checkpoint; kept: Names }
 /** The current branch's checkpoints, newest first. */
 export const checkpointList = () => call<Checkpoint[]>("checkpoint_list");
-/** Takes a checkpoint of tracked and untracked, not-ignored files. */
-export const checkpointCreate = (label: string) => call<Checkpoint>("checkpoint_create", { label });
+/** Untracked files that are likely secrets; a checkpoint leaves them out unless they are named. */
+export const checkpointSecrets = () => call<Names>("checkpoint_secrets");
+/** Takes a checkpoint of tracked and untracked, not-ignored files. `include`: likely secrets the person chose. */
+export const checkpointCreate = (label: string, include: string[]) => call<Checkpoint>("checkpoint_create", { label, include });
 /** Diff text from checkpoint a to b, or to the working tree when b is null. */
 export const checkpointDiff = (a: string, b: string | null) => call<string>("checkpoint_diff", { a, b });
-/** Restores a checkpoint; the current state is saved as a checkpoint first (returned). */
-export const checkpointRestore = (id: string) => call<Checkpoint>("checkpoint_restore", { id });
+/** Restores a checkpoint; the current state is saved as a checkpoint first. */
+export const checkpointRestore = (id: string) => call<Restored>("checkpoint_restore", { id });
+/** Whether the open folder gets automatic checkpoints around agent turns (default off). */
+export const checkpointAutoGet = () => call<boolean>("checkpoint_auto_get");
+/** The person's switch for automatic checkpoints in the open folder; returns the new setting. */
+export const checkpointAutoSet = (on: boolean) => call<boolean>("checkpoint_auto_set", { on });
+
+// ---- Agent worktrees (SHP-3): src-tauri/src/worktrees.rs, docs/features/agent-worktrees.md
+
+/** One worktree the app made for an agent. `missing`: its folder is gone; `damaged`: it is something else now. */
+export interface AgentWorktree { id: string; agent: string; branch: string; created_ms: number; state: "ready" | "missing" | "damaged"; current: boolean }
+/** What removing a worktree would lose (names and commit texts are untrusted: render as text). Lists are cut, totals are not. */
+export interface WorktreeReport {
+  id: string; branch: string; changed: string[]; changed_total: number; ignored: string[]; ignored_total: number;
+  commits: ScmCommit[]; commits_total: number; loose_total: number; token: string;
+}
+export const agentWorktreesList = () => call<AgentWorktree[]>("agent_worktrees_list");
+/** Makes a worktree on a new branch (`agent/<agent>` when branch is null). */
+export const agentWorktreeCreate = (agent: string, branch: string | null) => call<AgentWorktree>("agent_worktree_create", { agent, branch });
+/** Opens a worktree (null: the main folder) as the current folder. */
+export const agentWorktreeOpen = (id: string | null) => call<WorkspaceInfo>("agent_worktree_open", { id });
+export const agentWorktreeReport = (id: string) => call<WorktreeReport>("agent_worktree_report", { id });
+/** Removes a worktree. The person's command only: call it from the second click, with the token of the report shown.
+ * Resolves to whether the branch was deleted too. */
+export const agentWorktreeRemove = (id: string, token: string, deleteBranch: boolean) => call<boolean>("agent_worktree_remove", { id, token, deleteBranch });
+
+// ---- Overlap reports (SHP-4): src-tauri/src/overlap.rs, docs/features/overlap-reports.md
+// Holder ids, folder names, paths and symbols are written by other agents (untrusted): render them as text only (CWE-79).
+
+/** One announced plan ("" is the whole folder). */
+export interface Plan { holder: string; tree: string; tree_name: string; path: string; symbol: string | null; announced_ms: number }
+/** `mine`: this window's person (`person`) or chat agent; `clash`: how another's plan overlaps one of this window's. */
+export interface PlanView extends Plan { mine: boolean; person: boolean; here: boolean; clash: "path" | "symbol" | null }
+/** Another's plan that overlaps the staged file `path`. */
+export interface OverlapHit { path: string; kind: "path" | "symbol"; other: Plan }
+export const overlapList = () => call<PlanView[]>("overlap_list");
+export const overlapAnnounce = (path: string, symbol: string | null) => call<void>("overlap_announce", { path, symbol });
+export const overlapWithdraw = (path: string, symbol: string | null) => call<void>("overlap_withdraw", { path, symbol });
+/** Drops every plan of one announcer: call it from the second click. */
+export const overlapClear = (holder: string, tree: string) => call<void>("overlap_clear", { holder, tree });
+export const overlapStaged = () => call<OverlapHit[]>("overlap_staged");
+
+// ---- Agent path locks (SHP-1): src-tauri/src/locks.rs, docs/features/agent-path-locks.md
+// Holder ids, paths and reasons are written by agents (untrusted): render them as text only (CWE-79).
+
+/** One agent's lease on a path of the open folder ("" is the whole folder). */
+export interface LockLease { holder: string; path: string; turn_scoped: boolean; reason: string; granted_ms: number; renewed_ms: number }
+/** An agent waiting for paths held by others, in queue order. */
+export interface LockWaiter { holder: string; paths: string[]; reason: string; since_ms: number }
+/** The open folder's lock table; ages are computed against the shell's `now_ms`. */
+export interface LocksView { leases: LockLease[]; waiters: LockWaiter[]; idle_ttl_ms: number; now_ms: number }
+
+export const agentLocksList = () => call<LocksView>("agent_locks_list");
+/** Breaks every lease conflicting with these paths. The person's command only: call it from the two-click button. */
+export const agentLockForceUnlock = (paths: string[]) => call<LocksView>("agent_lock_force_unlock", { paths });
+
+// ---- Repository notes (SHP-5): src-tauri/src/memory.rs, docs/features/repository-memory.md
+// Notes of the open folder's repository, shared by all its worktrees. Note text is untrusted (the person, a model or
+// another program wrote it): render it as text only.
+
+export interface MemoryNote { name: string; title: string; bytes: number; version: string; index: boolean }
+export interface MemoryNoteText { name: string; text: string; version: string }
+export interface MemoryHit { name: string; title: string; snippet: string; score: number }
+/** A note the assistant proposed; saved only when the person accepts it. */
+export interface MemoryProposal { id: string; name: string; text: string; replaces: boolean }
+/** `assistant`: the chat assistant gets the notes (off by default). The two budgets are counted apart. */
+export interface MemorySettings { assistant: boolean; index_chars: number; recall_chars: number }
+export interface MemoryView { notes: MemoryNote[]; proposals: MemoryProposal[]; settings: MemorySettings; max_notes: number; max_note_bytes: number; max_budget: number }
+/** What one turn would send: the labelled block and how much of each budget it used. */
+export interface MemoryTurnNotes { text: string; index_chars: number; index_cut: boolean; recalled: { name: string; chars: number; cut: boolean }[]; recall_chars: number; masked: number }
+export const memoryList = () => call<MemoryView>("memory_list");
+export const memoryRead = (name: string) => call<MemoryNoteText>("memory_read", { name });
+/** `baseVersion` is the version that was loaded; null makes a new note. */
+export const memorySave = (name: string, text: string, baseVersion: string | null) => call<MemoryNote>("memory_save", { name, text, baseVersion });
+export const memoryDelete = (name: string, baseVersion: string) => call<void>("memory_delete", { name, baseVersion });
+export const memorySearch = (query: string) => call<MemoryHit[]>("memory_search", { query });
+export const memorySettingsSet = (s: MemorySettings) => call<MemorySettings>("memory_settings_set", { assistant: s.assistant, indexChars: s.index_chars, recallChars: s.recall_chars });
+export const memoryPreview = (query: string) => call<MemoryTurnNotes | null>("memory_preview", { query });
+export const memoryAccept = (id: string) => call<MemoryNote>("memory_accept", { id });
+export const memoryReject = (id: string) => call<void>("memory_reject", { id });
+
+// ---- Review notes (SHP-6): src-tauri/src/review.rs, docs/features/review-notes.md
+
+export type NoteSide = "added" | "removed" | "unchanged" | "file";
+/** One numbered note; text and quote are untrusted text (render as text only). */
+export interface ReviewNote { n: number; path: string; line: number | null; side: NoteSide; quote: string; text: string; sent: boolean; dirty: boolean }
+export interface ReviewView { notes: ReviewNote[]; send_label: string; pending: number[] }
+/** now: put the prompt in the chat box; when_idle: held until the answer finishes; copy_only: offer Copy only. */
+export type NoteDelivery = "now" | "when_idle" | "copy_only";
+export interface ReviewSend { prompt: string; delivery: NoteDelivery; review: ReviewView }
+
+export const reviewNotesList = () => call<ReviewView>("review_notes_list");
+export const reviewNoteAdd = (path: string, line: number | null, side: NoteSide, quote: string, text: string) =>
+  call<ReviewView>("review_note_add", { path, line, side, quote, text });
+export const reviewNoteEdit = (n: number, text: string) => call<ReviewView>("review_note_edit", { n, text });
+export const reviewNoteRemove = (n: number) => call<ReviewView>("review_note_remove", { n });
+export const reviewNotesClearSent = () => call<ReviewView>("review_notes_clear_sent");
+export const reviewNotesSend = () => call<ReviewSend>("review_notes_send");
+export const reviewNotesDelivered = () => call<ReviewView>("review_notes_delivered");
+export const reviewNotesWithdraw = () => call<ReviewView>("review_notes_withdraw");
+
+/** Window event that puts a draft in the Agent chat's message box (the person still presses Send). */
+export const CHAT_DRAFT_EVENT = "ide-chat-draft";
+/** Puts `text` in the Agent chat's message box; nothing is sent. */
+export const putChatDraft = (text: string) => window.dispatchEvent(new CustomEvent<string>(CHAT_DRAFT_EVENT, { detail: text }));
+
+// ---- Task budget (SHP-14): src-tauri/src/budget.rs, docs/features/task-budgets.md
+
+export interface BudgetLimits { turns: number | null; tokens: number | null; seconds: number | null }
+export interface BudgetView {
+  set: boolean; limits: BudgetLimits; spent: { turns: number; tokens: number; seconds: number }; left: BudgetLimits;
+  paused: boolean; paused_by: "turns" | "tokens" | "seconds" | null;
+}
+export const budgetGet = () => call<BudgetView>("budget_get");
+/** Starts a new budget (all null clears it). Person only. */
+export const budgetSet = (l: BudgetLimits) => call<BudgetView>("budget_set", { ...l });
+/** Adds to the limits. Person only; does not resume by itself. */
+export const budgetExtend = (l: BudgetLimits) => call<BudgetView>("budget_extend", { ...l });
+export const budgetResume = () => call<BudgetView>("budget_resume");
+export const budgetPause = () => call<BudgetView>("budget_pause");
 
 // ---- Agent commits: git_commit mode "local" (src-tauri/src/agent_commits.rs, docs/features/agent-commits.md)
 
@@ -708,3 +864,53 @@ export const codexboxGet = () => call<CodexboxView>("codexbox_get");
 export const codexboxSet = (settings: CodexboxSettings) => call<CodexboxView>("codexbox_set", { settings });
 export const codexboxBackendsBody = (linux: string[], windows: string[]) =>
   call<Record<string, string>>("codexbox_backends_body", { linux, windows });
+
+/* Community sharing hub (CSH-23, docs/features/community-panel.md). The core checks every value and the signature. */
+export interface HubItem {
+  cid: string; kind: string; name: string; version: string; title: string; summary: string; licence: string; bytes: number;
+  categories: string[]; tags: string[]; publisher: string; pq: boolean; verified_publisher: boolean; mature: boolean;
+  contains_scripts: boolean; providers: number;
+}
+export interface CommunitySearch { text: string; kind: string; category: string; verified_only: boolean; mature: boolean; offset: number }
+export interface ManifestFile { path: string; bytes: number; sha256: string }
+export interface VerifiedManifest {
+  cid: string; kind: string; name: string; version: string; title: string; summary: string; licence: string; publisher: string;
+  hybrid: boolean; pq_checked: boolean; contains_scripts: boolean; mature: boolean; pointer_only: boolean; files: ManifestFile[];
+  readme: string | null;
+}
+export interface InstallPlan { opens_in: "workspace" | "nexus"; target: string | null; warnings: string[]; needs_script_ok: boolean }
+export interface CommunityItem { manifest: VerifiedManifest; plan: InstallPlan }
+export interface Installed { target: string; files: string[]; skipped_binary: string[] }
+/** Searches the hub on the active gateway. */
+export const communitySearch = (args: CommunitySearch) => call<HubItem[]>("community_search", { args });
+/** Fetches and verifies one item's signed manifest (CID + signature checked in Rust). */
+export const communityItem = (cid: string) => call<CommunityItem>("community_item", { cid });
+/** Installs a text package into the open folder from a folder picked in the OS dialog; null when cancelled. */
+export const communityInstall = (cid: string, scriptsOk: boolean) => call<Installed | null>("community_install", { cid, scriptsOk });
+
+/* Publishing from the workspace (CSH-23). Packing, cleaning and signing are done by nexus-share; Rust checks the result. */
+export interface PublishForm {
+  sources: string[]; kind: string; name: string; version: string; title: string; summary: string; licence: string;
+  categories: string[]; mature: boolean; pq: boolean;
+}
+export interface PublishedPackage { cid: string; kind: string; name: string; version: string; title: string; folder: string }
+export interface PublishStatus {
+  tool: { path: string; origin: "setting" | "path" } | null; problem: string | null; chosen: boolean;
+  gateway: { id: string; name: string } | null; published: PublishedPackage[];
+}
+/** One redaction finding: rule, file and line; the text itself never leaves Rust. */
+export interface PublishFinding { rule: string; path: string; line: number | null; count: number; state: "removed" | "check" | "blocked" }
+export interface PublishReview {
+  id: string; manifest: VerifiedManifest; findings: PublishFinding[]; removed: number; left_out: string[]; blocked: boolean; pq_checked: boolean;
+}
+export const publishStatus = () => call<PublishStatus>("community_publish_status");
+/** Choose nexus-share in the OS dialog, or (clear) look on PATH again. */
+export const publishTool = (clear: boolean) => call<PublishStatus>("community_publish_tool", { clear });
+/** Pick a folder or files of the open folder in the OS dialog; relative paths, empty when cancelled. */
+export const publishPick = (files: boolean) => call<string[]>("community_publish_pick", { files });
+/** Makes a signed draft in the app's data folder and returns what was cleaned. Publishes nothing. */
+export const publishReview = (form: PublishForm) => call<PublishReview>("community_publish_review", { form });
+export const publishConfirm = (id: string) => call<PublishedPackage>("community_publish_confirm", { id });
+export const publishDiscard = (id: string) => call<void>("community_publish_discard", { id });
+/** Outward-facing: sends the signed manifest to the hub of the gateway shown on the button. */
+export const publishList = (cid: string, gateway: string) => call<void>("community_publish_list", { cid, gateway });

@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6534be3021a7a13db51c4319c33180a3afaaba285ebb0fddafd781336779bfd4",
+   "size": 1707
+  },
+  "command.txt": {
+   "sha256": "1472069294a876fce0a856e37a29a5d54d78d6bb7796d9632907bd8e786b7e9b",
+   "size": 15
+  },
+  "environment.md": {
+   "sha256": "45e46d230d9f697f242976214dd0335a47dcc7e18b2ce8860c7f68e794746bc8",
+   "size": 128
+  },
+  "logs/replay2.log": {
+   "sha256": "1031a994cbcbc691ac2ba9d5dbcbfa6892f7ee5eb851b1ccd4c9f166d1bca7c5",
+   "size": 161201
+  },
+  "results/summary.txt": {
+   "sha256": "cfcd13dc7c73b94169e93f784b45a7869a6fd56d517d4eb6bcd6d6d49cb40c8a",
+   "size": 266
+  }
+ },
+ "previous": {
+  "manifest_sha256": "2ab91738c83cd8fdb6845b872315f7b2ec41b54113afd40e40b38c4ce6149d44",
+  "run_id": "2026-12-22_080046Z_community_62e10d9"
+ },
+ "run": {
+  "area": "community",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-22T08:04:50Z",
+  "commit": "9d5970f6df8e9bf28bd8c1aca1f77a2246929a81",
+  "count_unit": "",
+  "date_utc": "2026-12-22T08:04:50Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_080450Z_community_9d5970f",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 716,
+  "record": "imported",
+  "redactions": {
+   "logs/replay2.log": {
+    "secret": 26
+   }
+  },
+  "requested_by": "Community sharing hub (CSH-23 publish)",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "CSH-23 publish after merging the SHP app views: ci.yml replay, real nexus-share and Go hub",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

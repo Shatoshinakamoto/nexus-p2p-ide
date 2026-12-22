@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "a54ad2104c7f90f7e7bc670f5defcdd3aa2ad849899ad12ec5438504edee9b8a",
+   "size": 2228
+  },
+  "command.txt": {
+   "sha256": "96fbb927aad52938c5e815b826e19f8786f1056d512b4b6e255357b7c313e828",
+   "size": 812
+  },
+  "environment.md": {
+   "sha256": "f9a4bf3e9f9163d855fc2ef6c33e1792ec39f5533593d337bddfcbfacd08889f",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "aaecf213843a0380c75e5917e8dd5155b31217d5fcb4380f97767222291f30f0",
+   "size": 86368
+  },
+  "results/summary.txt": {
+   "sha256": "bf40c796d55f5947e83ac2bc9ba40dbad6e1b98ee69ee0c060307c0ebb1d5810",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d2d57c7f2fea9c784fbb4a6fd9852dcdf64103d2f04b88618f248eec13422988",
+  "run_id": "2026-12-22_093539Z_ide-app_5dfdf32"
+ },
+ "run": {
+  "area": "ide-app",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "8fac7e845056f0a3d6b9f5f4c0a5840aa2ad7c30",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T10:00:56Z",
+  "dirty": true,
+  "duration_s": 132.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_100056Z_ide-app_8fac7e8",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 23,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 26
+   }
+  },
+  "requested_by": "coordinator task: Sheprd concepts plan row SHP-9 (worker ide-rewind-fork)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Full ci.yml replay: rewind and fork in Agent chat (SHP-9, IDE half)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

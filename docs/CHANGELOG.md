@@ -2,6 +2,156 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-22 - Repository memory: notes shared by all worktrees (SHP-5)
+### Added
+- Agent workspace has a **Repository memory** panel: plain Markdown notes about the open repository, shared by its main
+  checkout and every worktree, kept in the app's data folder (`core/src/repo_memory.rs`,
+  `app/src-tauri/src/memory.rs`, `app/src/components/RepoMemoryPanel.tsx`). Read, add, edit, search, delete.
+- Off by default, per repository: the Agent chat assistant can get the index note `MEMORY.md` and the notes that match
+  the message, each within its **own** character limit, marked as untrusted notes. **Show what is sent** shows the
+  exact text. With it on, the assistant can propose a note (`propose_note`); it is saved only after Accept.
+- Shell commands `memory_list`, `memory_read`, `memory_save`, `memory_delete`, `memory_search`,
+  `memory_settings_set`, `memory_preview`, `memory_accept`, `memory_reject`.
+  [features/repository-memory.md](features/repository-memory.md).
+### Changed
+- `agent_send` puts the notes block in front of the newest message and offers `propose_note` when the person turned
+  notes on for the repository; otherwise a turn is unchanged.
+
+## 2026-12-22 - Rewind and fork in Agent chat (SHP-9, IDE half)
+### Added
+- **Rewind:** each of your prompts in a stopped, saved chat has **Rewind**. It cuts the conversation back to before that
+  prompt and puts the prompt back into the message box. With the box ticked and `rewind files` typed, the files go back
+  too, through the checkpoint taken when that turn started (the existing restore, which saves the current state first).
+  When no such checkpoint exists the box is grey and the panel says why. **Put them back** restores the removed messages
+  until you send something new or close the app (`core/src/rewind_fork.rs`, `app/src-tauri/src/rewind.rs`,
+  `app/src/components/RewindFork.tsx`).
+- **Fork:** each answer has **Fork**. It shows a text excerpt of the conversation up to that answer (tool steps as one
+  line each, 32 KiB cap) for you to edit, then makes an agent worktree and a new chat there that starts with the excerpt.
+  No tool is run again and nothing is sent to a model. [features/rewind-and-fork.md](features/rewind-and-fork.md).
+- Shell commands `chat_turn_checkpoint`, `chat_rewind_preview`, `chat_rewind`, `chat_rewind_undo`, `chat_fork_preview`,
+  `chat_fork`.
+### Changed
+- An Agent turn's start checkpoint is now linked to the turn: its id is stored on that turn's prompt in the chat file
+  (`messages[].checkpoint`, optional). `checkpoints::auto_held` and `Checkpoints::create_or_same` return the id of the
+  checkpoint that holds the current files; `auto` and `create_if_changed` behave as before.
+- `ChatStore::guard` gives a per-chat OS file lock; deleting a chat also removes its lock file.
+
+## 2026-12-22 - Windows fixes from the PC checks: checkpoint line endings and long paths, shared lock table
+### Fixed
+- Checkpoints (SHP-PC-1): a restore no longer turns LF files into CRLF when the person's git has `core.autocrlf=true`
+  (the Git for Windows default), and files with paths over 260 characters are no longer left out. Every checkpoint git
+  call pins `core.autocrlf=false`, `core.safecrlf=false`, `core.longpaths=true` (`core/src/checkpoints.rs`).
+- Path locks (SHP-PC-2): two IDE windows no longer damage the lock table. Saves use a unique temporary file, every
+  load-change-save holds an OS file lock (`agent_locks::guard`), and a table that cannot be read is moved to `.bad`
+  and replaced by an empty one instead of failing until deleted by hand (`core/src/agent_locks.rs`,
+  `app/src-tauri/src/locks.rs`).
+
+## 2026-12-22 - Test rail: tests listed while a run is going (SHP-8)
+### Added
+- Run and test shows a side panel that lists each test as it passes, fails or is skipped, with counts so far
+  (`core/src/test_rail.rs`, `app/src/components/TestRail.tsx`; `run_start` takes an `onRail` channel). It reads pytest,
+  unittest, go, cargo, TAP and the marks of jest, vitest, mocha and node. The command's exit status stays the verdict.
+  Live with the local runners; the gateway sends its output at the end. [features/test-rail.md](features/test-rail.md).
+### Changed
+- Test runs started by the person use `pytest -v`, `unittest discover -v` and `go test -v`, and keep the start and the end
+  of long output instead of only the start.
+
+## 2026-12-22 - Checkpoints leave likely secrets out and restore never loses an unsaved file (SHP-2)
+### Added
+- Untracked files whose names look like secrets (`.env`, private keys, credentials files; list in
+  [features/turn-checkpoints.md](features/turn-checkpoints.md)) are left out of checkpoints. A checkpoint by hand names them
+  and asks; each checkpoint records and shows what it left out or includes (shell command `checkpoint_secrets`,
+  `checkpoint_create` takes `include`).
+- Tests for two earlier fixes: replacing the budget while a turn starts, and opening another folder during a turn. Their
+  logic moved from the shell to `core/src/agent_turn.rs` (`replace_budget`, `switch_folder`, `return_pending`).
+### Changed
+- `checkpoint_restore` returns the safety checkpoint and the files left as they are. A restore rewrites only files that
+  differ, so unchanged files keep their time stamps.
+### Fixed
+- Restoring a checkpoint could overwrite an ignored file that the checkpoint or its commit held (for example a `.env` that
+  was committed once and ignored later), and could remove ignored files in a folder that stood where the checkpoint has a
+  file. Neither was in the safety checkpoint, so the content was lost.
+
+
+## 2026-12-22 - Agent worktrees and overlap reports (SHP-3, SHP-4)
+### Added
+- Source Control > **Agent worktrees**: a separate checkout and branch for an agent in the app's data folder; open it, go
+  back, finish it after a report of what would be lost (`core/src/agent_worktrees.rs`, shell
+  `app/src-tauri/src/worktrees.rs`). [features/agent-worktrees.md](features/agent-worktrees.md).
+- Source Control > **Plans in this repository** and a check of staged files against other agents' plans; the chat agent
+  announces the paths it proposes (`core/src/overlap.rs`, shell `app/src-tauri/src/overlap.rs`).
+  [features/overlap-reports.md](features/overlap-reports.md).
+- Source control, checkpoints and agent commits work when the open folder is a linked Git worktree.
+- 10 shell commands, 12 integration tests, 13 ui-smoke checks.
+### Fixed
+- The commit message box no longer shrinks to a line when the Source Control view is longer than the window.
+### Security
+- A `.git` folder with a `commondir` file could hide program-running settings from the check; it is refused (CWE-829).
+
+## 2026-12-22 - Checkpoint labels in a narrow side bar
+### Fixed
+- Source Control > Checkpoints: a checkpoint's label has its own line. Beside the date and buttons it could shrink to
+  nothing, which also failed the UI smoke test on GitHub since the view was added
+  (`app/src/components/CheckpointsSection.tsx`).
+
+## 2026-12-22 - Publish from the workspace (CSH-23 done)
+### Added
+- Community hub > **Publish** (`app/src/components/PublishPanel.tsx`; shell `app/src-tauri/src/community_publish.rs`;
+  core `core/src/community_publish.rs`): choose a folder or files of the open folder, fill in the package details, read a
+  redaction review (rule, file, line, never the text), confirm, and get a signed `nexus-share-v1` package folder. A
+  separate button lists it on the active gateway's hub. Packing, cleaning and signing are done by nexus-engine's
+  `nexus-share`, which must be installed. [features/community-panel.md](features/community-panel.md).
+- Setting `community-publish.json`: [configuration/community-publish.md](configuration/community-publish.md).
+### Fixed
+- `core/src/secret_redactor.rs` could stop with a panic on a very long line of multi-byte text after a key header or a
+  secret-like name (CWE-248).
+### Security
+- See `SECURITY-LOG.md` (CWE-22, 59, 78, 88, 200, 345, 367, 400, 426, 532).
+
+## 2026-12-22 - Chat agent path locks, automatic checkpoints, tested budget hook (SHP-1, SHP-2, SHP-14)
+### Added
+- The chat agent claims a path lock before each proposed change and again when the change is accepted; it is refused with
+  a reason while another agent holds the path, and its locks end with the turn (`core/src/agent_turn.rs`,
+  `agent_locks::TurnLocks`). [features/agent-path-locks.md](features/agent-path-locks.md).
+- Source Control > Checkpoints: switch for automatic checkpoints around agent turns, per folder, off by default (commands
+  `checkpoint_auto_get`, `checkpoint_auto_set`). [features/turn-checkpoints.md](features/turn-checkpoints.md).
+- 10 integration tests of whole turns against an HTTP fake gateway, 2 core tests, 3 ui-smoke checks.
+### Changed
+- Budget tokens now count every model step, including tool results, so figures are higher than before.
+  [features/task-budgets.md](features/task-budgets.md).
+- Pruning removes automatic checkpoints beyond 10 before the person's own.
+### Fixed
+- A turn refused by the gateway after a tool-only step was given back to the budget although it had been answered.
+- Setting a budget at the moment a turn starts could lose that turn's reservation.
+- Opening another folder while an answer came in carried the old folder's proposed changes into the new one.
+
+## 2026-12-22 - Path locks, review notes and task budget in the app (SHP-1, SHP-6, SHP-14 UI)
+### Added
+- Agent workspace › Path locks (`app/src/components/PathLocksPanel.tsx`, shell `app/src-tauri/src/locks.rs`): holder,
+  path, age and waiters of the open folder's agent locks; person-only Force unlock after a second click.
+  [features/agent-path-locks.md](features/agent-path-locks.md).
+- Review notes beside every diff (`app/src/components/ReviewNotesPanel.tsx` in `DiffReview.tsx`, shell
+  `app/src-tauri/src/review.rs`): numbered line or file notes, click a line to pick it, send button labelled by the
+  core; the prompt goes into the Agent chat box (held while an answer runs, Copy only while an approval waits).
+  [features/review-notes.md](features/review-notes.md).
+- Agent chat › Budget (`app/src/components/BudgetBar.tsx`, shell `app/src-tauri/src/budget.rs`): turn, token and
+  second limits for Agent turns; `agent_send` reserves before dispatch, releases on a refused turn, settles after;
+  Pause, Extend and Resume. [features/task-budgets.md](features/task-budgets.md).
+- 15 shell commands and 16 ui-smoke checks.
+### Security
+- Force unlock, budget extend and resume pass the person actor only from the person's UI; review batches are never
+  typed while the agent waits on an approval; the budget refuses a turn before anything is sent.
+
+## 2026-12-22 - Community hub view (CSH-23, part)
+### Added
+- Community hub view (`app/src/components/CommunityPanel.tsx`; shell `app/src-tauri/src/community.rs`; core
+  `core/src/community.rs`): search the active gateway's community hub by text, kind, category, verified publishers
+  and a mature switch; open an item to see its signed manifest, files and README as plain text; install skills,
+  prompts, workflows, quorums, routers and MCP toolkits as text files into `.nexus/community/` of the open folder.
+  Other kinds open in NEXUS. `Workspace::create_dirs`. [features/community-panel.md](features/community-panel.md).
+### Security
+- Manifest CID and Ed25519 signature checked in Rust (hybrid v2: Ed25519 half); every file's size and SHA-256
+  checked before writing; no links, no overwrites, nothing run; scripts need a tick.
 
 ## 2026-12-22 - Minimum benchmark score per agent role (roadmap)
 ### Changed

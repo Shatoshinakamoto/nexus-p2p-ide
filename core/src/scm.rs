@@ -20,7 +20,11 @@
 //!     `GIT_LITERAL_PATHSPECS=1` so a file name like `*` or `:(top)` is never a pattern, `protocol.allow=never` so
 //!     nothing reaches the network (CWE-88, CWE-526).
 //!   * Paths git reports are checked with the workspace allow-list before the IDE offers any action on them; `.git`
-//!     itself is never touched (CWE-22, CWE-73). The folder must be the repository's top (its own `.git` folder).
+//!     itself is never touched (CWE-22, CWE-73). The folder must be the repository's top: its own `.git` folder, or
+//!     the `.git` file of a linked worktree (SHP-3) whose link holds in both directions (`linked_dirs`), so a folder
+//!     cannot attach itself to another repository of the person (CWE-346, CWE-59). The settings check always reads the
+//!     files git will read: `config` of the common folder, and any `config.worktree`. A `.git` folder that redirects
+//!     git to settings elsewhere (a `commondir` file) is refused (CWE-829).
 //!   * Caps on output size, entries and time; a git call past its time is killed (CWE-400, CWE-770).
 //!   * Errors are fixed messages; git's own text is never shown or logged (CWE-209, CWE-532).
 //!
@@ -62,6 +66,8 @@ pub enum ScmError {
     BadPatch,
     Staged,
     NotApplied,
+    /// The folder has a `.git` file, but its link to a main repository is broken or not mutual.
+    BadLink,
     /// The staged changes contain one or more secrets/keys (pre-commit redaction check refused the commit).
     SecretsStaged,
 }
@@ -88,6 +94,9 @@ impl ScmError {
             ScmError::NotApplied => {
                 "the agent's change does not fit this folder's files (they differ from the previous checkpoint); nothing was changed"
             }
+            ScmError::BadLink => {
+                "this folder's link to its main repository is broken or points elsewhere, so source control is off for it"
+            }
             ScmError::SecretsStaged => {
                 "the staged changes contain a secret or private key; remove or redact it before committing"
             }
@@ -103,10 +112,15 @@ impl ScmError {
 /// Security: relative PATH entries and the open folder are skipped, so a repository cannot plant its own `git`
 /// (CWE-427).
 pub fn find_git(avoid: &Path) -> Option<PathBuf> {
+    find_git_outside(&[avoid.to_path_buf()])
+}
+
+/// `find_git` with several folders to avoid.
+fn find_git_outside(avoid: &[PathBuf]) -> Option<PathBuf> {
     let name = if cfg!(windows) { "git.exe" } else { "git" };
     let path = std::env::var_os("PATH")?;
     for dir in std::env::split_paths(&path) {
-        if !dir.is_absolute() || dir.starts_with(avoid) {
+        if !dir.is_absolute() || avoid.iter().any(|a| dir.starts_with(a)) {
             continue;
         }
         let p = dir.join(name);
@@ -184,12 +198,51 @@ pub fn check_config(text: &str) -> Result<(), ScmError> {
 
 // ---- running git
 
-/// The open folder's repository: the folder itself must hold a `.git` folder (not a file: worktrees and submodules
-/// keep their settings elsewhere).
+/// The open folder's repository: the folder itself must hold a `.git` folder, or the `.git` file of a linked worktree
+/// (submodules are not opened: their settings are not checked here).
 #[derive(Debug, Clone)]
 pub struct Repo {
     git: PathBuf,
     root: PathBuf,
+    /// The folder shared by every worktree of the repository (settings, objects, branches); canonical.
+    common: PathBuf,
+    timeout: Duration,
+}
+
+/// Largest settings file read.
+const MAX_CONFIG: u64 = 256 << 10;
+
+/// Reads one of git's one-line link files (`.git`, `commondir`, `gitdir`): a small regular file with one path.
+fn read_link_file(path: &Path) -> Result<String, ScmError> {
+    let b = crate::store::read_capped(path, 8 << 10).map_err(|_| ScmError::BadLink)?;
+    let t = String::from_utf8(b).map_err(|_| ScmError::BadLink)?;
+    let t = t.trim_end_matches(['\n', '\r']);
+    if t.is_empty() || t.chars().any(char::is_control) {
+        return Err(ScmError::BadLink);
+    }
+    Ok(t.to_string())
+}
+
+/// Follows the `.git` file of a linked worktree at `root` (canonical) to the repository's common folder.
+///
+/// Security: the link must be mutual. The `.git` file names `<common>/worktrees/<name>`, and that folder's own `gitdir`
+/// file must name this very `.git` file back. So a downloaded folder whose `.git` file points at another repository of
+/// the person is refused (CWE-346). A submodule has no `commondir` file and stays unsupported.
+fn linked_dirs(root: &Path) -> Result<(PathBuf, PathBuf), ScmError> {
+    let canon = |p: PathBuf| std::fs::canonicalize(p).map_err(|_| ScmError::BadLink);
+    let dot = root.join(".git");
+    let text = read_link_file(&dot)?;
+    let target = text.strip_prefix("gitdir: ").ok_or(ScmError::BadLink)?;
+    let git_dir = canon(root.join(target))?;
+    if !git_dir.join("commondir").exists() {
+        return Err(ScmError::NotRepo);
+    }
+    let common = canon(git_dir.join(read_link_file(&git_dir.join("commondir"))?))?;
+    let back = canon(git_dir.join(read_link_file(&git_dir.join("gitdir"))?))?;
+    if git_dir.parent() != Some(common.join("worktrees").as_path()) || back != dot {
+        return Err(ScmError::BadLink);
+    }
+    Ok((git_dir, common))
 }
 
 impl Repo {
@@ -198,16 +251,73 @@ impl Repo {
         let root = ws.root().to_path_buf();
         let dot = root.join(".git");
         let meta = std::fs::symlink_metadata(&dot).map_err(|_| ScmError::NotRepo)?;
-        if !meta.is_dir() {
+        let (git_dir, common) = if meta.is_dir() {
+            // SECURITY: git reads its settings from where a `commondir` file points; a main repository never has one,
+            // so one here only serves to hide settings from the check below (CWE-829).
+            if std::fs::symlink_metadata(dot.join("commondir")).is_ok() {
+                return Err(ScmError::Unsafe);
+            }
+            (dot.clone(), std::fs::canonicalize(&dot).map_err(|_| ScmError::NotRepo)?)
+        } else if meta.is_file() {
+            linked_dirs(&root)?
+        } else {
             return Err(ScmError::NotRepo);
-        }
-        let config = std::fs::read(dot.join("config")).map_err(|_| ScmError::NotRepo)?;
-        if config.len() > 256 << 10 {
+        };
+        let config = std::fs::read(common.join("config")).map_err(|_| ScmError::NotRepo)?;
+        if config.len() as u64 > MAX_CONFIG {
             return Err(ScmError::Unsafe);
         }
         check_config(&String::from_utf8_lossy(&config))?;
-        let git = find_git(&root).ok_or(ScmError::NoGit)?;
-        Ok(Repo { git, root })
+        // SECURITY: git reads `config.worktree` only with `extensions.worktreeConfig`, which is refused above; the files
+        // are checked anyway, so this does not rest on one setting (defence in depth, CWE-829).
+        for dir in [&common, &git_dir] {
+            let f = dir.join("config.worktree");
+            if std::fs::symlink_metadata(&f).is_ok() {
+                let b = crate::store::read_capped(&f, MAX_CONFIG).map_err(|_| ScmError::Unsafe)?;
+                check_config(&String::from_utf8_lossy(&b))?;
+            }
+        }
+        let mut repo = Repo { git: PathBuf::new(), root, common, timeout: GIT_TIMEOUT };
+        // SECURITY: from a linked worktree, a `git` planted in the main checkout is skipped too (CWE-427).
+        let mut avoid = vec![repo.root.clone()];
+        avoid.extend(repo.main_root());
+        repo.git = find_git_outside(&avoid).ok_or(ScmError::NoGit)?;
+        Ok(repo)
+    }
+
+    /// The canonical folder this repository was opened at.
+    pub fn root(&self) -> &Path {
+        &self.root
+    }
+
+    /// The canonical folder shared by every worktree of this repository.
+    pub fn common_dir(&self) -> &Path {
+        &self.common
+    }
+
+    /// The main checkout, or `None` for a bare repository.
+    pub fn main_root(&self) -> Option<PathBuf> {
+        if self.common.file_name()? != ".git" {
+            return None;
+        }
+        self.common.parent().map(Path::to_path_buf)
+    }
+
+    /// A 16-hex name for the repository, the same from each of its worktrees (no path text in it, CWE-532).
+    pub fn key(&self) -> String {
+        crate::projects::folder_key(&self.common)[..16].to_string()
+    }
+
+    /// The same repository with another time limit per git call (creating or removing a whole checkout takes longer).
+    pub(crate) fn with_timeout(&self, timeout: Duration) -> Repo {
+        Repo { timeout, ..self.clone() }
+    }
+
+    /// The staged paths (at most `MAX_STATUS_ENTRIES`), as git reports them: untrusted text, for comparison only.
+    pub fn staged_paths(&self) -> Result<Vec<String>, ScmError> {
+        let out = self.run(&["diff", "--cached", "--name-only", "-z", "--no-renames", "--no-ext-diff"])?;
+        let paths = out.split(|b| *b == 0).filter(|p| !p.is_empty()).take(MAX_STATUS_ENTRIES);
+        Ok(paths.map(|p| String::from_utf8_lossy(p).into_owned()).collect())
     }
 
     /// Runs git with the fixed safety options and `args`; returns stdout (capped) or a fixed error.
@@ -309,7 +419,7 @@ impl Repo {
         let status = loop {
             match child.try_wait() {
                 Ok(Some(s)) => break s,
-                Ok(None) if start.elapsed() > GIT_TIMEOUT => {
+                Ok(None) if start.elapsed() > self.timeout => {
                     let _ = child.kill();
                     let _ = child.wait();
                     return Err(ScmError::Timeout);

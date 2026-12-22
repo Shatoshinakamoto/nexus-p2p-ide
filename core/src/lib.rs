@@ -17,6 +17,10 @@ pub mod ade;
 pub mod agent;
 /// SHP-1: path-scoped advisory locks between agents in one checkout (FIFO waiters, deadlock refusal).
 pub mod agent_locks;
+/// One Agent chat turn with its budget and path locks around it (SHP-1, SHP-14).
+pub mod agent_turn;
+/// SHP-3: one Git worktree and branch per agent, under the app's data folder; checked removal.
+pub mod agent_worktrees;
 /// Tamper-evident SHA-256 hash chain for the IDE activity audit trail (NIST AU-9/AU-10).
 pub mod audit_chain;
 /// Bandwidth-over-capacity fit advisor (Video 26oVpZpUFmg).
@@ -32,6 +36,10 @@ pub mod codexbox;
 pub mod collab_session_engine;
 /// D04: advisory per-command risk classification (low/medium/high + reasons) for the run-approval UI.
 pub mod command_risk;
+/// CSH-23 community sharing hub: browse, verify and install text packages into the workspace (community.rs).
+pub mod community;
+/// CSH-23: publish a folder or files of the workspace as a signed community package through `nexus-share`.
+pub mod community_publish;
 pub mod container;
 pub mod context;
 pub mod dev_orch;
@@ -63,13 +71,21 @@ pub mod mission_snapshot;
 pub mod nexus;
 pub mod nexus_node;
 pub mod node_host;
+/// SHP-4: announced plans (path, optional symbol) of agents and the person, shared by a repository's worktrees; hints.
+pub mod overlap;
 /// Polyglot zero-port-forwarding P2P, open-source LAN dev mesh & TandemForge Dreaming/Autopilot gate.
 pub mod polyglot_lan_and_autopilot;
 pub mod precommit_secret_scan;
 pub mod profile;
 pub mod projects;
+/// SHP-5: Markdown notes of a repository, shared by its worktrees; given to the chat assistant as labelled data within
+/// two separate budgets (index note, per-turn recall); the assistant may only propose a note.
+pub mod repo_memory;
 /// SHP-6: line-anchored review notes on an agent's changes, sent to the agent as one prompt (new or edited only).
 pub mod review_notes;
+/// SHP-9: rewind a stopped chat to before a prompt (files only through a SHP-2 checkpoint) and fork from a response
+/// into a new agent worktree with a reviewed text excerpt.
+pub mod rewind_fork;
 pub mod routing;
 pub mod routing_pages;
 pub mod runner;
@@ -91,6 +107,7 @@ pub mod supply_chain_gate;
 pub mod swarm_arena;
 pub mod symbol_outline;
 pub mod tandemforge;
+pub mod test_rail;
 pub mod testparse;
 /// UIDE-3 & UIDE-6: Deterministic sandbox time-travel auto-bisector & zero-trust extension capability manifest.
 pub mod time_travel_bisector;

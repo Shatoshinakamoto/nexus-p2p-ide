@@ -3,7 +3,9 @@
  * files split into Staged and Changes, a diff of each against the last commit, stage and unstage, a commit message
  * box with Commit, and the recent history. Like VS Code's Source Control view, without any network step (no pull,
  * push or fetch). "From the agent" (AgentCommits.tsx) lists commits an agent asked for, for the person to make.
- * Checkpoints (CheckpointsSection.tsx, SHP-2) take, compare and restore whole-tree checkpoints.
+ * Checkpoints (CheckpointsSection.tsx, SHP-2) take, compare and restore whole-tree checkpoints; Agent worktrees
+ * (WorktreesSection.tsx, SHP-3) give an agent its own checkout; Overlaps (OverlapSection.tsx, SHP-4) say who else plans
+ * to touch the staged files, without ever stopping a commit.
  *
  * Trust boundary: file names, commit subjects and author names come from git and the repository (untrusted); they
  * are rendered by React as text, never as HTML or links (CWE-79). Every action goes through ipc.ts to the Rust core,
@@ -14,6 +16,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Check, GitBranch, Minus, Plus, RefreshCw } from "lucide-react";
 import { AgentCommits } from "./AgentCommits.tsx";
 import { CheckpointsSection } from "./CheckpointsSection.tsx";
+import { OverlapSection } from "./OverlapSection.tsx";
+import { WorktreesSection } from "./WorktreesSection.tsx";
 import { scmCommit, scmDiff, scmLog, scmStage, scmStatus, scmUnstage, type ScmCommit, type ScmDiff, type ScmFile, type ScmState } from "../ipc.ts";
 
 interface Props {
@@ -21,6 +25,8 @@ interface Props {
   refreshTick: number;
   onNotice: (m: string) => void;
   onDiff: (d: ScmDiff | null) => void;
+  /** Opens an agent worktree (null: the repository's main folder) as the current folder. */
+  onOpenWorktree: (id: string | null) => Promise<void>;
 }
 
 /** A short word for git's status letter. */
@@ -38,7 +44,7 @@ function word(c: string): string {
   }
 }
 
-export function SourceControlView({ refreshTick, onNotice, onDiff }: Props) {
+export function SourceControlView({ refreshTick, onNotice, onDiff, onOpenWorktree }: Props) {
   const [state, setState] = useState<ScmState | null>(null);
   const [log, setLog] = useState<ScmCommit[]>([]);
   const [message, setMessage] = useState("");
@@ -126,12 +132,13 @@ export function SourceControlView({ refreshTick, onNotice, onDiff }: Props) {
       <label htmlFor="scm-msg" className="text-xs text-ide-dim">Commit message</label>
       <textarea id="scm-msg" value={message} maxLength={5000} rows={3} onChange={(e) => setMessage(e.target.value)}
         placeholder={st.initial ? "First commit" : "Describe the change"}
-        className="rounded border border-[#3c3c3c] bg-[#313131] px-2 py-1 text-ide-bright outline-none focus:border-ide-focus" />
+        className="shrink-0 rounded border border-[#3c3c3c] bg-[#313131] px-2 py-1 text-ide-bright outline-none focus:border-ide-focus" />
       <button type="button" disabled={busy || message.trim() === "" || staged.length === 0} onClick={() => void commit()}
         className="flex items-center justify-center gap-1 rounded bg-ide-accent px-3 py-1 text-white disabled:opacity-50">
         <Check size={14} aria-hidden />Commit{staged.length ? ` ${staged.length} staged` : ""}
       </button>
       <p className="text-xs text-ide-dim">Commits stay on this computer. Hooks in the repository are not run.</p>
+      <OverlapSection refreshTick={refreshTick} stagedKey={staged.map((f) => f.rel).join("\u0000")} onNotice={onNotice} />
 
       <AgentCommits refreshTick={refreshTick} onNotice={onNotice} onCommitted={() => void reload()} />
       <section aria-label="Staged changes">
@@ -151,6 +158,7 @@ export function SourceControlView({ refreshTick, onNotice, onDiff }: Props) {
         {st.files.length === 0 ? <p className="text-xs text-ide-dim">No changes.</p> : null}
       </section>
       <CheckpointsSection refreshTick={refreshTick} onNotice={onNotice} onRestored={() => void reload()} />
+      <WorktreesSection refreshTick={refreshTick} onNotice={onNotice} onOpen={onOpenWorktree} />
       <section aria-label="History">
         <div className="text-[11px] uppercase tracking-wide text-ide-dim">History</div>
         {log.length === 0 ? <p className="text-xs text-ide-dim">No commits yet.</p> : null}

@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "3699e0dcd1ccfaf45f6e9a20e733aa0a44d98ec72277347afde4f3ea8efffe7f",
+   "size": 1823
+  },
+  "command.txt": {
+   "sha256": "daa2a08fe96f6e2e9d997566178a82fafffd87ba44e5ef2a836a5673b6893106",
+   "size": 726
+  },
+  "environment.md": {
+   "sha256": "cdc6ffbe7f329e58179bbba0e9e4df14de4d0d748ffcfc91aad98e3529d0b81f",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "aa47da121b641219649f9ca25164eeb1441121a75dbb4fbc17ddd7ad8bcc0691",
+   "size": 76875
+  },
+  "results/summary.txt": {
+   "sha256": "0ab191ee06ff861534518582ef9408303d7d1188840806d5eee85e7b283ef566",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "20bed36f41e831196066d896682bd5b9977a22c3aa1030d259c552353cdebc9a",
+  "run_id": "2026-12-22_080624Z_ide-app_9dafff9"
+ },
+ "run": {
+  "area": "ide-app",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "f10731dbb1d45d3ff52a05bd397cef4ce0338f4a",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T08:08:37Z",
+  "dirty": true,
+  "duration_s": 66.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_080837Z_ide-app_f10731d",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 19,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 26
+   }
+  },
+  "requested_by": "coordinator task: SHP-1/2/14 gaps",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Full ci.yml replay of the merged tree: chat-agent path locks, automatic checkpoints, budget hook tests (SHP-1/2/14) with",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

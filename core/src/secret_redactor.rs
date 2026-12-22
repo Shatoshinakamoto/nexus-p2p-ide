@@ -61,6 +61,18 @@ impl Redaction {
 /// make the scan super-linear in practice. A real secret is far shorter than this.
 const MAX_SPAN: usize = 8192;
 
+/// The largest char boundary of `s` at or below `i`.
+///
+/// SECURITY (CWE-248): the span caps below are byte counts; cutting a multi-byte character would panic, so hostile
+/// text could otherwise end the caller.
+fn floor(s: &str, i: usize) -> usize {
+    let mut i = i.min(s.len());
+    while !s.is_char_boundary(i) {
+        i -= 1;
+    }
+    i
+}
+
 /// True for the characters that make up most token-style secrets (base64url + `_`/`-`/`~`).
 #[inline]
 fn is_token_char(b: u8) -> bool {
@@ -102,16 +114,16 @@ fn scan_pem(input: &str, out: &mut Vec<Hit>) {
     const BEGIN: &str = "-----BEGIN ";
     for (start, _) in input.match_indices(BEGIN) {
         // The header must contain "PRIVATE KEY-----" within a short window to count as a key block.
-        let header_end = (start + MAX_SPAN).min(input.len());
+        let header_end = floor(input, start + MAX_SPAN);
         let header = &input[start..header_end];
         let Some(hdr_rel) = header.find("PRIVATE KEY-----") else { continue };
         let body_from = start + hdr_rel + "PRIVATE KEY-----".len();
         // End at the next "-----END" (any key type), within the span bound.
-        let search_end = (body_from + MAX_SPAN).min(input.len());
+        let search_end = floor(input, body_from + MAX_SPAN);
         let Some(end_rel) = input[body_from..search_end].find("-----END") else { continue };
         let after_end = body_from + end_rel;
         // Consume to the closing "-----" of the END line.
-        let tail = (after_end + MAX_SPAN).min(input.len());
+        let tail = floor(input, after_end + MAX_SPAN);
         let close = input[after_end..tail].find("-----").map(|r| after_end + r + 5).unwrap_or(tail);
         out.push(Hit { start, end: close, kind: "private-key" });
     }
@@ -207,7 +219,8 @@ fn scan_assignments(input: &str, out: &mut Vec<Hit>) {
                 }
                 i += 1;
             }
-            if i - vstart >= MIN_ASSIGN_VALUE {
+            let i = floor(input, i); // the span cap may cut a multi-byte character
+            if i > vstart && i - vstart >= MIN_ASSIGN_VALUE {
                 out.push(Hit { start: vstart, end: i, kind: "assigned-secret" });
             }
         }
@@ -380,6 +393,18 @@ mod tests {
         assert!(r.text.starts_with("before\n"));
         assert!(r.text.trim_end().ends_with("after"));
         assert!(!r.text.contains("MIIEpAIBAAKCAQEAabc123"));
+    }
+
+    #[test]
+    fn long_multibyte_text_never_panics() {
+        // One of these offsets puts a two-byte character across each span cap.
+        let head = cat("-----BEGIN PRIVATE", " KEY-----");
+        for pad in ["", "a"] {
+            let _ = redact(&format!("-----BEGIN {pad}{}", "é".repeat(9000)));
+            let _ = redact(&format!("{head}{pad}{}", "é".repeat(9000)));
+            let _ = redact(&format!("{head}x-----END{pad}{}", "é".repeat(9000)));
+            let _ = redact(&format!("password={pad}{}", "é".repeat(9000)));
+        }
     }
 
     #[test]

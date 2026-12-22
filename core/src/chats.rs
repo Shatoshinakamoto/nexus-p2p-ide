@@ -43,6 +43,11 @@ pub struct ChatMessage {
     pub content: String,
     /// Seconds since 1970.
     pub at: i64,
+    /// SHP-9 (rewind, `rewind_fork.rs`): on a `user` message of an Agent turn, the id of the checkpoint (SHP-2) that holds
+    /// the files as they were when that turn started. Absent when no checkpoint was taken (automatic checkpoints are
+    /// opt-in) and in chats saved before this field existed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub checkpoint: Option<String>,
 }
 
 /// One saved chat.
@@ -139,6 +144,14 @@ pub fn check_chat(c: &Chat) -> Result<(), ChatError> {
     if c.messages.iter().any(|m| !matches!(m.role.as_str(), "user" | "assistant" | "error" | "tool")) {
         return Err(ChatError::BadChat("a message has an unknown role"));
     }
+    // SECURITY: a checkpoint link is only ever an id in the checkpoint id format, and only on the person's own prompts;
+    // it later names a Git ref, so nothing else is stored or loaded (CWE-20, CWE-73).
+    if c.messages
+        .iter()
+        .any(|m| m.checkpoint.as_deref().is_some_and(|id| m.role != "user" || !crate::checkpoints::id_ok(id)))
+    {
+        return Err(ChatError::BadChat("a message has a checkpoint link that is not valid"));
+    }
     Ok(())
 }
 
@@ -161,6 +174,13 @@ impl ChatStore {
             return Err(ChatError::NotFound);
         }
         Ok(self.dir.join(format!("{id}.json")))
+    }
+
+    /// Takes the cross-process lock of one chat (an OS file lock on `<id>.json.lock` beside it) for a load-change-save
+    /// such as a rewind (SHP-9), so two IDE windows cannot interleave theirs (CWE-362, CWE-367). `None` when the lock
+    /// stays busy or cannot be opened; the caller then refuses its change.
+    pub fn guard(&self, id: &str) -> Option<crate::agent_locks::TableGuard> {
+        crate::agent_locks::guard(&self.path(id).ok()?).ok()
     }
 
     /// Ids of saved chats (at most [`MAX_CHATS`] + 1 are looked at).
@@ -243,7 +263,12 @@ impl ChatStore {
         if !p.exists() {
             return Err(ChatError::NotFound);
         }
-        store::remove(&p).map_err(ChatError::Store)
+        store::remove(&p).map_err(ChatError::Store)?;
+        // The lock file a rewind may have left beside it (best effort; a window that holds it keeps its handle).
+        let mut lock = p.into_os_string();
+        lock.push(".lock");
+        let _ = std::fs::remove_file(lock);
+        Ok(())
     }
 
     /// The history list, newest first. Damaged files are skipped, not shown.
@@ -317,8 +342,13 @@ mod tests {
             created: 0,
             updated: 0,
             messages: vec![
-                ChatMessage { role: "user".into(), content: text.into(), at: 1 },
-                ChatMessage { role: "assistant".into(), content: "Use a <script> tag? No: text only.".into(), at: 2 },
+                ChatMessage { role: "user".into(), content: text.into(), at: 1, checkpoint: None },
+                ChatMessage {
+                    role: "assistant".into(),
+                    content: "Use a <script> tag? No: text only.".into(),
+                    at: 2,
+                    checkpoint: None,
+                },
             ],
         }
     }

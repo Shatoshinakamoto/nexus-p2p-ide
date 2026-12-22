@@ -12,10 +12,12 @@
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import * as Tooltip from "@radix-ui/react-tooltip";
-import { Blocks, Boxes, FlaskConical, KanbanSquare, Files, FolderOpen, GitBranch, MessageSquare, Network, Rocket, Search, ServerCog, Waypoints } from "lucide-react";
-import { gatewaysList, pickFolder, workspaceInfo, type GatewayList, type ScmDiff, type Switches, type WorkspaceInfo } from "./ipc.ts";
+import { Blocks, Boxes, Share2, FlaskConical, KanbanSquare, Files, FolderOpen, GitBranch, MessageSquare, Network, Rocket, Search, ServerCog, Waypoints } from "lucide-react";
+import { agentWorktreeOpen, gatewaysList, pickFolder, workspaceInfo, type GatewayList, type ScmDiff, type Switches, type WorkspaceInfo } from "./ipc.ts";
 import { SourceControlView } from "./components/SourceControlView.tsx";
 import { RunView } from "./components/RunView.tsx";
+import { TestRail } from "./components/TestRail.tsx";
+import type { RailRun } from "./lib/testRail.ts";
 import { MissionsView } from "./components/MissionsView.tsx";
 import { Explorer } from "./components/Explorer.tsx";
 import { SearchView } from "./components/SearchView.tsx";
@@ -28,11 +30,12 @@ import { NetworkView } from "./components/NetworkView.tsx";
 import { DevOrchView } from "./components/DevOrchView.tsx";
 import { RoutingPagesView } from "./components/RoutingPagesView.tsx";
 import { CodexboxPanel } from "./components/CodexboxPanel.tsx";
+import { CommunityPanel } from "./components/CommunityPanel.tsx";
 import { ChatView, type Review } from "./components/ChatView.tsx";
 import { DiffReview } from "./components/DiffReview.tsx";
 import { Tip } from "./components/Tip.tsx";
 
-type View = "explorer" | "search" | "scm" | "run" | "chat" | "missions" | "network" | "extensions" | "ade" | "devorch" | "routing" | "codexbox";
+type View = "explorer" | "search" | "scm" | "run" | "chat" | "missions" | "network" | "extensions" | "ade" | "devorch" | "routing" | "codexbox" | "community";
 
 const VIEWS: { id: View; label: string; icon: ReactNode }[] = [
   { id: "explorer", label: "Explorer", icon: <Files size={22} aria-hidden /> },
@@ -47,6 +50,7 @@ const VIEWS: { id: View; label: string; icon: ReactNode }[] = [
   { id: "codexbox", label: "Codex sandbox (opt-in)", icon: <Boxes size={22} aria-hidden /> },
   { id: "network", label: "Gateways", icon: <Network size={22} aria-hidden /> },
   { id: "extensions", label: "Extensions", icon: <Blocks size={22} aria-hidden /> },
+  { id: "community", label: "Community hub", icon: <Share2 size={22} aria-hidden /> },
 ];
 
 export function App() {
@@ -56,6 +60,8 @@ export function App() {
   const [runner, setRunner] = useState("gateway");
   // The container image for commands (phase I5d), shared by Run and test and the chat's runs.
   const [runImage, setRunImage] = useState("python");
+  // The tests of the last run started in Run and test, listed beside the editor while it goes on (SHP-8).
+  const [rail, setRail] = useState<RailRun | null>(null);
   const [activeRel, setActiveRel] = useState<string | null>(null);
   const [cursor, setCursor] = useState({ line: 1, col: 1, language: "plaintext" });
   const [notice, setNotice] = useState("");
@@ -90,18 +96,27 @@ export function App() {
   const onCursor = useCallback((line: number, col: number, language: string) => setCursor({ line, col, language }), []);
   const onActive = useCallback((rel: string | null) => setActiveRel(rel), []);
 
+  const folderOpened = (info: WorkspaceInfo) => {
+    editor.current?.reset();
+    setReview(null);
+    setScmDiffView(null);
+    setRail(null);
+    setWs(info);
+    setWsGen((g) => g + 1);
+    setView("explorer");
+    setNotice(`Opened ${info.name}`);
+  };
+
+  // SHP-3: an agent worktree (null: the repository's main folder). One click opens it, so unsaved edits are kept first.
+  const openWorktree = async (id: string | null) => {
+    if (editor.current?.hasUnsaved()) throw new Error("save or close your changed files first");
+    folderOpened(await agentWorktreeOpen(id));
+  };
+
   const openFolder = async () => {
     try {
       const info = await pickFolder();
-      if (info) {
-        editor.current?.reset();
-        setReview(null);
-        setScmDiffView(null);
-        setWs(info);
-        setWsGen((g) => g + 1);
-        setView("explorer");
-        setNotice(`Opened ${info.name}`);
-      }
+      if (info) folderOpened(info);
     } catch (e) {
       setNotice((e as Error).message);
     }
@@ -120,7 +135,7 @@ export function App() {
       case "search":
         return ws ? <SearchView onOpenAt={(rel, line) => void editor.current?.open(rel, line)} onError={onNotice} /> : <p className="px-3 text-ide-dim">Open a folder to search it.</p>;
       case "scm":
-        return ws ? <SourceControlView refreshTick={changesTick} onNotice={onNotice} onDiff={onScmDiff} /> : <p className="px-3 text-ide-dim">Open a folder to see its source control.</p>;
+        return ws ? <SourceControlView refreshTick={changesTick} onNotice={onNotice} onDiff={onScmDiff} onOpenWorktree={openWorktree} /> : <p className="px-3 text-ide-dim">Open a folder to see its source control.</p>;
       case "run":
         // RunView stays mounted below while a folder is open (so a run in progress and its result survive switching).
         return ws ? null : <p className="px-3 text-ide-dim">Open a folder to run its tests.</p>;
@@ -139,6 +154,8 @@ export function App() {
         return <RoutingPagesView onNotice={onNotice} />;
       case "codexbox":
         return <CodexboxPanel onNotice={onNotice} />;
+      case "community":
+        return <CommunityPanel hasFolder={ws !== null} onNotice={onNotice} />;
       case "ade":
         return <AgentWorkspaceView hasFolder={ws !== null} runner={runner} image={runImage} onNotice={onNotice} />;
     }
@@ -171,7 +188,7 @@ export function App() {
               </Tip>
             ))}
           </nav>
-          <aside aria-label="Side bar" className={`flex ${view === "chat" || view === "network" || view === "missions" || view === "run" || view === "ade" || view === "devorch" || view === "routing" || view === "codexbox" ? "w-96" : "w-64"} shrink-0 flex-col border-r border-ide-line bg-ide-side`}>
+          <aside aria-label="Side bar" className={`flex ${view === "chat" || view === "network" || view === "missions" || view === "run" || view === "ade" || view === "devorch" || view === "routing" || view === "codexbox" || view === "community" ? "w-96" : "w-64"} shrink-0 flex-col border-r border-ide-line bg-ide-side`}>
             <div className="px-4 py-2 text-[11px] uppercase tracking-wide text-ide-dim">{VIEWS.find((v) => v.id === view)?.label}</div>
             {ws ? (
               <div className={view === "explorer" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
@@ -180,26 +197,29 @@ export function App() {
             ) : null}
             {ws ? (
               <div key={`run-${wsGen}`} className={view === "run" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
-                <RunView runner={runner} onRunner={setRunner} image={runImage} onImage={setRunImage} onNotice={onNotice} onOpenMissions={() => setView("missions")} visible={view === "run"} gatewayId={activeGateway?.id ?? null} />
+                <RunView runner={runner} onRunner={setRunner} image={runImage} onImage={setRunImage} onNotice={onNotice} onOpenMissions={() => setView("missions")} visible={view === "run"} gatewayId={activeGateway?.id ?? null} onRail={setRail} />
               </div>
             ) : null}
             <div className={view === "chat" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
-              <ChatView gateway={activeGateway} workspaceKey={String(wsGen)} onNotice={onNotice} onOpenGateways={() => setView("network")} hasFolder={ws !== null} onReview={onReview} onFileWritten={onFileWritten} changesTick={changesTick} runner={runner} image={runImage} />
+              <ChatView gateway={activeGateway} workspaceKey={String(wsGen)} onNotice={onNotice} onOpenGateways={() => setView("network")} hasFolder={ws !== null} onReview={onReview} onFileWritten={onFileWritten} changesTick={changesTick} runner={runner} image={runImage} onOpenWorktree={openWorktree} />
             </div>
             {side()}
           </aside>
           <div className="relative flex min-h-0 min-w-0 flex-1">
             <Editor ref={editor} onActiveChange={onActive} onCursor={onCursor} onNotice={onNotice} />
-            {review ? <DiffReview change={review.change} onAccept={review.accept} onReject={review.reject} onClose={() => setReview(null)} /> : null}
+            {review ? <DiffReview change={review.change} onAccept={review.accept} onReject={review.reject} onClose={() => setReview(null)} onNotice={onNotice} /> : null}
             {scmDiffView ? (
               <DiffReview
                 change={{ rel: scmDiffView.rel, before: scmDiffView.before, after: scmDiffView.after, created: scmDiffView.before === "" }}
                 title={scmDiffView.deleted ? "Deleted: " : "Changes since the last commit: "}
                 legend="left: last commit · right: on disk (view only)"
                 onClose={() => setScmDiffView(null)}
+                onNotice={onNotice}
               />
             ) : null}
           </div>
+          {/* A command shows the rail only once its output names a test. */}
+          {rail && (rail.tests || rail.list.length > 0) ? <TestRail run={rail} onClose={() => setRail(null)} /> : null}
         </div>
         <ExtNetConsent />
         <StatusBar line={cursor.line} col={cursor.col} language={cursor.language} notice={notice} gateway={activeGateway} onGateway={() => setView("network")} switches={switches} onMissions={() => setView("missions")} />

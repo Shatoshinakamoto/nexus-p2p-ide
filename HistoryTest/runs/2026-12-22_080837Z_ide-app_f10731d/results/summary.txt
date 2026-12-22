@@ -1,0 +1,11 @@
+id: 2026-12-22_080837Z_ide-app_f10731d
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 19
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 66.0
+commit: f10731dbb1d45d3ff52a05bd397cef4ce0338f4a
+machine: cloud

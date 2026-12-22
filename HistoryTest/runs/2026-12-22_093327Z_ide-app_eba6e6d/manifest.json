@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "96f6879533d4ed99744b2fd50e0d6c2b3a28828257b55e3c7d6d74da181e8f66",
+   "size": 1931
+  },
+  "command.txt": {
+   "sha256": "96fbb927aad52938c5e815b826e19f8786f1056d512b4b6e255357b7c313e828",
+   "size": 812
+  },
+  "environment.md": {
+   "sha256": "21f611dc03f4534f46d98734cee86fde1b7390b4a27a779fabd98229192b4f4b",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "178df0331561338f55ed61e0426b3d5d3c3c16da604ca26583428ad0b179fbf3",
+   "size": 80011
+  },
+  "results/summary.txt": {
+   "sha256": "553a9830dcb559ba1621af51d147f6c4c8543ce40f01f452bf25b5caec2c685c",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "7221ce35d977ae11c47b5208eee3613026efccfb33d5bdcc218cbe2640fceb03",
+  "run_id": "2026-12-22_091627Z_ide-app_8badb87"
+ },
+ "run": {
+  "area": "ide-app",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "eba6e6dfaeb75d3d6e07aa3b44febbe55a94edd2",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T09:33:27Z",
+  "dirty": true,
+  "duration_s": 107.3,
+  "exit_code": 1,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_093327Z_ide-app_eba6e6d",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 23,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 26
+   }
+  },
+  "requested_by": "coordinator task: fix PC check findings SHP-PC-1 and SHP-PC-2",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Full ci.yml replay: checkpoint line-ending/long-path fix and cross-process lock table fix",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

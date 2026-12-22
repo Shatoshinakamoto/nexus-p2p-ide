@@ -120,7 +120,11 @@ own history and the path is not in the folder name), or `none` when no folder is
 | `gateway` | string | display name of the gateway used last (not its URL or key) |
 | `model` | string | up to 200 chars |
 | `created`, `updated` | number | seconds since 1970 |
-| `messages[]` | `{role, content, at}` | role `user`, `assistant`, `error` (a local error line) or `tool` (a tool step line, phase I3); `error` and `tool` lines are never sent to a model; up to 400 messages |
+| `messages[]` | `{role, content, at, checkpoint?}` | role `user`, `assistant`, `error` (a local error line) or `tool` (a tool step line, phase I3); `error` and `tool` lines are never sent to a model; up to 400 messages |
+| `messages[].checkpoint` | string, optional | only on a `user` message: the id of the checkpoint taken when that Agent turn started (`<13 digits>-<8 hex>`), used by Rewind ([features/rewind-and-fork.md](../features/rewind-and-fork.md)); any other value refuses the file |
+
+A file `<id>.json.lock` (empty) may sit beside a chat that was rewound: it is the lock two IDE windows share while one of
+them cuts the chat. It is removed with the chat.
 
 Limits: 500 chats per folder, 4 MiB per chat. Delete chats in the History list (two clicks); deleting the folder
 removes all history.
@@ -183,3 +187,28 @@ CWE-22). Deleting the `extensions/` folder removes every extension; nothing else
 
 The chosen colour theme is kept in the webview's local storage under `p2p-ide.colorTheme` (a theme id, no secrets).
 
+## community-publish.json and community/ (CSH-23)
+
+`community-publish.json` holds the chosen `nexus-share` program:
+[configuration/community-publish.md](../configuration/community-publish.md).
+
+| Path | What it holds |
+|---|---|
+| `community/drafts/<32 hex>/` | One package under review: `pkg/` (signed draft) and, only while the review is being made, `src/` (uncleaned copy) and `tmp/`. Moved or deleted when the person confirms or discards; leftovers go after 24 hours at the next review. Safe to delete |
+| `community/published/<kind>/<name>-<version>/` | Finished packages: `manifest.json`, `content.car`, `redaction-report.json`, `content/` ([features/community-panel.md](../features/community-panel.md)). Kept until you delete them |
+
+Security: folders the IDE makes here are 0700 on Unix. The publisher key is not here; it is in `~/.nexus/share-keys` and
+only `nexus-share` reads it. A changed package is no longer shown or listed, because its manifest and signature are
+checked on every read (CWE-345).
+
+## checkpoint-auto/, agent-locks/, agent-worktrees/ and overlap-plans/ (SHP-1 to SHP-4)
+
+| Path | Contents |
+|---|---|
+| `checkpoint-auto/<folder key>` | The text `on` when the person switched automatic checkpoints on for that folder; no file means off. Deleting it switches them off ([features/turn-checkpoints.md](../features/turn-checkpoints.md)) |
+| `agent-locks/<folder key>.json` | The folder's agent path locks ([features/agent-path-locks.md](../features/agent-path-locks.md)). Safe to delete: only lock state is lost |
+| `agent-worktrees/<repository key>/<id>/` | An agent's checkout of a repository ([features/agent-worktrees.md](../features/agent-worktrees.md)). **It can hold work that is nowhere else**: finish it in the app, do not delete it by hand |
+| `agent-worktrees/<repository key>/<id>.json` | The app's record of having made it (id, agent, branch, start commit, time). Without it the app never removes the checkout |
+| `overlap-plans/<repository key>/<announcer key>.json` | Announced plans ([features/overlap-reports.md](../features/overlap-reports.md)). Safe to delete: only hints are lost |
+
+The folder key is a hash of the folder's path and the repository key one of the repository's common Git folder, so no path text is stored in a file name.

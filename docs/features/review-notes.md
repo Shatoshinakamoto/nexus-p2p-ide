@@ -54,8 +54,23 @@ r.add("tests/login.rs", None, Side::File, "", "Add a test for the lockout.")?;
 let prompt = r.send("acme-api", delivery(AgentState::Idle))?; // type `prompt` into the agent pane
 ```
 
-The shell keeps one `Review` per open checkout; the webview shows the numbered notes beside the diff and the send
-button with `send_label()`.
+**In the app (2026-12-22):** open any diff (a proposed change from Agent chat › Changes, or a file in Source
+Control). A **Review notes** panel sits beside it. Click a line of the diff to pick it (left side: removed lines;
+right side: added or unchanged lines), or type a line number (empty means the whole file), write the note and press
+**Add note**. Notes are numbered and listed with the quoted line; each can be edited or removed, and **Clear sent**
+drops sent, unedited ones. The send button carries the core's label (**Send to agent**, **Send 2 new**, **Resend
+all**). The shell keeps one `Review` per open folder (`AppState::review`, emptied when another folder opens) and
+decides delivery from what it knows about the chat (`app/src-tauri/src/review.rs`):
+
+| Agent chat state | Delivery | What happens |
+|---|---|---|
+| idle | `now` | The prompt goes into the Agent chat's message box; nothing is sent until the person presses Send |
+| an answer is coming in | `when_idle` | The batch is held: **Withdraw** it to edit, or **Put in chat** once the answer finished |
+| an approval card waits for the person | `copy_only` | Not typed anywhere; the prompt is shown as text with **Copy** |
+
+Commands: `review_notes_list`, `review_note_add`, `review_note_edit`, `review_note_remove`,
+`review_notes_clear_sent`, `review_notes_send`, `review_notes_delivered`, `review_notes_withdraw`. Notes, quotes and
+the prompt are rendered as React text (CWE-79).
 
 ## 5. Dependencies
 
@@ -68,7 +83,9 @@ supply-chain CI job.
   may have moved. The quoted line is there so the agent can find it.
 * The fence stops the quote from closing the block; it cannot stop a model from being persuaded by text inside it.
   Agent tool calls still go through the normal approvals.
-* Webview buttons are the next step (plan row stays `[~]`).
+* The IDE has one chat agent per window, so "the agent" is that chat. Notes are not typed into a running turn: the
+  person sends the box. Notes live in memory for the window and are lost when the app closes or another folder opens.
+* The NEXUS engine and TandemForge ports are still open (plan row stays `[~]`).
 
 ## 7. Troubleshooting
 
@@ -81,3 +98,8 @@ supply-chain CI job.
 ## 8. Test evidence
 
 `core/src/review_notes.rs` tests (5). Run folder: [`HistoryTest/runs/2026-12-22_035640Z_ide-core_83f4d17`](../../HistoryTest/runs/2026-12-22_035640Z_ide-core_83f4d17/RUN.md).
+
+UI (2026-12-22): 7 ui-smoke checks (a click on a changed line picks it; the note carries path, line, side and quoted
+line; notes render as text; Send puts one prompt in the chat box and sends nothing; Resend all after a send;
+copy-only while the agent waits on the person; a held batch can be withdrawn); full ci.yml replay: [`HistoryTest/runs/2026-12-22_073833Z_ide-app_87f9284`](../../HistoryTest/runs/2026-12-22_073833Z_ide-app_87f9284/RUN.md)
+(ui-smoke 194 passed, 0 failed).

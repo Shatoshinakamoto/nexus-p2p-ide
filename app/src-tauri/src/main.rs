@@ -4,12 +4,15 @@
 //!
 //! Purpose: opens the window and exposes typed commands to the webview: pick a workspace folder, show its name,
 //! list a folder, read a file, save a file and search (here), plus the gateway and chat commands in `net.rs`, the
-//! chat tools in `agent.rs` and the Missions view in `missions.rs`.
+//! chat tools in `agent.rs` and the Missions view in `missions.rs`; agent path locks (`locks.rs`, SHP-1), review
+//! notes (`review.rs`, SHP-6), the chat task budget (`budget.rs`, SHP-14), agent worktrees (`worktrees.rs`, SHP-3) and
+//! overlap reports (`overlap.rs`, SHP-4), repository notes (`memory.rs`, SHP-5).
 //! All file and network work is done by p2p-ide-core.
 //!
 //! Trust boundaries: the webview is untrusted input to every command (it renders file contents and, later, model
 //! output). The folder itself is chosen by the person in the OS folder picker, never typed by the webview, so a
-//! compromised page cannot point the IDE at another folder (CWE-73, NIST AC-6).
+//! compromised page cannot point the IDE at another folder (CWE-73, NIST AC-6). The one other way is an agent worktree the
+//! app made itself, named by its id, and back from it to the repository's main folder (SHP-3).
 //!
 //! Security controls:
 //!   * No plugin permissions for the webview; the dialog plugin is called from Rust only (capabilities/default.json).
@@ -28,16 +31,25 @@ mod account;
 mod ade;
 mod agent;
 mod agent_commits;
+mod budget;
 mod checkpoints;
+mod community;
+mod community_publish;
 mod devorch;
 mod ext;
+mod locks;
+mod memory;
 mod missions;
 mod net;
 mod nodehost;
+mod overlap;
+mod review;
+mod rewind;
 mod run;
 mod scm;
 mod settings_io;
 mod uacl_jarvis;
+mod worktrees;
 
 use p2p_ide_core::{FileText, Listing, SearchResult, Workspace, WsError};
 use serde::Serialize;
@@ -77,6 +89,20 @@ struct AppState {
     /// Phase A3: one account sign-in waiting for the browser at a time, and its Cancel switch.
     acct_busy: AtomicBool,
     acct_cancel: Arc<AtomicBool>,
+    /// SHP-6: the open folder's review notes (one review per open folder; cleared when another folder opens).
+    review: Mutex<p2p_ide_core::review_notes::Review>,
+    /// SHP-14: the Agent chat task's budget ledger, if the person set one (cleared when another folder opens).
+    /// Shared (Arc) with the turn's worker thread, which reserves and settles.
+    budget: Arc<Mutex<Option<p2p_ide_core::budgets::Ledger>>>,
+    /// SHP-1: one read-modify-write of the open folder's agent lock table at a time in this process (CWE-362).
+    /// Never held across an await, a model step or an approval wait.
+    locks_io: Arc<Mutex<()>>,
+    /// This window's id in the lock table: `ide-chat:<id>` for a turn, `ide-review:<id>` while an accepted change is
+    /// written. Unique, not secret.
+    window_id: String,
+    /// SHP-5: notes the assistant proposed for a repository, waiting for the person (memory only; each is bound to
+    /// its repository and shown only there). Shared (Arc) with the turn's worker thread.
+    note_proposals: Arc<Mutex<p2p_ide_core::repo_memory::Proposals>>,
 }
 
 /// What the webview learns about the open workspace: its name only.
@@ -111,6 +137,24 @@ fn with_ws<T>(state: &State<AppState>, f: impl FnOnce(&Workspace) -> Result<T, W
     f(ws).map_err(refuse)
 }
 
+/// Opens `path` as the workspace: ends what belonged to the folder open before and drops its pending changes, notes and
+/// budget. Shared by the folder picker and by agent worktrees (worktrees.rs, SHP-3).
+///
+/// Security: `path` comes from the OS picker or from the app's own worktree records, never from the webview (CWE-73).
+fn open_workspace(state: &State<AppState>, path: &std::path::Path) -> Result<WorkspaceInfo, String> {
+    let ws = Workspace::open(path).map_err(refuse)?;
+    // SECURITY: the Node extension host serves one folder; opening another ends it (phase I6c, CWE-829).
+    nodehost::stop_all();
+    let info = WorkspaceInfo { name: ws.name() };
+    // SECURITY: pending agent changes belong to the folder they were proposed in; never carry them over.
+    p2p_ide_core::agent_turn::switch_folder(&state.workspace, &state.pending, ws)?;
+    // SECURITY: review notes and the task budget belong to the folder they were made for (SHP-6, SHP-14).
+    *state.review.lock().map_err(|_| "internal error".to_string())? = p2p_ide_core::review_notes::Review::new();
+    *state.budget.lock().map_err(|_| "internal error".to_string())? = None;
+    audit("workspace", "opened");
+    Ok(info)
+}
+
 /// Shows the OS folder picker and opens the chosen folder as the workspace.
 ///
 /// Returns the folder's name, or `None` when the person cancels.
@@ -124,15 +168,7 @@ async fn pick_folder(app: tauri::AppHandle, state: State<'_, AppState>) -> Resul
         return Ok(None);
     };
     let path = picked.into_path().map_err(|_| WsError::BadRoot.message().to_string())?;
-    let ws = Workspace::open(&path).map_err(refuse)?;
-    // SECURITY: the Node extension host serves one folder; opening another ends it (phase I6c, CWE-829).
-    nodehost::stop_all();
-    let info = WorkspaceInfo { name: ws.name() };
-    *state.workspace.lock().map_err(|_| "internal error".to_string())? = Some(ws);
-    // SECURITY: pending agent changes belong to the folder they were proposed in; never carry them over.
-    *state.pending.lock().map_err(|_| "internal error".to_string())? = Default::default();
-    audit("workspace", "opened");
-    Ok(Some(info))
+    Ok(Some(open_workspace(&state, &path)?))
 }
 
 /// The open workspace's name, or `None`.
@@ -199,9 +235,24 @@ fn main() {
             ext_busy: AtomicBool::new(false),
             acct_busy: AtomicBool::new(false),
             acct_cancel: Arc::new(AtomicBool::new(false)),
+            review: Mutex::new(p2p_ide_core::review_notes::Review::new()),
+            budget: Arc::new(Mutex::new(None)),
+            locks_io: Arc::new(Mutex::new(())),
+            window_id: p2p_ide_core::store::new_id(),
+            note_proposals: Arc::new(Mutex::new(Default::default())),
         })
         .invoke_handler(tauri::generate_handler![
             pick_folder,
+            community::community_search,
+            community::community_item,
+            community::community_install,
+            community_publish::community_publish_status,
+            community_publish::community_publish_tool,
+            community_publish::community_publish_pick,
+            community_publish::community_publish_review,
+            community_publish::community_publish_confirm,
+            community_publish::community_publish_discard,
+            community_publish::community_publish_list,
             workspace_info,
             list_dir,
             read_file,
@@ -268,9 +319,52 @@ fn main() {
             scm::scm_commit,
             scm::scm_log,
             checkpoints::checkpoint_list,
+            checkpoints::checkpoint_secrets,
             checkpoints::checkpoint_create,
             checkpoints::checkpoint_diff,
             checkpoints::checkpoint_restore,
+            checkpoints::checkpoint_auto_get,
+            checkpoints::checkpoint_auto_set,
+            worktrees::agent_worktrees_list,
+            worktrees::agent_worktree_create,
+            worktrees::agent_worktree_open,
+            worktrees::agent_worktree_report,
+            worktrees::agent_worktree_remove,
+            rewind::chat_turn_checkpoint,
+            rewind::chat_rewind_preview,
+            rewind::chat_rewind,
+            rewind::chat_rewind_undo,
+            rewind::chat_fork_preview,
+            rewind::chat_fork,
+            overlap::overlap_list,
+            overlap::overlap_announce,
+            overlap::overlap_withdraw,
+            overlap::overlap_clear,
+            overlap::overlap_staged,
+            memory::memory_list,
+            memory::memory_read,
+            memory::memory_save,
+            memory::memory_delete,
+            memory::memory_search,
+            memory::memory_settings_set,
+            memory::memory_preview,
+            memory::memory_accept,
+            memory::memory_reject,
+            locks::agent_locks_list,
+            locks::agent_lock_force_unlock,
+            review::review_notes_list,
+            review::review_note_add,
+            review::review_note_edit,
+            review::review_note_remove,
+            review::review_notes_clear_sent,
+            review::review_notes_send,
+            review::review_notes_delivered,
+            review::review_notes_withdraw,
+            budget::budget_get,
+            budget::budget_set,
+            budget::budget_extend,
+            budget::budget_resume,
+            budget::budget_pause,
             agent_commits::agent_commits_pending,
             agent_commits::agent_commit_diff,
             agent_commits::agent_commit_apply,

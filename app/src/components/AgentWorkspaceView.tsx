@@ -7,6 +7,9 @@
  * blocks in its replies (Agent chat: "Apply to board"), but only the person approves checks, records results, sets
  * instructions, removes items or finishes an item with failing or unapproved checks (core: p2p_ide_core::ade).
  *
+ * SHP-1 (docs/features/agent-path-locks.md): a Path locks panel lists which agent holds which paths of the folder and
+ * who waits, with a person-only Force unlock behind two clicks; shown whether or not the board is on.
+ * SHP-5 (docs/features/repository-memory.md): a Repository memory panel (RepoMemoryPanel.tsx), also shown either way.
  * OPT-IN: off by default; nothing is read or written until the person turns it on here.
  * Trust boundary: titles, bodies and commands may come from a model; React renders them as text only (CWE-79).
  * A check's command is shown in full with its approval state before the person approves it (no hidden argv).
@@ -15,6 +18,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Check, CircleDot, ListTodo, Trash2, X } from "lucide-react";
 import { A2APanel } from "./A2APanel.tsx";
+import { PathLocksPanel } from "./PathLocksPanel.tsx";
+import { RepoMemoryPanel } from "./RepoMemoryPanel.tsx";
 import { adeAct, adeCheckRun, adeEnabled, adeExportDevelop, adeGet, setAdeEnabled, type AdeBoard, type AdeItem, type AdeKind, type AdeState } from "../ipc.ts";
 
 interface Props {
@@ -78,6 +83,10 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
           can add and move items; only you approve checks and finish work. It is new and off by default.
         </p>
         <button type="button" onClick={() => { setAdeEnabled(true); setOn(true); }} className="rounded bg-ide-accent px-3 py-1.5 text-white">Turn on Agent workspace</button>
+        {/* SHP-1: path locks are shown even with the board off; they protect files, not board items. */}
+        <PathLocksPanel hasFolder={hasFolder} onNotice={onNotice} />
+        {/* SHP-5: repository notes do not depend on the board either. */}
+        <RepoMemoryPanel hasFolder={hasFolder} onNotice={onNotice} />
       </div>
     );
   }
@@ -100,6 +109,9 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
         <input id="ade-title" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} placeholder="Add a goal, plan or todo" className="min-w-0 flex-1 rounded border border-ide-line bg-ide-bg px-2 py-1 text-ide-bright" />
         <button type="submit" disabled={!title.trim()} className="rounded bg-ide-accent px-2 text-white disabled:opacity-50">Add</button>
       </form>
+
+      <PathLocksPanel hasFolder={hasFolder} onNotice={onNotice} />
+      <RepoMemoryPanel hasFolder={hasFolder} onNotice={onNotice} />
 
       {COLUMNS.map((col) => {
         const items = board.items.filter((i) => i.state === col.state && i.kind !== "note");

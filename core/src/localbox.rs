@@ -40,6 +40,9 @@
 
 use crate::runner::MAX_STREAM;
 use crate::runner::{RunRequest, RunResult};
+#[cfg(target_os = "linux")]
+use crate::test_rail::read_with;
+use crate::test_rail::Rail;
 use crate::workspace::EntryKind;
 use crate::workspace::Workspace;
 use std::path::Path;
@@ -795,6 +798,7 @@ pub fn available() -> Availability {
                 &root,
                 std::time::Duration::from_secs(20),
                 20,
+                None,
             )
             .is_ok_and(|o| o.exit_code == Some(7))
         });
@@ -813,18 +817,30 @@ pub fn available() -> Availability {
     }
 }
 
-/// Runs a checked request in the local OS sandbox.
-///
-/// * `data_dir` -- the IDE's data folder (job folders and the per-folder cache live below it).
-/// * `stage` -- called with `copying` and `running`.
-///
-/// Errors are fixed messages. The result's `place` is `this computer`.
-#[cfg(target_os = "linux")]
+/// [`run_rail`] without a test rail.
 pub fn run(
     ws: &Workspace,
     req: &RunRequest,
     data_dir: &Path,
     stage: &mut dyn FnMut(&'static str),
+) -> Result<RunResult, String> {
+    run_rail(ws, req, data_dir, stage, None)
+}
+
+/// Runs a checked request in the local OS sandbox.
+///
+/// * `data_dir` -- the IDE's data folder (job folders and the per-folder cache live below it).
+/// * `stage` -- called with `copying` and `running`.
+/// * `rail` -- gets the output while the program runs (SHP-8); tests are then named one by one.
+///
+/// Errors are fixed messages. The result's `place` is `this computer`.
+#[cfg(target_os = "linux")]
+pub fn run_rail(
+    ws: &Workspace,
+    req: &RunRequest,
+    data_dir: &Path,
+    stage: &mut dyn FnMut(&'static str),
+    rail: Option<Rail>,
 ) -> Result<RunResult, String> {
     use std::os::unix::process::CommandExt;
     use std::process::{Command, Stdio};
@@ -852,7 +868,7 @@ pub fn run(
 
     // The program and its arguments.
     let (argv, extra_env): (Vec<String>, Vec<(&str, &str)>) = if req.tool == "run_tests" {
-        let (a, e) = crate::testparse::framework_command(&req.framework).ok_or("unknown test framework")?;
+        let (a, e) = crate::runner::test_command(req, rail.is_some())?;
         (a.iter().map(|s| s.to_string()).collect(), e)
     } else {
         (req.argv.clone(), vec![])
@@ -962,8 +978,9 @@ pub fn run(
     stage("running");
     let t = Instant::now();
     let mut child = cmd.spawn().map_err(|_| "the program could not be started in the sandbox")?;
-    let out = child.stdout.take().map(|o| std::thread::spawn(move || read_capped(o)));
-    let err = child.stderr.take().map(|e| std::thread::spawn(move || read_capped(e)));
+    let taps = (rail.clone().map(|r| (r, 0)), rail.map(|r| (r, 1)));
+    let out = child.stdout.take().map(|o| std::thread::spawn(move || read_with(o, taps.0)));
+    let err = child.stderr.take().map(|e| std::thread::spawn(move || read_with(e, taps.1)));
     let limit = Duration::from_secs(u64::from(req.timeout_s));
     let mut timed_out = false;
     let status = loop {
@@ -1115,11 +1132,12 @@ fn win_program(name: &str, dirs: &[PathBuf]) -> Result<(PathBuf, Vec<String>), S
 ///
 /// Same contract as the Linux `run`: errors are fixed messages and the result's `place` is `this computer`.
 #[cfg(windows)]
-pub fn run(
+pub fn run_rail(
     ws: &Workspace,
     req: &RunRequest,
     data_dir: &Path,
     stage: &mut dyn FnMut(&'static str),
+    rail: Option<Rail>,
 ) -> Result<RunResult, String> {
     use std::time::{Duration, Instant};
 
@@ -1155,7 +1173,7 @@ pub fn run(
     }
 
     let (argv, extra_env): (Vec<String>, Vec<(&str, &str)>) = if req.tool == "run_tests" {
-        let (a, e) = crate::testparse::framework_command(&req.framework).ok_or("unknown test framework")?;
+        let (a, e) = crate::runner::test_command(req, rail.is_some())?;
         (a.iter().map(|s| s.to_string()).collect(), e)
     } else {
         (req.argv.clone(), vec![])
@@ -1284,7 +1302,7 @@ pub fn run(
     stage("running");
     let t = Instant::now();
     let limit = Duration::from_secs(u64::from(req.timeout_s));
-    let outcome = win::run_confined(&profile, &program, &args, &env, &cwd, limit, u64::from(req.timeout_s) * 8);
+    let outcome = win::run_confined(&profile, &program, &args, &env, &cwd, limit, u64::from(req.timeout_s) * 8, rail);
     win::clear_container_folder(&sid);
     drop(grants);
     let o = outcome?;
@@ -1308,11 +1326,12 @@ pub fn run(
 
 /// Not built for this system yet (macOS later).
 #[cfg(not(any(target_os = "linux", windows)))]
-pub fn run(
+pub fn run_rail(
     _ws: &Workspace,
     _req: &RunRequest,
     _data_dir: &Path,
     _stage: &mut dyn FnMut(&'static str),
+    _rail: Option<Rail>,
 ) -> Result<RunResult, String> {
     Err(available().reason)
 }
@@ -1430,6 +1449,45 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
         let _ = std::fs::remove_dir_all(&data);
         let _ = std::fs::remove_dir_all(&secret_dir);
+    }
+
+    /// SHP-8: the rail hears of a passed test while the sandboxed run goes on, and the exit status is the verdict.
+    #[test]
+    fn a_test_rail_follows_a_run_in_the_sandbox() {
+        if !available().available || find_program("python3", &std::env::var("PATH").unwrap_or_default(), &[]).is_none()
+        {
+            eprintln!("skipped: no local sandbox or python3 here");
+            return;
+        }
+        let (w, d) = project();
+        let data = tmp("rail-data");
+        let slow = "import time, unittest\n\nclass S(unittest.TestCase):\n    def test_a(self): pass\n    \
+                    def test_b(self): time.sleep(3)\n";
+        std::fs::write(d.join("tests/test_a_slow.py"), slow).unwrap();
+        let go = |input: RunInput| {
+            let t = std::time::Instant::now();
+            let got = std::sync::Arc::new(std::sync::Mutex::new(vec![]));
+            let got2 = got.clone();
+            let (rail, end) = Rail::start(&input.framework, move |u| got2.lock().unwrap().push((t.elapsed(), u)));
+            let r = run_rail(&w, &check(&w, &input).unwrap(), &data, &mut |_| {}, Some(rail)).unwrap();
+            let ended = t.elapsed();
+            drop(end);
+            let got = std::mem::take(&mut *got.lock().unwrap());
+            (r, ended, got)
+        };
+        let (r, ended, got) = go(RunInput { kind: "tests".into(), framework: "unittest".into(), ..Default::default() });
+        let (first, u) = got.first().expect("updates");
+        assert!(u.passed >= 1 && ended - *first > std::time::Duration::from_secs(2), "{first:?} of {ended:?}");
+        let last = &got.last().unwrap().1;
+        assert_eq!((last.passed, last.failed), (3, 1), "{}{}", r.stdout, r.stderr);
+        assert_eq!((r.ok(), r.tests.map(|t| (t.passed, t.failed))), (false, Some((3, 1))));
+        // A program that prints failing results but exits with 0 passed; one that prints nothing and exits with 3 failed.
+        let (r, _, got) = go(py(&w, "print('not ok 1 - x')", None));
+        assert_eq!((r.ok(), got.last().map(|g| g.1.failed)), (true, Some(1)));
+        let (r, _, got) = go(py(&w, "import sys; sys.exit(3)", None));
+        assert_eq!((r.exit_code, r.ok(), got.len()), (Some(3), false, 0));
+        let _ = std::fs::remove_dir_all(&d);
+        let _ = std::fs::remove_dir_all(&data);
     }
 
     #[test]
