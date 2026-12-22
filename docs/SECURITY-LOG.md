@@ -11,7 +11,7 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 - **Dependencies:** `highlight.js` 11.12.0, `katex` 0.19.1, `markdown-it` 15.0.3, `markdown-it-container` 4.0.0 and `mermaid` 12.4.0 are new, only for the build, pinned with integrity hashes and installed without install scripts. `npm audit` on 2026-12-22: 0 known vulnerabilities ([configuration/site-tools-package.md](configuration/site-tools-package.md))
 - **Why it is secure now:** a page can load and reach files of its own site only (OWASP ASVS V14.4), and an internal document cannot become public because a new file appeared in another folder (NIST AC-22)
 - **Accepted risk:** the scrubber and the wording rules are pattern lists; a secret in a new form would pass them. gitleaks runs on the folder before each commit
-- **Verification:** `HistoryTest/runs/SITE-RUN`; `gitleaks dir site`: no leaks
+- **Verification:** `HistoryTest/runs/2026-12-22_175141Z_site_1ba38af`; `gitleaks dir site`: no leaks
 
 ## 2026-12-22 — Public site: security claims without code are gone, and the check that keeps them out is strict
 - **Type:** hardening (documentation accuracy)

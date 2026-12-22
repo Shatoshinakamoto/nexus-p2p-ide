@@ -42,7 +42,7 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
   [features/precommit-secret-scan.md](features/precommit-secret-scan.md) no longer says that `supply_chain_gate` is
   connected; [commands/live-nexus-e2e.md](commands/live-nexus-e2e.md) says that nexus-database must lie beside nexus-engine.
 
-Run: [SITE-RUN](../HistoryTest/runs/SITE-RUN/RUN.md)
+Run: [2026-12-22_175141Z_site_1ba38af](../HistoryTest/runs/2026-12-22_175141Z_site_1ba38af/RUN.md)
 
 ## 2026-12-22 - LTX concepts plan: Sana measured against SD-Turbo (copy refreshed)
 
