@@ -211,7 +211,7 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   memory): Markdown notes per repository in the app's data folder, shared by all worktrees; a read without a repository is
   refused; `MEMORY.md` and per-message recall go to the Agent chat as labelled data within two separate budgets (off until
   the person turns it on); the assistant can only propose a note. The index is rebuilt in memory from the files (the core
-  has no SQLite crate). Open: the engine half, plain chat, Missions, sync between machines. Evidence: nexus-p2p-ide `HistoryTest/runs/RUNID/`.
+  has no SQLite crate). Open: the engine half, plain chat, Missions, sync between machines. Evidence: nexus-p2p-ide `HistoryTest/runs/2026-12-22_095936Z_ide-app_d59a3d8/`.
 
 ## 7. PC checks
 

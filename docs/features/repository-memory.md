@@ -202,6 +202,7 @@ this change (CI runs `cargo audit` and the npm audit gate on every push).
   labelled data in front of the message, index cut to its own budget, recall present, nothing sent while off), and
   `propose_note` calls (hostile ones refused, nothing on disk until Accept).
 * `app/tests/ui-smoke.mjs`, 12 checks named `SHP-5 ...`.
-* Full ci.yml replay: RUNLINK.
+* Full ci.yml replay: [`HistoryTest/runs/2026-12-22_095936Z_ide-app_d59a3d8`](../../HistoryTest/runs/2026-12-22_095936Z_ide-app_d59a3d8/RUN.md)
+  (core 555 passed, 0 failed, 6 ignored; webview unit 23 passed; ui-smoke 248 passed, 0 failed; shell fmt/clippy clean).
 * Not tested: the Tauri command wrappers and the turn hook in `agent.rs` (compiled and clippy-clean only; the same core
   calls are tested), a real model's behaviour with notes, Windows, macOS.
