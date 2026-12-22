@@ -2,6 +2,18 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-22 - LTX concepts plan and conflict mender (LTX-X1, LTX-I1)
+### Added
+- `docs/roadmap/LTX-CONCEPTS-PLAN.md`: copy of the nexus-engine plan with the ideas taken from LTX Desktop, the
+  Lightricks repositories and ltx.io (ideas only). Rows LTX-I1..I7 are this repository's. Credits in `CREDITS.md`.
+- `scripts/mend_conflicts.py`, `scripts/test_mend_conflicts.py` (25 tests) and `docs/commands/mend-conflicts.md`:
+  after a merge, keeps both sides' entries of `docs/CHANGELOG.md` and `docs/SECURITY-LOG.md` from Git's base, ours
+  and theirs versions, rebuilds the HistoryTest index, and refuses everything it is not sure about. `--check` fails
+  when a tracked text file still holds conflict markers. Same file as in nexus-engine.
+### Changed
+- `.github/workflows/ci.yml`, job `supply-chain`: new step "No merge conflict markers in tracked files" (the tool's
+  tests, then `--check`).
+
 ## 2026-12-22 - Repository memory: notes shared by all worktrees (SHP-5)
 ### Added
 - Agent workspace has a **Repository memory** panel: plain Markdown notes about the open repository, shared by its main

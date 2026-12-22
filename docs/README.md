@@ -14,6 +14,7 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [roadmap/COMMUNITY-SHARING-HUB.md](roadmap/COMMUNITY-SHARING-HUB.md) | Plan (2026-12-21, CSH ids): this repo's rows for the decentralized community sharing hub; full plan in nexus-engine |
 | [roadmap/NETWORK-BENCHMARK-SCORING.md](roadmap/NETWORK-BENCHMARK-SCORING.md) | Plan (2026-12-21, NBS ids): this repo's rows for network benchmark scoring; full plan in nexus-engine |
 | [roadmap/SHEPRD-CONCEPTS-PLAN.md](roadmap/SHEPRD-CONCEPTS-PLAN.md) | Plan (2026-12-21, SHP ids): concepts from the Sheprd agent workspace for NEXUS, this IDE, TandemForge and nexus-p2p-network; SHP-1/SHP-2 core built here |
+| [roadmap/LTX-CONCEPTS-PLAN.md](roadmap/LTX-CONCEPTS-PLAN.md) | Plan (2026-12-22, LTX ids): concepts from LTX Desktop, the Lightricks repositories and ltx.io for NEXUS, this IDE and TandemForge (copy of the nexus-engine master); rows LTX-I1..I7 are this repository's; the conflict mender (LTX-X1, LTX-I1) is built here |
 | [features/licence-awareness.md](features/licence-awareness.md) | I8b: licence refusals as actionable messages and the served model's licence receipt; threat model and controls |
 | [features/develop-parity-contract.md](features/develop-parity-contract.md) | I8e: how Agent workspace records map onto NEXUS Develop records and ids; approvals never travel |
 | [features/a2a-dispatch.md](features/a2a-dispatch.md) | A2A-3: send an Agent workspace item to an allow-listed, signature-pinned A2A 1.0 agent (opt-in, off in Offline Mode); threat model and controls |
@@ -86,6 +87,7 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [commands/electron-host-e2e.md](commands/electron-host-e2e.md) | `app/tests/electron-host-e2e.sh`: real server with and without the Electron compatibility host (I6d) |
 | [commands/build-node-host.md](commands/build-node-host.md) | `scripts/build_node_host.py`: builds the Node extension host server from the editor's VS Code version |
 | [commands/history-test.md](commands/history-test.md) | The test history recorder `scripts/history_test.py` (copied from the P2P-AI repository) |
+| [commands/mend-conflicts.md](commands/mend-conflicts.md) | The conflict mender `scripts/mend_conflicts.py`: after a merge, keeps both sides' entries of `docs/CHANGELOG.md` and `docs/SECURITY-LOG.md`, rebuilds the HistoryTest index, refuses what it is not sure about; `--check` fails on leftover conflict markers (run in CI) |
 | [commands/nexus-sbom.md](commands/nexus-sbom.md) | The `nexus-sbom` CLI: attest release artifacts with a signed SLSA provenance + CycloneDX SBOM, and verify against a pinned public key (audit #16) |
 | [files/third-party-notices.md](files/third-party-notices.md) | `app/src-tauri/THIRD-PARTY-NOTICES.txt`: the licence texts shipped in the installers, how it is generated and checked |
 | [features/vscode-extension.md](features/vscode-extension.md) | Side track X: the P2P-AI extension for VS Code and VSCodium (X1 chat and gateway picker, X2 agent tools with diff review, X3 missions), shared client and agent test cases with the IDE; threat model and controls |

@@ -2,6 +2,15 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-22 — Conflict markers can no longer reach main unnoticed; log merges are mended, not hand-edited (plan LTX-X1)
+- **Type:** hardening (repository tooling)
+- **CVE / CWE / advisory:** none. CWE-78 / CWE-88 (commands built from file names), CWE-22 / CWE-59 (paths and links from the index), CWE-367 (file swapped during the write), CWE-400 (oversized input), CWE-150 (control characters in output).
+- **Severity:** no CVSS (no vulnerability in shipped code). KEV: no. On 2026-12-21 conflict markers were committed and pushed in this repository's `docs/CHANGELOG.md` (fixed in 97971ac).
+- **Affected:** new `scripts/mend_conflicts.py`, `scripts/test_mend_conflicts.py`, `docs/commands/mend-conflicts.md`; `.github/workflows/ci.yml` (job `supply-chain`). Development tooling only: not built into the app or any package.
+- **What changed:** a tool merges the append-only logs entry by entry from Git's own base, ours and theirs versions and rebuilds the HistoryTest index; CI fails when any tracked text file holds conflict markers.
+- **Why it is secure now:** the tool touches only the fixed log names and the HistoryTest index; Git is called with argument lists, never through a shell; paths from the index are checked to stay inside the repository and symlinks are refused; files are size-capped and written through a new temporary file in the same folder; it refuses (and changes nothing) when both sides changed the same entry or anything else is unclear, so an entry is never dropped or invented (NIST SP 800-53 CM-3, SI-10). The CI check is a second, independent gate.
+- **Verification:** [2026-12-22_113959Z_tools-mender_dbbf92f](../HistoryTest/runs/2026-12-22_113959Z_tools-mender_dbbf92f/RUN.md): the new CI step run here (25 of 25 tests pass, `--check` finds 0 markers in 2,732 tracked files; the script is byte-identical to nexus-engine's). The real two-sided merge of large logs was measured in nexus-engine (its run `2026-12-22_113601Z_tools-mender_b080736`: 4 conflicted files mended in 1.14 s).
+
 ## 2026-12-22 — Repository memory: notes reach the chat model as labelled data; the model may only propose (plan SHP-5)
 - **Type:** hardening (new feature with its own controls) and accepted risk
 - **CVE / CWE / advisory:** none (first-party). CWE-22 / CWE-73 (note names allow-listed), CWE-59 / CWE-367 (no links followed; `O_NOFOLLOW` and a second check on the open handle on Unix), CWE-639 (no read without a repository scope), CWE-312 / CWE-532 (secret patterns refused on save and masked when sent), CWE-362 / CWE-377 (OS file lock, version check, unique temporary names), CWE-400 / CWE-770 (caps on notes, sizes, query, hits, proposals and both prompt budgets), CWE-209 / CWE-117 (fixed messages and audit words). OWASP LLM01, LLM06; NIST AC-3, AC-4, AU-3.

@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "0adae7d9675e418bdaf6bed7d0dd2ab434973f2bb289e7c5cb18c048b8e4d5eb",
+   "size": 2193
+  },
+  "command.txt": {
+   "sha256": "4ed90c8cabdef9b401f5b77d7076fad74b375b17e3d8753adcc5ac96cd5372d4",
+   "size": 103
+  },
+  "environment.md": {
+   "sha256": "0f4872a1c335dffbfed1db67f4606cdb550a1b42579613c6fa0bec4db3a01de3",
+   "size": 202
+  },
+  "logs/mender-copy.sh": {
+   "sha256": "4ac84cb29e86ea130bd7cd62390b6b5277cca9721314e8818408167bd6500523",
+   "size": 628
+  },
+  "logs/output.log": {
+   "sha256": "7943541d53cd6e087476f66cdab7429e818baedfff96d25c1ee2afe1897b6e85",
+   "size": 381
+  },
+  "results/summary.txt": {
+   "sha256": "e3f412dfe5733c7320628894fcc17f495f813b94323d7142dc583a3a9583b8cc",
+   "size": 261
+  }
+ },
+ "previous": {
+  "manifest_sha256": "72d0ffaceda9a8c67cc2e5c1a6a5824244624b898176388fae79e0fa073d19ef",
+  "run_id": "2026-12-22_100426Z_ide-app_c3bb91d"
+ },
+ "run": {
+  "area": "tools-mender",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "dbbf92fa8b46e9bd7a6876ccd3b5bbce3b15fb86",
+  "count_unit": "",
+  "date_utc": "2026-12-22T11:39:59Z",
+  "dirty": true,
+  "duration_s": 12.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_113959Z_tools-mender_dbbf92f",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 26,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "thread: Bring LTX Desktop ideas into NEXUS (LTX-X1, LTX-I1)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Conflict mender: the new CI step (25 tests, then the marker check)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

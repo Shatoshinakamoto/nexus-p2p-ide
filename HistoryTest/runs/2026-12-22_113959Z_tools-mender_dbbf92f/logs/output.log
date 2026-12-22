@@ -1,0 +1,10 @@
+== 1. the tool's tests (real Git merges in temporary repositories)
+----------------------------------------------------------------------
+Ran 25 tests in 11.146s
+
+OK
+== 2. marker check over the whole tree
+mend: 0 tracked file(s) with conflict markers
+tracked files: 2732
+== 3. same script as nexus-engine (sha256 of scripts/mend_conflicts.py, first 16 hex digits)
+ef351d12fd839de5
