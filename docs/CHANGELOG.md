@@ -2,6 +2,37 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-22 - Public site: a new builder, guides written from the code, search, and this repository's documents
+
+### Added
+- 28 guides, 7 tutorials and 5 examples, each written from the source and read against it a second time by another
+  reviewer. Every guide says in plain words what the part does, what is on or off, what does not work yet and which
+  source files it follows ([features/site-pages.md](features/site-pages.md)).
+- The site has a search, a side bar and a **Reference** section with the documents of this repository
+  ([files/site-documents.md](files/site-documents.md)). Diagrams in them are drawn; before, they appeared as raw text or
+  not at all.
+- `site/tools/check-pages.mjs` and `pages.test.mjs`: a page that names a button, npm script, file, visual or document that
+  does not exist fails the check ([commands/site-tools.md](commands/site-tools.md)).
+
+### Changed
+- The builder is the one of the NEXUS Engine and NEXUS Database sites. Pages are text files in `site/content/` and no
+  longer text inside the program.
+- The credits page is made from [CREDITS.md](../CREDITS.md), so it cannot fall behind it.
+- [README.md](../README.md): there is no published release, so the first step is to build the app; the status section
+  names the parts that are built since phase I5.
+- `site/vercel.json`: pages may connect to this site only and show no frames; the rules for example apps that never
+  existed are gone ([configuration/site-vercel.md](configuration/site-vercel.md)).
+
+### Fixed
+- The menu button of the site did nothing on a phone, and the choice of the light or dark theme was forgotten on the
+  next page.
+- Old pages said that the screenshots came from live runs of the finished app, named two npm scripts that do not exist
+  and offered an installer that was never published.
+- Six diagrams in `docs/features/` (account sign-in, local sandbox, turn checkpoints, VS Code extension, workspace lease)
+  could not be drawn because of semicolons and coded angle brackets.
+
+Run: [SITE-RUN](../HistoryTest/runs/SITE-RUN/RUN.md)
+
 ## 2026-12-22 - LTX concepts plan: Sana measured against SD-Turbo (copy refreshed)
 
 ### Changed

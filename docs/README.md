@@ -4,6 +4,10 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 
 | Document | Description |
 |---|---|
+| [features/site-pages.md](features/site-pages.md) | Pages of the documentation site: how a page is written, what the builder adds from the source code, and what it refuses |
+| [commands/site-tools.md](commands/site-tools.md) | `site/tools`: build, check and test the documentation site |
+| [files/site-documents.md](files/site-documents.md) | Which documents of this repository the public site shows, and what is taken out of them first |
+| [configuration/site-tools-package.md](configuration/site-tools-package.md) | `site/tools/package.json`: the packages of the site builder with versions and check date |
 | [features/site-visual-flows.md](features/site-visual-flows.md) | Visuals page of the documentation site: each panel is a flow file whose four steps cite real source files and names, checked on every build |
 | [files/site-visual-flows.md](files/site-visual-flows.md) | `site/tools/flows/*.json`: format of a flow file and every flow with its source files |
 | [commands/site-check-flows.md](commands/site-check-flows.md) | `site/tools/check-flows.mjs`: checks that every file and name a visual cites is in the repository |

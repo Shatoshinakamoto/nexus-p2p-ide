@@ -27,8 +27,8 @@ you want to lend your computer to the network, that is the [NEXUS P2P Desktop ap
 
 ## Get started
 
-1. **Install** the IDE from a signed release (Windows `.exe`/`.msi`, Linux `.deb`/`.rpm`); see
-   [docs/features/installers.md](docs/features/installers.md) for how to check the signature.
+1. **Build** the IDE from source, as described below. There is no published release yet. Scripts for Windows and Linux
+   installers exist ([docs/features/installers.md](docs/features/installers.md)).
 2. **Open a folder** with your code.
 3. **Add a gateway** (the Gateways view): your own, or one from a public directory. Paste its key once.
 4. **Ask the agent** in the Agent chat, review its changes, and accept the ones you like.
@@ -51,10 +51,15 @@ Tests: `cd core && cargo test`, `cd app && npm test && npm run build && npm run 
 
 ## Status
 
-Built: the editor (phase I1), gateways and chat (I2), agent tools and diff review (I3), missions (I4), source control,
-run and test, the local OS sandbox and the container runner (I5). Next: extensions (I6), then the TandemForge engine (I7); the checklist is [docs/ROADMAP.md](docs/ROADMAP.md). The plan and its decisions
-(ADR-029) are in the P2P-AI repository, `docs/restructure/agentic-ide-plan.md`; every change is in
-[docs/CHANGELOG.md](docs/CHANGELOG.md).
+Built: the editor, gateways and chat, agent tools with diff review, missions, source control, run and test, the local OS
+sandbox, the container runner, extensions from Open VSX, the extension for VS Code, and the connections to a local NEXUS
+Engine or TandemForge. Many parts passed automated tests on Linux and still wait for a check on a real desktop;
+[docs/ROADMAP.md](docs/ROADMAP.md) lists them together with what is open. There is no published release and no macOS
+version. The plan and its decisions (ADR-029) are in the P2P-AI repository, `docs/restructure/agentic-ide-plan.md`;
+every change is in [docs/CHANGELOG.md](docs/CHANGELOG.md).
+
+**Website:** [nexus-p2p-ide-docs.vercel.app](https://nexus-p2p-ide-docs.vercel.app/) has guides, tutorials and
+drawings of every feature; its pages are in `site/` ([how they are made](docs/features/site-pages.md)).
 
 ## Layout
 
@@ -64,6 +69,7 @@ run and test, the local OS sandbox and the container runner (I5). Next: extensio
 | `app/src-tauri/` | Tauri shell: the typed commands, the folder picker, CSP and permissions |
 | `app/src/` | React webview: layout, explorer, search, Monaco editor, chat, missions, run and test |
 | `docs/` | Documentation ([index](docs/README.md)) |
+| `site/` | The public documentation site and its builder |
 | `HistoryTest/` | Record of every test run (development only, never shipped) |
 
 ## Security
