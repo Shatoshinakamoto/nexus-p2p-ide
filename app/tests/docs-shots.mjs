@@ -52,12 +52,22 @@ const port = server.address().port;
 /** Runs in the page after the fake: a friendlier sample project and agent, and plain text for ui-smoke's hostile strings. */
 function tidy() {
   const files = new Map([
-    ["src/server.py", "\"\"\"Shop API: a tiny HTTP service for orders.\"\"\"\nimport os\n\nfrom orders import list_orders\n\nREQUEST_TIMEOUT = 5  # seconds\n\n\ndef fetch(url: str) -> bytes:\n    \"\"\"Fetch a URL with the shop's timeout.\"\"\"\n    import urllib.request\n    with urllib.request.urlopen(url, timeout=REQUEST_TIMEOUT) as r:\n        return r.read()\n\n\ndef handle(path: str) -> dict:\n    if path == \"/orders\":\n        return {\"orders\": list_orders()}\n    return {\"error\": \"not found\"}\n"],
+    ["src/server.py", "\"\"\"Shop API: a tiny HTTP service for orders.\"\"\"\nimport os\n\nfrom src.orders import list_orders\n\nREQUEST_TIMEOUT = 5  # seconds\n\n\ndef fetch(url: str) -> bytes:\n    \"\"\"Fetch a URL with the shop's timeout.\"\"\"\n    import urllib.request\n    with urllib.request.urlopen(url, timeout=REQUEST_TIMEOUT) as r:\n        return r.read()\n\n\ndef handle(path: str) -> dict:\n    if path == \"/orders\":\n        return {\"orders\": list_orders()}\n    return {\"error\": \"not found\"}\n"],
     ["src/orders.py", "\"\"\"Orders kept in memory.\"\"\"\n\nORDERS = [{\"id\": 1, \"item\": \"tea\", \"qty\": 2}]\n\n\ndef list_orders() -> list:\n    return list(ORDERS)\n"],
-    ["tests/test_orders.py", "from src.orders import list_orders\n\n\ndef test_list_orders():\n    assert list_orders()[0][\"item\"] == \"tea\"\n"],
+    ["tests/test_orders.py", "from src.orders import list_orders\nfrom src.server import handle\n\n\ndef test_list_orders():\n    assert list_orders()[0][\"item\"] == \"tea\"\n\n\ndef test_unknown_path():\n    assert handle(\"/nothing\") == {\"error\": \"not found\"}\n"],
+    ["tests/test_timeout.py", "import importlib\n\nfrom src import server\n\n\ndef test_timeout_default():\n    assert server.REQUEST_TIMEOUT == 5\n\n\ndef test_timeout_from_environment(monkeypatch):\n    monkeypatch.setenv(\"SHOP_TIMEOUT\", \"2.5\")\n    assert importlib.reload(server).REQUEST_TIMEOUT == 2.5\n"],
     ["README.md", "# Shop API\n\nA tiny example service. Run `python -m src.server`.\n\nTimeouts: REQUEST_TIMEOUT in src/server.py.\n"],
-    ["requirements.txt", "pytest==8.3.4\n"],
+    ["requirements.txt", "pytest==9.1.1\n"],
   ]);
+  // What `python3 -m pytest -v -p no:cacheprovider` (the command of the app, core/src/testparse.rs) printed for exactly
+  // these files with the accepted change, on 2026-12-22 with pytest 9.1.1. The three lines about the computer are left out.
+  const tests = ["tests/test_orders.py::test_list_orders", "tests/test_orders.py::test_unknown_path", "tests/test_timeout.py::test_timeout_default", "tests/test_timeout.py::test_timeout_from_environment"];
+  const stdout = [`${"=".repeat(29)} test session starts ${"=".repeat(30)}`, "collecting ... collected 4 items", "",
+    ...tests.map((t, i) => `${t} PASSED`.padEnd(73) + `[${String(25 * (i + 1)).padStart(3)}%]`), "", `${"=".repeat(30)} 4 passed in 0.03s ${"=".repeat(31)}`].join("\n");
+  window.__rail = {
+    updates: [{ tests: tests.map((name, id) => ({ id, name, state: "passed" })), passed: 4, failed: 0, skipped: 0, more: false }],
+    result: { exit_code: 0, stdout, stderr: "", tests: { passed: 4, failed: 0, skipped: 0, total: 4, failures: [] } },
+  };
   const sha = async (t) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, "0")).join("");
   const list = (rel) => {
     const prefix = rel === "" ? "" : rel + "/";
@@ -76,6 +86,7 @@ function tidy() {
   const clean = (v) => {
     if (typeof v === "string") {
       if (!v.includes("<")) return v;
+      if (v === "run_tests pytest <i>now</i>") return "run_tests pytest";
       if (v === "<b>bold</b> idea") return "Run the tests on every push, so a broken change is caught before review.";
       if (v === "HumanEval+ <i>x</i>") return "HumanEval+"; // NBS-51
       return v.replace(/<script>.*?<\/script>/g, "").replace(/<img[^>]*>/g, "").replace(/<[^>]*>/g, "");
@@ -182,6 +193,7 @@ await page.getByLabel("Directory address").fill("https://directory.example.org/"
 await page.getByRole("button", { name: "Add directory" }).click();
 await page.getByRole("button", { name: "Refresh list" }).click();
 await page.getByRole("list", { name: "Public gateway list" }).getByText("41 ms").waitFor();
+await page.getByRole("list", { name: "Saved gateways" }).scrollIntoViewIfNeeded(); // the view is longer than the window
 await shot("gateways");
 
 await page.getByRole("button", { name: "Agent chat", exact: true }).click();
@@ -193,7 +205,9 @@ await shot("agent-chat");
 await page.getByRole("button", { name: "Review src/server.py" }).click();
 const dlg = page.getByRole("dialog", { name: "Review change to src/server.py" });
 await dlg.locator(".monaco-diff-editor").waitFor();
+await page.setViewportSize({ width: 1760, height: 1081 }); // the editor shows two columns only when it is wide enough
 await shot("review-change");
+await page.setViewportSize({ width: 1400, height: 860 });
 await dlg.getByRole("button", { name: "Accept and save" }).click();
 await dlg.waitFor({ state: "detached" });
 
@@ -210,7 +224,7 @@ await shot("missions");
 
 await page.getByRole("button", { name: "Run and test", exact: true }).click();
 await page.getByRole("button", { name: "Run pytest tests" }).click();
-await page.getByText(/3 passed/).first().waitFor().catch(() => {});
+await page.getByText(/4 passed/).first().waitFor();
 await shot("run-and-test");
 
 await page.getByRole("button", { name: "Agent chat", exact: true }).click();

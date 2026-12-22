@@ -1,0 +1,117 @@
+---
+title: Parts that are built but not used yet
+description: Pieces of the Rust core that have tests but that the app does not call yet.
+group: Safety
+order: 30
+status: planned
+status_note: The code and its tests exist, and all 145 tests of these parts passed on Linux. No part of the app calls it, so nothing here protects or helps you today.
+ref: docs/ROADMAP.md, docs/features/activity-audit-chain.md, docs/features/startup-integrity-check.md, docs/features/command-risk-badges.md
+flow: audit-hash-chain, zero-trust-startup-check
+---
+# Parts that are built but not used yet
+
+:::plain Lamps in a box
+Think of a new house. In the cellar there is a box with lamps. Each lamp was tested in the shop and it works. But nobody
+has put it on a ceiling and joined it to the wires. So the room stays dark, however good the lamp is.
+
+This page lists the lamps in the box. Each is a piece of code that was written and tested. No button, no view and no
+automatic step of the editor uses it yet.
+:::
+
+## Why this page exists
+
+The editor has a part without a window, called the **Rust core**. It is made of more than seventy files, called **modules**.
+New pieces are written and tested there first. Joining them to the window is a separate step, and for the pieces below
+that step has not been done.
+
+You may read about these pieces in the repository, in some pages as if they already work in the app. If such a page and
+this one say different things, trust this one. A page or a test shows that a piece can work. It does not show that the
+app uses it.
+
+## Pieces that would add protection
+
+| Piece | What it would do | What you have today |
+|---|---|---|
+| [`audit_chain`](repo:core/src/audit_chain.rs) | Keep a log of what happened, where each record is tied to the one before, so that most later changes can be noticed | Short lines on the error output, not saved |
+| [`startup_integrity`](repo:core/src/startup_integrity.rs) | Compare important files with a signed list when the app starts | No check at the start |
+| [`exec_receipt`](repo:core/src/exec_receipt.rs) | Save a signed record of each run of a program | The result on the screen. A run from the chat also leaves a line in the saved chat |
+| [`command_risk`](repo:core/src/command_risk.rs) | Mark a command as low, medium or high risk, with reasons. Advice only | A card without a mark. You judge the command |
+| [`supply_chain_gate`](repo:core/src/supply_chain_gate.rs) | Look through a proposed change for risky patterns and for packages with known faults | You read the change yourself |
+| [`precommit_secret_scan`](repo:core/src/precommit_secret_scan.rs) | Look for keys in the marked changes before a commit | No check for keys before a commit |
+| [`extension_lockfile`](repo:core/src/extension_lockfile.rs) | Write down the exact version and fingerprint of each extension, to get the same ones on another computer | [Settings export](settings-and-profiles.html) with names only |
+| [`workspace_lock`](repo:core/src/workspace_lock.rs) | Warn when a second window opens the same folder | No warning. A save is refused if the file on disk changed |
+
+## Pieces that would make work easier
+
+| Piece | What it would do | What you have today |
+|---|---|---|
+| [`edit_hunks`](repo:core/src/edit_hunks.rs) | Accept only some parts of a proposed file, and take back an accepted one | Accept or reject a whole file |
+| [`mission_snapshot`](repo:core/src/mission_snapshot.rs) | Copy files before a mission and put them back with one step | [Checkpoints](checkpoints-and-rewind.html) in a Git repository |
+| [`file_index`](repo:core/src/file_index.rs) | List the files of a project and leave out what Git ignores | The file tree and the search |
+| [`symbol_outline`](repo:core/src/symbol_outline.rs) | List functions and classes of a file, for Rust, JavaScript, TypeScript, Python and Go | No outline from the core |
+| [`swarm_arena`](repo:core/src/swarm_arena.rs) | Put several proposed changes in an order: tests passed, few risky patterns, small change | You compare them yourself |
+| [`time_travel_bisector`](repo:core/src/time_travel_bisector.rs) | Find the first failing run in a row of saved runs. The same file also has a list of rights for an extension | Nothing for runs. For extensions, see [Extensions](extensions.html) |
+
+## Pieces for working together, and lists
+
+| Piece | What it would do |
+|---|---|
+| [`collab_session_engine`](repo:core/src/collab_session_engine.rs) | A shared room for several people, with an invite code, a chat and changes to approve. It lives in memory only |
+| [`stun_collab`](repo:core/src/stun_collab.rs) | Find the internet address of a computer from outside, and describe a shared room in a list |
+| [`polyglot_lan_and_autopilot`](repo:core/src/polyglot_lan_and_autopilot.rs) | A list of names of network methods, and a rule for work without a person. It does not connect to anything |
+| [`ecosystem_and_discovery`](repo:core/src/ecosystem_and_discovery.rs) | A fixed list of tools by others, and an order for finding gateways |
+| [`universal_matrix`](repo:core/src/universal_matrix.rs) | A self-test that calls three other pieces of this page and then counts to a fixed number. That number is not a number of tests |
+
+Some pieces of this page use each other: `universal_matrix` calls `supply_chain_gate`, `swarm_arena` and `stun_collab`,
+and `swarm_arena` calls `supply_chain_gate`. The app itself reaches none of them.
+
+## How we checked
+
+We took the names of all public functions of each piece and searched for them in the core, the window, the VS Code
+extension and the scripts. A piece is in the table when only its own file, its own tests or another piece of this page
+uses it. You can try this in the folder of the repository:
+
+```bash
+grep -rlw file_index core/src app/src-tauri/src app/src vscode-extension/src scripts
+```
+
+```text
+core/src/lib.rs
+core/src/file_index.rs
+```
+
+`lib.rs` is the list of all modules, the other file is the piece itself. Nothing else names it. For some pieces, a third
+file appears because a comment mentions the name. A comment calls nothing.
+
+To see that the tests pass, you need [Rust](../tutorials/build-and-open.html). Go to the folder `core` and run, for one
+piece:
+
+```bash
+cargo test --lib file_index::
+```
+
+## What this means for you
+
+- Do not count on a piece of this page. For example, look at your changes for keys yourself before a commit.
+- For what does work, read [What protects you, and what does not](safety.html).
+- If you write programs, these pieces are a good place to help. Each has a small set of functions and its own tests.
+
+:::honest Limits of this list
+- It is true for the code on the day this page was checked. A later version may join a piece to the app.
+- It lists whole modules only. A module that is in use can still have single functions that nobody calls.
+- It does not list commands that the app knows but that have no button.
+- Tests that pass do not show that a piece is ready for daily use.
+:::
+
+:::code Where it is in the code
+- The list of all modules: [core/src/lib.rs](repo:core/src/lib.rs)
+- The commands that the window can call: [app/src-tauri/src/main.rs](repo:app/src-tauri/src/main.rs)
+- Plans and their state: [the roadmap](doc:docs/ROADMAP.md)
+:::
+
+## Next
+
+- [What protects you, and what does not](safety.html)
+- [How the editor is built](architecture.html)
+- [The activity log that is not used yet, as a picture](../visuals/index.html#flow-audit-hash-chain)
+- [Use the Rust core in a program](../examples/rust-core.html)

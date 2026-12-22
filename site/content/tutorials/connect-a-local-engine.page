@@ -1,0 +1,126 @@
+---
+title: Connect a model on your own computer
+description: Start NEXUS Engine, connect it in the Gateways view and get a first answer without a key.
+group: First steps
+order: 20
+ref: docs/features/nexus-engine.md, docs/commands/live-nexus-e2e.md
+flow: loopback-cors-guard
+---
+# Connect a model on your own computer
+
+:::plain Plug in the lamp
+The editor is like a lamp without a cable. It can show answers, but it needs something behind it that thinks. In this tutorial you
+put that thing on your own computer: NEXUS Runtime, a program that runs an AI model from a file on your disk.
+
+Then you plug the two together with one click. There is no account, no key and no bill. Your question does not leave the computer.
+:::
+
+## What you need
+
+- The editor, see [Build the editor and open a folder](build-and-open.html).
+- NEXUS Runtime and a model file. Both are set up in the tutorial
+  [Run the runtime](https://nexus-engine-docs-sigma.vercel.app/tutorials/run-the-runtime.html) of the NEXUS Engine site. The model
+  there, Qwen2.5 0.5B, is a small one: about 490 MB.
+- About 1 GB of free working memory. In our run the engine used about 800 MB.
+
+All steps were done on Linux in December 2026, in the real window, with this model.
+
+## The steps
+
+::::step Start the engine
+Open a terminal in the folder `nexus-engine` and type:
+
+```bash
+NEXUS_DIRECT_LOAD=1 ./target/release/nexus-runtime serve --models-dir ~/models/qwen2.5-0.5b-instruct-gguf
+```
+
+The program answers with one line (the path at the end is yours):
+
+```text
+[nexus-runtime] listening on http://127.0.0.1:11436 (models_dir=/home/you/models/qwen2.5-0.5b-instruct-gguf)
+```
+
+"Listening" means that it waits for questions. `127.0.0.1` is the address of your own computer, and 11436 is the number of the door.
+Leave this terminal open. When you close it, the engine stops.
+::::
+
+::::step Look if the editor finds it
+Start the editor and open the view [[Gateways]] in the bar on the left. In the box [[NEXUS Engine on this computer]] you see two
+programs. NEXUS Proxy is "not detected" and its button is grey, because you did not start it. NEXUS Runtime is "running". Under it
+stands for example "0/1 loaded": there is one model, and it is not in the memory yet. That happens at your first question.
+
+If the editor was open before the engine, press the round arrow in this box.
+::::
+
+::::step Connect it
+Press [[Connect Runtime]]. At the bottom of the window you read:
+
+```text
+Connected to NEXUS Runtime: 1 model on this computer
+```
+
+If your folder holds two model files, as it does after the whole tutorial of the engine, you read "2 models" here.
+
+At the top of the view there is a new card, "NEXUS Runtime (this computer)", with the note "local engine (no key needed)". Press
+[[Check]] on the card if you want to see how fast it answers, for example "5 ms, 1 model".
+::::
+
+::::step Choose the model
+Open [[Agent chat]]. The menu at the top holds the models of the engine. The first one is already chosen. With two models take
+the one that ends with `q4_k_m`, because it is smaller. The full name also stands in the field for your message: "Message
+qwen2.5-0.5b-instruct-q4_k_m (Ctrl+Enter to send)".
+
+You need no open folder for this. Without a folder the model sees only what you write.
+::::
+
+::::step Ask a question
+Write, for example:
+
+```text
+What does the word loopback mean? Answer in two sentences.
+```
+
+Press [[Send]] or Ctrl+Enter. The first answer takes some seconds longer, because the engine now loads the model. In our run this came
+back in less than half a minute:
+
+```text
+The word "loopback" refers to the act of sending data back to itself, typically in a network environment, where
+it is not intended to be received.
+```
+
+Look closely: the first half is right, the end is wrong, and it is one sentence, not two. A small model makes such mistakes, and it
+makes them with confidence. Check what it says before you use it.
+::::
+
+::::step See who answered
+Below the message field stands the name of the entry that the chat uses: "NEXUS Runtime (this computer)". The same name stands at the
+bottom left of the window. If you later have several entries, look there before you send something private.
+::::
+
+::::step Disconnect
+Go back to [[Gateways]]. Press [[Remove]] on the card, and then [[Confirm]] in the same place. The card disappears, and at the bottom
+left you read "No gateway".
+
+This removes only the entry. The engine keeps running until you press Ctrl+C in its terminal. To use it again, press
+[[Connect Runtime]] once more.
+::::
+
+## If it does not work
+
+| What you see | What to do |
+|---|---|
+| "not detected" at NEXUS Runtime | Is the terminal still open, and does it show the line "listening"? Then press the round arrow |
+| The engine listens at another number than 11436 | Press [[Custom local port]], type the number, press [[Connect as Runtime]] |
+| The chat has no model | The folder behind `--models-dir` must hold the model file. Stop the engine and start it with the right folder |
+
+:::honest What this does not show
+- NEXUS Runtime can only chat. An assistant that reads your files needs NEXUS Proxy or a gateway.
+- A model of this size is good for a first test, not for real work with code.
+- Windows and macOS were not tried for this page.
+:::
+
+## Next
+
+- [NEXUS Engine on this computer](../docs/nexus-engine.html): both programs, extra tools, and the label that says if a model fits
+- [Your first reviewed change](first-reviewed-change.html)
+- [Gateways and chat](../docs/gateways-and-chat.html)

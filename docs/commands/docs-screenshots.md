@@ -2,7 +2,8 @@
 
 **Added 2026-11-17; the two benchmark pictures 2026-12-22.** Retakes the twelve pictures in `docs/images/` used by
 [README.md](../../README.md), the [user guide](../user-guide.md) and
-[features/benchmark-scores.md](../features/benchmark-scores.md), so they always match the current interface.
+[features/benchmark-scores.md](../features/benchmark-scores.md), so they can be kept in step with the interface. The build of
+the public site copies them to `site/screenshots/`.
 
 ## Synopsis
 
@@ -26,10 +27,12 @@ stops the script with a Playwright error and a non-zero exit code.
 
 1. Serves `app/dist/` on `127.0.0.1` with the CSP from `src-tauri/tauri.conf.json`.
 2. Loads the fake Tauri bridge of `tests/ui-smoke.mjs` (taken as source text, so the two never drift apart) and, on
-   top of it, a small sample project ("shop-api"), a friendly agent answer and a proposed change.
+   top of it, a small sample project ("shop-api"), a friendly agent answer and a proposed change. The test output in the
+   pictures is what pytest really printed for these files (2026-12-22); the node name and the time are samples.
 3. Walks the IDE like a user: welcome, open folder and editor, search, source control, add and check a gateway and a
    public directory, ask the agent, review the change, start an Autopilot mission, run the tests, and the run approval
-   card. Window size 1400 x 860.
+   card. Window size 1400 x 860; the review of a change is taken at 1760 x 1081, because the editor shows two columns
+   only in a wide window.
 4. Opens a second window with twice the picture points and takes two parts of it: the **Benchmark scores** panel, and
    Agent chat with a model below the minimum.
 

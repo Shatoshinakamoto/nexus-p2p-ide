@@ -1,0 +1,58 @@
+---
+title: Guides to NEXUS P2P IDE
+description: Guides to every part of the editor, in plain words first, with what is switched on, what is not there yet and links to the code.
+---
+# Guides to NEXUS P2P IDE
+
+Each guide explains one part: first in plain words, then how you use it, what is on and what is off, what does not work
+yet, and which source files it follows.
+
+:::plain What is NEXUS P2P IDE?
+It is a code editor for your own computer. You open a folder and edit files in tabs, as in other editors. Beside the
+code sits a chat with an AI assistant. The assistant can read your files, search them and suggest changes. It does not
+write by itself: a suggested change waits until you have seen it and accepted it, and a command waits until you allow
+it. The models come from a gateway that you choose, or from an engine that runs on the same computer.
+:::
+
+## Start here
+
+```gen pages section=docs group="Start here"
+```
+
+## Working with an assistant
+
+```gen pages section=docs group="Working with an assistant"
+```
+
+## Running code
+
+```gen pages section=docs group="Running code"
+```
+
+## Several agents
+
+```gen pages section=docs group="Several agents"
+```
+
+## Engines and gateways
+
+```gen pages section=docs group="Engines and gateways"
+```
+
+## Extensions
+
+```gen pages section=docs group="Extensions"
+```
+
+## Safety
+
+```gen pages section=docs group="Safety"
+```
+
+## If you prefer something else
+
+- [Tutorials](../tutorials/index.html): follow along step by step.
+- [Visuals](../visuals/index.html): {{flows.count}} features, each drawn in four steps.
+- [Screenshots](../gallery/index.html): {{shots.count}} pictures of the app.
+- [All {{docs.count}} documents](../reference/index.html) of the repository, as they stand there. The
+  [user guide](doc:docs/user-guide.md) is a tour of every view.

@@ -2,7 +2,7 @@
 //!
 //! Purpose: roadmap D02 "Pre-Commit Secret & Key Redaction Check" (audit 2026-12-19, item #6, previously MISSING).
 //! The IDE could commit a secret straight into git history: `supply_chain_gate` has a lone `-----BEGIN PRIVATE KEY-----`
-//! substring rule but it is wired into the *agent-edit* pre-accept path, not the Source Control commit button, so a
+//! substring rule but it was written for the *agent-edit* pre-accept path, not the Source Control commit button, so a
 //! person (or an agent checkpoint) could stage and commit an API key, token or private key with nothing to stop it.
 //! This module scans exactly what is about to be committed -- the staged diff -- for secrets and refuses the commit
 //! fail-closed unless the person explicitly overrides after seeing the findings.

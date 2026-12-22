@@ -1,0 +1,106 @@
+---
+title: TandemForge on this computer
+description: Pair the editor with TandemForge and use its local models in the chat.
+group: Engines and gateways
+order: 20
+status: untested
+status_note: The core of the editor was tested on Linux against the real server part of TandemForge with a stand-in for the model. The two desktop apps were never tried together with a real model.
+ref: docs/features/tandemforge-engine.md, docs/files/app-data.md
+---
+# TandemForge on this computer
+
+:::plain Pairing headphones with a phone
+Before new headphones play music from your phone, you pair the two once: one device shows a code, and you type it into
+the other. From then on they know each other. You can end that at any time.
+
+TandemForge and the editor are paired in the same way. TandemForge shows a code, you paste it into the editor, and from
+then on the chat can use the models that TandemForge has on this computer.
+:::
+
+TandemForge is a separate desktop app that works with AI models on your own computer. Its source is not public, and it is
+not a part of this project. This page helps you only if you already have it. If you do not, use
+[NEXUS Engine](nexus-engine.html) or a [gateway](gateways-and-chat.html).
+
+## Pair the two apps
+
+1. Start TandemForge. Open its settings, go to "Connected apps" and connect a new app there. TandemForge shows a code that
+   starts with `tfa_`. Copy it.
+2. In the editor open the view [[Gateways]] and find the box [[TandemForge on this computer]]. It says "Running. Pair the
+   IDE to use its local models." If it does not, press [[Refresh]].
+3. Press [[Pair with TandemForge]], paste the code into the field and press [[Pair]].
+
+The editor first asks TandemForge for its list of models with this code. Only if that works, the code is saved. At the
+bottom of the window you read for example "Paired with TandemForge: 1 model on this computer". The new entry "TandemForge
+(this computer)" is now the active one. Open [[Agent chat]], pick a model and write. If the model can work with tools, the
+switch [[Tools]] lets it read your open folder and propose changes.
+
+This page was written without TandemForge itself. The names in its menu come from the texts of the editor.
+
+## What you see in the list
+
+| On the card | Meaning |
+|---|---|
+| "paired (code in keychain)" | The code is in the key store of your system |
+| [[Check]] | Asks TandemForge again for its models and shows the delay |
+| [[Remove]], then [[Confirm]] | Deletes the entry and the code in the editor |
+
+There is one entry for TandemForge at most. [[Pair again]] replaces the code. To end the pairing on both sides, disconnect
+the app in TandemForge as well.
+
+## How the editor finds it
+
+TandemForge picks a free port, a door number on the computer, each time it starts. While an app is connected, it writes
+this number into a small file, `engine.json`, in its own data folder:
+
+| System | Folder |
+|---|---|
+| Windows | `%APPDATA%\com.tandemforge.desktop` |
+| macOS | `~/Library/Application Support/com.tandemforge.desktop` |
+| Linux | `~/.local/share/com.tandemforge.desktop`, or the same name under `$XDG_DATA_HOME` |
+
+The editor reads this file again before each use. So you can restart TandemForge and go on.
+
+## If it does not work
+
+| Message | What to do |
+|---|---|
+| "TandemForge is not running on this computer, or no app is connected in it (Settings > Connected apps)" | Start TandemForge, connect an app there, press [[Refresh]] |
+| "paste the pairing code from TandemForge (Settings > Connected apps); it starts with tfa_" | Copy the whole code |
+| "TandemForge did not accept this code; connect the IDE again in TandemForge" | The code is wrong or was withdrawn. Make a new one |
+| "TandemForge's engine file could not be read; update TandemForge or restart it" | Do what it says |
+| "the system keychain could not store or read the key" | Your system has no key store, or it is locked. Without one, pairing fails |
+
+:::secure How it is kept safe
+- From the file `engine.json` the editor takes the port and nothing else. The address is always `127.0.0.1`, your own
+  computer. A file over 4 KiB or with a port below 1024 is refused.
+- The code goes into the key store of your system. The window cannot read it back, and the list of gateways holds only the
+  name and the address.
+- The code is sent to that local address only. The editor follows no redirect from it.
+:::
+
+:::honest What it does not do
+- The editor cannot start TandemForge and cannot load models in it.
+- The editor believes the file `engine.json`. It cannot tell if another program under your account wrote it. Paste a code only
+  while TandemForge itself is running.
+- Answers appear in one piece, not word by word, because that is how TandemForge sends them.
+- There are no missions with TandemForge. They need a gateway.
+- What TandemForge does with your text inside is a matter of that program. Its source is not public, so you cannot look it
+  up.
+- The pairing in the window was tested with a stand-in for TandemForge, on Linux. Nothing of this was tried on Windows or
+  macOS.
+:::
+
+:::code Where this lives in the code
+- Find TandemForge and check the form of the code: [core/src/tandemforge.rs](repo:core/src/tandemforge.rs)
+- The entry in the list: [core/src/gateways.rs](repo:core/src/gateways.rs)
+- The box in the window: [TandemForgeConnect.tsx](repo:app/src/components/TandemForgeConnect.tsx), and the part that asks
+  for the models and stores the code: [net.rs](repo:app/src-tauri/src/net.rs)
+- The test against the server part of TandemForge:
+  [HistoryTest](repo:HistoryTest/runs/2026-11-21_205630Z_tf-engine-e2e_1e284ce/RUN.md)
+:::
+
+## Next
+
+- [Gateways and chat](gateways-and-chat.html)
+- [What the assistant can read and do](assistant-tools.html)
+- [Keys and privacy](keys-and-privacy.html)

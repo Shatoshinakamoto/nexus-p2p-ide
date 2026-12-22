@@ -39,9 +39,9 @@ sequenceDiagram
   participant J as job (PID 1 of new namespaces)
   V->>S: run_start(local-os, input)
   S->>L: check(input), run
-  L->>L: copy folder to run-jobs/<id> (deny list, no links; node_modules/.venv linked read-only)
+  L->>L: copy folder to run-jobs/<id> (deny list, no links, node_modules/.venv linked read-only)
   L->>T: fork (std Command + pre_exec)
-  T->>T: unshare user, net, ipc, pid, mount, uts, cgroup; uid/gid map to self
+  T->>T: unshare user, net, ipc, pid, mount, uts, cgroup, uid/gid map to self
   T->>J: fork
   J->>J: private mounts, tmpfs /dev/shm, own /proc, rlimits, no_new_privs, Landlock, seccomp
   J->>J: execve(program, argv) with a cleared environment
@@ -86,7 +86,7 @@ sequenceDiagram
   W->>J: CreateProcessW suspended (AppContainer, 3 handles only), assign to job, resume
   J-->>W: exit code, output through pipes
   W->>J: TerminateJobObject (whatever is left)
-  L->>I: remove the recorded grants; empty the container's own folder
+  L->>I: remove the recorded grants, empty the container's own folder
 ```
 
 * **No network.** The profile has no capabilities, so the job cannot open internet, LAN or loopback connections.

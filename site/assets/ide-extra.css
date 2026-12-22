@@ -389,3 +389,8 @@ html[data-theme="light"] .viz-node-title {
 /* Light theme: the green of finished steps is darker, so the small text keeps a contrast of at least 4.5 to 1. */
 html[data-theme="light"] .viz-node-done .viz-node-step { fill: #15803d; }
 html[data-theme="light"] .viz-auto-btn[aria-pressed="true"] { border-color: #15803d; color: #15803d; }
+
+/* Names of buttons, views and fields of the app inside the guides ([[Label]] in a page, checked by the builder). */
+.ui-label { padding: 1px 6px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface); color: var(--text); font-size: .92em; font-weight: 600; white-space: normal; }
+/* The front page has six cards: three in a row fill the width, instead of four and a rest of two. */
+@media (min-width: 900px) { [data-section="home"] .cards { grid-template-columns: repeat(3, 1fr); } }

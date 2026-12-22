@@ -30,7 +30,7 @@ sequenceDiagram
   participant H as Account service (home)
   participant G as Gateway
   W->>C: account_sign_in(home)
-  C->>C: listen on 127.0.0.1:<random>/cb; PKCE verifier + S256 challenge; state
+  C->>C: listen on 127.0.0.1:<random>/cb, PKCE verifier + S256 challenge, state
   C->>B: open home/authorize?client_id=p2p-ai-ide&redirect_uri=http://127.0.0.1:<port>/cb&...
   B->>H: sign-in page (email + password, 2-step code or passkey)
   H-->>B: 303 to http://127.0.0.1:<port>/cb?code&state&iss

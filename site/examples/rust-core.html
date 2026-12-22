@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Use the Rust core in a program · NEXUS P2P IDE</title>
+<meta name="description" content="A small Rust program that calls the core of the editor without the window.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Use the Rust core in a program">
+<meta property="og:description" content="A small Rust program that calls the core of the editor without the window.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/ide-extra.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="examples">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html" aria-current="true">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../examples/index.html">Overview</a>
+<details class="side-group" open><summary>Files you can use <span class="count">3</span></summary><ul><li><a href="../examples/settings-file.html">A settings file</a></li><li><a href="../examples/distribution-profile.html">A profile for your own edition</a></li><li><a href="../examples/project-notes-folder.html">Notes for a project</a></li></ul></details>
+<details class="side-group" open><summary>Programs <span class="count">2</span></summary><ul><li><a href="../examples/rust-core.html" aria-current="page">Use the Rust core in a program</a></li><li><a href="../examples/live-engine-check.html">Check the editor against a real engine</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../examples/index.html">Examples</a><span class="sep">/</span><span>Programs</span></p>
+<article class="content prose">
+<h1 id="use-the-rust-core-in-a-program">Use the Rust core in a program</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="The code is on the main branch and tests or recorded runs cover the main parts.">built and tested</span> <span class="meta-note">Built and run on Linux. Not tried on Windows or macOS.</span></p><p class="meta-links"><a class="pill" href="../reference/features/editor-shell.html">Full document: Editor shell</a><a class="pill" href="../reference/features/agent-tools.html">Full document: Chat tools on the open folder, with diff review</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">The kitchen behind the counter</p><div class="callout-body">
+<p>In a bakery you see the counter. The bread is made in the kitchen behind it. Another shop could use the same kitchen
+with a different counter.</p>
+<p>The editor is built like that. The window is the counter. Files, searches and proposed edits are handled by a part
+behind it, the core, written in the programming language Rust. This page has a small program that uses the core and has
+no window at all.</p>
+</div></aside>
+<p>The program opens a folder, searches in it, proposes one edit, shows the difference and writes it only after you say yes.
+Those are the same calls that the app makes when an assistant changes a file.</p>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>The source code of the editor on your computer. The core is not in a public package list, so the program takes it
+from the folder next door.</li>
+<li>Rust with its build tool Cargo.</li>
+<li>An internet connection for the first build, because Cargo fetches the libraries that the core uses.</li>
+</ul>
+<h2 id="the-build-file">The build file</h2>
+<p>This is the whole file <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/examples/files/rust-core/Cargo.toml" rel="noopener noreferrer" class="src-link">Cargo.toml</a>:</p>
+<div class="code" data-lang="toml" data-title="toml"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment"># site/examples/files/rust-core/Cargo.toml -- build file of the example program &quot;use the Rust core without the window&quot;.</span>
+<span class="hljs-comment">#</span>
+<span class="hljs-comment"># What it does: names the example and points it at the core of this repository. The page that explains the program is</span>
+<span class="hljs-comment"># site/content/examples/rust-core.page.</span>
+<span class="hljs-comment"># SECURITY: the only dependency is the core itself, taken from the folder next door and not from the internet, so the</span>
+<span class="hljs-comment"># example runs the code you can read in this checkout (CWE-1357, NIST SP 800-161). The core brings its own crates.</span>
+<span class="hljs-section">[package]</span>
+<span class="hljs-attr">name</span> = <span class="hljs-string">&quot;rust-core-example&quot;</span>
+<span class="hljs-attr">version</span> = <span class="hljs-string">&quot;0.0.0&quot;</span>
+<span class="hljs-attr">edition</span> = <span class="hljs-string">&quot;2021&quot;</span>
+<span class="hljs-attr">license</span> = <span class="hljs-string">&quot;Apache-2.0&quot;</span>
+<span class="hljs-attr">description</span> = <span class="hljs-string">&quot;Opens a folder with the core of the editor, searches in it, proposes one edit and writes it after a yes&quot;</span>
+<span class="hljs-attr">publish</span> = <span class="hljs-literal">false</span> <span class="hljs-comment"># an example, never uploaded to a package registry</span>
+
+<span class="hljs-section">[dependencies]</span>
+<span class="hljs-comment"># The path starts at this file: up through files, examples and site to the top of the repository, then into core.</span>
+<span class="hljs-attr">p2p-ide-core</span> = { path = <span class="hljs-string">&quot;../../../../core&quot;</span> }
+
+<span class="hljs-comment"># An empty table on purpose: it makes this folder a workspace of its own, so Cargo does not look for one further up.</span>
+<span class="hljs-section">[workspace]</span></code></pre></div>
+<h2 id="the-program">The program</h2>
+<p>This is the whole file <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/examples/files/rust-core/src/main.rs" rel="noopener noreferrer" class="src-link">src/main.rs</a>:</p>
+<div class="code" data-lang="rust" data-title="rust"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment">//! main.rs -- example: the core of the editor used from a small program, without the window.</span>
+<span class="hljs-comment">//!</span>
+<span class="hljs-comment">//! Purpose: shows the four calls that the app itself makes for a reviewed change: open a folder, search in it, keep a</span>
+<span class="hljs-comment">//! proposed edit in memory, and write it only after a yes. Page: site/content/examples/rust-core.page.</span>
+<span class="hljs-comment">//!</span>
+<span class="hljs-comment">//! Usage: `rust-core-example FOLDER OLD-TEXT NEW-TEXT`</span>
+<span class="hljs-comment">//!</span>
+<span class="hljs-comment">//! Inputs: three arguments and one line from the keyboard. Outputs: text on the terminal and, after `y`, one changed</span>
+<span class="hljs-comment">//! file inside FOLDER. Exit code 0: written, or left alone because you said no. 1: refused. 2: wrong use.</span>
+<span class="hljs-comment">//!</span>
+<span class="hljs-comment">//! Trust boundary: the files in FOLDER are not trusted. Their names and lines are only searched and printed.</span>
+<span class="hljs-comment">//!</span>
+<span class="hljs-comment">//! Security controls:</span>
+<span class="hljs-comment">//!   * Every file is opened by `Workspace`, which keeps all paths inside FOLDER (CWE-22, CWE-59).</span>
+<span class="hljs-comment">//!   * Names that often hold secrets, such as `.env`, are left out with the same rule as in the chat (CWE-200).</span>
+<span class="hljs-comment">//!   * Text from files loses its control characters before it is printed, so it cannot steer the terminal (CWE-150).</span>
+<span class="hljs-comment">//!     Characters that turn the reading direction are dropped too, so a line looks the way it is stored (CWE-1007).</span>
+<span class="hljs-comment">//!   * Nothing is written before `y`, and a file that changed meanwhile is not overwritten (CWE-367).</span>
+<span class="hljs-comment">//!   * Errors are the short fixed messages of the core (CWE-209).</span>
+<span class="hljs-comment">//!</span>
+<span class="hljs-comment">//! Dependencies: `p2p-ide-core` (this repository, folder `core`) and the standard library.</span>
+
+<span class="hljs-keyword">use</span> p2p_ide_core::agent::{denied, propose_external, Pending, PendingFile};
+<span class="hljs-keyword">use</span> p2p_ide_core::workspace::Workspace;
+<span class="hljs-keyword">use</span> std::io::{BufRead, Read, Write};
+<span class="hljs-keyword">use</span> std::process::ExitCode;
+
+<span class="hljs-comment">/// Most characters of one line that are printed; the rest is cut (CWE-400).</span>
+<span class="hljs-keyword">const</span> MAX_SHOWN: <span class="hljs-type">usize</span> = <span class="hljs-number">160</span>;
+
+<span class="hljs-comment">/// Makes one line from a file safe to print.</span>
+<span class="hljs-comment">///</span>
+<span class="hljs-comment">/// * `line` -- any text. Returns it without the characters described below and cut at [`MAX_SHOWN`] characters.</span>
+<span class="hljs-comment">///</span>
+<span class="hljs-comment">/// Security: an escape character in a file could move the cursor or hide text in a terminal (CWE-150). A character</span>
+<span class="hljs-comment">/// that turns the reading direction could make you agree to an edit that is not the one you see (CWE-1007).</span>
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">clean</span>(line: &amp;<span class="hljs-type">str</span>) <span class="hljs-punctuation">-&gt;</span> <span class="hljs-type">String</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">turns</span> = |c: <span class="hljs-type">char</span>| matches!(c, <span class="hljs-string">&#x27;<span class="hljs-char escape_">\u</span>{200e}&#x27;</span> | <span class="hljs-string">&#x27;<span class="hljs-char escape_">\u</span>{200f}&#x27;</span> | <span class="hljs-string">&#x27;<span class="hljs-char escape_">\u</span>{202a}&#x27;</span>..=<span class="hljs-string">&#x27;<span class="hljs-char escape_">\u</span>{202e}&#x27;</span> | <span class="hljs-string">&#x27;<span class="hljs-char escape_">\u</span>{2066}&#x27;</span>..=<span class="hljs-string">&#x27;<span class="hljs-char escape_">\u</span>{2069}&#x27;</span>);
+    line.<span class="hljs-title function_ invoke__">chars</span>().<span class="hljs-title function_ invoke__">filter</span>(|c| !c.<span class="hljs-title function_ invoke__">is_control</span>() &amp;&amp; !<span class="hljs-title function_ invoke__">turns</span>(*c)).<span class="hljs-title function_ invoke__">take</span>(MAX_SHOWN).<span class="hljs-title function_ invoke__">collect</span>()
+}
+
+<span class="hljs-comment">/// Prints the lines that differ, old lines with `-` and new lines with `+`.</span>
+<span class="hljs-comment">///</span>
+<span class="hljs-comment">/// The edit is in one place, so it is enough to skip the equal lines at the start and at the end.</span>
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">show_difference</span>(f: &amp;PendingFile) {
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">old</span>: <span class="hljs-type">Vec</span>&lt;&amp;<span class="hljs-type">str</span>&gt; = f.before.<span class="hljs-title function_ invoke__">lines</span>().<span class="hljs-title function_ invoke__">collect</span>();
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">new</span>: <span class="hljs-type">Vec</span>&lt;&amp;<span class="hljs-type">str</span>&gt; = f.after.<span class="hljs-title function_ invoke__">lines</span>().<span class="hljs-title function_ invoke__">collect</span>();
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">shorter</span> = old.<span class="hljs-title function_ invoke__">len</span>().<span class="hljs-title function_ invoke__">min</span>(new.<span class="hljs-title function_ invoke__">len</span>());
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">start</span> = old.<span class="hljs-title function_ invoke__">iter</span>().<span class="hljs-title function_ invoke__">zip</span>(&amp;new).<span class="hljs-title function_ invoke__">take_while</span>(|(a, b)| a == b).<span class="hljs-title function_ invoke__">count</span>();
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">end</span> = old.<span class="hljs-title function_ invoke__">iter</span>().<span class="hljs-title function_ invoke__">rev</span>().<span class="hljs-title function_ invoke__">zip</span>(new.<span class="hljs-title function_ invoke__">iter</span>().<span class="hljs-title function_ invoke__">rev</span>()).<span class="hljs-title function_ invoke__">take</span>(shorter - start).<span class="hljs-title function_ invoke__">take_while</span>(|(a, b)| a == b).<span class="hljs-title function_ invoke__">count</span>();
+    <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;  line {}&quot;</span>, start + <span class="hljs-number">1</span>);
+    <span class="hljs-keyword">for</span> <span class="hljs-variable">line</span> <span class="hljs-keyword">in</span> &amp;old[start..old.<span class="hljs-title function_ invoke__">len</span>() - end] {
+        <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;  - {}&quot;</span>, <span class="hljs-title function_ invoke__">clean</span>(line));
+    }
+    <span class="hljs-keyword">for</span> <span class="hljs-variable">line</span> <span class="hljs-keyword">in</span> &amp;new[start..new.<span class="hljs-title function_ invoke__">len</span>() - end] {
+        <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;  + {}&quot;</span>, <span class="hljs-title function_ invoke__">clean</span>(line));
+    }
+}
+
+<span class="hljs-comment">/// Asks one question. Only `y` or `yes` counts as a yes; an empty line or closed input is a no (fails closed).</span>
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">yes</span>(question: &amp;<span class="hljs-type">str</span>) <span class="hljs-punctuation">-&gt;</span> <span class="hljs-type">bool</span> {
+    <span class="hljs-built_in">print!</span>(<span class="hljs-string">&quot;{question} [y/N] &quot;</span>);
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">_</span> = std::io::<span class="hljs-title function_ invoke__">stdout</span>().<span class="hljs-title function_ invoke__">flush</span>();
+    <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">answer</span> = <span class="hljs-type">String</span>::<span class="hljs-title function_ invoke__">new</span>();
+    <span class="hljs-comment">// SECURITY: at most 16 bytes are read, so endless input cannot fill the memory (CWE-400).</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">read</span> = std::io::<span class="hljs-title function_ invoke__">stdin</span>().<span class="hljs-title function_ invoke__">lock</span>().<span class="hljs-title function_ invoke__">take</span>(<span class="hljs-number">16</span>).<span class="hljs-title function_ invoke__">read_line</span>(&amp;<span class="hljs-keyword">mut</span> answer);
+    read.<span class="hljs-title function_ invoke__">is_ok</span>() &amp;&amp; matches!(answer.<span class="hljs-title function_ invoke__">trim</span>(), <span class="hljs-string">&quot;y&quot;</span> | <span class="hljs-string">&quot;yes&quot;</span>)
+}
+
+<span class="hljs-comment">/// Does the whole job. Returns the last line to print, or the reason why it stopped.</span>
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">run</span>(folder: &amp;<span class="hljs-type">str</span>, old: &amp;<span class="hljs-type">str</span>, new: &amp;<span class="hljs-type">str</span>) <span class="hljs-punctuation">-&gt;</span> <span class="hljs-type">Result</span>&lt;<span class="hljs-type">String</span>, <span class="hljs-type">String</span>&gt; {
+    <span class="hljs-keyword">if</span> old == new {
+        <span class="hljs-keyword">return</span> <span class="hljs-title function_ invoke__">Err</span>(<span class="hljs-string">&quot;the old and the new text are the same&quot;</span>.<span class="hljs-title function_ invoke__">into</span>());
+    }
+    <span class="hljs-comment">// 1. Open the folder. The core wants a full path; it refuses a missing folder and a whole drive.</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">full</span> = std::path::<span class="hljs-title function_ invoke__">absolute</span>(folder).<span class="hljs-title function_ invoke__">map_err</span>(|_| <span class="hljs-string">&quot;that folder name cannot be used&quot;</span>.<span class="hljs-title function_ invoke__">to_string</span>())?;
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">ws</span> = Workspace::<span class="hljs-title function_ invoke__">open</span>(&amp;full).<span class="hljs-title function_ invoke__">map_err</span>(|e| e.<span class="hljs-title function_ invoke__">message</span>().<span class="hljs-title function_ invoke__">to_string</span>())?;
+    <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;Opened {}&quot;</span>, <span class="hljs-title function_ invoke__">clean</span>(&amp;ws.<span class="hljs-title function_ invoke__">name</span>()));
+
+    <span class="hljs-comment">// 2. Search. The core ignores upper and lower case and skips folders such as .git and node_modules.</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">found</span> = ws.<span class="hljs-title function_ invoke__">search</span>(old).<span class="hljs-title function_ invoke__">map_err</span>(|e| e.<span class="hljs-title function_ invoke__">message</span>().<span class="hljs-title function_ invoke__">to_string</span>())?;
+    <span class="hljs-comment">// SECURITY: the search also finds text in files such as .env; those names are dropped before printing (CWE-200).</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">places</span>: <span class="hljs-type">Vec</span>&lt;_&gt; = found.matches.<span class="hljs-title function_ invoke__">iter</span>().<span class="hljs-title function_ invoke__">filter</span>(|m| !<span class="hljs-title function_ invoke__">denied</span>(&amp;m.rel)).<span class="hljs-title function_ invoke__">collect</span>();
+    <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;Found in {} {}&quot;</span>, places.<span class="hljs-title function_ invoke__">len</span>(), <span class="hljs-keyword">if</span> places.<span class="hljs-title function_ invoke__">len</span>() == <span class="hljs-number">1</span> { <span class="hljs-string">&quot;line&quot;</span> } <span class="hljs-keyword">else</span> { <span class="hljs-string">&quot;lines&quot;</span> });
+    <span class="hljs-keyword">for</span> <span class="hljs-variable">m</span> <span class="hljs-keyword">in</span> &amp;places {
+        <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;  {}:{}: {}&quot;</span>, <span class="hljs-title function_ invoke__">clean</span>(&amp;m.rel), m.line, <span class="hljs-title function_ invoke__">clean</span>(&amp;m.preview));
+    }
+
+    <span class="hljs-comment">// 3. Take the first file with exactly this text and put the edit into the draft. The draft is in memory only.</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">draft</span> = Pending::<span class="hljs-title function_ invoke__">default</span>();
+    <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">chosen</span> = <span class="hljs-literal">None</span>;
+    <span class="hljs-keyword">for</span> <span class="hljs-variable">m</span> <span class="hljs-keyword">in</span> &amp;places {
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">file</span> = ws.<span class="hljs-title function_ invoke__">read_text</span>(&amp;m.rel).<span class="hljs-title function_ invoke__">map_err</span>(|e| e.<span class="hljs-title function_ invoke__">message</span>().<span class="hljs-title function_ invoke__">to_string</span>())?;
+        <span class="hljs-keyword">if</span> file.text.<span class="hljs-title function_ invoke__">contains</span>(old) {
+            <span class="hljs-keyword">let</span> <span class="hljs-variable">changed</span> = file.text.<span class="hljs-title function_ invoke__">replacen</span>(old, new, <span class="hljs-number">1</span>);
+            <span class="hljs-comment">// `file.version` is the SHA-256 of what was read. It is compared again when the edit is written.</span>
+            <span class="hljs-title function_ invoke__">propose_external</span>(&amp;ws, &amp;<span class="hljs-keyword">mut</span> draft, &amp;m.rel, <span class="hljs-title function_ invoke__">Some</span>(file.version), changed)?;
+            chosen = <span class="hljs-title function_ invoke__">Some</span>(m.rel.<span class="hljs-title function_ invoke__">clone</span>());
+            <span class="hljs-keyword">break</span>;
+        }
+    }
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">Some</span>(rel) = chosen <span class="hljs-keyword">else</span> { <span class="hljs-keyword">return</span> <span class="hljs-title function_ invoke__">Err</span>(<span class="hljs-string">&quot;no file has exactly this text&quot;</span>.<span class="hljs-title function_ invoke__">into</span>()) };
+
+    <span class="hljs-comment">// 4. Show the difference, ask, and only then write.</span>
+    <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;Proposed edit in {} (not written yet)&quot;</span>, <span class="hljs-title function_ invoke__">clean</span>(&amp;rel));
+    <span class="hljs-title function_ invoke__">show_difference</span>(&amp;draft.files[&amp;rel]);
+    <span class="hljs-keyword">if</span> !<span class="hljs-title function_ invoke__">yes</span>(<span class="hljs-string">&quot;Write it?&quot;</span>) {
+        draft.<span class="hljs-title function_ invoke__">reject</span>(&amp;rel);
+        <span class="hljs-keyword">return</span> <span class="hljs-title function_ invoke__">Ok</span>(<span class="hljs-string">&quot;Nothing was written.&quot;</span>.<span class="hljs-title function_ invoke__">into</span>());
+    }
+    <span class="hljs-comment">// SECURITY: `accept` refuses when the file on disk is no longer the version that was read (CWE-367).</span>
+    draft.<span class="hljs-title function_ invoke__">accept</span>(&amp;ws, &amp;rel).<span class="hljs-title function_ invoke__">map_err</span>(|e| e.<span class="hljs-title function_ invoke__">message</span>().<span class="hljs-title function_ invoke__">to_string</span>())?;
+    <span class="hljs-title function_ invoke__">Ok</span>(<span class="hljs-built_in">format!</span>(<span class="hljs-string">&quot;Written to {}&quot;</span>, <span class="hljs-title function_ invoke__">clean</span>(&amp;rel)))
+}
+
+<span class="hljs-comment">/// Reads the arguments and turns the result into an exit code.</span>
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">main</span>() <span class="hljs-punctuation">-&gt;</span> ExitCode {
+    <span class="hljs-comment">// One argument that is not valid Unicode makes the whole list `None`: wrong use, and not a crash (CWE-248).</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">args</span>: <span class="hljs-type">Option</span>&lt;<span class="hljs-type">Vec</span>&lt;<span class="hljs-type">String</span>&gt;&gt; = std::env::<span class="hljs-title function_ invoke__">args_os</span>().<span class="hljs-title function_ invoke__">skip</span>(<span class="hljs-number">1</span>).<span class="hljs-title function_ invoke__">map</span>(|a| a.<span class="hljs-title function_ invoke__">into_string</span>().<span class="hljs-title function_ invoke__">ok</span>()).<span class="hljs-title function_ invoke__">collect</span>();
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">Some</span>([folder, old, new]) = args.<span class="hljs-title function_ invoke__">as_deref</span>() <span class="hljs-keyword">else</span> {
+        <span class="hljs-built_in">eprintln!</span>(<span class="hljs-string">&quot;usage: rust-core-example FOLDER OLD-TEXT NEW-TEXT&quot;</span>);
+        <span class="hljs-keyword">return</span> ExitCode::<span class="hljs-title function_ invoke__">from</span>(<span class="hljs-number">2</span>);
+    };
+    <span class="hljs-keyword">match</span> <span class="hljs-title function_ invoke__">run</span>(folder, old, new) {
+        <span class="hljs-title function_ invoke__">Ok</span>(line) =&gt; {
+            <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;{line}&quot;</span>);
+            ExitCode::SUCCESS
+        }
+        <span class="hljs-title function_ invoke__">Err</span>(reason) =&gt; {
+            <span class="hljs-built_in">eprintln!</span>(<span class="hljs-string">&quot;stopped: {reason}&quot;</span>);
+            ExitCode::<span class="hljs-title function_ invoke__">from</span>(<span class="hljs-number">1</span>)
+        }
+    }
+}</code></pre></div>
+<h2 id="how-to-use-it">How to use it</h2>
+<p>The commands are for Linux. Go to the top folder of the repository, the one that holds <code>core</code> and <code>site</code>. There you make a
+small folder to try it on. It has the same number in a program and in a text, and one file that should stay private:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">mkdir</span> -p shop/src
+<span class="hljs-built_in">printf</span> <span class="hljs-string">&#x27;def price(net):\n    TAX_RATE = 0.07\n    return round(net * (1 + TAX_RATE), 2)\n&#x27;</span> &gt; shop/src/price.py
+<span class="hljs-built_in">printf</span> <span class="hljs-string">&#x27;# Shop\n\nThe tax rate is the constant TAX_RATE = 0.07 in src/price.py.\n&#x27;</span> &gt; shop/README.md
+<span class="hljs-built_in">printf</span> <span class="hljs-string">&#x27;NOTE=TAX_RATE = 0.07\n&#x27;</span> &gt; shop/.env</code></pre></div>
+<p>Copy the list of library versions from the core, so that you build with the same versions. Then start the program, still
+from the top folder:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">cp</span> core/Cargo.lock site/examples/files/rust-core/
+cargo run --manifest-path site/examples/files/rust-core/Cargo.toml -- shop <span class="hljs-string">&quot;TAX_RATE = 0.07&quot;</span> <span class="hljs-string">&quot;TAX_RATE = 0.19&quot;</span></code></pre></div>
+<p>After the lines of the compiler you see this. The answer <code>y</code> was typed at the question:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">Opened shop
+Found in 2 lines
+  README.md:3: The tax rate is the constant TAX_RATE = 0.07 in src/price.py.
+  src/price.py:2: TAX_RATE = 0.07
+Proposed edit in README.md (not written yet)
+  line 3
+  - The tax rate is the constant TAX_RATE = 0.07 in src/price.py.
+  + The tax rate is the constant TAX_RATE = 0.19 in src/price.py.
+Write it? [y/N] y
+Written to README.md</code></pre></div>
+<p>The file <code>.env</code> holds the text too, but it is not in the list. Run the command a second time, and the program proposes
+the edit in <code>src/price.py</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>What it prints</th>
+<th>Exit code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>You press Enter at the question</td>
+<td><code>Nothing was written.</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td>Another program changed the file while you were reading</td>
+<td><code>stopped: the file changed on disk since you opened it; reload it before saving</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td>No file has the text</td>
+<td><code>stopped: no file has exactly this text</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td>The text you look for is empty, has a line break or is longer than 256 characters</td>
+<td><code>stopped: enter 1 to 256 characters to search</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td>The folder does not exist, or is the top of a drive such as <code>/</code></td>
+<td><code>stopped: choose an existing folder (not a whole drive)</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td>A word is missing after the program name</td>
+<td><code>usage: rust-core-example FOLDER OLD-TEXT NEW-TEXT</code></td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+<p>Building makes a folder <code>target</code> beside the program. When you are done, you can delete it, the copied <code>Cargo.lock</code> and the
+folder <code>shop</code>.</p>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><code>Workspace::open</code> takes hold of the folder. Every later path is looked up from there.</li>
+<li><code>search</code> goes through the text files. It skips links, files over 1 MiB and folders such as <code>.git</code> and
+<code>node_modules</code>, and it stops after 200 hits.</li>
+<li><code>propose_external</code> puts the new text into a <code>Pending</code> list in memory, together with a code made from the old text.</li>
+<li><code>accept</code> compares this code with the file on disk and writes the file. <code>reject</code> drops the proposal.</li>
+</ol>
+<aside class="callout secure"><p class="callout-title">How this is kept safe</p><div class="callout-body">
+<ul>
+<li>A path cannot leave the folder, also not through a link (CWE-22, CWE-59).</li>
+<li>Names that often hold secrets are left out with the rule that the chat uses, the function <code>denied</code> (CWE-200).</li>
+<li>A file that changed meanwhile is not overwritten (CWE-367).</li>
+<li>Only <code>y</code> or <code>yes</code> counts as a yes. Closed input is a no.</li>
+<li>Characters that could steer the terminal, or turn the reading direction, are removed before a line is printed
+(CWE-150, CWE-1007).</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
+<ul>
+<li>The core is not a finished library for other people. Its functions can change with every version of the editor, and
+there is no promise that this program will still build with a later one.</li>
+<li>It changes the first place only, in the first file that has exactly this text. The search ignores upper and lower
+case, the edit does not. A text that comes after the first 200 hits is not found.</li>
+<li>No AI model is involved. A program that talks to a model would use <code>client.rs</code> and <code>agent.rs</code> of the core.</li>
+<li>A program that uses the core has all the rights of the person who starts it. The limits above are in the functions of
+the core, not around the program.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where it is in the code</p><div class="callout-body">
+<ul>
+<li>Opening, searching, writing: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/workspace.rs" rel="noopener noreferrer" class="src-link">core/src/workspace.rs</a></li>
+<li>The list of proposed edits: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/agent.rs" rel="noopener noreferrer" class="src-link">core/src/agent.rs</a></li>
+<li>All parts of the core: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/lib.rs" rel="noopener noreferrer" class="src-link">core/src/lib.rs</a></li>
+<li>Programs of the repository that use the core in the same way: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/tree/main/core/examples" rel="noopener noreferrer" class="src-link">core/examples</a></li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../docs/assistant-tools.html">What the assistant can read and do</a></li>
+<li><a href="../docs/architecture.html">How the parts of the editor work together</a></li>
+<li><a href="live-engine-check.html">Check the editor against a real engine</a></li>
+</ul>
+
+</article>
+<p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/examples/rust-core.page"><code>site/content/examples/rust-core.page</code></a>.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../examples/project-notes-folder.html"><span>Previous</span>Notes for a project</a><a class="pager-next" href="../examples/live-engine-check.html"><span>Next</span>Check the editor against a real engine</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-need">What you need</a></li><li class="toc-l2"><a href="#the-build-file">The build file</a></li><li class="toc-l2"><a href="#the-program">The program</a></li><li class="toc-l2"><a href="#how-to-use-it">How to use it</a></li><li class="toc-l2"><a href="#how-it-works">How it works</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>1ba38af</code> of 2026-12-22.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

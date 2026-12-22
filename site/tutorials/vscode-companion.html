@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Use the extension in VS Code · NEXUS P2P IDE</title>
+<meta name="description" content="Build the extension file, install it and send a first question.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Use the extension in VS Code">
+<meta property="og:description" content="Build the extension file, install it and send a first question.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/ide-extra.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="tutorials">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html" aria-current="true">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../tutorials/index.html">Overview</a>
+<details class="side-group" open><summary>First steps <span class="count">4</span></summary><ul><li><a href="../tutorials/build-and-open.html">Build the editor and open a folder</a></li><li><a href="../tutorials/connect-a-local-engine.html">Connect a model on your own computer</a></li><li><a href="../tutorials/first-reviewed-change.html">Your first reviewed change</a></li><li><a href="../tutorials/run-tests-in-a-sandbox.html">Run tests in a sandbox</a></li></ul></details>
+<details class="side-group" open><summary>Next steps <span class="count">3</span></summary><ul><li><a href="../tutorials/two-agents-two-worktrees.html">Two agents in two worktrees</a></li><li><a href="../tutorials/install-an-extension.html">Install and remove an extension</a></li><li><a href="../tutorials/vscode-companion.html" aria-current="page">Use the extension in VS Code</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../tutorials/index.html">Tutorials</a><span class="sep">/</span><span>Next steps</span></p>
+<article class="content prose">
+<h1 id="use-the-extension-in-vs-code">Use the extension in VS Code</h1>
+<div class="page-meta"><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-i8a-vscode-companion">See it step by step: The chat as an extension for VS Code and VSCodium</a><a class="pill" href="../reference/commands/vscode-extension.html">Full document: vscode-extension/ npm scripts</a><a class="pill" href="../reference/features/vscode-extension.html">Full document: P2P-AI extension for VS Code and VSCodium</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">A new tool for an old workshop</p><div class="callout-body">
+<p>You have a workshop where everything hangs in its place. Now you add one tool. You do not rebuild the workshop for it. You put
+the tool together, hang it on the wall, and try it on a small piece of wood first.</p>
+<p>Here the workshop is VS Code, a widespread code editor. The tool is the assistant of NEXUS P2P IDE as an extension, that is an
+add-on. The small piece of wood is a file with two lines.</p>
+</div></aside>
+<p>At the end the assistant has read a small file, proposed a change, and you have accepted it.</p>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>VS Code 1.95 or newer. VSCodium, a version of VS Code without parts from Microsoft, should work too, but we did not try it.</li>
+<li>Git and Node.js 22.</li>
+<li>The address and a key of a gateway. A gateway is a server that gives you access to AI models. If you have none, you can use
+NEXUS Engine on this computer, see step 4.</li>
+</ul>
+<p>All steps were done on Linux in December 2026 with VS Code 1.151. In the place of a gateway there was a small test program with
+fixed answers. A real model will use other words. On Windows and macOS nothing of this was tried.</p>
+<h2 id="the-steps">The steps</h2>
+<section class="step" id="step-1" data-step="1"><h3 class="step-title"><span class="step-num">1</span>Build the file<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>In a terminal:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">git <span class="hljs-built_in">clone</span> https://github.com/Shatoshinakamoto/nexus-p2p-ide.git
+<span class="hljs-built_in">cd</span> nexus-p2p-ide/vscode-extension
+npm ci --ignore-scripts
+npm run package</code></pre></div>
+<p>The third line fetches the tools for building. The fourth makes the file. Its last line is:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"> DONE  Packaged: p2p-ai.vsix (28 files, 126.22 KB)</code></pre></div>
+<p>The file <code>p2p-ai.vsix</code> now lies in the folder. The numbers can change with later versions.</p>
+</div></section>
+<section class="step" id="step-2" data-step="2"><h3 class="step-title"><span class="step-num">2</span>Install it<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">code --install-extension p2p-ai.vsix</code></pre></div>
+<p>You should see:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">Installing extensions...
+Extension 'p2p-ai.vsix' was successfully installed.</code></pre></div>
+<p>For VSCodium the command is called <code>codium</code> instead of <code>code</code>. Without a terminal: open the view for extensions in VS Code, click
+the three dots at the top, choose the entry to install from a VSIX file, and pick the file.</p>
+</div></section>
+<section class="step" id="step-3" data-step="3"><h3 class="step-title"><span class="step-num">3</span>Open a small project<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Make a folder <code>demo</code> with one file, <code>hello.py</code>. It has a mistake on purpose:</p>
+<div class="code" data-lang="python" data-title="python"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-keyword">def</span> <span class="hljs-title function_">add</span>(<span class="hljs-params">a, b</span>):
+    <span class="hljs-keyword">return</span> a - b</code></pre></div>
+<p>Open the folder in VS Code. VS Code asks if you trust it, or shows a bar at the top that speaks of &quot;Restricted Mode&quot;. In the first
+case say yes, because it is your own folder. In the second case click &quot;Manage&quot; in that bar and then &quot;Trust&quot;. Without trust, the
+assistant cannot look at files.</p>
+</div></section>
+<section class="step" id="step-4" data-step="4"><h3 class="step-title"><span class="step-num">4</span>Add your gateway and its key<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Click the new symbol &quot;P2P-AI&quot; in the bar on the left. You see the view <b class="ui-label">Chat</b> with the buttons <b class="ui-label">Add a gateway</b> and
+<b class="ui-label">Pick a model</b>.</p>
+<p>Press <b class="ui-label">Add a gateway</b>. VS Code asks four things at the top of the window, one after the other:</p>
+<ol>
+<li>A name, for example <code>Test gateway</code>.</li>
+<li>The address, for example <code>https://gateway.example.org</code>.</li>
+<li>The key, YOUR-KEY. VS Code hides what you type.</li>
+<li>If the gateway uses its own certificate authority. If its owner told you nothing about this, choose
+<b class="ui-label">No, use the normal certificate check</b>.</li>
+</ol>
+<p>Then a message says that the gateway was added.</p>
+<p>For NEXUS Engine on this computer: press Ctrl+Shift+P, type &quot;P2P-AI&quot; and choose <b class="ui-label">Connect NEXUS Engine</b>. It needs no key. For the
+next steps you need NEXUS Proxy, because NEXUS Runtime alone can chat but cannot look at files.</p>
+</div></section>
+<section class="step" id="step-5" data-step="5"><h3 class="step-title"><span class="step-num">5</span>Choose a model and ask<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Press <b class="ui-label">Pick a model</b> and choose one from the list. Its name now stands on the button.</p>
+<p>The switch <b class="ui-label">Tools</b> is on, and beside it you read &quot;on demo&quot;. Type into the field below:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">What does hello.py do?</code></pre></div>
+<p>Press <b class="ui-label">Send</b> or Ctrl+Enter. First a line shows what the assistant looked at, then comes its answer:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">read_file hello.py
+The file hello.py has one function, add. It returns a - b, but the name says that it should add.</code></pre></div>
+</div></section>
+<section class="step" id="step-6" data-step="6"><h3 class="step-title"><span class="step-num">6</span>Ask for a change and look at it<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Write <code>Fix the function add.</code> and send it. After the answer, a new part appears: &quot;Changes to review&quot;, with <code>hello.py</code> and <code>+1 -1</code>,
+one line added and one removed.</p>
+<p>Press <b class="ui-label">Review</b>. A tab opens with the name &quot;hello.py (proposed change, not saved)&quot;. Red is the old line, green is the new one.
+The file on your disk is still the old one.</p>
+</div></section>
+<section class="step" id="step-7" data-step="7"><h3 class="step-title"><span class="step-num">7</span>Accept or reject<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Press <b class="ui-label">Accept</b>. Now the file is written:</p>
+<div class="code" data-lang="python" data-title="python"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-keyword">def</span> <span class="hljs-title function_">add</span>(<span class="hljs-params">a, b</span>):
+    <span class="hljs-keyword">return</span> a + b</code></pre></div>
+<p>With <b class="ui-label">Reject</b> the proposal would disappear and the file would stay as it was.</p>
+</div></section>
+<section class="step" id="step-8" data-step="8"><h3 class="step-title"><span class="step-num">8</span>Remove it again, if you like<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">code --uninstall-extension p2p-ai.p2p-ai</code></pre></div>
+<p>Before that, remove the gateway with the command <b class="ui-label">Remove Gateway</b> (Ctrl+Shift+P). Choose it in the list and press &quot;Remove&quot; when
+VS Code asks again. This deletes the key too.</p>
+</div></section>
+<aside class="callout honest"><p class="callout-title">What this does not show</p><div class="callout-body">
+<ul>
+<li>What the assistant reads goes to your gateway. Use a folder that you may show to its owner.</li>
+<li>The extension and the desktop app do not share gateways, keys or chats.</li>
+<li>There is no update by itself. For a new version you build and install again.</li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../docs/vscode-extension.html">The extension for VS Code</a>: all commands, and what it cannot do</li>
+<li><a href="first-reviewed-change.html">Your first reviewed change</a>: the same idea in the desktop app</li>
+<li><a href="connect-a-local-engine.html">Connect a model on your own computer</a></li>
+</ul>
+
+</article>
+<p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/tutorials/vscode-companion.page"><code>site/content/tutorials/vscode-companion.page</code></a>.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../tutorials/install-an-extension.html"><span>Previous</span>Install and remove an extension</a><span></span></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-need">What you need</a></li><li class="toc-l2"><a href="#the-steps">The steps</a></li><li class="toc-l3"><a href="#step-1">1. Build the file</a></li><li class="toc-l3"><a href="#step-2">2. Install it</a></li><li class="toc-l3"><a href="#step-3">3. Open a small project</a></li><li class="toc-l3"><a href="#step-4">4. Add your gateway and its key</a></li><li class="toc-l3"><a href="#step-5">5. Choose a model and ask</a></li><li class="toc-l3"><a href="#step-6">6. Ask for a change and look at it</a></li><li class="toc-l3"><a href="#step-7">7. Accept or reject</a></li><li class="toc-l3"><a href="#step-8">8. Remove it again, if you like</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>1ba38af</code> of 2026-12-22.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

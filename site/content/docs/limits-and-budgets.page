@@ -1,0 +1,103 @@
+---
+title: Limits on what an assistant may use
+description: How full the model's memory is, how many steps a turn may take, and a budget of turns, tokens and time.
+group: Working with an assistant
+order: 50
+status: untested
+status_note: Covered by automated tests, and tried in the real window on Linux with a scripted model. Nobody has tried the budget on a Windows or macOS desktop.
+ref: docs/features/context-ring.md, docs/features/task-budgets.md, docs/features/agent-loop-contract.md
+flow: mission-budget-limiter, context-token-budget
+---
+# Limits on what an assistant may use
+
+:::plain A prepaid card for a helper
+You send a helper to the shop. He can carry only so much in one trip. He may make a fixed number of trips before he reports back. And you can give him a prepaid card: when it is empty, he stops and asks you.
+
+The editor has the same three things. A ring shows how much the model is carrying. A step limit ends each turn. And a budget, if you set one, pauses the work when it is used up.
+:::
+
+## Three things in one table
+
+| Part | State | How to use it |
+|---|---|---|
+| Ring beside the model name | always on, only informs | point at it to read the numbers |
+| Step limit: 12 steps in one turn | always on with [[Tools]] | nothing to set |
+| Budget of turns, tokens and seconds | off until you set one | [[Budget]] above the message box |
+
+Two words first. A *turn* is one message from you and all the work that follows. A *token* is a small piece of text, about four letters in English. Models count in tokens.
+
+## The ring: how full the model's memory is
+
+A model can take in only a limited amount of text at once, its context window. In [[Agent chat]] the ring fills up as the chat grows. If you point at it, you read for example:
+
+> Context: about 1.2k of 8.2k tokens (15%, estimate)
+
+At 80% it turns yellow, and above the window it turns red and shows ">100%". Then the model may no longer see the beginning of the chat. Nothing is cut or stopped by the editor. Start a new chat for a new subject, that helps most.
+
+If the gateway does not say how large the window is, the ring shows only the estimated number.
+
+With NEXUS Runtime on this computer, started with `NEXUS_FIT_ROUTE=1`, a word stands beside the ring: fits, tight or won't fit. This is a prediction whether the model fits into the free memory of your computer.
+
+## The step limit
+
+With Tools on, the model works in steps: it reads a file, then searches, then proposes an edit. After 12 steps the turn ends, even if the work is not done. Send another message, for example "go on", to continue.
+
+One step may ask for 8 tools at most, and all the texts read in one turn end at about 1 MiB. The full list is on the page [What the assistant can read and do](assistant-tools.html).
+
+## Set a budget
+
+1. In [[Agent chat]], press [[Budget]].
+2. Fill in turns, tokens or seconds. An empty field means no limit.
+3. Press [[Set budget]]. Counting starts from zero.
+
+The line then shows what is used, for example "1 of 2 turns · about 3570 of 500 tokens · 0 s". That is a real line from a test. It shows something important: the budget is checked before a turn starts, not in the middle of one. A turn that has started runs to its end and can go over the budget.
+
+### What happens at a limit
+
+The task pauses, and a yellow box says why:
+
+> Paused: the task used all its tokens. Extend the budget, then resume.
+
+The next message is not sent. In the test no request reached the model server. To go on, type how much you want to add, press [[Extend]] and then [[Resume]]. [[Clear budget]] removes the limit. The assistant has no tool to change the budget.
+
+You can also press [[Pause]] yourself. It stops the next turn, not the one that is running. For that one use [[Stop]].
+
+## What the numbers rest on
+
+| Number | Counted or estimated |
+|---|---|
+| Steps and turns | counted. If the gateway refuses a message before any answer, the turn is given back. |
+| Seconds | measured from start to end of a turn, including the time in which a card waits for your answer |
+| Tokens in the ring | estimated: letters divided by four, for messages, answers and your draft. Files that the assistant reads are not in it. |
+| Tokens in the budget | estimated the same way, for everything sent and received in each step, so also for files. Each step sends the whole chat again and counts it again. |
+| Size of the window | reported by the gateway, not checked |
+
+Real tokens differ, more so in languages other than English and in code.
+
+:::secure Why this is more than comfort
+- The budget is checked in the Rust core before anything is sent (CWE-770).
+- Only the buttons in the window can extend or resume it.
+- Without a budget the limits for size still hold: 200 messages, 256 KiB for one message, 2 MiB for one request.
+:::
+
+:::honest What these limits do not do
+- They are not a bill. The editor does not know prices, and a gateway may count in another way.
+- The budget counts only turns with Tools on. A plain chat is not counted, and a paused budget does not stop it.
+- It belongs to the window, not to one chat. It is gone when you open another folder or close the app.
+- The editor does not notice when a model goes round in circles. Only the step limit ends that.
+- [Missions](missions.html) get their limits from the gateway, not from this budget.
+- The core has code to share one budget among several helper agents. Nothing in the app uses it yet.
+:::
+
+:::code Where it is in the code
+- Budget: [core/src/budgets.rs](repo:core/src/budgets.rs), booking of a turn in [agent_turn.rs](repo:core/src/agent_turn.rs)
+- Step limit: [core/src/agent.rs](repo:core/src/agent.rs) (`MAX_STEPS`)
+- Window size and estimate: [core/src/context.rs](repo:core/src/context.rs)
+- In the window: [BudgetBar.tsx](repo:app/src/components/BudgetBar.tsx), [ContextRing.tsx](repo:app/src/components/ContextRing.tsx)
+:::
+
+## Next
+
+- [Missions: a goal that a gateway works on](missions.html)
+- [What the assistant can read and do](assistant-tools.html)
+- [The budget as a picture](../visuals/index.html#flow-mission-budget-limiter)

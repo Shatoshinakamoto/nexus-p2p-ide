@@ -10,7 +10,8 @@ the identifier `org.p2p-ai.ide`:
 | Linux | `~/.local/share/org.p2p-ai.ide/` |
 
 Only the Rust core reads or writes these files (`core/src/store.rs`); the webview cannot name a path. Every write is
-atomic (temp file, then rename). On Unix files are 0600 and folders 0700. Nothing here is a secret: **keys are in the
+atomic (temp file, then rename). On Unix the data folder is 0700, so no other account can look
+inside it, and most files are 0600. The lock tables in `agent-locks/` are 0644 inside that closed folder. Nothing here is a secret: **keys are in the
 OS keychain**, under service `org.p2p-ai.ide.gateway`, account = the gateway's id. P2P-AI account sign-ins (phase A3)
 keep their refresh token in the keychain too, under service `org.p2p-ai.ide.account`, account = the home's id.
 

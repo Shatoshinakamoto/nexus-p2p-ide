@@ -1,0 +1,122 @@
+---
+title: Extensions from Open VSX
+description: Search, checks before an install, themes and languages, and extensions that run inside the window.
+group: Extensions
+order: 10
+status: partial
+status_note: Installing, the checks, colour themes and web extensions work. New languages, snippets and icon themes from extensions had no visible effect when we tried the built window on Linux in December 2026.
+ref: docs/features/extensions.md, docs/features/extension-lockfile.md
+flow: extensions, extension-sha256-verify, wasm-plugin-sandbox, proxy-ssrf-cidr-block
+tutorial: install-an-extension
+---
+# Extensions from Open VSX
+
+:::plain A parcel from a shop you know
+You order a small part for your kitchen. The parcel comes from one shop only. Before you open it, you compare the number on
+the parcel with the number on the order, and you look at the seal. If either is wrong, the parcel goes back unopened.
+
+That tells you that you got the parcel that the shop sent. It does not tell you if the part is any good. For that you have to
+trust the maker. With extensions it is the same.
+:::
+
+An extension adds something to the editor, for example a colour theme. The editor takes extensions from
+[Open VSX](https://open-vsx.org), an open collection of extensions for editors like VS Code. It does not use Microsoft's
+marketplace.
+
+## Find and install
+
+1. Open the view [[Extensions]], type a word and press [[Search]]. You can choose a category and an order.
+2. Press the small "i" beside a result. The page shows the licence, the publisher, the number of downloads, what the
+   extension needs, and its description. Links are shown as text and do not open.
+3. Press [[Install]]. The word changes to [[Installing…]] and then to "Installed". The extension is loaded without a restart.
+
+Some extensions need others, and a pack is only a list of others. The page names them, but they are not installed with it. Install
+each one yourself.
+
+"For this folder:" suggests extensions that fit your files. The editor works this out from the file names on your computer and
+asks nobody. A click on a suggestion starts a search.
+
+Your extensions stand at the bottom of the view. [[On]] switches one off for a while. After you switch a web extension on again, it
+may need a restart of the editor. The bin removes an extension.
+
+## Three kinds, and what works
+
+What an extension may do depends on what is inside.
+
+| Kind | What it is | State |
+|---|---|---|
+| Files only | Colour themes | works: choose it under [[Colour theme]] |
+| Files only | Colours for a new language | installs, but the editor does not use it for new file types yet. It knows its own list of languages |
+| Files only | Snippets, short texts that complete what you type | installs, but they did not appear in the suggestions |
+| Files only | Icon themes | installs, but the file list keeps its own icons |
+| Web extension | A program that can run in a browser | works in part, inside the window, see below |
+| Node extension | A program that needs Node.js | installs, but runs only after you trust the folder and start a separate process: see [Extensions that need Node](node-extensions.html) |
+
+If an extension holds both a browser version and a Node version, the editor uses only the browser version. An extension that
+uses unfinished functions of VS Code ("proposed APIs") is refused.
+
+We tried two web extensions. "indent-rainbow", which colours the indentation, worked in most tries. "markdownlint" loaded, but showed no marks
+in the text. So expect that some work and some do not. If a new extension does nothing, close the editor and open it again.
+
+## The checks
+
+:::secure What is checked at each install
+1. The address: only Open VSX and its file store, only over `https`.
+2. The size: 50 MiB for the package at most.
+3. The fingerprint (SHA-256): a number computed from the whole file. It must be the one that Open VSX publishes (CWE-494).
+4. The signature: made by Open VSX over the file. If it is missing or wrong, nothing is installed (CWE-347).
+5. The label: publisher and name inside must be the ones that you asked for.
+6. The paths inside: a name that leads out of the target folder, or a link, stops the install (CWE-22, CWE-59).
+7. The unpacked size: 10,000 files, 50 MiB for one file, 300 MiB together (CWE-409).
+
+Points 1 to 5 come before anything is unpacked. Points 6 and 7 are watched while it is unpacked, and if one fails, the files that
+are already there are deleted again.
+:::
+
+We changed one single byte in a downloaded theme, and the editor's check answered:
+
+```text
+the download does not match its published SHA-256; nothing was installed
+```
+
+[[Install from .vsix file…]] takes a package from your disk. There is no fingerprint and no signature to compare, so the list
+marks it as "from file, not verified". The paths and sizes are checked all the same. If it contains a program, you must tick that
+you trust it.
+
+## Web extensions and the internet
+
+Web extensions run in a worker, a closed part of the window. They can see and change the files that are open in the editor. While
+the separate process for Node extensions runs, they can reach other files through it too. They have no way to the internet until
+you say yes.
+
+When one asks for a website, a card appears: "Allow internet for ...?" with the name of the site. [[Not now]] refuses until
+the next start. [[Allow internet]] opens all public websites for this extension, not only the one on the card. You take it back
+with [[Stop internet]] in the list. Addresses in your own network and on your own computer are always refused.
+
+:::honest What it does not do
+- The checks show that you got the file that Open VSX published. The fingerprint and the key of the signature come from Open VSX
+  too. They do not help if that service itself is attacked, or if the author has bad intentions.
+- All web extensions share one closed part. A hostile one could use the internet permission that you gave to another.
+- There are no automatic updates. For a new version, remove the extension and install it again.
+- The app does not use the proxy server of your system for Open VSX. In a company network that needs one, search does not work.
+- The repository holds code for a lock file, a list that fixes the versions for a whole team. The app does not use it yet.
+- The trials for this page ran on Linux with real packages from Open VSX, in the built window opened in a browser. In the desktop
+  window on Windows, one extension was installed and used in November 2026. Nothing was tried on macOS.
+:::
+
+:::code Where this lives in the code
+- Search, checks and unpacking: [core/src/extensions.rs](repo:core/src/extensions.rs), the page of an extension:
+  [core/src/ext_detail.rs](repo:core/src/ext_detail.rs)
+- Internet for web extensions: [core/src/ext_net.rs](repo:core/src/ext_net.rs) and
+  [extNet.ts](repo:app/src/extNet.ts)
+- How the window loads them: [extensions.ts](repo:app/src/extensions.ts), and the fixed list of languages:
+  [paths.ts](repo:app/src/lib/paths.ts)
+- The view: [ExtensionsView.tsx](repo:app/src/components/ExtensionsView.tsx)
+- The lock file that is not in use: [core/src/extension_lockfile.rs](repo:core/src/extension_lockfile.rs)
+:::
+
+## Next
+
+- [Install and remove an extension](../tutorials/install-an-extension.html), step by step
+- [Extensions that need Node](node-extensions.html)
+- [Editing](editing.html): which languages the editor knows without extensions

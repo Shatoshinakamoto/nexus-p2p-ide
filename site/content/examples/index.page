@@ -1,0 +1,17 @@
+---
+title: Examples
+description: Files and small programs for NEXUS P2P IDE that you can copy, each with the code that reads it and how it was checked.
+---
+# Examples
+
+Files and small programs that you can copy and change. Each page says how the example was checked.
+
+## Files you can use
+
+```gen pages section=examples group="Files you can use"
+```
+
+## Programs
+
+```gen pages section=examples group="Programs"
+```

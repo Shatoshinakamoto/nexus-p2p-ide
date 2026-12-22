@@ -1,0 +1,18 @@
+---
+title: Tutorials
+description: Step by step tutorials for NEXUS P2P IDE, from building the app to two agents that work side by side.
+---
+# Tutorials
+
+Each tutorial is a list of steps that you can tick off. Your browser remembers the ticks, and nothing is sent anywhere.
+Start with the first one: there is no installer to download yet, so you build the app yourself.
+
+## First steps
+
+```gen pages section=tutorials group="First steps"
+```
+
+## Next steps
+
+```gen pages section=tutorials group="Next steps"
+```

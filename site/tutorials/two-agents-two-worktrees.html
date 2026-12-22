@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two agents in two worktrees · NEXUS P2P IDE</title>
+<meta name="description" content="Give each agent its own copy, see the warning when two plans meet, and bring one result back.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Two agents in two worktrees">
+<meta property="og:description" content="Give each agent its own copy, see the warning when two plans meet, and bring one result back.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/ide-extra.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="tutorials">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html" aria-current="true">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../tutorials/index.html">Overview</a>
+<details class="side-group" open><summary>First steps <span class="count">4</span></summary><ul><li><a href="../tutorials/build-and-open.html">Build the editor and open a folder</a></li><li><a href="../tutorials/connect-a-local-engine.html">Connect a model on your own computer</a></li><li><a href="../tutorials/first-reviewed-change.html">Your first reviewed change</a></li><li><a href="../tutorials/run-tests-in-a-sandbox.html">Run tests in a sandbox</a></li></ul></details>
+<details class="side-group" open><summary>Next steps <span class="count">3</span></summary><ul><li><a href="../tutorials/two-agents-two-worktrees.html" aria-current="page">Two agents in two worktrees</a></li><li><a href="../tutorials/install-an-extension.html">Install and remove an extension</a></li><li><a href="../tutorials/vscode-companion.html">Use the extension in VS Code</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../tutorials/index.html">Tutorials</a><span class="sep">/</span><span>Next steps</span></p>
+<article class="content prose">
+<h1 id="two-agents-in-two-worktrees">Two agents in two worktrees</h1>
+<div class="page-meta"><p class="meta-links"><a class="pill" href="../reference/features/agent-worktrees.html">Full document: Agent worktrees</a><a class="pill" href="../reference/features/agent-path-locks.html">Full document: Agent path locks</a><a class="pill" href="../reference/features/overlap-reports.html">Full document: Overlap reports</a></p></div>
+
+<p>You give two agents a folder each, let them say what they work on, and see the warning when both want the same file. Then
+you bring one result back into your project and clean up. You play both agents yourself, so you need no model and no key.
+This takes about twenty minutes.</p>
+<aside class="callout plain"><p class="callout-title">Two gardeners, one garden</p><div class="callout-body">
+<p>Two people want to change the same garden. If both dig in the same bed at once, it ends in a mess. So each gets a small
+copy of the garden to try things. A sign at the gate says who plans what: &quot;I do the rose bed&quot;. The second one reads it
+and is warned, but nobody holds the spade back. When one plan is good, you carry it over into the real garden.</p>
+</div></aside>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>The editor, built and started. <a href="build-and-open.html">Build the editor and open a folder</a> shows how.</li>
+<li>Git, and a terminal: a window in which you type commands.</li>
+</ul>
+<p>A few words first. A <strong>repository</strong> is a folder whose history Git keeps. A <strong>commit</strong> is one entry in that history. A
+<strong>branch</strong> is one line of it. A <strong>worktree</strong> is a second folder of the same repository that shows another branch.</p>
+<section class="step" id="step-1" data-step="1"><h3 class="step-title"><span class="step-num">1</span>Make a small repository<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Type this into the terminal. It makes a folder <code>guestbook</code> with two short files and a first commit.</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">mkdir</span> guestbook
+<span class="hljs-built_in">cd</span> guestbook
+git init -b main
+git config user.name <span class="hljs-string">&quot;Your Name&quot;</span>
+git config user.email you@example.org
+<span class="hljs-built_in">printf</span> <span class="hljs-string">&#x27;Welcome to the guest book.\n&#x27;</span> &gt; welcome.txt
+<span class="hljs-built_in">printf</span> <span class="hljs-string">&#x27;Closed on Monday.\n&#x27;</span> &gt; hours.txt
+git add .
+git commit -m <span class="hljs-string">&quot;First version&quot;</span></code></pre></div>
+<div class="code" data-lang="text" data-title="answer of the last command, shortened"><div class="code-title">answer of the last command, shortened</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">[main (root-commit) 2a96646] First version
+ 2 files changed, 2 insertions(+)</code></pre></div>
+<p>The short number is another one on your computer. In the terminal of Windows <code>printf</code> does not exist: write the two files
+with a text editor instead. That way was not tried.</p>
+</div></section>
+<section class="step" id="step-2" data-step="2"><h3 class="step-title"><span class="step-num">2</span>Make a worktree for each agent<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>In the app press <b class="ui-label">Open folder</b> and choose <code>guestbook</code>. Press <b class="ui-label">Source control</b> in the bar on the left. The branch
+<code>main</code> stands at the top.</p>
+<p>Look for <b class="ui-label">Agent worktrees</b>. Write <code>greeter</code> into <b class="ui-label">Agent name</b> and press <b class="ui-label">New worktree</b>. Do the same with
+<code>timekeeper</code>. Now there are two rows, with the branches <code>agent/greeter</code> and <code>agent/timekeeper</code>.</p>
+<p>Each row is a folder of its own with a copy of your two files. The folders lie in the data folder of the app, so your
+project stays tidy.</p>
+</div></section>
+<section class="step" id="step-3" data-step="3"><h3 class="step-title"><span class="step-num">3</span>Say what the first agent plans<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Press <b class="ui-label">Open</b> in the row of <code>greeter</code>. The window now shows that folder; its name at the top begins with <code>greeter</code>.
+Press <b class="ui-label">Source control</b> again.</p>
+<p>Click on the line <code>Plans in this repository</code> to unfold it. Write <code>welcome.txt</code> into <b class="ui-label">File or folder</b> and press
+<b class="ui-label">Announce</b>. The plan stands in the list with the word &quot;you&quot; below it.</p>
+</div></section>
+<section class="step" id="step-4" data-step="4"><h3 class="step-title"><span class="step-num">4</span>See the warning in a second window<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>One window shows one folder. So start the app a second time. In the new window open <code>guestbook</code>, press
+<b class="ui-label">Source control</b>, and press <b class="ui-label">Open</b> in the row of <code>timekeeper</code>.</p>
+<p>The topmost symbol in the bar shows the files. Open <code>welcome.txt</code> in this second window. Add the line
+<code>Our hours are in hours.txt.</code> and save with Ctrl+S. Back in <b class="ui-label">Source control</b>, press the plus sign beside the file. That
+stages it: it marks the file for the next commit.</p>
+<p>A yellow box appears: <b class="ui-label">Others plan to touch what you staged. You can still commit.</b> It names <code>welcome.txt</code>, the other
+window as <code>person:</code> with a random code, and the folder, which begins with <code>greeter</code>. It is only a warning. Press the
+minus sign to take the file back.</p>
+</div></section>
+<section class="step" id="step-5" data-step="5"><h3 class="step-title"><span class="step-num">5</span>Finish the work of the first agent<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Go back to the first window, the one with <code>greeter</code>. Press the topmost symbol in the bar, open <code>welcome.txt</code>, add the
+line <code>Please sign your name.</code> and save.</p>
+<p>In <b class="ui-label">Source control</b> click on the file. You see what changed since the last commit, with the new line in green. Press the
+plus sign, write &quot;Ask guests to sign&quot; as the <b class="ui-label">Commit message</b> and press <b class="ui-label">Commit</b>. The bar at the bottom says
+<code>Committed</code> and a short number.</p>
+</div></section>
+<section class="step" id="step-6" data-step="6"><h3 class="step-title"><span class="step-num">6</span>Bring the result back<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>In <b class="ui-label">Source control</b> scroll down to <b class="ui-label">Agent worktrees</b> and press <b class="ui-label">Back to main folder</b> in the row of <code>greeter</code>. Your
+project still has the old <code>welcome.txt</code>, because the commit is on the other branch.</p>
+<p>The app does not merge branches. Your own Git does. In the terminal, in the folder <code>guestbook</code>:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">git merge agent/greeter</code></pre></div>
+<div class="code" data-lang="text" data-title="answer"><div class="code-title">answer</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">Updating 2a96646..98a0022
+Fast-forward
+ welcome.txt | 1 +
+ 1 file changed, 1 insertion(+)</code></pre></div>
+<p>Now the new line is in your project. If both agents had changed the same line and you merged both, Git would stop and ask
+you to decide.</p>
+</div></section>
+<section class="step" id="step-7" data-step="7"><h3 class="step-title"><span class="step-num">7</span>Look at the locks<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Press <b class="ui-label">Agent workspace (opt-in)</b> in the bar on the left and find <code>Path locks</code>. You need not switch anything on.</p>
+<p>The list is empty: <b class="ui-label">No agent holds a lock in this folder.</b> You cannot set a lock yourself. The chat assistant takes one
+for each file it wants to change and gives it back when its turn ends. While it holds the file, another assistant in the
+<strong>same</strong> folder is refused, and so is your Accept. If a program crashed and left a lock behind, <b class="ui-label">Force unlock</b> removes it.</p>
+<p>Two worktrees have two lists of locks. Between them only the plans warn you.</p>
+</div></section>
+<section class="step" id="step-8" data-step="8"><h3 class="step-title"><span class="step-num">8</span>Clean up<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>In the first window, in <b class="ui-label">Source control</b>, press <b class="ui-label">Finish</b> in the row of <code>greeter</code>. The app reports what would be lost:
+<b class="ui-label">Nothing is lost: every change is committed and on another branch.</b> Tick the box to delete the branch as well and press
+<b class="ui-label">Yes, remove</b>.</p>
+<p>In the second window press <b class="ui-label">Back to main folder</b>, then <b class="ui-label">Finish</b> in the row of <code>timekeeper</code>. This time the report names
+<code>welcome.txt</code> as lost, because the line about the hours is not committed. Here you may let it go: tick the box for the
+branch and press <b class="ui-label">Yes, remove</b>. With <b class="ui-label">Keep it</b> everything would stay as it is.</p>
+<p><code>git worktree list</code> in the terminal now shows your project only, and <code>git branch</code> only <code>main</code> if you ticked both boxes.</p>
+</div></section>
+<aside class="callout honest"><p class="callout-title">What this does and does not show</p><div class="callout-body">
+<ul>
+<li>You played the agents yourself. With a connected model, the assistant in each window works in its own folder in the
+same way: it announces its files by itself, and you accept its changes before you commit them.</li>
+<li>A worktree keeps work apart. It is no sandbox, and it does not hold a program back.</li>
+<li>Plans and locks are known on this computer only.</li>
+<li>A plan stays on the list for 4 hours, also when its worktree is gone. <b class="ui-label">Withdraw</b> or <b class="ui-label">Drop</b> takes it away earlier.</li>
+<li>All steps were tried in the real window on Linux, with two windows at once. On Windows worktrees and locks were
+checked, but not with this text. On macOS nothing was tried.</li>
+</ul>
+</div></aside>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li><a href="../docs/agents-side-by-side.html">Several agents in one project</a>: what refuses and what only warns.</li>
+<li><a href="../docs/checkpoints-and-rewind.html">Checkpoints, rewind and fork</a>: a fork makes such a worktree out of a chat.</li>
+<li><a href="../docs/source-control.html">Source control</a>: more about staging and commits.</li>
+</ul>
+
+</article>
+<p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/tutorials/two-agents-two-worktrees.page"><code>site/content/tutorials/two-agents-two-worktrees.page</code></a>.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../tutorials/run-tests-in-a-sandbox.html"><span>Previous</span>Run tests in a sandbox</a><a class="pager-next" href="../tutorials/install-an-extension.html"><span>Next</span>Install and remove an extension</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-need">What you need</a></li><li class="toc-l3"><a href="#step-1">1. Make a small repository</a></li><li class="toc-l3"><a href="#step-2">2. Make a worktree for each agent</a></li><li class="toc-l3"><a href="#step-3">3. Say what the first agent plans</a></li><li class="toc-l3"><a href="#step-4">4. See the warning in a second window</a></li><li class="toc-l3"><a href="#step-5">5. Finish the work of the first agent</a></li><li class="toc-l3"><a href="#step-6">6. Bring the result back</a></li><li class="toc-l3"><a href="#step-7">7. Look at the locks</a></li><li class="toc-l3"><a href="#step-8">8. Clean up</a></li><li class="toc-l2"><a href="#next-steps">Next steps</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>1ba38af</code> of 2026-12-22.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

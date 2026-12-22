@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your keys and what leaves your computer · NEXUS P2P IDE</title>
+<meta name="description" content="Where keys are kept, what is sent to a gateway, what saved chats contain, and what is masked.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Your keys and what leaves your computer">
+<meta property="og:description" content="Where keys are kept, what is sent to a gateway, what saved chats contain, and what is masked.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/ide-extra.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../docs/index.html" aria-current="true">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../docs/index.html">Overview</a>
+<details class="side-group" open><summary>Start here <span class="count">3</span></summary><ul><li><a href="../docs/architecture.html">How the editor is built</a></li><li><a href="../docs/editing.html">Open a folder, edit, search and save</a></li><li><a href="../docs/settings-and-profiles.html">Move settings, or build your own edition</a></li></ul></details>
+<details class="side-group" open><summary>Working with an assistant <span class="count">6</span></summary><ul><li><a href="../docs/gateways-and-chat.html">Gateways and chat</a></li><li><a href="../docs/assistant-tools.html">What the assistant can read and do</a></li><li><a href="../docs/reviewing-changes.html">Review a proposed change</a></li><li><a href="../docs/project-notes.html">Notes about a project</a></li><li><a href="../docs/limits-and-budgets.html">Limits on what an assistant may use</a></li><li><a href="../docs/missions.html">Missions: a goal that a gateway works on</a></li></ul></details>
+<details class="side-group" open><summary>Running code <span class="count">4</span></summary><ul><li><a href="../docs/running-code.html">Run commands and tests</a></li><li><a href="../docs/local-sandbox.html">The sandbox on this computer</a></li><li><a href="../docs/containers.html">Runs in a container</a></li><li><a href="../docs/test-results.html">Test results while they run</a></li></ul></details>
+<details class="side-group" open><summary>Several agents <span class="count">4</span></summary><ul><li><a href="../docs/agents-side-by-side.html">Several agents in one project</a></li><li><a href="../docs/agent-workspace.html">The agent workspace board</a></li><li><a href="../docs/checkpoints-and-rewind.html">Checkpoints, rewind and fork</a></li><li><a href="../docs/source-control.html">Source control</a></li></ul></details>
+<details class="side-group" open><summary>Engines and gateways <span class="count">5</span></summary><ul><li><a href="../docs/nexus-engine.html">NEXUS Engine on this computer</a></li><li><a href="../docs/tandemforge.html">TandemForge on this computer</a></li><li><a href="../docs/public-gateways-and-accounts.html">Public gateways and accounts</a></li><li><a href="../docs/community.html">The community view</a></li><li><a href="../docs/gateway-owner-pages.html">Pages for the owner of a gateway</a></li></ul></details>
+<details class="side-group" open><summary>Extensions <span class="count">3</span></summary><ul><li><a href="../docs/extensions.html">Extensions from Open VSX</a></li><li><a href="../docs/node-extensions.html">Extensions that need Node</a></li><li><a href="../docs/vscode-extension.html">The extension for VS Code</a></li></ul></details>
+<details class="side-group" open><summary>Safety <span class="count">3</span></summary><ul><li><a href="../docs/safety.html">What protects you, and what does not</a></li><li><a href="../docs/keys-and-privacy.html" aria-current="page">Your keys and what leaves your computer</a></li><li><a href="../docs/built-not-connected.html">Parts that are built but not used yet</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Safety</span></p>
+<article class="content prose">
+<h1 id="your-keys-and-what-leaves-your-computer">Your keys and what leaves your computer</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-partial" title="Some of it works. The note says what is missing.">partly built</span> <span class="meta-note">The key store was tried on a Windows PC, and masking in the real app on Linux. Nothing was tried on macOS.</span></p><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-os-keychain-seal">See it step by step: Gateway keys are kept in the system keychain</a><a class="pill pill-lab" href="../visuals/index.html#flow-secret-scrub-transcript">See it step by step: Known key formats are masked in saved chats</a><a class="pill pill-lab" href="../visuals/index.html#flow-openvsx-zero-telemetry">See it step by step: Extensions are looked up only at Open VSX</a><a class="pill" href="../reference/files/app-data.html">Full document: The IDE's own data files</a><a class="pill" href="../reference/features/transcript-secret-redactor.html">Full document: Transcript secret &amp; API-key redactor</a><a class="pill" href="../reference/features/gateways-and-chat.html">Full document: Gateways and chat</a><a class="pill" href="../reference/features/missions.html">Full document: Missions: Autopilot and Auto Improve from the IDE</a><a class="pill" href="../reference/features/extensions.html">Full document: Extensions from Open VSX</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">Letters and a key cabinet</p><div class="callout-body">
+<p>Think of an office with a key cabinet, a drawer of letters and a post box. The keys hang in the cabinet of the building,
+not in your drawer. In the drawer you keep copies of your letters, and obvious passwords in them are blacked out. The post
+box is different: what you put in there leaves the house exactly as you wrote it.</p>
+<p>The editor works in the same way. Your keys are in the password store of your system. Your chats are files on your
+computer. What you send to a gateway is out of your hands.</p>
+</div></aside>
+<p>A <strong>gateway</strong> is a server that the chat talks to. It passes your question to an AI model. It can belong to your company
+or to a stranger, or it can be a program on your own computer. A <strong>key</strong> is a long password that lets you use a gateway.</p>
+<h2 id="where-your-keys-are">Where your keys are</h2>
+<p>You type a key once, in the Gateways view. The app then puts it into the password store of the system:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>System</th>
+<th>Store</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows</td>
+<td>Credential Manager</td>
+</tr>
+<tr>
+<td>macOS</td>
+<td>Keychain</td>
+</tr>
+<tr>
+<td>Linux</td>
+<td>Secret Service, for example GNOME Keyring or KWallet</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The app's own file <code>gateways.json</code> holds the name and the address of the gateway, not the key.</li>
+<li>After saving, the window is told only that a key exists. It cannot show the key again.</li>
+<li>The key is sent to its own gateway with each request, and to nobody else.</li>
+<li>If you sign in with an account, the sign-in is kept in the same store.</li>
+</ul>
+<p><strong>What happens without such a store?</strong> Some small Linux systems have none. Then the app does not save the key anywhere. We
+tried it: the status line said &quot;the system keychain could not store or read the key&quot;, and the gateway was not added.</p>
+<h2 id="what-is-sent-when-you-use-the-chat">What is sent when you use the chat</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You use</th>
+<th>What goes to the gateway</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chat with Tools off</td>
+<td>Your messages and the answers of this chat so far</td>
+</tr>
+<tr>
+<td>Chat with <b class="ui-label">Tools</b> on</td>
+<td>The same, a fixed text with rules, the list of tools, and the text of each file or search that the assistant asks for</td>
+</tr>
+<tr>
+<td>Project notes, if you allowed them</td>
+<td>The <a href="project-notes.html">notes</a> that are chosen for your message</td>
+</tr>
+<tr>
+<td>A run that you allowed</td>
+<td>The output of the program, so that the model can read it</td>
+</tr>
+<tr>
+<td>A tool of NEXUS Proxy that you allowed</td>
+<td>What the tool answered</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tools are on as soon as a folder is open. The assistant does not ask before it reads. Files with names such as <code>.env</code> or
+<code>id_rsa</code> stay hidden from it, but a password in an ordinary file does not. See
+<a href="assistant-tools.html">What the assistant can do</a>.</p>
+<p>Nothing is masked on the way to the gateway. It gets your message as you typed it. What it stores is up to the people who
+run it. A gateway on your own computer can also pass your text on, so look at its settings.</p>
+<h2 id="what-is-sent-in-a-mission">What is sent in a mission</h2>
+<p>A mission is a longer task that runs on a gateway. For this the files of your open folder are copied to a project there:
+up to 2,000 files and 100 MiB. This happens when you press <b class="ui-label">Send folder to the project</b>, not before.</p>
+<p>Files with secret names, such as <code>.env</code>, <code>*.pem</code> and the folder <code>.git</code>, stay at home. So do files over 5 MiB, links,
+folders with build results or fetched packages such as <code>node_modules</code>, and files with unusual characters in the name. If
+there are more files than allowed, only the first ones go. A run in the <a href="running-code.html">gateway sandbox</a> also sends
+the files that changed, by the same rules.</p>
+<h2 id="what-a-saved-chat-contains">What a saved chat contains</h2>
+<p>Each chat is one file on your computer. It is in the data folder of the app, in a sub-folder for each project folder:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>System</th>
+<th>Folder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows</td>
+<td><code>%APPDATA%\org.p2p-ai.ide\chats</code></td>
+</tr>
+<tr>
+<td>macOS</td>
+<td><code>~/Library/Application Support/org.p2p-ai.ide/chats</code></td>
+</tr>
+<tr>
+<td>Linux</td>
+<td><code>~/.local/share/org.p2p-ai.ide/chats</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The file holds your messages, the answers, error lines and one line for each tool call, for example
+<code>read_file src/main.rs</code>. It also holds the name of the gateway, the name of the model and the time. The texts of the files that were read are not in it, unless an answer quotes them. The file is
+not encrypted. You can delete a chat in the history list of the chat view.</p>
+<h3 id="what-is-masked-before-saving">What is masked before saving</h3>
+<p>Before a chat is written to disk, the Rust core looks for text in the form of a key and puts a label in its place, for
+example <code>[REDACTED:github-token]</code>. It knows these forms:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Form</th>
+<th>How it is recognised</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GitHub</td>
+<td>starts with <code>ghp_</code>, <code>gho_</code>, <code>ghu_</code>, <code>ghs_</code>, <code>ghr_</code> or <code>github_pat_</code></td>
+</tr>
+<tr>
+<td>GitLab</td>
+<td>starts with <code>glpat-</code></td>
+</tr>
+<tr>
+<td>Slack</td>
+<td>starts with <code>xoxb-</code>, <code>xoxp-</code>, <code>xoxa-</code>, <code>xoxr-</code> or <code>xoxs-</code></td>
+</tr>
+<tr>
+<td>Keys of AI services</td>
+<td>start with <code>sk-</code></td>
+</tr>
+<tr>
+<td>Google</td>
+<td>starts with <code>AIza</code></td>
+</tr>
+<tr>
+<td>AWS key ids</td>
+<td>start with <code>AKIA</code> or <code>ASIA</code></td>
+</tr>
+<tr>
+<td>DigitalOcean</td>
+<td>starts with <code>dop_v1_</code></td>
+</tr>
+<tr>
+<td>Sign-in tokens</td>
+<td>the word <code>Bearer</code> with a token, or a JSON Web Token (three parts with dots)</td>
+</tr>
+<tr>
+<td>Private keys</td>
+<td>the text between the BEGIN and END lines</td>
+</tr>
+<tr>
+<td>Written with a name</td>
+<td>exactly one of these words, then <code>=</code> or <code>:</code> and a value of 8 or more characters: <code>password</code>, <code>passwd</code>, <code>token</code>, <code>access_token</code>, <code>refresh_token</code>, <code>secret</code>, <code>client_secret</code>, <code>api_key</code>, <code>apikey</code>, <code>api-key</code>, <code>authorization</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Each form also needs a minimum length, so a short piece is not masked.</p>
+<p>We tried it in the real app: a message with a made-up GitHub token was saved with the label, in the text and in the title
+of the chat. The same message reached our test gateway with the token in it. An e-mail address in it was not masked.</p>
+<aside class="callout honest"><p class="callout-title">Masking is a help, not a lock</p><div class="callout-body">
+<ul>
+<li>Only the forms in the table are found. Other forms are saved as you typed them. &quot;My password is ...&quot; is not found.</li>
+<li>File paths, names and e-mail addresses are never masked.</li>
+<li>Chats from an older version stay as they are until they are saved again.</li>
+<li>So do not paste passwords into a chat. If you did, change the password.</li>
+</ul>
+</div></aside>
+<h2 id="what-the-app-sends-by-itself">What the app sends by itself</h2>
+<p>We searched the source code of the app and of the VS Code extension for code that reports how you use them, sends crash
+reports or looks for updates. We found none. These requests do exist:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>When</th>
+<th>To whom</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The app starts and a gateway is chosen</td>
+<td>That gateway</td>
+<td>A question for its list of models and for the text length that the chosen model can take, with your key if it has one</td>
+</tr>
+<tr>
+<td>You open the Gateways view</td>
+<td>Programs on your own computer</td>
+<td>A question whether an engine is there</td>
+</tr>
+<tr>
+<td>You open the Missions view</td>
+<td>Your gateway</td>
+<td>A question for models, projects and missions</td>
+</tr>
+<tr>
+<td>You use a gateway with an account</td>
+<td>The account service where you signed in</td>
+<td>A question for a short-lived pass</td>
+</tr>
+<tr>
+<td>A mission runs and its view is open</td>
+<td>Your gateway</td>
+<td>A question for news every 10 seconds</td>
+</tr>
+<tr>
+<td><b class="ui-label">Source control</b> is open and the folder is linked to a project on a gateway</td>
+<td>That gateway</td>
+<td>A question for commits that an agent proposed, every 30 seconds</td>
+</tr>
+<tr>
+<td>You search, open or install an extension</td>
+<td>Open VSX, a public list of extensions</td>
+<td>Your search words or the name of the extension</td>
+</tr>
+<tr>
+<td>You press <b class="ui-label">Refresh list</b> for public gateways</td>
+<td>The lists that you added, and each gateway that they name</td>
+<td>A question for the entries, and one to each gateway to measure how fast it answers. No key is sent</td>
+</tr>
+<tr>
+<td>You press <b class="ui-label">Get image</b> for a container</td>
+<td>Public servers of Red Hat</td>
+<td>A download</td>
+</tr>
+<tr>
+<td>You start the download for Node extensions</td>
+<td>GitHub</td>
+<td>A download</td>
+</tr>
+</tbody>
+</table></div>
+<p>The table covers the everyday views. What goes out when you use <a href="community.html">the community</a>,
+<a href="agent-workspace.html">an outside agent</a> or <a href="settings-and-profiles.html">a share code for your settings</a> is described on
+those pages.</p>
+<p>A request to Open VSX names the program, <code>p2p-ai-ide</code>, but no account and no number of your computer. Like every web
+server, it sees your internet address. While you type in the search field, nothing is sent.</p>
+<aside class="callout honest"><p class="callout-title">What this page cannot promise</p><div class="callout-body">
+<ul>
+<li>An extension can send things itself. A web extension needs your yes for the internet. A Node extension does not.</li>
+<li>The window is drawn by a part of your system (on Windows it is WebView2). What that part sends to its maker is not
+decided by this code.</li>
+<li>There is no switch that keeps the whole app offline.</li>
+<li>On your computer, other programs that run under your name can read the chat files.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where it is in the code</p><div class="callout-body">
+<ul>
+<li>Keys: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/gateways.rs" rel="noopener noreferrer" class="src-link">core/src/gateways.rs</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/net.rs" rel="noopener noreferrer" class="src-link">app/src-tauri/src/net.rs</a></li>
+<li>Files of the app: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/store.rs" rel="noopener noreferrer" class="src-link">core/src/store.rs</a>, described in <a href="../reference/files/app-data.html">app data</a></li>
+<li>Saved chats: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/chats.rs" rel="noopener noreferrer" class="src-link">core/src/chats.rs</a></li>
+<li>Masking: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/secret_redactor.rs" rel="noopener noreferrer" class="src-link">core/src/secret_redactor.rs</a></li>
+<li>What a mission may copy: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/projects.rs" rel="noopener noreferrer" class="src-link">core/src/projects.rs</a></li>
+<li>Open VSX: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/extensions.rs" rel="noopener noreferrer" class="src-link">core/src/extensions.rs</a></li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="gateways-and-chat.html">Gateways and chat</a>: add a gateway, or talk to a program on your own computer.</li>
+<li><a href="safety.html">What protects you, and what does not</a></li>
+<li><a href="../visuals/index.html#flow-secret-scrub-transcript">What happens to a pasted key, as a picture</a></li>
+</ul>
+
+</article>
+<p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/keys-and-privacy.page"><code>site/content/docs/keys-and-privacy.page</code></a>.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/safety.html"><span>Previous</span>What protects you, and what does not</a><a class="pager-next" href="../docs/built-not-connected.html"><span>Next</span>Parts that are built but not used yet</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#where-your-keys-are">Where your keys are</a></li><li class="toc-l2"><a href="#what-is-sent-when-you-use-the-chat">What is sent when you use the chat</a></li><li class="toc-l2"><a href="#what-is-sent-in-a-mission">What is sent in a mission</a></li><li class="toc-l2"><a href="#what-a-saved-chat-contains">What a saved chat contains</a></li><li class="toc-l3"><a href="#what-is-masked-before-saving">What is masked before saving</a></li><li class="toc-l2"><a href="#what-the-app-sends-by-itself">What the app sends by itself</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>1ba38af</code> of 2026-12-22.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

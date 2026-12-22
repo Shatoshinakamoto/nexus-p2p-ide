@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local container runner: Docker or Podman (phase I5d) · NEXUS P2P IDE</title>
+<meta name="description" content="Status: built and tested 2026-11-17 (Linux Docker in the cloud, Windows Docker Desktop on the PC) after phase I5c was merged (PRs #10 and #11). Requested by Pheonix on 2026-11-17…">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Local container runner: Docker or Podman (phase I5d)">
+<meta property="og:description" content="Status: built and tested 2026-11-17 (Linux Docker in the cloud, Windows Docker Desktop on the PC) after phase I5c was merged (PRs #10 and #11). Requested by Pheonix on 2026-11-17…">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/ide-extra.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../../reference/index.html">All documents</a>
+<details class="side-group"><summary>Project <span class="count">8</span></summary><ul><li><a href="../../reference/readme.html">P2P-AI IDE</a></li><li><a href="../../reference/credits.html">Credits and inspirations</a></li><li><a href="../../reference/document-index.html">P2P-AI IDE documentation</a></li><li><a href="../../reference/user-guide.html">P2P-AI IDE user guide: a screenshot tour</a></li><li><a href="../../reference/roadmap-checklist.html">P2P-AI IDE roadmap and checklist</a></li><li><a href="../../reference/changelog.html">Changelog</a></li><li><a href="../../reference/security-log.html">Security log</a></li><li><a href="../../reference/test-history-rules.html">HistoryTest: the record of every test run</a></li></ul></details>
+<details class="side-group" open><summary>Features <span class="count">61</span></summary><ul><li><a href="../../reference/features/a2a-dispatch.html">A2A dispatch from the Agent workspace (plan A2A-3)</a></li><li><a href="../../reference/features/account-sign-in.html">Sign in with a P2P-AI account (universal accounts, phase A3)</a></li><li><a href="../../reference/features/activity-audit-chain.html">Activity audit hash chain (core::audit_chain)</a></li><li><a href="../../reference/features/ade-board.html">ADE board and extension detail (hybrid IDE + ADE, batch 1)</a></li><li><a href="../../reference/features/agent-commits.html">Agent commits: commit an agent's checkpoint in your own repository</a></li><li><a href="../../reference/features/agent-loop-contract.html">Agent-loop contract shared with p2pai chat and the NEXUS CLI (roadmap I8f)</a></li><li><a href="../../reference/features/agent-path-locks.html">Agent path locks (SHP-1)</a></li><li><a href="../../reference/features/agent-tools.html">Chat tools on the open folder, with diff review (phase I3)</a></li><li><a href="../../reference/features/agent-worktrees.html">Agent worktrees (SHP-3)</a></li><li><a href="../../reference/features/codex-local-sandbox.html">Codex sandbox on this computer and the macOS Seatbelt sandbox (PRC-F-25: M8 and M12, ADR-039)</a></li><li><a href="../../reference/features/command-risk-badges.html">Per-Command Risk Classification Badges</a></li><li><a href="../../reference/features/community-panel.html">Community panel (CSH-23)</a></li><li><a href="../../reference/features/container-runner.html" aria-current="page">Local container runner: Docker or Podman (phase I5d)</a></li><li><a href="../../reference/features/context-ring.html">Context ring and fit prediction in Chat (HX-13)</a></li><li><a href="../../reference/features/develop-parity-contract.html">Develop parity contract: shared ids with NEXUS Develop (I8e, HX-2)</a></li><li><a href="../../reference/features/distribution-profile.html">Distribution profiles (I9 / owner goal G-12)</a></li><li><a href="../../reference/features/editor-shell.html">Editor shell (phase I1)</a></li><li><a href="../../reference/features/embedding-contract.html">Embedding contract: the IDE inside the NEXUS desktop's IDE/ADE tab (roadmap I8h)</a></li><li><a href="../../reference/features/engine-routing.html">Engine and route choice for P2P-AI gateways (roadmap I8a)</a></li><li><a href="../../reference/features/explain-folder.html">Explain this folder (HX-19)</a></li><li><a href="../../reference/features/extension-lockfile.html">Reproducible Extension Lockfiles</a></li><li><a href="../../reference/features/extensions.html">Extensions from Open VSX (phases I6a and I6b)</a></li><li><a href="../../reference/features/gateways-and-chat.html">Gateways and chat (phase I2a)</a></li><li><a href="../../reference/features/gitignore-file-index.html">Gitignore-Aware Fast File Indexing</a></li><li><a href="../../reference/features/ide-dev-orchestrator.html">IDE Dev-Orchestrator: sidecar, slot board, sandbox setup pages (PRC-F-23, ADR-039 M7)</a></li><li><a href="../../reference/features/ide-routing-pages.html">IDE Routing pages: combos, picker, decision model, dry run (PRC-F-24, ADR-039 M9/M10 IDE side)</a></li><li><a href="../../reference/features/installers.html">Installers and signed releases</a></li><li><a href="../../reference/features/licence-awareness.html">Licence awareness: refusals and model-licence receipts (I8b, HX-9)</a></li><li><a href="../../reference/features/local-sandbox.html">Local sandbox on this computer (phase I5c)</a></li><li><a href="../../reference/features/long-runs.html">Tool lane before a mission and the long-run view (roadmap I8c, I8d)</a></li><li><a href="../../reference/features/mcp-nx-tools.html">MCP tools in NEXUS Proxy (HX-17)</a></li><li><a href="../../reference/features/mission-snapshot-rollback.html">One-click mission snapshot rollback (core::mission_snapshot)</a></li><li><a href="../../reference/features/missions.html">Missions: Autopilot and Auto Improve from the IDE (phase I4)</a></li><li><a href="../../reference/features/nexus-engine.html">NEXUS Engine on this computer</a></li><li><a href="../../reference/features/nexus-node-status.html">NEXUS node status: "What this computer shares" (HX-14, HX-15)</a></li><li><a href="../../reference/features/node-extensions-design.html">Node extensions (phase I6c): design</a></li><li><a href="../../reference/features/overlap-reports.html">Overlap reports (SHP-4)</a></li><li><a href="../../reference/features/per-hunk-accept-undo.html">Per-hunk edit acceptance &amp; undo-after-accept (core::edit_hunks)</a></li><li><a href="../../reference/features/precommit-secret-scan.html">Pre-Commit Secret &amp; Key Redaction Check</a></li><li><a href="../../reference/features/public-gateways.html">Public gateway list (phase I2b)</a></li><li><a href="../../reference/features/repository-memory.html">Repository memory: notes shared by all worktrees (SHP-5)</a></li><li><a href="../../reference/features/review-notes.html">Review notes into one prompt (SHP-6)</a></li><li><a href="../../reference/features/rewind-and-fork.html">Rewind and fork (SHP-9)</a></li><li><a href="../../reference/features/run-and-test.html">Run and test, and runs the assistant asks for (phase I5b)</a></li><li><a href="../../reference/features/settings-export.html">Move settings: export, import and share codes (HX-16)</a></li><li><a href="../../reference/features/signed-execution-receipts.html">Signed Execution Receipt Archival</a></li><li><a href="../../reference/features/site-pages.html">Pages of the documentation site</a></li><li><a href="../../reference/features/site-roadmap-page.html">Roadmap page of the documentation site</a></li><li><a href="../../reference/features/site-visual-flows.html">Visuals page of the documentation site</a></li><li><a href="../../reference/features/slsa-provenance-sbom.html">SLSA Provenance and SBOM</a></li><li><a href="../../reference/features/source-control.html">Source Control view (phase I5a)</a></li><li><a href="../../reference/features/startup-integrity-check.html">Zero-Trust Startup Integrity Self-Check</a></li><li><a href="../../reference/features/supply-chain-cve-gate.html">Supply-chain &amp; CVE diff gate (core::supply_chain_gate)</a></li><li><a href="../../reference/features/symbol-outline.html">Symbol Outline (lexical)</a></li><li><a href="../../reference/features/tandemforge-engine.html">TandemForge on this computer as a model engine (phase I7)</a></li><li><a href="../../reference/features/task-budgets.html">Task budgets with one root ledger (SHP-14)</a></li><li><a href="../../reference/features/test-rail.html">Test rail (SHP-8)</a></li><li><a href="../../reference/features/transcript-secret-redactor.html">Transcript secret &amp; API-key redactor (core::secret_redactor)</a></li><li><a href="../../reference/features/turn-checkpoints.html">Turn checkpoints (SHP-2)</a></li><li><a href="../../reference/features/vscode-extension.html">P2P-AI extension for VS Code and VSCodium (side track X)</a></li><li><a href="../../reference/features/workspace-lease.html">Per-Workspace Lock &amp; Multi-Window Lease</a></li></ul></details>
+<details class="side-group"><summary>Commands <span class="count">19</span></summary><ul><li><a href="../../reference/commands/app-scripts.html">App scripts (app/package.json)</a></li><li><a href="../../reference/commands/build-node-host.html">scripts/build_node_host.py - build the Node extension host server</a></li><li><a href="../../reference/commands/docs-screenshots.html">Documentation screenshots: app/tests/docs-shots.mjs</a></li><li><a href="../../reference/commands/electron-host-e2e.html">app/tests/electron-host-e2e.sh</a></li><li><a href="../../reference/commands/history-test.html">scripts/history_test.py - record and check test runs in HistoryTest/</a></li><li><a href="../../reference/commands/live-accounts-e2e.html">scripts/live_accounts_e2e.mjs: live check of "Sign in with a P2P-AI account"</a></li><li><a href="../../reference/commands/live-gateway-e2e.html">scripts/live_gateway_e2e.py: live check of missions and runs against a real gateway</a></li><li><a href="../../reference/commands/live-nexus-e2e.html">scripts/live_nexus_e2e.py: live check against real NEXUS Proxy and NEXUS Runtime</a></li><li><a href="../../reference/commands/local-containers.html">cargo run --example local_containers: live check of the container runner, and the engine commands it uses</a></li><li><a href="../../reference/commands/local-toolchains.html">cargo run --example local_toolchains: live check of real toolchains in the local sandbox</a></li><li><a href="../../reference/commands/mend-conflicts.html">scripts/mend_conflicts.py - mend merge conflicts in the project logs</a></li><li><a href="../../reference/commands/nexus-sbom.html">nexus-sbom command</a></li><li><a href="../../reference/commands/npm-audit-gate.html">scripts/npm_audit_gate.py and app/npm-audit-exceptions.json: the npm audit gate</a></li><li><a href="../../reference/commands/settings-share-checks.html">Gateway, runtime and proxy check scripts (HX-16, HX-9, HX-13, HX-17)</a></li><li><a href="../../reference/commands/site-check-ecosystem.html">site/tools/check-ecosystem.mjs: check the links between the NEXUS sites</a></li><li><a href="../../reference/commands/site-check-flows.html">site/tools/check-flows.mjs</a></li><li><a href="../../reference/commands/site-tools.html">Commands of the documentation site</a></li><li><a href="../../reference/commands/universal-roadmap-inventory.html">scripts/universal_roadmap_inventory.py: universal roadmap census</a></li><li><a href="../../reference/commands/vscode-extension.html">vscode-extension/ npm scripts</a></li></ul></details>
+<details class="side-group"><summary>Configuration <span class="count">6</span></summary><ul><li><a href="../../reference/configuration/community-publish.html">community-publish.json - the program the Publish tab uses</a></li><li><a href="../../reference/configuration/release-signing.html">Release signing configuration</a></li><li><a href="../../reference/configuration/site-live-workflow.html">.github/workflows/site-live.yml: publish the site only when it changed</a></li><li><a href="../../reference/configuration/site-tools-package.html">site/tools/package.json and package-lock.json: packages of the site builder</a></li><li><a href="../../reference/configuration/site-vercel.html">site/vercel.json: how the public site is deployed and which headers it sends</a></li><li><a href="../../reference/configuration/tauri-conf.html">app/src-tauri/tauri.conf.json and capabilities/default.json</a></li></ul></details>
+<details class="side-group"><summary>Files and formats <span class="count">13</span></summary><ul><li><a href="../../reference/files/advisory-db.html">Advisory database (supply-chain CVE gate)</a></li><li><a href="../../reference/files/app-data.html">The IDE's own data files (app data folder)</a></li><li><a href="../../reference/files/app-icons.html">App icons (app/src-tauri/icons/)</a></li><li><a href="../../reference/files/discovery-vectors.html">Shared advert vectors (core/tests/vectors/discovery-vectors.json)</a></li><li><a href="../../reference/files/ide-profile-v1.html">Distribution profile format p2p-ide-profile/v1</a></li><li><a href="../../reference/files/ide-settings-v1.html">IDE settings file p2p-ide-settings/v1</a></li><li><a href="../../reference/files/jschardet-stub.html">app/stubs/jschardet/ — stand-in for an unused LGPL library</a></li><li><a href="../../reference/files/npm-audit-exceptions.html">app/npm-audit-exceptions.json</a></li><li><a href="../../reference/files/site-documents.html">Documents of this repository on the public site</a></li><li><a href="../../reference/files/site-ecosystem.html">site/tools/ecosystem.json: the list of public NEXUS sites</a></li><li><a href="../../reference/files/site-example-files.html">Files behind the examples of the documentation site</a></li><li><a href="../../reference/files/site-visual-flows.html">Flow files of the Visuals page</a></li><li><a href="../../reference/files/third-party-notices.html">app/src-tauri/THIRD-PARTY-NOTICES.txt</a></li></ul></details>
+<details class="side-group"><summary>Plans <span class="count">7</span></summary><ul><li><a href="../../reference/roadmap/hybrid-ide-ade-plan.html">Hybrid IDE + ADE plan (HX ids)</a></li><li><a href="../../reference/roadmap/sheprd-concepts-plan.html">Sheprd concepts for NEXUS, P2P-AI-IDE and TandemForge (SHP ids)</a></li><li><a href="../../reference/roadmap/community-sharing-hub.html">Community sharing hub: IDE side (CSH rows)</a></li><li><a href="../../reference/roadmap/network-benchmark-scoring.html">Network benchmark scoring: IDE side (NBS rows)</a></li><li><a href="../../reference/roadmap/ltx-concepts-plan.html">LTX Desktop and Lightricks concepts for NEXUS, P2P-AI-IDE and TandemForge (LTX ids)</a></li><li><a href="../../reference/roadmap/focusqueue-kairos-concepts-plan.html">FocusQueue and Kairos-IDE concepts for NEXUS, P2P-AI-IDE and TandemForge (FQK ids)</a></li><li><a href="../../reference/roadmap/omasheet-concepts.html">Omasheet concepts: rows for nexus-p2p-ide (OMS plan)</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><span>Features</span></p>
+<article class="content prose">
+<h1 id="local-container-runner-docker-or-podman-phase-i5d">Local container runner: Docker or Podman (phase I5d)</h1>
+<ul>
+<li><strong>Status:</strong> built and tested 2026-11-17 (Linux Docker in the cloud, Windows Docker Desktop on the PC) after phase I5c was merged (PRs #10 and #11). Requested by Pheonix on 2026-11-17:
+&quot;include support for local container like docker or podman&quot;. Images follow the recommended option on the
+2026-11-17 decision card (&quot;Red Hat UBI per framework&quot;); if Pheonix picks another option, only the image list in
+<code>core/src/container.rs</code> changes.</li>
+<li><strong>Code:</strong> <code>core/src/container.rs</code> (engine, image list, Get image, run arguments, run),
+<code>core/src/localbox.rs</code> (shared snapshot, cache and output helpers), <code>app/src-tauri/src/run.rs</code>
+(<code>runners_list</code>, <code>run_on</code>, <code>container_images</code>, <code>container_prepare</code>), <code>app/src-tauri/src/agent.rs</code> (chat runs),
+<code>app/src/components/{RunView,ChatView}.tsx</code>, <code>app/src/{App.tsx,ipc.ts}</code>.</li>
+<li><strong>Tests:</strong> <code>core/src/container.rs</code> (locked-down arguments, pinned images, image choice),
+<code>core/examples/local_containers.rs</code> (real engine: confinement and cargo, go, npm, make, unittest),
+<code>app/tests/ui-smoke.mjs</code> (runner list, Get image, image sent with the run).</li>
+</ul>
+<h2 id="1-overview">1. Overview</h2>
+<p><strong>Run and test</strong> has a third place to run: <strong>Local container, Docker or Podman</strong>. A run goes into a throw-away
+container on this computer, on a copy of the folder, with no network, no capabilities, not as root, on a read-only
+image, and its changes are thrown away. The result looks like any other run. The chat's <strong>Runs</strong> use it when it is
+picked in Run and test, and the approval card says &quot;in a local container on this computer&quot;.</p>
+<p>Tests pick their image from the framework; a <strong>Command</strong> runs in the image chosen in the <strong>Image</strong> list:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Image id</th>
+<th>Image</th>
+<th>Used by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>python</code></td>
+<td><code>registry.access.redhat.com/ubi9/python-312@sha256:5b184c2a...</code></td>
+<td>pytest, unittest, commands</td>
+</tr>
+<tr>
+<td><code>node</code></td>
+<td><code>registry.access.redhat.com/ubi9/nodejs-22@sha256:623c4bda...</code></td>
+<td>npm, commands</td>
+</tr>
+<tr>
+<td><code>go</code></td>
+<td><code>registry.access.redhat.com/ubi9/go-toolset@sha256:4053e919...</code> (has make and gcc)</td>
+<td>go, make, commands</td>
+</tr>
+<tr>
+<td><code>rust</code></td>
+<td><code>localhost/p2p-ide-rust:ubi9-1e9f0ed9</code>, built here from <code>ubi9/ubi@sha256:1e9f0ed9...</code> with <code>rust-toolset</code></td>
+<td>cargo, commands</td>
+</tr>
+</tbody>
+</table></div>
+<p>The digests were taken from the registry on 2026-11-17; the full values are in <code>core/src/container.rs</code>. Red Hat
+publishes no Rust image, so that one is built on this computer from the pinned UBI 9 base.</p>
+<p>A run never downloads anything. When an image is missing, the view shows <strong>Get image</strong>, which pulls it by digest
+(or builds the Rust image) and then allows the run.</p>
+<h2 id="2-how-it-works">2. How it works</h2>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/fddee0a5e00683c5-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/fddee0a5e00683c5-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/fddee0a5e00683c5-light.svg" title="Open the diagram at full size"><img src="../../diagrams/fddee0a5e00683c5-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<ul>
+<li><strong>Engine.</strong> Podman first (rootless by default), then Docker, found in absolute PATH folders. The runner is
+offered when <code>&lt;engine&gt; version</code> answers within 15 seconds.</li>
+<li><strong>Snapshot.</strong> The same copy as the local sandbox (deny list, no links, caps), except that <code>node_modules</code> and
+<code>.venv</code> are copied instead of linked, since a host link would point nowhere inside the container.</li>
+<li><strong>Mounts.</strong> Only two: the job folder at <code>/work</code> and the folder's cache at <code>/cache</code> (Cargo target, Go and npm
+caches). On SELinux hosts both get <code>:Z</code>, which relabels only these IDE-owned folders.</li>
+<li><strong>User.</strong> Linux: the person's own uid and gid (with Podman, <code>--userns=keep-id</code>), so the files stay theirs.
+Docker Desktop and Podman machine (Windows, macOS): uid 1000. Never root.</li>
+<li><strong>Environment.</strong> <code>HOME=/work/.p2pide-home</code>, <code>TMPDIR=/tmp</code>, <code>GOTMPDIR=/work/.p2pide-tmp</code> (since <code>/tmp</code> is mounted
+without execute), <code>CI=true</code>, the cache variables and the framework's offline settings.</li>
+<li><strong>Time limit.</strong> At the limit the container is killed by its name (<code>p2pide-run-&lt;16 hex&gt;</code>); killing only the
+command-line client would leave it running.</li>
+</ul>
+<h2 id="3-how-it-is-secure">3. How it is secure</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Control</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Network exfiltration or attacks</td>
+<td><code>--network=none</code></td>
+<td>NIST SC-7; CWE-918</td>
+</tr>
+<tr>
+<td>Gaining privileges, escaping</td>
+<td><code>--cap-drop=ALL</code>, <code>--security-opt=no-new-privileges</code>, non-root user, no <code>--privileged</code>, host namespaces, devices or engine socket (checked by a test)</td>
+<td>CIS Docker 5.3, 5.4, 5.25; NIST AC-6; CWE-250, CWE-269</td>
+</tr>
+<tr>
+<td>Changing the image or the host</td>
+<td><code>--read-only</code> root, small <code>/tmp</code> tmpfs (<code>nosuid,nodev</code>, no execute), only the job folder and cache mounted</td>
+<td>CIS Docker 5.12; CWE-284</td>
+</tr>
+<tr>
+<td>Reading secrets</td>
+<td>the deny list keeps <code>.env</code>, keys and <code>.git</code> out of the copy; nothing else of the person's is mounted</td>
+<td>CWE-200, CWE-522</td>
+</tr>
+<tr>
+<td>Resource exhaustion</td>
+<td>1024 processes, 8 GiB memory (no extra swap), 4096 open files, no core dumps, wall-clock kill</td>
+<td>CIS Docker 5.10, 5.28; CWE-400, CWE-770</td>
+</tr>
+<tr>
+<td>Tampered or swapped images</td>
+<td>a fixed list pinned by digest; <code>--pull=never</code> during runs; downloads only by Get image</td>
+<td>SLSA; NIST SR-3, SI-7; CWE-494</td>
+</tr>
+<tr>
+<td>Injection through the request</td>
+<td>argument lists only, no shell; program by name; image id from a fixed list</td>
+<td>CWE-78, CWE-88, CWE-20</td>
+</tr>
+<tr>
+<td>Planted engine binary</td>
+<td>the engine is taken from absolute PATH folders only</td>
+<td>CWE-426</td>
+</tr>
+<tr>
+<td>Hostile output</td>
+<td>cleaned, capped (64 KiB per stream), rendered as text</td>
+<td>CWE-150, CWE-79</td>
+</tr>
+</tbody>
+</table></div>
+<p>Writing code to these standards does not make the IDE &quot;CIS-compliant&quot;; formal compliance needs an assessment.</p>
+<h2 id="4-how-to-use-it">4. How to use it</h2>
+<ol>
+<li>Install Podman (recommended: rootless) or Docker, and start it (Docker Desktop, or <code>podman machine start</code> on
+Windows and macOS).</li>
+<li>Open a folder, press the flask icon (<strong>Run and test</strong>) and choose <strong>Local container, Docker or Podman</strong>.</li>
+<li>Pick <strong>Tests</strong> and a framework, or <strong>Command</strong> and an <strong>Image</strong>. If the view says the image is not on this
+computer yet, press <strong>Get image</strong> (it downloads once).</li>
+<li>Press <strong>Run ... tests</strong> or <strong>Run command</strong>.</li>
+<li>For the chat, keep that runner selected and turn <strong>Runs</strong> on.</li>
+</ol>
+<h2 id="5-dependencies">5. Dependencies</h2>
+<p>No new crates. The Docker or Podman command line, installed by the person. Images: Red Hat UBI 9 (Python 3.12,
+Node.js 22, Go toolset, UBI base for Rust), pinned by digest on 2026-11-17. cargo audit and npm audit on 2026-11-17
+(0 vulnerabilities, run linked in section 8). Image contents are Red Hat's; check them with an image scanner (for example
+<code>trivy image &lt;ref&gt;</code>) before relying on them.</p>
+<h2 id="6-limitations-and-known-risks">6. Limitations and known risks</h2>
+<ul>
+<li><strong>Shared kernel (accepted risk):</strong> a container shares the host's kernel; a kernel or engine escape is out of
+scope. Rootless Podman limits the damage; with rootful Docker the daemon runs as root, so the IDE never passes
+privileged flags or extra mounts.</li>
+<li><strong>The Rust image is built from UBI packages</strong> that are not pinned one by one (<code>dnf install rust-toolset</code>), so two
+builds can differ. The base image is pinned.</li>
+<li><strong>No network:</strong> tests that need a server or packages from the internet fail. pytest is not in the Python image;
+put it in the project's <code>.venv</code> (copied into the container) or use unittest.</li>
+<li>Cargo has no access to the person's <code>~/.cargo</code> registry in the container: projects with dependencies need them
+vendored (<code>cargo vendor</code>).</li>
+<li>The build cache keeps built dependencies between runs; the project's own crate or package is rebuilt each run
+(each run works on a fresh copy).</li>
+<li>Images are multi-architecture (amd64, arm64, s390x, ppc64le).</li>
+</ul>
+<h2 id="7-troubleshooting">7. Troubleshooting</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Cause and fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;install Podman or Docker to use containers&quot;</td>
+<td>neither is on PATH; install one</td>
+</tr>
+<tr>
+<td>&quot;Docker is installed but not running ...&quot;</td>
+<td>start Docker Desktop or the service</td>
+</tr>
+<tr>
+<td>&quot;Podman is installed but does not answer ...&quot;</td>
+<td><code>podman machine start</code> (Windows, macOS)</td>
+</tr>
+<tr>
+<td>&quot;the ... image is not on this computer yet; press Get image first&quot;</td>
+<td>press <strong>Get image</strong></td>
+</tr>
+<tr>
+<td>&quot;the image could not be downloaded ...&quot; / &quot;... built ...&quot;</td>
+<td>check the network or proxy; for the Rust image the UBI repositories must be reachable</td>
+</tr>
+<tr>
+<td>Result &quot;the container could not be started&quot; (exit 125)</td>
+<td>the engine refused (for example a cgroup limit not supported on this host)</td>
+</tr>
+<tr>
+<td>Result &quot;the program is not in this image&quot; (exit 127)</td>
+<td>pick another image for the command</td>
+</tr>
+<tr>
+<td>&quot;pick an image from the list&quot;</td>
+<td>only the four listed images can be used</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-test-evidence">8. Test evidence</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Where</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_140846Z_windows-containers_8bba2b4/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-17_140846Z_windows-containers_8bba2b4</a></td>
+<td>PC, Docker Desktop 29.9.2</td>
+<td>pass: core 67 + 5 + 2; Get image for all four (Rust built); 12/12 container checks</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_140706Z_local-containers_104f232/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-17_140706Z_local-containers_104f232</a></td>
+<td>cloud, Docker</td>
+<td>pass: 11 passed, Rust skipped (no network for the build here)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_140653Z_core_104f232/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-17_140653Z_core_104f232</a></td>
+<td>cloud</td>
+<td>pass: fmt, clippy, unit tests (locked-down arguments, pinned images)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_140741Z_windows-cross_104f232/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-17_140741Z_windows-cross_104f232</a></td>
+<td>cloud</td>
+<td>pass: clippy for the Windows target</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_140739Z_shell_104f232/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-17_140739Z_shell_104f232</a></td>
+<td>cloud</td>
+<td>pass: Tauri shell fmt and clippy</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_140743Z_ui-smoke_104f232/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-17_140743Z_ui-smoke_104f232</a></td>
+<td>cloud</td>
+<td>pass: UI smoke 81/81 (runner list, Get image, image sent with the run)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_140753Z_security-scan_104f232/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-17_140753Z_security-scan_104f232</a></td>
+<td>cloud</td>
+<td>pass: cargo audit and npm audit, 0 vulnerabilities</td>
+</tr>
+</tbody>
+</table></div>
+
+</article>
+<p class="page-source">This is the document <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/docs/features/container-runner.md"><code>docs/features/container-runner.md</code></a> of the repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/features/community-panel.html"><span>Previous</span>Community panel (CSH-23)</a><a class="pager-next" href="../../reference/features/context-ring.html"><span>Next</span>Context ring and fit prediction in Chat (HX-13)</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-overview">1. Overview</a></li><li class="toc-l2"><a href="#2-how-it-works">2. How it works</a></li><li class="toc-l2"><a href="#3-how-it-is-secure">3. How it is secure</a></li><li class="toc-l2"><a href="#4-how-to-use-it">4. How to use it</a></li><li class="toc-l2"><a href="#5-dependencies">5. Dependencies</a></li><li class="toc-l2"><a href="#6-limitations-and-known-risks">6. Limitations and known risks</a></li><li class="toc-l2"><a href="#7-troubleshooting">7. Troubleshooting</a></li><li class="toc-l2"><a href="#8-test-evidence">8. Test evidence</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>1ba38af</code> of 2026-12-22.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../reference/index.html">Repository documents</a><a href="../../reference/changelog.html">Changelog</a><a href="../../reference/security-log.html">Security log</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

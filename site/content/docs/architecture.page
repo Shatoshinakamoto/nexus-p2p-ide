@@ -1,0 +1,104 @@
+---
+title: How the editor is built
+description: The four parts of NEXUS P2P IDE, what each may do, and how a click becomes a change on your disk.
+group: Start here
+order: 10
+status: tested
+status_note: The window was clicked through on Windows and on Linux. It was never started on macOS.
+ref: docs/features/editor-shell.md, docs/files/app-data.md, docs/features/extensions.md
+flow: tauri-ipc-allowlist
+tutorial: build-and-open
+---
+# How the editor is built
+
+:::plain Four parts with four jobs
+Think of a restaurant. Guests sit in the dining room and point at the menu. A waiter takes only orders that are on the menu. The kitchen does the work and is the only place with knives and fire. A guest cook may help, but in a room of his own.
+
+In this editor the dining room is the window, the waiter is the shell, the kitchen is the core, and the guest cooks are extensions.
+:::
+
+## The four parts
+
+| Part | What it is | What it may do | What it may not do |
+|---|---|---|---|
+| Window | A web page inside the app, made with React. The text editor in it is Monaco, a component made by Microsoft. | Draw the views, take your typing and clicks, ask the shell for work | Open a file by itself, read a saved key, call a gateway on the internet |
+| Shell | A small Rust program made with Tauri, a kit that joins a web page and a native program | Open the window and the system's folder dialog, run the commands on one fixed list | Run a command that is not on the list |
+| Core | A Rust library without any window | Read and write files, talk to gateways, run tests, check every path and size | Show anything, or act without being called |
+| Extensions | Add-ons that you install. Themes and grammars are only files. Some add-ons run code: in a web worker (a background thread of the page) or in Node.js, a separate program | Depends on the kind, see [Extensions](extensions.html) | Install themselves. An add-on in the worker reaches the internet only after you allow it |
+
+A gateway is a server that gives you access to AI models. It is not part of the editor. You add one yourself.
+
+The Node part is optional. It is a download of about 90 MB, exists only for Windows and Linux on 64-bit Intel and AMD processors, and starts only after you say that you trust the folder. It then runs with your own rights, so it is a separate process but not a locked room.
+
+## What happens when you press Accept
+
+An AI assistant proposes a change, and you press [[Accept and save]]. The click travels through three of the four parts:
+
+```mermaid alt="A click on Accept goes from the window to the shell and then to the core. The core checks the path and the version. If all is well the file on disk is replaced and the tab reloads. If not, nothing is written."
+flowchart LR
+  A["You press Accept and save"] --> W["Window: sends the command and the file name"]
+  W --> S["Shell: runs only commands on its list"]
+  S --> C["Core: is the path inside the folder, and is the file on disk unchanged?"]
+  C -->|"yes"| D["Disk: the new file is swapped in"]
+  C -->|"no"| N["Nothing is written, the change keeps waiting"]
+  D --> R["Window: the tab reloads"]
+```
+
+1. The window sends the name of the command and the path of the file inside your folder. It does not send the text. The core already holds the proposal.
+2. The shell looks up the open folder. The window knows the folder's name but not its full path, unless you turn on Node extensions.
+3. The core checks that no other agent has claimed the file, that the path stays inside the folder, and that the file on disk is still the one the assistant read. It compares a SHA-256 value, a code made from the content.
+4. The core writes the new text to a temporary file beside the old one and then swaps the two.
+5. The window reloads the tab. If you have unsaved text in that tab, it keeps your text and shows a bar instead.
+
+If a check fails, nothing is written and the proposal stays in the list. [Review a proposed change](reviewing-changes.html) explains the messages.
+
+## Where your data is
+
+Your project stays where it is. The editor keeps its own files in one folder for each user:
+
+| System | Folder |
+|---|---|
+| Windows | `%APPDATA%\org.p2p-ai.ide\` |
+| macOS | `~/Library/Application Support/org.p2p-ai.ide/` |
+| Linux | `~/.local/share/org.p2p-ai.ide/` |
+
+- The list of gateways, routing choices and links to gateway projects are JSON files there.
+- Saved chats are in `chats`, one folder for each project folder.
+- Notes about a repository are in `repo-memory`, installed extensions in `extensions`.
+- Copies of a project for a second agent are in `agent-worktrees`. They can hold work that exists nowhere else, so look there before you delete the folder.
+- The web view, the part that draws the window, keeps a cache and the colour theme. On Linux they are in this folder too, on Windows in the folder of the same name under `%LOCALAPPDATA%`.
+
+Keys for gateways are not in these files. They are in the key store of your system: Windows Credential Manager, the macOS Keychain or the Secret Service on Linux. See [Keys and privacy](keys-and-privacy.html).
+
+:::secure What keeps the parts apart
+- All commands stand in one list in the source code. A name that is not on it cannot run. The list does not ask you: the page may use every command on it.
+- The page has only the basic set of Tauri's own functions. Dialogs for files and folders are opened by the shell.
+- The page's rules allow connections only to the app itself and to programs on this computer (127.0.0.1).
+- The core treats each path from the window as untrusted (CWE-22) and does not write to a file that is itself a link (CWE-59).
+- Error messages about your files are short and fixed. They hold no full path and no file text (CWE-209).
+:::
+
+:::honest What this design does not do
+- The editor is not a sandbox for you or for your own programs. It runs with your rights.
+- A Node extension can do what you can do on this computer.
+- On macOS nobody has started the app yet.
+- There is no published release of the editor. You build it from source.
+- The core holds some modules that no part of the app uses yet. They are listed under [Built, not connected](built-not-connected.html).
+:::
+
+## Licence
+
+The editor is under the Apache License 2.0: you may use, change and share it, also at work, if you keep the notices. The text is in [LICENSE](repo:LICENSE), the credits are in [NOTICE](repo:NOTICE). Parts made by others keep their own licences, see [third-party notices](doc:docs/files/third-party-notices.md).
+
+:::code Where it is in the code
+- Window: [app/src/App.tsx](repo:app/src/App.tsx), all calls to Rust in [app/src/ipc.ts](repo:app/src/ipc.ts)
+- Shell: [app/src-tauri/src/main.rs](repo:app/src-tauri/src/main.rs) with the list of commands, rules for the page in [tauri.conf.json](repo:app/src-tauri/tauri.conf.json)
+- Core: [core/src/lib.rs](repo:core/src/lib.rs), files in [workspace.rs](repo:core/src/workspace.rs)
+- Extensions: worker in [extHostWorker.ts](repo:app/src/extHostWorker.ts), Node server in [node_host.rs](repo:core/src/node_host.rs)
+:::
+
+## Next
+
+- [Open a folder, edit, search and save](editing.html)
+- [The command list as a picture](../visuals/index.html#flow-tauri-ipc-allowlist)
+- [What protects you, and what does not](safety.html)
