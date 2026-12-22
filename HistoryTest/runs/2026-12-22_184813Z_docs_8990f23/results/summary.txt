@@ -1,0 +1,11 @@
+id: 2026-12-22_184813Z_docs_8990f23
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 0.8
+commit: 8990f23a1b087261da271a979abbae1dbbe1e8f7
+machine: cloud
