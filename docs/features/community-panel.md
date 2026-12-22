@@ -173,4 +173,4 @@ Publishing: `core/tests/community_publish.rs` (path escapes, links, option-like 
 never ends or lies, a missed secret, listing), lib tests in `core/src/community_publish.rs`, nine ui-smoke checks, and
 `real_nexus_share_end_to_end` with the real `nexus-share` and a real Go gateway hub on loopback:
 `NEXUS_SHARE_BIN=/path/to/nexus-share cargo test --test community_publish -- --ignored` (add `HUB_PORT` and `HUB_KEY`
-for the hub part). Run folder: HistoryTest, area `community`, 2026-12-22.
+for the hub part). [2026-12-22_080046Z_community_62e10d9](../../HistoryTest/runs/2026-12-22_080046Z_community_62e10d9/RUN.md).

@@ -9,7 +9,7 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 - **Affected:** `core/src/community_publish.rs`, `core/src/community.rs`, `core/src/lib.rs`, `app/src-tauri/src/community_publish.rs`, `app/src-tauri/src/main.rs`, `app/src/components/PublishPanel.tsx`, `app/src/components/CommunityPanel.tsx`, `app/src/ipc.ts`.
 - **What changed:** see `docs/features/community-panel.md`.
 - **Why it is secure now:** nothing is final before the person confirms a review of exactly that package, and nothing is sent before a separate click that names the gateway. Accepted risks: secret detection works on patterns and cannot be complete; a draft left by a forced exit is removed only after 24 hours; on Windows the program's file rights are not checked. Formal compliance needs an assessment.
-- **Verification:** Run folder: HistoryTest, area `community`, 2026-12-22.
+- **Verification:** full ci.yml replay green (core 480, shell 5, webview 19, UI smoke 187/187, npm audit gate, cargo audit without vulnerabilities) and the publish tests with the real `nexus-share` and a real Go hub 9/9. `HistoryTest/runs/2026-12-22_080046Z_community_62e10d9/`.
 
 ## 2026-12-22 — Secret redactor could panic on long multi-byte text
 - **Type:** patch

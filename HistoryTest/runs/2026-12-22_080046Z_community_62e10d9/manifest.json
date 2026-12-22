@@ -1,0 +1,70 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "33bcdfd90c1f0ed2a83fe039d2c3a94cf78083431238e4711412c70e784fb394",
+   "size": 2544
+  },
+  "artifacts/real.sh": {
+   "sha256": "0c6f3fa791166c1e5cfd5d7e02b67f806fbd7dcdd966bb7f17e849ff6c550511",
+   "size": 848
+  },
+  "artifacts/replay.sh": {
+   "sha256": "8171cbe3ca355a61b65b490cd248f84b3f6417089923bacebffaa18880c8fed5",
+   "size": 1051
+  },
+  "command.txt": {
+   "sha256": "08609c9afdd54dc1b1397f98228f1beee7ec30d43d438dd2fb64bf1bff487b31",
+   "size": 92
+  },
+  "environment.md": {
+   "sha256": "def5c43b3e417c89b11c155e1306f7f6e9326333d0734639f61395c98ebea588",
+   "size": 400
+  },
+  "logs/output.log": {
+   "sha256": "4b319e1afdab57f026a65d83defba60b4ab8f028d10bf6bd9e3c3f0a5aceaf0c",
+   "size": 160088
+  },
+  "results/summary.txt": {
+   "sha256": "2de73a8ae8d7c9f611c3bbead552496d0808f4f2229770ec4427afb5a8a56fce",
+   "size": 260
+  }
+ },
+ "previous": {
+  "manifest_sha256": "dcbb063270d71bfbba8b72c1d23d4ab1c21beb1308bce9feca7ee4a2ea572684",
+  "run_id": "2026-12-22_055950Z_community_ab12117"
+ },
+ "run": {
+  "area": "community",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "62e10d9080949a1732cc8b235964d93edd7ee89e",
+  "count_unit": "",
+  "date_utc": "2026-12-22T08:00:46Z",
+  "dirty": true,
+  "duration_s": 103.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_080046Z_community_62e10d9",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 700,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 26
+   }
+  },
+  "requested_by": "Community sharing hub (CSH-23 publish)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "CSH-23 publish from the workspace: ci.yml replay, real nexus-share and real Go hub",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
