@@ -2,6 +2,14 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-22 - LTX concepts plan: Sana measured against SD-Turbo (copy refreshed)
+
+### Changed
+- `docs/roadmap/LTX-CONCEPTS-PLAN.md`: refreshed from the nexus-engine master, now 58 rows. Rows LTX-E28 to
+  LTX-E30 (smaller load, sliced attention, planner hook) are built in nexus-engine. New section 4.5.2 with the first
+  step of LTX-E31: at 1,024 pixels Sana-Sprint needs 28 s and SD-Turbo 46 s on a processor, equal at 512. New row
+  LTX-E32: a faster convolution kernel for SD-Turbo. The conflict mender passed on Windows. Docs only: no code change.
+
 ## 2026-12-22 - Ideas plan refreshed: how NEXUS would open a Windows build of the Kairos fork (FQK-43)
 
 ### Changed
