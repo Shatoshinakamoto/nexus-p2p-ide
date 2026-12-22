@@ -16,6 +16,8 @@ import { Blocks, Boxes, Share2, FlaskConical, KanbanSquare, Files, FolderOpen, G
 import { agentWorktreeOpen, gatewaysList, pickFolder, workspaceInfo, type GatewayList, type ScmDiff, type Switches, type WorkspaceInfo } from "./ipc.ts";
 import { SourceControlView } from "./components/SourceControlView.tsx";
 import { RunView } from "./components/RunView.tsx";
+import { TestRail } from "./components/TestRail.tsx";
+import type { RailRun } from "./lib/testRail.ts";
 import { MissionsView } from "./components/MissionsView.tsx";
 import { Explorer } from "./components/Explorer.tsx";
 import { SearchView } from "./components/SearchView.tsx";
@@ -58,6 +60,8 @@ export function App() {
   const [runner, setRunner] = useState("gateway");
   // The container image for commands (phase I5d), shared by Run and test and the chat's runs.
   const [runImage, setRunImage] = useState("python");
+  // The tests of the last run started in Run and test, listed beside the editor while it goes on (SHP-8).
+  const [rail, setRail] = useState<RailRun | null>(null);
   const [activeRel, setActiveRel] = useState<string | null>(null);
   const [cursor, setCursor] = useState({ line: 1, col: 1, language: "plaintext" });
   const [notice, setNotice] = useState("");
@@ -96,6 +100,7 @@ export function App() {
     editor.current?.reset();
     setReview(null);
     setScmDiffView(null);
+    setRail(null);
     setWs(info);
     setWsGen((g) => g + 1);
     setView("explorer");
@@ -192,7 +197,7 @@ export function App() {
             ) : null}
             {ws ? (
               <div key={`run-${wsGen}`} className={view === "run" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
-                <RunView runner={runner} onRunner={setRunner} image={runImage} onImage={setRunImage} onNotice={onNotice} onOpenMissions={() => setView("missions")} visible={view === "run"} gatewayId={activeGateway?.id ?? null} />
+                <RunView runner={runner} onRunner={setRunner} image={runImage} onImage={setRunImage} onNotice={onNotice} onOpenMissions={() => setView("missions")} visible={view === "run"} gatewayId={activeGateway?.id ?? null} onRail={setRail} />
               </div>
             ) : null}
             <div className={view === "chat" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
@@ -213,6 +218,8 @@ export function App() {
               />
             ) : null}
           </div>
+          {/* A command shows the rail only once its output names a test. */}
+          {rail && (rail.tests || rail.list.length > 0) ? <TestRail run={rail} onClose={() => setRail(null)} /> : null}
         </div>
         <ExtNetConsent />
         <StatusBar line={cursor.line} col={cursor.col} language={cursor.language} notice={notice} gateway={activeGateway} onGateway={() => setView("network")} switches={switches} onMissions={() => setView("missions")} />

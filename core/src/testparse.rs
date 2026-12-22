@@ -19,7 +19,7 @@ use crate::runner::TestSummary;
 
 const MAX_PARSE: usize = 256 << 10;
 const MAX_FAILURES: usize = 50;
-const NAME_CHARS: usize = 200;
+pub(crate) const NAME_CHARS: usize = 200;
 
 /// A framework's program and arguments, and the extra environment it runs with.
 pub type FrameworkCommand = (Vec<&'static str>, Vec<(&'static str, &'static str)>);
@@ -52,6 +52,23 @@ pub fn framework_command(framework: &str) -> Option<FrameworkCommand> {
     })
 }
 
+/// The command line for a run with a test rail (`test_rail.rs`, SHP-8): the same tests as [`framework_command`], but the
+/// framework names each test as it ends instead of printing dots. Python writes its output at once. `npm` and `make` have
+/// no such switch; what they print depends on the project.
+pub fn rail_command(framework: &str) -> Option<FrameworkCommand> {
+    let (mut argv, mut env) = framework_command(framework)?;
+    match framework {
+        "pytest" | "unittest" => {
+            argv.iter_mut().filter(|a| **a == "-q").for_each(|a| *a = "-v");
+            env.push(("PYTHONUNBUFFERED", "1"));
+        }
+        "go" => argv.insert(2, "-v"),
+        "cargo" => argv.retain(|a| *a != "--quiet"),
+        _ => {}
+    }
+    Some((argv, env))
+}
+
 /// The leading number of `s` (after spaces), if any.
 fn lead_num(s: &str) -> Option<i64> {
     let d: String = s.trim_start().chars().take_while(char::is_ascii_digit).take(12).collect();
@@ -71,8 +88,24 @@ fn pairs(s: &str) -> Vec<(i64, String)> {
 }
 
 /// A short failure name (cleaned of control characters and capped).
-fn name(s: &str) -> String {
+pub(crate) fn name(s: &str) -> String {
     s.trim().chars().filter(|c| !c.is_control()).take(NAME_CHARS).collect()
+}
+
+/// The test a line of `framework` output says has failed, if any. Shared by [`parse`] and the test rail.
+pub(crate) fn failure_line<'a>(framework: &str, l: &'a str) -> Option<&'a str> {
+    match framework {
+        "pytest" => {
+            let rest = l.strip_prefix("FAILED ").or_else(|| l.strip_prefix("ERROR "))?;
+            rest.split(" - ").next()
+        }
+        "unittest" => l.strip_prefix("FAIL: ").or_else(|| l.strip_prefix("ERROR: ")),
+        "go" => l.trim_start().strip_prefix("--- FAIL: ")?.split_whitespace().next(),
+        "cargo" => l.strip_prefix("test ").and_then(|r| r.strip_suffix(" ... FAILED")),
+        // node:test (TAP)
+        "npm" => l.trim_start().strip_prefix("not ok ").map(|r| r.split_once(" - ").map_or(r, |x| x.1)),
+        _ => None,
+    }
 }
 
 /// Reads the counts from `stdout` and `stderr` of a `framework` run, or `None` when its summary is not found.
@@ -115,8 +148,8 @@ pub fn parse(framework: &str, stdout: &str, stderr: &str) -> Option<TestSummary>
                 }
             }
             for l in &lines {
-                if let Some(rest) = l.strip_prefix("FAILED ").or_else(|| l.strip_prefix("ERROR ")) {
-                    fail(&mut t, rest.split(" - ").next().unwrap_or(""));
+                if let Some(n) = failure_line(framework, l) {
+                    fail(&mut t, n);
                 }
             }
             t.total = t.passed + t.failed + t.skipped;
@@ -145,8 +178,8 @@ pub fn parse(framework: &str, stdout: &str, stderr: &str) -> Option<TestSummary>
                 t.passed = (t.total - t.failed - t.skipped).max(0);
             }
             for l in &lines {
-                if let Some(rest) = l.strip_prefix("FAIL: ").or_else(|| l.strip_prefix("ERROR: ")) {
-                    fail(&mut t, rest);
+                if let Some(n) = failure_line(framework, l) {
+                    fail(&mut t, n);
                 }
             }
             ran.is_some()
@@ -158,8 +191,8 @@ pub fn parse(framework: &str, stdout: &str, stderr: &str) -> Option<TestSummary>
                     t.passed += 1;
                 } else if l.starts_with("FAIL ") || l.starts_with("FAIL\t") {
                     t.failed += 1;
-                } else if let Some(rest) = l.trim_start().strip_prefix("--- FAIL: ") {
-                    fail(&mut t, rest.split_whitespace().next().unwrap_or(""));
+                } else if let Some(n) = failure_line(framework, l) {
+                    fail(&mut t, n);
                 }
             }
             t.total = t.passed + t.failed;
@@ -179,8 +212,8 @@ pub fn parse(framework: &str, stdout: &str, stderr: &str) -> Option<TestSummary>
                         }
                     }
                     any = true;
-                } else if let Some(rest) = l.strip_prefix("test ").and_then(|r| r.strip_suffix(" ... FAILED")) {
-                    fail(&mut t, rest);
+                } else if let Some(n) = failure_line(framework, l) {
+                    fail(&mut t, n);
                 }
             }
             t.total = t.passed + t.failed + t.skipped;
@@ -206,8 +239,8 @@ pub fn parse(framework: &str, stdout: &str, stderr: &str) -> Option<TestSummary>
                 t.skipped = lines.iter().find_map(|l| l.strip_prefix("# skipped ").and_then(lead_num)).unwrap_or(0);
                 t.total = t.passed + t.failed + t.skipped;
                 for l in &lines {
-                    if let Some(rest) = l.trim_start().strip_prefix("not ok ") {
-                        fail(&mut t, rest.split_once(" - ").map(|x| x.1).unwrap_or(rest));
+                    if let Some(n) = failure_line(framework, l) {
+                        fail(&mut t, n);
                     }
                 }
                 true

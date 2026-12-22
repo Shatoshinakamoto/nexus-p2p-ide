@@ -33,6 +33,9 @@
 
 use crate::runner::{RunRequest, RunResult};
 use crate::store::{self, StoreError};
+#[cfg(unix)]
+use crate::test_rail::read_with;
+use crate::test_rail::Rail;
 use crate::workspace::Workspace;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -463,13 +466,7 @@ struct Launch {
     args: Vec<String>,
 }
 
-/// Runs a checked request in the Codex-style sandbox. `sandbox_exec` is [`SANDBOX_EXEC`] in the product (a parameter
-/// so the tests can drive the same code with a stand-in on any OS).
-///
-/// * `os` -- `std::env::consts::OS`; * `data_dir` -- the IDE's data folder; * `stage` -- `copying`, `running`.
-///
-/// Errors are fixed messages. The result's `place` is `this computer`.
-#[cfg(unix)]
+/// [`run_rail`] without a test rail.
 pub fn run(
     ws: &Workspace,
     req: &RunRequest,
@@ -477,6 +474,26 @@ pub fn run(
     os: &str,
     sandbox_exec: &Path,
     stage: &mut dyn FnMut(&'static str),
+) -> Result<RunResult, String> {
+    run_rail(ws, req, data_dir, os, sandbox_exec, stage, None)
+}
+
+/// Runs a checked request in the Codex-style sandbox. `sandbox_exec` is [`SANDBOX_EXEC`] in the product (a parameter
+/// so the tests can drive the same code with a stand-in on any OS).
+///
+/// * `os` -- `std::env::consts::OS`; * `data_dir` -- the IDE's data folder; * `stage` -- `copying`, `running`.
+/// * `rail` -- gets the output while the program runs (SHP-8).
+///
+/// Errors are fixed messages. The result's `place` is `this computer`.
+#[cfg(unix)]
+pub fn run_rail(
+    ws: &Workspace,
+    req: &RunRequest,
+    data_dir: &Path,
+    os: &str,
+    sandbox_exec: &Path,
+    stage: &mut dyn FnMut(&'static str),
+    rail: Option<Rail>,
 ) -> Result<RunResult, String> {
     use std::os::unix::process::CommandExt;
     use std::process::{Command, Stdio};
@@ -506,7 +523,7 @@ pub fn run(
     }
 
     let (argv, extra_env): (Vec<String>, Vec<(&str, &str)>) = if req.tool == "run_tests" {
-        let (a, e) = crate::testparse::framework_command(&req.framework).ok_or("unknown test framework")?;
+        let (a, e) = crate::runner::test_command(req, rail.is_some())?;
         (a.iter().map(|s| s.to_string()).collect(), e)
     } else {
         (req.argv.clone(), vec![])
@@ -584,8 +601,9 @@ pub fn run(
     stage("running");
     let t = Instant::now();
     let mut child = cmd.spawn().map_err(|_| "the program could not be started in the sandbox")?;
-    let out = child.stdout.take().map(|o| std::thread::spawn(move || crate::localbox::read_capped(o)));
-    let err = child.stderr.take().map(|e| std::thread::spawn(move || crate::localbox::read_capped(e)));
+    let taps = (rail.clone().map(|r| (r, 0)), rail.map(|r| (r, 1)));
+    let out = child.stdout.take().map(|o| std::thread::spawn(move || read_with(o, taps.0)));
+    let err = child.stderr.take().map(|e| std::thread::spawn(move || read_with(e, taps.1)));
     let limit = Duration::from_secs(u64::from(req.timeout_s));
     let mut timed_out = false;
     let pid = child.id() as i32;
@@ -633,13 +651,14 @@ pub fn run(
 
 /// Not built for this system (Windows: use the AppContainer runner).
 #[cfg(not(unix))]
-pub fn run(
+pub fn run_rail(
     _ws: &Workspace,
     _req: &RunRequest,
     _data_dir: &Path,
     _os: &str,
     _sandbox_exec: &Path,
     _stage: &mut dyn FnMut(&'static str),
+    _rail: Option<Rail>,
 ) -> Result<RunResult, String> {
     Err(CbError::NotHere.message().into())
 }

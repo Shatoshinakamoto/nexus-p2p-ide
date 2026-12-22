@@ -101,6 +101,7 @@ pub mod supply_chain_gate;
 pub mod swarm_arena;
 pub mod symbol_outline;
 pub mod tandemforge;
+pub mod test_rail;
 pub mod testparse;
 /// UIDE-3 & UIDE-6: Deterministic sandbox time-travel auto-bisector & zero-trust extension capability manifest.
 pub mod time_travel_bisector;

@@ -120,6 +120,13 @@ pub fn check(ws: &Workspace, input: &RunInput) -> Result<RunRequest, &'static st
     }
 }
 
+/// The command for a test run: one that names each test when a test rail listens, else the quiet one (the chat's runs,
+/// whose output goes to the model, and the examples).
+pub(crate) fn test_command(req: &RunRequest, rail: bool) -> Result<crate::testparse::FrameworkCommand, &'static str> {
+    use crate::testparse::{framework_command, rail_command};
+    if rail { rail_command(&req.framework) } else { framework_command(&req.framework) }.ok_or("unknown test framework")
+}
+
 /// Splits a typed command line into words on spaces; `"..."` keeps spaces inside one word. No other shell rules:
 /// no variables, globbing, pipes or redirection (the words go to the program as they are).
 pub fn split_words(line: &str) -> Vec<String> {

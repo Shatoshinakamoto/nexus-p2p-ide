@@ -2,6 +2,15 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-22 — Test rail reads untrusted program output while a run is going (plan SHP-8)
+- **Type:** hardening (new feature with its own controls)
+- **CVE / CWE / advisory:** none (first-party). CWE-79 (names only as React text), CWE-150 (escapes and control characters removed), CWE-400/CWE-770 (caps on line, tests, bytes, name and update rate), CWE-1333 (one pass, no regular expressions), CWE-117/CWE-532 (no output in the audit log). NIST SI-10; OWASP LLM01.
+- **Severity:** no CVSS (new feature, no known vulnerability). KEV: no.
+- **Affected:** `core/src/{test_rail,testparse,runner,localbox,localbox_win,container,codexbox}.rs`, `app/src-tauri/src/{run,agent,ade}.rs`, `app/src/components/{TestRail,RunView}.tsx`, `app/src/lib/testRail.ts`, `app/src/{App.tsx,ipc.ts}`.
+- **What changed:** see `docs/features/test-rail.md`.
+- **Why it is secure now:** the output is only counted, shortened and shown as text; it is never run, followed or given to the chat model by the rail. Accepted risk: a program under test can print fake results, so the verdict comes from the exit status alone. Formal compliance needs an assessment.
+- **Verification:** RUNSEC
+
 ## 2026-12-22 — Settings check could be bypassed with a `commondir` file; linked worktrees allowed (plan SHP-3)
 - **Type:** patch and hardening
 - **CVE / CWE / advisory:** none (first-party); CWE-829, CWE-94, CWE-346, CWE-59

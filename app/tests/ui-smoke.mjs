@@ -526,6 +526,14 @@ exports.activate = async (ctx) => {
           const cb = callbacks.get(args.onStage.id);
           ["sending", "copying", "running"].forEach((message, index) => cb({ index, message }));
           cb({ index: 3, end: true });
+          // SHP-8: the test rail. A check may hold the run open (window.__railHold) to look at it while it goes on.
+          const railCb = callbacks.get(args.onRail.id);
+          const plan = window.__rail ?? { updates: [], result: {} };
+          plan.updates.forEach((message, index) => railCb({ index, message }));
+          if (plan.hold) await new Promise((go) => { window.__railGo = go; });
+          (plan.late ?? []).forEach((message, i) => railCb({ index: plan.updates.length + i, message }));
+          if (plan.refuse) throw plan.refuse;
+          Object.assign(runResult, plan.result);
           return { ...runResult, summary: args.input.kind === "tests" ? `run_tests ${args.input.framework}` : `run_command ${args.input.argv.join(" ")}` };
         }
         case "chat_stop": return null;
@@ -1281,6 +1289,43 @@ try {
   await res.getByText(/run_command echo a b/).waitFor();
   const rs2 = window_calls(await page.evaluate(() => window.__calls), "run_start");
   check("a command is sent as words; shell signs are plain words", JSON.stringify(rs2?.input.argv) === JSON.stringify(["echo", "a b", ";", "ls", "$HOME"]), JSON.stringify(rs2?.input));
+  // SHP-8: the test rail beside the editor while a run goes on.
+  const railBox = page.getByRole("complementary", { name: "Test rail" });
+  check("a command whose output names no test opens no test rail", (await railBox.count()) === 0);
+  await page.evaluate(() => {
+    const T = (id, name, state) => ({ id, name, state });
+    window.__rail = { hold: true, result: {}, updates: [
+      { tests: [T(0, "tests/test_a.py::test_ok", "passed"), T(1, "tests/<img src=x onerror='window.__xss_rail=1'>::test_b", "passed")], passed: 2, failed: 0, skipped: 0, more: false },
+      { tests: [T(1, "tests/<img src=x onerror='window.__xss_rail=1'>::test_b", "failed"), T(2, "tests/test_c.py::test_s", "skipped")], passed: 1, failed: 1, skipped: 1, more: false }],
+      late: [{ tests: [T(3, "tests/test_d.py::test_last", "passed")], passed: 2, failed: 1, skipped: 1, more: true }] };
+  });
+  await page.getByRole("radio", { name: "Tests" }).check();
+  await page.getByRole("button", { name: "Run pytest tests" }).click();
+  await railBox.getByText("1 passed", { exact: false }).first().waitFor();
+  const railText = async () => (await railBox.innerText()).replace(/\s+/g, " ");
+  check("the rail shows passed and failed tests while the run goes on", /Running…/.test(await railText()) && /1 passed, 1 failed, 1 skipped/.test(await railText()) && (await res.count()) === 0, await railText());
+  check("a test that fails after it passed moves to the failed ones", (await railBox.getByRole("list", { name: "Failed tests" }).getByRole("listitem").count()) === 1 && (await railBox.getByRole("list", { name: /Other tests/ }).getByRole("listitem").count()) === 2);
+  check("test names are text, never HTML", (await railBox.locator("img").count()) === 0 && (await page.evaluate(() => window.__xss_rail)) === undefined && /onerror/.test(await railText()));
+  await page.evaluate(() => window.__railGo());
+  await railBox.getByText("Failed (exit code 1)").waitFor();
+  check("at the end the rail shows the verdict, the last tests and that more were printed", /2 passed, 1 failed/.test(await railText()) && /test_last/.test(await railText()) && /counts are not complete/.test(await railText()));
+  // The exit status is the verdict: failing lines with exit code 0 are a pass, and no line at all with exit code 2 is a fail.
+  await page.evaluate(() => { window.__rail = { result: { exit_code: 0, tests: null }, updates: [{ tests: [{ id: 0, name: "forged", state: "failed" }], passed: 0, failed: 1, skipped: 0, more: false }] }; });
+  await page.getByRole("button", { name: "Run pytest tests" }).click();
+  await railBox.getByText("Passed (exit code 0)").waitFor();
+  check("printed failures do not change a passing exit code", /ended with exit code 0/.test(await railText()) && /Passed \(exit code 0\)/.test(await res.innerText()));
+  await page.evaluate(() => { window.__rail = { result: { exit_code: 2 }, updates: [] }; });
+  await page.getByRole("button", { name: "Run pytest tests" }).click();
+  await railBox.getByText("Failed (exit code 2)").waitFor();
+  check("without any recognised test the exit code still decides", /No test results were recognised/.test(await railText()));
+  await page.evaluate(() => { window.__rail = { refuse: "install Podman", updates: [], result: {} }; });
+  await page.getByRole("button", { name: "Run pytest tests" }).click();
+  await railBox.getByText("Could not run: install Podman").waitFor();
+  check("a run that could not start does not leave the rail running", !/Running…/.test(await railText()));
+  await railBox.getByRole("button", { name: "Close the test rail" }).click();
+  check("the rail can be closed", (await railBox.count()) === 0);
+  await page.evaluate(() => { window.__rail = { result: { exit_code: 1, tests: { passed: 3, failed: 1, skipped: 0, total: 4, failures: ["tests/test_orders.py::test_<b>total</b>"] } }, updates: [] }; });
+  await page.getByRole("radio", { name: "Command" }).check();
   // Phase I5c: the local sandbox.
   await runnerSel.selectOption("local-os");
   await page.getByText(/your home folder hidden/).waitFor();

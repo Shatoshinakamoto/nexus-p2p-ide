@@ -117,7 +117,7 @@ pub async fn agent_send(
     let runner_name = runner.unwrap_or_else(|| "gateway".into());
     let run_target = if runs.unwrap_or(false) {
         Some(
-            run_on(&app, &state, &runner_name, image.as_deref().unwrap_or("python"))
+            run_on(&app, &state, &runner_name, image.as_deref().unwrap_or("python"), None)
                 .map_err(|e| format!("{e}, or turn Runs off"))?,
         )
     } else {

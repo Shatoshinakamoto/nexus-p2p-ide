@@ -31,7 +31,7 @@ Microsoft's own products and services.
 | **FocusQueue** (haelyra) † | No licence stated on the repository page (so: ideas only) | "Today's focus" plus one ordered queue | <https://github.com/haelyra/FocusQueue> |
 | **OpenClaw** (OpenClaw Foundation) † | MIT | Reaching agents from chat channels (planned) | <https://github.com/openclaw/openclaw> |
 | **OpenAI Codex** and **OpenCode** † | Apache-2.0 / MIT | Sandbox design and agent workflow; the Windows sandbox code vendored in P2P-AI carries its LICENSE and NOTICE | <https://github.com/openai/codex>, <https://github.com/anomalyco/opencode> |
-| **Sheprd** (Fabien Penso, sheprd-labs) | Apache-2.0 | Agent path locks with deadlock refusal (SHP-1), turn checkpoints as hidden Git refs (SHP-2), and the rest of the SHP plan (`docs/roadmap/SHEPRD-CONCEPTS-PLAN.md`); behaviour read from its public docs, ideas only, no code copied | <https://github.com/sheprd-labs/sheprd> |
+| **Sheprd** (Fabien Penso, sheprd-labs) | Apache-2.0 | Agent path locks with deadlock refusal (SHP-1), turn checkpoints as hidden Git refs (SHP-2), the test rail (SHP-8), and the rest of the SHP plan (`docs/roadmap/SHEPRD-CONCEPTS-PLAN.md`); behaviour read from its public docs, ideas only, no code copied | <https://github.com/sheprd-labs/sheprd> |
 | **Google Antigravity** † | Proprietary | Agent manager view (planned) | <https://antigravity.google/> |
 | **TandemForge** (same owner) | see its repository | Local OS sandbox ported from it (I5c), local engine pairing (I7) | <https://github.com/Shatoshinakamoto/TandemForge> |
 | **P2P-AI** (same owner) | Apache-2.0 | Gateway, discovery, missions, licence routing protocols | <https://github.com/Shatoshinakamoto/nexus-p2p-network> |

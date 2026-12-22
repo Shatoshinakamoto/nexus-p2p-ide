@@ -32,6 +32,7 @@
 //! Dependencies: windows-sys 0.61 (raw Win32 bindings from Microsoft; already in the lockfile through other
 //! crates) and `icacls.exe` from the Windows system folder.
 
+use crate::test_rail::{read_with, Rail};
 use std::ffi::OsStr;
 use std::os::windows::ffi::OsStrExt;
 use std::os::windows::io::{FromRawHandle, RawHandle};
@@ -386,12 +387,13 @@ fn pipe() -> Result<(Owned, Owned), String> {
 }
 
 /// Reads at most `MAX_STREAM` bytes from a pipe in a thread (the rest is drained).
-fn reader(h: Owned) -> std::thread::JoinHandle<(Vec<u8>, bool)> {
+/// With a test rail (`tap`) the output is also read line by line as it arrives.
+fn reader(h: Owned, tap: Option<(Rail, usize)>) -> std::thread::JoinHandle<(Vec<u8>, bool)> {
     let raw = h.0 as RawHandle;
     std::mem::forget(h);
     // SAFETY: the File takes over the handle (closed when the File drops); nothing else closes it.
     let f = unsafe { std::fs::File::from_raw_handle(raw) };
-    std::thread::spawn(move || super::read_capped(f))
+    std::thread::spawn(move || read_with(f, tap))
 }
 
 /// Starts `program` with `args` in the folder's AppContainer and a new job object, waits up to `timeout`, and
@@ -402,6 +404,7 @@ fn reader(h: Owned) -> std::thread::JoinHandle<(Vec<u8>, bool)> {
 ///
 /// Errors (fixed text): any confinement step failed, so nothing ran (the process starts suspended and is resumed
 /// only inside the job).
+#[allow(clippy::too_many_arguments)] // one call site; each is a separate part of the confinement
 pub(super) fn run_confined(
     profile: &str,
     program: &Path,
@@ -410,6 +413,7 @@ pub(super) fn run_confined(
     cwd: &Path,
     timeout: Duration,
     cpu_s: u64,
+    rail: Option<Rail>,
 ) -> Result<Outcome, String> {
     // SECURITY: only .exe files are started directly (no .bat/.cmd parsing by cmd.exe: CWE-78, CWE-88).
     if !program.is_absolute() || !program.extension().is_some_and(|e| e.eq_ignore_ascii_case("exe")) {
@@ -588,8 +592,8 @@ pub(super) fn run_confined(
     }
     // The child has its own copies now; ours must close so the readers see the end of the output.
     drop((stdin, out_w, err_w));
-    let out = reader(out_r);
-    let err = reader(err_r);
+    let out = reader(out_r, rail.clone().map(|r| (r, 0)));
+    let err = reader(err_r, rail.map(|r| (r, 1)));
     let t = Instant::now();
     // SAFETY: a valid thread handle, still suspended.
     if unsafe { ResumeThread(thread.0) } == u32::MAX {

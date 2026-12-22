@@ -2,6 +2,16 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-22 - Test rail: tests listed while a run is going (SHP-8)
+### Added
+- Run and test shows a side panel that lists each test as it passes, fails or is skipped, with counts so far
+  (`core/src/test_rail.rs`, `app/src/components/TestRail.tsx`; `run_start` takes an `onRail` channel). It reads pytest,
+  unittest, go, cargo, TAP and the marks of jest, vitest, mocha and node. The command's exit status stays the verdict.
+  Live with the local runners; the gateway sends its output at the end. [features/test-rail.md](features/test-rail.md).
+### Changed
+- Test runs started by the person use `pytest -v`, `unittest discover -v` and `go test -v`, and keep the start and the end
+  of long output instead of only the start.
+
 ## 2026-12-22 - Checkpoints leave likely secrets out and restore never loses an unsaved file (SHP-2)
 ### Added
 - Untracked files whose names look like secrets (`.env`, private keys, credentials files; list in

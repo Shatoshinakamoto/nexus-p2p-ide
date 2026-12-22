@@ -294,14 +294,20 @@ export interface RunResult {
 }
 /** The test frameworks the sandbox knows (the same list as the gateway's run_tests). */
 export const FRAMEWORKS = ["cargo", "go", "make", "npm", "pytest", "unittest"] as const;
+/** One test of a run. A later update with the same id replaces its state. `name` is program output: untrusted text. */
+export interface RailTest { id: number; name: string; state: "passed" | "failed" | "skipped" }
+/** The test rail (SHP-8): tests that ended since the last update, and the counts so far; `more`: a limit was reached. */
+export interface RailUpdate { tests: RailTest[]; passed: number; failed: number; skipped: number; more: boolean }
 /**
  * Runs tests or a command for the person on `runner` (`gateway` in phase I5b). `onStage` gets `sending`, `copying`
- * and `running` as each stage starts.
+ * and `running` as each stage starts; `onRail` the tests as they end (it informs only: the exit status is the verdict).
  */
-export async function runStart(runner: string, input: RunInput, onStage: (s: string) => void, image = "python"): Promise<RunResult> {
+export async function runStart(runner: string, input: RunInput, onStage: (s: string) => void, image = "python", onRail: (u: RailUpdate) => void = () => undefined): Promise<RunResult> {
   const ch = new Channel<string>();
   ch.onmessage = onStage;
-  return call<RunResult>("run_start", { runner, input, image, onStage: ch });
+  const rail = new Channel<RailUpdate>();
+  rail.onmessage = onRail;
+  return call<RunResult>("run_start", { runner, input, image, onStage: ch, onRail: rail });
 }
 /** A container image from the core's fixed, digest-pinned list (phase I5d); `get` says what Get image does. */
 export interface ImageView { id: string; label: string; present: boolean; get: "pull" | "build" }
