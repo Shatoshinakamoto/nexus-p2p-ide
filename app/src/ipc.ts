@@ -507,7 +507,7 @@ export const checkpointAutoSet = (on: boolean) => call<boolean>("checkpoint_auto
 // ---- Agent worktrees (SHP-3): src-tauri/src/worktrees.rs, docs/features/agent-worktrees.md
 
 /** One worktree the app made for an agent. `missing`: its folder is gone; `damaged`: it is something else now. */
-export interface AgentWorktree { id: string; agent: string; branch: string; created_ms: number; state: "ready" | "missing" | "damaged"; current: boolean }
+export interface AgentWorktree { id: string; agent: string; branch: string; created_ms: number; state: "ready" | "missing" | "damaged" | "leftover"; current: boolean }
 /** What removing a worktree would lose (names and commit texts are untrusted: render as text). Lists are cut, totals are not. */
 export interface WorktreeReport {
   id: string; branch: string; changed: string[]; changed_total: number; ignored: string[]; ignored_total: number;

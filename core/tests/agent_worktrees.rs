@@ -17,10 +17,16 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+/// The path without Windows' `\\?\` form, which git does not take (the temporary folder here is canonical).
+fn plain(p: &Path) -> String {
+    let s = p.to_str().unwrap();
+    s.strip_prefix(r"\\?\").unwrap_or(s).to_string()
+}
+
 fn git(dir: &Path, args: &[&str]) -> String {
     let o = Command::new("git")
         .arg("-C")
-        .arg(dir)
+        .arg(plain(dir))
         .args(["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false"])
         .args(args)
         .output()
@@ -54,6 +60,8 @@ impl Env {
         git(d, &["init", "-q", "-b", "main"]);
         git(d, &["config", "user.name", "Test"]);
         git(d, &["config", "user.email", "test@example.invalid"]);
+        // The tests compare file bytes; Git for Windows would otherwise check files out with CRLF.
+        git(d, &["config", "core.autocrlf", "false"]);
         fs::write(d.join("src/a.txt"), "one\n").unwrap();
         fs::write(d.join(".gitignore"), "*.log\nbuild/\n").unwrap();
         git(d, &["add", "."]);
@@ -299,7 +307,7 @@ fn only_worktrees_the_app_recorded_are_touched() {
     let base = path.parent().unwrap().to_path_buf();
     // The person's own worktree, even placed among the app's: no record, so it is neither listed nor removed.
     let own = base.join("own-00000000");
-    git(&e.main, &["worktree", "add", "-q", "-b", "own", own.to_str().unwrap()]);
+    git(&e.main, &["worktree", "add", "-q", "-b", "own", &plain(&own)]);
     assert_eq!(e.wt().list().len(), 1);
     assert_eq!(e.wt().remove("own-00000000", None, true), Err(WorktreeError::NotOurs));
     for bad in ["", "..", "../repo", "mine", "a/b-00000000", "-x-00000000", "x-0000000G", &"a".repeat(80)] {
@@ -319,8 +327,16 @@ fn only_worktrees_the_app_recorded_are_touched() {
     fs::remove_dir_all(&path).unwrap();
     fs::create_dir_all(&path).unwrap();
     fs::write(path.join("keep.txt"), "mine").unwrap();
+    // With no `.git` entry it is what an interrupted removal leaves: listed in full, removed only with that token.
+    assert_eq!(e.wt().list()[0].state, State::Leftover);
+    assert_eq!(e.wt().remove(&id, None, true), Err(WorktreeError::NotConfirmed));
+    assert!(path.join("keep.txt").exists());
+    // With a `.git` entry that is not this repository's worktree it stays untouched.
+    fs::write(path.join(".git"), "gitdir: /nowhere\n").unwrap();
     assert_eq!(e.wt().list()[0].state, State::Damaged);
+    assert_eq!(e.wt().report(&id).err(), Some(WorktreeError::Damaged));
     assert_eq!(e.wt().remove(&id, None, true), Err(WorktreeError::Damaged));
+    assert!(path.join("keep.txt").exists());
     #[cfg(unix)]
     {
         fs::remove_dir_all(&path).unwrap();
@@ -491,4 +507,79 @@ fn hostile_plans_are_refused_and_damaged_files_do_not_hide_others() {
     fs::write(&good_file, good.replace(&ms[..6], "100000")).unwrap();
     assert!(p.all().is_empty());
     assert!(!good_file.exists(), "and their file is cleaned up");
+}
+
+/// PC check SHP-PC-3, bug 2: on Windows a removal that met an open file left the folder without its `.git` link and
+/// without git's registration, and the app then refused to touch it. The same state is made by hand here.
+#[test]
+fn what_an_interrupted_removal_left_can_be_finished() {
+    let e = Env::new();
+    let (id, path) = e.make("stuck");
+    fs::write(path.join("src/new.txt"), "work").unwrap();
+    git(&path, &["add", "-A"]);
+    git(&path, &["commit", "-q", "-m", "kept on the branch"]);
+    fs::write(path.join("open.txt"), "held open").unwrap();
+    fs::create_dir_all(path.join("deep/er")).unwrap();
+    fs::write(path.join("deep/er/x.txt"), "x").unwrap();
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(&e.main, path.join("link")).unwrap();
+    // What git had done before it stopped: the link file and the registration are gone, some files remain.
+    fs::remove_file(path.join(".git")).unwrap();
+    fs::remove_file(path.join("src/a.txt")).unwrap();
+    git(&e.main, &["worktree", "prune"]);
+    assert_eq!(git(&e.main, &["worktree", "list"]).lines().count(), 1);
+
+    let v = &e.wt().list()[0];
+    assert_eq!(v.state, State::Leftover);
+    assert_eq!(e.wt().folder_of(&id), Err(WorktreeError::Damaged), "it cannot be opened as a workspace");
+    let r = e.wt().report(&id).unwrap();
+    assert!(r.loses_something());
+    assert!(r.changed.contains(&"open.txt".to_string()) && r.changed.contains(&"deep/er/x.txt".to_string()), "{r:?}");
+    assert_eq!(r.commits_total, 1, "the branch's commit is still reported");
+    assert_eq!(e.wt().remove(&id, None, false), Err(WorktreeError::NotConfirmed));
+    // The list changed since the person looked: refused, nothing deleted.
+    fs::write(path.join("late.txt"), "late").unwrap();
+    assert_eq!(e.wt().remove(&id, Some(&r.token), false), Err(WorktreeError::NotConfirmed));
+    assert!(path.join("open.txt").exists());
+    let r = e.wt().report(&id).unwrap();
+    assert_eq!(e.wt().remove(&id, Some(&r.token), false), Ok(false));
+    assert!(!path.exists());
+    assert!(e.main.join("src/a.txt").exists(), "SECURITY: a link inside is removed, never followed");
+    assert!(e.wt().list().is_empty());
+    assert_eq!(git(&e.main, &["log", "-1", "--format=%s", "agent/stuck"]), "kept on the branch");
+}
+
+/// The folder is moved aside and back before git removes anything; when that cannot be done, nothing changes.
+#[test]
+fn a_folder_that_cannot_be_moved_is_not_half_removed() {
+    let e = Env::new();
+    let (id, path) = e.make("busy");
+    // Stands in for "a program holds a file open" (Windows), which cannot be made on every system: the sibling
+    // name the check moves to is taken, so the check fails before git runs.
+    let aside = path.parent().unwrap().join(format!("{id}.leaving"));
+    fs::create_dir_all(&aside).unwrap();
+    assert_eq!(e.wt().remove(&id, None, false), Err(WorktreeError::Io));
+    assert!(path.join(".git").exists() && path.join("src/a.txt").exists(), "untouched");
+    assert_eq!(e.wt().list()[0].state, State::Ready);
+    fs::remove_dir(&aside).unwrap();
+    assert_eq!(e.wt().remove(&id, None, false), Ok(false));
+    assert!(!path.exists() && !aside.exists());
+}
+
+/// PC check SHP-PC-3, bug 1: a file whose path is longer than 260 characters.
+#[test]
+fn a_worktree_with_a_very_long_path_is_made_reported_and_removed() {
+    let e = Env::new();
+    let long = (0..6).map(|i| format!("{}{i}", "d".repeat(48))).collect::<Vec<_>>().join("/");
+    fs::create_dir_all(e.main.join(&long)).unwrap();
+    fs::write(e.main.join(&long).join("f.txt"), "deep\n").unwrap();
+    git(&e.main, &["-c", "core.longpaths=true", "add", "-A"]);
+    git(&e.main, &["-c", "core.longpaths=true", "commit", "-q", "-m", "long"]);
+    let (id, path) = e.make("long");
+    assert_eq!(fs::read_to_string(path.join(&long).join("f.txt")).unwrap(), "deep\n");
+    fs::write(path.join(&long).join("g.txt"), "new").unwrap();
+    let r = e.wt().report(&id).unwrap();
+    assert_eq!(r.changed_total, 1);
+    assert_eq!(e.wt().remove(&id, Some(&r.token), true), Ok(true));
+    assert!(!path.exists());
 }
