@@ -194,13 +194,14 @@ export function App() {
           </aside>
           <div className="relative flex min-h-0 min-w-0 flex-1">
             <Editor ref={editor} onActiveChange={onActive} onCursor={onCursor} onNotice={onNotice} />
-            {review ? <DiffReview change={review.change} onAccept={review.accept} onReject={review.reject} onClose={() => setReview(null)} /> : null}
+            {review ? <DiffReview change={review.change} onAccept={review.accept} onReject={review.reject} onClose={() => setReview(null)} onNotice={onNotice} /> : null}
             {scmDiffView ? (
               <DiffReview
                 change={{ rel: scmDiffView.rel, before: scmDiffView.before, after: scmDiffView.after, created: scmDiffView.before === "" }}
                 title={scmDiffView.deleted ? "Deleted: " : "Changes since the last commit: "}
                 legend="left: last commit · right: on disk (view only)"
                 onClose={() => setScmDiffView(null)}
+                onNotice={onNotice}
               />
             ) : null}
           </div>

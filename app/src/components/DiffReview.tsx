@@ -7,13 +7,17 @@
  * Control view's diff of a changed file against the last commit, with its own labels.
  * Trust boundary: both texts are untrusted (file content and model output). Monaco renders them as text in
  * read-only models; links are off; nothing in them is run (CWE-79, OWASP LLM01/LLM06).
+ * SHP-6 (docs/features/review-notes.md): a Review notes panel beside the diff takes numbered notes on lines or the
+ * whole file; a click on a line of either side picks it (left: removed or unchanged, right: added or unchanged). The
+ * quoted line is read from the same read-only models and rendered as text only (CWE-79).
  * Dependencies: monaco-editor (already loaded by monaco.ts).
  */
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, X } from "lucide-react";
 import { monaco } from "../monaco.ts";
 import { languageFor } from "../lib/paths.ts";
-import type { ChangeText } from "../ipc.ts";
+import type { ChangeText, NoteSide } from "../ipc.ts";
+import { ReviewNotesPanel, type PickedLine } from "./ReviewNotesPanel.tsx";
 
 interface Props {
   change: ChangeText;
@@ -24,10 +28,18 @@ interface Props {
   /** Title prefix and the left/right legend; defaults describe a proposed change. */
   title?: string;
   legend?: string;
+  onNotice?: (m: string) => void;
 }
 
-export function DiffReview({ change, onAccept, onReject, onClose, title, legend }: Props) {
+export function DiffReview({ change, onAccept, onReject, onClose, title, legend, onNotice }: Props) {
   const host = useRef<HTMLDivElement>(null);
+  // SHP-6: the read-only models (for quoting a line) and the line the person last clicked.
+  const models = useRef<{ before: string[]; after: string[] }>({ before: [], after: [] });
+  const [picked, setPicked] = useState<PickedLine | null>(null);
+  const quoteOf = useCallback((line: number, side: NoteSide) => {
+    const lines = side === "removed" ? models.current.before : models.current.after;
+    return lines[line - 1] ?? "";
+  }, []);
 
   useEffect(() => {
     if (!host.current) return;
@@ -46,7 +58,26 @@ export function DiffReview({ change, onAccept, onReject, onClose, title, legend 
       fontSize: 13,
     });
     diff.setModel({ original, modified });
+    models.current = { before: change.before.split(/\r?\n/), after: change.after.split(/\r?\n/) };
+    setPicked(null);
+    // SHP-6: a click on a line picks it for a note. A line inside a change is "removed" (left) or "added" (right);
+    // any other line is "unchanged", numbered on the right side as the prompt shows it.
+    const inChange = (line: number, left: boolean) => (diff.getLineChanges() ?? []).some((c) => {
+      const [a, b] = left ? [c.originalStartLineNumber, c.originalEndLineNumber] : [c.modifiedStartLineNumber, c.modifiedEndLineNumber];
+      return b > 0 && line >= a && line <= b;
+    });
+    const subs = [
+      diff.getModifiedEditor().onMouseDown((e) => {
+        const line = e.target.position?.lineNumber;
+        if (line) setPicked({ line, side: inChange(line, false) ? "added" : "unchanged" });
+      }),
+      diff.getOriginalEditor().onMouseDown((e) => {
+        const line = e.target.position?.lineNumber;
+        if (line && inChange(line, true)) setPicked({ line, side: "removed" });
+      }),
+    ];
     return () => {
+      subs.forEach((d) => d.dispose());
       diff.dispose();
       original.dispose();
       modified.dispose();
@@ -63,7 +94,10 @@ export function DiffReview({ change, onAccept, onReject, onClose, title, legend 
         {onReject ? <button type="button" onClick={onReject} className="flex items-center gap-1 rounded border border-ide-line px-3 py-1"><X size={14} aria-hidden />Reject</button> : null}
         <button type="button" onClick={onClose} className="rounded px-2 py-1 hover:bg-ide-hover">Close</button>
       </div>
-      <div ref={host} aria-label="Diff" className="min-h-0 flex-1" />
+      <div className="flex min-h-0 flex-1">
+        <div ref={host} aria-label="Diff" className="min-h-0 min-w-0 flex-1" />
+        <ReviewNotesPanel path={change.rel} picked={picked} quoteOf={quoteOf} onNotice={onNotice} />
+      </div>
     </div>
   );
 }
