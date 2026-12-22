@@ -15,7 +15,7 @@ Privileges: none. Run it as an ordinary user. It only reads files of the reposit
 
 | Option | Argument | Default | What it does | Security note |
 |---|---|---|---|---|
-| `--strict` | none | off | Also fails when an older illustration that was never checked against the code is still on the page. | Use it once the last one is gone. |
+| `--strict` | none | off | Also fails when an older illustration that was never checked against the code is still on the page. | `check.mjs` always uses it. |
 | `--json` | none | off | Prints the result as JSON: `problems` (`id`, `msg`), `checked` (ids), `legacy` (ids). | Output only. |
 | `--only` | a flow id: lower-case letters, digits and dashes | all flows | Checks one flow file. Cannot be combined with `--strict`. | The id is matched against a pattern before use (CWE-20). |
 
