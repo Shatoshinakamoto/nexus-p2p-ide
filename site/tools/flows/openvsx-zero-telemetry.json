@@ -1,0 +1,44 @@
+{
+  "id": "openvsx-zero-telemetry",
+  "order": 12,
+  "title": "Extensions are looked up only at Open VSX",
+  "summary": "Extension searches, details and downloads go to Open VSX, an open registry for VS Code extensions. The IDE does not ask the Visual Studio Marketplace. The only other way to add an extension is a file from your disk.",
+  "cat": "extensions",
+  "status": "on",
+  "statusNote": "No switch is needed; the registry address is fixed in the code. Not covered: what an extension sends itself (web extensions need your yes to go online, Node extensions do not), and the Node extension server, which comes from GitHub.",
+  "zones": ["App window", "Rust core", "Rust core, then the app"],
+  "stages": [
+    {
+      "node": "Search box",
+      "title": "You press Search",
+      "body": "Typing sends nothing. The view asks the core for results when you press Search, click a suggestion or load more results. The suggestions for your folder are worked out on your computer from file types.",
+      "kind": "input",
+      "path": "app/src/components/ExtensionsView.tsx",
+      "symbols": ["runSearch", "extBrowse", "extRecommend"]
+    },
+    {
+      "node": "Request check",
+      "title": "The core builds the request",
+      "body": "Search text over 100 characters or with a control character is refused. The category and the sort order must be on a fixed list. The core then writes the web address itself, always at open-vsx.org.",
+      "kind": "refuse",
+      "path": "core/src/ext_detail.rs",
+      "symbols": ["browse", "CATEGORIES", "SORTS"]
+    },
+    {
+      "node": "Two allowed hosts",
+      "title": "Only two hosts are allowed",
+      "body": "Each request must use https and go to open-vsx.org or its download host, openvsx.eclipsecontent.org. One redirect is followed, and only to these hosts. The request names the program but adds no account or computer id. The registry still sees your IP address.",
+      "kind": "send",
+      "path": "core/src/extensions.rs",
+      "symbols": ["real_get", "allowed_url", "ALLOWED_HOSTS"]
+    },
+    {
+      "node": "Result list",
+      "title": "The answer becomes a plain list",
+      "body": "A search answer over 1 MiB is refused. The core keeps at most 20 results per page, with name, version, description and download count. Control characters are removed, and a result with an unusual name is left out. The app then shows the list as plain text.",
+      "kind": "show",
+      "path": "core/src/extensions.rs",
+      "symbols": ["search_url", "Summary", "PAGE"]
+    }
+  ]
+}

@@ -11,6 +11,26 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
   (`docs/files/external-ide-contract.md`, draft). This IDE does not use it. It stays the default tile and keeps its
   own row FQK-41. The letter to the author is updated; it is ready and not sent. Docs only: no code change.
 
+## 2026-12-22 - Public site: every visual follows the code
+
+### Changed
+- 55 of the 60 old panels of the Visuals page are now written from the source files, and each was read against them a
+  second time by another reviewer. Together with the first one that makes 56 visuals. Each says whether the feature is
+  on, off until you switch it on, experimental or partly built
+  ([files/site-visual-flows.md](files/site-visual-flows.md)).
+- The site check now fails on a visual that was not checked against the code. `site/tools/flows-legacy.json` is gone.
+
+### Removed
+- Four visuals of features that are not in this repository: keyboard shortcut grammar, telemetry switch, attaching an
+  NXDB store, and the NXDB guard status. Several others kept their address and now show what exists instead, for
+  example what a test run gets in its environment (no saved key) in place of a key vault that was never built.
+
+### Fixed
+- The text on a selected step or filter button of the Visuals page was dark on blue. It now has the right contrast,
+  and so has the green of finished steps in the light theme.
+
+Run: [2026-12-22_145626Z_site_bc397e9](../HistoryTest/runs/2026-12-22_145626Z_site_bc397e9/RUN.md)
+
 ## 2026-12-22 - Public site: no more totals of generated idea lists, and no private repository names
 
 ### Changed

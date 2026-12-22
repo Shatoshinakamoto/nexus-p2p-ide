@@ -1,0 +1,44 @@
+{
+  "id": "hx17-mcp-nx-tool-gate",
+  "order": 21,
+  "title": "Read-only NEXUS tools, allowed one call at a time",
+  "summary": "The chat assistant can ask to use tools from NEXUS Proxy on your computer. Only tools that NEXUS lists as read-only are offered, and each call waits for your answer. The IDE does not test what a tool really does.",
+  "cat": "gateway",
+  "status": "opt-in",
+  "statusNote": "Press NEXUS in Agent chat; it starts switched off. NEXUS Proxy must run on this computer with NEXUS_MCP_NX=1. If the proxy has a management token, the IDE gets no tool list.",
+  "zones": ["Chat panel", "Rust part of the app", "NEXUS on this computer"],
+  "stages": [
+    {
+      "node": "NEXUS button",
+      "title": "You switch the tools on in the chat",
+      "body": "In Agent chat, with a folder open and Tools on, you press NEXUS. The assistant may then ask for tools that NEXUS Proxy knows through MCP, a common way to offer tools to an assistant.",
+      "kind": "input",
+      "path": "app/src/components/ChatView.tsx",
+      "symbols": ["nexusTools", "setNexusTools"]
+    },
+    {
+      "node": "Tool list",
+      "title": "Only read-only tools are offered",
+      "body": "For each message you send, the IDE reads the tool list from NEXUS Proxy on this computer. Tools marked write or destructive are left out, and at most 24 are offered. The read-only mark comes from NEXUS. The IDE relies on it.",
+      "kind": "check",
+      "path": "core/src/mcp_tools.rs",
+      "symbols": ["read_from", "agent_defs", "MAX_AGENT_TOOLS"]
+    },
+    {
+      "node": "Approval card",
+      "title": "You allow or decline each call",
+      "body": "When the assistant calls such a tool, its turn waits. A card shows the tool id and the first 300 characters of the arguments. If there is more, the card does not show it and does not say so. The call is sent only after you press Allow tool. Decline, Stop or no answer within 5 minutes means the tool does not run.",
+      "kind": "ask",
+      "path": "app/src-tauri/src/agent.rs",
+      "symbols": ["ask_person", "DECIDE_WAIT", "agent_decide"]
+    },
+    {
+      "node": "NEXUS Proxy",
+      "title": "The allowed call goes to NEXUS Proxy",
+      "body": "The call goes to 127.0.0.1, which means this computer, with the tool id, the arguments and a fixed session name. It does not tell NEXUS that you approved it, so NEXUS can still refuse. The answer is cut to about 16 KiB and passed to the model through your active gateway.",
+      "kind": "send",
+      "path": "core/src/mcp_tools.rs",
+      "symbols": ["execute_on", "result_text", "SESSION_ID", "MAX_RESULT"]
+    }
+  ]
+}

@@ -5,7 +5,7 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | Document | Description |
 |---|---|
 | [features/site-visual-flows.md](features/site-visual-flows.md) | Visuals page of the documentation site: each panel is a flow file whose four steps cite real source files and names, checked on every build |
-| [files/site-visual-flows.md](files/site-visual-flows.md) | `site/tools/flows/*.json`: format of a flow file, every flow with its source files, and the older illustrations still to be rewritten |
+| [files/site-visual-flows.md](files/site-visual-flows.md) | `site/tools/flows/*.json`: format of a flow file and every flow with its source files |
 | [commands/site-check-flows.md](commands/site-check-flows.md) | `site/tools/check-flows.mjs`: checks that every file and name a visual cites is in the repository |
 | [features/site-roadmap-page.md](features/site-roadmap-page.md) | Roadmap page of the documentation site, written from the plan files and the archived test runs |
 | [files/site-ecosystem.md](files/site-ecosystem.md) | `site/tools/ecosystem.json`: the list of public NEXUS sites every page of the documentation site links to, every entry and both allow-lists |

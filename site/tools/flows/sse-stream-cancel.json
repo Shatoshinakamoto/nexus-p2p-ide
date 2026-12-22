@@ -1,0 +1,44 @@
+{
+  "id": "sse-stream-cancel",
+  "order": 37,
+  "title": "Stop ends an answer that is still coming in",
+  "summary": "The Stop button sets a flag. The code that reads the answer checks the flag at each new piece of text. If the flag is set, it stops reading and drops the connection. The IDE does not send the gateway a separate cancel message.",
+  "cat": "gateway",
+  "status": "on",
+  "statusNote": "No switch is needed. The Stop button is shown while an answer is coming in.",
+  "zones": ["Chat panel", "Rust part of the app", "Back in the chat panel"],
+  "stages": [
+    {
+      "node": "Stop button",
+      "title": "You press Stop",
+      "body": "While an answer is coming in, the Send button is replaced by Stop. Pressing it calls a command in the Rust part of the app. The gateway is not told anything at this point.",
+      "kind": "input",
+      "path": "app/src/components/ChatView.tsx",
+      "symbols": ["chatStop", "busy"]
+    },
+    {
+      "node": "Stop flag",
+      "title": "The command sets a stop flag",
+      "body": "The command only sets a flag. Plain chat and chat with Tools use the same flag, because the app lets one answer run at a time. The flag is cleared when your next message starts.",
+      "kind": "run",
+      "path": "app/src-tauri/src/net.rs",
+      "symbols": ["chat_stop", "chat_send", "chat_busy"]
+    },
+    {
+      "node": "Stream reader",
+      "title": "The reader stops at the next piece of text",
+      "body": "The answer arrives as server-sent events, a stream of short text lines. At each new piece of text the flag is checked. If it is set, reading ends and the connection is dropped. If no text is arriving, Stop waits for the next piece, the end of the answer or the 10-minute limit.",
+      "kind": "check",
+      "path": "core/src/client.rs",
+      "symbols": ["read_stream_calls", "on_delta", "Stopped"]
+    },
+    {
+      "node": "Partial answer",
+      "title": "The text you already have is kept",
+      "body": "The text received so far stays in the chat, followed by a line that says Stopped. The chat is then saved on this computer. Whether the gateway and the model also stop working on the answer is up to them. Their code is not in this repository.",
+      "kind": "show",
+      "path": "app/src/components/ChatView.tsx",
+      "symbols": ["failed", "kept", "chatSave"]
+    }
+  ]
+}

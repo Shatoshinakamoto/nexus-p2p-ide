@@ -1,0 +1,44 @@
+{
+  "id": "offline-first-airgap",
+  "order": 48,
+  "title": "Offline Mode keeps tasks away from outside agents",
+  "summary": "NEXUS Engine has an Offline Mode. The app asks about it in one place only: before it contacts an outside agent, an AI program outside the app that can take over a task. Chat, extension search and the rest of the app do not check it, so it does not take the whole app offline.",
+  "cat": "gateway",
+  "status": "planned",
+  "statusNote": "An offline switch for the whole app is missing. The part for outside agents is off by default: it needs the Agent workspace on, the app started with NEXUS_A2A_CLIENT=1, and NEXUS Runtime running with Offline Mode off.",
+  "zones": ["App window", "Rust side of the app", "Outside agent"],
+  "stages": [
+    {
+      "node": "Send button",
+      "title": "You pick a task and an agent",
+      "body": "In the Agent workspace you choose an item from your task board and an agent from your own list, then press Send. The button cannot be pressed unless the app was started with NEXUS_A2A_CLIENT=1.",
+      "kind": "input",
+      "path": "app/src/components/A2APanel.tsx",
+      "symbols": ["a2aDispatch", "a2aStatus", "enabled"]
+    },
+    {
+      "node": "Shared gate",
+      "title": "Every contact passes the same check",
+      "body": "Rust checks the setting again, so a grey button is not the only lock. Each command that contacts an outside agent goes through this check first, also when you add an agent or ask for news of a task. You can view your list and remove agents without it.",
+      "kind": "check",
+      "path": "app/src-tauri/src/a2a.rs",
+      "symbols": ["gate", "gate_on", "require_online"]
+    },
+    {
+      "node": "Offline question",
+      "title": "The app asks the engine on this computer",
+      "body": "The app asks NEXUS Runtime, the engine program on this computer, if Offline Mode is off. It goes on only if the answer clearly says so. If the program is not running, or its answer cannot be read, the app acts as if Offline Mode is on and contacts no agent.",
+      "kind": "refuse",
+      "path": "core/src/a2a.rs",
+      "symbols": ["require_online", "offline_mode", "is_loopback"]
+    },
+    {
+      "node": "Signed agent card",
+      "title": "Only then is the task sent",
+      "body": "With Offline Mode off, the app fetches the agent's card, a signed description of the agent, and checks the signature with the key you saved. Then the item's title and text are sent over https. Plain http is accepted only for an agent on this computer. The reply is added to your board as a note.",
+      "kind": "send",
+      "path": "core/src/a2a.rs",
+      "symbols": ["verify_card", "jsonrpc_url", "item_task", "call"]
+    }
+  ]
+}

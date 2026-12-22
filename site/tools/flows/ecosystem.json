@@ -1,0 +1,44 @@
+{
+  "id": "ecosystem",
+  "order": 2,
+  "title": "From your prompt to a gateway or local engine, and back",
+  "summary": "The chat sends your message to the gateway or engine you made active. If you switch it on, the model may also ask to use read-only tools of NEXUS Proxy, a program from NEXUS Engine that runs on your computer. The chat then shows which kind of engine answered, if the gateway says so.",
+  "cat": "gateway",
+  "status": "opt-in",
+  "statusNote": "Chat needs a gateway or engine you add in the Gateways view. NEXUS tools stay off until you press the NEXUS button in the chat, and they need NEXUS Proxy started with NEXUS_MCP_NX=1.",
+  "zones": ["App window", "Rust side of the app", "Back in the chat"],
+  "stages": [
+    {
+      "node": "Agent chat",
+      "title": "You send a message",
+      "body": "You write in Agent chat and pick a model. With a folder open and Tools on, the message starts a turn in which the model can use tools. Without them it is a plain chat. The window itself does not contact the gateway; it hands the message to Rust.",
+      "kind": "input",
+      "path": "app/src/components/ChatView.tsx",
+      "symbols": ["agentSend", "chatSend", "nexusTools"]
+    },
+    {
+      "node": "Pick the target",
+      "title": "Rust looks up your active gateway",
+      "body": "Rust takes the entry you made active. A gateway on another computer is called over https with its key or an account token. NEXUS Engine on this computer is called at 127.0.0.1, an address that stays on your machine, without a key.",
+      "kind": "send",
+      "path": "app/src-tauri/src/net.rs",
+      "symbols": ["active_gateway", "client_for"]
+    },
+    {
+      "node": "NEXUS tool card",
+      "title": "Each NEXUS tool call waits for your answer",
+      "body": "With the NEXUS button on, Rust offers the model only tools that NEXUS Proxy lists as read-only, at most 24. Each call shows a card with the tool's name and the start of its inputs. It runs only after you allow it. No answer within five minutes counts as no. The result goes to the model, so also to the gateway or engine you use.",
+      "kind": "ask",
+      "path": "app/src-tauri/src/agent.rs",
+      "symbols": ["ask_person", "nexus_tools", "agent_defs", "execute_on"]
+    },
+    {
+      "node": "Served by",
+      "title": "The chat shows what kind of engine answered",
+      "body": "If the gateway names the engine kind at the end of an answer, the chat shows it: Ollama, NEXUS Proxy or NEXUS Runtime. This is what the gateway reports; the app cannot check it. If the gateway sends nothing, or a name the app does not know, nothing is shown.",
+      "kind": "show",
+      "path": "app/src/ipc.ts",
+      "symbols": ["servedText", "ENGINE_WORDS"]
+    }
+  ]
+}

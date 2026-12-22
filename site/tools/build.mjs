@@ -24,7 +24,7 @@ const ECO = loadEcosystem();
 const ECO_ID = 'ide';
 
 /**
- * The flows of the Visuals page: every checked flow file, then the older illustrations that have no file yet.
+ * The flows of the Visuals page, one per file in site/tools/flows/.
  * SECURITY: a flow file that fails validation stops the build (fail closed), so a malformed file can never reach
  * the public page (CWE-20, CWE-79). Whether the cited code exists is the checker's job (check.mjs, check-flows.mjs).
  */
@@ -342,7 +342,7 @@ node tests/docs-shots.mjs</code></pre>
     body: `
 <h1>Interactive Architecture Visuals</h1>
 <p>Each visual walks one feature of NEXUS P2P IDE in four steps. Pick a step in the diagram, or press <strong>Play the steps</strong>. Every step names the source file and the names in it that do the work, and links to that file.</p>
-<div class="callout callout-note"><p class="callout-title">What a visual shows, and what it does not</p><p>A visual marked <strong>On by default</strong>, <strong>Off until you switch it on</strong> or <strong>Experimental</strong> was written from the code: the site build refuses it when a file or name it cites is not in the repository. A visual marked <strong>Not checked against the code</strong> is an older illustration that is being rewritten or removed. No visual shows a measurement.</p></div>
+<div class="callout callout-note"><p class="callout-title">What a visual shows, and what it does not</p><p>A visual marked <strong>On by default</strong>, <strong>Off until you switch it on</strong>, <strong>Experimental</strong> or <strong>Partly built</strong> says how far the feature is. Every visual was written from the code and read against it a second time: the site build refuses one when a file or name it cites is not in the repository. No visual shows a measurement.</p></div>
 ${flowsPageHtml(FLOWS_PAGE.flows, REPO)}
 `,
   },

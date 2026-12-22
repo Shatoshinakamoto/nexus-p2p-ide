@@ -152,6 +152,7 @@ This repository started on 2026-11-17; every run since then is here.
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-22 14:57:35 | docs | `1df044c` | pass | [Docs checks after refreshing the FocusQueue and Kairos-IDE plan (FQK-43)](runs/2026-12-22_145735Z_docs_1df044c/RUN.md) |
+| 2026-12-22 14:56:26 | site | `bc397e9` | pass | [Documentation site: every visual checked against the code, strict mode](runs/2026-12-22_145626Z_site_bc397e9/RUN.md) |
 | 2026-12-22 14:10:51 | site | `362212e` | pass | [Site: roadmap page from the plan files, goal totals removed, private name rule (36 tests) plus site checks](runs/2026-12-22_141051Z_site_362212e/RUN.md) |
 | 2026-12-22 14:03:59 | docs | `785480e` | pass | [Docs checks after the FocusQueue row correction and the licence decision (FQK)](runs/2026-12-22_140359Z_docs_785480e/RUN.md) |
 | 2026-12-22 13:30:45 | site | `92d0f97` | pass | [Visuals page rules: flow files checked against the code (13 tests) plus site checks](runs/2026-12-22_133045Z_site_92d0f97/RUN.md) |

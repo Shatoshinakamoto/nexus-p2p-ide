@@ -1,0 +1,44 @@
+{
+  "id": "tls-pin-verifier",
+  "order": 42,
+  "title": "Pin the certificate authority a gateway must use",
+  "summary": "Before your key goes to a gateway over https, the app checks the gateway's certificate. You can pin a certificate authority, so that only certificates it signed are accepted for that gateway. Fingerprints in the public gateway list are read but not compared with the real certificate yet.",
+  "cat": "gateway",
+  "status": "opt-in",
+  "statusNote": "The certificate check is always on for https. Pinning starts when you press Pin CA in the Gateways view, when you add this computer's gateway from its setup folder, or when you import settings that hold a pin.",
+  "zones": ["App window", "Rust core", "Back in the app"],
+  "stages": [
+    {
+      "node": "Pin CA button",
+      "title": "You choose a certificate file",
+      "body": "In the Gateways view you press Pin CA for one gateway and pick a file. A certificate authority (CA) signs certificates, so the file says whose signature you accept. If you add the gateway on this computer from its setup folder, the CA file in that folder is pinned for you.",
+      "kind": "input",
+      "path": "app/src/components/NetworkView.tsx",
+      "symbols": ["gatewayPickCa", "gatewayAddLocal", "gatewayClearCa"]
+    },
+    {
+      "node": "File check",
+      "title": "Rust checks the file and saves it",
+      "body": "The file may hold certificates only. A file with a private key, with other text or over 64 KiB is refused, so a key file picked by mistake is not saved. Rust looks only at the form of the file here, not at who made it or when it expires. The certificate is saved with the gateway in gateways.json.",
+      "kind": "refuse",
+      "path": "core/src/gateways.rs",
+      "symbols": ["check_ca", "MAX_CA_BYTES", "set_ca", "read_setup"]
+    },
+    {
+      "node": "Trust list",
+      "title": "The connection trusts only that CA",
+      "body": "For a pinned gateway, Rust accepts only a certificate signed by the pinned CA. Without a pin it uses Mozilla's public list of authorities, which is built into the app. The connection must use https. Plain http is allowed only to an address on this computer, where there is no certificate to check.",
+      "kind": "check",
+      "path": "core/src/client.rs",
+      "symbols": ["RootCerts", "WebPki", "https_only", "ca_pem"]
+    },
+    {
+      "node": "Clear refusal",
+      "title": "A failed check stops the request",
+      "body": "If the certificate does not pass, the connection ends before the request with your key is sent. The app then says that the gateway's certificate is not trusted and to check its CA file. There is no button to continue anyway. You can still change or remove the pin yourself.",
+      "kind": "refuse",
+      "path": "core/src/client.rs",
+      "symbols": ["map_ureq", "NetError", "Tls"]
+    }
+  ]
+}

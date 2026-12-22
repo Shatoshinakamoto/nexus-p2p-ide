@@ -1,0 +1,44 @@
+{
+  "id": "per-run-approval-card",
+  "order": 8,
+  "title": "The assistant asks before each run",
+  "summary": "The chat assistant can ask to run your tests or one program. Each request shows a card, and nothing runs until you press Allow run. There is no setting that says yes for you.",
+  "cat": "sandbox",
+  "status": "opt-in",
+  "statusNote": "Press Runs in the chat to let the assistant ask. It needs an open folder and Tools on, and a linked project for runs on the gateway. It is off again after a restart. The question itself cannot be switched off.",
+  "zones": ["App window", "Rust side of the app", "The place you chose"],
+  "stages": [
+    {
+      "node": "Runs button",
+      "title": "You let the assistant ask",
+      "body": "Runs is off when the app starts. Until you press it, the assistant is not offered the tools for running anything. You choose the place for runs in the Run and test view: your gateway, a local sandbox or a local container.",
+      "kind": "input",
+      "path": "app/src/components/ChatView.tsx",
+      "symbols": ["setRuns", "useRuns", "agentSend"]
+    },
+    {
+      "node": "Request check",
+      "title": "Rust checks the request first",
+      "body": "A request is one of six test tools, or one program with its arguments, 64 words at most. The folder to run in must be inside the open one, and not on the app's list of secret folders, such as .ssh. The app puts no shell around the command, but the program can itself be a shell, such as bash. A malformed request is refused.",
+      "kind": "refuse",
+      "path": "core/src/runner.rs",
+      "symbols": ["check", "FRAMEWORKS", "MAX_ARGS", "RunRequest"]
+    },
+    {
+      "node": "Approval card",
+      "title": "The card waits for your answer",
+      "body": "The card shows the command and its folder. Text over 400 characters is cut, and the card does not say so. Decline, Stop or no answer within five minutes all count as no. The card also names the place of the run, with one error: the optional Codex-style sandbox is shown as the gateway sandbox.",
+      "kind": "ask",
+      "path": "app/src-tauri/src/agent.rs",
+      "symbols": ["ask_person", "DECIDE_WAIT", "agent_decide", "runner_word"]
+    },
+    {
+      "node": "Approved run",
+      "title": "The run starts after your yes",
+      "body": "The command gets a copy of the files on disk, without changes that still wait for review. Likely secret files, such as .env, stay out. Runs on this computer have no network. For a gateway run, changed files are first sent to your project there. The chat shows the exit code, the number a program ends with. The last part of the output goes to the model.",
+      "kind": "run",
+      "path": "app/src-tauri/src/run.rs",
+      "symbols": ["run_on", "gateway_run", "RunBusy"]
+    }
+  ]
+}

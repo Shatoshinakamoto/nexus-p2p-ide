@@ -1,0 +1,44 @@
+{
+  "id": "audit-hash-chain",
+  "order": 29,
+  "title": "A linked activity log that the app does not use yet",
+  "summary": "The Rust core has code for an activity log in which each record is tied to the one before it, so that most later changes can be found. No part of the app calls this code yet. Today the app only prints short activity lines and does not save them.",
+  "cat": "security",
+  "status": "planned",
+  "statusNote": "The code exists in the Rust core, but nothing in the app uses it yet. Missing: the call from the app, a log file in the app's data folder, and a way to check the log in the app.",
+  "zones": ["Rust core, not used yet", "Log file, not used yet", "The app as it runs today"],
+  "stages": [
+    {
+      "node": "Event labels",
+      "title": "An event is two short labels",
+      "body": "The code takes two labels, such as scm and committed, and a time. An empty label, one over 64 bytes or one with a control character, such as a line break, is refused. A record has no field for a path, a command or file text.",
+      "kind": "check",
+      "path": "core/src/audit_chain.rs",
+      "symbols": ["check_label", "MAX_LABEL_LEN", "AuditRecord"]
+    },
+    {
+      "node": "Linked record",
+      "title": "Each record holds a fingerprint of the last one",
+      "body": "A hash is a short fingerprint of data. The SHA-256 hash of a record covers its number, time and labels and the hash of the record before it. The record is then added as one line at the end of the log file.",
+      "kind": "store",
+      "path": "core/src/audit_chain.rs",
+      "symbols": ["record_hash", "next_record", "append"]
+    },
+    {
+      "node": "Chain check",
+      "title": "A broken chain gets no new records",
+      "body": "The next time the log is opened, every record is checked. If one was changed, moved or taken out of the middle, the log is refused. Not noticed are records cut off at the end, a deleted log, and a log rewritten as a whole, because no secret key is involved.",
+      "kind": "refuse",
+      "path": "core/src/audit_chain.rs",
+      "symbols": ["AuditChain", "verify_records", "BrokenChain"]
+    },
+    {
+      "node": "Today",
+      "title": "The app prints lines and does not save them",
+      "body": "For events such as an accepted edit or a run you allowed, the app prints the time and two fixed words to its error output. It does not write these lines to a file and does not link them, so nobody can check them later.",
+      "kind": "show",
+      "path": "app/src-tauri/src/main.rs",
+      "symbols": ["audit", "eprintln"]
+    }
+  ]
+}

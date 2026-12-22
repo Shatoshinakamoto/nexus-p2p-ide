@@ -1,0 +1,44 @@
+{
+  "id": "symbol-outline-slicer",
+  "order": 39,
+  "title": "A code outline that the app does not use yet",
+  "summary": "The Rust core can list the functions, classes and types of a source file with their line numbers. It looks for keywords and does not truly understand the code. No screen shows this list, and it is not sent to a model.",
+  "cat": "editor",
+  "status": "planned",
+  "statusNote": "The code and its tests exist in the Rust core, but nothing in the app calls it. An outline panel and the use for the assistant are missing. The assistant still reads files, or lines of files, as text.",
+  "zones": ["Rust core: the input", "Rust core: the scan", "Rust core: not used yet"],
+  "stages": [
+    {
+      "node": "Language",
+      "title": "The file ending picks the language",
+      "body": "The function takes a file name and its text. It knows Rust, JavaScript and TypeScript, Python and Go. For any other file ending it returns nothing. Only the first 4 MiB of the text are looked at. It opens no files itself.",
+      "kind": "check",
+      "path": "core/src/symbol_outline.rs",
+      "symbols": ["outline_path", "Language", "from_extension", "MAX_SOURCE_BYTES"]
+    },
+    {
+      "node": "Clean the text",
+      "title": "Comments and quoted text are blanked",
+      "body": "Comments and quoted text are replaced by spaces, so a word such as \"class\" inside a comment is not taken for code. Line breaks stay, so the line numbers still fit. The text is only read as text. Nothing in it is run.",
+      "kind": "check",
+      "path": "core/src/symbol_outline.rs",
+      "symbols": ["blank_noncode", "blank_keep_newlines"]
+    },
+    {
+      "node": "Find names",
+      "title": "Each line is searched for keywords",
+      "body": "The code looks for words such as fn, class or def and takes the name after them. Curly brackets, or the indent in Python, tell what belongs inside what. It can miss names or list too many when code is written in an unusual way. It keeps 20,000 names at most.",
+      "kind": "run",
+      "path": "core/src/symbol_outline.rs",
+      "symbols": ["scan_braces", "scan_indent", "detect_decl", "MAX_SYMBOLS"]
+    },
+    {
+      "node": "Outline",
+      "title": "The result is a tree of names",
+      "body": "Each entry has a kind, a name, a first line and an estimated last line. Entries inside a class or module sit below it. A flag says when a size or count limit cut the list. The tree goes back to the caller, but so far only the tests call this code.",
+      "kind": "run",
+      "path": "core/src/symbol_outline.rs",
+      "symbols": ["build_tree", "Symbol", "Outline", "truncated"]
+    }
+  ]
+}

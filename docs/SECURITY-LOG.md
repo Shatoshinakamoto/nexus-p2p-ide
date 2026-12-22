@@ -2,6 +2,16 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-22 — Public site: security claims without code are gone, and the check that keeps them out is strict
+- **Type:** hardening (documentation accuracy)
+- **CVE / CWE / advisory:** none; CWE-1104, NIST SP 800-53 SA-5 and SA-11 (statements about controls must match the system)
+- **Severity:** not scored. No code of the IDE changed. The old panels described controls that do not exist, for example a pinned node key, a vault that hands keys to test runs, signed run receipts and an offline mode for the whole app
+- **Affected:** `site/tools/flows/` (26 new files), `site/tools/flows-legacy.json` (deleted), `site/tools/check.mjs` (`FLOWS_STRICT = true`), `site/visuals/index.html`. No dependency was added, so no CVE lookup was needed
+- **What changed:** the last 59 unchecked panels were rewritten from the source or removed. Where a control has limits (which secrets are not masked in saved chats, what a changed file list does not notice, what web extensions can still reach) the panel says so
+- **Why it is secure now:** a reader can rely on the page when deciding what the IDE protects. A visual without a cited source file and name fails the site check (SSDF PW.7)
+- **Accepted risk:** the check proves that a cited name is in a cited file, not that the sentence about it is right. Two readings of the code cover that today; a later code change can make a sentence wrong without failing the check
+- **Verification:** [`HistoryTest/runs/2026-12-22_145626Z_site_bc397e9`](../HistoryTest/runs/2026-12-22_145626Z_site_bc397e9/RUN.md): 36 tests passed, 56 visuals checked, 0 problems. All 224 steps were opened by hand-started script in headless Chromium at 1440 px and at iPhone 13 size: no console error, no text outside a box (not in the run folder)
+
 ## 2026-12-22 — The name of a private repository no longer reaches the public site
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-200 (exposure of internal information), CWE-1333 (the pattern has no nested repeats), CWE-532 (the check does not print the name); NIST AC-22 (publicly accessible content)

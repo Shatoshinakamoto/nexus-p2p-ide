@@ -1,0 +1,44 @@
+{
+  "id": "pytest-jest-parser",
+  "order": 31,
+  "title": "How pytest and npm test results are read",
+  "summary": "The app reads test names and counts from the text that pytest, Jest and some other test tools print. If the output is long, the assistant gets only a part of it. The reason why a test failed is not picked out. You find it in the output.",
+  "cat": "sandbox",
+  "status": "on",
+  "statusNote": "No switch is needed for runs you start in Run and test. For the last step you turn on Runs in Agent chat, which is off at first, and you allow each run.",
+  "zones": ["Rust core, before the run", "Rust core, reading output", "Assistant in Agent chat"],
+  "stages": [
+    {
+      "node": "Fixed command",
+      "title": "The core starts pytest or npm test",
+      "body": "For runs on this computer the command is fixed. When you press Run, pytest prints one line per test. When the assistant asked for the run, pytest prints its short form. For npm the core starts npm test, and your project decides which test tool runs and what it prints.",
+      "kind": "run",
+      "path": "core/src/testparse.rs",
+      "symbols": ["framework_command", "rail_command"]
+    },
+    {
+      "node": "Live list",
+      "title": "Tests you start appear one by one",
+      "body": "The core knows the words of pytest, such as PASSED, and the marks that Jest, Vitest and Mocha put before a test. It also reads TAP, a text format with lines like \"ok 1 - name\". Jest does not always print single tests. A gateway run is read when it is over, and for pytest it then names only failed tests.",
+      "kind": "check",
+      "path": "core/src/test_rail.rs",
+      "symbols": ["pytest_line", "mark_line", "tap_line"]
+    },
+    {
+      "node": "Counts",
+      "title": "The totals come from the summary lines",
+      "body": "After a run on this computer the core looks for the count line of pytest, the \"Tests:\" line of Jest or the \"# pass\" line of TAP. Without such a line, or if it was cut from long output, you see no counts. The core also keeps up to 50 names of failed tests, but none for Jest. For a gateway run, the gateway counts.",
+      "kind": "check",
+      "path": "core/src/testparse.rs",
+      "symbols": ["parse", "pairs", "failure_line", "MAX_FAILURES"]
+    },
+    {
+      "node": "Short report",
+      "title": "The assistant gets a short report",
+      "body": "After a run it asked for and you allowed, the assistant gets the exit code and, if they were found, the counts and up to 20 names of failed tests. It also gets the last 8 KiB of what was kept of normal output and of error output. If the reason for a failure is outside that part, it does not see it.",
+      "kind": "send",
+      "path": "core/src/runner.rs",
+      "symbols": ["for_model", "MAX_MODEL_RESULT", "tail"]
+    }
+  ]
+}

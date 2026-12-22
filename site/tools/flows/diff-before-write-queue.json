@@ -1,0 +1,44 @@
+{
+  "id": "diff-before-write-queue",
+  "order": 7,
+  "title": "The assistant proposes edits, you accept or reject them",
+  "summary": "In Agent chat the assistant cannot write to your files itself. Its edits wait in a list called Changes to review. You can look at the difference, and you accept or reject each file.",
+  "cat": "editor",
+  "status": "on",
+  "statusNote": "The Tools button in Agent chat is on by default. You need an open folder, a saved gateway and a model that can use tools. Accepting only part of a file is not built into the app.",
+  "zones": ["Rust core, during the answer", "In the app, not on disk", "Your disk"],
+  "stages": [
+    {
+      "node": "Edit request",
+      "title": "The core checks what the assistant asks for",
+      "body": "The assistant can ask to replace one piece of text that appears exactly once in a file, or to create a new file. Paths must stay in the open folder. Names that often hold secrets, such as .env or key files, are refused. Neither request changes a file in your folder.",
+      "kind": "check",
+      "path": "core/src/agent.rs",
+      "symbols": ["run_tool", "path_arg", "denied"]
+    },
+    {
+      "node": "Waiting list",
+      "title": "The edit is kept in memory",
+      "body": "The core stores the text before and the text after for each file, up to 50 files. The list is kept in memory only: it is gone when you close the app or open another folder. Files brought back from a gateway mission wait in the same list.",
+      "kind": "store",
+      "path": "core/src/agent.rs",
+      "symbols": ["propose", "PendingFile", "MAX_PENDING_FILES"]
+    },
+    {
+      "node": "Diff view",
+      "title": "You compare the two versions",
+      "body": "Review opens both texts side by side: on disk at the left, proposed at the right. Both sides are read-only. The list also has its own Accept button, so the app does not force you to open the comparison first.",
+      "kind": "show",
+      "path": "app/src/components/DiffReview.tsx",
+      "symbols": ["DiffReview", "createDiffEditor", "onAccept", "onReject"]
+    },
+    {
+      "node": "Accept or reject",
+      "title": "Only Accept writes the file",
+      "body": "Accept writes that one file, as a whole, after checking that it did not change on disk. Reject drops the proposal and leaves your file as it is. Both work only while no answer is coming in. Code to accept single parts of a file exists in the core (edit_hunks.rs), but nothing in the app uses it yet.",
+      "kind": "store",
+      "path": "app/src-tauri/src/agent.rs",
+      "symbols": ["change_accept", "change_reject"]
+    }
+  ]
+}
