@@ -1,0 +1,11 @@
+id: 2026-12-22_040852Z_ide-ci_a18e3f7
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 14
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 136.9
+commit: a18e3f757a32879a0f10211828c29e8fe169b1f1
+machine: cloud

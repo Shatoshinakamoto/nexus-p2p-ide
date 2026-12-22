@@ -3,6 +3,16 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-22 - A2A: adopt agents from a NEXUS hub's directory (A2A-4a, IDE side)
+### Added
+- Outside agents (A2A) panel: **Adopt from a NEXUS hub's directory** lists the members of an allow-listed hub's signed
+  directory and adds a chosen member after its card verifies with the listed key (`core/src/a2a.rs`
+  `Net::directory`/`verify_directory`; shell commands `a2a_directory`, `a2a_adopt`). See
+  `docs/features/a2a-dispatch.md`.
+### Security
+- Directories must verify with the hub's pinned key, be current (at most 2 h valid) and have only well-formed
+  entries; the webview never supplies a card address or key when adopting.
+
 ## 2026-12-22 - Sheprd concepts: review notes (SHP-6) and task budgets (SHP-14)
 ### Added
 - `core/src/review_notes.rs`: numbered line and file notes on an agent's changes, built into one prompt (`path:line`,

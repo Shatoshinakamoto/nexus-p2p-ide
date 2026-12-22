@@ -5,10 +5,11 @@
   runtime counts as on). Owner decision "Full core opt in" (Pheonix, 2026-12-21): A2A is a first-class option, NEXUS's
   own protocols stay the default. Design record: nexus-p2p-network `docs/features/a2a-protocol-support.md` (A2A-0);
   server side: nexus-p2p-network `docs/features/a2a-server.md` (A2A-1); terminal client: nexus-engine `nexus a2a`
-  (A2A-2).
+  (A2A-2). **Adopt from directory** (A2A-4a, IDE side) built 2026-12-22: add members of a NEXUS hub's signed
+  agent directory (nexus-p2p-network `GATEWAY_A2A_DIRECTORY`) without typing their keys.
 * **Code:** `core/src/a2a.rs` (checks, signatures, JSON-RPC client), `app/src-tauri/src/a2a.rs` (commands, board
   notes, audit), `app/src/components/A2APanel.tsx` (the "Outside agents (A2A)" section of the Agent workspace),
-  `app/src/ipc.ts`. Remove `pub mod a2a;` in `core/src/lib.rs`, `mod a2a;` and the seven `a2a::` handler lines in
+  `app/src/ipc.ts`. Remove `pub mod a2a;` in `core/src/lib.rs`, `mod a2a;` and the nine `a2a::` handler lines in
   `app/src-tauri/src/main.rs`, and the `<A2APanel …/>` line to remove the feature.
 
 ## 1. Overview
@@ -63,6 +64,7 @@ sequenceDiagram
 | A remote write approved by a confused click | approval is a person click on the question as shown; the request quotes the approval id and arguments SHA-256, and the gateway refuses a mismatch or expired approval | CWE-345 |
 | Oversized or slow answers | 4 MiB answer cap read with a hard limit, 20 s connect / 90 s total timeouts; 64 KiB task cap; 64 agents | CWE-400, CWE-770 |
 | Tampered allow-list | read with a size cap, links refused, any bad entry refuses the whole file; written atomically, owner-only | CWE-20, CWE-59, CWE-732 |
+| A hub vouching for a fake member, or an old member list replayed | the directory must verify with the hub's **pinned** key, carry version 1, not be expired, claim at most 2 h of validity and an issue time at most 5 min ahead; any bad entry (id outside `A-Za-z0-9._-`, bad address, bad key) refuses the whole list; adopting re-reads and re-verifies the list in the shell (the view sends only hub name, member id and the new name) and saves the member only after its own card verifies with the listed key | CWE-294, CWE-345, CWE-347, CWE-613, CWE-20 |
 | Log injection or leakage | audit lines carry fixed words only (`a2a_dispatch task`, `a2a_decide approve`…), never names, ids or text | NIST AU-3, CWE-117, CWE-532 |
 Formal compliance with any framework needs an assessment; these are the controls this code applies.
 
@@ -75,11 +77,15 @@ Formal compliance with any framework needs an assessment; these are the controls
    logs it at start-up as `card_public_key_hex=…`, see nexus-p2p-network `docs/features/a2a-server.md`)
    and optionally the **token variable**. Click **Check card and add agent**; it is saved only if the signature verifies.
 4. Pick the agent and an open item, click **Send**. The answer shows in the panel and lands in **Notes**.
-5. If the agent asks to run a write, read the tool and arguments, then **Approve this write** or **Reject**.
+5. **Adopt from a NEXUS hub's directory** (optional): pick an allow-listed NEXUS hub, click **Show members**, choose a
+   member, type the name to add it as (and optionally a token variable), click **Check card and add**. The hub must
+   run with `GATEWAY_A2A_DIRECTORY=true`. Compare the shown key start with what the member's owner tells you if you
+   do not fully trust the hub: the hub decides who is listed.
+6. If the agent asks to run a write, read the tool and arguments, then **Approve this write** or **Reject**.
    **Refresh** asks for the task's current state.
 
 Tauri commands: `a2a_status()`, `a2a_agents()`, `a2a_add(name, cardUrl, key, tokenEnv?)`, `a2a_remove(name)`,
-`a2a_dispatch(agent, itemId)`, `a2a_task(agent, taskId)`, `a2a_decide(agent, taskId, approvalId, argumentsSha256,
+`a2a_directory(hub)`, `a2a_adopt(hub, memberId, name, tokenEnv?)`, `a2a_dispatch(agent, itemId)`, `a2a_task(agent, taskId)`, `a2a_decide(agent, taskId, approvalId, argumentsSha256,
 approve)`. `a2a_agents`, `a2a_remove` and `a2a_status` work with A2A off so the person can review and prune the list.
 
 Environment variables read: `NEXUS_A2A_CLIENT` (`1` turns it on), `NEXUS_A2A_TOKEN_*` (bearer tokens),
@@ -94,6 +100,9 @@ locked; URLs are parsed with ureq's re-exported `http::Uri`. CVE check 2026-12-2
 * JSON-RPC binding only, A2A 1.0 only (decisions D3/D4); no streaming (`SendStreamingMessage`) or push notifications
   yet (push waits for A2A-4 behind the SSRF guard). The panel polls only when the person clicks **Refresh**.
 * One task is shown at a time; earlier tasks stay as notes.
+* Adopting from a directory moves trust to the hub: a hub you pinned can list any member it likes. The member's own
+  card must still verify with the listed key, and the person picks each member by hand; nothing is added on its own.
+  A member's key change needs a fresh adopt (remove, then adopt again).
 * Trust in an agent is only as good as the key the person pins; get it from the agent's owner out of band.
 * The remote agent's own behaviour after approval is outside the IDE's control; NEXUS gateways bind the approval to the
   arguments' SHA-256 and an expiry.
@@ -106,9 +115,16 @@ locked; URLs are parsed with ureq's re-exported `http::Uri`. CVE check 2026-12-2
 | `the Agent Card is not signed with the pinned key` | wrong key typed, or the card changed; ask the owner for the current key |
 | `the card's JSON-RPC address is not on the card's own host` | the agent publishes its RPC elsewhere; refused on purpose |
 | `set NEXUS_A2A_TOKEN_X to the agent's token` | the named variable is missing from the IDE's environment |
+| `the hub's directory answered HTTP 404 (is GATEWAY_A2A_DIRECTORY on?)` | the hub does not publish a directory; ask its owner |
+| `the directory is expired or not yet valid (check this computer's clock)` | this computer's clock is off, or the hub serves an old list |
+| `that member is not in the hub's directory` | the list changed between **Show members** and **Check card and add**; show it again |
 | `the agent refused (-32001): …` | A2A error from the agent (e.g. task not found) |
 
 ## 8. Test evidence
+* [full CI replay for A2A-4a](../../HistoryTest/runs/2026-12-22_040852Z_ide-ci_a18e3f7/RUN.md) (2026-12-22): core fmt, clippy `-D warnings`,
+  `cargo test` (lib 447 passed; `tests/a2a.rs` 6 passed incl. `hub_directory_is_verified_before_adoption` against a
+  local signed hub); Tauri fmt + clippy; npm test, build, UI smoke 174/174 (incl. 2 A2A-4a checks); npm audit gate;
+  `cargo audit` 0 vulnerabilities on both lockfiles.
 * [core job replay](../../HistoryTest/runs/2026-12-21_041833Z_ide-core_ec45035/RUN.md): fmt, clippy `-D warnings`, full
   `cargo test` (lib 421 passed; `tests/a2a.rs` 5 passed incl. a card signed by the Go gateway).
 * [shell job replay](../../HistoryTest/runs/2026-12-21_041854Z_ide-shell_ec45035/RUN.md): Tauri fmt + clippy clean.

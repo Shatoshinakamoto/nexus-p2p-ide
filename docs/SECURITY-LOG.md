@@ -2,6 +2,15 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-22 — A2A adopt from a hub directory (plan A2A-4a, IDE side)
+- **Type:** hardening (new opt-in feature with its own controls)
+- **CVE / CWE / advisory:** none (first-party). CWE-347 (directory signed with the hub's pinned Ed25519 key), CWE-294/CWE-613 (expiry, at most 2 h validity, at most 5 min future issue time), CWE-345 (the shell re-reads the signed list; the webview sends only hub, member id and name), CWE-20/CWE-150 (entries re-checked, names cleaned), CWE-79 (names rendered as text).
+- **Severity:** no CVSS (new feature, no known vulnerability).
+- **Affected:** `core/src/a2a.rs`, `app/src-tauri/src/a2a.rs`, `app/src/components/A2APanel.tsx`, `app/src/ipc.ts`.
+- **What changed:** see `docs/features/a2a-dispatch.md` (step 5, threat table).
+- **Why it is secure now:** a member joins the allow-list only when the hub's signed, current list names it and the member's own card verifies with the listed key; trust in the hub is the person's choice (accepted risk: a pinned hub can list any member). Formal compliance needs an assessment.
+- **Verification:** full ci.yml replay, all green: lib 447, `tests/a2a.rs` 6, UI smoke 174/174, `cargo audit` 0 vulnerabilities. `HistoryTest/runs/2026-12-22_040852Z_ide-ci_a18e3f7/`.
+
 ## 2026-12-22 — Review notes and task budgets (plan SHP-6, SHP-14)
 - **Type:** hardening (new controls for agent review prompts and agent resource use)
 - **CVE / CWE / advisory:** none (first-party). OWASP LLM01 / CWE-74 (quoted file lines flattened and fenced with a fence longer than any backtick run, labelled as file text), CWE-22/CWE-73 (note paths allow-listed), CWE-20/CWE-117 (control characters dropped, ids allow-listed), CWE-400/CWE-770 (note, prompt, helper-count and depth caps; budgets checked before dispatch), CWE-190 (saturating counters). NIST AC-3 (review batches never typed into an agent asking the person), AC-6 (only the person extends or resumes a budget).
