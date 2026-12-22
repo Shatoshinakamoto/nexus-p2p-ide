@@ -3,7 +3,114 @@ title: Open a folder, edit, search and save
 description: Folders, tabs, search and saving, and what happens when another program changed the file meanwhile.
 group: Start here
 order: 20
+status: tested
+status_note: Opening, editing, saving, the warning about outside changes and search were clicked through on a Windows PC and on Linux. Never on macOS.
+ref: docs/features/editor-shell.md, docs/user-guide.md
+flow: monaco-tabs-dirty-state, workspace-search-confinement
+tutorial: build-and-open
 ---
 # Open a folder, edit, search and save
 
-STUB
+:::plain Paper on a desk
+Opening a file is like taking a copy of a page out of a folder. You write on the copy. Saving puts your page back in place of the old one.
+
+Before it does that, the editor looks at the page in the folder again. If someone else has changed it in the meantime, the editor stops and asks you, so that you do not wipe out the other person's work.
+:::
+
+Everything on this page works without a gateway, a key or an internet connection.
+
+## Open a folder
+
+1. Press [[Open folder]] at the top right.
+2. Choose a folder in the dialog of your system. A whole drive is refused: "choose an existing folder (not a whole drive)".
+3. The folder's name appears in the middle of the title bar. The files are in the [[Explorer]], the first view on the left.
+
+A click on a folder unfolds it. A click on a file opens it. If another program adds files, press [[Refresh explorer]], because the editor does not watch the disk.
+
+:::warn Save first
+Save your files before you open another folder or close the app. The editor does not save by itself.
+:::
+
+## Edit in tabs
+
+Each file has a tab. A dot on the tab means that it has text you have not saved. Save before you close such a tab. The app asks you once, with the message "Click close again to discard them." After another click the tab is closed and the unsaved text is gone.
+
+The text editor is Monaco, the same component that VS Code is built on. These things work in it:
+
+- **Several cursors.** Hold Alt and click at each place. What you type appears at all of them.
+- **Find** in the open file with Ctrl+F, **find and replace** with Ctrl+H.
+- **Colours for the language** of the file, a small map of the file at the right edge, and an undo history for each tab.
+- **Error marks** under wrong code. The editor has no checks of its own. The marks come from an extension for your language, see [Extensions](extensions.html).
+
+The status bar at the bottom shows the line, the column and the language.
+
+![The editor with two tabs, the file list at the left and the status bar at the bottom. The picture was made with an earlier build and sample files.](../screenshots/editor.png)
+
+## Save, and what happens after an outside change
+
+Ctrl+S saves the open tab (Cmd+S on a Mac). The core reads the file on disk again and compares it with the one you opened. If it is the same, your text replaces it. If it is not, nothing is written and a bar appears:
+
+> server.py changed on disk since you opened it. Your save was not written.
+
+You have two choices:
+
+| Button | What it does |
+|---|---|
+| [[Reload from disk (drop my edits)]] | Shows the version from the disk. Your unsaved text is gone. |
+| [[Keep editing]] | Hides the bar. The next save is refused again. |
+
+The editor does not join the two versions for you. If you want to keep your text, copy it first, then reload and paste the parts you need. The same bar appears if another program deleted the file.
+
+## Search in the folder
+
+Open [[Search]], type a word and press Enter. The search looks for plain text and does not care about capital letters. It shows one result for each line that matches. A click on a result opens the file at that line.
+
+The search reads the files on disk, so save first if you look for something you just typed.
+
+:::note Files with secrets
+A file such as `.env` opens for you like any other text file, and your search looks into it too. The assistant in the chat has a list of such names that its tools leave out. It is still better to keep real secrets out of a folder in which you use the assistant. See [What the assistant can read and do](assistant-tools.html).
+:::
+
+## The limits
+
+| Limit | Value |
+|---|---|
+| Largest file that opens | 5 MiB (about 5 million characters) |
+| Kind of file | text in UTF-8, the usual form today. Pictures, programs and old encodings do not open. |
+| Links | a link that leads out of the folder does not open. A link to a file inside opens, but saving through it is refused. A link to a folder does not unfold. |
+| Entries shown of one folder | 5,000 |
+| Search text | up to 256 plain letters (fewer if it has accents or other scripts) |
+| Search result | at most 200 lines, from at most 20,000 files |
+| Not searched | files over 1 MiB, files that are not UTF-8, links, and the folders `.git`, `node_modules`, `target`, `dist`, `.venv`, `__pycache__` |
+
+If the search stops early, the view says "(stopped at the limit)".
+
+## Change the colours
+
+At the bottom of the [[Extensions]] view is a list named [[Colour theme]]. Two themes are built in: [[Dark Modern (built in)]] and [[Light Modern (built in)]]. Extensions can add more. The choice changes the text editor only. The rest of the window stays dark, and the app does not follow the setting of your system.
+
+:::secure How your files are kept safe
+- The folder is chosen in the dialog of your system. The page of the app cannot hand in a path of its own.
+- Each path is checked and must stay inside the folder (CWE-22). A file that is itself a link is never written to (CWE-59).
+- The new text is written to a temporary file and then swapped in, so a failed save does not leave half a file.
+:::
+
+:::honest What the editor does not do
+- It cannot create, rename or delete files in the file list. Use your system for that.
+- It does not notice an outside change before you save.
+- Between the check and the swap there is a very short moment. A program that writes in exactly that moment loses its text.
+- Newer parts of the window were tried on Linux only. Nobody has started the app on macOS.
+:::
+
+:::code Where it is in the code
+- Tabs, saving and the bar: [app/src/components/Editor.tsx](repo:app/src/components/Editor.tsx)
+- Files, limits and search: [core/src/workspace.rs](repo:core/src/workspace.rs)
+- Search view: [app/src/components/SearchView.tsx](repo:app/src/components/SearchView.tsx)
+- Record of the Windows run: [HistoryTest](repo:HistoryTest/runs/2026-11-17_054500Z_windows_e30cb3e/RUN.md)
+:::
+
+## Next
+
+- [Move settings, or build your own edition](settings-and-profiles.html)
+- [Gateways and chat](gateways-and-chat.html)
+- [Saving as a picture](../visuals/index.html#flow-monaco-tabs-dirty-state)

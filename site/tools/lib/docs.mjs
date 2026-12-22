@@ -113,7 +113,8 @@ export function documentTitle(text, path) {
 
 /**
  * Link and picture resolvers for one document.
- * @param {object} ctx `repoDir`, `repoUrl`, `docs` (documentMap), `screenshots` (file names in site/screenshots)
+ * @param {object} ctx `repoDir`, `repoUrl`, `docs` (documentMap), `screenshots` (file names in site/screenshots),
+ *        `siteOrigin` (address of this site, optional)
  * @param {string} path the document
  * @param {string} url address of its page
  * @returns {{resolveLink: Function, resolveImage: Function}}
@@ -123,6 +124,9 @@ export function documentResolvers(ctx, path, url) {
   return {
     resolveLink(href) {
       if (!href || href.startsWith('#')) return { href: href || '#' };
+      // The README links to this very site; inside the site that becomes a relative link, so a preview stays in itself.
+      const own = ctx.siteOrigin && (href === ctx.siteOrigin || href.startsWith(`${ctx.siteOrigin}/`)) ? /^\/?([a-z0-9/_.-]*)(#[A-Za-z0-9_-]+)?$/.exec(href.slice(ctx.siteOrigin.length)) : null;
+      if (own && !own[1].split('/').includes('..')) return { href: rel(own[1] === '' || own[1].endsWith('/') ? `${own[1]}index.html` : own[1]) + (own[2] || '') };
       if (/^(https?:|mailto:)/i.test(href)) return { href, external: true };
       // SECURITY: no other scheme (for example javascript:) becomes a link (CWE-79, CWE-601).
       if (/^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith('//')) return { href: '#' };

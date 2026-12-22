@@ -3,7 +3,119 @@ title: Source control
 description: Changed files, differences, commits with your own Git, and commits of an agent's work.
 group: Several agents
 order: 40
+status: tested
+status_note: Changed files, comparing, staging and committing were used in the real window on Linux and passed the tests on one Windows PC; commits from an agent on a gateway were never tried by hand, and macOS was not tried.
+ref: docs/features/source-control.md, docs/features/agent-commits.md, docs/features/precommit-secret-scan.md
+flow: git-local-hunk-stage
+tutorial: two-agents-two-worktrees
 ---
 # Source control
 
-STUB
+Source control shows which files of your project have changed since the last commit. You compare them, pick the ones that
+belong together, and commit them. The app uses the Git that is installed on your computer.
+
+:::plain A diary for a project
+Git is like a diary. Every entry, called a commit, says what changed and why. Before you write an entry, you lay the
+pages that belong to it on one pile. That pile is called "staged". Then you write one sentence and close the entry. You
+can always read back. This view is the desk for that: the changed pages, the pile and the pen. The diary stays in your
+house until you send it somewhere yourself.
+:::
+
+## What you need
+
+- Git, installed on your computer.
+- A folder that is the top folder of a repository. `git init` in a terminal makes one.
+- Your name and e-mail address in Git, for example with `git config --global user.name "Your Name"` and
+  `git config --global user.email you@example.org`. If they are missing, the app tells you when you commit.
+
+Open the view with [[Source control]] in the bar on the left. If something is missing, the view says what, with the
+button [[Check again]].
+
+![The view Source control with a sample project](../screenshots/source-control.png)
+
+The picture shows prepared data in an earlier version of the window. Today the bar on the left has more symbols, and
+plans, checkpoints and worktrees stand in this view, too.
+
+## From a change to a commit
+
+1. Under `Changes` you see every changed, new or deleted file. If another program changed files, press the round arrows at
+   the top to read the list again.
+2. Click on a file. The editor area compares the last commit with the file on disk: old lines in red, new lines in green.
+   In a wide window they stand side by side, otherwise below each other. You can only read here, and write
+   [notes for the assistant](reviewing-changes.html) beside it.
+3. Press the plus sign to **stage** a file, that is, to put it on the pile. The minus sign takes it off again. The file
+   itself does not change. [[Stage all]] and [[Unstage all]] do it for the whole list.
+4. Write a [[Commit message]] and press [[Commit]]. The bar at the bottom shows the short id of the commit.
+5. Under [[History]] you see the last 50 commits. If your branch is ahead of or behind its branch on a server, arrows and
+   numbers at the top say so, as far as your Git knows.
+
+You always stage whole files. Staging single parts of a file is not built.
+
+**The app never pushes.** It does not fetch and does not pull either. Commits stay on this computer until you send them
+with another program, for example `git push` in a terminal. Making or changing branches, merging and throwing changes
+away are also things for your own Git. Only [worktrees](agents-side-by-side.html) and
+[checkpoints](checkpoints-and-rewind.html) have buttons of their own here.
+
+## Commits of an agent's work
+
+Work of an agent becomes a commit in one of two ways.
+
+| Where the agent worked | How it becomes a commit |
+|---|---|
+| In the chat of this app | You accept the change, it is on disk, and you commit it like your own work |
+| In a project on a gateway that is linked to this folder in [Missions](missions.html) | If the gateway offers commits of the agent, `From the agent` appears in the view |
+
+In the second case you open the entry and read the message and the changes. [[Reject]] tells the agent no. [[Commit]]
+applies the change to your folder and commits it. That works only if nothing else is staged and if your files fit.
+
+In both cases the commit carries **your** name and e-mail address from Git. The app adds no note that an agent wrote it.
+If you want that, write it into the message yourself, or give the agent a [worktree](agents-side-by-side.html) with a
+branch of its own.
+
+## Is there a check for secrets before a commit?
+
+**No.** The code has a check that looks for keys and passwords in staged text and would stop the commit. It is written and
+has tests, but the button [[Commit]] does not use it yet. In a trial, a file with an example key was committed without a
+warning.
+
+So look at the list before you commit. [[Stage all]] takes new files too, also a `.env`, unless your `.gitignore` names
+it.
+
+## The limits
+
+```gen consts names=MAX_STATUS_ENTRIES,MAX_LOG,MAX_MESSAGE,GIT_TIMEOUT file=core/src/scm.rs
+```
+
+:::secure How it is kept safe
+- Hooks, scripts that a repository can bring along and that Git starts by itself, are not run. That also holds for your
+  own hooks, for example one that formats the code.
+- A repository can carry settings that start other programs. The app reads the settings first and refuses such a
+  repository. The standard settings of Git LFS are allowed.
+- Git is started directly with a list of arguments, without a shell and without most of your environment variables. A
+  `git` inside the open folder is never used.
+- A change from a gateway may only be plain text in allowed files. New links, other file rights, renames and binary files
+  are refused.
+:::
+
+:::honest What it does not do
+- No push, no pull, no merge, no branches, no undo of a change. Use your own Git for that.
+- No staging of single lines.
+- No check for secrets before a commit, see above.
+- Repositories inside a repository (submodules) are not supported. The open folder must be the top folder.
+- If your Git signs commits with a program that asks for a password in a terminal, it cannot ask here.
+- Files that are larger than 5 MiB or are not text cannot be compared.
+- A comparison that is open does not change when you commit. Close it and open it again.
+:::
+
+:::code Where it lives
+- [`core/src/scm.rs`](repo:core/src/scm.rs): all calls of Git and the check of the settings (`check_config`).
+- [`app/src-tauri/src/agent_commits.rs`](repo:app/src-tauri/src/agent_commits.rs): the commits from a gateway.
+- [`app/src/components/SourceControlView.tsx`](repo:app/src/components/SourceControlView.tsx): the view.
+- [`core/src/precommit_secret_scan.rs`](repo:core/src/precommit_secret_scan.rs): the check for secrets that nothing calls yet.
+:::
+
+## Next
+
+- [Two agents in two worktrees](../tutorials/two-agents-two-worktrees.html): stage, commit and merge in a small project.
+- [Checkpoints, rewind and fork](checkpoints-and-rewind.html): go back without a commit.
+- [Built, not connected](built-not-connected.html): more code that waits for its button.

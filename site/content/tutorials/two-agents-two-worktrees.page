@@ -1,9 +1,150 @@
 ---
 title: Two agents in two worktrees
-description: Give each agent its own copy, lock a path, and bring one result back.
+description: Give each agent its own copy, see the warning when two plans meet, and bring one result back.
 group: Next steps
 order: 10
+ref: docs/features/agent-worktrees.md, docs/features/agent-path-locks.md, docs/features/overlap-reports.md
 ---
 # Two agents in two worktrees
 
-STUB
+You give two agents a folder each, let them say what they work on, and see the warning when both want the same file. Then
+you bring one result back into your project and clean up. You play both agents yourself, so you need no model and no key.
+This takes about twenty minutes.
+
+:::plain Two gardeners, one garden
+Two people want to change the same garden. If both dig in the same bed at once, it ends in a mess. So each gets a small
+copy of the garden to try things. A sign at the gate says who plans what: "I do the rose bed". The second one reads it
+and is warned, but nobody holds the spade back. When one plan is good, you carry it over into the real garden.
+:::
+
+## What you need
+
+- The editor, built and started. [Build the editor and open a folder](build-and-open.html) shows how.
+- Git, and a terminal: a window in which you type commands.
+
+A few words first. A **repository** is a folder whose history Git keeps. A **commit** is one entry in that history. A
+**branch** is one line of it. A **worktree** is a second folder of the same repository that shows another branch.
+
+::::step Make a small repository
+Type this into the terminal. It makes a folder `guestbook` with two short files and a first commit.
+
+```sh
+mkdir guestbook
+cd guestbook
+git init -b main
+git config user.name "Your Name"
+git config user.email you@example.org
+printf 'Welcome to the guest book.\n' > welcome.txt
+printf 'Closed on Monday.\n' > hours.txt
+git add .
+git commit -m "First version"
+```
+
+```text title="answer of the last command, shortened"
+[main (root-commit) 2a96646] First version
+ 2 files changed, 2 insertions(+)
+```
+
+The short number is another one on your computer. In the terminal of Windows `printf` does not exist: write the two files
+with a text editor instead. That way was not tried.
+::::
+
+::::step Make a worktree for each agent
+In the app press [[Open folder]] and choose `guestbook`. Press [[Source control]] in the bar on the left. The branch
+`main` stands at the top.
+
+Look for [[Agent worktrees]]. Write `greeter` into [[Agent name]] and press [[New worktree]]. Do the same with
+`timekeeper`. Now there are two rows, with the branches `agent/greeter` and `agent/timekeeper`.
+
+Each row is a folder of its own with a copy of your two files. The folders lie in the data folder of the app, so your
+project stays tidy.
+::::
+
+::::step Say what the first agent plans
+Press [[Open]] in the row of `greeter`. The window now shows that folder; its name at the top begins with `greeter`.
+Press [[Source control]] again.
+
+Click on the line `Plans in this repository` to unfold it. Write `welcome.txt` into [[File or folder]] and press
+[[Announce]]. The plan stands in the list with the word "you" below it.
+::::
+
+::::step See the warning in a second window
+One window shows one folder. So start the app a second time. In the new window open `guestbook`, press
+[[Source control]], and press [[Open]] in the row of `timekeeper`.
+
+The topmost symbol in the bar shows the files. Open `welcome.txt` in this second window. Add the line
+`Our hours are in hours.txt.` and save with Ctrl+S. Back in [[Source control]], press the plus sign beside the file. That
+stages it: it marks the file for the next commit.
+
+A yellow box appears: [[Others plan to touch what you staged. You can still commit.]] It names `welcome.txt`, the other
+window as `person:` with a random code, and the folder, which begins with `greeter`. It is only a warning. Press the
+minus sign to take the file back.
+::::
+
+::::step Finish the work of the first agent
+Go back to the first window, the one with `greeter`. Press the topmost symbol in the bar, open `welcome.txt`, add the
+line `Please sign your name.` and save.
+
+In [[Source control]] click on the file. You see what changed since the last commit, with the new line in green. Press the
+plus sign, write "Ask guests to sign" as the [[Commit message]] and press [[Commit]]. The bar at the bottom says
+`Committed` and a short number.
+::::
+
+::::step Bring the result back
+In [[Source control]] scroll down to [[Agent worktrees]] and press [[Back to main folder]] in the row of `greeter`. Your
+project still has the old `welcome.txt`, because the commit is on the other branch.
+
+The app does not merge branches. Your own Git does. In the terminal, in the folder `guestbook`:
+
+```sh
+git merge agent/greeter
+```
+
+```text title="answer"
+Updating 2a96646..98a0022
+Fast-forward
+ welcome.txt | 1 +
+ 1 file changed, 1 insertion(+)
+```
+
+Now the new line is in your project. If both agents had changed the same line and you merged both, Git would stop and ask
+you to decide.
+::::
+
+::::step Look at the locks
+Press [[Agent workspace (opt-in)]] in the bar on the left and find `Path locks`. You need not switch anything on.
+
+The list is empty: [[No agent holds a lock in this folder.]] You cannot set a lock yourself. The chat assistant takes one
+for each file it wants to change and gives it back when its turn ends. While it holds the file, another assistant in the
+**same** folder is refused, and so is your Accept. If a program crashed and left a lock behind, [[Force unlock]] removes it.
+
+Two worktrees have two lists of locks. Between them only the plans warn you.
+::::
+
+::::step Clean up
+In the first window, in [[Source control]], press [[Finish]] in the row of `greeter`. The app reports what would be lost:
+[[Nothing is lost: every change is committed and on another branch.]] Tick the box to delete the branch as well and press
+[[Yes, remove]].
+
+In the second window press [[Back to main folder]], then [[Finish]] in the row of `timekeeper`. This time the report names
+`welcome.txt` as lost, because the line about the hours is not committed. Here you may let it go: tick the box for the
+branch and press [[Yes, remove]]. With [[Keep it]] everything would stay as it is.
+
+`git worktree list` in the terminal now shows your project only, and `git branch` only `main` if you ticked both boxes.
+::::
+
+:::honest What this does and does not show
+- You played the agents yourself. With a connected model, the assistant in each window works in its own folder in the
+  same way: it announces its files by itself, and you accept its changes before you commit them.
+- A worktree keeps work apart. It is no sandbox, and it does not hold a program back.
+- Plans and locks are known on this computer only.
+- A plan stays on the list for 4 hours, also when its worktree is gone. [[Withdraw]] or [[Drop]] takes it away earlier.
+- All steps were tried in the real window on Linux, with two windows at once. On Windows worktrees and locks were
+  checked, but not with this text. On macOS nothing was tried.
+:::
+
+## Next steps
+
+- [Several agents in one project](../docs/agents-side-by-side.html): what refuses and what only warns.
+- [Checkpoints, rewind and fork](../docs/checkpoints-and-rewind.html): a fork makes such a worktree out of a chat.
+- [Source control](../docs/source-control.html): more about staging and commits.

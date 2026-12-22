@@ -3,7 +3,132 @@ title: The agent workspace board
 description: A board for tasks, notes and evidence of one folder, its export, and sending a task to an outside agent.
 group: Several agents
 order: 20
+status: partial
+status_note: The board, its checks and the text export were used in the real window on Linux; sending a task to an outside agent was tested only with small test agents on the same computer, and a switch that takes the whole app offline does not exist.
+ref: docs/features/ade-board.md, docs/features/a2a-dispatch.md
+flow: g20-ade-board-sync, offline-first-airgap
 ---
 # The agent workspace board
 
-STUB
+The Agent workspace is a board for the open folder: goals, plans and tasks, with checks that prove that a task is done.
+An assistant may add tasks and move them. Only you decide that a check counts.
+
+:::plain A board in a workshop
+On the wall hangs a board with cards: today, waiting, please look, finished. An apprentice may put up new cards and move
+them. But a card goes to "finished" only when the measurement on its back was made, and only the master says which
+measurement counts. The board hangs in this one workshop. If another workshop should see it, you copy it out and bring
+it there yourself.
+:::
+
+## Overview
+
+| Part | State | How to use it |
+|---|---|---|
+| Board with tasks and checks | Built, off at first | [[Agent workspace (opt-in)]] in the bar on the left, then [[Turn on Agent workspace]] |
+| Notes | Built, but only the assistant or an outside agent can write them | They appear under `Notes` |
+| Credits: what the work borrowed, and its licence | Built | Fill in the fields and press [[Add credit]]. What the assistant adds stays "not confirmed" until you press [[Confirm]] |
+| Instructions for agents | You can write and save them. No part of the app hands them to a model yet | At the end of the board, [[Instructions for agents (only you can change these)]] |
+| Export for NEXUS Develop | Built | A text to copy. There is no sync |
+| Outside agents (A2A) | Built, off at first | Needs a start with `NEXUS_A2A_CLIENT=1` and NEXUS Runtime |
+| Offline Mode for the whole app | Missing | See below |
+
+In the same view you also find the [locks on files](agents-side-by-side.html) and the
+[project notes](project-notes.html). These two work without the board.
+
+## Tasks and checks
+
+1. Choose [[Goal]], [[Plan]] or [[Todo]], write a title and press [[Add]]. The item lands in [[Queue]].
+2. Move it with the buttons: [[Focus]] puts it into [[Today's focus]], [[Done]] into the finished ones.
+3. A **check** is a command that proves something, for example `cargo test`. Write a name and the command and press
+   [[Add check]]. The command is split at spaces, there is no shell and quotes have no effect.
+4. Press [[Approve this command]]. Without this a check cannot run.
+5. Press the button `Run` beside it. It uses the place you chose in [Run and test](running-code.html). Passed means exit
+   code 0.
+6. Connect the check with an item through [[Link check…]].
+
+An item with checks can go to [[Done]] only when every check has passed with the command you approved. If the command is
+changed, the approval is gone. If you ran an approved check elsewhere, you can also write down the result by hand with
+[[Record pass]] or [[Record fail]].
+
+## What the assistant may do
+
+The assistant does not see the board and is not told about it. If you want it to add something, tell it in the chat to
+answer with a block in this form. The block starts with three backquotes and the word `ade` and holds one change.
+
+````text title="In the answer of the assistant"
+```ade
+{"action":"itemAdd","kind":"todo","title":"fix the parser"}
+```
+````
+
+Under such an answer stands the button [[Apply to Agent workspace]], if the workspace is on. Nothing changes before you
+press it. The assistant can add items, move them, write notes, propose checks, connect a check with an item and add
+credits. It cannot approve a check, write down its result, remove an item or change the instructions. If it calls a task done without a passed check, the task goes to
+[[Needs your review]]. One answer can hold at most 8 blocks.
+
+## Take the board elsewhere
+
+Under [[Share with NEXUS Develop]] you type a project id and press [[Export]]. NEXUS Develop is the task board in a
+separate program, NEXUS Desktop. The app shows the items, notes and checks as text in a box, and you copy it. It writes
+no file and sends nothing. Your approvals are left out, so every command has to be approved again on the other side.
+
+## Give a task to an outside agent
+
+An outside agent is an AI program that runs somewhere else and takes tasks over a common language called A2A. This part
+is off. It needs all of these:
+
+- The app was started with the environment variable `NEXUS_A2A_CLIENT=1`.
+- NEXUS Runtime, a program on your computer, runs and says that its **Offline Mode** is off.
+- You added the agent under [[Outside agents (A2A)]]: a short name, the address of its card, and the key of the card. The
+  card is a signed description of the agent. You get the key from its owner, in a way you trust.
+
+Then you choose an item and press [[Send]]. The title and the text of the item go to the agent, nothing else. The answer
+comes back as plain text and is kept as a note. If the agent asks to write or run something on its side, you see the
+request and press [[Approve this write]] or [[Reject]].
+
+## Offline Mode: what it stops and what not
+
+Offline Mode belongs to NEXUS Runtime, not to this app. The app asks about it in one place only: before it contacts an
+outside agent. If the answer is not clearly "off", or if the Runtime does not answer, no agent is contacted.
+
+Everything else goes on: the chat with your gateway, the search for extensions, the public lists. If the app must reach
+nothing at all, disconnect the computer.
+
+## Where it is stored, and the limits
+
+Each folder has one file in the data folder of the app, under `ade`. Its name is made from the path of the folder. If
+you move or rename the folder, you start with an empty board. A damaged file gives an error and is not overwritten.
+
+```gen consts names=MAX_BOARD_BYTES,MAX_ITEMS,MAX_CHECKS,MAX_NOTES file=core/src/ade.rs
+```
+
+:::secure How it is kept safe
+- An approval is tied to a fingerprint of the exact command and its folder (CWE-345).
+- Text from a model or an outside agent is shown as plain text.
+- The card of an outside agent must be signed with the key you typed. Only encrypted connections are used, apart from
+  agents on this computer. The token is read from an environment variable and not stored.
+:::
+
+:::honest What it does not do
+- The board is not shared. Two people, or two computers, have two boards. Two worktrees have two boards as well.
+- You cannot write a note yourself. The view has no field for it.
+- You cannot change or remove a check, or take it off an item again. An item in Done has no button back.
+- The bin beside an item removes it at once, without a question.
+- A2A was never tried with a foreign agent on another computer. Answers do not arrive by themselves: you press
+  [[Refresh]].
+- The board was not tried on macOS.
+:::
+
+:::code Where it lives
+- [`core/src/ade.rs`](repo:core/src/ade.rs): the rules of the board, the file and the export (`export_develop`).
+- [`app/src/components/AgentWorkspaceView.tsx`](repo:app/src/components/AgentWorkspaceView.tsx): the view.
+- [`core/src/a2a.rs`](repo:core/src/a2a.rs) and [`app/src-tauri/src/a2a.rs`](repo:app/src-tauri/src/a2a.rs): outside
+  agents, and the question about Offline Mode (`require_online`).
+- [`core/tests/a2a.rs`](repo:core/tests/a2a.rs): the tests with small agents on this computer.
+:::
+
+## Next
+
+- [Several agents in one project](agents-side-by-side.html): folders, locks and plans.
+- [NEXUS Engine](nexus-engine.html): the Runtime and its ports.
+- [Built, not connected](built-not-connected.html): what else is in the code but not in use.

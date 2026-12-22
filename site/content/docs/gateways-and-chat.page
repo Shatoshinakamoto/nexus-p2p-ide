@@ -3,7 +3,111 @@ title: Gateways and chat
 description: Where the models come from, how you add a gateway or a local engine, and what the chat shows about each answer.
 group: Working with an assistant
 order: 10
+status: tested
+status_note: The key store, chat with a local model and Stop were tried on a Windows PC. The labels for engine and licence were tested on Linux only.
+ref: docs/features/gateways-and-chat.md, docs/features/engine-routing.md, docs/features/licence-awareness.md
+flow: ecosystem, served-engine-attribution
+tutorial: connect-a-local-engine
 ---
 # Gateways and chat
 
-STUB
+:::plain A telephone without a number in it
+The editor is like a new telephone. It works, but no numbers are saved in it. AI models do not run inside the editor. They run on another program, on your computer or somewhere else, and you save its address.
+
+Such a program is called a gateway here. When you write a message, the editor calls the gateway you picked and shows the answer. What you write goes to that gateway, so choose one that you trust.
+:::
+
+## What you can connect
+
+| What | Where it runs | Key |
+|---|---|---|
+| A gateway of your team or of someone else | on another computer, over https | yes, the owner gives you one |
+| A model server on this computer, for example Ollama | 127.0.0.1, an address that never leaves your computer | see the note below |
+| NEXUS Engine | on this computer | none |
+| TandemForge | on this computer | a code that TandemForge shows you |
+
+The last two have their own boxes in the [[Gateways]] view and their own pages: [NEXUS Engine](nexus-engine.html) and [TandemForge](tandemforge.html). For gateways from a public list see [Public gateways and accounts](public-gateways-and-accounts.html).
+
+## Add a gateway
+
+1. Open the [[Gateways]] view and press [[Add gateway]].
+2. Fill in a name, the address and the key. The address is `https://` and a name, with no path behind it, for example `https://gateway.example.org`.
+3. Press [[Add by address]].
+4. Press [[Check]] on the new card. If all is well you see the delay and the number of models, for example "12 ms, 2 models".
+
+The round button on a card chooses the gateway that the chat uses. The first one you add is chosen for you. You can save up to 32.
+
+Plain `http://` is accepted only for this computer (`localhost`, `127.0.0.1` or `[::1]`), because everyone on the way could read it. Such a card has a red warning label.
+
+:::note A local server that needs no key
+Each gateway that you add by address needs a key or an account before you can chat, also one on your own computer. If your local server does not ask for a key, type any text of 8 or more characters without spaces into the key field.
+:::
+
+![The Gateways view with one saved gateway, its delay and its number of models. The picture was made with an earlier build and sample data.](../screenshots/gateways.png)
+
+## Where your key goes
+
+The key goes into the key store of your system: Windows Credential Manager, the macOS Keychain or the Secret Service on Linux. On Linux that service must be running, or no key can be saved. The editor's own files hold only the name and the address. After you have saved a key, the window cannot show it again. You can only replace it, or remove the gateway together with its key ([[Remove]], two clicks).
+
+The key is sent to the address on the card and to no other.
+
+## Chat
+
+Open [[Agent chat]], pick a model and write. [[Send]] or Ctrl+Enter sends the message. The answer appears bit by bit.
+
+- [[Stop]] ends the answer, sometimes with a delay. The text so far stays, and the line "Stopped." appears.
+- [[New chat]] starts again. [[Chat history]] lists the chats of this folder. You can search and delete them.
+- Chats are saved as files on this computer, up to 500 for each folder. Some well-known forms of keys are blanked out in them. This does not catch every secret, so do not paste keys or passwords into a chat.
+- With a folder open, the switch [[Tools]] is on and the model can look at your files. [What the assistant can read and do](assistant-tools.html) explains it. NEXUS Runtime can only chat, without tools.
+
+At most 200 messages go to the model, 256 KiB in one message and 2 MiB in total. A saved chat holds 400 lines, the lines about tools included. After that, start a new chat. An answer may take 10 minutes.
+
+## What the chat tells you about an answer
+
+A small line under the message box shows:
+
+| Text | Meaning |
+|---|---|
+| the name of the gateway | where your next message goes |
+| "served by Ollama", "served by NEXUS Proxy" or "served by NEXUS Runtime (native)" | the kind of program that ran the model, if the gateway says so |
+| "model licence ..." | the licence of the model and what it asks of you, if the gateway says so |
+| a routing text | what you asked the gateway for, see below |
+
+The app repeats what the gateway reports. It cannot check it.
+
+If a gateway refuses a model because of its licence, the chat says so. With a folder linked to a gateway project, [[Allowed model licences]] in the [[Missions]] view shows which licences the project accepts.
+
+## Ask for a certain engine
+
+Some gateways have several engines, the programs that run a model. Press [[Routing]] on a card to ask for one, for example [[Ollama lanes only]] or [[any NEXUS lane]], and then [[Save routing]]. The normal choice is [[gateway decides (send nothing)]].
+
+This is a wish. It works only if the gateway's owner has switched engine routing on (`GATEWAY_ENGINE_ROUTING=auto`).
+
+:::secure How it is kept safe
+- The window never talks to a gateway on the internet itself. The Rust core does, with https and checked certificates.
+- If a server answers with "go to another address", the editor does not follow, so your key cannot be sent on (CWE-601).
+- The key field is emptied as soon as the key has been sent to the core.
+- Answers are limited to 8 MiB and are shown as text, not as a web page.
+:::
+
+:::honest What it does not do
+- The editor brings no model and no gateway with it.
+- It cannot know what a gateway does with your text. A gateway can keep what you send.
+- The names of engine and licence come from the gateway and may be wrong.
+- On macOS nothing of this was tried.
+:::
+
+:::code Where it is in the code
+- Gateways and keys: [core/src/gateways.rs](repo:core/src/gateways.rs), key store in [net.rs](repo:app/src-tauri/src/net.rs)
+- Requests and answers: [core/src/client.rs](repo:core/src/client.rs)
+- Saved chats: [core/src/chats.rs](repo:core/src/chats.rs)
+- Engine wishes: [core/src/routing.rs](repo:core/src/routing.rs), licence texts: [core/src/licence.rs](repo:core/src/licence.rs)
+- Views: [NetworkView.tsx](repo:app/src/components/NetworkView.tsx), [ChatView.tsx](repo:app/src/components/ChatView.tsx)
+- Record of the Windows run: [HistoryTest](repo:HistoryTest/runs/2026-11-17_074610Z_windows_0a3a48f/RUN.md)
+:::
+
+## Next
+
+- [What the assistant can read and do](assistant-tools.html)
+- [Limits on what an assistant may use](limits-and-budgets.html)
+- [Keys and privacy](keys-and-privacy.html)

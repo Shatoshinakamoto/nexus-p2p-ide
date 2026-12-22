@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="../assets/ide-extra.css">
 <script src="../assets/theme.js"></script>
 </head>
-<body data-root="../" data-section="docs" data-notoc>
+<body data-root="../" data-section="docs">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
@@ -45,20 +45,139 @@
 <p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Engines and gateways</span></p>
 <article class="content prose">
 <h1 id="the-community-view">The community view</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-partial" title="Some of it works. The note says what is missing.">partly built</span> <span class="meta-note">Search, install and publish were tested on Linux with a real gateway and the real sharing tool, both on one computer. The view was not yet looked at in the desktop window on a PC, and it needs a gateway with a hub.</span></p><p class="meta-links"><a class="pill" href="../reference/features/community-panel.html">Full document: Community panel</a><a class="pill" href="../reference/configuration/community-publish.html">Full document: community-publish.json - the program the Publish tab uses</a></p></div>
 
-<p>STUB</p>
+<aside class="callout plain"><p class="callout-title">A shelf for swapping recipes</p><div class="callout-body">
+<p>Think of a shelf in a library where people leave recipes for others. Each recipe lies in a closed envelope with a seal.
+The seal shows who closed the envelope, and that nobody opened it since. It does not show if the recipe is good.</p>
+<p>The <b class="ui-label">Community hub</b> is such a shelf for texts that help an AI assistant: skills, prompts and the like. A skill is a text
+that explains to an assistant how to do a certain job. You can look for one, copy it into your folder, or put your own on
+the shelf.</p>
+</div></aside>
+<p>The view needs a <a href="gateways-and-chat.html">gateway</a> that has a hub, which is a list of shared packages. The owner of the
+gateway switches it on. If there is none, the view tells you: &quot;this gateway has no community hub switched on&quot;.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>State</th>
+<th>What you need</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Search and read</td>
+<td>on, asks only when you press the button</td>
+<td>The active gateway has a hub</td>
+</tr>
+<tr>
+<td>Install into a folder</td>
+<td>on</td>
+<td>An open folder, and the package already fetched with NEXUS</td>
+</tr>
+<tr>
+<td>Make a package of your own</td>
+<td>needs one more program</td>
+<td><code>nexus-share</code>, built from the source of NEXUS Engine</td>
+</tr>
+<tr>
+<td>Put your package on the list</td>
+<td>one more button</td>
+<td>The same, and a gateway with a hub</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="search">Search</h2>
+<p>Open <b class="ui-label">Community hub</b>, write a word, choose a kind if you like, and press <b class="ui-label">Search</b>. You see up to 50 results. Two
+switches change the list: <b class="ui-label">Verified publishers only</b>, and <b class="ui-label">Show mature (18+) items</b>, which is off.</p>
+<p>Press a result to open its page. Now the editor fetches the description of the package and checks two things: the
+fingerprint of the description, and the signature of the publisher. If one of them is wrong, the page stays closed. The page
+shows a summary, the licence, the files with their sizes, and warnings, for example that the package contains scripts.</p>
+<aside class="callout warn"><p class="callout-title">The list itself is not checked</p><div class="callout-body">
+<p>The names and texts in the list of results are what the gateway says. The checks run when you open one result.</p>
+</div></aside>
+<h2 id="install-into-your-folder">Install into your folder</h2>
+<p>The editor does not download packages. NEXUS does that, from other computers. So there are two steps:</p>
+<ol>
+<li>Fetch the package with NEXUS, on its page for swarms.</li>
+<li>Open your folder in the editor, open the page of the same package, press <b class="ui-label">Install…</b> and choose the folder that NEXUS
+made.</li>
+</ol>
+<p>The editor compares the size and the fingerprint of every file with the signed description. If all is right, it copies the
+files to <code>.nexus/community/</code>, sorted by kind and name, for example
+<code>.nexus/community/skill/careful-review-1.0.0/</code>. It never replaces a folder that is already there, and it leaves programs out.
+If the package has scripts, you must first tick <b class="ui-label">I understand it contains scripts (they are copied, never run)</b>.</p>
+<p>Six kinds can be installed: skill, prompt, workflow, quorum, router and mcp. The others, such as models, are for NEXUS.</p>
+<p>A copied text does nothing by itself. Read it before you ask an assistant to follow it. A text from a stranger can tell an
+assistant to do things that you do not want.</p>
+<h2 id="publish-your-own">Publish your own</h2>
+<p>For this the editor needs the program <code>nexus-share</code>. Build it from the source of NEXUS Engine, which needs the folder
+<code>nexus-database</code> beside it:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">git <span class="hljs-built_in">clone</span> https://github.com/Shatoshinakamoto/nexus-engine.git
+git <span class="hljs-built_in">clone</span> https://github.com/Shatoshinakamoto/nexus-database.git
+<span class="hljs-built_in">cd</span> nexus-engine
+cargo build --release -p nexus-share</code></pre></div>
+<p>This took eight and a half minutes on four processor cores. Then press <b class="ui-label">Choose nexus-share…</b> in the tab <b class="ui-label">Publish</b> and pick
+<code>target/release/nexus-share</code>.</p>
+<ol>
+<li>Choose a folder or single files, and fill in kind, name, version, title, summary and licence.</li>
+<li>Press <b class="ui-label">Review package</b>. The editor searches your files for private things, such as keys, email addresses and folder
+paths with your user name.</li>
+<li>Read the list. &quot;removed&quot; means that the text was blanked in the copy. &quot;read this yourself&quot; means that you decide. &quot;must be
+fixed&quot; means that you have to change the file first.</li>
+<li>Tick <b class="ui-label">I have read this list and want to share these files</b> and press <b class="ui-label">Make package</b>.</li>
+</ol>
+<p>Your own files stay as they are. The package is made from a copy. Until now nothing has left your computer.</p>
+<p>To show the package to others, press the button &quot;List on&quot; with the name of your gateway. It sends only the signed description.
+The files themselves stay with you, and NEXUS has to offer them to others.</p>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li>Search and opening go through your active gateway, with your key or your sign-in. Nothing is asked before you press a button.</li>
+<li>The name of a package is a number computed from its description, so a changed description no longer fits its name.</li>
+<li>All paths of a package are checked. A path that leads out of the target folder, or a link, is refused.</li>
+<li>A package may have 500 files and 50 MiB, and one file 5 MiB.</li>
+<li>Hidden files, for example <code>.env</code>, are not taken into a package of yours.</li>
+<li>Scripts are copied as text. The editor never starts them.</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
+<ul>
+<li>The search for private data works with patterns. It finds common forms and misses others. Read your files yourself before
+you share them. What others have fetched, you cannot take back.</li>
+<li>A signature says which key signed a package, not who the person is or if the content is good.</li>
+<li>Packages can carry a second signature that should hold against future quantum computers. The editor can add one, but it does
+not check it in packages of others.</li>
+<li>The page of a package shows the name of the file with the description, not its text.</li>
+<li>Everything was tried on one computer. A package that travelled between two computers was not a part of these tests.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where this lives in the code</p><div class="callout-body">
+<ul>
+<li>Search, check and install: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/community.rs" rel="noopener noreferrer" class="src-link">core/src/community.rs</a></li>
+<li>Search for private data and make a package: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/community_publish.rs" rel="noopener noreferrer" class="src-link">core/src/community_publish.rs</a></li>
+<li>Views: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/CommunityPanel.tsx" rel="noopener noreferrer" class="src-link">CommunityPanel.tsx</a>,
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/PublishPanel.tsx" rel="noopener noreferrer" class="src-link">PublishPanel.tsx</a></li>
+<li>Runs with the real tool and a real gateway: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_080046Z_community_62e10d9/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest</a></li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="gateways-and-chat.html">Gateways and chat</a></li>
+<li><a href="nexus-engine.html">NEXUS Engine on this computer</a></li>
+<li><a href="project-notes.html">Project notes</a>: texts for the assistant that you write yourself</li>
+</ul>
 
 </article>
 <p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/community.page"><code>site/content/docs/community.page</code></a>.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/public-gateways-and-accounts.html"><span>Previous</span>Public gateways and accounts</a><a class="pager-next" href="../docs/gateway-owner-pages.html"><span>Next</span>Pages for the owner of a gateway</a></nav>
 </main>
-
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#search">Search</a></li><li class="toc-l2"><a href="#install-into-your-folder">Install into your folder</a></li><li class="toc-l2"><a href="#publish-your-own">Publish your own</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>e4ceda7</code> of 2026-12-22.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>a9699dc</code> of 2026-12-22.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

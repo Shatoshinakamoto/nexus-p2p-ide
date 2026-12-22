@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="../assets/ide-extra.css">
 <script src="../assets/theme.js"></script>
 </head>
-<body data-root="../" data-section="docs" data-notoc>
+<body data-root="../" data-section="docs">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
@@ -45,20 +45,150 @@
 <p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Several agents</span></p>
 <article class="content prose">
 <h1 id="checkpoints-rewind-and-fork">Checkpoints, rewind and fork</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="The code is on the main branch and tests or recorded runs cover the main parts.">built and tested</span> <span class="meta-note">Used in the real window on Linux and checked on one Windows PC; macOS was never tried, and the automatic checkpoints are off until you switch them on.</span></p><p class="meta-links"><a class="pill" href="../tutorials/two-agents-two-worktrees.html">Follow along: Two agents in two worktrees</a><a class="pill" href="../reference/features/turn-checkpoints.html">Full document: Turn checkpoints</a><a class="pill" href="../reference/features/rewind-and-fork.html">Full document: Rewind and fork</a></p></div>
 
-<p>STUB</p>
+<p>Sometimes an assistant goes the wrong way. Then a checkpoint brings back the state of your files, a rewind takes back a
+part of the conversation, and a fork tries another way in a second folder.</p>
+<aside class="callout plain"><p class="callout-title">Photos while you take a machine apart</p><div class="callout-body">
+<p>Whoever takes a machine apart makes a photo before each step. If the pieces do not fit any more, you look at the photo
+and put everything back as it was. A checkpoint is such a photo of your project. A rewind crosses out the last pages of
+your notes. And a fork is a second machine on the next bench, where you try the other idea without touching the first.</p>
+</div></aside>
+<h2 id="overview">Overview</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>State</th>
+<th>How to use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Checkpoint by hand</td>
+<td>On</td>
+<td>Source control, <code>Checkpoints</code>, <b class="ui-label">Take checkpoint</b></td>
+</tr>
+<tr>
+<td>Checkpoint before and after each turn of the assistant</td>
+<td>Off, one switch for each folder</td>
+<td><b class="ui-label">Take checkpoints automatically around agent turns</b></td>
+</tr>
+<tr>
+<td>Rewind the conversation</td>
+<td>On</td>
+<td><b class="ui-label">Rewind</b> at one of your prompts in Agent chat</td>
+</tr>
+<tr>
+<td>Rewind and put the files back</td>
+<td>Only if that turn has a checkpoint</td>
+<td>The box in the rewind panel, then type two words</td>
+</tr>
+<tr>
+<td>Fork from an answer</td>
+<td>On</td>
+<td><b class="ui-label">Fork</b> at an answer in Agent chat</td>
+</tr>
+</tbody>
+</table></div>
+<p>Checkpoints and forks need a folder that is the top of a Git repository with at least one commit. Git is the program
+that keeps the history of a project. A rewind of the conversation alone needs no Git.</p>
+<h2 id="take-a-checkpoint-and-go-back">Take a checkpoint and go back</h2>
+<ol>
+<li>In <b class="ui-label">Source control</b> find <code>Checkpoints</code>. Write a <b class="ui-label">Label (optional)</b> such as &quot;before my idea&quot; and press
+<b class="ui-label">Take checkpoint</b>.</li>
+<li>If there are new files whose names look like secrets, for example <code>.env</code>, the app asks: <b class="ui-label">Leave them out</b> or
+<b class="ui-label">Include them</b>. Left out is the first choice.</li>
+<li>Later, <b class="ui-label">Changes</b> in the row of a checkpoint shows what is different today. The list has the checkpoints of the
+present branch only.</li>
+<li>The round arrow in the row goes back. You confirm with <b class="ui-label">Yes, restore</b>.</li>
+</ol>
+<p>A restore sets <strong>the whole folder</strong> back, also what you changed yourself since then. Before it does so, the app saves
+the present state as a new checkpoint called &quot;before restore of ...&quot;. So you can undo a restore with another restore.
+If you made commits after the checkpoint, the branch goes back to before them. They stay reachable through that new
+checkpoint.</p>
+<p>A checkpoint does not disturb your work with Git: what you staged stays staged, and no commit appears on your branch.
+It is stored as a hidden reference, a name that Git keeps beside your branches. You can look at them:</p>
+<div class="code" data-lang="text" data-title="git for-each-ref refs/p2p-ide"><div class="code-title">git for-each-ref refs/p2p-ide</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">9afb9aa248e930031463a8f8cd2bd81504d7e983 commit	refs/p2p-ide/checkpoints/0d6e4079e36703eb/1797958625815-8eaf6f7b</code></pre></div>
+<p>A normal <code>git push</code> does not send them.</p>
+<h2 id="automatic-checkpoints">Automatic checkpoints</h2>
+<p>With the switch on, the app takes a checkpoint when a turn of the assistant with <b class="ui-label">Tools</b> starts, another when it ends
+if files have changed, and one after you reviewed its changes. If that does not work, for example because a merge is
+going on, the turn goes on without a checkpoint. The switch is off at first, because a password in a file with a
+harmless name would be stored in the history of Git, too.</p>
+<h2 id="rewind-a-conversation">Rewind a conversation</h2>
+<ol>
+<li>Find the prompt in the chat and press <b class="ui-label">Rewind</b> beside it. No answer may be coming in at that moment.</li>
+<li>The panel <b class="ui-label">Rewind to before this prompt</b> says how many messages leave the conversation. Your prompt goes back into
+the message box, so you can write it better.</li>
+<li>If you also want the files back, tick
+<b class="ui-label">Also put the files back as they were when this turn started</b> and type <code>rewind files</code>. If that turn has no checkpoint,
+the box is grey and the reason stands below it.</li>
+<li>Press <b class="ui-label">Rewind conversation</b> or <b class="ui-label">Rewind and put files back</b>.</li>
+</ol>
+<p><b class="ui-label">Put them back</b> brings the messages back. This works for the last rewind only, until you send something new or close
+the app. It does not change files.</p>
+<h2 id="fork-another-way-in-a-second-folder">Fork: another way in a second folder</h2>
+<p>Press <b class="ui-label">Fork</b> at an answer. The app makes a new <a href="agents-side-by-side.html">worktree</a>, a second folder with a branch of
+its own, and a new chat for it. You choose the name of the agent. The panel shows the conversation up to that answer as
+text. You can shorten or change it, up to 32 KiB. Read it: this text is what the next model starts with. Tool steps
+stand in it by name only and are not run again.</p>
+<p><b class="ui-label">Create fork</b> makes the folder. Nothing is sent. <b class="ui-label">Open the fork</b> switches to it, <b class="ui-label">Stay here</b> does not.</p>
+<p>The new folder starts at your <strong>last commit</strong>. Changes that are not committed stay behind. If the fork should start from
+an older state, rewind with the files first, commit, and then fork.</p>
+<h2 id="what-is-kept-and-for-how-long">What is kept and for how long</h2>
+<div class="table-wrap"><table><thead><tr><th>Limit in the code</th><th>Value</th><th>Meaning (comment in the source)</th></tr></thead><tbody><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/checkpoints.rs#L54"><code>KEEP_PER_BRANCH</code></a></td><td><code>50</code></td><td>Checkpoints kept per branch; older ones are deleted after each new checkpoint.</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/checkpoints.rs#L69"><code>KEEP_AUTO</code></a></td><td><code>10</code></td><td>Automatic checkpoints beyond this many are pruned before any of the person's own.</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/checkpoints.rs#L56"><code>MAX_UNTRACKED_FILES</code></a></td><td><code>20_000</code></td><td>Most untracked, not-ignored files a checkpoint will record (CWE-400).</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/checkpoints.rs#L58"><code>MAX_UNTRACKED_FILE_BYTES</code></a></td><td><code>50 &lt;&lt; 20</code></td><td>Largest single untracked file a checkpoint will record, in bytes (CWE-400).</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/checkpoints.rs#L60"><code>MAX_UNTRACKED_TOTAL_BYTES</code></a></td><td><code>512 &lt;&lt; 20</code></td><td>Largest total of untracked bytes recorded per checkpoint (CWE-400).</td></tr></tbody></table></div>
+<p>If there are more, old ones are removed. While more than 10 automatic ones are there, the oldest of them goes first.
+After that, the oldest of all goes, also if it is yours. To remove a single one by hand, use Git with the name from the
+list above:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">git update-ref -d refs/p2p-ide/checkpoints/0d6e4079e36703eb/1797958625815-8eaf6f7b</code></pre></div>
+<p>The view has no button for that. The content itself stays inside <code>.git</code> until Git tidies up.</p>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li>A restore needs a second click, and a rewind with files needs the typed words <code>rewind files</code>.</li>
+<li>New files that look like secrets are left out unless you include them. A restore does not touch the ones left out.</li>
+<li>The app refuses to restore a checkpoint of another branch, or to restore while a merge is going on.</li>
+<li>The assistant has no tool to restore, rewind or fork. Only your clicks do that.</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What is not covered</p><div class="callout-body">
+<ul>
+<li><strong>Text you have not saved.</strong> A checkpoint takes the files as they are on disk. Save your tabs first.</li>
+<li><strong>Ignored files.</strong> What <code>.gitignore</code> names, such as build output, is not saved and not restored.</li>
+<li><strong>Folders without Git</strong>, repositories without a commit, and submodules (a repository inside another one).</li>
+<li><strong>What you staged.</strong> After a restore you stage again.</li>
+<li><strong>Secrets under harmless names.</strong> The app looks at names only. A password in <code>notes.txt</code> is stored in the checkpoint.</li>
+<li>Open tabs are not loaded again after a restore. If you save an old tab, the app warns that the file changed on disk.</li>
+<li>More than 20,000 new files, or new files that are too large, stop the checkpoint. Let Git ignore build output.</li>
+<li>It is no backup. Everything lies in the same <code>.git</code> folder on the same disk.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where it lives</p><div class="callout-body">
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/checkpoints.rs" rel="noopener noreferrer" class="src-link"><code>core/src/checkpoints.rs</code></a>: take, compare, restore and tidy up.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/rewind_fork.rs" rel="noopener noreferrer" class="src-link"><code>core/src/rewind_fork.rs</code></a>: rewind, undo, and the text for a fork.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/checkpoints.rs" rel="noopener noreferrer" class="src-link"><code>app/src-tauri/src/checkpoints.rs</code></a>: the automatic ones around a turn.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/CheckpointsSection.tsx" rel="noopener noreferrer" class="src-link"><code>CheckpointsSection.tsx</code></a> and
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/RewindFork.tsx" rel="noopener noreferrer" class="src-link"><code>RewindFork.tsx</code></a>: what you see.</li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="agents-side-by-side.html">Several agents in one project</a>: more about worktrees.</li>
+<li><a href="source-control.html">Source control</a>: commits, the lasting way to keep a state.</li>
+</ul>
 
 </article>
 <p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/checkpoints-and-rewind.page"><code>site/content/docs/checkpoints-and-rewind.page</code></a>.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/agent-workspace.html"><span>Previous</span>The agent workspace board</a><a class="pager-next" href="../docs/source-control.html"><span>Next</span>Source control</a></nav>
 </main>
-
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#overview">Overview</a></li><li class="toc-l2"><a href="#take-a-checkpoint-and-go-back">Take a checkpoint and go back</a></li><li class="toc-l2"><a href="#automatic-checkpoints">Automatic checkpoints</a></li><li class="toc-l2"><a href="#rewind-a-conversation">Rewind a conversation</a></li><li class="toc-l2"><a href="#fork-another-way-in-a-second-folder">Fork: another way in a second folder</a></li><li class="toc-l2"><a href="#what-is-kept-and-for-how-long">What is kept and for how long</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>e4ceda7</code> of 2026-12-22.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>a9699dc</code> of 2026-12-22.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

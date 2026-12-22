@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="../assets/ide-extra.css">
 <script src="../assets/theme.js"></script>
 </head>
-<body data-root="../" data-section="docs" data-notoc>
+<body data-root="../" data-section="docs">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
@@ -45,20 +45,153 @@
 <p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Engines and gateways</span></p>
 <article class="content prose">
 <h1 id="public-gateways-and-accounts">Public gateways and accounts</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="The code is on the main branch and tests or recorded runs cover the main parts.">built and tested</span> <span class="meta-note">Sign-in was tried on Linux with a real account service and a real gateway. The list was tested with test directories only, and nothing of this page was tried on Windows or macOS.</span></p><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-signed-gateway-directory">See it step by step: Public gateway entries are signature-checked before you see them</a><a class="pill pill-lab" href="../visuals/index.html#flow-tls-pin-verifier">See it step by step: Pin the certificate authority a gateway must use</a><a class="pill" href="../reference/features/public-gateways.html">Full document: Public gateway list</a><a class="pill" href="../reference/features/account-sign-in.html">Full document: Sign in with a P2P-AI account</a><a class="pill" href="../reference/files/app-data.html">Full document: The IDE's own data files</a></p></div>
 
-<p>STUB</p>
+<aside class="callout plain"><p class="callout-title">A notice board with signed notes</p><div class="callout-body">
+<p>In some shops there is a notice board. Everyone may pin a note: &quot;I repair bicycles, call this number.&quot; You cannot know
+who wrote it. Now think of a board where each note carries a signature that nobody else can copy. You still do not know
+if the person repairs bicycles well. But you know that nobody changed the note after it was signed.</p>
+<p>A list of public gateways is such a board. A gateway is a server that gives you access to AI models. The editor checks the
+signature on each note before it shows it to you.</p>
+</div></aside>
+<p>This page covers three separate things. All of them are in the view <b class="ui-label">Gateways</b>, and you need none of them if a gateway
+owner gave you an address and a key.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>State</th>
+<th>What you need</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List of public gateways</td>
+<td>empty until you add a directory</td>
+<td>The address of a directory that you trust</td>
+</tr>
+<tr>
+<td>Sign-in with an account</td>
+<td>off until you sign in</td>
+<td>An account service, and a gateway that is connected to it</td>
+</tr>
+<tr>
+<td>Pin a certificate authority</td>
+<td>off, set for each gateway</td>
+<td>A certificate file from the owner of the gateway</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="lists-of-public-gateways">Lists of public gateways</h2>
+<p>A directory is a server that keeps such a list. The editor ships with none and fetches nothing until you add one.</p>
+<ol>
+<li>Under &quot;Public gateways&quot;, type the address into the field and press the plus sign. You can save 8 directories.</li>
+<li>Press <b class="ui-label">Refresh list</b>.</li>
+</ol>
+<p>For each gateway you see the start of its identity number, the region, the models, and how long it took to answer. You also
+see how you get a key (<b class="ui-label">Sign-up gives a key</b> or <b class="ui-label">Key from the operator</b>), and what the operator says about your
+messages: &quot;Says it does not log prompts&quot;, or &quot;Logs prompts, kept 30 days&quot;.</p>
+<ol start="3">
+<li>Press <b class="ui-label">Add</b>. The gateway is now in your own list, without a key.</li>
+<li>Get a key. The sign-up address and the terms can be copied with a click. The editor does not open them for you.</li>
+<li>Press <b class="ui-label">Add key</b> on the card, paste the key, and then press <b class="ui-label">Check</b>.</li>
+</ol>
+<p>Entries that fail a check are not shown. A line below the list counts them and says why.</p>
+<h2 id="sign-in-with-an-account">Sign in with an account</h2>
+<p>Some gateways belong to an account service. Then you sign in once, in your browser, and need no key. The box is called
+<b class="ui-label">P2P-AI accounts</b>.</p>
+<ol>
+<li>Type the address of the account service and press <b class="ui-label">Sign in</b>. Your browser opens. Type your password there. The editor
+waits for up to five minutes.</li>
+<li>In your list of gateways, press <b class="ui-label">Use account</b> on a card. Choose the account service, type the account id of the gateway
+(its owner knows it) and press <b class="ui-label">Link</b>. <b class="ui-label">Use key instead</b> goes back.</li>
+</ol>
+<p>With the sign-in the editor gets two tokens. A token is a long random text that works like a ticket.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Token</th>
+<th>How long it works</th>
+<th>Where it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The ticket for one gateway</td>
+<td>a short time, then the editor gets a new one</td>
+<td>in memory only</td>
+</tr>
+<tr>
+<td>The ticket for getting new tickets</td>
+<td>until you sign out, or until the service ends it</td>
+<td>in the key store of your system</td>
+</tr>
+</tbody>
+</table></div>
+<p>A small file in the app's data folder keeps the address of the service and your email address, and no secret.
+<b class="ui-label">Sign out</b> deletes the ticket on this computer and asks the service to cancel it.</p>
+<h2 id="pin-a-certificate-authority">Pin a certificate authority</h2>
+<p>When you open an address with <code>https</code>, the server shows a certificate, a kind of identity card. A certificate authority
+signs such cards. Normally the editor accepts the authorities on the public list of Mozilla.</p>
+<p>A private gateway often has its own authority. Get its file from the owner, in a way that you trust, then press
+<b class="ui-label">Pin CA</b> on the card and choose the file. From then on the editor accepts for this gateway only certificates that this
+authority signed, and no longer the public list. <b class="ui-label">Change CA</b> and <b class="ui-label">Unpin</b> change it back.</p>
+<p>If the gateway runs on this computer, use <b class="ui-label">Add gateway</b> and &quot;This computer's gateway...&quot;. Choose the folder where the
+gateway was set up. The editor reads the port and the certificate file from there.</p>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li><strong>Lists.</strong> Every entry has a signature (Ed25519), and the number of a gateway is computed from its key. A changed or
+expired entry is dropped. An entry is valid for one day at most. The editor connects only to public addresses, not to your
+home network, and sends no key while it reads the lists.</li>
+<li><strong>Sign-in.</strong> It uses the browser and PKCE, a method that makes a stolen sign-in answer useless without a secret from
+your computer. The answer goes to <code>127.0.0.1</code>, your own computer.</li>
+<li><strong>Certificates.</strong> A file with a private key in it is refused. If the check fails, the request ends before your key is
+sent, and there is no button to go on anyway.</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
+<ul>
+<li>A valid signature says which key signed an entry. It does not say that the operator is honest. What the entry says about
+models and prompts is a claim of the operator, and nobody checked it.</li>
+<li>An entry whose address has a path behind the name cannot be added.</li>
+<li>You sign in in the browser, so the editor does not see your password there. The form behind <b class="ui-label">Change password</b> is
+different: it is in the editor, and both passwords pass through it to the account service.</li>
+<li>If your system has no key store, sign-in fails.</li>
+<li>When the certificate is pinned, only its form is checked. The editor cannot know if the file really comes from the owner.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where this lives in the code</p><div class="callout-body">
+<ul>
+<li>Lists and signatures: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/discovery.rs" rel="noopener noreferrer" class="src-link">core/src/discovery.rs</a></li>
+<li>Sign-in and tickets: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/accounts.rs" rel="noopener noreferrer" class="src-link">core/src/accounts.rs</a> and
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/account.rs" rel="noopener noreferrer" class="src-link">account.rs</a></li>
+<li>Certificate files: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/gateways.rs" rel="noopener noreferrer" class="src-link">core/src/gateways.rs</a>, their use in a connection:
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/client.rs" rel="noopener noreferrer" class="src-link">core/src/client.rs</a></li>
+<li>Views: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/PublicGateways.tsx" rel="noopener noreferrer" class="src-link">PublicGateways.tsx</a>,
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/AccountsPanel.tsx" rel="noopener noreferrer" class="src-link">AccountsPanel.tsx</a>,
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/NetworkView.tsx" rel="noopener noreferrer" class="src-link">NetworkView.tsx</a></li>
+<li>The run with a real account service:
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_031903Z_live-accounts_ffb62c3/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest</a></li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="gateways-and-chat.html">Gateways and chat</a>: add a gateway by its address</li>
+<li><a href="keys-and-privacy.html">Keys and privacy</a></li>
+<li><a href="nexus-engine.html">NEXUS Engine on this computer</a>: models without any gateway</li>
+</ul>
 
 </article>
 <p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/public-gateways-and-accounts.page"><code>site/content/docs/public-gateways-and-accounts.page</code></a>.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/tandemforge.html"><span>Previous</span>TandemForge on this computer</a><a class="pager-next" href="../docs/community.html"><span>Next</span>The community view</a></nav>
 </main>
-
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#lists-of-public-gateways">Lists of public gateways</a></li><li class="toc-l2"><a href="#sign-in-with-an-account">Sign in with an account</a></li><li class="toc-l2"><a href="#pin-a-certificate-authority">Pin a certificate authority</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>e4ceda7</code> of 2026-12-22.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>a9699dc</code> of 2026-12-22.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

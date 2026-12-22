@@ -3,7 +3,150 @@ title: Use the extension in VS Code
 description: Build the extension file, install it and send a first question.
 group: Next steps
 order: 30
+ref: docs/commands/vscode-extension.md, docs/features/vscode-extension.md
+flow: i8a-vscode-companion
 ---
 # Use the extension in VS Code
 
-STUB
+:::plain A new tool for an old workshop
+You have a workshop where everything hangs in its place. Now you add one tool. You do not rebuild the workshop for it. You put
+the tool together, hang it on the wall, and try it on a small piece of wood first.
+
+Here the workshop is VS Code, a widespread code editor. The tool is the assistant of NEXUS P2P IDE as an extension, that is an
+add-on. The small piece of wood is a file with two lines.
+:::
+
+At the end the assistant has read a small file, proposed a change, and you have accepted it.
+
+## What you need
+
+- VS Code 1.95 or newer. VSCodium, a version of VS Code without parts from Microsoft, should work too, but we did not try it.
+- Git and Node.js 22.
+- The address and a key of a gateway. A gateway is a server that gives you access to AI models. If you have none, you can use
+  NEXUS Engine on this computer, see step 4.
+
+All steps were done on Linux in December 2026 with VS Code 1.151. In the place of a gateway there was a small test program with
+fixed answers. A real model will use other words. On Windows and macOS nothing of this was tried.
+
+## The steps
+
+::::step Build the file
+In a terminal:
+
+```bash
+git clone https://github.com/Shatoshinakamoto/nexus-p2p-ide.git
+cd nexus-p2p-ide/vscode-extension
+npm ci --ignore-scripts
+npm run package
+```
+
+The third line fetches the tools for building. The fourth makes the file. Its last line is:
+
+```text
+ DONE  Packaged: p2p-ai.vsix (28 files, 126.22 KB)
+```
+
+The file `p2p-ai.vsix` now lies in the folder. The numbers can change with later versions.
+::::
+
+::::step Install it
+```bash
+code --install-extension p2p-ai.vsix
+```
+
+You should see:
+
+```text
+Installing extensions...
+Extension 'p2p-ai.vsix' was successfully installed.
+```
+
+For VSCodium the command is called `codium` instead of `code`. Without a terminal: open the view for extensions in VS Code, click
+the three dots at the top, choose the entry to install from a VSIX file, and pick the file.
+::::
+
+::::step Open a small project
+Make a folder `demo` with one file, `hello.py`. It has a mistake on purpose:
+
+```python
+def add(a, b):
+    return a - b
+```
+
+Open the folder in VS Code. VS Code asks if you trust it, or shows "Restricted Mode" at the bottom. Say yes, because it is your own
+folder. Without trust, the assistant cannot look at files.
+::::
+
+::::step Add your gateway and its key
+Click the new symbol "P2P-AI" in the bar on the left. You see the view [[Chat]] with the buttons [[Add a gateway]] and
+[[Pick a model]].
+
+Press [[Add a gateway]]. VS Code asks four things at the top of the window, one after the other:
+
+1. A name, for example `Test gateway`.
+2. The address, for example `https://gateway.example.org`.
+3. The key, YOUR-KEY. VS Code hides what you type.
+4. If the gateway uses its own certificate authority. If its owner told you nothing about this, choose
+   [[No, use the normal certificate check]].
+
+Then a message says that the gateway was added.
+
+For NEXUS Engine on this computer: press Ctrl+Shift+P, type "P2P-AI" and choose [[Connect NEXUS Engine]]. It needs no key. For the
+next steps you need NEXUS Proxy, because NEXUS Runtime alone can chat but cannot look at files.
+::::
+
+::::step Choose a model and ask
+Press [[Pick a model]] and choose one from the list. Its name now stands on the button.
+
+The switch [[Tools]] is on, and beside it you read "on demo". Type into the field below:
+
+```text
+What does hello.py do?
+```
+
+Press [[Send]] or Ctrl+Enter. First a line shows what the assistant looked at, then comes its answer:
+
+```text
+read_file hello.py
+The file hello.py has one function, add. It returns a - b, but the name says that it should add.
+```
+::::
+
+::::step Ask for a change and look at it
+Write `Fix the function add.` and send it. After the answer, a new part appears: "Changes to review", with `hello.py` and `+1 -1`,
+one line added and one removed.
+
+Press [[Review]]. A tab opens with the name "hello.py (proposed change, not saved)". Red is the old line, green is the new one.
+The file on your disk is still the old one.
+::::
+
+::::step Accept or reject
+Press [[Accept]]. Now the file is written:
+
+```python
+def add(a, b):
+    return a + b
+```
+
+With [[Reject]] the proposal would disappear and the file would stay as it was.
+::::
+
+::::step Remove it again, if you like
+```bash
+code --uninstall-extension p2p-ai.p2p-ai
+```
+
+Before that, remove the gateway with the command [[Remove Gateway]] (Ctrl+Shift+P). This deletes the key too.
+::::
+
+:::honest What this does not show
+- What the assistant reads goes to your gateway. Use a folder that you may show to its owner.
+- The extension and the desktop app do not share gateways, keys or chats.
+- There is no update by itself. For a new version you build and install again.
+:::
+
+## Next
+
+- [The extension for VS Code](../docs/vscode-extension.html): all commands, and what it cannot do
+- [Your first reviewed change](first-reviewed-change.html): the same idea in the desktop app
+- [Connect a model on your own computer](connect-a-local-engine.html)

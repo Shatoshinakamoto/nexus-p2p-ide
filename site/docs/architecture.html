@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="../assets/ide-extra.css">
 <script src="../assets/theme.js"></script>
 </head>
-<body data-root="../" data-section="docs" data-notoc>
+<body data-root="../" data-section="docs">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
@@ -45,20 +45,140 @@
 <p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Start here</span></p>
 <article class="content prose">
 <h1 id="how-the-editor-is-built">How the editor is built</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="The code is on the main branch and tests or recorded runs cover the main parts.">built and tested</span> <span class="meta-note">The window was clicked through on Windows and on Linux. It was never started on macOS.</span></p><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-tauri-ipc-allowlist">See it step by step: The window can call only listed Rust commands</a><a class="pill" href="../tutorials/build-and-open.html">Follow along: Build the editor and open a folder</a><a class="pill" href="../reference/features/editor-shell.html">Full document: Editor shell</a><a class="pill" href="../reference/files/app-data.html">Full document: The IDE's own data files</a><a class="pill" href="../reference/features/extensions.html">Full document: Extensions from Open VSX</a></p></div>
 
-<p>STUB</p>
+<aside class="callout plain"><p class="callout-title">Four parts with four jobs</p><div class="callout-body">
+<p>Think of a restaurant. Guests sit in the dining room and point at the menu. A waiter takes only orders that are on the menu. The kitchen does the work and is the only place with knives and fire. A guest cook may help, but in a room of his own.</p>
+<p>In this editor the dining room is the window, the waiter is the shell, the kitchen is the core, and the guest cooks are extensions.</p>
+</div></aside>
+<h2 id="the-four-parts">The four parts</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it is</th>
+<th>What it may do</th>
+<th>What it may not do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Window</td>
+<td>A web page inside the app, made with React. The text editor in it is Monaco, a component made by Microsoft.</td>
+<td>Draw the views, take your typing and clicks, ask the shell for work</td>
+<td>Open a file by itself, read a saved key, call a gateway on the internet</td>
+</tr>
+<tr>
+<td>Shell</td>
+<td>A small Rust program made with Tauri, a kit that joins a web page and a native program</td>
+<td>Open the window and the system's folder dialog, run the commands on one fixed list</td>
+<td>Run a command that is not on the list</td>
+</tr>
+<tr>
+<td>Core</td>
+<td>A Rust library without any window</td>
+<td>Read and write files, talk to gateways, run tests, check every path and size</td>
+<td>Show anything, or act without being called</td>
+</tr>
+<tr>
+<td>Extensions</td>
+<td>Add-ons that you install. Themes and grammars are only files. Some add-ons run code: in a web worker (a background thread of the page) or in Node.js, a separate program</td>
+<td>Depends on the kind, see <a href="extensions.html">Extensions</a></td>
+<td>Install themselves. An add-on in the worker reaches the internet only after you allow it</td>
+</tr>
+</tbody>
+</table></div>
+<p>A gateway is a server that gives you access to AI models. It is not part of the editor. You add one yourself.</p>
+<p>The Node part is optional. It is a download of about 90 MB, exists only for Windows and Linux on 64-bit Intel and AMD processors, and starts only after you say that you trust the folder. It then runs with your own rights, so it is a separate process but not a locked room.</p>
+<h2 id="what-happens-when-you-press-accept">What happens when you press Accept</h2>
+<p>An AI assistant proposes a change, and you press <b class="ui-label">Accept and save</b>. The click travels through three of the four parts:</p>
+<figure class="diagram"><a class="only-dark" href="../diagrams/6e7f57c2ca024c0b-dark.svg" title="Open the diagram at full size"><img src="../diagrams/6e7f57c2ca024c0b-dark.svg" alt="A click on Accept goes from the window to the shell and then to the core. The core checks the path and the version. If all is well the file on disk is replaced and the tab reloads. If not, nothing is written." loading="lazy"></a><a class="only-light" href="../diagrams/6e7f57c2ca024c0b-light.svg" title="Open the diagram at full size"><img src="../diagrams/6e7f57c2ca024c0b-light.svg" alt="A click on Accept goes from the window to the shell and then to the core. The core checks the path and the version. If all is well the file on disk is replaced and the tab reloads. If not, nothing is written." loading="lazy"></a></figure>
+<ol>
+<li>The window sends the name of the command and the path of the file inside your folder. It does not send the text. The core already holds the proposal.</li>
+<li>The shell looks up the open folder. The window knows the folder's name but not its full path, unless you turn on Node extensions.</li>
+<li>The core checks that no other agent has claimed the file, that the path stays inside the folder, and that the file on disk is still the one the assistant read. It compares a SHA-256 value, a code made from the content.</li>
+<li>The core writes the new text to a temporary file beside the old one and then swaps the two.</li>
+<li>The window reloads the tab. If you have unsaved text in that tab, it keeps your text and shows a bar instead.</li>
+</ol>
+<p>If a check fails, nothing is written and the proposal stays in the list. <a href="reviewing-changes.html">Review a proposed change</a> explains the messages.</p>
+<h2 id="where-your-data-is">Where your data is</h2>
+<p>Your project stays where it is. The editor keeps its own files in one folder for each user:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>System</th>
+<th>Folder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows</td>
+<td><code>%APPDATA%\org.p2p-ai.ide\</code></td>
+</tr>
+<tr>
+<td>macOS</td>
+<td><code>~/Library/Application Support/org.p2p-ai.ide/</code></td>
+</tr>
+<tr>
+<td>Linux</td>
+<td><code>~/.local/share/org.p2p-ai.ide/</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The list of gateways, routing choices and links to gateway projects are JSON files there.</li>
+<li>Saved chats are in <code>chats</code>, one folder for each project folder.</li>
+<li>Notes about a repository are in <code>repo-memory</code>, installed extensions in <code>extensions</code>.</li>
+<li>Copies of a project for a second agent are in <code>agent-worktrees</code>. They can hold work that exists nowhere else, so look there before you delete the folder.</li>
+<li>The web view, the part that draws the window, keeps a cache and the colour theme. On Linux they are in this folder too, on Windows in the folder of the same name under <code>%LOCALAPPDATA%</code>.</li>
+</ul>
+<p>Keys for gateways are not in these files. They are in the key store of your system: Windows Credential Manager, the macOS Keychain or the Secret Service on Linux. See <a href="keys-and-privacy.html">Keys and privacy</a>.</p>
+<aside class="callout secure"><p class="callout-title">What keeps the parts apart</p><div class="callout-body">
+<ul>
+<li>All commands stand in one list in the source code. A name that is not on it cannot run. The list does not ask you: the page may use every command on it.</li>
+<li>The page has only the basic set of Tauri's own functions. Dialogs for files and folders are opened by the shell.</li>
+<li>The page's rules allow connections only to the app itself and to programs on this computer (127.0.0.1).</li>
+<li>The core treats each path from the window as untrusted (CWE-22) and does not write to a file that is itself a link (CWE-59).</li>
+<li>Error messages about your files are short and fixed. They hold no full path and no file text (CWE-209).</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What this design does not do</p><div class="callout-body">
+<ul>
+<li>The editor is not a sandbox for you or for your own programs. It runs with your rights.</li>
+<li>A Node extension can do what you can do on this computer.</li>
+<li>On macOS nobody has started the app yet.</li>
+<li>There is no published release of the editor. You build it from source.</li>
+<li>The core holds some modules that no part of the app uses yet. They are listed under <a href="built-not-connected.html">Built, not connected</a>.</li>
+</ul>
+</div></aside>
+<h2 id="licence">Licence</h2>
+<p>The editor is under the Apache License 2.0: you may use, change and share it, also at work, if you keep the notices. The text is in <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/LICENSE" rel="noopener noreferrer" class="src-link">LICENSE</a>, the credits are in <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/NOTICE" rel="noopener noreferrer" class="src-link">NOTICE</a>. Parts made by others keep their own licences, see <a href="../reference/files/third-party-notices.html">third-party notices</a>.</p>
+<aside class="callout source"><p class="callout-title">Where it is in the code</p><div class="callout-body">
+<ul>
+<li>Window: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/App.tsx" rel="noopener noreferrer" class="src-link">app/src/App.tsx</a>, all calls to Rust in <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/ipc.ts" rel="noopener noreferrer" class="src-link">app/src/ipc.ts</a></li>
+<li>Shell: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/main.rs" rel="noopener noreferrer" class="src-link">app/src-tauri/src/main.rs</a> with the list of commands, rules for the page in <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/tauri.conf.json" rel="noopener noreferrer" class="src-link">tauri.conf.json</a></li>
+<li>Core: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/lib.rs" rel="noopener noreferrer" class="src-link">core/src/lib.rs</a>, files in <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/workspace.rs" rel="noopener noreferrer" class="src-link">workspace.rs</a></li>
+<li>Extensions: worker in <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/extHostWorker.ts" rel="noopener noreferrer" class="src-link">extHostWorker.ts</a>, Node server in <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/node_host.rs" rel="noopener noreferrer" class="src-link">node_host.rs</a></li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="editing.html">Open a folder, edit, search and save</a></li>
+<li><a href="../visuals/index.html#flow-tauri-ipc-allowlist">The command list as a picture</a></li>
+<li><a href="safety.html">What protects you, and what does not</a></li>
+</ul>
 
 </article>
 <p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/architecture.page"><code>site/content/docs/architecture.page</code></a>.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/index.html"><span>Previous</span>Guides to NEXUS P2P IDE</a><a class="pager-next" href="../docs/editing.html"><span>Next</span>Open a folder, edit, search and save</a></nav>
 </main>
-
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#the-four-parts">The four parts</a></li><li class="toc-l2"><a href="#what-happens-when-you-press-accept">What happens when you press Accept</a></li><li class="toc-l2"><a href="#where-your-data-is">Where your data is</a></li><li class="toc-l2"><a href="#licence">Licence</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>e4ceda7</code> of 2026-12-22.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>a9699dc</code> of 2026-12-22.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

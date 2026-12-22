@@ -98,11 +98,16 @@ test('only documents on the list are shown, and never one by a link', () => {
     assert.doesNotMatch(path, /project-memory|CLAUDE|HistoryTest\/runs|\.env|\.\./, path);
   }
   assert.equal(new Set([...docs.values()].map((d) => d.url)).size, docs.size, 'two documents share an address');
-  const { resolveLink, resolveImage } = documentResolvers({ repoDir, repoUrl: 'https://github.com/x/y', docs, screenshots: new Set(['diff.png']) }, 'docs/user-guide.md', 'reference/user-guide.html');
+  const { resolveLink, resolveImage } = documentResolvers({ repoDir, repoUrl: 'https://github.com/x/y', siteOrigin: 'https://own.example', docs, screenshots: new Set(['diff.png']) }, 'docs/user-guide.md', 'reference/user-guide.html');
   assert.deepEqual(resolveLink('javascript:alert(1)'), { href: '#' });
   assert.deepEqual(resolveLink('../../../etc/passwd'), { href: '#' });
   assert.equal(resolveLink('CHANGELOG.md#top').href, 'changelog.html#top');
   assert.equal(resolveLink('../core/src/lib.rs').href, 'https://github.com/x/y/blob/main/core/src/lib.rs');
+  // A link to this very site becomes relative; a look-alike host or a path with ".." stays outside.
+  assert.deepEqual(resolveLink('https://own.example/'), { href: '../index.html' });
+  assert.deepEqual(resolveLink('https://own.example/docs/x.html#a'), { href: '../docs/x.html#a' });
+  assert.equal(resolveLink('https://own.example.evil.test/').external, true);
+  assert.equal(resolveLink('https://own.example/../x').external, true);
   assert.equal(resolveImage('images/none.png'), null);
   assert.equal(documentTitle('```\n# no\n```\n# `Real` [title](x.md)\n', 'a.md'), 'Real title');
 });

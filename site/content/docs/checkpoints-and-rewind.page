@@ -3,7 +3,133 @@ title: Checkpoints, rewind and fork
 description: Go back to before a prompt, or continue from an earlier answer in a new copy.
 group: Several agents
 order: 30
+status: tested
+status_note: Used in the real window on Linux and checked on one Windows PC; macOS was never tried, and the automatic checkpoints are off until you switch them on.
+ref: docs/features/turn-checkpoints.md, docs/features/rewind-and-fork.md
+tutorial: two-agents-two-worktrees
 ---
 # Checkpoints, rewind and fork
 
-STUB
+Sometimes an assistant goes the wrong way. Then a checkpoint brings back the state of your files, a rewind takes back a
+part of the conversation, and a fork tries another way in a second folder.
+
+:::plain Photos while you take a machine apart
+Whoever takes a machine apart makes a photo before each step. If the pieces do not fit any more, you look at the photo
+and put everything back as it was. A checkpoint is such a photo of your project. A rewind crosses out the last pages of
+your notes. And a fork is a second machine on the next bench, where you try the other idea without touching the first.
+:::
+
+## Overview
+
+| Part | State | How to use it |
+|---|---|---|
+| Checkpoint by hand | On | Source control, `Checkpoints`, [[Take checkpoint]] |
+| Checkpoint before and after each turn of the assistant | Off, one switch for each folder | [[Take checkpoints automatically around agent turns]] |
+| Rewind the conversation | On | [[Rewind]] at one of your prompts in Agent chat |
+| Rewind and put the files back | Only if that turn has a checkpoint | The box in the rewind panel, then type two words |
+| Fork from an answer | On | [[Fork]] at an answer in Agent chat |
+
+Checkpoints and forks need a folder that is the top of a Git repository with at least one commit. Git is the program
+that keeps the history of a project. A rewind of the conversation alone needs no Git.
+
+## Take a checkpoint and go back
+
+1. In [[Source control]] find `Checkpoints`. Write a [[Label (optional)]] such as "before my idea" and press
+   [[Take checkpoint]].
+2. If there are new files whose names look like secrets, for example `.env`, the app asks: [[Leave them out]] or
+   [[Include them]]. Left out is the first choice.
+3. Later, [[Changes]] in the row of a checkpoint shows what is different today. The list has the checkpoints of the
+   present branch only.
+4. The round arrow in the row goes back. You confirm with [[Yes, restore]].
+
+A restore sets **the whole folder** back, also what you changed yourself since then. Before it does so, the app saves
+the present state as a new checkpoint called "before restore of ...". So you can undo a restore with another restore.
+If you made commits after the checkpoint, the branch goes back to before them. They stay reachable through that new
+checkpoint.
+
+A checkpoint does not disturb your work with Git: what you staged stays staged, and no commit appears on your branch.
+It is stored as a hidden reference, a name that Git keeps beside your branches. You can look at them:
+
+```text title="git for-each-ref refs/p2p-ide"
+9afb9aa248e930031463a8f8cd2bd81504d7e983 commit	refs/p2p-ide/checkpoints/0d6e4079e36703eb/1797958625815-8eaf6f7b
+```
+
+A normal `git push` does not send them.
+
+## Automatic checkpoints
+
+With the switch on, the app takes a checkpoint when a turn of the assistant with [[Tools]] starts, another when it ends
+if files have changed, and one after you reviewed its changes. If that does not work, for example because a merge is
+going on, the turn goes on without a checkpoint. The switch is off at first, because a password in a file with a
+harmless name would be stored in the history of Git, too.
+
+## Rewind a conversation
+
+1. Find the prompt in the chat and press [[Rewind]] beside it. No answer may be coming in at that moment.
+2. The panel [[Rewind to before this prompt]] says how many messages leave the conversation. Your prompt goes back into
+   the message box, so you can write it better.
+3. If you also want the files back, tick
+   [[Also put the files back as they were when this turn started]] and type `rewind files`. If that turn has no checkpoint,
+   the box is grey and the reason stands below it.
+4. Press [[Rewind conversation]] or [[Rewind and put files back]].
+
+[[Put them back]] brings the messages back. This works for the last rewind only, until you send something new or close
+the app. It does not change files.
+
+## Fork: another way in a second folder
+
+Press [[Fork]] at an answer. The app makes a new [worktree](agents-side-by-side.html), a second folder with a branch of
+its own, and a new chat for it. You choose the name of the agent. The panel shows the conversation up to that answer as
+text. You can shorten or change it, up to 32 KiB. Read it: this text is what the next model starts with. Tool steps
+stand in it by name only and are not run again.
+
+[[Create fork]] makes the folder. Nothing is sent. [[Open the fork]] switches to it, [[Stay here]] does not.
+
+The new folder starts at your **last commit**. Changes that are not committed stay behind. If the fork should start from
+an older state, rewind with the files first, commit, and then fork.
+
+## What is kept and for how long
+
+```gen consts names=KEEP_PER_BRANCH,KEEP_AUTO,MAX_UNTRACKED_FILES,MAX_UNTRACKED_FILE_BYTES,MAX_UNTRACKED_TOTAL_BYTES file=core/src/checkpoints.rs
+```
+
+If there are more, old ones are removed. While more than 10 automatic ones are there, the oldest of them goes first.
+After that, the oldest of all goes, also if it is yours. To remove a single one by hand, use Git with the name from the
+list above:
+
+```sh
+git update-ref -d refs/p2p-ide/checkpoints/0d6e4079e36703eb/1797958625815-8eaf6f7b
+```
+
+The view has no button for that. The content itself stays inside `.git` until Git tidies up.
+
+:::secure How it is kept safe
+- A restore needs a second click, and a rewind with files needs the typed words `rewind files`.
+- New files that look like secrets are left out unless you include them. A restore does not touch the ones left out.
+- The app refuses to restore a checkpoint of another branch, or to restore while a merge is going on.
+- The assistant has no tool to restore, rewind or fork. Only your clicks do that.
+:::
+
+:::honest What is not covered
+- **Text you have not saved.** A checkpoint takes the files as they are on disk. Save your tabs first.
+- **Ignored files.** What `.gitignore` names, such as build output, is not saved and not restored.
+- **Folders without Git**, repositories without a commit, and submodules (a repository inside another one).
+- **What you staged.** After a restore you stage again.
+- **Secrets under harmless names.** The app looks at names only. A password in `notes.txt` is stored in the checkpoint.
+- Open tabs are not loaded again after a restore. If you save an old tab, the app warns that the file changed on disk.
+- More than 20,000 new files, or new files that are too large, stop the checkpoint. Let Git ignore build output.
+- It is no backup. Everything lies in the same `.git` folder on the same disk.
+:::
+
+:::code Where it lives
+- [`core/src/checkpoints.rs`](repo:core/src/checkpoints.rs): take, compare, restore and tidy up.
+- [`core/src/rewind_fork.rs`](repo:core/src/rewind_fork.rs): rewind, undo, and the text for a fork.
+- [`app/src-tauri/src/checkpoints.rs`](repo:app/src-tauri/src/checkpoints.rs): the automatic ones around a turn.
+- [`CheckpointsSection.tsx`](repo:app/src/components/CheckpointsSection.tsx) and
+  [`RewindFork.tsx`](repo:app/src/components/RewindFork.tsx): what you see.
+:::
+
+## Next
+
+- [Several agents in one project](agents-side-by-side.html): more about worktrees.
+- [Source control](source-control.html): commits, the lasting way to keep a state.

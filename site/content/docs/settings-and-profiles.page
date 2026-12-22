@@ -3,7 +3,117 @@ title: Move settings, or build your own edition
 description: Export settings to a file or a short share code, and prepare a build with its own name and gateway list.
 group: Start here
 order: 30
+status: untested
+status_note: Automated tests cover both parts, and the file and the share code have recorded runs. Nobody has tried them on a Windows or macOS desktop.
+ref: docs/features/settings-export.md, docs/features/distribution-profile.md, docs/files/ide-settings-v1.md, docs/files/ide-profile-v1.md
+flow: hx16-nxe-share-codes, i9-distro-profile-branding
 ---
 # Move settings, or build your own edition
 
-STUB
+:::plain A list of addresses, without the house keys
+Imagine you help a friend to set up a phone. You give him your list of useful addresses. You do not give him your house keys.
+
+Exporting settings works like that. The list of gateways travels to the other computer. The keys stay where they are. On the other computer each person puts in a key of their own.
+:::
+
+A gateway is a server that gives the editor access to AI models. All of this is in the [[Gateways]] view, in the box [[Move settings]].
+
+## Move your settings with a file
+
+1. Press [[Export to file]] and choose a place. The suggested name is `p2p-ide-settings.json`.
+2. Take the file to the other computer.
+3. There, press [[Import from file]] and choose it.
+4. Read the preview. It names the gateways that are new, those that are already saved, and the extensions you can install yourself.
+5. Press [[Apply]] or [[Cancel]]. Nothing changes before you press Apply. If no gateway is new, Apply stays grey.
+6. Add a key to each new gateway with [[Add key]].
+
+The file is plain text (JSON), so you can read it before you pass it on. This is a real export of an editor with two gateways and one extension. The real file has each value on a line of its own:
+
+```json
+{
+  "schema": "p2p-ide-settings/v1",
+  "exported_at": 1734868800,
+  "gateways": [
+    { "name": "Home", "url": "https://gateway.example.org", "kind": "manual" },
+    { "name": "Ollama", "url": "http://127.0.0.1:11434", "kind": "manual" }
+  ],
+  "extensions": ["redhat.vscode-yaml"]
+}
+```
+
+| In the file | Never in the file |
+|---|---|
+| Name and address of each gateway you added | Keys, passwords and sign-ins |
+| A certificate that you pinned for it | Chats, notes and project files |
+| Your choices for engine and route | Entries for TandemForge and NEXUS Engine on this computer |
+| The ids of extensions from the public site Open VSX | Extensions installed from a file |
+
+The format has no field for a key. If someone adds one by hand, the whole file is refused: "this is not a P2P-AI IDE settings file (or it has a bad entry)".
+
+An import only adds. If a gateway with the same address is already saved, yours stays as it is. Extensions are listed for you and never installed by the import.
+
+## Move your settings with a short code
+
+A share code does the same without a file. It needs a gateway that keeps such shares. On both computers this gateway must be saved, chosen with the round button on its card, and have a key or an account.
+
+1. Press [[Make a share code]]. You get a code of 16 signs, in the form `xxxx-xxxx-xxxx-xxxx`. It works once, for one day.
+2. Give the code only to the person who should get the settings.
+3. On the other computer, type it into [[Share code]] and press [[Open code]]. The same preview appears.
+
+Opening the code uses it up, even if you then press Cancel. With [[Revoke]], beside a new code, you ask the gateway to delete the copy early.
+
+The gateway's owner has to switch this on with the setting `GATEWAY_SETTINGS_SHARES`. It is off by default. The app then says "this gateway does not keep settings shares (its owner has them off)".
+
+## Build your own edition
+
+A school or a team that builds the app from source can put one file into the build: `app/src-tauri/profile/profile.json`. It can hold a name, up to 8 links and a set of gateways, in the same form as an export. The file in this repository is empty, so a normal build shows nothing.
+
+The profile does not change the title, the look or the safety rules of the app. In the box [[Move settings]] it shows the build's name and the links as text to copy. If it holds gateways, a button [[Use this build's preset]] opens the same preview as an import.
+
+A small program checks a profile before you build. It needs Rust:
+
+```bash
+cd core
+cargo run --example check_profile -- ../app/src-tauri/profile/profile.json
+```
+
+For the empty file it prints:
+
+```text
+check_profile: ok name="" gateways=0 extensions=0 links=0
+```
+
+A profile with a mistake, for example a link that starts with `http://`, gives "the build's profile file is not valid" and exit code 1. The page [A profile for your own build](../examples/distribution-profile.html) has a filled-in file.
+
+:::note If somebody gives you a build with a profile
+The name in the box is only what the builder typed. It proves nothing. Ask who made the build and where it comes from. Before you add a key to a new gateway, read the address on its card, because your key and your messages go there.
+:::
+
+:::secure How this is kept safe
+- The file has no place for a key, and unknown fields are refused.
+- Import, share code and profile all pass the same checks, and nothing is added before you press Apply.
+- A share is encrypted on your computer (AES-256-GCM, with a key made from the code). The gateway gets the encrypted copy and a lookup id, but not the code.
+- The file is chosen in the dialog of your system. The page of the app cannot name a path.
+:::
+
+:::honest What it does not do
+- The file is not encrypted. It shows the addresses of your gateways to everyone who can read it.
+- The limit of one use and one day is kept by the gateway, not by your computer.
+- Whoever sees the code first can open the settings. Send it over a channel you trust.
+- The code was tested between the core and a real gateway on one computer, not between two computers in daily use.
+- Chats, notes and colours do not move.
+:::
+
+:::code Where it is in the code
+- Export and import: [core/src/settings_io.rs](repo:core/src/settings_io.rs)
+- Share codes: [core/src/settings_share.rs](repo:core/src/settings_share.rs)
+- Profile: [core/src/profile.rs](repo:core/src/profile.rs) and the file [profile.json](repo:app/src-tauri/profile/profile.json)
+- The box in the window: [SettingsMove.tsx](repo:app/src/components/SettingsMove.tsx)
+- Record of the share code with a real gateway: [HistoryTest](repo:HistoryTest/runs/2026-12-08_080205Z_settings-share-relay_3a0229b/RUN.md)
+:::
+
+## Next
+
+- [A settings file, explained](../examples/settings-file.html)
+- [Gateways and chat](gateways-and-chat.html)
+- [The share code as a picture](../visuals/index.html#flow-hx16-nxe-share-codes)

@@ -11,6 +11,8 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 - The site has a search, a side bar and a **Reference** section with the documents of this repository
   ([files/site-documents.md](files/site-documents.md)). Diagrams in them are drawn; before, they appeared as raw text or
   not at all.
+- `site/examples/files/`: the files and three small programs that the example pages show, so a reader can run what the
+  page prints ([files/site-example-files.md](files/site-example-files.md)).
 - `site/tools/check-pages.mjs` and `pages.test.mjs`: a page that names a button, npm script, file, visual or document that
   does not exist fails the check ([commands/site-tools.md](commands/site-tools.md)).
 
@@ -30,6 +32,12 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
   and offered an installer that was never published.
 - Six diagrams in `docs/features/` (account sign-in, local sandbox, turn checkpoints, VS Code extension, workspace lease)
   could not be drawn because of semicolons and coded angle brackets.
+
+- Documents that had fallen behind: agent worktrees, path locks, turn checkpoints and rewind now say that their Windows
+  checks passed on 2026-12-22; [files/app-data.md](files/app-data.md) names the files that are 0644 inside the closed data
+  folder; [files/ide-settings-v1.md](files/ide-settings-v1.md) says that the import preview shows names only;
+  [features/precommit-secret-scan.md](features/precommit-secret-scan.md) no longer says that `supply_chain_gate` is
+  connected; [commands/live-nexus-e2e.md](commands/live-nexus-e2e.md) says that nexus-database must lie beside nexus-engine.
 
 Run: [SITE-RUN](../HistoryTest/runs/SITE-RUN/RUN.md)
 

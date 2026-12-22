@@ -3,7 +3,109 @@ title: Extensions that need Node
 description: A separate process for larger extensions: trust, download, start and limits.
 group: Extensions
 order: 20
+status: tested
+status_note: Ran on a Windows PC in the desktop app with one spelling extension, and on Linux with the editor in a browser window. It does not run on macOS or on ARM processors.
+ref: docs/features/node-extensions-design.md, docs/commands/build-node-host.md
+flow: node-ext-host-isolation
 ---
 # Extensions that need Node
 
-STUB
+:::plain A helper with a key to your house
+Some helpers can do their job at the front door. Others need to come in and use your tools. Before you give such a helper a
+key, you think about it, because in the house nobody follows them around.
+
+Most small extensions of the editor work "at the door", inside the window. Some larger ones, for example for a programming
+language or for spelling, need Node.js, a program that runs JavaScript directly on your computer. They get the key. The editor
+never hands it out by itself: you say yes for a folder, and you press the start button.
+:::
+
+## Switch it on
+
+You install such an extension like any other, in the view [[Extensions]]. It then stands in the list but does nothing yet. The
+panel "Node extensions" in the same view leads you through the rest. A folder must be open.
+
+1. Save your files. Starting and stopping reloads the window.
+2. Read the text and press [[Trust this folder for Node extensions]]. Do this only for folders whose files you trust.
+3. Press [[Download and start Node extensions]]. The first time, the editor downloads the helper process, about 90 MB. Later
+   the button says [[Start Node extensions]].
+4. The window reloads and connects. The panel says that Node extensions are running for this folder.
+
+After you install, remove or switch off such an extension, press [[Restart Node extensions]].
+[[Stop Node extensions]] ends the process, and [[Stop trusting this folder]] takes back your yes and ends it too. It also ends
+when you close the editor. It never starts by itself, even in a trusted folder.
+
+## What is on and what is off
+
+| Part | State |
+|---|---|
+| The panel | shown always, does nothing by itself |
+| Trust for a folder | off, one click for each folder |
+| The process | off, one click at each start of the editor |
+| Compatibility with Electron | off, a box in the same panel |
+
+The last one is for a few extensions with parts that work only in the runtime of VS Code itself, called Electron. If one of your
+extensions looks like that, the panel names it. The box downloads about 150 MB more from the releases of the Electron project.
+
+## What is downloaded
+
+The process is the extension server of VS Code. It was built from the open source of VS Code with a script of this project and
+lies among the releases of this project on GitHub. This is a part for the editor, not the editor itself.
+
+| Computer | Offered |
+|---|---|
+| Windows, 64-bit Intel or AMD | yes |
+| Linux, 64-bit Intel or AMD | yes |
+| Linux with ARM, macOS | no: "Node extensions can't run on this computer yet" |
+
+The fingerprint (SHA-256) of the file is written in the source of the editor. For this page we downloaded the Linux file again in
+December 2026. It has 92,923,602 bytes, and its fingerprint is the one in the source.
+
+You can also build it yourself, on a computer with the tools that VS Code needs for its own build. We did not repeat this for the
+page, and the build takes long:
+
+```bash
+python3 scripts/build_node_host.py --tag 1.145.2 --commit c4453f8ea430795f941c1b2ff6c9321135a74a02 --out DIR
+```
+
+The app offers no button for a build of your own. It accepts only the file whose fingerprint is in the source.
+
+## Limits of the process
+
+```gen consts names=MAX_DOWNLOAD,MAX_TOTAL,MAX_ENTRIES,START_TIMEOUT,VSCODE_VERSION file=core/src/node_host.rs
+```
+
+These limits are about the download and the start. There is no limit on processor time or memory for an extension.
+
+:::secure How it is kept safe
+- The download must match the fingerprint in the source, or it is not unpacked (CWE-494). Names that lead out of the folder are
+  refused, and links are left out.
+- The process listens only on `127.0.0.1`, your own computer, at a random port. Who connects needs a random token that is new at
+  each start.
+- It gets only a short list of environment variables. A key that lies in another variable is not passed on.
+- Windows network folders (`\\server\share`) are refused.
+:::
+
+:::honest What it does not do
+- **It is not a sandbox.** A Node extension is a normal program with your rights. It can read and change all your files, start
+  programs and use the internet. The questions and lists of the editor do not apply to it.
+- Your keys are not handed to it. But a program with your rights can try to get at everything that you can get at.
+- While the process runs, web extensions can reach files through it too, also outside the open folder.
+- You cannot stop one Node extension alone. Switch it off in the list and restart the process.
+- One extension, a spelling checker, was tried in the desktop app on a Windows PC. Others may fail.
+:::
+
+:::code Where this lives in the code
+- Download, trust and start: [core/src/node_host.rs](repo:core/src/node_host.rs)
+- The Electron box: [core/src/electron_host.rs](repo:core/src/electron_host.rs)
+- The panel: [NodeHostPanel.tsx](repo:app/src/components/NodeHostPanel.tsx), the connection:
+  [nodeHost.ts](repo:app/src/nodeHost.ts)
+- Build script: [scripts/build_node_host.py](repo:scripts/build_node_host.py)
+- Runs: [Windows PC](repo:HistoryTest/runs/2026-11-22_100316Z_desktop-node-ext_311cb8d/RUN.md),
+  [Linux, editor in a browser](repo:HistoryTest/runs/2026-11-22_053720Z_ui-node-host-real_832a0a7/RUN.md)
+:::
+
+## Next
+
+- [Extensions from Open VSX](extensions.html): search, checks and the smaller kinds
+- [The extension for VS Code](vscode-extension.html): the other way round
+- [Keys and privacy](keys-and-privacy.html)

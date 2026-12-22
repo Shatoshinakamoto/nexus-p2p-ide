@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="../assets/ide-extra.css">
 <script src="../assets/theme.js"></script>
 </head>
-<body data-root="../" data-section="docs" data-notoc>
+<body data-root="../" data-section="docs">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
@@ -45,20 +45,155 @@
 <p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Engines and gateways</span></p>
 <article class="content prose">
 <h1 id="tandemforge-on-this-computer">TandemForge on this computer</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-untested" title="The code is on the main branch. The note says what was not tried.">built, not tested everywhere</span> <span class="meta-note">The core of the editor was tested on Linux against the real server part of TandemForge with a stand-in for the model. The two desktop apps were never tried together with a real model.</span></p><p class="meta-links"><a class="pill" href="../reference/features/tandemforge-engine.html">Full document: TandemForge on this computer as a model engine</a><a class="pill" href="../reference/files/app-data.html">Full document: The IDE's own data files</a></p></div>
 
-<p>STUB</p>
+<aside class="callout plain"><p class="callout-title">Pairing headphones with a phone</p><div class="callout-body">
+<p>Before new headphones play music from your phone, you pair the two once: one device shows a code, and you type it into
+the other. From then on they know each other. You can end that at any time.</p>
+<p>TandemForge and the editor are paired in the same way. TandemForge shows a code, you paste it into the editor, and from
+then on the chat can use the models that TandemForge has on this computer.</p>
+</div></aside>
+<p>TandemForge is a separate desktop app that works with AI models on your own computer. Its source is not public, and it is
+not a part of this project. This page helps you only if you already have it. If you do not, use
+<a href="nexus-engine.html">NEXUS Engine</a> or a <a href="gateways-and-chat.html">gateway</a>.</p>
+<h2 id="pair-the-two-apps">Pair the two apps</h2>
+<ol>
+<li>Start TandemForge. Open its settings, go to &quot;Connected apps&quot; and connect a new app there. TandemForge shows a code that
+starts with <code>tfa_</code>. Copy it.</li>
+<li>In the editor open the view <b class="ui-label">Gateways</b> and find the box <b class="ui-label">TandemForge on this computer</b>. It says &quot;Running. Pair the
+IDE to use its local models.&quot; If it does not, press <b class="ui-label">Refresh</b>.</li>
+<li>Press <b class="ui-label">Pair with TandemForge</b>, paste the code into the field and press <b class="ui-label">Pair</b>.</li>
+</ol>
+<p>The editor first asks TandemForge for its list of models with this code. Only if that works, the code is saved. At the
+bottom of the window you read for example &quot;Paired with TandemForge: 1 model on this computer&quot;. The new entry &quot;TandemForge
+(this computer)&quot; is now the active one. Open <b class="ui-label">Agent chat</b>, pick a model and write.</p>
+<p>The names of the TandemForge menu come from the texts in the editor and from the description in the repository.</p>
+<h2 id="what-you-see-in-the-list">What you see in the list</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>On the card</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;paired (code in keychain)&quot;</td>
+<td>The code is in the key store of your system</td>
+</tr>
+<tr>
+<td><b class="ui-label">Check</b></td>
+<td>Asks TandemForge again for its models and shows the delay</td>
+</tr>
+<tr>
+<td><b class="ui-label">Remove</b>, then <b class="ui-label">Confirm</b></td>
+<td>Deletes the entry and the code in the editor</td>
+</tr>
+</tbody>
+</table></div>
+<p>There is one entry for TandemForge at most. <b class="ui-label">Pair again</b> replaces the code. To end the pairing on both sides, disconnect
+the app in TandemForge as well.</p>
+<h2 id="how-the-editor-finds-it">How the editor finds it</h2>
+<p>TandemForge picks a free port, a door number on the computer, each time it starts. While an app is connected, it writes
+this number into a small file, <code>engine.json</code>, in its own data folder:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>System</th>
+<th>Folder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows</td>
+<td><code>%APPDATA%\com.tandemforge.desktop</code></td>
+</tr>
+<tr>
+<td>macOS</td>
+<td><code>~/Library/Application Support/com.tandemforge.desktop</code></td>
+</tr>
+<tr>
+<td>Linux</td>
+<td><code>~/.local/share/com.tandemforge.desktop</code>, or the same name under <code>$XDG_DATA_HOME</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The editor reads this file again before each use. So you can restart TandemForge and go on.</p>
+<h2 id="if-it-does-not-work">If it does not work</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;TandemForge is not running on this computer, or no app is connected in it (Settings &gt; Connected apps)&quot;</td>
+<td>Start TandemForge, connect an app there, press <b class="ui-label">Refresh</b></td>
+</tr>
+<tr>
+<td>&quot;paste the pairing code from TandemForge (Settings &gt; Connected apps); it starts with tfa_&quot;</td>
+<td>Copy the whole code</td>
+</tr>
+<tr>
+<td>&quot;TandemForge did not accept this code; connect the IDE again in TandemForge&quot;</td>
+<td>The code is wrong or was withdrawn. Make a new one</td>
+</tr>
+<tr>
+<td>&quot;TandemForge's engine file could not be read; update TandemForge or restart it&quot;</td>
+<td>Do what it says</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li>From the file <code>engine.json</code> the editor takes the port and nothing else. The address is always <code>127.0.0.1</code>, your own
+computer. A file over 4 KiB or with a port below 1024 is refused.</li>
+<li>The code goes into the key store of your system. The window cannot read it back, and the list of gateways holds only the
+name and the address.</li>
+<li>The code is sent to that local address only. The editor follows no redirect from it.</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
+<ul>
+<li>The editor cannot start TandemForge and cannot load models in it.</li>
+<li>Answers appear in one piece, not word by word, because that is how TandemForge sends them.</li>
+<li>There are no missions with TandemForge. They need a gateway.</li>
+<li>What TandemForge does with your text inside is a matter of that program. Its source is not public, so you cannot look it
+up.</li>
+<li>The pairing in the window was tested with a stand-in for TandemForge, on Linux. Nothing of this was tried on Windows or
+macOS.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where this lives in the code</p><div class="callout-body">
+<ul>
+<li>Find TandemForge and check the form of the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/tandemforge.rs" rel="noopener noreferrer" class="src-link">core/src/tandemforge.rs</a></li>
+<li>The entry in the list: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/gateways.rs" rel="noopener noreferrer" class="src-link">core/src/gateways.rs</a></li>
+<li>The box in the window: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/TandemForgeConnect.tsx" rel="noopener noreferrer" class="src-link">TandemForgeConnect.tsx</a>, and the part that asks
+for the models and stores the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/net.rs" rel="noopener noreferrer" class="src-link">net.rs</a></li>
+<li>The test against the server part of TandemForge:
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-21_205630Z_tf-engine-e2e_1e284ce/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest</a></li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="gateways-and-chat.html">Gateways and chat</a></li>
+<li><a href="assistant-tools.html">What the assistant can read and do</a></li>
+<li><a href="keys-and-privacy.html">Keys and privacy</a></li>
+</ul>
 
 </article>
 <p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/tandemforge.page"><code>site/content/docs/tandemforge.page</code></a>.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/nexus-engine.html"><span>Previous</span>NEXUS Engine on this computer</a><a class="pager-next" href="../docs/public-gateways-and-accounts.html"><span>Next</span>Public gateways and accounts</a></nav>
 </main>
-
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#pair-the-two-apps">Pair the two apps</a></li><li class="toc-l2"><a href="#what-you-see-in-the-list">What you see in the list</a></li><li class="toc-l2"><a href="#how-the-editor-finds-it">How the editor finds it</a></li><li class="toc-l2"><a href="#if-it-does-not-work">If it does not work</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>e4ceda7</code> of 2026-12-22.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>a9699dc</code> of 2026-12-22.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

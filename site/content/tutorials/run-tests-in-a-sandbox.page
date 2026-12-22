@@ -3,7 +3,137 @@ title: Run tests in a sandbox
 description: Run a small test suite on this computer without network, then let the assistant ask for a run.
 group: First steps
 order: 40
+ref: docs/features/run-and-test.md, docs/features/local-sandbox.md, docs/user-guide.md
+flow: per-run-approval-card
 ---
 # Run tests in a sandbox
 
-STUB
+You make a tiny project that works out a price. One of its two tests fails. You find out why, repair it, and at the end
+the assistant asks you whether it may run the tests. This takes about fifteen minutes.
+
+:::plain Trying a recipe in a test kitchen
+A test is like tasting: you know how the soup should taste, and you check. The sandbox is the test kitchen. The program
+cooks there with copies of your ingredients, without a telephone and with a clock on the wall. If something burns, your
+own kitchen stays clean. A test that fails is good news: it shows you the mistake before your guests find it.
+:::
+
+## What you need
+
+- The editor, built and started. [Build the editor and open a folder](build-and-open.html) shows how.
+- Python 3 on your computer. The tests use `unittest`, which belongs to Python.
+- Linux, or Windows 10 or newer. On macOS the local sandbox is not built. There you can choose a
+  [container](../docs/containers.html) in step 3 instead, which nobody has tried on a Mac yet.
+- For the last two steps a connected model that can call tools. Without one, stop after step 6.
+
+::::step Make the project
+Make a folder `ticket-price`. The app has no button for a new file, so write these two files with any other program, for
+example the text editor of your system.
+
+```python title="prices.py"
+def total(price, count):
+    return price + count
+```
+
+```python title="test_prices.py"
+import unittest
+
+from prices import total
+
+
+class TestTotal(unittest.TestCase):
+    def test_no_tickets(self):
+        self.assertEqual(total(0, 0), 0)
+
+    def test_three_tickets(self):
+        self.assertEqual(total(5, 3), 15)
+```
+
+The first file has a mistake in it. Maybe you see it already. Leave it for now.
+::::
+
+::::step Open the folder
+Press [[Open folder]] at the top right and choose `ticket-price`. The name of the folder appears at the top of the window
+and the two files in the list on the left.
+::::
+
+::::step Choose the sandbox
+Press the flask in the bar on the left. The view [[Run and test]] opens. Under [[Where to run]] the gateway sandbox is
+chosen at first. Open the list and choose [[Local sandbox on this computer (no network, changes not kept)]].
+
+Is the entry grey? Then the reason stands in brackets behind it. The guide on the
+[sandbox on this computer](../docs/local-sandbox.html) says what your system needs.
+
+Leave [[Tests]] marked, and under [[Test framework]] choose `unittest`.
+::::
+
+::::step Run the tests and see one fail
+Press the blue button. It now says `Run unittest tests`. After a moment the view says `Failed (exit code 1)`, and below
+it `Tests: 1 passed, 1 failed, 0 skipped`.
+
+On the right side a list has opened. `test_three_tickets` stands first, in red with a cross. `test_no_tickets` stands
+below it with a check mark.
+::::
+
+::::step Read what went wrong
+In the view on the left, look under `Errors`. Python writes its test report there. The box is small: scroll down in it.
+This is the important part, shortened:
+
+```text title="Errors"
+FAIL: test_three_tickets (test_prices.TestTotal.test_three_tickets)
+...
+AssertionError: 8 != 15
+```
+
+The test expected 15 for three tickets at 5 each. The program said 8. That is 5 plus 3. The function adds where it should
+multiply. The other test passed only because 0 plus 0 and 0 times 0 are the same.
+::::
+
+::::step Repair it and run again
+Press the topmost symbol in the bar on the left to see the files, and open `prices.py`. Change the plus sign to a star:
+
+```python title="prices.py"
+def total(price, count):
+    return price * count
+```
+
+Save with Ctrl+S. This matters: a run uses the files on disk, not what is still unsaved in a tab. The bar at the bottom
+says that the file was saved.
+
+Go back to the flask. Your choices are still there. Press the blue button again. Now you read
+[[Passed (exit code 0)]] and `Tests: 2 passed, 0 failed, 0 skipped`.
+::::
+
+::::step Let the assistant ask
+This step needs a model that can call tools. [Connect a model on your own computer](connect-a-local-engine.html) and the
+guide to [gateways and chat](../docs/gateways-and-chat.html) show the ways to get one.
+
+Open Agent chat, the speech bubble in the bar on the left. The button [[Tools]] at the top is on. Press [[Runs]] beside
+it. This one is off each time the app starts. Then write "Please run the tests." and press [[Send]].
+
+A yellow card appears above the message box. Here it reads `run_tests unittest`. Nothing has run yet.
+::::
+
+::::step Answer the card
+Press [[Allow run]]. The tests run in the sandbox you chose, on a copy of the files. The chat shows a line such as
+`ran run_tests unittest: exit code 0, tests 2 passed, 0 failed`, and the assistant answers.
+
+Ask once more, and this time press [[Decline]]. Nothing runs, and the assistant is told that you said no. Every request
+brings a new card. If you do nothing for five minutes, that counts as no, too.
+::::
+
+:::honest What this does and does not show
+- The sandbox keeps the tests away from your other files and from the network. It does not protect you from a flaw in the
+  system itself. The [guide](../docs/local-sandbox.html) says what it lets through.
+- Two passed tests do not mean that a program is right. They mean that these two checks were right.
+- A model may ask for something else than you expect, or answer without a run. If you are not sure what a request does,
+  decline it.
+- All steps were tried in the real window on Linux. For the last two, a small program played the part of the model. How
+  well your model uses the tools depends on the model.
+- On Windows a test project of the same kind ran in the sandbox, but these clicks were not repeated there.
+:::
+
+## Next steps
+
+- [Run commands and tests](../docs/running-code.html): the other places, the limits and single commands.
+- [Test results while they run](../docs/test-results.html): the list on the right, and other test programs.
+- [Your first reviewed change](first-reviewed-change.html): let the assistant repair a mistake, and look at its change first.

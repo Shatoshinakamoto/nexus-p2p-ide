@@ -3,7 +3,142 @@ title: A settings file
 description: The file that moves your settings to another computer, with a small program that checks it.
 group: Files you can use
 order: 10
+status: tested
+status_note: The file was imported in the real program on Linux, and the checker was compared with the app's own check on 635 files. Neither was tried on Windows or macOS.
+ref: docs/files/ide-settings-v1.md, docs/features/settings-export.md
+flow: hx16-nxe-share-codes
 ---
 # A settings file
 
-STUB
+:::plain A packing list for a move
+Before you move house, you write down what goes into the new flat. The person at the other end reads the list first and
+then carries things in. Your keys are not on the list, because a list gets lost easily.
+
+A settings file is such a list for the editor. It names your gateways and your extensions. A gateway is a server that
+gives you access to AI models. This page has one complete file and a small program that reads it to you before you use it.
+:::
+
+## What you need
+
+- The editor, if you want to import the file. See [Build the editor and open a folder](../tutorials/build-and-open.html).
+- Python 3 for the checker. It was run with 3.11, 3.12 and 3.13. No package has to be installed.
+- The two files from the repository: [p2p-ide-settings.json](repo:site/examples/files/p2p-ide-settings.json) and
+  [check_settings.py](repo:site/examples/files/check_settings.py).
+
+## The file
+
+The editor writes such a file when you press [[Export to file]] in the [[Gateways]] view, in the box [[Move settings]].
+This one was written by the same part of the program. The names and addresses are made up:
+
+```gen source path=site/examples/files/p2p-ide-settings.json
+```
+
+| Key | What it means | Allowed |
+|---|---|---|
+| `schema` | The kind of file and its version | exactly this text |
+| `exported_at` | When it was made, in seconds since 1970 | a whole number |
+| `gateways` | The gateways you added | at most 32 |
+| `name` | The name in the list | 1 to 64 characters on one line |
+| `url` | The address | `https://` with a host and, if needed, a port. `http://` only for your own computer |
+| `kind` | How it was added | `manual` (typed in) or `public` (from the public list) |
+| `ca_pem` | A certificate that you pinned for this gateway. Not in this file | certificates only, up to 64 KiB |
+| `engine_policy`, `route` | Your wish which engine answers, and in which order machines are tried | a fixed list of words, or left out |
+| `extensions` | Extensions from the public site Open VSX | at most 200, in small letters |
+
+The whole file may have 256 KiB. A key that is not in this table makes the file invalid. There is no key for a password.
+
+## The program
+
+It reads the file and says what an import would change. If you add an export of your own computer as a second file, it
+also says which gateways you already have.
+
+```gen source path=site/examples/files/check_settings.py
+```
+
+## How to use it
+
+Go into the folder with the two files and start it with the file you were given:
+
+```bash
+cd site/examples/files
+python3 check_settings.py p2p-ide-settings.json
+```
+
+This is what it prints:
+
+```text
+valid settings file: 2 gateways, 2 extensions, no keys
+  would add: Team gateway
+      address https://gateway.example.org (manual)
+      engine nexus, route climb-up
+  would add: Study group
+      address https://study.example.org:8443 (manual)
+  to install yourself: redhat.java
+  to install yourself: rust-lang.rust-analyzer
+```
+
+Now with a second file. `mine.json` is an export of an editor that already has the first gateway, under another name:
+
+```bash
+python3 check_settings.py p2p-ide-settings.json mine.json
+```
+
+The first gateway is now shown as `already saved: Team gateway`, because the editor tells gateways apart by their address.
+
+A file with a mistake gives one line and the exit code 1. This is the answer for a file in which the second address
+starts with `http://`:
+
+```text
+not a valid settings file: gateways[1].url must use https
+```
+
+When you are content with the file, press [[Import from file]] in the editor and choose it. For the same file and the
+same gateway the editor showed this preview:
+
+```text
+Will add: Study group
+Already saved: Team gateway
+Install these from Extensions yourself: redhat.java, rust-lang.rust-analyzer
+New gateways have no key: add one or link an account afterwards.
+```
+
+[[Apply]] adds the new gateway. [[Cancel]] changes nothing.
+
+## How it works
+
+1. The program opens the file only if it is a normal file, and reads at most 256 KiB.
+2. It turns the text into data. A key that is there twice is refused.
+3. It checks every field with the rules of the table above. They are the rules of the editor, written again in Python.
+4. It compares the addresses with those in your own file and prints the list. It writes no file and uses no network.
+
+:::secure How this is kept safe
+- Both files count as foreign text. They are read as data and never run (CWE-20).
+- Links and devices are refused, and the size is capped (CWE-59, CWE-400).
+- An error names the place in the file and not the text that stood there (CWE-209).
+- Characters that could steer the terminal are replaced before a name is printed (CWE-150).
+- The editor checks the file again when you import it, and once more when you press Apply.
+:::
+
+:::honest What it does not do
+- A valid file is not a trustworthy file. The program cannot know who runs the gateway behind an address. Read the
+  address, and ask the person who sent the file.
+- The rules stand in two programs now. When the format changes, this one has to be changed too. The editor decides.
+- For 631 of 635 test files both gave the same verdict. The checker accepted a time written as `-0`, which the editor
+  refuses. It refused three files with plain lists in the place of named entries, which the editor accepts. The editor
+  never writes such files.
+- The file is not encrypted. It shows the addresses of your gateways to everyone who can read it.
+- Entries for NEXUS Engine and TandemForge on your own computer are left out of an export.
+:::
+
+:::code Where it is in the code
+- The rules of the editor: [core/src/settings_io.rs](repo:core/src/settings_io.rs), with the checks for addresses in
+  [core/src/gateways.rs](repo:core/src/gateways.rs) and for routes in [core/src/routing.rs](repo:core/src/routing.rs)
+- The dialogs: [app/src-tauri/src/settings_io.rs](repo:app/src-tauri/src/settings_io.rs)
+- The description of the format: [ide-settings-v1.md](doc:docs/files/ide-settings-v1.md)
+:::
+
+## Next
+
+- [Move settings, or build your own edition](../docs/settings-and-profiles.html)
+- [Move the same settings with a short code, as a picture](../visuals/index.html#flow-hx16-nxe-share-codes)
+- [A profile for your own edition](distribution-profile.html)

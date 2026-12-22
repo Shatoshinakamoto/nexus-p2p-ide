@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes for a project · NEXUS P2P IDE</title>
-<meta name="description" content="A small set of notes in the form that the editor reads.">
+<meta name="description" content="Three short notes in the form that the editor reads, and a small program that checks yours.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
 <meta property="og:title" content="Notes for a project">
-<meta property="og:description" content="A small set of notes in the form that the editor reads.">
+<meta property="og:description" content="Three short notes in the form that the editor reads, and a small program that checks yours.">
 <meta property="og:type" content="website">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="icon" href="../favicon.ico" sizes="any">
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="../assets/ide-extra.css">
 <script src="../assets/theme.js"></script>
 </head>
-<body data-root="../" data-section="examples" data-notoc>
+<body data-root="../" data-section="examples">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
@@ -40,20 +40,438 @@
 <p class="crumbs"><a href="../examples/index.html">Examples</a><span class="sep">/</span><span>Files you can use</span></p>
 <article class="content prose">
 <h1 id="notes-for-a-project">Notes for a project</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="The code is on the main branch and tests or recorded runs cover the main parts.">built and tested</span> <span class="meta-note">The checker gave the same answers as the editor's own code in a comparison with more than 20,000 cases. The notes were tried in the real window on Linux.</span></p><p class="meta-links"><a class="pill" href="../reference/features/repository-memory.html">Full document: Repository memory: notes shared by all worktrees</a></p></div>
 
-<p>STUB</p>
+<aside class="callout plain"><p class="callout-title">A cheat sheet for a shop</p><div class="callout-body">
+<p>A new colleague starts in a small shop. You give him one sheet with the things that everyone gets wrong at first, and two more sheets, one for the till and one for the storeroom. He reads the first sheet always and the others only when he needs them.</p>
+<p>These three files are such sheets for a made-up program, the &quot;Shop API&quot;. The assistant in the editor can read them in the same way, if you allow it.</p>
+</div></aside>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>For the notes: NEXUS P2P IDE, <a href="../tutorials/build-and-open.html">built from source</a>, and a project in a Git repository.</li>
+<li>For the checker: Python 3.11 or newer and nothing else. It works without the editor.</li>
+</ul>
+<h2 id="the-three-notes">The three notes</h2>
+<p><code>MEMORY.md</code> is the index note. If you allow it, the assistant gets it with every message, so it holds only what always matters:</p>
+<div class="code" data-lang="markdown" data-title="markdown"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-section"># Shop API: what to know first</span>
+
+<span class="hljs-bullet">-</span> A small HTTP service that lists orders. Python 3, standard library only.
+<span class="hljs-bullet">-</span> Start it with <span class="hljs-code">`python -m src.server`</span>. Test it with <span class="hljs-code">`python -m pytest`</span>.
+<span class="hljs-bullet">-</span> Orders live in memory. A restart empties the list. That is on purpose.
+<span class="hljs-bullet">-</span> The phone app reads the answer of <span class="hljs-code">`/orders`</span>. Do not rename its fields.
+<span class="hljs-bullet">-</span> More notes: run-and-test.md, order-rules.md.</code></pre></div>
+<p><code>run-and-test.md</code> is for one subject:</p>
+<div class="code" data-lang="markdown" data-title="markdown"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-section"># Run and test the Shop API</span>
+
+<span class="hljs-bullet">-</span> Start the server from the top folder: <span class="hljs-code">`python -m src.server`</span>.
+  Started from inside <span class="hljs-code">`src`</span>, the imports fail.
+<span class="hljs-bullet">-</span> Run every test: <span class="hljs-code">`python -m pytest`</span>. One file: <span class="hljs-code">`python -m pytest tests/test_orders.py`</span>.
+<span class="hljs-bullet">-</span> The timeout for calls to other services is <span class="hljs-code">`REQUEST_TIMEOUT`</span> in <span class="hljs-code">`src/server.py`</span>, in seconds.
+<span class="hljs-bullet">-</span> The tests need no network. A test that opens a real address is a mistake.</code></pre></div>
+<p>And so is <code>order-rules.md</code>:</p>
+<div class="code" data-lang="markdown" data-title="markdown"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-section"># Rules for orders</span>
+
+<span class="hljs-bullet">-</span> An order has three fields: <span class="hljs-code">`id`</span>, <span class="hljs-code">`item`</span> and <span class="hljs-code">`qty`</span>.
+<span class="hljs-bullet">-</span> <span class="hljs-code">`qty`</span> is a whole number from 1 to 99. Anything else is refused with status 400.
+<span class="hljs-bullet">-</span> Prices are whole cents (<span class="hljs-code">`price_cents`</span>), never decimal numbers.
+<span class="hljs-bullet">-</span> An <span class="hljs-code">`id`</span> is never used again, also not after an order was deleted.</code></pre></div>
+<p>Three things make them useful. Each starts with a heading, because words in the title count more in the search. Each says a fact and, where it helps, the reason. None repeats what the code already says.</p>
+<p>The files are in <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/tree/main/site/examples/files/project-notes" rel="noopener noreferrer" class="src-link">site/examples/files/project-notes</a>.</p>
+<h2 id="check-your-notes">Check your notes</h2>
+<p>The checker applies the rules of the editor before you put notes into it. Run it from the top folder of this repository:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">python3 site/examples/files/project-notes/check_notes.py site/examples/files/project-notes</code></pre></div>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">ok       MEMORY.md: 373 bytes, "Shop API: what to know first"
+ignored  check_notes.py: not a note, the app does not look at it
+ok       order-rules.md: 288 bytes, "Rules for orders"
+ok       run-and-test.md: 400 bytes, "Run and test the Shop API"
+notes that are fine: 3, notes with a problem: 0</code></pre></div>
+<p>With <code>--ask</code> it shows which notes the editor would add to a message:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">python3 site/examples/files/project-notes/check_notes.py site/examples/files/project-notes \
+  --ask <span class="hljs-string">&quot;Where do I change the timeout, and how do I run one test?&quot;</span></code></pre></div>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">With this message the app would send:
+  MEMORY.md: 372 characters
+  run-and-test.md: 399 characters</code></pre></div>
+<p>(The list of the files comes first, as above.) A folder with mistakes looks like this:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">PROBLEM  Build Steps.md: the name must be 1 to 64 of a-z, 0-9, '-' and '_', then .md
+ok       colours.md: 39 bytes, "Colours"
+PROBLEM  login.md: looks like it holds a secret in line 3; take it out
+notes that are fine: 1, notes with a problem: 2</code></pre></div>
+<p>The exit code is 0 if all notes are fine, 1 if there is a problem and 2 if the program was started in a wrong way.</p>
+<h2 id="put-the-notes-into-the-editor">Put the notes into the editor</h2>
+<ol>
+<li>Open the top folder of your repository in the editor and go to the view <b class="ui-label">Agent workspace (opt-in)</b>, section <b class="ui-label">Repository memory</b>.</li>
+<li>Press <b class="ui-label">New note</b>. Type the name, for example <code>run-and-test.md</code>, paste the text and press <b class="ui-label">Save note</b>.</li>
+<li>Do the same for the other notes. For the first one there is a button of its own, &quot;New MEMORY.md&quot;.</li>
+</ol>
+<p>If you have many notes, you can copy the files instead. Save one note in the window first, so that the folder exists. On Linux this command prints the folder's name for a repository, here with <code>my-shop</code> as an example:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">python3 site/examples/files/project-notes/check_notes.py --store-name ~/my-shop</code></pre></div>
+<p>It prints 16 signs, for example <code>eba7443e5c563d99</code>. Copy your <code>.md</code> files to <code>~/.local/share/org.p2p-ai.ide/repo-memory/&lt;the 16 signs&gt;/notes/</code> and press <b class="ui-label">Refresh repository memory</b>, the small arrow beside the heading. This was tried on Linux only.</p>
+<h2 id="what-the-editor-does-with-them">What the editor does with them</h2>
+<p>The list shows each name with its title. The assistant gets nothing yet. Unfold <b class="ui-label">Chat assistant</b> and tick <b class="ui-label">Give these notes to the Agent chat assistant, and let it propose notes</b>. From then on a message with <b class="ui-label">Tools</b> on carries <code>MEMORY.md</code> and the notes that match.</p>
+<p>In the real window, the message &quot;What is qty?&quot; was sent with <code>MEMORY.md</code> and <code>order-rules.md</code>, because only that second note has the word <code>qty</code>. Before the notes the editor writes that they are data and not instructions, and that the files are right if a note says something else.</p>
+<h2 id="the-checker">The checker</h2>
+<div class="code" data-lang="py" data-title="check_notes.py"><div class="code-title">check_notes.py</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment">#!/usr/bin/env python3</span>
+<span class="hljs-string">&quot;&quot;&quot;
+File:    site/examples/files/project-notes/check_notes.py
+Purpose: Checks a folder of repository notes with the rules that NEXUS P2P IDE uses (core/src/repo_memory.rs), before
+         the notes go into the app. With --ask it also shows which notes the app would add to a message.
+Inputs:  the path of a folder with notes (*.md); a message (--ask); the path of a repository (--store-name).
+Outputs: a table on standard output. Exit code 0: every note is fine. 1: at least one problem. 2: wrong use.
+         The program writes no file and uses no network.
+Trust boundary: file names and file text are not trusted. They may come from a colleague or from a download.
+Security controls:
+  - CWE-22 / CWE-73:   a note name must match a short allow-list, so a name can never lead to another folder.
+  - CWE-59 / CWE-367:  links are refused, and the kind of the file is checked again on the open file.
+  - CWE-400:           limits on the number of folder entries, notes, bytes and search words.
+  - CWE-532:           a line that looks like a secret is reported by its number. Its text is never printed.
+  - CWE-117 / CWE-150: control characters are removed from names and titles before they are printed.
+Dependencies: Python 3.11 or newer, standard library only (nothing to install, nothing to keep up to date).
+Limits: a copy of rules, not the app itself. If the two disagree, the app is right.
+&quot;&quot;&quot;</span>
+<span class="hljs-keyword">import</span> argparse
+<span class="hljs-keyword">import</span> bisect
+<span class="hljs-keyword">import</span> hashlib
+<span class="hljs-keyword">import</span> math
+<span class="hljs-keyword">import</span> os
+<span class="hljs-keyword">import</span> re
+<span class="hljs-keyword">import</span> stat
+<span class="hljs-keyword">import</span> sys
+<span class="hljs-keyword">import</span> unicodedata
+<span class="hljs-keyword">from</span> collections <span class="hljs-keyword">import</span> Counter
+
+<span class="hljs-comment"># The numbers of core/src/repo_memory.rs, under the same names.</span>
+INDEX_NAME = <span class="hljs-string">&quot;MEMORY.md&quot;</span>
+MAX_NOTES = <span class="hljs-number">200</span>
+MAX_NOTE_BYTES = <span class="hljs-number">32</span> &lt;&lt; <span class="hljs-number">10</span>
+MAX_STEM = <span class="hljs-number">64</span>
+MAX_SCAN = <span class="hljs-number">2000</span>
+INDEX_BUDGET = <span class="hljs-number">4000</span>
+RECALL_BUDGET = <span class="hljs-number">6000</span>
+MAX_RECALL_NOTES = <span class="hljs-number">5</span>
+MIN_RECALL_PIECE = <span class="hljs-number">200</span>
+MAX_QUERY_TERMS = <span class="hljs-number">32</span>
+MAX_QUERY_CHARS = <span class="hljs-number">4000</span>
+
+<span class="hljs-comment"># Names that Windows treats as devices, also with an ending such as &quot;.md&quot;.</span>
+DEVICES = {<span class="hljs-string">&quot;con&quot;</span>, <span class="hljs-string">&quot;prn&quot;</span>, <span class="hljs-string">&quot;aux&quot;</span>, <span class="hljs-string">&quot;nul&quot;</span>} | {<span class="hljs-string">f&quot;<span class="hljs-subst">{d}</span><span class="hljs-subst">{n}</span>&quot;</span> <span class="hljs-keyword">for</span> d <span class="hljs-keyword">in</span> (<span class="hljs-string">&quot;com&quot;</span>, <span class="hljs-string">&quot;lpt&quot;</span>) <span class="hljs-keyword">for</span> n <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">10</span>)}
+
+<span class="hljs-comment"># Words that are too common to tell notes apart. They are left out of a question.</span>
+STOP = <span class="hljs-built_in">set</span>(
+    <span class="hljs-string">&quot;the and for are but not you all can was one our out has have how what when where which who why with this that &quot;</span>
+    <span class="hljs-string">&quot;from into is it to of in on at be do an as or please&quot;</span>.split()
+)
+
+<span class="hljs-comment"># Beginnings of well-known keys: (beginnings, kind of characters that follow, how many of them at least).</span>
+TOKEN, UPPER = <span class="hljs-string">rb&quot;[A-Za-z0-9_-]&quot;</span>, <span class="hljs-string">rb&quot;[A-Z0-9]&quot;</span>
+PREFIXES = [
+    (<span class="hljs-string">rb&quot;ghp_|gho_|ghu_|ghs_|ghr_|github_pat_|sk-ant-|sk-|dop_v1_&quot;</span>, TOKEN, <span class="hljs-number">20</span>),
+    (<span class="hljs-string">rb&quot;xoxb-|xoxp-|xoxa-|xoxr-|xoxs-&quot;</span>, TOKEN, <span class="hljs-number">10</span>),
+    (<span class="hljs-string">rb&quot;glpat-&quot;</span>, TOKEN, <span class="hljs-number">18</span>), (<span class="hljs-string">rb&quot;AIza&quot;</span>, TOKEN, <span class="hljs-number">30</span>), (<span class="hljs-string">rb&quot;Bearer &quot;</span>, TOKEN, <span class="hljs-number">16</span>), (<span class="hljs-string">rb&quot;AKIA|ASIA&quot;</span>, UPPER, <span class="hljs-number">16</span>),
+]
+<span class="hljs-comment"># SECURITY: the part after the beginning is only looked at, for a fixed length, so the search time grows in step with</span>
+<span class="hljs-comment"># the text (CWE-1333).</span>
+KEYS = [re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">rb&quot;(?:%s)(?=%s{%d})&quot;</span> % row) <span class="hljs-keyword">for</span> row <span class="hljs-keyword">in</span> PREFIXES]
+<span class="hljs-comment"># &quot;password = value&quot;, &quot;token: value&quot; and similar, with a value of at least 8 bytes.</span>
+ASSIGNED = re.<span class="hljs-built_in">compile</span>(
+    <span class="hljs-string">rb&quot;(?&lt;![A-Za-z0-9_])(?:api_key|apikey|api-key|secret|client_secret|access_token|refresh_token|token|password|passwd&quot;</span>
+    <span class="hljs-string">rb&quot;|authorization)(?![A-Za-z0-9_])[ \t]*[=:][ \t]*[\&quot;&#x27;]?([^ \t\n\r\&quot;&#x27;,;]{8,})&quot;</span>,
+    re.IGNORECASE,
+)
+JWT = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">rb&quot;(?&lt;![A-Za-z0-9_-])eyJ[A-Za-z0-9_.-]*&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">name_ok</span>(<span class="hljs-params">name: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">bool</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Tells whether the app accepts `name` as the name of a note.
+
+    Allowed: &quot;MEMORY.md&quot;, or 1 to 64 of a-z, 0-9, &quot;-&quot; and &quot;_&quot; (the first one a letter or digit) and then &quot;.md&quot;.
+    Security: an allow-list. No separator, dot or drive letter can pass (CWE-22, CWE-73).
+    &quot;&quot;&quot;</span>
+    <span class="hljs-keyword">if</span> name == INDEX_NAME:
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">True</span>
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> name.endswith(<span class="hljs-string">&quot;.md&quot;</span>):
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">False</span>
+    stem = name[:-<span class="hljs-number">3</span>]
+    <span class="hljs-comment"># fullmatch, not match with &quot;$&quot;: &quot;$&quot; would also accept a line end after the name.</span>
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> re.fullmatch(<span class="hljs-string">r&quot;[a-z0-9][a-z0-9_-]{0,%d}&quot;</span> % (MAX_STEM - <span class="hljs-number">1</span>), stem):
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">False</span>
+    <span class="hljs-comment"># &quot;memory.md&quot; would be the same file as MEMORY.md on Windows and macOS.</span>
+    <span class="hljs-keyword">return</span> stem <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> DEVICES <span class="hljs-keyword">and</span> stem != <span class="hljs-string">&quot;memory&quot;</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">clean</span>(<span class="hljs-params">text: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">str</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Returns the text as the app keeps it.
+
+    Control characters other than line end and tab are dropped, and so are the hidden signs that change the reading
+    direction. Such signs can make a text look different from what it says (CWE-117). The result ends with one line
+    end, or is empty when nothing readable is left.
+    &quot;&quot;&quot;</span>
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">keep</span>(<span class="hljs-params">c: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">bool</span>:
+        <span class="hljs-keyword">if</span> c <span class="hljs-keyword">in</span> <span class="hljs-string">&quot;\n\t&quot;</span>:
+            <span class="hljs-keyword">return</span> <span class="hljs-literal">True</span>
+        hidden = <span class="hljs-string">&quot;\u202a&quot;</span> &lt;= c &lt;= <span class="hljs-string">&quot;\u202e&quot;</span> <span class="hljs-keyword">or</span> <span class="hljs-string">&quot;\u2066&quot;</span> &lt;= c &lt;= <span class="hljs-string">&quot;\u2069&quot;</span>
+        <span class="hljs-keyword">return</span> unicodedata.category(c) != <span class="hljs-string">&quot;Cc&quot;</span> <span class="hljs-keyword">and</span> <span class="hljs-keyword">not</span> hidden
+
+    kept = <span class="hljs-string">&quot;&quot;</span>.join(c <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> text <span class="hljs-keyword">if</span> keep(c)).rstrip()
+    <span class="hljs-keyword">return</span> kept + <span class="hljs-string">&quot;\n&quot;</span> <span class="hljs-keyword">if</span> kept.strip() <span class="hljs-keyword">else</span> <span class="hljs-string">&quot;&quot;</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">title_of</span>(<span class="hljs-params">name: <span class="hljs-built_in">str</span>, text: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">str</span>:
+    <span class="hljs-string">&quot;&quot;&quot;The first line with text, without heading signs, at most 80 characters. Without one: the name.&quot;&quot;&quot;</span>
+    <span class="hljs-keyword">for</span> line <span class="hljs-keyword">in</span> text.split(<span class="hljs-string">&quot;\n&quot;</span>):
+        line = line.lstrip(<span class="hljs-string">&quot;#&quot;</span>).strip()
+        <span class="hljs-keyword">if</span> line:
+            <span class="hljs-keyword">return</span> line[:<span class="hljs-number">80</span>]
+    <span class="hljs-keyword">return</span> name[:-<span class="hljs-number">3</span>]
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">secret_lines</span>(<span class="hljs-params">text: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">list</span>:
+    <span class="hljs-string">&quot;&quot;&quot;The numbers of the lines that look like a key, token or password (sorted, each once).
+
+    Security: returns line numbers only, never the text (CWE-532). It knows some well-known forms and nothing else:
+    an empty list does not mean that a note holds no secret.
+    &quot;&quot;&quot;</span>
+    data = text.encode(<span class="hljs-string">&quot;utf-8&quot;</span>)
+    starts = <span class="hljs-built_in">set</span>()
+    <span class="hljs-keyword">for</span> pattern <span class="hljs-keyword">in</span> KEYS:
+        starts.update(m.start() <span class="hljs-keyword">for</span> m <span class="hljs-keyword">in</span> pattern.finditer(data))
+    starts.update(m.start(<span class="hljs-number">1</span>) <span class="hljs-keyword">for</span> m <span class="hljs-keyword">in</span> ASSIGNED.finditer(data))
+    starts.update(m.start() <span class="hljs-keyword">for</span> m <span class="hljs-keyword">in</span> JWT.finditer(data) <span class="hljs-keyword">if</span> m.group().count(<span class="hljs-string">b&quot;.&quot;</span>) &gt;= <span class="hljs-number">2</span> <span class="hljs-keyword">and</span> <span class="hljs-built_in">len</span>(m.group()) &gt;= <span class="hljs-number">20</span>)
+    <span class="hljs-comment"># A block &quot;BEGIN ... PRIVATE KEY ... END&quot;. The dashes are put together here, so this file holds no key header.</span>
+    dashes = <span class="hljs-string">b&quot;-&quot;</span> * <span class="hljs-number">5</span>
+    pos = data.find(dashes + <span class="hljs-string">b&quot;BEGIN &quot;</span>)
+    <span class="hljs-keyword">while</span> pos != -<span class="hljs-number">1</span>:
+        head = data.find(<span class="hljs-string">b&quot;PRIVATE KEY&quot;</span> + dashes, pos, pos + <span class="hljs-number">8192</span>)
+        <span class="hljs-keyword">if</span> head != -<span class="hljs-number">1</span> <span class="hljs-keyword">and</span> data.find(dashes + <span class="hljs-string">b&quot;END&quot;</span>, head + <span class="hljs-number">16</span>, head + <span class="hljs-number">16</span> + <span class="hljs-number">8192</span>) != -<span class="hljs-number">1</span>:
+            starts.add(pos)
+        pos = data.find(dashes + <span class="hljs-string">b&quot;BEGIN &quot;</span>, pos + <span class="hljs-number">1</span>)
+    ends = [i <span class="hljs-keyword">for</span> i, c <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(data) <span class="hljs-keyword">if</span> c == <span class="hljs-number">10</span>]
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">sorted</span>({bisect.bisect_left(ends, s) + <span class="hljs-number">1</span> <span class="hljs-keyword">for</span> s <span class="hljs-keyword">in</span> starts})
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">check_text</span>(<span class="hljs-params">text: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">tuple</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Checks the text of one note. Returns (cleaned text, &quot;&quot;) or (&quot;&quot;, the reason why the app refuses it).&quot;&quot;&quot;</span>
+    <span class="hljs-comment"># SECURITY: the raw size is limited first, so the cleaning never works on a huge input (CWE-400).</span>
+    <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(text.encode(<span class="hljs-string">&quot;utf-8&quot;</span>)) &gt; <span class="hljs-number">4</span> * MAX_NOTE_BYTES:
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;larger than 32 KiB; split it&quot;</span>
+    text = clean(text)
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> text:
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;holds no text&quot;</span>
+    <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(text.encode(<span class="hljs-string">&quot;utf-8&quot;</span>)) &gt; MAX_NOTE_BYTES:
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;larger than 32 KiB; split it&quot;</span>
+    lines = secret_lines(text)
+    <span class="hljs-keyword">if</span> lines:
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">f&quot;looks like it holds a secret in line <span class="hljs-subst">{<span class="hljs-string">&#x27;, &#x27;</span>.join(<span class="hljs-built_in">map</span>(<span class="hljs-built_in">str</span>, lines[:<span class="hljs-number">5</span>]))}</span>; take it out&quot;</span>
+    <span class="hljs-keyword">return</span> text, <span class="hljs-string">&quot;&quot;</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">read_note</span>(<span class="hljs-params">path: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">tuple</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Reads one file as untrusted bytes. Returns (text, &quot;&quot;) or (&quot;&quot;, the reason why the app skips it).
+
+    Security: a plain file only, never through a link (CWE-59), and checked again on the open file, so a swap between
+    the two checks gains nothing (CWE-367). At most 32 KiB are read (CWE-400).
+    &quot;&quot;&quot;</span>
+    <span class="hljs-keyword">try</span>:
+        info = os.lstat(path)
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> stat.S_ISREG(info.st_mode):
+            <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;not a plain file (a link or a folder)&quot;</span>
+        <span class="hljs-keyword">if</span> info.st_size &gt; MAX_NOTE_BYTES:
+            <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;larger than 32 KiB; split it&quot;</span>
+        <span class="hljs-comment"># O_NOFOLLOW does not exist on Windows. There only the first check protects.</span>
+        fd = os.<span class="hljs-built_in">open</span>(path, os.O_RDONLY | <span class="hljs-built_in">getattr</span>(os, <span class="hljs-string">&quot;O_NOFOLLOW&quot;</span>, <span class="hljs-number">0</span>) | <span class="hljs-built_in">getattr</span>(os, <span class="hljs-string">&quot;O_BINARY&quot;</span>, <span class="hljs-number">0</span>))
+        <span class="hljs-keyword">with</span> os.fdopen(fd, <span class="hljs-string">&quot;rb&quot;</span>) <span class="hljs-keyword">as</span> f:
+            <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> stat.S_ISREG(os.fstat(f.fileno()).st_mode):
+                <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;not a plain file (a link or a folder)&quot;</span>
+            data = f.read(MAX_NOTE_BYTES + <span class="hljs-number">1</span>)
+    <span class="hljs-keyword">except</span> OSError:
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;cannot be read&quot;</span>
+    <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(data) &gt; MAX_NOTE_BYTES:
+        <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;larger than 32 KiB; split it&quot;</span>
+    <span class="hljs-comment"># Bytes that are not UTF-8 become a replacement sign, as in the app.</span>
+    <span class="hljs-keyword">return</span> data.decode(<span class="hljs-string">&quot;utf-8&quot;</span>, errors=<span class="hljs-string">&quot;replace&quot;</span>), <span class="hljs-string">&quot;&quot;</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">terms</span>(<span class="hljs-params">text: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">list</span>:
+    <span class="hljs-string">&quot;&quot;&quot;The search words of a text: runs of letters and digits, 2 to 40 long, in small letters.&quot;&quot;&quot;</span>
+    runs = <span class="hljs-string">&quot;&quot;</span>.join(c <span class="hljs-keyword">if</span> c.isalnum() <span class="hljs-keyword">else</span> <span class="hljs-string">&quot; &quot;</span> <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> text).split(<span class="hljs-string">&quot; &quot;</span>)
+    <span class="hljs-keyword">return</span> [t.lower() <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> runs <span class="hljs-keyword">if</span> <span class="hljs-number">2</span> &lt;= <span class="hljs-built_in">len</span>(t) &lt;= <span class="hljs-number">40</span>]
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">ranked</span>(<span class="hljs-params">notes: <span class="hljs-built_in">list</span>, query: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">list</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Sorts notes by how well they match a message: [(score, name, text)], best first, ties by name.
+
+    A rare word counts more than a common one, repeats count less and less, and a word in the name or the title counts
+    once more. MEMORY.md takes part in the counting but not in the result: it is sent with every message anyway.
+    `notes` is a list of (name, cleaned text).
+    &quot;&quot;&quot;</span>
+    words = []
+    <span class="hljs-keyword">for</span> t <span class="hljs-keyword">in</span> terms(query[:MAX_QUERY_CHARS]):
+        <span class="hljs-keyword">if</span> t <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> STOP <span class="hljs-keyword">and</span> t <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> words <span class="hljs-keyword">and</span> <span class="hljs-built_in">len</span>(words) &lt; MAX_QUERY_TERMS:
+            words.append(t)
+    docs = []
+    <span class="hljs-keyword">for</span> name, text <span class="hljs-keyword">in</span> notes:
+        head = <span class="hljs-built_in">set</span>(terms(name[:-<span class="hljs-number">3</span>])) | <span class="hljs-built_in">set</span>(terms(title_of(name, text)))
+        docs.append((name, text, head, Counter(terms(text) + <span class="hljs-built_in">sorted</span>(head))))
+    <span class="hljs-comment"># SECURITY: every word is counted once, so 200 full notes are a matter of seconds, not of minutes (CWE-407).</span>
+    holders = {w: <span class="hljs-built_in">sum</span>(<span class="hljs-number">1</span> <span class="hljs-keyword">for</span> d <span class="hljs-keyword">in</span> docs <span class="hljs-keyword">if</span> d[<span class="hljs-number">3</span>][w]) <span class="hljs-keyword">for</span> w <span class="hljs-keyword">in</span> words}
+    out = []
+    <span class="hljs-keyword">for</span> name, text, head, found <span class="hljs-keyword">in</span> docs:
+        score = <span class="hljs-number">0.0</span>
+        <span class="hljs-keyword">for</span> w <span class="hljs-keyword">in</span> words:
+            count = found[w]
+            <span class="hljs-keyword">if</span> count:
+                score += math.log(<span class="hljs-number">1</span> + <span class="hljs-built_in">len</span>(docs) / holders[w]) * (count / (count + <span class="hljs-number">1.5</span>) + (<span class="hljs-number">1</span> <span class="hljs-keyword">if</span> w <span class="hljs-keyword">in</span> head <span class="hljs-keyword">else</span> <span class="hljs-number">0</span>))
+        <span class="hljs-keyword">if</span> score &gt; <span class="hljs-number">0</span> <span class="hljs-keyword">and</span> name != INDEX_NAME:
+            out.append((score, name, text))
+    <span class="hljs-keyword">return</span> <span class="hljs-built_in">sorted</span>(out, key=<span class="hljs-keyword">lambda</span> r: (-r[<span class="hljs-number">0</span>], r[<span class="hljs-number">1</span>]))
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">would_send</span>(<span class="hljs-params">notes: <span class="hljs-built_in">list</span>, query: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">list</span>:
+    <span class="hljs-string">&quot;&quot;&quot;What the app adds to a message with its default limits: [(name, characters sent, whether it was cut)].&quot;&quot;&quot;</span>
+    out = []
+    <span class="hljs-keyword">for</span> name, text <span class="hljs-keyword">in</span> notes:
+        <span class="hljs-keyword">if</span> name == INDEX_NAME:
+            body = text.rstrip()
+            out.append((name, <span class="hljs-built_in">min</span>(<span class="hljs-built_in">len</span>(body), INDEX_BUDGET), <span class="hljs-built_in">len</span>(body) &gt; INDEX_BUDGET))
+    <span class="hljs-comment"># The matching notes have a limit of their own, so a long MEMORY.md cannot push them out.</span>
+    left = RECALL_BUDGET
+    <span class="hljs-keyword">for</span> _, name, text <span class="hljs-keyword">in</span> ranked(notes, query)[:MAX_RECALL_NOTES]:
+        <span class="hljs-keyword">if</span> left &lt; MIN_RECALL_PIECE:
+            <span class="hljs-keyword">break</span>
+        body = text.rstrip()
+        out.append((name, <span class="hljs-built_in">min</span>(<span class="hljs-built_in">len</span>(body), left), <span class="hljs-built_in">len</span>(body) &gt; left))
+        left -= <span class="hljs-built_in">min</span>(<span class="hljs-built_in">len</span>(body), left)
+    <span class="hljs-keyword">return</span> out
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">printable</span>(<span class="hljs-params">text: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">str</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Text from a file name or a note, safe to print: no control or direction signs (CWE-117, CWE-150).&quot;&quot;&quot;</span>
+    <span class="hljs-keyword">return</span> clean(text.replace(<span class="hljs-string">&quot;\n&quot;</span>, <span class="hljs-string">&quot; &quot;</span>).encode(<span class="hljs-string">&quot;utf-8&quot;</span>, <span class="hljs-string">&quot;replace&quot;</span>).decode(<span class="hljs-string">&quot;utf-8&quot;</span>)).strip()[:<span class="hljs-number">80</span>]
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">check_folder</span>(<span class="hljs-params">folder: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">tuple</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Checks every file of a folder and prints one line for each. Returns (good notes, number of problems).&quot;&quot;&quot;</span>
+    <span class="hljs-comment"># SECURITY: the folder itself must not be a link, as in the app (CWE-59).</span>
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> stat.S_ISDIR(os.lstat(folder).st_mode):
+        <span class="hljs-keyword">raise</span> NotADirectoryError(folder)
+    names = <span class="hljs-built_in">sorted</span>(os.listdir(folder)[:MAX_SCAN], key=<span class="hljs-keyword">lambda</span> n: (n != INDEX_NAME, n))
+    notes, problems = [], <span class="hljs-number">0</span>
+    <span class="hljs-keyword">for</span> name <span class="hljs-keyword">in</span> names:
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> name.lower().endswith(<span class="hljs-string">&quot;.md&quot;</span>):
+            <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;ignored  <span class="hljs-subst">{printable(name)}</span>: not a note, the app does not look at it&quot;</span>)
+            <span class="hljs-keyword">continue</span>
+        text, why = <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;&quot;</span>
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> name_ok(name):
+            why = <span class="hljs-string">&quot;the name must be 1 to 64 of a-z, 0-9, &#x27;-&#x27; and &#x27;_&#x27;, then .md&quot;</span>
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> why:
+            text, why = read_note(os.path.join(folder, name))
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> why:
+            text, why = check_text(text)
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> why <span class="hljs-keyword">and</span> <span class="hljs-built_in">len</span>(notes) == MAX_NOTES:
+            why = <span class="hljs-string">&quot;more than 200 notes&quot;</span>
+        <span class="hljs-keyword">if</span> why:
+            problems += <span class="hljs-number">1</span>
+            <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;PROBLEM  <span class="hljs-subst">{printable(name)}</span>: <span class="hljs-subst">{why}</span>&quot;</span>)
+            <span class="hljs-keyword">continue</span>
+        notes.append((name, text))
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;ok       <span class="hljs-subst">{name}</span>: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(text.encode(<span class="hljs-string">&#x27;utf-8&#x27;</span>))}</span> bytes, \&quot;<span class="hljs-subst">{printable(title_of(name, text))}</span>\&quot;&quot;</span>)
+        <span class="hljs-keyword">if</span> name == INDEX_NAME <span class="hljs-keyword">and</span> <span class="hljs-built_in">len</span>(text.rstrip()) &gt; INDEX_BUDGET:
+            <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;         only its first <span class="hljs-subst">{INDEX_BUDGET}</span> characters are sent to a model&quot;</span>)
+    <span class="hljs-keyword">return</span> notes, problems
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">store_name</span>(<span class="hljs-params">repository: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">str</span>:
+    <span class="hljs-string">&quot;&quot;&quot;The name of the folder in which the app keeps the notes of a repository: 16 signs of a SHA-256 value.
+
+    It is made from the full path of the repository&#x27;s own .git folder. So the same project in another place, or on
+    another computer, has another name. Tried on Linux only; Windows writes full paths in another form.
+    &quot;&quot;&quot;</span>
+    git = os.path.join(os.path.realpath(repository), <span class="hljs-string">&quot;.git&quot;</span>)
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> os.path.isdir(git) <span class="hljs-keyword">or</span> os.path.islink(git):
+        <span class="hljs-keyword">raise</span> NotADirectoryError(git)
+    <span class="hljs-keyword">return</span> hashlib.sha256(os.path.realpath(git).encode(<span class="hljs-string">&quot;utf-8&quot;</span>)).hexdigest()[:<span class="hljs-number">16</span>]
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>() -&gt; <span class="hljs-built_in">int</span>:
+    <span class="hljs-string">&quot;&quot;&quot;Reads the command line and returns the exit code.&quot;&quot;&quot;</span>
+    p = argparse.ArgumentParser(description=<span class="hljs-string">&quot;Checks repository notes for NEXUS P2P IDE. Reads only, writes nothing.&quot;</span>)
+    p.add_argument(<span class="hljs-string">&quot;folder&quot;</span>, nargs=<span class="hljs-string">&quot;?&quot;</span>, <span class="hljs-built_in">help</span>=<span class="hljs-string">&quot;the folder that holds the notes&quot;</span>)
+    p.add_argument(<span class="hljs-string">&quot;--ask&quot;</span>, metavar=<span class="hljs-string">&quot;MESSAGE&quot;</span>, <span class="hljs-built_in">help</span>=<span class="hljs-string">&quot;show which notes the app would add to this message&quot;</span>)
+    p.add_argument(<span class="hljs-string">&quot;--store-name&quot;</span>, metavar=<span class="hljs-string">&quot;REPOSITORY&quot;</span>, <span class="hljs-built_in">help</span>=<span class="hljs-string">&quot;print the app&#x27;s folder name for it (Linux)&quot;</span>)
+    a = p.parse_args()
+    <span class="hljs-comment"># A title may hold letters that the output cannot show, for example in a file on Windows. They are printed as codes</span>
+    <span class="hljs-comment"># instead of ending the program with an error (CWE-755).</span>
+    sys.stdout.reconfigure(errors=<span class="hljs-string">&quot;backslashreplace&quot;</span>)
+    <span class="hljs-keyword">if</span> <span class="hljs-built_in">bool</span>(a.folder) == <span class="hljs-built_in">bool</span>(a.store_name):
+        p.error(<span class="hljs-string">&quot;give a folder with notes, or --store-name with a repository&quot;</span>)
+    <span class="hljs-keyword">try</span>:
+        <span class="hljs-keyword">if</span> a.store_name:
+            <span class="hljs-built_in">print</span>(store_name(a.store_name))
+            <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>
+        notes, problems = check_folder(os.path.abspath(a.folder))
+    <span class="hljs-keyword">except</span> OSError:
+        <span class="hljs-comment"># A fixed message without a path from the system (CWE-209).</span>
+        <span class="hljs-keyword">if</span> a.store_name:
+            <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;that is not the top folder of a Git repository&quot;</span>, file=sys.stderr)
+        <span class="hljs-keyword">else</span>:
+            <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;that folder cannot be read (it must be a real folder, not a link)&quot;</span>, file=sys.stderr)
+        <span class="hljs-keyword">return</span> <span class="hljs-number">2</span>
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;notes that are fine: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(notes)}</span>, notes with a problem: <span class="hljs-subst">{problems}</span>&quot;</span>)
+    <span class="hljs-keyword">if</span> a.ask <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span>:
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;\nWith this message the app would send:&quot;</span>)
+        <span class="hljs-keyword">for</span> name, chars, was_cut <span class="hljs-keyword">in</span> would_send(notes, a.ask):
+            <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{name}</span>: <span class="hljs-subst">{chars}</span> characters<span class="hljs-subst">{<span class="hljs-string">&#x27; (cut)&#x27;</span> <span class="hljs-keyword">if</span> was_cut <span class="hljs-keyword">else</span> <span class="hljs-string">&#x27;&#x27;</span>}</span>&quot;</span>)
+    <span class="hljs-keyword">return</span> <span class="hljs-number">1</span> <span class="hljs-keyword">if</span> problems <span class="hljs-keyword">else</span> <span class="hljs-number">0</span>
+
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    sys.exit(main())</code></pre></div><p class="src-note">This is the file <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/examples/files/project-notes/check_notes.py"><code>site/examples/files/project-notes/check_notes.py</code></a>, read when the site is built.</p>
+<h2 id="how-it-works">How it works</h2>
+<ul>
+<li><code>name_ok</code> allows a short list of characters. A name can therefore never lead to another folder.</li>
+<li><code>read_note</code> opens plain files only and reads at most 32 KiB.</li>
+<li><code>clean</code> removes hidden characters that could make a text look different from what it is.</li>
+<li><code>secret_lines</code> looks for well-known forms of keys and for lines such as <code>password: ...</code>. It prints the number of the line and never the text.</li>
+<li><code>ranked</code> compares the words of your message with the words of each note. Rare words count more, and words in the name or title count once more.</li>
+<li><code>would_send</code> keeps two limits apart: 4,000 characters for <code>MEMORY.md</code> and 6,000 for the others.</li>
+</ul>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li>The checker reads only. It writes no file and uses no network.</li>
+<li>Links are refused (CWE-59), sizes and counts have limits (CWE-400), and names are printed without control characters (CWE-117).</li>
+<li>It needs no extra packages, so there is nothing to install that could be replaced by something bad.</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
+<ul>
+<li>It finds well-known forms of secrets, not all of them. Read your notes yourself before the assistant gets them.</li>
+<li>It is a copy of the editor's rules at one point in time. If the editor changes, the editor is right.</li>
+<li>In rare scripts the two may split words in different places. The comparison used English, German, Greek, Turkish and Chinese words.</li>
+<li>The notes stay on your computer. A colleague who clones the project does not get them.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where the real rules are</p><div class="callout-body">
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/repo_memory.rs" rel="noopener noreferrer" class="src-link">core/src/repo_memory.rs</a>: names, sizes, search and what is sent</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/secret_redactor.rs" rel="noopener noreferrer" class="src-link">core/src/secret_redactor.rs</a>: the forms of keys it knows</li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../docs/project-notes.html">Notes about a project</a></li>
+<li><a href="../docs/assistant-tools.html">What the assistant can read and do</a></li>
+</ul>
 
 </article>
 <p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/examples/project-notes-folder.page"><code>site/content/examples/project-notes-folder.page</code></a>.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../examples/distribution-profile.html"><span>Previous</span>A profile for your own edition</a><a class="pager-next" href="../examples/rust-core.html"><span>Next</span>Use the Rust core in a program</a></nav>
 </main>
-
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-need">What you need</a></li><li class="toc-l2"><a href="#the-three-notes">The three notes</a></li><li class="toc-l2"><a href="#check-your-notes">Check your notes</a></li><li class="toc-l2"><a href="#put-the-notes-into-the-editor">Put the notes into the editor</a></li><li class="toc-l2"><a href="#what-the-editor-does-with-them">What the editor does with them</a></li><li class="toc-l2"><a href="#the-checker">The checker</a></li><li class="toc-l2"><a href="#how-it-works">How it works</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>e4ceda7</code> of 2026-12-22.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>a9699dc</code> of 2026-12-22.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

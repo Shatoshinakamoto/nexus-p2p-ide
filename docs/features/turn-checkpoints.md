@@ -199,6 +199,6 @@ then taken out of git, ignored, committed or gone; older checkpoints with and wi
 undone; a file or folder in the way; forged names; more than 50 files. Each protection was removed in turn and at least one
 test failed every time. 8 ui-smoke checks (named as text, first choice, Cancel, left out, included, record, notice). Run:
 [`HistoryTest/runs/2026-12-22_085955Z_ide-app_2d05cb1`](../../HistoryTest/runs/2026-12-22_085955Z_ide-app_2d05cb1/RUN.md) (core 509 passed, 0 failed, 6 ignored; webview unit 19 passed; ui-smoke 214 passed, 0 failed).
-Not tested: the shell's 10-second wait and background threads (compiled and clippy-clean only), Windows.
+Not tested: the shell's 10-second wait and background threads (compiled and clippy-clean only).
 
-Windows fixes of 2026-12-22 (PC checks SHP-PC-1 and SHP-PC-2), full ci.yml replay on Linux: [`HistoryTest/runs/2026-12-22_093539Z_ide-app_5dfdf32`](../../HistoryTest/runs/2026-12-22_093539Z_ide-app_5dfdf32/RUN.md). The Windows recheck on the PC is pending.
+Windows fixes of 2026-12-22 (PC checks SHP-PC-1 and SHP-PC-2), full ci.yml replay on Linux: [`HistoryTest/runs/2026-12-22_093539Z_ide-app_5dfdf32`](../../HistoryTest/runs/2026-12-22_093539Z_ide-app_5dfdf32/RUN.md). The second recheck on a Windows PC at 8e9cdf3 (2026-12-22) passed: [SHEPRD-CONCEPTS-PLAN.md](../roadmap/SHEPRD-CONCEPTS-PLAN.md), section 7.

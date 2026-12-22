@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="../assets/ide-extra.css">
 <script src="../assets/theme.js"></script>
 </head>
-<body data-root="../" data-section="docs" data-notoc>
+<body data-root="../" data-section="docs">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
@@ -45,20 +45,140 @@
 <p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Working with an assistant</span></p>
 <article class="content prose">
 <h1 id="limits-on-what-an-assistant-may-use">Limits on what an assistant may use</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-untested" title="The code is on the main branch. The note says what was not tried.">built, not tested everywhere</span> <span class="meta-note">Covered by automated tests, and tried in the real window on Linux with a scripted model. Nobody has tried the budget on a Windows or macOS desktop.</span></p><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-mission-budget-limiter">See it step by step: A step limit and a task budget for Agent chat</a><a class="pill pill-lab" href="../visuals/index.html#flow-context-token-budget">See it step by step: Size limits on what the assistant sends to the model</a><a class="pill" href="../reference/features/context-ring.html">Full document: Context ring and fit prediction in Chat</a><a class="pill" href="../reference/features/task-budgets.html">Full document: Task budgets with one root ledger</a><a class="pill" href="../reference/features/agent-loop-contract.html">Full document: Agent-loop contract shared with p2pai chat and the NEXUS CLI</a></p></div>
 
-<p>STUB</p>
+<aside class="callout plain"><p class="callout-title">A prepaid card for a helper</p><div class="callout-body">
+<p>You send a helper to the shop. He can carry only so much in one trip. He may make a fixed number of trips before he reports back. And you can give him a prepaid card: when it is empty, he stops and asks you.</p>
+<p>The editor has the same three things. A ring shows how much the model is carrying. A step limit ends each turn. And a budget, if you set one, pauses the work when it is used up.</p>
+</div></aside>
+<h2 id="three-things-in-one-table">Three things in one table</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>State</th>
+<th>How to use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ring beside the model name</td>
+<td>always on, only informs</td>
+<td>point at it to read the numbers</td>
+</tr>
+<tr>
+<td>Step limit: 12 steps in one turn</td>
+<td>always on with <b class="ui-label">Tools</b></td>
+<td>nothing to set</td>
+</tr>
+<tr>
+<td>Budget of turns, tokens and seconds</td>
+<td>off until you set one</td>
+<td><b class="ui-label">Budget</b> above the message box</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two words first. A <em>turn</em> is one message from you and all the work that follows. A <em>token</em> is a small piece of text, about four letters in English. Models count in tokens.</p>
+<h2 id="the-ring-how-full-the-models-memory-is">The ring: how full the model's memory is</h2>
+<p>A model can take in only a limited amount of text at once, its context window. In <b class="ui-label">Agent chat</b> the ring fills up as the chat grows. If you point at it, you read for example:</p>
+<blockquote>
+<p>Context: about 1.2k of 8.2k tokens (15%, estimate)</p>
+</blockquote>
+<p>At 80% it turns yellow, and above the window it turns red and shows &quot;&gt;100%&quot;. Then the model may no longer see the beginning of the chat. Nothing is cut or stopped by the editor. Start a new chat for a new subject, that helps most.</p>
+<p>If the gateway does not say how large the window is, the ring shows only the estimated number.</p>
+<p>With NEXUS Runtime on this computer, started with <code>NEXUS_FIT_ROUTE=1</code>, a word stands beside the ring: fits, tight or won't fit. This is a prediction whether the model fits into the free memory of your computer.</p>
+<h2 id="the-step-limit">The step limit</h2>
+<p>With Tools on, the model works in steps: it reads a file, then searches, then proposes an edit. After 12 steps the turn ends, even if the work is not done. Send another message, for example &quot;go on&quot;, to continue.</p>
+<p>One step may ask for 8 tools at most, and all the texts read in one turn end at about 1 MiB. The full list is on the page <a href="assistant-tools.html">What the assistant can read and do</a>.</p>
+<h2 id="set-a-budget">Set a budget</h2>
+<ol>
+<li>In <b class="ui-label">Agent chat</b>, press <b class="ui-label">Budget</b>.</li>
+<li>Fill in turns, tokens or seconds. An empty field means no limit.</li>
+<li>Press <b class="ui-label">Set budget</b>. Counting starts from zero.</li>
+</ol>
+<p>The line then shows what is used, for example &quot;1 of 2 turns · about 3570 of 500 tokens · 0 s&quot;. That is a real line from a test. It shows something important: the budget is checked before a turn starts, not in the middle of one. A turn that has started runs to its end and can go over the budget.</p>
+<h3 id="what-happens-at-a-limit">What happens at a limit</h3>
+<p>The task pauses, and a yellow box says why:</p>
+<blockquote>
+<p>Paused: the task used all its tokens. Extend the budget, then resume.</p>
+</blockquote>
+<p>The next message is not sent. In the test no request reached the model server. To go on, type how much you want to add, press <b class="ui-label">Extend</b> and then <b class="ui-label">Resume</b>. <b class="ui-label">Clear budget</b> removes the limit. The assistant has no tool to change the budget.</p>
+<p>You can also press <b class="ui-label">Pause</b> yourself. It stops the next turn, not the one that is running. For that one use <b class="ui-label">Stop</b>.</p>
+<h2 id="what-the-numbers-rest-on">What the numbers rest on</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Counted or estimated</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Steps and turns</td>
+<td>counted. If the gateway refuses a message before any answer, the turn is given back.</td>
+</tr>
+<tr>
+<td>Seconds</td>
+<td>measured from start to end of a turn, including the time in which a card waits for your answer</td>
+</tr>
+<tr>
+<td>Tokens in the ring</td>
+<td>estimated: letters divided by four, for messages, answers and your draft. Files that the assistant reads are not in it.</td>
+</tr>
+<tr>
+<td>Tokens in the budget</td>
+<td>estimated the same way, for everything sent and received in each step, so also for files. Each step sends the whole chat again and counts it again.</td>
+</tr>
+<tr>
+<td>Size of the window</td>
+<td>reported by the gateway, not checked</td>
+</tr>
+</tbody>
+</table></div>
+<p>Real tokens differ, more so in languages other than English and in code.</p>
+<aside class="callout secure"><p class="callout-title">Why this is more than comfort</p><div class="callout-body">
+<ul>
+<li>The budget is checked in the Rust core before anything is sent (CWE-770).</li>
+<li>Only the buttons in the window can extend or resume it.</li>
+<li>Without a budget the limits for size still hold: 200 messages, 256 KiB for one message, 2 MiB for one request.</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What these limits do not do</p><div class="callout-body">
+<ul>
+<li>They are not a bill. The editor does not know prices, and a gateway may count in another way.</li>
+<li>The budget counts only turns with Tools on. A plain chat is not counted, and a paused budget does not stop it.</li>
+<li>It belongs to the window, not to one chat. It is gone when you open another folder or close the app.</li>
+<li>The editor does not notice when a model goes round in circles. Only the step limit ends that.</li>
+<li><a href="missions.html">Missions</a> get their limits from the gateway, not from this budget.</li>
+<li>The core has code to share one budget among several helper agents. Nothing in the app uses it yet.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where it is in the code</p><div class="callout-body">
+<ul>
+<li>Budget: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/budgets.rs" rel="noopener noreferrer" class="src-link">core/src/budgets.rs</a>, booking of a turn in <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/agent_turn.rs" rel="noopener noreferrer" class="src-link">agent_turn.rs</a></li>
+<li>Step limit: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/agent.rs" rel="noopener noreferrer" class="src-link">core/src/agent.rs</a> (<code>MAX_STEPS</code>)</li>
+<li>Window size and estimate: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/context.rs" rel="noopener noreferrer" class="src-link">core/src/context.rs</a></li>
+<li>In the window: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/BudgetBar.tsx" rel="noopener noreferrer" class="src-link">BudgetBar.tsx</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/ContextRing.tsx" rel="noopener noreferrer" class="src-link">ContextRing.tsx</a></li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="missions.html">Missions: a goal that a gateway works on</a></li>
+<li><a href="assistant-tools.html">What the assistant can read and do</a></li>
+<li><a href="../visuals/index.html#flow-mission-budget-limiter">The budget as a picture</a></li>
+</ul>
 
 </article>
 <p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/limits-and-budgets.page"><code>site/content/docs/limits-and-budgets.page</code></a>.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/project-notes.html"><span>Previous</span>Notes about a project</a><a class="pager-next" href="../docs/missions.html"><span>Next</span>Missions: a goal that a gateway works on</a></nav>
 </main>
-
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#three-things-in-one-table">Three things in one table</a></li><li class="toc-l2"><a href="#the-ring-how-full-the-models-memory-is">The ring: how full the model's memory is</a></li><li class="toc-l2"><a href="#the-step-limit">The step limit</a></li><li class="toc-l2"><a href="#set-a-budget">Set a budget</a></li><li class="toc-l3"><a href="#what-happens-at-a-limit">What happens at a limit</a></li><li class="toc-l2"><a href="#what-the-numbers-rest-on">What the numbers rest on</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>e4ceda7</code> of 2026-12-22.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>a9699dc</code> of 2026-12-22.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

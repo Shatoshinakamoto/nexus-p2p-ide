@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="../assets/ide-extra.css">
 <script src="../assets/theme.js"></script>
 </head>
-<body data-root="../" data-section="tutorials" data-notoc>
+<body data-root="../" data-section="tutorials">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
@@ -40,20 +40,119 @@
 <p class="crumbs"><a href="../tutorials/index.html">Tutorials</a><span class="sep">/</span><span>First steps</span></p>
 <article class="content prose">
 <h1 id="run-tests-in-a-sandbox">Run tests in a sandbox</h1>
+<div class="page-meta"><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-per-run-approval-card">See it step by step: The assistant asks before each run</a><a class="pill" href="../reference/features/run-and-test.html">Full document: Run and test, and runs the assistant asks for</a><a class="pill" href="../reference/features/local-sandbox.html">Full document: Local sandbox on this computer</a><a class="pill" href="../reference/user-guide.html">Full document: P2P-AI IDE user guide: a screenshot tour</a></p></div>
 
-<p>STUB</p>
+<p>You make a tiny project that works out a price. One of its two tests fails. You find out why, repair it, and at the end
+the assistant asks you whether it may run the tests. This takes about fifteen minutes.</p>
+<aside class="callout plain"><p class="callout-title">Trying a recipe in a test kitchen</p><div class="callout-body">
+<p>A test is like tasting: you know how the soup should taste, and you check. The sandbox is the test kitchen. The program
+cooks there with copies of your ingredients, without a telephone and with a clock on the wall. If something burns, your
+own kitchen stays clean. A test that fails is good news: it shows you the mistake before your guests find it.</p>
+</div></aside>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>The editor, built and started. <a href="build-and-open.html">Build the editor and open a folder</a> shows how.</li>
+<li>Python 3 on your computer. The tests use <code>unittest</code>, which belongs to Python.</li>
+<li>Linux, or Windows 10 or newer. On macOS the local sandbox is not built. There you can choose a
+<a href="../docs/containers.html">container</a> in step 3 instead, which nobody has tried on a Mac yet.</li>
+<li>For the last two steps a connected model that can call tools. Without one, stop after step 6.</li>
+</ul>
+<section class="step" id="step-1" data-step="1"><h3 class="step-title"><span class="step-num">1</span>Make the project<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Make a folder <code>ticket-price</code>. The app has no button for a new file, so write these two files with any other program, for
+example the text editor of your system.</p>
+<div class="code" data-lang="python" data-title="prices.py"><div class="code-title">prices.py</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-keyword">def</span> <span class="hljs-title function_">total</span>(<span class="hljs-params">price, count</span>):
+    <span class="hljs-keyword">return</span> price + count</code></pre></div>
+<div class="code" data-lang="python" data-title="test_prices.py"><div class="code-title">test_prices.py</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-keyword">import</span> unittest
+
+<span class="hljs-keyword">from</span> prices <span class="hljs-keyword">import</span> total
+
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">TestTotal</span>(unittest.TestCase):
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">test_no_tickets</span>(<span class="hljs-params">self</span>):
+        <span class="hljs-variable language_">self</span>.assertEqual(total(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>), <span class="hljs-number">0</span>)
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">test_three_tickets</span>(<span class="hljs-params">self</span>):
+        <span class="hljs-variable language_">self</span>.assertEqual(total(<span class="hljs-number">5</span>, <span class="hljs-number">3</span>), <span class="hljs-number">15</span>)</code></pre></div>
+<p>The first file has a mistake in it. Maybe you see it already. Leave it for now.</p>
+</div></section>
+<section class="step" id="step-2" data-step="2"><h3 class="step-title"><span class="step-num">2</span>Open the folder<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Press <b class="ui-label">Open folder</b> at the top right and choose <code>ticket-price</code>. The name of the folder appears at the top of the window
+and the two files in the list on the left.</p>
+</div></section>
+<section class="step" id="step-3" data-step="3"><h3 class="step-title"><span class="step-num">3</span>Choose the sandbox<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Press the flask in the bar on the left. The view <b class="ui-label">Run and test</b> opens. Under <b class="ui-label">Where to run</b> the gateway sandbox is
+chosen at first. Open the list and choose <b class="ui-label">Local sandbox on this computer (no network, changes not kept)</b>.</p>
+<p>Is the entry grey? Then the reason stands in brackets behind it. The guide on the
+<a href="../docs/local-sandbox.html">sandbox on this computer</a> says what your system needs.</p>
+<p>Leave <b class="ui-label">Tests</b> marked, and under <b class="ui-label">Test framework</b> choose <code>unittest</code>.</p>
+</div></section>
+<section class="step" id="step-4" data-step="4"><h3 class="step-title"><span class="step-num">4</span>Run the tests and see one fail<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Press the blue button. It now says <code>Run unittest tests</code>. After a moment the view says <code>Failed (exit code 1)</code>, and below
+it <code>Tests: 1 passed, 1 failed, 0 skipped</code>.</p>
+<p>On the right side a list has opened. <code>test_three_tickets</code> stands first, in red with a cross. <code>test_no_tickets</code> stands
+below it with a check mark.</p>
+</div></section>
+<section class="step" id="step-5" data-step="5"><h3 class="step-title"><span class="step-num">5</span>Read what went wrong<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>In the view on the left, look under <code>Errors</code>. Python writes its test report there. The box is small: scroll down in it.
+This is the important part, shortened:</p>
+<div class="code" data-lang="text" data-title="Errors"><div class="code-title">Errors</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">FAIL: test_three_tickets (test_prices.TestTotal.test_three_tickets)
+...
+AssertionError: 8 != 15</code></pre></div>
+<p>The test expected 15 for three tickets at 5 each. The program said 8. That is 5 plus 3. The function adds where it should
+multiply. The other test passed only because 0 plus 0 and 0 times 0 are the same.</p>
+</div></section>
+<section class="step" id="step-6" data-step="6"><h3 class="step-title"><span class="step-num">6</span>Repair it and run again<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Press the topmost symbol in the bar on the left to see the files, and open <code>prices.py</code>. Change the plus sign to a star:</p>
+<div class="code" data-lang="python" data-title="prices.py"><div class="code-title">prices.py</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-keyword">def</span> <span class="hljs-title function_">total</span>(<span class="hljs-params">price, count</span>):
+    <span class="hljs-keyword">return</span> price * count</code></pre></div>
+<p>Save with Ctrl+S. This matters: a run uses the files on disk, not what is still unsaved in a tab. The bar at the bottom
+says that the file was saved.</p>
+<p>Go back to the flask. Your choices are still there. Press the blue button again. Now you read
+<b class="ui-label">Passed (exit code 0)</b> and <code>Tests: 2 passed, 0 failed, 0 skipped</code>.</p>
+</div></section>
+<section class="step" id="step-7" data-step="7"><h3 class="step-title"><span class="step-num">7</span>Let the assistant ask<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>This step needs a model that can call tools. <a href="connect-a-local-engine.html">Connect a model on your own computer</a> and the
+guide to <a href="../docs/gateways-and-chat.html">gateways and chat</a> show the ways to get one.</p>
+<p>Open Agent chat, the speech bubble in the bar on the left. The button <b class="ui-label">Tools</b> at the top is on. Press <b class="ui-label">Runs</b> beside
+it. This one is off each time the app starts. Then write &quot;Please run the tests.&quot; and press <b class="ui-label">Send</b>.</p>
+<p>A yellow card appears above the message box. Here it reads <code>run_tests unittest</code>. Nothing has run yet.</p>
+</div></section>
+<section class="step" id="step-8" data-step="8"><h3 class="step-title"><span class="step-num">8</span>Answer the card<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Press <b class="ui-label">Allow run</b>. The tests run in the sandbox you chose, on a copy of the files. The chat shows a line such as
+<code>ran run_tests unittest: exit code 0, tests 2 passed, 0 failed</code>, and the assistant answers.</p>
+<p>Ask once more, and this time press <b class="ui-label">Decline</b>. Nothing runs, and the assistant is told that you said no. Every request
+brings a new card. If you do nothing for five minutes, that counts as no, too.</p>
+</div></section>
+<aside class="callout honest"><p class="callout-title">What this does and does not show</p><div class="callout-body">
+<ul>
+<li>The sandbox keeps the tests away from your other files and from the network. It does not protect you from a flaw in the
+system itself. The <a href="../docs/local-sandbox.html">guide</a> says what it lets through.</li>
+<li>Two passed tests do not mean that a program is right. They mean that these two checks were right.</li>
+<li>A model may ask for something else than you expect, or answer without a run. If you are not sure what a request does,
+decline it.</li>
+<li>All steps were tried in the real window on Linux. For the last two, a small program played the part of the model. How
+well your model uses the tools depends on the model.</li>
+<li>On Windows a test project of the same kind ran in the sandbox, but these clicks were not repeated there.</li>
+</ul>
+</div></aside>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li><a href="../docs/running-code.html">Run commands and tests</a>: the other places, the limits and single commands.</li>
+<li><a href="../docs/test-results.html">Test results while they run</a>: the list on the right, and other test programs.</li>
+<li><a href="first-reviewed-change.html">Your first reviewed change</a>: let the assistant repair a mistake, and look at its change first.</li>
+</ul>
 
 </article>
 <p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/tutorials/run-tests-in-a-sandbox.page"><code>site/content/tutorials/run-tests-in-a-sandbox.page</code></a>.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../tutorials/first-reviewed-change.html"><span>Previous</span>Your first reviewed change</a><a class="pager-next" href="../tutorials/two-agents-two-worktrees.html"><span>Next</span>Two agents in two worktrees</a></nav>
 </main>
-
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-need">What you need</a></li><li class="toc-l3"><a href="#step-1">1. Make the project</a></li><li class="toc-l3"><a href="#step-2">2. Open the folder</a></li><li class="toc-l3"><a href="#step-3">3. Choose the sandbox</a></li><li class="toc-l3"><a href="#step-4">4. Run the tests and see one fail</a></li><li class="toc-l3"><a href="#step-5">5. Read what went wrong</a></li><li class="toc-l3"><a href="#step-6">6. Repair it and run again</a></li><li class="toc-l3"><a href="#step-7">7. Let the assistant ask</a></li><li class="toc-l3"><a href="#step-8">8. Answer the card</a></li><li class="toc-l2"><a href="#next-steps">Next steps</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>e4ceda7</code> of 2026-12-22.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>a9699dc</code> of 2026-12-22.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

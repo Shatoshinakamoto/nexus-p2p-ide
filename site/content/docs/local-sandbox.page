@@ -3,7 +3,134 @@ title: The sandbox on this computer
 description: How a run on your own computer is boxed in on Linux and Windows, and what the box does not stop.
 group: Running code
 order: 20
+status: tested
+status_note: Tried with real toolchains on Linux and on one Windows PC; on that PC npm could not run, and on macOS the sandbox is not built.
+ref: docs/features/local-sandbox.md, docs/features/run-and-test.md
+flow: windows-job-object-runner
+tutorial: run-tests-in-a-sandbox
 ---
 # The sandbox on this computer
 
-STUB
+A sandbox is a box around a program. The local sandbox builds one with parts that Linux and Windows already have. You
+need no gateway, no container program and no administrator rights.
+
+:::plain A visitor in a meeting room
+A visitor comes to repair a device. You give the visitor a room, a copy of the plans and the tools that are needed.
+The doors to the other rooms are locked and there is no telephone. When the time is up, the visitor leaves and the room
+is emptied. You did not have to trust the visitor with your house. But you did trust the locks: if a lock has a flaw,
+the box has one too.
+:::
+
+## Where you find it
+
+In [[Run and test]], choose [[Local sandbox on this computer (no network, changes not kept)]] under [[Where to run]].
+If the entry is grey, the reason stands beside it. The app first checks whether your system can build the box:
+on Linux it asks the kernel, on Windows it starts a tiny test program inside it.
+
+## What happens in a run
+
+1. The core copies the open folder. These stay out: files whose names say that they hold secrets (`.env`, key files),
+   links, the `.git` folder and build folders such as `target`, `dist` and `__pycache__`.
+2. It starts the program inside the box, with the copy as its folder and with an environment made from a short fixed
+   list. Tokens and other variables of your own session are not passed on.
+3. The program ends, or the time limit ends it. On both systems everything the program started ends with it.
+4. The copy is deleted. A build cache for this folder stays, so that the next run is faster.
+
+## What the program can reach
+
+| | Linux | Windows |
+|---|---|---|
+| Made with | Landlock (file rules of the kernel), namespaces (its own view of the system) and seccomp (a filter for system calls) | AppContainer (a closed account for one program) and a job object (a group with limits) |
+| Your files | Only the copy. The rest of your home folder and `/tmp` are closed | Only the copy, and folders that Windows opens to every AppContainer |
+| Programs and tools | System folders such as `/usr` and `/etc`, and known tool folders in your home such as `.cargo/bin`, `.rustup`, `.nvm` or `.pyenv`, and the folder of the program itself, all read only | The Windows folder, the folder of the program and the tool folders that belong to it, read only. Access is given for the run and taken back afterwards |
+| Installed packages | `node_modules`, `.venv` and `venv` are linked, read only | They are copied |
+| Network | None, also not to this computer itself | None, also not to this computer itself |
+| Other programs | It sees only its own processes and cannot open the sockets of Docker or the desktop | It cannot use the clipboard or reach the windows of other programs |
+
+## See it for yourself
+
+Take a folder with a file `.env`, a file `hello.py` and a file `note.txt`. In Run and test choose [[Command]] and try
+these lines one by one. This is what they print on Linux:
+
+```text title="ls -a"
+.
+..
+.p2pide-home
+.p2pide-tmp
+hello.py
+note.txt
+```
+
+The `.env` file is missing. The two extra folders are the home and the temporary folder of this run.
+
+```text title="ls /tmp"
+/usr/bin/ls: cannot open directory '/tmp': Permission denied
+```
+
+Now run `rm note.txt`. It ends with exit code 0, and your `note.txt` is still there. Only the copy was changed.
+
+## Limits
+
+| Limit | Linux | Windows |
+|---|---|---|
+| Time | 10 to 300 seconds, 120 if you change nothing | the same |
+| Memory | 8 GiB of data for each process | 8 GiB for the whole group |
+| Processes | 1024 | 1024 |
+| Processor time | 8 times the time limit for each process | 8 times the time limit for the group |
+| Size of one written file | 1 GiB | not limited |
+| Open files | 4096 for each process | not limited |
+
+The folder must fit, too:
+
+```gen consts names=MAX_COPY_FILES,MAX_COPY_BYTES,MAX_COPY_FILE file=core/src/localbox.rs
+```
+
+If there are more files or more data in total, the run is refused before it starts. Two things are left out of the copy
+without a message: a single file over the limit for one file, and what comes after the first 5,000 entries of one folder.
+If a test misses such a file, that can be the reason.
+
+## What you may have to know about your tools
+
+- You give a program by its name, such as `python3`, not by its path. A program in the `.venv` of the project is found
+  first.
+- There is no network, so `cargo` cannot fetch packages. Build the project once outside the app, so that they are on your
+  computer. The test choice `cargo` adds `--offline` by itself.
+- On Windows only `.exe` programs can start. `npm` is started through `node.exe`. If Node.js lies in Program Files, its
+  files may be closed to the sandbox. That happened on the test PC, and npm failed there.
+- On Windows, `cargo` projects with dependencies need the Developer Mode of Windows.
+
+:::secure How it is kept safe
+- The box has to stand before the program starts. If one part cannot be set up, nothing runs and you see
+  [[the sandbox could not be set up]].
+- No new rights: on Linux the program cannot gain any, and calls such as mounting disks or watching other programs are
+  refused.
+- The search for a program skips the open folder, apart from the project's own `.venv`. So a file named `python3` in the
+  project is not started by mistake (CWE-426).
+- On Linux the copy lies in a folder that only you can open. Links are not followed when the copy is made (CWE-59).
+- On Windows the app notes which folders outside its own data folder it opens for the box, before it opens them. After a
+  crash the next run in the sandbox takes those rights back (CWE-732).
+:::
+
+:::honest What the box does not stop
+- **A flaw in the system.** The program still talks to the same kernel. A fault in Linux or Windows can open the box.
+- **Reading what is public on the computer.** `/etc`, `/usr` and `/opt` are open for reading on Linux. A secret in a
+  file there that everybody may read can be read by the program and printed.
+- **Secrets under other names.** Files are left out by name. A password inside `config.py` is in the copy.
+- **Using the computer.** Within the limits a program may keep all processor cores busy.
+- **The build cache.** A run may change it, and the next run of the same folder uses it.
+- On macOS this box is not built. The entry is grey there.
+:::
+
+:::code Where it lives
+- [`core/src/localbox.rs`](repo:core/src/localbox.rs): the copy, the list of readable folders, the Linux box, the limits.
+- [`core/src/localbox_win.rs`](repo:core/src/localbox_win.rs): the Windows box.
+- [`core/examples/local_toolchains.rs`](repo:core/examples/local_toolchains.rs): runs small cargo, go, npm, make and
+  unittest projects in the sandbox. From a copy of the source: `cd core`, then `cargo run --example local_toolchains`.
+- The test `local_runs_are_confined` in `localbox.rs` tries files, network, sockets and leftovers on a real kernel.
+:::
+
+## Next
+
+- [Run tests in a sandbox](../tutorials/run-tests-in-a-sandbox.html), step by step.
+- [Runs in a container](containers.html), if you want fixed versions of the tools.
+- [Run commands and tests](running-code.html): all four places and the card.

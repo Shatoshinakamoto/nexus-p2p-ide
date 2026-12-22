@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="../assets/ide-extra.css">
 <script src="../assets/theme.js"></script>
 </head>
-<body data-root="../" data-section="docs" data-notoc>
+<body data-root="../" data-section="docs">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
@@ -45,20 +45,147 @@
 <p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Working with an assistant</span></p>
 <article class="content prose">
 <h1 id="gateways-and-chat">Gateways and chat</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="The code is on the main branch and tests or recorded runs cover the main parts.">built and tested</span> <span class="meta-note">The key store, chat with a local model and Stop were tried on a Windows PC. The labels for engine and licence were tested on Linux only.</span></p><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-ecosystem">See it step by step: From your prompt to a gateway or local engine, and back</a><a class="pill pill-lab" href="../visuals/index.html#flow-served-engine-attribution">See it step by step: The chat shows which kind of engine answered</a><a class="pill" href="../tutorials/connect-a-local-engine.html">Follow along: Connect a model on your own computer</a><a class="pill" href="../reference/features/gateways-and-chat.html">Full document: Gateways and chat</a><a class="pill" href="../reference/features/engine-routing.html">Full document: Engine and route choice for P2P-AI gateways</a><a class="pill" href="../reference/features/licence-awareness.html">Full document: Licence awareness: refusals and model-licence receipts</a></p></div>
 
-<p>STUB</p>
+<aside class="callout plain"><p class="callout-title">A telephone without a number in it</p><div class="callout-body">
+<p>The editor is like a new telephone. It works, but no numbers are saved in it. AI models do not run inside the editor. They run on another program, on your computer or somewhere else, and you save its address.</p>
+<p>Such a program is called a gateway here. When you write a message, the editor calls the gateway you picked and shows the answer. What you write goes to that gateway, so choose one that you trust.</p>
+</div></aside>
+<h2 id="what-you-can-connect">What you can connect</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where it runs</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A gateway of your team or of someone else</td>
+<td>on another computer, over https</td>
+<td>yes, the owner gives you one</td>
+</tr>
+<tr>
+<td>A model server on this computer, for example Ollama</td>
+<td>127.0.0.1, an address that never leaves your computer</td>
+<td>see the note below</td>
+</tr>
+<tr>
+<td>NEXUS Engine</td>
+<td>on this computer</td>
+<td>none</td>
+</tr>
+<tr>
+<td>TandemForge</td>
+<td>on this computer</td>
+<td>a code that TandemForge shows you</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last two have their own boxes in the <b class="ui-label">Gateways</b> view and their own pages: <a href="nexus-engine.html">NEXUS Engine</a> and <a href="tandemforge.html">TandemForge</a>. For gateways from a public list see <a href="public-gateways-and-accounts.html">Public gateways and accounts</a>.</p>
+<h2 id="add-a-gateway">Add a gateway</h2>
+<ol>
+<li>Open the <b class="ui-label">Gateways</b> view and press <b class="ui-label">Add gateway</b>.</li>
+<li>Fill in a name, the address and the key. The address is <code>https://</code> and a name, with no path behind it, for example <code>https://gateway.example.org</code>.</li>
+<li>Press <b class="ui-label">Add by address</b>.</li>
+<li>Press <b class="ui-label">Check</b> on the new card. If all is well you see the delay and the number of models, for example &quot;12 ms, 2 models&quot;.</li>
+</ol>
+<p>The round button on a card chooses the gateway that the chat uses. The first one you add is chosen for you. You can save up to 32.</p>
+<p>Plain <code>http://</code> is accepted only for this computer (<code>localhost</code>, <code>127.0.0.1</code> or <code>[::1]</code>), because everyone on the way could read it. Such a card has a red warning label.</p>
+<aside class="callout note"><p class="callout-title">A local server that needs no key</p><div class="callout-body">
+<p>Each gateway that you add by address needs a key or an account before you can chat, also one on your own computer. If your local server does not ask for a key, type any text of 8 or more characters without spaces into the key field.</p>
+</div></aside>
+<p><img src="../screenshots/gateways.png" alt="The Gateways view with one saved gateway, its delay and its number of models. The picture was made with an earlier build and sample data." loading="lazy" decoding="async"></p>
+<h2 id="where-your-key-goes">Where your key goes</h2>
+<p>The key goes into the key store of your system: Windows Credential Manager, the macOS Keychain or the Secret Service on Linux. On Linux that service must be running, or no key can be saved. The editor's own files hold only the name and the address. After you have saved a key, the window cannot show it again. You can only replace it, or remove the gateway together with its key (<b class="ui-label">Remove</b>, two clicks).</p>
+<p>The key is sent to the address on the card and to no other.</p>
+<h2 id="chat">Chat</h2>
+<p>Open <b class="ui-label">Agent chat</b>, pick a model and write. <b class="ui-label">Send</b> or Ctrl+Enter sends the message. The answer appears bit by bit.</p>
+<ul>
+<li><b class="ui-label">Stop</b> ends the answer, sometimes with a delay. The text so far stays, and the line &quot;Stopped.&quot; appears.</li>
+<li><b class="ui-label">New chat</b> starts again. <b class="ui-label">Chat history</b> lists the chats of this folder. You can search and delete them.</li>
+<li>Chats are saved as files on this computer, up to 500 for each folder. Some well-known forms of keys are blanked out in them. This does not catch every secret, so do not paste keys or passwords into a chat.</li>
+<li>With a folder open, the switch <b class="ui-label">Tools</b> is on and the model can look at your files. <a href="assistant-tools.html">What the assistant can read and do</a> explains it. NEXUS Runtime can only chat, without tools.</li>
+</ul>
+<p>At most 200 messages go to the model, 256 KiB in one message and 2 MiB in total. A saved chat holds 400 lines, the lines about tools included. After that, start a new chat. An answer may take 10 minutes.</p>
+<h2 id="what-the-chat-tells-you-about-an-answer">What the chat tells you about an answer</h2>
+<p>A small line under the message box shows:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Text</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the name of the gateway</td>
+<td>where your next message goes</td>
+</tr>
+<tr>
+<td>&quot;served by Ollama&quot;, &quot;served by NEXUS Proxy&quot; or &quot;served by NEXUS Runtime (native)&quot;</td>
+<td>the kind of program that ran the model, if the gateway says so</td>
+</tr>
+<tr>
+<td>&quot;model licence ...&quot;</td>
+<td>the licence of the model and what it asks of you, if the gateway says so</td>
+</tr>
+<tr>
+<td>a routing text</td>
+<td>what you asked the gateway for, see below</td>
+</tr>
+</tbody>
+</table></div>
+<p>The app repeats what the gateway reports. It cannot check it.</p>
+<p>If a gateway refuses a model because of its licence, the chat says so. With a folder linked to a gateway project, <b class="ui-label">Allowed model licences</b> in the <b class="ui-label">Missions</b> view shows which licences the project accepts.</p>
+<h2 id="ask-for-a-certain-engine">Ask for a certain engine</h2>
+<p>Some gateways have several engines, the programs that run a model. Press <b class="ui-label">Routing</b> on a card to ask for one, for example <b class="ui-label">Ollama lanes only</b> or <b class="ui-label">any NEXUS lane</b>, and then <b class="ui-label">Save routing</b>. The normal choice is <b class="ui-label">gateway decides (send nothing)</b>.</p>
+<p>This is a wish. It works only if the gateway's owner has switched engine routing on (<code>GATEWAY_ENGINE_ROUTING=auto</code>).</p>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li>The window never talks to a gateway on the internet itself. The Rust core does, with https and checked certificates.</li>
+<li>If a server answers with &quot;go to another address&quot;, the editor does not follow, so your key cannot be sent on (CWE-601).</li>
+<li>The key field is emptied as soon as the key has been sent to the core.</li>
+<li>Answers are limited to 8 MiB and are shown as text, not as a web page.</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
+<ul>
+<li>The editor brings no model and no gateway with it.</li>
+<li>It cannot know what a gateway does with your text. A gateway can keep what you send.</li>
+<li>The names of engine and licence come from the gateway and may be wrong.</li>
+<li>On macOS nothing of this was tried.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where it is in the code</p><div class="callout-body">
+<ul>
+<li>Gateways and keys: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/gateways.rs" rel="noopener noreferrer" class="src-link">core/src/gateways.rs</a>, key store in <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/net.rs" rel="noopener noreferrer" class="src-link">net.rs</a></li>
+<li>Requests and answers: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/client.rs" rel="noopener noreferrer" class="src-link">core/src/client.rs</a></li>
+<li>Saved chats: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/chats.rs" rel="noopener noreferrer" class="src-link">core/src/chats.rs</a></li>
+<li>Engine wishes: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/routing.rs" rel="noopener noreferrer" class="src-link">core/src/routing.rs</a>, licence texts: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/licence.rs" rel="noopener noreferrer" class="src-link">core/src/licence.rs</a></li>
+<li>Views: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/NetworkView.tsx" rel="noopener noreferrer" class="src-link">NetworkView.tsx</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/ChatView.tsx" rel="noopener noreferrer" class="src-link">ChatView.tsx</a></li>
+<li>Record of the Windows run: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_074610Z_windows_0a3a48f/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest</a></li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="assistant-tools.html">What the assistant can read and do</a></li>
+<li><a href="limits-and-budgets.html">Limits on what an assistant may use</a></li>
+<li><a href="keys-and-privacy.html">Keys and privacy</a></li>
+</ul>
 
 </article>
 <p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/gateways-and-chat.page"><code>site/content/docs/gateways-and-chat.page</code></a>.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/settings-and-profiles.html"><span>Previous</span>Move settings, or build your own edition</a><a class="pager-next" href="../docs/assistant-tools.html"><span>Next</span>What the assistant can read and do</a></nav>
 </main>
-
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-can-connect">What you can connect</a></li><li class="toc-l2"><a href="#add-a-gateway">Add a gateway</a></li><li class="toc-l2"><a href="#where-your-key-goes">Where your key goes</a></li><li class="toc-l2"><a href="#chat">Chat</a></li><li class="toc-l2"><a href="#what-the-chat-tells-you-about-an-answer">What the chat tells you about an answer</a></li><li class="toc-l2"><a href="#ask-for-a-certain-engine">Ask for a certain engine</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>e4ceda7</code> of 2026-12-22.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>a9699dc</code> of 2026-12-22.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

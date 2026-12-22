@@ -3,7 +3,174 @@ title: Build the editor and open a folder
 description: Get the source, build the app on Linux or Windows, and edit your first file.
 group: First steps
 order: 10
+ref: README.md, docs/commands/app-scripts.md, docs/features/installers.md
+flow: monaco-tabs-dirty-state
 ---
 # Build the editor and open a folder
 
-STUB
+:::plain Furniture that comes in parts
+Some furniture comes ready made, some comes as boards and screws with a plan. The editor comes as boards today: there is
+no finished program to download. You get the source code, that is the text the program is made from, and your computer
+builds the program from it.
+
+That takes a few commands and some waiting. You do it once. Afterwards you start the editor like any other program.
+:::
+
+At the end of this tutorial the editor runs on your computer, and you have changed and saved a file with it. You need no
+AI model and no account for this.
+
+## What you need
+
+| | Linux | Windows |
+|---|---|---|
+| Git, to fetch the source | yes | yes |
+| Rust, from [rustup.rs](https://rustup.rs) | yes, the current stable version | the same |
+| Node.js 22 | yes | yes |
+| Parts of the system | `libwebkit2gtk-4.1-dev` and `librsvg2-dev`, and a C compiler | The Microsoft C++ build tools and WebView2, see the [list of Tauri](https://v2.tauri.app/start/prerequisites/) |
+| Free disk space | about 3 GB | about the same |
+
+Tauri is the framework that joins the window and the Rust part of the app. It uses the web view of your system, so the
+app does not bring a browser of its own.
+
+The Linux steps below were done on Ubuntu 24.04 in December 2026, with Node 22 and Rust 1.97. The build itself was also
+done on a Windows PC in November 2026, but the Windows lines on this page were not tried again. There are no builds for
+macOS.
+
+## The steps
+
+::::step Install the parts of the system
+On Ubuntu:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y build-essential libwebkit2gtk-4.1-dev librsvg2-dev
+```
+
+Then look whether the other tools are there:
+
+```bash
+git --version
+cargo --version
+node --version
+```
+
+Each command prints a version. The one for Node should start with `v22`. On Windows, install the tools from the table and
+run the same three commands in PowerShell.
+::::
+
+::::step Get the source
+```bash
+git clone https://github.com/Shatoshinakamoto/nexus-p2p-ide.git
+cd nexus-p2p-ide/app
+```
+
+You are now in the folder `app`. All commands that follow are run from here.
+::::
+
+::::step Fetch the parts of the window
+```bash
+npm ci --ignore-scripts
+```
+
+This fetches the exact versions that are written down in the source. With `--ignore-scripts` none of these packages may
+run a program of its own during the installation. After some seconds you see:
+
+```text
+added 121 packages, and audited 129 packages in 10s
+```
+
+The numbers can change with later versions.
+::::
+
+::::step Build the program
+```bash
+npm run release
+```
+
+First the window is built, then the Rust part. This is the long step: it took nine minutes on a computer with four
+processor cores. The last lines looked like this:
+
+```text
+    Finished `release` profile [optimized] target(s) in 9m 05s
+       Built application at: /home/you/nexus-p2p-ide/app/src-tauri/target/release/p2p-ide
+```
+
+The command makes a program and no installer.
+::::
+
+::::step Start it
+On Linux:
+
+```bash
+./src-tauri/target/release/p2p-ide
+```
+
+On Windows the file is `src-tauri\target\release\p2p-ide.exe`. You can start it with a double click.
+
+A dark window opens. At the left is a column of symbols. Each one is a view. The first, [[Explorer]], is open and says
+"No folder is open."
+::::
+
+::::step Open a folder
+Make a small folder with one text file in it, for example `hello` with a file `hello.py`:
+
+```python
+def greet(name):
+    return "Hello, " + name + "!"
+
+
+print(greet("world"))
+```
+
+In the editor, press [[Open folder]] at the top right. Your system shows its own window for choosing a folder. Choose
+`hello`.
+
+The name of the folder appears at the top, its files at the left, and the bar at the bottom says "Opened hello".
+::::
+
+::::step Change a file and save it
+Click `hello.py`. It opens in a tab. Go to the end, start a new line and type:
+
+```python
+print(greet("reader"))
+```
+
+A dot on the tab shows that there is text you have not saved. Now press Ctrl+S. The dot goes away, and the bar at the
+bottom says "Saved hello.py".
+::::
+
+::::step See what a save checks
+Leave the tab open. Add a line to the same file with another program. On Linux you can do that in a terminal, in the
+folder `hello`:
+
+```bash
+echo "# from outside" >> hello.py
+```
+
+On Windows, open the file in Notepad, add the line and save it there. The PowerShell that comes with Windows can append
+text in another encoding, and then the file looks broken.
+
+Type something in the tab and press Ctrl+S again. Nothing is written this time. A bar appears above the text:
+
+> hello.py changed on disk since you opened it. Your save was not written.
+
+Press [[Reload from disk (drop my edits)]] to get the version from the disk. What you typed since the last save is gone
+then. If the last line of the file had no line break, the new text stands right behind it. Before each save the editor
+compares the file with the one it opened, so you hear of another program's work before you write over it.
+::::
+
+:::honest What you should know
+- There is no published version and no installer to download. Scripts that make installers exist, but the repository has
+  no record of a finished Windows installer.
+- On a Windows PC the build worked, and opening, editing, saving, the outside change and search were clicked through.
+  Newer parts of the app were tried mostly on Linux.
+- The editor does not update itself. For a newer version you fetch the source again with `git pull` and repeat the steps
+  from `npm ci`.
+:::
+
+## Next steps
+
+- [Open a folder, edit, search and save](../docs/editing.html): the guide to this part of the app.
+- [Connect an engine on your own computer](connect-a-local-engine.html), so that an assistant can help you.
+- [Your first reviewed change](first-reviewed-change.html)
+- [A save in four steps, as a picture](../visuals/index.html#flow-monaco-tabs-dirty-state)

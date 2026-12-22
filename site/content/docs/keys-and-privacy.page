@@ -3,7 +3,158 @@ title: Your keys and what leaves your computer
 description: Where keys are kept, what is sent to a gateway, what saved chats contain, and what is masked.
 group: Safety
 order: 20
+status: partial
+status_note: The key store was tried on a Windows PC, and masking in the real app on Linux. Nothing was tried on macOS.
+ref: docs/files/app-data.md, docs/features/transcript-secret-redactor.md, docs/features/gateways-and-chat.md, docs/features/missions.md, docs/features/extensions.md
+flow: os-keychain-seal, secret-scrub-transcript, openvsx-zero-telemetry
 ---
 # Your keys and what leaves your computer
 
-STUB
+:::plain Letters and a key cabinet
+Think of an office with a key cabinet, a drawer of letters and a post box. The keys hang in the cabinet of the building,
+not in your drawer. In the drawer you keep copies of your letters, and obvious passwords in them are blacked out. The post
+box is different: what you put in there leaves the house exactly as you wrote it.
+
+The editor works in the same way. Your keys are in the password store of your system. Your chats are files on your
+computer. What you send to a gateway is out of your hands.
+:::
+
+A **gateway** is a server that the chat talks to. It passes your question to an AI model. It can belong to your company
+or to a stranger, or it can be a program on your own computer. A **key** is a long password that lets you use a gateway.
+
+## Where your keys are
+
+You type a key once, in the Gateways view. The app then puts it into the password store of the system:
+
+| System | Store |
+|---|---|
+| Windows | Credential Manager |
+| macOS | Keychain |
+| Linux | Secret Service, for example GNOME Keyring or KWallet |
+
+- The app's own file `gateways.json` holds the name and the address of the gateway, not the key.
+- After saving, the window is told only that a key exists. It cannot show the key again.
+- The key is sent to its own gateway with each request, and to nobody else.
+- If you sign in with an account, the sign-in is kept in the same store.
+
+**What happens without such a store?** Some small Linux systems have none. Then the app does not save the key anywhere. We
+tried it: the status line said "the system keychain could not store or read the key", and the gateway was not added.
+
+## What is sent when you use the chat
+
+| You use | What goes to the gateway |
+|---|---|
+| Chat with Tools off | Your messages and the answers of this chat so far |
+| Chat with [[Tools]] on | The same, a fixed text with rules, the list of tools, and the text of each file or search that the assistant asks for |
+| Project notes, if you allowed them | The [notes](project-notes.html) that are chosen for your message |
+| A run that you allowed | The output of the program, so that the model can read it |
+| A tool of NEXUS Proxy that you allowed | What the tool answered |
+
+Tools are on as soon as a folder is open. The assistant does not ask before it reads. Files with names such as `.env` or
+`id_rsa` stay hidden from it, but a password in an ordinary file does not. See
+[What the assistant can do](assistant-tools.html).
+
+Nothing is masked on the way to the gateway. It gets your message as you typed it. What it stores is up to the people who
+run it. A gateway on your own computer can also pass your text on, so look at its settings.
+
+## What is sent in a mission
+
+A mission is a longer task that runs on a gateway. For this the files of your open folder are copied to a project there:
+up to 2,000 files and 100 MiB. This happens when you press [[Send folder to the project]], not before.
+
+Files with secret names, such as `.env`, `*.pem` and the folder `.git`, stay at home. So do files over 5 MiB, links,
+folders with build results or fetched packages such as `node_modules`, and files with unusual characters in the name. If
+there are more files than allowed, only the first ones go. A run in the [gateway sandbox](running-code.html) also sends
+the files that changed, by the same rules.
+
+## What a saved chat contains
+
+Each chat is one file on your computer. It is in the data folder of the app, in a sub-folder for each project folder:
+
+| System | Folder |
+|---|---|
+| Windows | `%APPDATA%\org.p2p-ai.ide\chats` |
+| macOS | `~/Library/Application Support/org.p2p-ai.ide/chats` |
+| Linux | `~/.local/share/org.p2p-ai.ide/chats` |
+
+The file holds your messages, the answers, error lines and one line for each tool call, for example
+`read_file src/main.rs`. It also holds the name of the gateway, the name of the model and the time. The texts of the files that were read are not in it, unless an answer quotes them. The file is
+not encrypted. You can delete a chat in the history list of the chat view.
+
+### What is masked before saving
+
+Before a chat is written to disk, the Rust core looks for text in the form of a key and puts a label in its place, for
+example `[REDACTED:github-token]`. It knows these forms:
+
+| Form | How it is recognised |
+|---|---|
+| GitHub | starts with `ghp_`, `gho_`, `ghu_`, `ghs_`, `ghr_` or `github_pat_` |
+| GitLab | starts with `glpat-` |
+| Slack | starts with `xoxb-`, `xoxp-`, `xoxa-`, `xoxr-` or `xoxs-` |
+| Keys of AI services | start with `sk-` |
+| Google | starts with `AIza` |
+| AWS key ids | start with `AKIA` or `ASIA` |
+| DigitalOcean | starts with `dop_v1_` |
+| Sign-in tokens | the word `Bearer` with a token, or a JSON Web Token (three parts with dots) |
+| Private keys | the text between the BEGIN and END lines |
+| Written with a name | exactly one of these words, then `=` or `:` and a value of 8 or more characters: `password`, `passwd`, `token`, `access_token`, `refresh_token`, `secret`, `client_secret`, `api_key`, `apikey`, `api-key`, `authorization` |
+
+Each form also needs a minimum length, so a short piece is not masked.
+
+We tried it in the real app: a message with a made-up GitHub token was saved with the label, in the text and in the title
+of the chat. The same message reached our test gateway with the token in it. An e-mail address in it was not masked.
+
+:::honest Masking is a help, not a lock
+- Only the forms in the table are found. Other forms are saved as you typed them. "My password is ..." is not found.
+- File paths, names and e-mail addresses are never masked.
+- Chats from an older version stay as they are until they are saved again.
+- So do not paste passwords into a chat. If you did, change the password.
+:::
+
+## What the app sends by itself
+
+We searched the source code of the app and of the VS Code extension for code that reports how you use them, sends crash
+reports or looks for updates. We found none. These requests do exist:
+
+| When | To whom | What |
+|---|---|---|
+| The app starts and a gateway is chosen | That gateway | A question for its list of models and for the text length that the chosen model can take, with your key if it has one |
+| You open the Gateways view | Programs on your own computer | A question whether an engine is there |
+| You open the Missions view | Your gateway | A question for models, projects and missions |
+| You use a gateway with an account | The account service where you signed in | A question for a short-lived pass |
+| A mission runs and its view is open | Your gateway | A question for news every 10 seconds |
+| [[Source control]] is open and the folder is linked to a project on a gateway | That gateway | A question for commits that an agent proposed, every 30 seconds |
+| You search, open or install an extension | Open VSX, a public list of extensions | Your search words or the name of the extension |
+| You press [[Refresh list]] for public gateways | The lists that you added, and each gateway that they name | A question for the entries, and one to each gateway to measure how fast it answers. No key is sent |
+| You press [[Get image]] for a container | Public servers of Red Hat | A download |
+| You start the download for Node extensions | GitHub | A download |
+
+The table covers the everyday views. What goes out when you use [the community](community.html),
+[an outside agent](agent-workspace.html) or [a share code for your settings](settings-and-profiles.html) is described on
+those pages.
+
+A request to Open VSX names the program, `p2p-ai-ide`, but no account and no number of your computer. Like every web
+server, it sees your internet address. While you type in the search field, nothing is sent.
+
+:::honest What this page cannot promise
+- An extension can send things itself. A web extension needs your yes for the internet. A Node extension does not.
+- The window is drawn by a part of your system (on Windows it is WebView2). What that part sends to its maker is not
+  decided by this code.
+- There is no switch that keeps the whole app offline.
+- On your computer, other programs that run under your name can read the chat files.
+:::
+
+:::code Where it is in the code
+- Keys: [core/src/gateways.rs](repo:core/src/gateways.rs) and [app/src-tauri/src/net.rs](repo:app/src-tauri/src/net.rs)
+- Files of the app: [core/src/store.rs](repo:core/src/store.rs), described in [app data](doc:docs/files/app-data.md)
+- Saved chats: [core/src/chats.rs](repo:core/src/chats.rs)
+- Masking: [core/src/secret_redactor.rs](repo:core/src/secret_redactor.rs)
+- What a mission may copy: [core/src/projects.rs](repo:core/src/projects.rs)
+- Open VSX: [core/src/extensions.rs](repo:core/src/extensions.rs)
+:::
+
+## Next
+
+- [Gateways and chat](gateways-and-chat.html): add a gateway, or talk to a program on your own computer.
+- [What protects you, and what does not](safety.html)
+- [What happens to a pasted key, as a picture](../visuals/index.html#flow-secret-scrub-transcript)

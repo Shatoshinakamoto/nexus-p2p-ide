@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="../assets/ide-extra.css">
 <script src="../assets/theme.js"></script>
 </head>
-<body data-root="../" data-section="docs" data-notoc>
+<body data-root="../" data-section="docs">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
@@ -45,20 +45,133 @@
 <p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Engines and gateways</span></p>
 <article class="content prose">
 <h1 id="pages-for-the-owner-of-a-gateway">Pages for the owner of a gateway</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-partial" title="Some of it works. The note says what is missing.">partly built</span> <span class="meta-note">Both views are built and tested with stand-ins. With the public gateway program of December 2026 the Start button fails, because the program asks for two settings that the editor does not pass.</span></p><p class="meta-links"><a class="pill" href="../reference/features/ide-dev-orchestrator.html">Full document: IDE Dev-Orchestrator: sidecar, slot board, sandbox setup pages</a><a class="pill" href="../reference/features/ide-routing-pages.html">Full document: IDE Routing pages: combos, picker, decision model, dry run</a></p></div>
 
-<p>STUB</p>
+<aside class="callout plain"><p class="callout-title">A desk plan and a switchboard</p><div class="callout-body">
+<p>Imagine a small office where friends lend you a desk now and then. You need two things. A plan on the wall shows which
+desks are free, and which friend sits where. And a switchboard decides which desk gets the next call.</p>
+<p>The two views on this page are the plan and the switchboard for people who run their own gateway. A gateway is a server that
+passes requests to AI models. If you only use a gateway of somebody else, you do not need this page.</p>
+</div></aside>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>View in the bar on the left</th>
+<th>What it shows</th>
+<th>Can it change something?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;Dev-Orchestrator (opt-in)&quot;</td>
+<td>A board of places (&quot;slots&quot;) that other computers fill: some run models, some lend a sandbox, a closed-off space for test runs</td>
+<td>Yes: free a place, unblock a computer, lower the limits</td>
+</tr>
+<tr>
+<td>&quot;Routing pages (opt-in)&quot;</td>
+<td>Which model gets a request, and which one is next if the first is busy</td>
+<td>Yes: it saves the rules in the gateway</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both are off until you set them up. Both talk only to a gateway program that the editor itself starts on this computer, never
+to a gateway on the internet.</p>
+<aside class="callout warn"><p class="callout-title">What works today</p><div class="callout-body">
+<p>The editor starts the gateway program with a fixed list of settings. The program in the public source of December 2026 needs
+two more, and without them it stops at once. The view then says &quot;the Dev-Orchestrator program could not be started&quot;. So you
+cannot use the board and the routing pages with that program at the moment. The other parts work: the settings, the limits, and
+the command lines for other computers.</p>
+</div></aside>
+<h2 id="the-key">The key</h2>
+<p>You type no key in these views. At each start the editor makes a new random key for the owner's functions. It keeps the key in
+memory and hands it only to the program that it starts. When the editor closes, the program stops and the key is gone.</p>
+<h2 id="set-up-the-board">Set up the board</h2>
+<ol>
+<li>
+<p>Get the gateway program. It is in the public repository
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-network" rel="noopener noreferrer" class="ext">nexus-p2p-network</a>, in the folder <code>P2P-AI-Gateways/Go</code>. It needs Go:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">go build -o gateway ./cmd/gateway
+<span class="hljs-built_in">sha256sum</span> gateway</code></pre></div>
+<p>The second command prints the fingerprint of the file, 64 signs long.</p>
+</li>
+<li>
+<p>Open the view &quot;Dev-Orchestrator (opt-in)&quot; and tick <b class="ui-label">Turn the Dev-Orchestrator on</b>.</p>
+</li>
+<li>
+<p>Type the full path of the program and its fingerprint. The program must not lie in the open folder. If you build it again,
+the fingerprint changes and you type the new one.</p>
+</li>
+<li>
+<p>Leave the two ports, 18080 and 18090, or choose free ones.</p>
+</li>
+<li>
+<p>If you like, open <b class="ui-label">Slot caps (lower only)</b> and allow fewer places. More than the built-in number is refused.</p>
+</li>
+<li>
+<p>Press <b class="ui-label">Save</b>.</p>
+</li>
+</ol>
+<p>The next button would be <b class="ui-label">Start</b>. See the box above.</p>
+<p>When the program runs, the view shows <b class="ui-label">Slot board</b> with the places in use, <b class="ui-label">My sandboxes</b> with the computers that lend a
+sandbox, and <b class="ui-label">Recent refusals</b>. With the number of a computer you can use <b class="ui-label">Release slots</b> or <b class="ui-label">Unblock</b>.</p>
+<h2 id="command-lines-for-other-computers">Command lines for other computers</h2>
+<p>Type the name of your server under <b class="ui-label">Setup command lines</b> and press <b class="ui-label">Show command lines</b>. You get three lines: for the server,
+for a helper, and for your own sandbox computer. The first looks like this:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">deploy/volunteer/setup.sh --role dev-orchestrator --public-host orch.example.org</code></pre></div>
+<p>The script is in the repository named above. The editor only shows the lines and never runs them.</p>
+<h2 id="set-up-the-routing">Set up the routing</h2>
+<p>A combo is a list of models in an order: the first is asked first, the next one takes over if it cannot. The view offers three
+examples to start from: <code>ollama-fallback</code>, <code>nexus-first</code> and <code>smart-decision</code>. You can remove combos, add your own with
+<b class="ui-label">Add combo</b> and pick a <b class="ui-label">Default combo</b>.</p>
+<p><b class="ui-label">Check</b> asks the gateway if the rules are valid. <b class="ui-label">Save</b> stores them there. Under <b class="ui-label">Dry run</b> you type a test question and see
+which model would get it, without an answer from a model.</p>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li>The fingerprint of the program is checked at every start. A changed file does not run (CWE-494).</li>
+<li>The program does not get the environment variables of your account, where keys often lie. It gets settings that close it: no
+links to other gateways, no open registration, only <code>127.0.0.1</code>.</li>
+<li>The limits for places can only go down.</li>
+<li>Rules for the routing are checked in the editor before they are sent, up to 64 KiB.</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
+<ul>
+<li>Start is built for Linux and macOS only. On Windows the view says that it is not built for this system. On macOS nobody tried
+it.</li>
+<li>Because the program listens only on this computer, helpers on other computers cannot connect to it yet.</li>
+<li>Not every rule can be changed in the form. How <code>combo:auto</code> decides, and limits per combo, come from the example or from a file.</li>
+<li>For this page the views were clicked with a stand-in. The part behind them was tried with the real gateway on Linux, with the
+two missing settings added by hand: then the board, the check, saving and the dry run worked. No real computer filled a place
+on the board.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where this lives in the code</p><div class="callout-body">
+<ul>
+<li>Start, board and command lines: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/dev_orch.rs" rel="noopener noreferrer" class="src-link">core/src/dev_orch.rs</a></li>
+<li>Routing rules: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/routing_pages.rs" rel="noopener noreferrer" class="src-link">core/src/routing_pages.rs</a></li>
+<li>The commands of the window: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/devorch.rs" rel="noopener noreferrer" class="src-link">devorch.rs</a></li>
+<li>Views: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/DevOrchView.tsx" rel="noopener noreferrer" class="src-link">DevOrchView.tsx</a>,
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/RoutingPagesView.tsx" rel="noopener noreferrer" class="src-link">RoutingPagesView.tsx</a></li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="gateways-and-chat.html">Gateways and chat</a>: the engine wishes that a user of a gateway can send</li>
+<li><a href="running-code.html">Run commands and tests</a>: the sandbox of a gateway, seen from the user</li>
+<li><a href="built-not-connected.html">Built, but not connected</a></li>
+</ul>
 
 </article>
 <p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/gateway-owner-pages.page"><code>site/content/docs/gateway-owner-pages.page</code></a>.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/community.html"><span>Previous</span>The community view</a><a class="pager-next" href="../docs/extensions.html"><span>Next</span>Extensions from Open VSX</a></nav>
 </main>
-
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#the-key">The key</a></li><li class="toc-l2"><a href="#set-up-the-board">Set up the board</a></li><li class="toc-l2"><a href="#command-lines-for-other-computers">Command lines for other computers</a></li><li class="toc-l2"><a href="#set-up-the-routing">Set up the routing</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>e4ceda7</code> of 2026-12-22.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>a9699dc</code> of 2026-12-22.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

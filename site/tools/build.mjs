@@ -91,7 +91,7 @@ function withToc(html) {
 const DOCS = documentMap(REPO_DIR);
 const TEXTS = new Map([...DOCS.keys()].map((p) => [p, readDocument(REPO_DIR, p)]));
 const docTitle = (path) => documentTitle(TEXTS.get(path) || '', path);
-const docContext = { repoDir: REPO_DIR, repoUrl: REPO, docs: DOCS, screenshots: new Set(SHOTS.map((s) => s.file)) };
+const docContext = { repoDir: REPO_DIR, repoUrl: REPO, siteOrigin: SITE_ORIGIN, docs: DOCS, screenshots: new Set(SHOTS.map((s) => s.file)) };
 // SECURITY: raw HTML in a document stays text (CWE-79). Math typesets only where it is valid, bare addresses become links.
 const mdDoc = makeRenderer({ html: false, math: 'tolerant', linkify: true });
 const groupTitle = new Map(DOC_GROUPS.map((g) => [g.key, g.title]));

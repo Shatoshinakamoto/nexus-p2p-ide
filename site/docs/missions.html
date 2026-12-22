@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="../assets/ide-extra.css">
 <script src="../assets/theme.js"></script>
 </head>
-<body data-root="../" data-section="docs" data-notoc>
+<body data-root="../" data-section="docs">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
@@ -45,20 +45,139 @@
 <p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Working with an assistant</span></p>
 <article class="content prose">
 <h1 id="missions-a-goal-that-a-gateway-works-on">Missions: a goal that a gateway works on</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-untested" title="The code is on the main branch. The note says what was not tried.">built, not tested everywhere</span> <span class="meta-note">Experimental on the gateway side. The core has one recorded run against a real gateway. Nobody has clicked through a mission on a real desktop.</span></p><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-missions-autopilot-dag">See it step by step: Missions: the gateway works on a goal, you review the result</a><a class="pill" href="../reference/features/missions.html">Full document: Missions: Autopilot and Auto Improve from the IDE</a><a class="pill" href="../reference/features/long-runs.html">Full document: Tool lane before a mission and the long-run view</a><a class="pill" href="../reference/features/mission-snapshot-rollback.html">Full document: One-click mission snapshot rollback</a></p></div>
 
-<p>STUB</p>
+<aside class="callout plain"><p class="callout-title">A workshop that gets a copy</p><div class="callout-body">
+<p>In the chat a helper sits beside you, and you answer his questions one by one. A mission is different. You send a copy of your work to a workshop, say what you want and how you will check it, and do something else. The workshop calls when it needs a yes. In the end it sends its version back.</p>
+<p>Your own work stays on your desk the whole time. You look at each page before you take it over.</p>
+</div></aside>
+<h2 id="two-kinds">Two kinds</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>What it does</th>
+<th>Does it change files?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b class="ui-label">Autopilot</b></td>
+<td>works on a goal until the checks you chose pass</td>
+<td>only in the gateway's copy. You review what comes back.</td>
+</tr>
+<tr>
+<td><b class="ui-label">Auto Improve</b></td>
+<td>looks at the project and lists ideas</td>
+<td>no</td>
+</tr>
+</tbody>
+</table></div>
+<p>The work happens on the gateway, a server that also gives access to AI models. The editor starts the mission, shows its state, asks you and brings the result back.</p>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>An open folder.</li>
+<li>A P2P-AI gateway that has projects and offers missions, and a key or an account there. Ollama, NEXUS Engine and TandemForge cannot do it.</li>
+<li>The switch for the kind of mission. It is off until the owner of the project turns it on, and the gateway's administrator can turn all missions off.</li>
+<li>For Autopilot: a gateway that can run commands. If its tool list shows none, the start is refused.</li>
+</ul>
+<aside class="callout warn"><p class="callout-title">The folder leaves your computer</p><div class="callout-body">
+<p>A mission works on a copy on the gateway and on a computer that the gateway uses. Send only folders that these people may see. For a gateway from the public list you tick a box for each Autopilot mission, because someone else's computer does the work.</p>
+</div></aside>
+<h2 id="step-by-step">Step by step</h2>
+<p>Open <b class="ui-label">Missions: Autopilot and Auto Improve</b>, the rocket in the left bar.</p>
+<ol>
+<li><strong>Link the folder.</strong> Type a name into <b class="ui-label">New project name</b> and press <b class="ui-label">Create project and link</b>. For a project that exists, press <b class="ui-label">Link an existing project…</b> and then <b class="ui-label">Link</b> beside its name.</li>
+<li><strong>Send the copy.</strong> Press <b class="ui-label">Send folder to the project</b>. A line such as &quot;1 kept on this computer&quot; unfolds and says which files were left out and why. Wait until &quot;copy on a node: ready&quot; stands under the project's name. <b class="ui-label">Refresh missions</b>, the round arrow, reads it again.</li>
+<li><strong>Switch it on</strong> under <b class="ui-label">Switches for this project</b>.</li>
+<li><strong>Describe the goal</strong> under <b class="ui-label">Start a mission</b>: 3 to 1,000 characters, and a model. For Autopilot, choose 1 to 8 checks. A check is a test run (pytest, unittest, npm, cargo, go or make) or one command, cut into words at each space. The gateway runs them, not the model.</li>
+<li><strong>Start it</strong> with the button at the end of the form. While a mission runs, its state is refreshed every 10 seconds.</li>
+<li><strong>Answer.</strong> If the mission wants to do something that needs a yes, for example write a file in its copy, press <b class="ui-label">Review approval</b>. You see the tool and its arguments, and choose <b class="ui-label">Approve</b> or <b class="ui-label">Reject</b>.</li>
+<li><strong>Bring the work back.</strong> Press <b class="ui-label">Collect changes</b> and refresh until the line &quot;Last collect&quot; no longer says &quot;pending&quot;. Then press <b class="ui-label">Review changes</b>. The changed files wait under <b class="ui-label">Changes to review</b> in the chat. Nothing is written until you accept a file, see <a href="reviewing-changes.html">Review a proposed change</a>.</li>
+</ol>
+<p><b class="ui-label">Stop</b> needs a second click on <b class="ui-label">Stop for good</b>, because a stopped mission cannot go on. <b class="ui-label">Plan and log</b> shows the steps and the last test result.</p>
+<p><img src="../screenshots/missions.png" alt="The Missions view with the switches, the form for a new mission and one running mission. The picture was made with an earlier build and sample data." loading="lazy" decoding="async"></p>
+<h2 id="which-files-are-sent">Which files are sent</h2>
+<p>The first time all allowed files go out, later only those that changed. After that the project looks like your folder: a file that is in the project but not in your folder is removed from the project. So bring back the result of a mission before you send the folder again.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Left out</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Names that often hold secrets, such as <code>.env</code>, <code>*.pem</code>, <code>id_rsa</code></td>
+<td>the same list as for the <a href="assistant-tools.html">assistant</a></td>
+</tr>
+<tr>
+<td>The folders <code>.git</code>, <code>node_modules</code>, <code>target</code>, <code>dist</code>, <code>.venv</code>, <code>__pycache__</code></td>
+<td>not part of your own text</td>
+</tr>
+<tr>
+<td>Links</td>
+<td>never followed</td>
+</tr>
+<tr>
+<td>Files over 5 MiB, and all beyond 2,000 files or 100 MiB</td>
+<td>size</td>
+</tr>
+<tr>
+<td>Names with other signs than plain letters, digits, spaces and a few marks</td>
+<td>the gateway does not take them</td>
+</tr>
+</tbody>
+</table></div>
+<aside class="callout note"><p class="callout-title">Look for secrets first</p><div class="callout-body">
+<p>The rule looks at names. A password inside an ordinary file is sent.</p>
+</div></aside>
+<h2 id="what-comes-back">What comes back</h2>
+<p>At most 50 files at a time. Each one is compared with the SHA-256 value, a code made from its content, that the gateway listed. Files that are not text are left out. The message gives the number of files left out and names the first one. A file that the mission deleted stays on your computer.</p>
+<p>If a new file belongs in a folder that you do not have, Accept fails with &quot;file or folder not found&quot;. Create the folder and accept again.</p>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li>Your folder is only read when you send it. It is written only by your Accept, one file at a time.</li>
+<li>With an approval the editor sends back the SHA-256 value that came with the request. So the gateway can refuse a request that has changed since you read it.</li>
+<li>The new version names the version it was made from. If someone else changes the project while you are sending, the gateway can refuse yours.</li>
+<li>Checks are a list of words and never a line for a shell (CWE-78).</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What does not work, and what was not tried</p><div class="callout-body">
+<ul>
+<li>Missions are experimental. The gateway decides what it offers.</li>
+<li>There is no undo for a whole mission. Code for it exists (<code>mission_snapshot.rs</code>), but nothing in the app uses it. Commit your work in Git before you accept files.</li>
+<li>The budget from the chat does not count here. A mission has the limits of the gateway.</li>
+<li>The recorded run used the core, a real gateway and a scripted model on one computer. The views were tested with a stand-in for the gateway. Nobody has clicked through a mission on Windows or macOS.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where it is in the code</p><div class="callout-body">
+<ul>
+<li>What is sent and brought back: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/projects.rs" rel="noopener noreferrer" class="src-link">core/src/projects.rs</a></li>
+<li>Calls to the gateway: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/gwapi.rs" rel="noopener noreferrer" class="src-link">core/src/gwapi.rs</a>, check before the start: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/long_run.rs" rel="noopener noreferrer" class="src-link">long_run.rs</a></li>
+<li>The view: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/MissionsView.tsx" rel="noopener noreferrer" class="src-link">MissionsView.tsx</a></li>
+<li>Built, not connected: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/mission_snapshot.rs" rel="noopener noreferrer" class="src-link">core/src/mission_snapshot.rs</a></li>
+<li>Record of the run with a real gateway: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_085225Z_live-gateway_bfae51f/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest</a></li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="reviewing-changes.html">Review a proposed change</a></li>
+<li><a href="gateway-owner-pages.html">Pages for the owner of a gateway</a></li>
+<li><a href="../visuals/index.html#flow-missions-autopilot-dag">A mission as a picture</a></li>
+</ul>
 
 </article>
 <p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/missions.page"><code>site/content/docs/missions.page</code></a>.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/limits-and-budgets.html"><span>Previous</span>Limits on what an assistant may use</a><a class="pager-next" href="../docs/running-code.html"><span>Next</span>Run commands and tests</a></nav>
 </main>
-
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#two-kinds">Two kinds</a></li><li class="toc-l2"><a href="#what-you-need">What you need</a></li><li class="toc-l2"><a href="#step-by-step">Step by step</a></li><li class="toc-l2"><a href="#which-files-are-sent">Which files are sent</a></li><li class="toc-l2"><a href="#what-comes-back">What comes back</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>e4ceda7</code> of 2026-12-22.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>a9699dc</code> of 2026-12-22.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

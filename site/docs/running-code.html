@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="../assets/ide-extra.css">
 <script src="../assets/theme.js"></script>
 </head>
-<body data-root="../" data-section="docs" data-notoc>
+<body data-root="../" data-section="docs">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
@@ -45,20 +45,157 @@
 <p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Running code</span></p>
 <article class="content prose">
 <h1 id="run-commands-and-tests">Run commands and tests</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="The code is on the main branch and tests or recorded runs cover the main parts.">built and tested</span> <span class="meta-note">The local sandbox ran real projects on Linux and Windows, containers ran with Docker on both, and the gateway sandbox ran against a live gateway; the Codex sandbox was never run with its real helper, and nothing was tried on macOS.</span></p><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-per-run-approval-card">See it step by step: The assistant asks before each run</a><a class="pill pill-lab" href="../visuals/index.html#flow-terminal-pty-caps">See it step by step: Long program output is cut to a fixed size</a><a class="pill" href="../tutorials/run-tests-in-a-sandbox.html">Follow along: Run tests in a sandbox</a><a class="pill" href="../reference/features/run-and-test.html">Full document: Run and test, and runs the assistant asks for</a><a class="pill" href="../reference/features/long-runs.html">Full document: Tool lane before a mission and the long-run view</a><a class="pill" href="../reference/features/codex-local-sandbox.html">Full document: Codex sandbox on this computer and the macOS Seatbelt sandbox</a></p></div>
 
-<p>STUB</p>
+<p>The view <b class="ui-label">Run and test</b> runs the tests of the open folder, or one program with its arguments. You choose the place.
+In every place the program works on a copy of your files and without network, and changes to the copy are thrown away.</p>
+<aside class="callout plain"><p class="callout-title">A test kitchen</p><div class="callout-body">
+<p>Trying a new recipe in your own kitchen can leave a mess, or worse. So you use a test kitchen: you carry in copies of
+what you need, close the door, and look at the result. Afterwards the room is cleared. A run in NEXUS P2P IDE works like
+that. The program gets a copy of your folder and a clock on the wall. You get back what it printed and one number that
+says whether it worked.</p>
+</div></aside>
+<h2 id="what-you-can-do-with-it">What you can do with it</h2>
+<ul>
+<li>Run the tests of a project: <code>cargo</code>, <code>go</code>, <code>make</code>, <code>npm</code>, <code>pytest</code> or <code>unittest</code>.</li>
+<li>Run one program with arguments, for example a style checker that is installed on your computer.</li>
+<li>Let the assistant ask for a run. It waits for your answer each time.</li>
+</ul>
+<p>You find it behind the flask in the bar on the left. A folder must be open.</p>
+<p><img src="../screenshots/run-and-test.png" alt="The view Run and test with a sample project and a prepared result" loading="lazy" decoding="async"></p>
+<p>The pictures on this page come from an earlier version of the window. Today the bar on the left has more symbols.</p>
+<h2 id="the-four-places">The four places</h2>
+<p>You choose under <b class="ui-label">Where to run</b>. When the app starts, the gateway sandbox is chosen, also if you have no gateway. Then
+open the list and take another place. A place that cannot be used shows the reason in brackets.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Place</th>
+<th>What it protects</th>
+<th>What it needs</th>
+<th>Linux</th>
+<th>Windows</th>
+<th>macOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b class="ui-label">Gateway sandbox (no network, changes not kept)</b></td>
+<td>The program runs on a computer behind your gateway. The box there is the gateway's work</td>
+<td>A gateway with sandbox tools, a key that may edit the project, the folder linked in Missions</td>
+<td>tried live</td>
+<td>not tried as a run</td>
+<td>not tried</td>
+</tr>
+<tr>
+<td><b class="ui-label">Local sandbox on this computer (no network, changes not kept)</b></td>
+<td>Your other files and your network. <a href="local-sandbox.html">What it does not stop</a></td>
+<td>Linux with Landlock and user namespaces, or Windows 10 (1703) or newer</td>
+<td>tried</td>
+<td>tried</td>
+<td>not built</td>
+</tr>
+<tr>
+<td><b class="ui-label">Local container, Docker or Podman</b></td>
+<td>The same, with fixed versions of the tools</td>
+<td>Docker or Podman, running, and an image</td>
+<td>tried with Docker</td>
+<td>tried with Docker</td>
+<td>not tried</td>
+</tr>
+<tr>
+<td><b class="ui-label">Codex-style sandbox on this computer (opt-in, no network, changes not kept)</b></td>
+<td>A second kind of local box</td>
+<td>A switch, and on Linux a helper program from elsewhere</td>
+<td>not tried with the real helper</td>
+<td>not offered</td>
+<td>never ran on a Mac</td>
+</tr>
+</tbody>
+</table></div>
+<p>&quot;Tried&quot; means that the core of the app ran real projects there. Clicking through a run in the real window was done on
+Linux with the local sandbox.</p>
+<p>For most people the local sandbox is the first choice: it needs no gateway and no container program. Fixed versions of the
+tools are the reason to take a <a href="containers.html">container</a>. The switch for the Codex place is in the view
+<b class="ui-label">Codex sandbox (opt-in)</b>.</p>
+<h2 id="how-a-run-goes">How a run goes</h2>
+<ol>
+<li>Choose <b class="ui-label">Tests</b> and a <b class="ui-label">Test framework</b>, or choose <b class="ui-label">Command</b> and type a program with its arguments. There is no
+shell in between, so signs such as <code>;</code>, <code>|</code>, <code>*</code> or <code>$HOME</code> are plain text. Double quotes keep spaces together.</li>
+<li>If the tests are in a sub-folder, write it under <b class="ui-label">Folder (from the root)</b>.</li>
+<li>Set <b class="ui-label">Time limit (s)</b> if you need more or less than 120 seconds. The range is 10 to 300.</li>
+<li>Press the blue button. Because you press it yourself, there is no further question.</li>
+<li>The app copies the folder as it is <strong>on disk</strong>. Save your tabs first. Files whose names say that they hold secrets,
+such as <code>.env</code> or key files, are left out.</li>
+<li>For tests, a <a href="test-results.html">list of tests</a> fills while the run goes on. At the end you see the result line, for
+example <b class="ui-label">Passed (exit code 0)</b>, the counts, the output and the errors.</li>
+</ol>
+<p>The exit code is the number a program ends with. Only 0 counts as passed. At the time limit the program is ended and you
+see <b class="ui-label">Stopped: the time limit was reached</b>.</p>
+<h2 id="when-the-assistant-wants-to-run-something">When the assistant wants to run something</h2>
+<p>This is off when the app starts. In Agent chat press <b class="ui-label">Runs</b>; the button <b class="ui-label">Tools</b> beside it has to be on, too. From
+then on the assistant may ask for a run in the place you chose in Run and test. A yellow card asks you first.</p>
+<ul>
+<li><b class="ui-label">Allow run</b> starts this one run. The next request brings a new card. There is no button that says yes for good.</li>
+<li><b class="ui-label">Decline</b> tells the assistant no. No answer within five minutes counts as no, and so does <b class="ui-label">Stop</b>.</li>
+<li>If you are not sure what a request does, decline it and ask the assistant to explain it.</li>
+</ul>
+<p><img src="../screenshots/run-approval.png" alt="The card that asks before a run, with prepared answers" loading="lazy" decoding="async"></p>
+<p>The run uses the files on disk. Changes that still wait for your review are not in it. Afterwards the assistant gets the
+exit code, the counts, up to 20 names of failed tests and the last 8 KiB of the output and of the errors. That text goes
+to the model through your gateway.</p>
+<h2 id="the-limits">The limits</h2>
+<div class="table-wrap"><table><thead><tr><th>Limit in the code</th><th>Value</th><th>Meaning (comment in the source)</th></tr></thead><tbody><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/runner.rs#L35"><code>MAX_ARGS</code></a></td><td><code>64</code></td><td>Most arguments of a command, and the longest argument (the gateway's own limits).</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/runner.rs#L36"><code>MAX_ARG_BYTES</code></a></td><td><code>4096</code></td><td></td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/runner.rs#L38"><code>MAX_STREAM</code></a></td><td><code>64 &lt;&lt; 10</code></td><td>Output kept per stream for the person.</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/runner.rs#L42"><code>DEFAULT_TIMEOUT_S</code></a></td><td><code>120</code></td><td>Default and allowed run time, in seconds.</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/runner.rs#L43"><code>MIN_TIMEOUT_S</code></a></td><td><code>10</code></td><td></td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/runner.rs#L44"><code>MAX_TIMEOUT_S</code></a></td><td><code>300</code></td><td></td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/runner.rs#L40"><code>MAX_MODEL_RESULT</code></a></td><td><code>16 &lt;&lt; 10</code></td><td>Output given to the model per run.</td></tr></tbody></table></div>
+<p>If a program prints more than the app keeps, it goes on, but text is left out. For a run you start on this computer, the
+first 16 KiB and the end are kept. For a run the assistant asked for, only the first 64 KiB are kept.</p>
+<p>Five minutes is the longest run here. Longer work belongs in a <a href="missions.html">mission</a> on a gateway.</p>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li>The program is started without a shell in between. It can still be a shell itself if somebody asks for one. Then the
+box around it is what protects you.</li>
+<li>The folder for the run must be inside the open folder and not on the list of secret places.</li>
+<li>Output is shown as plain text, without control characters.</li>
+<li>Only one run at a time. The switch <b class="ui-label">Runs</b> is off after each start of the app.</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
+<ul>
+<li>There is no button that stops a run from this view. It ends by itself or at its time limit. <b class="ui-label">Stop</b> in the chat ends
+the answer, not a program that already runs.</li>
+<li>Nothing you change in a run comes back. A formatter or a code generator prints its text, but your files stay as they were.</li>
+<li>Tests that need the internet fail. In the local sandbox, tests that start a small server on the same computer fail too.</li>
+<li>There is no terminal, a window where you type commands into a shell.</li>
+<li>After a restart of the app you make your choices in this view again.</li>
+<li>A gateway run shows its output only when it is over.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where it lives</p><div class="callout-body">
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/runner.rs" rel="noopener noreferrer" class="src-link"><code>core/src/runner.rs</code></a>: the check of a request, the limits, the gateway run and the text for the model.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/run.rs" rel="noopener noreferrer" class="src-link"><code>app/src-tauri/src/run.rs</code></a>: picks the place and allows one run at a time.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/agent.rs" rel="noopener noreferrer" class="src-link"><code>app/src-tauri/src/agent.rs</code></a>: the card and the five minutes (<code>ask_person</code>, <code>DECIDE_WAIT</code>).</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/RunView.tsx" rel="noopener noreferrer" class="src-link"><code>app/src/components/RunView.tsx</code></a>: the view.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/codexbox.rs" rel="noopener noreferrer" class="src-link"><code>core/src/codexbox.rs</code></a>: the Codex place.</li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../tutorials/run-tests-in-a-sandbox.html">Run tests in a sandbox</a>: a small project from start to end.</li>
+<li><a href="local-sandbox.html">The sandbox on this computer</a> and <a href="containers.html">runs in a container</a>.</li>
+<li><a href="test-results.html">Test results while they run</a>.</li>
+</ul>
 
 </article>
 <p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/running-code.page"><code>site/content/docs/running-code.page</code></a>.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/missions.html"><span>Previous</span>Missions: a goal that a gateway works on</a><a class="pager-next" href="../docs/local-sandbox.html"><span>Next</span>The sandbox on this computer</a></nav>
 </main>
-
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-can-do-with-it">What you can do with it</a></li><li class="toc-l2"><a href="#the-four-places">The four places</a></li><li class="toc-l2"><a href="#how-a-run-goes">How a run goes</a></li><li class="toc-l2"><a href="#when-the-assistant-wants-to-run-something">When the assistant wants to run something</a></li><li class="toc-l2"><a href="#the-limits">The limits</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>e4ceda7</code> of 2026-12-22.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>a9699dc</code> of 2026-12-22.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

@@ -3,7 +3,135 @@ title: Runs in a container
 description: Use Docker or Podman for a run: which image, which limits, and why there is no network.
 group: Running code
 order: 30
+status: tested
+status_note: Real runs were made with Docker on Linux and with Docker Desktop on one Windows PC in November 2026; Podman and macOS were never tried.
+ref: docs/features/container-runner.md, docs/commands/local-containers.md
+flow: docker-zero-egress-runner
+tutorial: run-tests-in-a-sandbox
 ---
 # Runs in a container
 
-STUB
+If Docker or Podman is on your computer, a run can take place in a container. The tools then come from a fixed image and
+not from your computer. You can test a Go project without having Go installed.
+
+:::plain A rented workshop
+An image is like the floor plan and the full tool cupboard of a workshop. A container is one workshop built from that
+plan. You bring a copy of your parts, work there, and take home a report. Then the workshop is torn down. Each run gets
+a new one, always from the same plan. The workshop has no telephone and no door to the street: that is the missing
+network.
+:::
+
+## Switch it on
+
+1. Install Docker or Podman yourself and start it. The app does not install them. If both are installed, the app takes
+   Podman, also when only Docker is running.
+2. Open [[Run and test]] and choose [[Local container, Docker or Podman]] under [[Where to run]]. If the entry is grey,
+   the reason stands beside it, for example that Docker is installed but not running.
+3. If the image is not on your computer yet, the button for the run stays off. Press [[Get image]]. It may take several
+   minutes and needs the internet. The app stops waiting after 30 minutes. The Rust image
+   can take twice as long, because the app tries a second way if the first one fails.
+4. Run your tests or your command as in the other places.
+
+The choice also holds for runs the assistant asks for. After a restart of the app you choose again.
+
+## The images
+
+There are four, and you cannot add your own. They are built on UBI 9, a freely usable base system from Red Hat.
+
+| Image | Used for | Where it comes from |
+|---|---|---|
+| [[Python 3.12 (UBI 9)]] | `unittest`, and `pytest` (see below) | downloaded |
+| [[Node.js 22 (UBI 9)]] | `npm` | downloaded |
+| [[Go toolset, with make and gcc (UBI 9)]] | `go`, `make` | downloaded |
+| [[Rust toolset (built here from UBI 9)]] | `cargo` | built on your computer |
+
+For tests the app picks the image itself. For a [[Command]] you pick it under [[Image]].
+
+The three downloads are named by their digest, a long number made from the content. A changed image has another number and
+does not match. The base of the Rust image is fixed in the same way, but the packages added to it are not: two builds on
+different days can differ.
+
+`pytest` is **not** in the Python image. Use `unittest`, which belongs to Python, or run `pytest` in the
+[local sandbox](local-sandbox.html), which uses the `.venv` folder of your project.
+
+## What the container gets
+
+| Part | Setting |
+|---|---|
+| Files | A copy of the open folder, without `.env`, key files, links, `.git` and build folders. A build cache for this folder. Nothing else of your computer |
+| Network | None. Only the inside of the container itself |
+| User | Your own user on Linux, user 1000 elsewhere |
+| Rights | All special system rights are taken away, and none can be gained later |
+| System files | Read only |
+| Space for temporary files | 512 MiB |
+| Memory | 8 GiB |
+| Processes | 1024 |
+| Open files | 4096 |
+| Time | 10 to 300 seconds, 120 if you change nothing |
+
+These settings are fixed in the code. The app has no field for extra options, other folders or a network.
+
+At the time limit the app stops the container itself. The container and the copy are deleted after the run, so changed
+files are lost. The build cache stays.
+
+:::secure How it is kept safe
+- A run never downloads anything. Images come only through [[Get image]], which you press yourself (CWE-494).
+- The container has no network, so a test cannot send your code away.
+- The socket of Docker or Podman, through which one could control other containers, is never passed in.
+- The names of your environment variables and their values are not passed in. The container gets a short fixed list.
+- The search for `docker` or `podman` looks only at absolute folders of your search path (CWE-426).
+:::
+
+:::honest What it does not do
+- **A container is not a second computer.** On Linux it shares the kernel, the core of the system, with your other
+  programs. A flaw there, or in Docker itself, can open it.
+- **On Linux, who may use Docker has nearly full power over the computer.** That comes from Docker, not from this app.
+  Podman without administrator rights is the more careful choice, but nobody has tried this app with Podman yet.
+- Tests with `pytest` need a package that the Python image does not have.
+- Without network, `cargo` cannot fetch packages, and it does not see the ones on your computer. A Rust project with
+  dependencies has to carry them along (`cargo vendor`).
+- Tests that need a database or a service outside the container fail.
+- The folder must not be larger than 20,000 files or 512 MiB, without the folders that are left out. `node_modules` and
+  `.venv` are copied and count. A single file over 100 MiB, and what comes after the first 5,000 entries of one folder,
+  is left out of the copy without a message.
+- Nothing was tried on macOS.
+:::
+
+## What was tried
+
+In November 2026 small projects for `cargo`, `go`, `npm`, `make` and `unittest`, each with one good and one bad test, ran
+in real containers. The runs also checked that `.env` was missing, that the network was closed, that the real folder did
+not change and that the time limit worked.
+
+| System | Result |
+|---|---|
+| Windows PC with Docker Desktop | 12 of 12 checks passed, with all four images |
+| Linux with Docker | 11 checks passed; the Rust image was left out, because it could not be built without a network |
+
+You can repeat it with Docker or Podman running, from a copy of the source:
+
+```sh
+cd core
+cargo run --example local_containers -- --prepare
+```
+
+`--prepare` downloads the images and builds the one for Rust. If no engine answers, the program says so. This is the
+answer on a computer where Docker is installed but not started:
+
+```text title="answer without --prepare, the build lines left out"
+SKIP the container runner is not available here: Docker is installed but not running; start Docker Desktop or the Docker service
+{"failed":0,"passed":0,"skipped":1}
+```
+
+:::code Where it lives
+- [`core/src/container.rs`](repo:core/src/container.rs): the images (`IMAGES`), the fixed options (`run_args`), the user
+  (`user_flags`) and the download (`prepare`).
+- [`core/examples/local_containers.rs`](repo:core/examples/local_containers.rs): the check above.
+- [`app/src/components/RunView.tsx`](repo:app/src/components/RunView.tsx): the choice and the button for the image.
+:::
+
+## Next
+
+- [The sandbox on this computer](local-sandbox.html): the same idea without Docker.
+- [Run commands and tests](running-code.html): all four places.
+- [The commands and options](doc:docs/commands/local-containers.md) the app gives to Docker or Podman.

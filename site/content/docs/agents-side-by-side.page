@@ -3,7 +3,134 @@ title: Several agents in one project
 description: A Git worktree for each agent, locks on paths, and a warning when two plans meet.
 group: Several agents
 order: 10
+status: tested
+status_note: Worktrees, plans and locks were clicked through in the real window on Linux with two windows open; worktrees and locks were also checked on one Windows PC, and nothing was tried on macOS.
+ref: docs/features/agent-worktrees.md, docs/features/agent-path-locks.md, docs/features/overlap-reports.md
+tutorial: two-agents-two-worktrees
 ---
 # Several agents in one project
 
-STUB
+An agent here is an assistant that works with your files. Two agents in one folder get in each other's way. NEXUS P2P IDE
+has three helpers against that: a folder of its own for each agent, locks on files, and a list of plans.
+
+:::plain Two painters, one house
+If two painters work in the same room, they stand in each other's paint. So you give each one a room of their own: that
+is a worktree. On the way a painter hangs a sign "wet paint" on a door: that is a lock. And in the kitchen hangs a list:
+"I do the stairs on Tuesday". Whoever reads it can plan around it. The list stops nobody. Bringing the two halves of the
+house together at the end is still your job.
+:::
+
+## The three parts
+
+| Part | What it does | On or off | Where |
+|---|---|---|---|
+| Agent worktree | A second folder of the same Git repository, on its own branch | You make one when you need it | Source control, [[Agent worktrees]] |
+| Path lock | The chat assistant holds the files it is changing until its turn ends | On by itself | Agent workspace, `Path locks` |
+| Announced plan | A hint "I will work on this file" that all worktrees of the repository can see | The assistant's plans by itself, yours when you type them | Source control, `Plans in this repository` |
+
+Git is the program that keeps the history of a project. A **branch** is one line of that history. A **worktree** is an
+extra folder that shows one branch. Worktrees and plans need a Git repository, and a new worktree needs at least one
+commit in it. Locks work in every folder.
+
+## A worktree for each agent
+
+1. Open the folder of your repository and press [[Source control]] in the bar on the left.
+2. Under [[Agent worktrees]] write an [[Agent name]], for example `greeter`. The branch is called `agent/greeter` unless
+   you write another name under [[Branch (optional)]].
+3. Press [[New worktree]]. The app makes a folder in its own data folder. It holds the last commit. Changes you have not
+   committed stay where they are.
+4. Press [[Open]] in the row of the worktree. The window now works in that folder: the editor, the chat and the runs.
+   Save your files first, or the app refuses to switch. In the same row [[Back to main folder]] takes you back.
+
+One window shows one folder. For two agents at the same time, start the app a second time and open the other worktree
+there.
+
+The app does not bring branches together. When the work is good, commit it in the worktree and merge the branch with your
+own Git, for example `git merge agent/greeter`.
+
+## Locks on files
+
+While the chat assistant prepares a change, it holds a lock on the files it wants to change. You see them in the view
+[[Agent workspace (opt-in)]] under `Path locks`, with the holder and the age. You need not switch the workspace on for that.
+
+- If another assistant in the same folder wants the same file, its change is **refused** and it is told why.
+- If you press Accept while another assistant holds the file, that is refused too. The change keeps waiting for you, and
+  you can accept it after the lock has ended.
+- A lock ends with the turn, or after 15 minutes without use. If a program crashed, press the small open padlock in its
+  row, [[Force unlock]], and confirm with [[Yes, force unlock]].
+
+You cannot set a lock yourself. Locks belong to one folder: two worktrees have two separate lists, because each has its
+own copy of the file. Whether the copies meet later is what the plans are for.
+
+## Plans, and the warning when two meet
+
+Under `Plans in this repository` you can write a [[File or folder]] and press [[Announce]]. The chat assistant announces
+the files of its proposed changes by itself. All worktrees of the repository on this computer see the same list.
+
+- If the plan of somebody else meets a plan of this window, the word "overlap" stands beside the heading. Two foreign
+  plans that meet each other are not marked.
+- If you stage a file (mark it for the next commit) that another agent plans to touch, a yellow box appears:
+  [[You can still commit.]]
+- A plan ends after 4 hours. You can take yours back with [[Withdraw]]. [[Drop]] and then [[Yes, drop all its plans]]
+  removes all plans of another agent.
+
+## What is a warning and what refuses
+
+| Situation | What happens |
+|---|---|
+| Two agents want the same file in one folder | Refused, by the lock |
+| You accept a change of a locked file | Refused, try again later |
+| Two plans meet | Only a hint |
+| You commit a file somebody else plans to change | Only a warning |
+| You save a file in the editor that an assistant has locked | Nothing. The lock does not stop you or other programs |
+
+## Clean up
+
+Press [[Finish]] in the row of a worktree. The app first tells you what would be lost: files that are not committed,
+files Git ignores, and commits that are on no other branch. If nothing would be lost, it says so. Only [[Yes, remove]]
+deletes the folder. The branch stays unless you tick the box to delete it too. If something changed between the report
+and your click, the app refuses and shows a new report.
+
+## The limits
+
+```gen consts names=MAX_WORKTREES file=core/src/agent_worktrees.rs
+```
+
+```gen consts names=PLAN_TTL_MS,MAX_PLANS file=core/src/overlap.rs
+```
+
+:::secure How it is kept safe
+- Hooks, scripts that Git can start by itself, are not run when a worktree is made.
+- Only you can make, finish or unlock something. The assistant has no tool for it.
+- Names of agents and files are shown as plain text, and paths that lead out of the folder are refused.
+- An agent's folder is not a sandbox. It keeps work apart, but it does not hold a program back.
+  For that see [the sandbox](local-sandbox.html).
+:::
+
+:::honest What it does not do
+- **It does not merge.** If both agents changed the same line, Git asks you to decide.
+- **Missions do not use it yet.** Only the chat in this app takes locks and announces plans.
+- If the list of locks cannot be read or stays busy, the assistant goes on without a lock.
+- **One computer only.** Locks and plans are not sent to other people.
+- A repository inside a repository (a submodule) is not supported. Files kept with Git LFS stay small placeholders in a
+  new worktree until you run `git lfs pull` there.
+- A worktree that is open in a second window is not noticed when you finish it.
+- The plan of an agent stays on the list after its worktree was removed, until 4 hours are over or you drop it.
+:::
+
+:::code Where it lives
+- [`core/src/agent_worktrees.rs`](repo:core/src/agent_worktrees.rs): makes, reports and removes worktrees.
+- [`core/src/agent_locks.rs`](repo:core/src/agent_locks.rs): the locks and their 15 minutes (`DEFAULT_IDLE_TTL_MS`).
+- [`core/src/overlap.rs`](repo:core/src/overlap.rs): the plans and the check of staged files.
+- [`core/src/agent_turn.rs`](repo:core/src/agent_turn.rs) and [`app/src-tauri/src/agent.rs`](repo:app/src-tauri/src/agent.rs):
+  where the chat assistant takes locks and announces its plans.
+- [`WorktreesSection.tsx`](repo:app/src/components/WorktreesSection.tsx),
+  [`OverlapSection.tsx`](repo:app/src/components/OverlapSection.tsx) and
+  [`PathLocksPanel.tsx`](repo:app/src/components/PathLocksPanel.tsx): the lists in the window.
+:::
+
+## Next
+
+- [Two agents in two worktrees](../tutorials/two-agents-two-worktrees.html): the whole way, step by step.
+- [Source control](source-control.html) and [checkpoints](checkpoints-and-rewind.html).
+- [Reviewing changes](reviewing-changes.html): how you accept what an assistant proposes.

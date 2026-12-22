@@ -3,7 +3,115 @@ title: Public gateways and accounts
 description: Lists of public gateways with signatures, sign-in with an account, and pinning a certificate authority.
 group: Engines and gateways
 order: 30
+status: tested
+status_note: Sign-in was tried on Linux with a real account service and a real gateway. The list was tested with test directories only, and nothing of this page was tried on Windows or macOS.
+ref: docs/features/public-gateways.md, docs/features/account-sign-in.md, docs/files/app-data.md
+flow: signed-gateway-directory, tls-pin-verifier
 ---
 # Public gateways and accounts
 
-STUB
+:::plain A notice board with signed notes
+In some shops there is a notice board. Everyone may pin a note: "I repair bicycles, call this number." You cannot know
+who wrote it. Now think of a board where each note carries a signature that nobody else can copy. You still do not know
+if the person repairs bicycles well. But you know that nobody changed the note after it was signed.
+
+A list of public gateways is such a board. A gateway is a server that gives you access to AI models. The editor checks the
+signature on each note before it shows it to you.
+:::
+
+This page covers three separate things. All of them are in the view [[Gateways]], and you need none of them if a gateway
+owner gave you an address and a key.
+
+| Part | State | What you need |
+|---|---|---|
+| List of public gateways | empty until you add a directory | The address of a directory that you trust |
+| Sign-in with an account | off until you sign in | An account service, and a gateway that is connected to it |
+| Pin a certificate authority | off, set for each gateway | A certificate file from the owner of the gateway |
+
+## Lists of public gateways
+
+A directory is a server that keeps such a list. The editor ships with none and fetches nothing until you add one.
+
+1. Under "Public gateways", type the address into the field and press the plus sign. You can save 8 directories.
+2. Press [[Refresh list]].
+
+For each gateway you see the start of its identity number, the region, the models, and how long it took to answer. You also
+see how you get a key ([[Sign-up gives a key]] or [[Key from the operator]]), and what the operator says about your
+messages: "Says it does not log prompts", or "Logs prompts, kept 30 days".
+
+3. Press [[Add]]. The gateway is now in your own list, without a key.
+4. Get a key. The sign-up address and the terms can be copied with a click. The editor does not open them for you.
+5. Press [[Add key]] on the card, paste the key, and then press [[Check]].
+
+Entries that fail a check are not shown. A line below the list counts them and says why.
+
+## Sign in with an account
+
+Some gateways belong to an account service. Then you sign in once, in your browser, and need no key. The box is called
+[[P2P-AI accounts]].
+
+1. Type the address of the account service and press [[Sign in]]. Your browser opens. Type your password there. The editor
+   waits for up to five minutes.
+2. In your list of gateways, press [[Use account]] on a card. Choose the account service, type the account id of the gateway
+   (its owner knows it) and press [[Link]]. [[Use key instead]] goes back.
+
+With the sign-in the editor gets two tokens. A token is a long random text that works like a ticket.
+
+| Token | How long it works | Where it is |
+|---|---|---|
+| The ticket for one gateway | a short time, then the editor gets a new one | in memory only |
+| The ticket for getting new tickets | until you sign out, or until the service ends it | in the key store of your system |
+
+A small file in the app's data folder keeps the address of the service and your email address, and no secret.
+[[Sign out]] deletes the ticket on this computer and asks the service to cancel it.
+
+## Pin a certificate authority
+
+When you open an address with `https`, the server shows a certificate, a kind of identity card. A certificate authority
+signs such cards. Normally the editor accepts the authorities on the public list of Mozilla.
+
+A private gateway often has its own authority. Get its file from the owner, in a way that you trust, then press
+[[Pin CA]] on the card and choose the file. From then on the editor accepts for this gateway only certificates that this
+authority signed, and no longer the public list. [[Change CA]] and [[Unpin]] change it back.
+
+If the gateway runs on this computer, use [[Add gateway]] and "This computer's gateway...". Choose the folder where the
+gateway was set up. The editor reads the port and the certificate file from there.
+
+:::secure How it is kept safe
+- **Lists.** Every entry has a signature (Ed25519), and the number of a gateway is computed from its key. A changed or
+  expired entry is dropped. An entry is valid for one day at most. The editor connects only to public addresses, not to your
+  home network, and sends no key while it reads the lists.
+- **Sign-in.** It uses the browser and PKCE, a method that makes a stolen sign-in answer useless without a secret from
+  your computer. The answer goes to `127.0.0.1`, your own computer.
+- **Certificates.** A file with a private key in it is refused. If the check fails, the request ends before your key is
+  sent, and there is no button to go on anyway.
+:::
+
+:::honest What it does not do
+- A valid signature says which key signed an entry. It does not say that the operator is honest. What the entry says about
+  models and prompts is a claim of the operator, and nobody checked it.
+- An entry whose address has a path behind the name cannot be added.
+- You sign in in the browser, so the editor does not see your password there. The form behind [[Change password]] is
+  different: it is in the editor, and both passwords pass through it to the account service.
+- If your system has no key store, sign-in fails.
+- When the certificate is pinned, only its form is checked. The editor cannot know if the file really comes from the owner.
+:::
+
+:::code Where this lives in the code
+- Lists and signatures: [core/src/discovery.rs](repo:core/src/discovery.rs)
+- Sign-in and tickets: [core/src/accounts.rs](repo:core/src/accounts.rs) and
+  [account.rs](repo:app/src-tauri/src/account.rs)
+- Certificate files: [core/src/gateways.rs](repo:core/src/gateways.rs), their use in a connection:
+  [core/src/client.rs](repo:core/src/client.rs)
+- Views: [PublicGateways.tsx](repo:app/src/components/PublicGateways.tsx),
+  [AccountsPanel.tsx](repo:app/src/components/AccountsPanel.tsx),
+  [NetworkView.tsx](repo:app/src/components/NetworkView.tsx)
+- The run with a real account service:
+  [HistoryTest](repo:HistoryTest/runs/2026-11-23_031903Z_live-accounts_ffb62c3/RUN.md)
+:::
+
+## Next
+
+- [Gateways and chat](gateways-and-chat.html): add a gateway by its address
+- [Keys and privacy](keys-and-privacy.html)
+- [NEXUS Engine on this computer](nexus-engine.html): models without any gateway

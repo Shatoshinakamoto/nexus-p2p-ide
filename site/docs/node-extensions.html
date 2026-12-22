@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="../assets/ide-extra.css">
 <script src="../assets/theme.js"></script>
 </head>
-<body data-root="../" data-section="docs" data-notoc>
+<body data-root="../" data-section="docs">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
@@ -45,20 +45,140 @@
 <p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Extensions</span></p>
 <article class="content prose">
 <h1 id="extensions-that-need-node">Extensions that need Node</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="The code is on the main branch and tests or recorded runs cover the main parts.">built and tested</span> <span class="meta-note">Ran on a Windows PC in the desktop app with one spelling extension, and on Linux with the editor in a browser window. It does not run on macOS or on ARM processors.</span></p><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-node-ext-host-isolation">See it step by step: Node extensions run in a separate process</a><a class="pill" href="../reference/features/node-extensions-design.html">Full document: Node extensions (phase I6c): design</a><a class="pill" href="../reference/commands/build-node-host.html">Full document: scripts/build_node_host.py - build the Node extension host server</a></p></div>
 
-<p>STUB</p>
+<aside class="callout plain"><p class="callout-title">A helper with a key to your house</p><div class="callout-body">
+<p>Some helpers can do their job at the front door. Others need to come in and use your tools. Before you give such a helper a
+key, you think about it, because in the house nobody follows them around.</p>
+<p>Most small extensions of the editor work &quot;at the door&quot;, inside the window. Some larger ones, for example for a programming
+language or for spelling, need Node.js, a program that runs JavaScript directly on your computer. They get the key. The editor
+never hands it out by itself: you say yes for a folder, and you press the start button.</p>
+</div></aside>
+<h2 id="switch-it-on">Switch it on</h2>
+<p>You install such an extension like any other, in the view <b class="ui-label">Extensions</b>. It then stands in the list but does nothing yet. The
+panel &quot;Node extensions&quot; in the same view leads you through the rest. A folder must be open.</p>
+<ol>
+<li>Save your files. Starting and stopping reloads the window.</li>
+<li>Read the text and press <b class="ui-label">Trust this folder for Node extensions</b>. Do this only for folders whose files you trust.</li>
+<li>Press <b class="ui-label">Download and start Node extensions</b>. The first time, the editor downloads the helper process, about 90 MB. Later
+the button says <b class="ui-label">Start Node extensions</b>.</li>
+<li>The window reloads and connects. The panel says that Node extensions are running for this folder.</li>
+</ol>
+<p>After you install, remove or switch off such an extension, press <b class="ui-label">Restart Node extensions</b>.
+<b class="ui-label">Stop Node extensions</b> ends the process, and <b class="ui-label">Stop trusting this folder</b> takes back your yes and ends it too. It also ends
+when you close the editor. It never starts by itself, even in a trusted folder.</p>
+<h2 id="what-is-on-and-what-is-off">What is on and what is off</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The panel</td>
+<td>shown always, does nothing by itself</td>
+</tr>
+<tr>
+<td>Trust for a folder</td>
+<td>off, one click for each folder</td>
+</tr>
+<tr>
+<td>The process</td>
+<td>off, one click at each start of the editor</td>
+</tr>
+<tr>
+<td>Compatibility with Electron</td>
+<td>off, a box in the same panel</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last one is for a few extensions with parts that work only in the runtime of VS Code itself, called Electron. If one of your
+extensions looks like that, the panel names it. The box downloads about 150 MB more from the releases of the Electron project.</p>
+<h2 id="what-is-downloaded">What is downloaded</h2>
+<p>The process is the extension server of VS Code. It was built from the open source of VS Code with a script of this project and
+lies among the releases of this project on GitHub. This is a part for the editor, not the editor itself.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Computer</th>
+<th>Offered</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows, 64-bit Intel or AMD</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Linux, 64-bit Intel or AMD</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Linux with ARM, macOS</td>
+<td>no: &quot;Node extensions can't run on this computer yet&quot;</td>
+</tr>
+</tbody>
+</table></div>
+<p>The fingerprint (SHA-256) of the file is written in the source of the editor. For this page we downloaded the Linux file again in
+December 2026. It has 92,923,602 bytes, and its fingerprint is the one in the source.</p>
+<p>You can also build it yourself, on a computer with the tools that VS Code needs for its own build. We did not repeat this for the
+page, and the build takes long:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">python3 scripts/build_node_host.py --tag 1.145.2 --commit c4453f8ea430795f941c1b2ff6c9321135a74a02 --out DIR</code></pre></div>
+<p>The app offers no button for a build of your own. It accepts only the file whose fingerprint is in the source.</p>
+<h2 id="limits-of-the-process">Limits of the process</h2>
+<div class="table-wrap"><table><thead><tr><th>Limit in the code</th><th>Value</th><th>Meaning (comment in the source)</th></tr></thead><tbody><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/node_host.rs#L54"><code>MAX_DOWNLOAD</code></a></td><td><code>200 &lt;&lt; 20</code></td><td>Largest download accepted (the servers are about 90 MB packed).</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/node_host.rs#L56"><code>MAX_TOTAL</code></a></td><td><code>600 &lt;&lt; 20</code></td><td>Largest unpacked size, counted on bytes read (CWE-409).</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/node_host.rs#L60"><code>MAX_ENTRIES</code></a></td><td><code>60_000</code></td><td>Most archive entries.</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/node_host.rs#L62"><code>START_TIMEOUT</code></a></td><td><code>Duration::from_secs(30)</code></td><td>How long the server may take to say which port it listens on.</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/node_host.rs#L69"><code>VSCODE_VERSION</code></a></td><td><code>"1.145.2"</code></td><td>The VS Code version the pinned server is built from. The editor must be built on the same VS Code minor version: VS Code's editor-to-extension-host messages are numbered, and the numbering changes between minor versions, so a mismatched pair connects but silently never starts an extension (found on the PC in phase I6c-3: an editor on 1.145 and the VSCodium 1.140 server pinned then). The editor checks this before it connects (app/src/lib/vscodeVersion.ts).</td></tr></tbody></table></div>
+<p>These limits are about the download and the start. There is no limit on processor time or memory for an extension.</p>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li>The download must match the fingerprint in the source, or it is not unpacked (CWE-494). Names that lead out of the folder are
+refused, and links are left out.</li>
+<li>The process listens only on <code>127.0.0.1</code>, your own computer, at a random port. Who connects needs a random token that is new at
+each start.</li>
+<li>It gets only a short list of environment variables. A key that lies in another variable is not passed on.</li>
+<li>Windows network folders (<code>\\server\share</code>) are refused.</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
+<ul>
+<li><strong>It is not a sandbox.</strong> A Node extension is a normal program with your rights. It can read and change all your files, start
+programs and use the internet. The questions and lists of the editor do not apply to it.</li>
+<li>Your keys are not handed to it. But a program with your rights can try to get at everything that you can get at.</li>
+<li>While the process runs, web extensions can reach files through it too, also outside the open folder.</li>
+<li>You cannot stop one Node extension alone. Switch it off in the list and restart the process.</li>
+<li>One extension, a spelling checker, was tried in the desktop app on a Windows PC. Others may fail.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where this lives in the code</p><div class="callout-body">
+<ul>
+<li>Download, trust and start: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/node_host.rs" rel="noopener noreferrer" class="src-link">core/src/node_host.rs</a></li>
+<li>The Electron box: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/electron_host.rs" rel="noopener noreferrer" class="src-link">core/src/electron_host.rs</a></li>
+<li>The panel: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/NodeHostPanel.tsx" rel="noopener noreferrer" class="src-link">NodeHostPanel.tsx</a>, the connection:
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/nodeHost.ts" rel="noopener noreferrer" class="src-link">nodeHost.ts</a></li>
+<li>Build script: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/scripts/build_node_host.py" rel="noopener noreferrer" class="src-link">scripts/build_node_host.py</a></li>
+<li>Runs: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_100316Z_desktop-node-ext_311cb8d/RUN.md" rel="noopener noreferrer" class="src-link">Windows PC</a>,
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_053720Z_ui-node-host-real_832a0a7/RUN.md" rel="noopener noreferrer" class="src-link">Linux, editor in a browser</a></li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="extensions.html">Extensions from Open VSX</a>: search, checks and the smaller kinds</li>
+<li><a href="vscode-extension.html">The extension for VS Code</a>: the other way round</li>
+<li><a href="keys-and-privacy.html">Keys and privacy</a></li>
+</ul>
 
 </article>
 <p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/node-extensions.page"><code>site/content/docs/node-extensions.page</code></a>.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/extensions.html"><span>Previous</span>Extensions from Open VSX</a><a class="pager-next" href="../docs/vscode-extension.html"><span>Next</span>The extension for VS Code</a></nav>
 </main>
-
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#switch-it-on">Switch it on</a></li><li class="toc-l2"><a href="#what-is-on-and-what-is-off">What is on and what is off</a></li><li class="toc-l2"><a href="#what-is-downloaded">What is downloaded</a></li><li class="toc-l2"><a href="#limits-of-the-process">Limits of the process</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>e4ceda7</code> of 2026-12-22.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>a9699dc</code> of 2026-12-22.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

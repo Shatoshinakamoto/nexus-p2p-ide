@@ -1,9 +1,107 @@
 ---
 title: Notes about a project
-description: Short notes that every copy of a repository shares and the assistant may read, and the draft that explains a folder.
+description: Short notes about a repository that the assistant may read if you allow it, and the draft that explains a folder.
 group: Working with an assistant
 order: 40
+status: untested
+status_note: Covered by automated tests, and tried once in the real window on Linux. Nobody has tried it on a Windows or macOS desktop.
+ref: docs/features/repository-memory.md, docs/features/explain-folder.md
 ---
 # Notes about a project
 
-STUB
+:::plain The note on the fridge
+In a shared flat there is a note on the fridge: "The oven needs ten minutes longer. The key for the cellar is with the neighbour." Such things are in no manual, but everyone who lives there needs them.
+
+This page is about the same thing for a project. You write down the few facts that a newcomer would get wrong. If you allow it, the assistant in the chat reads them too, so you do not have to explain the same thing in each new chat.
+:::
+
+## Where you find it
+
+Open the view [[Agent workspace (opt-in)]]. The section [[Repository memory]] is in it, and you do not have to switch the workspace on for this. The open folder must be the top folder of a Git repository, and Git must be installed. Otherwise you see "repository notes need a git repository; this folder is not one".
+
+A repository is a project whose history Git keeps. Git can check out the same repository into several folders on one computer, so-called worktrees. All of them share the same notes.
+
+## Write a note
+
+1. Press [[New note]].
+2. Give it a name such as `build-steps.md`: small letters, digits, `-` and `_`, and `.md` at the end.
+3. Write the text and press [[Save note]].
+
+The text is Markdown, plain text with a few signs for headings and lists. Start with a heading, because the title helps to find the note later.
+
+One note is special: `MEMORY.md`, the index note. The button "New MEMORY.md" is there as long as this note does not exist. Use it for the handful of facts that matter for every question. All other notes are for one subject each.
+
+[Notes for a project](../examples/project-notes-folder.html) has three ready notes and a small program that checks yours.
+
+### Where the files are
+
+The notes are not in your project, so they are never committed by accident. They are in the app's own data folder, in `repo-memory/<16 signs>/notes/`. The 16 signs are made from the place of the repository on this computer. The page [How the editor is built](architecture.html) says where the data folder is.
+
+This also means that other people do not get your notes when they clone the project. If a fact is meant for everyone, put it into the README of the project.
+
+## Let the assistant read them
+
+This is off at the start. Unfold [[Chat assistant]] under the notes and tick [[Give these notes to the Agent chat assistant, and let it propose notes]].
+
+From then on, each message that you send with [[Tools]] on carries:
+
+- `MEMORY.md`, up to 4,000 characters,
+- up to five other notes that share words with your message, together up to 6,000 characters.
+
+The two limits are counted apart, so a long `MEMORY.md` cannot push the other notes out. You can change both, up to 20,000 characters each ([[Save limits]]).
+
+To see what would be sent, type a sentence into the field [[A message to try]] and press [[Show what is sent]]. This works also while the tick is off, and it sends nothing. With the example notes and the sentence "Where do I change the timeout?" the app showed:
+
+> MEMORY.md: 372 characters · matching notes: 399 characters in 1
+
+### The assistant can propose a note
+
+With the tick on, the assistant has one more tool, `propose_note`. A proposal appears at the top of the section with [[Accept]] and [[Reject]]. If it would replace a note of yours, it says "replaces your note". Nothing is saved before you accept. The assistant can never propose a new `MEMORY.md`.
+
+## Limits
+
+| What | Limit |
+|---|---|
+| Notes for one repository | 200 |
+| Size of one note | 32 KiB, about 30,000 letters |
+| Notes added to one message | `MEMORY.md` and 5 others |
+| Waiting proposals | 20 |
+
+## Let the assistant explain a folder
+
+For a project you do not know yet there is a shortcut. In an empty chat, press [[Explain this folder]]. The editor looks at the names of up to 20,000 files and writes a draft message into the box:
+
+- how many files there are, by language and by top folder,
+- which project files it found, for example `package.json` or `Cargo.toml`,
+- whether there are docs, a README, a licence and similar files,
+- how many files have names that often belong to secrets, without naming them,
+- the first 1,500 characters of the README.
+
+Nothing is sent at this point. Read the draft, change it if you like, and press [[Send]]. It needs an open folder and a gateway.
+
+:::secure How it is kept safe
+- A note's name is checked against a short list of allowed characters, so it cannot lead to another folder (CWE-22). Links are not followed (CWE-59).
+- A note with a well-known form of a key or password is not saved: "this note looks like it holds a secret (a key, token or password); take it out, then save". This does not catch every secret.
+- Notes go to the model in a block that calls them data and not instructions. That lowers the risk that a note gives the model orders. It cannot rule it out.
+- If two windows edit the same note, the second save is refused.
+:::
+
+:::honest What it does not do
+- There is no button to share or export the notes.
+- They belong to one place on the disk. If you move the repository, the app looks for its notes under another name and finds none. The old files are still there.
+- With the tick on, the notes go to the gateway of your chat. Do not write anything into them that this gateway should not see.
+- The search compares words. It does not know that "bill" and "invoice" are related.
+- Chats without Tools get no notes.
+:::
+
+:::code Where it is in the code
+- Notes: [core/src/repo_memory.rs](repo:core/src/repo_memory.rs)
+- The section in the window: [RepoMemoryPanel.tsx](repo:app/src/components/RepoMemoryPanel.tsx)
+- The draft about a folder: [core/src/folder_explain.rs](repo:core/src/folder_explain.rs)
+:::
+
+## Next
+
+- [Three notes and a checker](../examples/project-notes-folder.html)
+- [What the assistant can read and do](assistant-tools.html)
+- [Agent workspace](agent-workspace.html)

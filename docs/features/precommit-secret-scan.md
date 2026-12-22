@@ -1,6 +1,6 @@
 # Pre-Commit Secret & Key Redaction Check
 
-Roadmap domain **D02**. Audit (2026-12-19) item **#6**, previously **MISSING** — the IDE could commit a secret straight into git history. `supply_chain_gate` had a lone `-----BEGIN PRIVATE KEY-----` substring rule, but it is wired into the *agent-edit pre-accept* path, not the Source Control commit button, so a person or an agent checkpoint could stage and commit an API key, token or private key with nothing to stop it.
+Roadmap domain **D02**. Audit (2026-12-19) item **#6**, previously **MISSING** — the IDE could commit a secret straight into git history. `supply_chain_gate` had a lone `-----BEGIN PRIVATE KEY-----` substring rule, but it was written for the *agent-edit pre-accept* path, not for the Source Control commit button, so a person or an agent checkpoint could stage and commit an API key, token or private key with nothing to stop it.
 
 ## 1. Overview
 

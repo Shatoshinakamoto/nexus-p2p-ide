@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="../assets/ide-extra.css">
 <script src="../assets/theme.js"></script>
 </head>
-<body data-root="../" data-section="docs" data-notoc>
+<body data-root="../" data-section="docs">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
@@ -45,20 +45,148 @@
 <p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Start here</span></p>
 <article class="content prose">
 <h1 id="open-a-folder-edit-search-and-save">Open a folder, edit, search and save</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="The code is on the main branch and tests or recorded runs cover the main parts.">built and tested</span> <span class="meta-note">Opening, editing, saving, the warning about outside changes and search were clicked through on a Windows PC and on Linux. Never on macOS.</span></p><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-monaco-tabs-dirty-state">See it step by step: A save first checks that the file did not change on disk</a><a class="pill pill-lab" href="../visuals/index.html#flow-workspace-search-confinement">See it step by step: Search stays inside the open folder</a><a class="pill" href="../tutorials/build-and-open.html">Follow along: Build the editor and open a folder</a><a class="pill" href="../reference/features/editor-shell.html">Full document: Editor shell</a><a class="pill" href="../reference/user-guide.html">Full document: P2P-AI IDE user guide: a screenshot tour</a></p></div>
 
-<p>STUB</p>
+<aside class="callout plain"><p class="callout-title">Paper on a desk</p><div class="callout-body">
+<p>Opening a file is like taking a copy of a page out of a folder. You write on the copy. Saving puts your page back in place of the old one.</p>
+<p>Before it does that, the editor looks at the page in the folder again. If someone else has changed it in the meantime, the editor stops and asks you, so that you do not wipe out the other person's work.</p>
+</div></aside>
+<p>Everything on this page works without a gateway, a key or an internet connection.</p>
+<h2 id="open-a-folder">Open a folder</h2>
+<ol>
+<li>Press <b class="ui-label">Open folder</b> at the top right.</li>
+<li>Choose a folder in the dialog of your system. A whole drive is refused: &quot;choose an existing folder (not a whole drive)&quot;.</li>
+<li>The folder's name appears in the middle of the title bar. The files are in the <b class="ui-label">Explorer</b>, the first view on the left.</li>
+</ol>
+<p>A click on a folder unfolds it. A click on a file opens it. If another program adds files, press <b class="ui-label">Refresh explorer</b>, because the editor does not watch the disk.</p>
+<aside class="callout warn"><p class="callout-title">Save first</p><div class="callout-body">
+<p>Save your files before you open another folder or close the app. The editor does not save by itself.</p>
+</div></aside>
+<h2 id="edit-in-tabs">Edit in tabs</h2>
+<p>Each file has a tab. A dot on the tab means that it has text you have not saved. Save before you close such a tab. The app asks you once, with the message &quot;Click close again to discard them.&quot; After another click the tab is closed and the unsaved text is gone.</p>
+<p>The text editor is Monaco, the same component that VS Code is built on. These things work in it:</p>
+<ul>
+<li><strong>Several cursors.</strong> Hold Alt and click at each place. What you type appears at all of them.</li>
+<li><strong>Find</strong> in the open file with Ctrl+F, <strong>find and replace</strong> with Ctrl+H.</li>
+<li><strong>Colours for the language</strong> of the file, a small map of the file at the right edge, and an undo history for each tab.</li>
+<li><strong>Error marks</strong> under wrong code. The editor has no checks of its own. The marks come from an extension for your language, see <a href="extensions.html">Extensions</a>.</li>
+</ul>
+<p>The status bar at the bottom shows the line, the column and the language.</p>
+<p><img src="../screenshots/editor.png" alt="The editor with two tabs, the file list at the left and the status bar at the bottom. The picture was made with an earlier build and sample files." loading="lazy" decoding="async"></p>
+<h2 id="save-and-what-happens-after-an-outside-change">Save, and what happens after an outside change</h2>
+<p>Ctrl+S saves the open tab (Cmd+S on a Mac). The core reads the file on disk again and compares it with the one you opened. If it is the same, your text replaces it. If it is not, nothing is written and a bar appears:</p>
+<blockquote>
+<p>server.py changed on disk since you opened it. Your save was not written.</p>
+</blockquote>
+<p>You have two choices:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Button</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b class="ui-label">Reload from disk (drop my edits)</b></td>
+<td>Shows the version from the disk. Your unsaved text is gone.</td>
+</tr>
+<tr>
+<td><b class="ui-label">Keep editing</b></td>
+<td>Hides the bar. The next save is refused again.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The editor does not join the two versions for you. If you want to keep your text, copy it first, then reload and paste the parts you need. The same bar appears if another program deleted the file.</p>
+<h2 id="search-in-the-folder">Search in the folder</h2>
+<p>Open <b class="ui-label">Search</b>, type a word and press Enter. The search looks for plain text and does not care about capital letters. It shows one result for each line that matches. A click on a result opens the file at that line.</p>
+<p>The search reads the files on disk, so save first if you look for something you just typed.</p>
+<aside class="callout note"><p class="callout-title">Files with secrets</p><div class="callout-body">
+<p>A file such as <code>.env</code> opens for you like any other text file, and your search looks into it too. The assistant in the chat has a list of such names that its tools leave out. It is still better to keep real secrets out of a folder in which you use the assistant. See <a href="assistant-tools.html">What the assistant can read and do</a>.</p>
+</div></aside>
+<h2 id="the-limits">The limits</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Largest file that opens</td>
+<td>5 MiB (about 5 million characters)</td>
+</tr>
+<tr>
+<td>Kind of file</td>
+<td>text in UTF-8, the usual form today. Pictures, programs and old encodings do not open.</td>
+</tr>
+<tr>
+<td>Links</td>
+<td>a link that leads out of the folder does not open. A link to a file inside opens, but saving through it is refused. A link to a folder does not unfold.</td>
+</tr>
+<tr>
+<td>Entries shown of one folder</td>
+<td>5,000</td>
+</tr>
+<tr>
+<td>Search text</td>
+<td>up to 256 plain letters (fewer if it has accents or other scripts)</td>
+</tr>
+<tr>
+<td>Search result</td>
+<td>at most 200 lines, from at most 20,000 files</td>
+</tr>
+<tr>
+<td>Not searched</td>
+<td>files over 1 MiB, files that are not UTF-8, links, and the folders <code>.git</code>, <code>node_modules</code>, <code>target</code>, <code>dist</code>, <code>.venv</code>, <code>__pycache__</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>If the search stops early, the view says &quot;(stopped at the limit)&quot;.</p>
+<h2 id="change-the-colours">Change the colours</h2>
+<p>At the bottom of the <b class="ui-label">Extensions</b> view is a list named <b class="ui-label">Colour theme</b>. Two themes are built in: <b class="ui-label">Dark Modern (built in)</b> and <b class="ui-label">Light Modern (built in)</b>. Extensions can add more. The choice changes the text editor only. The rest of the window stays dark, and the app does not follow the setting of your system.</p>
+<aside class="callout secure"><p class="callout-title">How your files are kept safe</p><div class="callout-body">
+<ul>
+<li>The folder is chosen in the dialog of your system. The page of the app cannot hand in a path of its own.</li>
+<li>Each path is checked and must stay inside the folder (CWE-22). A file that is itself a link is never written to (CWE-59).</li>
+<li>The new text is written to a temporary file and then swapped in, so a failed save does not leave half a file.</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What the editor does not do</p><div class="callout-body">
+<ul>
+<li>It cannot create, rename or delete files in the file list. Use your system for that.</li>
+<li>It does not notice an outside change before you save.</li>
+<li>Between the check and the swap there is a very short moment. A program that writes in exactly that moment loses its text.</li>
+<li>Newer parts of the window were tried on Linux only. Nobody has started the app on macOS.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where it is in the code</p><div class="callout-body">
+<ul>
+<li>Tabs, saving and the bar: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/Editor.tsx" rel="noopener noreferrer" class="src-link">app/src/components/Editor.tsx</a></li>
+<li>Files, limits and search: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/workspace.rs" rel="noopener noreferrer" class="src-link">core/src/workspace.rs</a></li>
+<li>Search view: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/SearchView.tsx" rel="noopener noreferrer" class="src-link">app/src/components/SearchView.tsx</a></li>
+<li>Record of the Windows run: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_054500Z_windows_e30cb3e/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest</a></li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="settings-and-profiles.html">Move settings, or build your own edition</a></li>
+<li><a href="gateways-and-chat.html">Gateways and chat</a></li>
+<li><a href="../visuals/index.html#flow-monaco-tabs-dirty-state">Saving as a picture</a></li>
+</ul>
 
 </article>
 <p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/editing.page"><code>site/content/docs/editing.page</code></a>.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/architecture.html"><span>Previous</span>How the editor is built</a><a class="pager-next" href="../docs/settings-and-profiles.html"><span>Next</span>Move settings, or build your own edition</a></nav>
 </main>
-
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#open-a-folder">Open a folder</a></li><li class="toc-l2"><a href="#edit-in-tabs">Edit in tabs</a></li><li class="toc-l2"><a href="#save-and-what-happens-after-an-outside-change">Save, and what happens after an outside change</a></li><li class="toc-l2"><a href="#search-in-the-folder">Search in the folder</a></li><li class="toc-l2"><a href="#the-limits">The limits</a></li><li class="toc-l2"><a href="#change-the-colours">Change the colours</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>e4ceda7</code> of 2026-12-22.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>a9699dc</code> of 2026-12-22.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
