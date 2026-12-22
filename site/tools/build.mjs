@@ -10,8 +10,9 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadEcosystem, ecoBar, ecoFooter, ecoTable, ecoCredits } from './ecosystem.mjs';
+import { loadEcosystem, ecoBar, ecoFooter, ecoTable, ecoCredits, hidePrivate } from './ecosystem.mjs';
 import { pageFlows, flowsPageHtml } from './flows.mjs';
+import { roadmapPageHtml } from './roadmap.mjs';
 
 const SITE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_DIR = join(SITE_DIR, '..');
@@ -126,7 +127,7 @@ ${wrapTables(body)}
     <div class="foot-col"><p class="foot-brand">${logo} NEXUS P2P IDE</p>
       <p>A local-first agentic code editor (Rust + Tauri + React + Monaco) powered by the NEXUS P2P Network and NEXUS Engine. Diff-before-write review, sandboxed test runs, and Open VSX extensions. Licensed Apache-2.0.</p>
       <p class="foot-meta">This site is static: no cookies, no third-party requests, and strict Content-Security-Policy.</p></div>
-    <div class="foot-col"><p class="foot-h">IDE Docs</p><a href="${root}docs/index.html">Architecture &amp; Docs</a><a href="${root}tutorials/index.html">Tutorials</a><a href="${root}examples/index.html">Examples</a><a href="${root}visuals/index.html">Interactive Visuals</a><a href="${root}gallery/index.html">Real Screenshots</a><a href="${root}roadmap/index.html">Roadmap (1,652,200 goals)</a><a href="${root}credits/index.html">Credits &amp; licences</a></div>
+    <div class="foot-col"><p class="foot-h">IDE Docs</p><a href="${root}docs/index.html">Architecture &amp; Docs</a><a href="${root}tutorials/index.html">Tutorials</a><a href="${root}examples/index.html">Examples</a><a href="${root}visuals/index.html">Interactive Visuals</a><a href="${root}gallery/index.html">Real Screenshots</a><a href="${root}roadmap/index.html">Roadmap</a><a href="${root}credits/index.html">Credits &amp; licences</a></div>
     ${ecoFooter(ECO, ECO_ID)}
   </div>
 </footer>
@@ -174,8 +175,8 @@ npm test &amp;&amp; npm run build</code></pre>
 <p>NEXUS P2P IDE is the editor of the NEXUS family. Each sister project has its own documentation site with its own visual lab, tutorials and roadmap, and its own public repository. The table is built from one shared file, so all four sites show the same links.</p>
 ${ecoTable(ECO, ECO_ID, '')}
 
-<h2>Universal Expansion &amp; Release Status</h2>
-<p><strong>1,652,200 Universal Expansion goals</strong> tracked in <code>nexus-p2p-ide</code> (<strong>8,261,000</strong> across the 5-repo ecosystem), backed by <strong>229 passing <code>p2p-ide-core</code> tests</strong>, 0 <code>clippy -D warnings</code> lints, typed Tauri commands (<code>uacl_policy_*</code>, <code>jarvis_assistant_*</code>, <code>bandwidth_fit_advise</code>), and live RFC 5389 UDP STUN framing. <a href="roadmap/index.html">View the full Roadmap &amp; Audit Receipt &rarr;</a></p>
+<h2>Status</h2>
+<p>The IDE is in active development. The <a href="roadmap/index.html">roadmap</a> lists its phases, and the archived test runs are in <a rel="noopener noreferrer" href="${REPO}/tree/main/HistoryTest"><code>HistoryTest</code></a> in the repository.</p>
 `,
   },
   {
@@ -398,57 +399,19 @@ ${ecoCredits(ECO, ECO_ID, '../')}
   },
   {
     url: 'roadmap/index.html',
-    title: 'Roadmap & Universal Expansion Status',
-    description: 'Live roadmap status across IDE phases I1–I9, UIDE-1..7, 1,652,200 Universal Expansion goals, and audited Rust/Tauri source modules.',
+    title: 'Roadmap',
+    description: 'What is built, partly built and still open in NEXUS P2P IDE, read from the plan files of the repository when the site is built.',
     section: 'roadmap',
-    body: (() => {
-      const traceAbs = join(REPO_DIR, 'docs/roadmap/UNIVERSAL-SOURCE-TRACEABILITY.md');
-      let traceRows = '';
-      if (existsSync(traceAbs)) {
-        const t = readFileSync(traceAbs, 'utf8').replace(/\r\n/g, '\n');
-        for (const line of t.split('\n')) {
-          const m = /^\|\s*`([^`]+)`\s*\|\s*(\d+)\s*\|\s*`([0-9a-f]+)`\s*\|\s*([^|]+?)\s*\|$/.exec(line);
-          if (m) {
-            traceRows += `<tr><td><code>${m[1]}</code></td><td>${m[2]}</td><td><code>${m[3]}</code></td><td>${m[4]}</td></tr>`;
-          }
-        }
-      }
-      return `
-<h1>Roadmap &amp; Universal Expansion Status</h1>
-<p>Tracks core IDE phases (<code>I1–I9</code>, <code>HX-1..HX-17</code>, <code>UIDE-1..7</code>) alongside the <strong>1,652,200</strong> Universal Expansion goals for <code>nexus-p2p-ide</code> (<strong>8,261,000</strong> across all 5 NEXUS repositories).</p>
-
-<div class="stats">
-  <span class="stat"><b>1,652,200</b> Universal Expansion goals (<code>nexus-p2p-ide</code>)</span>
-  <span class="stat"><b>8,261,000</b> ecosystem-wide Universal goals (5 repos)</span>
-  <span class="stat"><b>229</b> passing <code>p2p-ide-core</code> tests</span>
-  <span class="stat"><b>0</b> <code>clippy -D warnings</code> findings</span>
-</div>
-
-<h2>Universal Expansion Matrices &amp; Wave 1–5 Full-Stack Additions</h2>
-<table>
-  <thead><tr><th>Expansion Wave / Matrix</th><th>Goals</th><th>IDE Core &amp; Tauri Implementation</th><th>Status</th></tr></thead>
-  <tbody>
-    <tr><td><strong>Wave 1 · 10K / 100K / 500K Matrices</strong></td><td>622,200</td><td>UACL Master Gateway granular opt-in, collaborative STUN rooms, swarm arena, time-travel bisector, supply-chain diff gate</td><td>Verified (<code>universal_matrix.rs</code>)</td></tr>
-    <tr><td><strong>Wave 2 · Ecosystem Failsafe Mesh</strong></td><td>510,000</td><td>Curated ecosystem interop &amp; 5-tier decentralized-first gateway discovery (<code>ecosystem_and_discovery.rs</code>)</td><td>Implemented &amp; Tested</td></tr>
-    <tr><td><strong>Wave 3 · Polyglot LAN &amp; Autopilot</strong></td><td>510,000</td><td>Zero-port-forward polyglot P2P, open-source LAN dev mesh &amp; TandemForge Dreaming/Autopilot gate (<code>polyglot_lan_and_autopilot.rs</code>)</td><td>Implemented &amp; Tested</td></tr>
-    <tr><td><strong>Bandwidth Physics &amp; NorthPole/Colibri (Rounds 1–2)</strong></td><td>10,000</td><td>Atomic <code>store</code> persistence, RFC 5389 UDP STUN framing (<code>stun_collab.rs</code>), Tauri commands <code>uacl_policy_*</code>, <code>jarvis_assistant_*</code>, <code>bandwidth_fit_advise</code></td><td>Full-Stack Verified (<code>v0.1.0-alpha.5</code>)</td></tr>
-  </tbody>
-</table>
-
-${traceRows ? `<h2>Audited Wave 1–5 Production Modules (<code>UNIVERSAL-SOURCE-TRACEABILITY.md</code>)</h2>
-<table>
-  <thead><tr><th>Module</th><th>LOC</th><th>SHA-256 (16)</th><th>Audit Status</th></tr></thead>
-  <tbody>${traceRows}</tbody>
-</table>` : ''}
-`;
-    })(),
+    // The status lists of the repository are the only source of this page (site/tools/roadmap.mjs).
+    body: roadmapPageHtml(REPO_DIR, REPO),
   },
 ];
 
 for (const page of PAGES) {
   const outPath = join(SITE_DIR, page.url);
   mkdirSync(dirname(outPath), { recursive: true });
-  writeFileSync(outPath, renderPage(page), 'utf8');
+  // SECURITY: the name of a private repository never leaves the repository through a page (CWE-200).
+  writeFileSync(outPath, hidePrivate(renderPage(page)), 'utf8');
 }
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
