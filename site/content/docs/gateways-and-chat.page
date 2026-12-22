@@ -108,6 +108,7 @@ This is a wish. It works only if the gateway's owner has switched engine routing
 
 ## Next
 
+- [Benchmark scores and minimum scores](benchmark-scores.html)
 - [What the assistant can read and do](assistant-tools.html)
 - [Limits on what an assistant may use](limits-and-budgets.html)
 - [Keys and privacy](keys-and-privacy.html)

@@ -2,6 +2,16 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-22 - Public site: a guide to benchmark scores, and a browser check
+
+### Added
+- Site guide `docs/benchmark-scores`: show the scores of models, set a minimum, who checks it, and what it does not do.
+- `site/tools/browse.mjs`: opens every page of the site in Chromium, at desktop and at phone size, and reports errors, files
+  that do not load, pages wider than the screen, pictures without a description, layout marks left in the text, step
+  pictures with a dead button or cut text, and a search, menu or theme button that does nothing. With `--live` it looks at
+  the public site. Command page: [commands/site-browse.md](commands/site-browse.md).
+- `site/tools/serve.mjs`: shows the built site on this computer only, with the headers and redirects of the public one.
+
 ## 2026-12-22 - Ideas plan refreshed: a Windows test installer of the Kairos fork comes first (FQK)
 
 ### Changed

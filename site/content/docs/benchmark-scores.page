@@ -1,0 +1,98 @@
+---
+title: Benchmark scores and minimum scores
+description: See next to each model how well it did in tests, and refuse models that are too weak or that nobody tested.
+group: Working with an assistant
+order: 15
+status: tested
+status_note: Tried on Linux with two real gateways, a real node and a real model with a measured score. Not tried on Windows or macOS.
+ref: docs/features/benchmark-scores.md, docs/configuration/bench-scores.md
+---
+# Benchmark scores and minimum scores
+
+:::plain A school report for each model
+A benchmark is an exam for AI models: many tasks with known answers, and a count of the right ones. NEXUS Engine can set such exams and write the results into a file. The editor reads the file and shows the marks next to the names of the models.
+
+You can also set a pass mark. A model below it, or one without any mark, then gets no message from you.
+
+Both are off until you choose a file or set a minimum. The editor does not test models and does not fetch marks from the internet.
+:::
+
+## The two files
+
+You make them with `nexus-bench`, a terminal program of [NEXUS Engine](https://nexus-engine-docs-sigma.vercel.app/). It reads a folder of signed test results. The program is not in the engine's download yet, so you build it from the engine's source code.
+
+```sh
+nexus-bench export records/ --out scores.json
+nexus-bench host export records/ --out hardware.json
+```
+
+| File | What is in it |
+|---|---|
+| Scores | One score from 0 to 1000 for each type of work, for example text to text, and how much of it was published by others and not measured |
+| Results per kind of computer | Single benchmarks, measured on computers of a certain class, for example `gpu-24g` |
+
+## Show the scores
+
+1. Open the [[Gateways]] view and go to [[Benchmark scores]].
+2. Press [[Choose file...]] next to [[Scores]] and next to [[Results per kind of computer]].
+3. Fill in [[This computer is]] with the class that fits, then press [[Save class]]. The field offers the classes that are in your file.
+4. Open [[Agent chat]] or [[Missions]] and pick a model. A line under the choice shows what is known about it.
+
+If the line says that there is no entry although the file has one, the names differ. Press [[List this gateway's models]], choose the model, search for words of its name and press [[Use]].
+
+![The Benchmark scores panel in the Gateways view, with two files chosen and three minimums. The picture shows sample data.](../screenshots/benchmark-scores.png)
+
+## Set a minimum
+
+Choose the kind of work, the benchmark or type of score, and a number. Then press [[Add minimum]]. With a tick at [[published results don't count]], a score that others published is not good enough.
+
+| Kind of work | When it is checked |
+|---|---|
+| [[Chat (Tools off)]] | before each message |
+| [[Agent work (Tools on)]] | before each message |
+| [[Autopilot missions]] and [[Auto Improve missions]] | when the mission starts |
+
+Up to four minimums fit one kind of work, and all of them must be met. A model below a minimum stays in the list with a note. If you send anyway, nothing leaves the editor and the chat says why.
+
+![Agent chat with a model below the minimum. A red line says that the message was not sent and which minimum is not met. The picture shows sample data.](../screenshots/benchmark-minimum.png)
+
+A result of one benchmark belongs to the computer that ran it, so the place where the model runs decides who checks it:
+
+| The model runs | A minimum on one benchmark is checked by |
+|---|---|
+| on this computer | the editor, with the results for the class you gave |
+| behind a P2P-AI gateway | the gateway, for each of its computers. Its owner has to switch this on |
+| anywhere else | nobody can, so nothing is sent |
+
+:::note Which minimum to choose
+A minimum on one benchmark that is close to your work, such as coding, says more than a score. A score made from few benchmarks says little and is marked "few benchmarks".
+:::
+
+:::secure How it is kept safe
+- The check runs in the Rust core right before the work starts, whatever the window shows.
+- Every doubt stops the work: a damaged or missing file, an unknown model, a missing result, a gateway that cannot check (CWE-636).
+- The question to a gateway, whether it can check a minimum, holds nothing of your conversation (CWE-200).
+- The files are read with fixed limits, and one bad entry refuses the whole file (CWE-20, CWE-400).
+:::
+
+:::honest What it does not do
+- The two files are not signed. Whoever can change them decides which models pass. Keep them where only you can write.
+- You say yourself which class your computer has. The editor does not check it.
+- For missions only a score can be a minimum, not a single benchmark. Going on with a stopped mission does not check again.
+- Tasks that you send to another agent, and the VS Code extension, do not follow the minimums.
+- A gateway checks one benchmark for each request. With two such minimums for one kind of work it refuses every model.
+- A published score belongs to the original model. The smaller copy on a computer can be worse.
+:::
+
+:::code Where it is in the code
+- Files, matching and the gate: [core/src/bench_scores.rs](repo:core/src/bench_scores.rs), called from [bench.rs](repo:app/src-tauri/src/bench.rs)
+- Views: [BenchScoresPanel.tsx](repo:app/src/components/BenchScoresPanel.tsx), [ModelScores.tsx](repo:app/src/components/ModelScores.tsx)
+- Settings file: [bench-scores.json](doc:docs/configuration/bench-scores.md)
+- Run with real gateways and a real model: [HistoryTest](repo:HistoryTest/runs/2026-12-22_181446Z_core_f0afe60/RUN.md)
+:::
+
+## Next
+
+- [Gateways and chat](gateways-and-chat.html)
+- [Missions](missions.html)
+- [Limits on what an assistant may use](limits-and-budgets.html)

@@ -152,6 +152,7 @@ This repository started on 2026-11-17; every run since then is here.
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-22 18:48:13 | docs | `8990f23` | pass | [Site check repeated with the build packages installed (FocusQueue and Kairos-IDE plan refresh)](runs/2026-12-22_184813Z_docs_8990f23/RUN.md) |
+| 2026-12-22 18:48:01 | site | `90ffe1b` | pass | [Documentation site: every page opened in a real browser, page checks, site tools](runs/2026-12-22_184801Z_site_90ffe1b/RUN.md) |
 | 2026-12-22 18:47:41 | docs | `12d9a4e` | fail | [Docs checks after refreshing the FocusQueue and Kairos-IDE plan](runs/2026-12-22_184741Z_docs_12d9a4e/RUN.md) |
 | 2026-12-22 18:18:49 | security-scan | `f440241` | pass | [Dependency audits, marker check, census and site checks for the benchmark score panel (NBS-51)](runs/2026-12-22_181849Z_security-scan_f440241/RUN.md) |
 | 2026-12-22 18:14:47 | core | `f0afe60` | pass | [Do the tests notice a missing check of the minimum scores (NBS-51)?](runs/2026-12-22_181447Z_core_f0afe60/RUN.md) |
