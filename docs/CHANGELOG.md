@@ -2,6 +2,14 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-22 - LTX concepts plan: faster SD-Turbo and the Windows measurements (copy refreshed)
+
+### Changed
+- `docs/roadmap/LTX-CONCEPTS-PLAN.md`: refreshed from the nexus-engine master
+  (`55ad1ff85`). Row LTX-E32 is built in nexus-engine as an opt-in: a 512-pixel picture on a
+  processor in 10.5 s instead of 40 s, with at most 1 step of 255 difference. New section 6.5: the planner's
+  memory and time forecasts checked on the Windows PC. Docs only: no code change.
+
 ## 2026-12-22 - Benchmark scores in the model lists, and minimum scores per kind of work (NBS-51)
 
 ### Added
