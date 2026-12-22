@@ -27,7 +27,7 @@
     {
       "node": "Approval card",
       "title": "The card waits for your answer",
-      "body": "The card shows the command and its folder. Text over 400 characters is cut, and the card does not say so. Decline, Stop or no answer within five minutes all count as no. The card also names the place of the run, with one error: the optional Codex-style sandbox is shown as the gateway sandbox.",
+      "body": "The card shows the start of the request and its folder. Decline, Stop or no answer within five minutes all count as no. If you are not sure what a request does, decline it and ask the assistant to explain it or to make it shorter. The place of the run is the one you chose in the Run and test view.",
       "kind": "ask",
       "path": "app/src-tauri/src/agent.rs",
       "symbols": ["ask_person", "DECIDE_WAIT", "agent_decide", "runner_word"]

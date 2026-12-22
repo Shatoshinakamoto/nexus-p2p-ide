@@ -11,7 +11,7 @@
     {
       "node": "Editor tab",
       "title": "Each tab knows what you have not saved",
-      "body": "A tab keeps the version code the file had when it was opened or last saved. As you type, a dot marks the tab as unsaved. Closing an unsaved tab needs a second click. The Open folder button and closing the app do not ask: unsaved text is lost.",
+      "body": "A tab keeps the version code the file had when it was opened or last saved. As you type, a dot marks the tab as unsaved. Closing an unsaved tab needs a second click. Save your files before you open another folder or close the app.",
       "kind": "input",
       "path": "app/src/components/Editor.tsx",
       "symbols": ["trackDirty", "savedAlt", "close", "reset"]

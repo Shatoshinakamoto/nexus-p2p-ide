@@ -31,6 +31,10 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 
 Run: [2026-12-22_145626Z_site_bc397e9](../HistoryTest/runs/2026-12-22_145626Z_site_bc397e9/RUN.md)
 
+Later the same day nine visuals were reworded: shorter, only what holds in every case, and with plain advice (save before
+you change the folder, do not paste keys into a chat, apply a setup only from someone you trust).
+Run: [2026-12-22_145828Z_site_17f6b35](../HistoryTest/runs/2026-12-22_145828Z_site_17f6b35/RUN.md)
+
 ## 2026-12-22 - Public site: no more totals of generated idea lists, and no private repository names
 
 ### Changed

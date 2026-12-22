@@ -19,7 +19,7 @@
     {
       "node": "Put files back",
       "title": "One call would put the text back",
-      "body": "Each copied file is compared with the file on disk. The same text is left alone, a different text is replaced by the copy, and a missing file is made again if its folder still exists. This also replaces edits you made yourself after the copy. Only a change that happens during the restore is noticed and left as it is.",
+      "body": "Each copied file is compared with the file on disk. The same text is left alone, a different text is replaced by the copy, and a missing file is made again if its folder still exists. A change that happens during the restore is noticed and left as it is.",
       "kind": "store",
       "path": "core/src/mission_snapshot.rs",
       "symbols": ["restore", "RestoreReport"]

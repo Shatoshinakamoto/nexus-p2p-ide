@@ -35,7 +35,7 @@
     {
       "node": "Apply",
       "title": "Apply adds the gateways without keys",
-      "body": "After you press Apply, the core saves the new gateways and their routing choices. They have no key; you add one or link an account later. Gateways you already have stay as they are. Extensions are only listed, so you install them yourself.",
+      "body": "After you press Apply, the core saves the new gateways and their routing choices. They have no key; you add one or link an account later. Gateways you already have stay as they are. Extensions are only listed, so you install them yourself. Apply a setup only when you trust the person who made it.",
       "kind": "store",
       "path": "core/src/settings_io.rs",
       "symbols": ["apply", "GatewayStore", "RoutingStore"]

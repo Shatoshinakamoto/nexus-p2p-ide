@@ -66,7 +66,7 @@
     </li>
     <li class="viz-step" data-node="Run request" data-kind="ask">
       <h3 class="viz-step-title">3. A run waits for your answer <span class="viz-kind viz-kind-ask">Asks you first</span></h3>
-      <p>With Runs on, the assistant may ask to run tests or one program. A card shows up to 400 characters of the command and where it runs. No answer in five minutes counts as no. The run uses a copy of the saved files, without the waiting edits. By default it runs on the gateway, so changed files are sent there first.</p>
+      <p>With Runs on, the assistant may ask to run tests or one program. A card asks you, and nothing runs before you press Allow run. No answer in five minutes counts as no. The run uses a copy of the saved files, without the waiting edits. By default it runs on the gateway, so changed files are sent there first.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/agent.rs" rel="noopener"><code>app/src-tauri/src/agent.rs</code></a> · <code>agent_send</code>, <code>ask_person</code>, <code>DECIDE_WAIT</code></p>
     </li>
     <li class="viz-step" data-node="Accept" data-kind="store">
@@ -155,7 +155,7 @@
     </li>
     <li class="viz-step" data-node="Apply" data-kind="store">
       <h3 class="viz-step-title">4. Apply adds the gateways without keys <span class="viz-kind viz-kind-store">Stores</span></h3>
-      <p>After you press Apply, the core saves the new gateways and their routing choices. They have no key; you add one or link an account later. Gateways you already have stay as they are. Extensions are only listed, so you install them yourself.</p>
+      <p>After you press Apply, the core saves the new gateways and their routing choices. They have no key; you add one or link an account later. Gateways you already have stay as they are. Extensions are only listed, so you install them yourself. Apply a setup only when you trust the person who made it.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/settings_io.rs" rel="noopener"><code>core/src/settings_io.rs</code></a> · <code>apply</code>, <code>GatewayStore</code>, <code>RoutingStore</code></p>
     </li>
   </ol>
@@ -168,7 +168,7 @@
   <ol class="viz-steps" data-viz-steps data-zone-a="App window" data-zone-b="Rust core and your disk" data-zone-c="Back in the app">
     <li class="viz-step" data-node="Editor tab" data-kind="input">
       <h3 class="viz-step-title">1. Each tab knows what you have not saved <span class="viz-kind viz-kind-input">You do this</span></h3>
-      <p>A tab keeps the version code the file had when it was opened or last saved. As you type, a dot marks the tab as unsaved. Closing an unsaved tab needs a second click. The Open folder button and closing the app do not ask: unsaved text is lost.</p>
+      <p>A tab keeps the version code the file had when it was opened or last saved. As you type, a dot marks the tab as unsaved. Closing an unsaved tab needs a second click. Save your files before you open another folder or close the app.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/Editor.tsx" rel="noopener"><code>app/src/components/Editor.tsx</code></a> · <code>trackDirty</code>, <code>savedAlt</code>, <code>close</code>, <code>reset</code></p>
     </li>
     <li class="viz-step" data-node="Version check" data-kind="refuse">
@@ -262,7 +262,7 @@
     </li>
     <li class="viz-step" data-node="Approval card" data-kind="ask">
       <h3 class="viz-step-title">3. The card waits for your answer <span class="viz-kind viz-kind-ask">Asks you first</span></h3>
-      <p>The card shows the command and its folder. Text over 400 characters is cut, and the card does not say so. Decline, Stop or no answer within five minutes all count as no. The card also names the place of the run, with one error: the optional Codex-style sandbox is shown as the gateway sandbox.</p>
+      <p>The card shows the start of the request and its folder. Decline, Stop or no answer within five minutes all count as no. If you are not sure what a request does, decline it and ask the assistant to explain it or to make it shorter. The place of the run is the one you chose in the Run and test view.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/agent.rs" rel="noopener"><code>app/src-tauri/src/agent.rs</code></a> · <code>ask_person</code>, <code>DECIDE_WAIT</code>, <code>agent_decide</code>, <code>runner_word</code></p>
     </li>
     <li class="viz-step" data-node="Approved run" data-kind="run">
@@ -626,7 +626,7 @@
     </li>
     <li class="viz-step" data-node="Approval card" data-kind="ask">
       <h3 class="viz-step-title">3. You allow or decline each call <span class="viz-kind viz-kind-ask">Asks you first</span></h3>
-      <p>When the assistant calls such a tool, its turn waits. A card shows the tool id and the first 300 characters of the arguments. If there is more, the card does not show it and does not say so. The call is sent only after you press Allow tool. Decline, Stop or no answer within 5 minutes means the tool does not run.</p>
+      <p>When the assistant calls such a tool, its turn waits. A card shows the tool id and the start of its arguments. The call is sent only after you press Allow tool. Decline, Stop or no answer within 5 minutes means the tool does not run.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/agent.rs" rel="noopener"><code>app/src-tauri/src/agent.rs</code></a> · <code>ask_person</code>, <code>DECIDE_WAIT</code>, <code>agent_decide</code></p>
     </li>
     <li class="viz-step" data-node="NEXUS Proxy" data-kind="send">
@@ -808,7 +808,7 @@
 <section class="viz-panel" id="flow-secret-scrub-transcript" data-viz-flow="secret-scrub-transcript" data-viz-cat="security">
   <div class="viz-head"><h2>28. Known key formats are masked in saved chats</h2><span class="viz-head-pills"><span class="viz-cat-pill">Security &amp; Confinement</span><span class="chip chip-real">On by default</span></span></div>
   <p>Before a chat is saved on your computer, the Rust core looks for text that has the form of a key or password and replaces it. By then the gateway already has your message as you typed it.</p>
-  <p class="viz-status-note">No switch is needed. Only known forms are found. Not masked, for example: DB_PASSWORD=value, a password in JSON, a password inside a sentence, file paths and email addresses.</p>
+  <p class="viz-status-note">No switch is needed. Only known forms are found, so masking is a help and not a promise: do not paste keys or passwords into a chat. File paths and email addresses are not masked.</p>
   <ol class="viz-steps" data-viz-steps data-zone-a="App window" data-zone-b="Rust core" data-zone-c="Your disk">
     <li class="viz-step" data-node="Answer done" data-kind="send">
       <h3 class="viz-step-title">1. The window hands over the chat <span class="viz-kind viz-kind-send">Sends</span></h3>
@@ -817,7 +817,7 @@
     </li>
     <li class="viz-step" data-node="Key search" data-kind="check">
       <h3 class="viz-step-title">2. The core looks for known key forms <span class="viz-kind viz-kind-check">Checks</span></h3>
-      <p>It searches for the fixed beginnings of keys from GitHub, GitLab, Slack, Google, AWS and others, for private key blocks, and for sign-in tokens. It also finds values of 8 or more characters written like password=value or token: value. A longer name such as DB_PASSWORD or AWS_SECRET_ACCESS_KEY is not recognised.</p>
+      <p>It searches for the fixed beginnings of keys from GitHub, GitLab, Slack, Google, AWS and others, for private key blocks, and for sign-in tokens. It also finds values of 8 or more characters written like password=value or token: value. Other forms stay as they are.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/secret_redactor.rs" rel="noopener"><code>core/src/secret_redactor.rs</code></a> · <code>scan_prefixed</code>, <code>scan_pem</code>, <code>scan_jwt</code>, <code>scan_assignments</code></p>
     </li>
     <li class="viz-step" data-node="Mask" data-kind="run">
@@ -995,7 +995,7 @@
     </li>
     <li class="viz-step" data-node="Editor" data-kind="show">
       <h3 class="viz-step-title">4. The editor shows what extensions report <span class="viz-kind viz-kind-show">Shows</span></h3>
-      <p>The window reloads and connects to the server. Save first: unsaved text is lost without a question. A file you open now has an address on the server, so extensions can check it. The editor library, taken from VS Code, draws the marks. The IDE has no list of all problems. Alt+click adds a cursor, also without any of this.</p>
+      <p>The window reloads and connects to the server. Save your files first. A file you open now has an address on the server, so extensions can check it. The editor library, taken from VS Code, draws the marks. The IDE has no list of all problems. Alt+click adds a cursor, also without any of this.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/Editor.tsx" rel="noopener"><code>app/src/components/Editor.tsx</code></a> · <code>uriFor</code>, <code>nodeHost</code>, <code>multiCursorModifier</code></p>
     </li>
   </ol>
@@ -1199,7 +1199,7 @@
 
 <section class="viz-panel" id="flow-tls-pin-verifier" data-viz-flow="tls-pin-verifier" data-viz-cat="gateway">
   <div class="viz-head"><h2>42. Pin the certificate authority a gateway must use</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Off until you switch it on</span></span></div>
-  <p>Before your key goes to a gateway over https, the app checks the gateway&#39;s certificate. You can pin a certificate authority, so that only certificates it signed are accepted for that gateway. Fingerprints in the public gateway list are read but not compared with the real certificate yet.</p>
+  <p>Before your key goes to a gateway over https, the app checks the gateway&#39;s certificate. You can pin a certificate authority, so that only certificates it signed are accepted for that gateway.</p>
   <p class="viz-status-note">The certificate check is always on for https. Pinning starts when you press Pin CA in the Gateways view, when you add this computer&#39;s gateway from its setup folder, or when you import settings that hold a pin.</p>
   <ol class="viz-steps" data-viz-steps data-zone-a="App window" data-zone-b="Rust core" data-zone-c="Back in the app">
     <li class="viz-step" data-node="Pin CA button" data-kind="input">
@@ -1433,7 +1433,7 @@
     </li>
     <li class="viz-step" data-node="Put files back" data-kind="store">
       <h3 class="viz-step-title">2. One call would put the text back <span class="viz-kind viz-kind-store">Stores</span></h3>
-      <p>Each copied file is compared with the file on disk. The same text is left alone, a different text is replaced by the copy, and a missing file is made again if its folder still exists. This also replaces edits you made yourself after the copy. Only a change that happens during the restore is noticed and left as it is.</p>
+      <p>Each copied file is compared with the file on disk. The same text is left alone, a different text is replaced by the copy, and a missing file is made again if its folder still exists. A change that happens during the restore is noticed and left as it is.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/mission_snapshot.rs" rel="noopener"><code>core/src/mission_snapshot.rs</code></a> · <code>restore</code>, <code>RestoreReport</code></p>
     </li>
     <li class="viz-step" data-node="New files" data-kind="show">
