@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ffe03f9c6850c36d60c1cbd40b4dfafe101e7dd6e438dacc6e29decaf618b258",
+   "size": 1883
+  },
+  "command.txt": {
+   "sha256": "b815c7bdb170c4b63f6182eb6c43a5759890445f467ca967dd315a730b87ea91",
+   "size": 232
+  },
+  "environment.md": {
+   "sha256": "ac9763e5371801f1785700d3eaacddbb2e430e89a6c421141790134ef448c6c9",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "b0b16e15a827906ab1fcce0b1cf518180d54ca59e217c9f71219adf97e42e8a5",
+   "size": 7894
+  },
+  "results/summary.txt": {
+   "sha256": "0a11574f7bb94888723a18244a4cf10bb10037f6676537b997acfeb094511459",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "47317b4e173dbe6f54c981f15f44428cfc557ec8338c9a3638edf2fdeb3847c9",
+  "run_id": "2026-12-22_133045Z_site_92d0f97"
+ },
+ "run": {
+  "area": "site",
+  "branch_or_pr": "claude/project-thread-y2fgpw",
+  "collected_utc": "",
+  "commit": "362212e5b4fbea67fb04bab4ca5aba873da7d76c",
+  "count_unit": "",
+  "date_utc": "2026-12-22T14:10:51Z",
+  "dirty": false,
+  "duration_s": 0.7,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_141051Z_site_362212e",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 36,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "thread: update all project sites and visual labs",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Site: roadmap page from the plan files, goal totals removed, private name rule (36 tests) plus site checks",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

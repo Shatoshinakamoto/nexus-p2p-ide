@@ -2,6 +2,26 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-22 - Public site: no more totals of generated idea lists, and no private repository names
+
+### Changed
+- The Roadmap page of the public site is now written from `docs/ROADMAP.md`, the hybrid plan and the index of test
+  runs when the site is built ([features/site-roadmap-page.md](features/site-roadmap-page.md)). The hand-typed page
+  showed totals of the generated idea lists ("1,652,200 goals", "Verified & Released"). The audit note of 2026-12-19 at
+  the top of those lists says that "verified" there only means that the rows were counted. The totals are also gone
+  from the home page and the footer.
+
+### Security
+- Pages and data files of the public site no longer name a private NEXUS repository. The shared file
+  `site/tools/ecosystem.mjs` has a new function `hidePrivate()`; the builder writes every page through it, and the
+  site check fails when such a name is left ([files/site-ecosystem.md](files/site-ecosystem.md)). The documents in
+  the repository are unchanged.
+
+### Added
+- `site/tools/ecosystem.test.mjs`: 8 tests of the shared cross-site rules (all spellings, paths, anchors, a long
+  hostile text, and a stand-in site that breaks each rule).
+  Run: [2026-12-22_141051Z_site_362212e](../HistoryTest/runs/2026-12-22_141051Z_site_362212e/RUN.md)
+
 ## 2026-12-22 - FocusQueue planning rows corrected; the owner's licence decision in the ideas plan (FQK)
 
 ### Fixed
