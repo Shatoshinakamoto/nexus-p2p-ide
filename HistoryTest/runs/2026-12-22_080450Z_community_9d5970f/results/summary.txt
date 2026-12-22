@@ -1,0 +1,11 @@
+id: 2026-12-22_080450Z_community_9d5970f
+verdict: pass
+verdict_reason: not recorded
+passed: 716
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 9d5970f6df8e9bf28bd8c1aca1f77a2246929a81
+machine: cloud
