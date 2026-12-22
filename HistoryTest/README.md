@@ -152,9 +152,12 @@ This repository started on 2026-11-17; every run since then is here.
 | Date (UTC) | Area | Commit | Verdict | Run |
 |---|---|---|---|---|
 | 2026-12-22 11:57:40 | docs | `c926435` | pass | [Docs checks after adding the FocusQueue and Kairos-IDE concepts plan (FQK)](runs/2026-12-22_115740Z_docs_c926435/RUN.md) |
+| 2026-12-22 11:50:10 | site | `74ec0ce` | pass | [Site checks after merging main into the site branch](runs/2026-12-22_115010Z_site_74ec0ce/RUN.md) |
 | 2026-12-22 11:41:28 | tools-mender | `00bab48` | pass | [Conflict mender: first real use, merging origin/main (3 new commits) into the branch that adds the mender](runs/2026-12-22_114128Z_tools-mender_00bab48/RUN.md) |
 | 2026-12-22 11:39:59 | tools-mender | `dbbf92f` | pass | [Conflict mender: the new CI step (25 tests, then the marker check)](runs/2026-12-22_113959Z_tools-mender_dbbf92f/RUN.md) |
 | 2026-12-22 11:31:24 | ide-app | `9f08eb7` | pass | [Full ci.yml replay: worktree removal safety, long paths, empty-commit checkpoint, A2A panel width](runs/2026-12-22_113124Z_ide-app_9f08eb7/RUN.md) |
+| 2026-12-22 11:11:45 | site | `1113f5b` | partial | [Audit of the 60 visuals on the site: all draw, 31 named source files do not exist](runs/2026-12-22_111145Z_site_1113f5b/RUN.md) |
+| 2026-12-22 11:11:25 | site | `1113f5b` | pass | [Site checks after linking the NEXUS sites from one list](runs/2026-12-22_111125Z_site_1113f5b/RUN.md) |
 | 2026-12-22 10:04:26 | ide-app | `c3bb91d` | pass | [Full ci.yml replay after the rebase onto repository memory (SHP-5): rewind and fork (SHP-9, IDE half)](runs/2026-12-22_100426Z_ide-app_c3bb91d/RUN.md) |
 | 2026-12-22 10:00:56 | ide-app | `8fac7e8` | pass | [Full ci.yml replay: rewind and fork in Agent chat (SHP-9, IDE half)](runs/2026-12-22_100056Z_ide-app_8fac7e8/RUN.md) |
 | 2026-12-22 09:59:36 | ide-app | `d59a3d8` | pass | [Full ci.yml replay: repository memory shared by all worktrees (SHP-5)](runs/2026-12-22_095936Z_ide-app_d59a3d8/RUN.md) |

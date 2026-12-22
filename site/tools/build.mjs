@@ -10,11 +10,16 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadEcosystem, ecoBar, ecoFooter, ecoTable, ecoCredits } from './ecosystem.mjs';
 
 const SITE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO_DIR = join(SITE_DIR, '..');
 const REPO = 'https://github.com/Shatoshinakamoto/nexus-p2p-ide';
 const SITE_ORIGIN = 'https://nexus-p2p-ide-docs.vercel.app';
+
+/** The shared list of public NEXUS sites (validated on load); this site's id in it is `ide`. */
+const ECO = loadEcosystem();
+const ECO_ID = 'ide';
 
 const NAV = [
   { title: 'Overview', url: 'index.html', match: 'home' },
@@ -43,6 +48,18 @@ const SHOTS = [
 function rootOf(url) {
   const depth = url.split('/').length - 1;
   return depth === 0 ? '' : '../'.repeat(depth);
+}
+
+
+/**
+ * Put every table that is not already inside a `.table-wrap` into one, so a wide table scrolls sideways inside
+ * its own box on a phone instead of making the whole page wider than the screen.
+ * @param {string} html a rendered page body
+ * @returns {string} the same body with bare tables wrapped
+ * Security: only adds a fixed wrapper element; no page text is interpreted (CWE-79 not affected).
+ */
+function wrapTables(html) {
+  return html.replace(/(<div class="table-wrap">\s*)?<table\b[\s\S]*?<\/table>/g, (m, pre) => (pre ? m : `<div class="table-wrap">${m}</div>`));
 }
 
 function renderPage({ url, title, description, section, body }) {
@@ -81,10 +98,11 @@ function renderPage({ url, title, description, section, body }) {
     </div>
   </div>
 </header>
+${ecoBar(ECO, ECO_ID, root)}
 <div class="shell">
 <main id="main" class="main">
 <article class="content prose">
-${body}
+${wrapTables(body)}
 </article>
 </main>
 </div>
@@ -94,7 +112,7 @@ ${body}
       <p>A local-first agentic code editor (Rust + Tauri + React + Monaco) powered by the NEXUS P2P Network and NEXUS Engine. Diff-before-write review, sandboxed test runs, and Open VSX extensions. Licensed Apache-2.0.</p>
       <p class="foot-meta">This site is static: no cookies, no third-party requests, and strict Content-Security-Policy.</p></div>
     <div class="foot-col"><p class="foot-h">IDE Docs</p><a href="${root}docs/index.html">Architecture &amp; Docs</a><a href="${root}tutorials/index.html">Tutorials</a><a href="${root}examples/index.html">Examples</a><a href="${root}visuals/index.html">Interactive Visuals</a><a href="${root}gallery/index.html">Real Screenshots</a><a href="${root}roadmap/index.html">Roadmap (1,652,200 goals)</a><a href="${root}credits/index.html">Credits &amp; licences</a></div>
-    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">NEXUS Database (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">NEXUS Database (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">NEXUS P2P Network (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">NEXUS P2P Network (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+    ${ecoFooter(ECO, ECO_ID)}
   </div>
 </footer>
 <script type="module" src="${root}assets/ide-visuals.js"></script>
@@ -138,16 +156,8 @@ npm run tauri dev     # launch desktop IDE
 npm test &amp;&amp; npm run build</code></pre>
 
 <h2>The NEXUS Ecosystem</h2>
-<table>
-  <thead><tr><th>Repository</th><th>Live Docs (Vercel)</th><th>GitHub Source</th><th>Licence</th></tr></thead>
-  <tbody>
-    <tr><td><strong>NEXUS Engine</strong></td><td><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">nexus-engine-docs-sigma.vercel.app</a></td><td><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">Shatoshinakamoto/nexus-engine</a></td><td>MIT OR Apache-2.0</td></tr>
-    <tr><td><strong>NEXUS Database</strong></td><td><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">nexus-database-docs.vercel.app</a></td><td><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">Shatoshinakamoto/nexus-database</a></td><td>MIT OR Apache-2.0</td></tr>
-    <tr><td><strong>NEXUS P2P Network</strong></td><td><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">p2p-ai-docs.vercel.app</a></td><td><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">Shatoshinakamoto/nexus-p2p-network</a></td><td>Apache-2.0</td></tr>
-    <tr><td><strong>NEXUS P2P IDE</strong></td><td><a href="index.html">nexus-p2p-ide-docs.vercel.app</a></td><td><a rel="noopener noreferrer" href="${REPO}">Shatoshinakamoto/nexus-p2p-ide</a></td><td>Apache-2.0</td></tr>
-    <tr><td><strong>NEXUS P2P Private</strong></td><td>Private repository</td><td><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">Shatoshinakamoto/nexus-p2p-private</a></td><td>Private</td></tr>
-  </tbody>
-</table>
+<p>NEXUS P2P IDE is the editor of the NEXUS family. Each sister project has its own documentation site with its own visual lab, tutorials and roadmap, and its own public repository. The table is built from one shared file, so all four sites show the same links.</p>
+${ecoTable(ECO, ECO_ID, '')}
 
 <h2>Universal Expansion &amp; Release Status</h2>
 <p><strong>1,652,200 Universal Expansion goals</strong> tracked in <code>nexus-p2p-ide</code> (<strong>8,261,000</strong> across the 5-repo ecosystem), backed by <strong>229 passing <code>p2p-ide-core</code> tests</strong>, 0 <code>clippy -D warnings</code> lints, typed Tauri commands (<code>uacl_policy_*</code>, <code>jarvis_assistant_*</code>, <code>bandwidth_fit_advise</code>), and live RFC 5389 UDP STUN framing. <a href="roadmap/index.html">View the full Roadmap &amp; Audit Receipt &rarr;</a></p>
@@ -759,16 +769,7 @@ ${SHOTS.map((s) => `  <figure class="shot-card"><img src="../screenshots/${s.fil
 </table>
 
 <h2>NEXUS Ecosystem Credits &amp; Live Sites</h2>
-<table>
-  <thead><tr><th>Repository</th><th>Live Docs (Vercel)</th><th>Credits &amp; Source</th></tr></thead>
-  <tbody>
-    <tr><td><strong>NEXUS Engine</strong></td><td><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">nexus-engine-docs-sigma.vercel.app</a></td><td><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/learn/credits.html">Credits on Engine Docs</a> · <a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></td></tr>
-    <tr><td><strong>NEXUS P2P Network</strong></td><td><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">p2p-ai-docs.vercel.app</a></td><td><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/learn/credits.html">Credits on P2P Docs</a> · <a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></td></tr>
-    <tr><td><strong>NEXUS Database</strong></td><td><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">nexus-database-docs.vercel.app</a></td><td><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/learn/credits.html">Credits on Database Docs</a> · <a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></td></tr>
-    <tr><td><strong>NEXUS P2P IDE</strong></td><td><a href="../index.html">nexus-p2p-ide-docs.vercel.app</a></td><td><a rel="noopener noreferrer" href="${REPO}/blob/main/CREDITS.md">CREDITS.md on GitHub</a> · <a rel="noopener noreferrer" href="${REPO}">GitHub</a></td></tr>
-    <tr><td><strong>NEXUS P2P Private</strong></td><td>Private repository</td><td><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">GitHub</a></td></tr>
-  </tbody>
-</table>
+${ecoCredits(ECO, ECO_ID, '../')}
 `,
   },
   {
