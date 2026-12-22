@@ -79,6 +79,13 @@ jobs:
         run: |
           python3 -I -m unittest discover -s scripts -p test_npm_audit_gate.py
           python3 -I scripts/npm_audit_gate.py app
+      # SECURITY: a merge that left conflict markers in a tracked text file fails here, before it can reach a
+      # release (plan row LTX-X1, docs/commands/mend-conflicts.md; NIST SP 800-53 CM-3). The tool's own tests run
+      # first. Read-only, Python standard library and git only.
+      - name: No merge conflict markers in tracked files
+        run: |
+          python3 -I -m unittest discover -s scripts -p test_mend_conflicts.py
+          python3 -I scripts/mend_conflicts.py --check
       - name: cargo audit (RustSec advisory database)
         run: |
           cargo install cargo-audit --locked --version 0.22.1
