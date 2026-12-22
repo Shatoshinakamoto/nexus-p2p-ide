@@ -89,6 +89,8 @@ struct Env {
     table: PathBuf,
     io: Arc<Mutex<()>>,
     pending: Pending,
+    /// Paths announced as plans (SHP-4).
+    told: std::cell::RefCell<Vec<String>>,
 }
 
 impl Env {
@@ -101,7 +103,7 @@ impl Env {
         std::fs::write(dir.join("ws/src/a.py"), "one\n").unwrap();
         let ws = Workspace::open(&dir.join("ws")).unwrap();
         let table = table_path(&dir.join("data"), ws.root());
-        Env { dir, ws, table, io: Arc::new(Mutex::new(())), pending: Pending::default() }
+        Env { dir, ws, table, io: Arc::new(Mutex::new(())), pending: Pending::default(), told: Default::default() }
     }
 
     fn locks(&self, holder: &str) -> TurnLocks {
@@ -137,6 +139,7 @@ impl Env {
             pending: &mut self.pending,
             history: &history,
             locks: &locks,
+            announce: Some(&|rel| self.told.borrow_mut().push(rel.to_string())),
             runner: None,
             extra: None,
         };
@@ -172,6 +175,7 @@ fn a_turn_is_reserved_then_settled_and_the_limit_stops_the_next_one_before_dispa
         .unwrap()
         .unwrap();
     assert_eq!((end.steps, end.pending), (2, 1));
+    assert_eq!(*e.told.borrow(), ["src/a.py"], "SHP-4: the proposed path is announced");
     assert_eq!(left_while_running, Some(0), "reserved while it runs");
     {
         let l = b.lock().unwrap();
@@ -286,6 +290,7 @@ fn another_agents_path_is_refused_with_a_reason_the_model_sees() {
     .unwrap();
     assert_eq!(oks, [("src/a.py".into(), false), ("src/new.py".into(), false), ("free.py".to_string(), true)]);
     assert_eq!(e.pending.files.keys().collect::<Vec<_>>(), ["free.py"]);
+    assert_eq!(*e.told.borrow(), ["free.py"], "SHP-4: a refused path is not announced");
     let seen = seen.lock().unwrap();
     let told = seen[1]["messages"].as_array().unwrap().last().unwrap()["content"].as_str().unwrap().to_string();
     assert!(told.starts_with("error:") && told.contains("agent:bob"), "{told}");

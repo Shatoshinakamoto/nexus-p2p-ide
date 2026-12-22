@@ -472,6 +472,41 @@ export const checkpointAutoGet = () => call<boolean>("checkpoint_auto_get");
 /** The person's switch for automatic checkpoints in the open folder; returns the new setting. */
 export const checkpointAutoSet = (on: boolean) => call<boolean>("checkpoint_auto_set", { on });
 
+// ---- Agent worktrees (SHP-3): src-tauri/src/worktrees.rs, docs/features/agent-worktrees.md
+
+/** One worktree the app made for an agent. `missing`: its folder is gone; `damaged`: it is something else now. */
+export interface AgentWorktree { id: string; agent: string; branch: string; created_ms: number; state: "ready" | "missing" | "damaged"; current: boolean }
+/** What removing a worktree would lose (names and commit texts are untrusted: render as text). Lists are cut, totals are not. */
+export interface WorktreeReport {
+  id: string; branch: string; changed: string[]; changed_total: number; ignored: string[]; ignored_total: number;
+  commits: ScmCommit[]; commits_total: number; loose_total: number; token: string;
+}
+export const agentWorktreesList = () => call<AgentWorktree[]>("agent_worktrees_list");
+/** Makes a worktree on a new branch (`agent/<agent>` when branch is null). */
+export const agentWorktreeCreate = (agent: string, branch: string | null) => call<AgentWorktree>("agent_worktree_create", { agent, branch });
+/** Opens a worktree (null: the main folder) as the current folder. */
+export const agentWorktreeOpen = (id: string | null) => call<WorkspaceInfo>("agent_worktree_open", { id });
+export const agentWorktreeReport = (id: string) => call<WorktreeReport>("agent_worktree_report", { id });
+/** Removes a worktree. The person's command only: call it from the second click, with the token of the report shown.
+ * Resolves to whether the branch was deleted too. */
+export const agentWorktreeRemove = (id: string, token: string, deleteBranch: boolean) => call<boolean>("agent_worktree_remove", { id, token, deleteBranch });
+
+// ---- Overlap reports (SHP-4): src-tauri/src/overlap.rs, docs/features/overlap-reports.md
+// Holder ids, folder names, paths and symbols are written by other agents (untrusted): render them as text only (CWE-79).
+
+/** One announced plan ("" is the whole folder). */
+export interface Plan { holder: string; tree: string; tree_name: string; path: string; symbol: string | null; announced_ms: number }
+/** `mine`: this window's person (`person`) or chat agent; `clash`: how another's plan overlaps one of this window's. */
+export interface PlanView extends Plan { mine: boolean; person: boolean; here: boolean; clash: "path" | "symbol" | null }
+/** Another's plan that overlaps the staged file `path`. */
+export interface OverlapHit { path: string; kind: "path" | "symbol"; other: Plan }
+export const overlapList = () => call<PlanView[]>("overlap_list");
+export const overlapAnnounce = (path: string, symbol: string | null) => call<void>("overlap_announce", { path, symbol });
+export const overlapWithdraw = (path: string, symbol: string | null) => call<void>("overlap_withdraw", { path, symbol });
+/** Drops every plan of one announcer: call it from the second click. */
+export const overlapClear = (holder: string, tree: string) => call<void>("overlap_clear", { holder, tree });
+export const overlapStaged = () => call<OverlapHit[]>("overlap_staged");
+
 // ---- Agent path locks (SHP-1): src-tauri/src/locks.rs, docs/features/agent-path-locks.md
 // Holder ids, paths and reasons are written by agents (untrusted): render them as text only (CWE-79).
 

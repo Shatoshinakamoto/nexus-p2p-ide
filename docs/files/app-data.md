@@ -197,11 +197,14 @@ Security: folders the IDE makes here are 0700 on Unix. The publisher key is not 
 only `nexus-share` reads it. A changed package is no longer shown or listed, because its manifest and signature are
 checked on every read (CWE-345).
 
-## checkpoint-auto/ and agent-locks/ (SHP-1, SHP-2)
+## checkpoint-auto/, agent-locks/, agent-worktrees/ and overlap-plans/ (SHP-1 to SHP-4)
 
 | Path | Contents |
 |---|---|
 | `checkpoint-auto/<folder key>` | The text `on` when the person switched automatic checkpoints on for that folder; no file means off. Deleting it switches them off ([features/turn-checkpoints.md](../features/turn-checkpoints.md)) |
 | `agent-locks/<folder key>.json` | The folder's agent path locks ([features/agent-path-locks.md](../features/agent-path-locks.md)). Safe to delete: only lock state is lost |
+| `agent-worktrees/<repository key>/<id>/` | An agent's checkout of a repository ([features/agent-worktrees.md](../features/agent-worktrees.md)). **It can hold work that is nowhere else**: finish it in the app, do not delete it by hand |
+| `agent-worktrees/<repository key>/<id>.json` | The app's record of having made it (id, agent, branch, start commit, time). Without it the app never removes the checkout |
+| `overlap-plans/<repository key>/<announcer key>.json` | Announced plans ([features/overlap-reports.md](../features/overlap-reports.md)). Safe to delete: only hints are lost |
 
-The folder key is a hash of the folder's path, so no path text is stored in a file name.
+The folder key is a hash of the folder's path and the repository key one of the repository's common Git folder, so no path text is stored in a file name.

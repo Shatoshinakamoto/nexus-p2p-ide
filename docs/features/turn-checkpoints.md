@@ -153,8 +153,8 @@ The person's own `git` (found on an absolute PATH entry outside the open folder)
 * The 50-per-branch limit counts automatic ones too, but beyond 10 they are pruned before the person's own checkpoints.
 * While an automatic checkpoint runs, a stage, commit or restore pressed at that moment says git is still busy.
 * On a large repository the start checkpoint can miss its 10 seconds; take one by hand before the turn.
-* Needs at least one commit (`NoHead` otherwise) and a `.git` folder at the workspace root (no worktree/submodule
-  roots yet).
+* Needs at least one commit (`NoHead` otherwise) and a repository at the workspace root: its own `.git` folder or, since
+  2026-12-22, a linked worktree ([agent-worktrees.md](agent-worktrees.md)). Submodule roots are not supported.
 * Staging state is not restored; ignored files are never touched; empty folders left by removed files remain.
 * A restore moves the branch back; commits made after the checkpoint stay reachable from the safety
   checkpoint and the reflog.

@@ -48,6 +48,9 @@ pub struct TurnCall<'a, 's, 'r, 'x> {
     pub pending: &'a mut Pending,
     pub history: &'a [Msg],
     pub locks: &'a TurnLocks,
+    /// Told each path the turn is about to propose a change to (SHP-4 plans, `overlap.rs`). A hint for others: it cannot
+    /// refuse anything.
+    pub announce: Option<&'a dyn Fn(&str)>,
     pub runner: Option<&'s mut RunFn<'r>>,
     pub extra: Option<&'s mut ExtraFn<'x>>,
 }
@@ -140,20 +143,28 @@ impl<'a> BudgetTurn<'a> {
                 }
                 r
             };
-            let locks = call.locks;
-            let mut guard = |rel: &str| match locks.claim(rel) {
-                WriteClaim::Granted => Ok(()),
-                WriteClaim::Held(by) => {
-                    audit("agent-lock", "write_refused");
-                    Err(format!(
+            let (locks, announce) = (call.locks, call.announce);
+            let mut guard = |rel: &str| {
+                let claim = locks.claim(rel);
+                if !matches!(claim, WriteClaim::Held(_)) {
+                    if let Some(tell) = announce {
+                        tell(rel);
+                    }
+                }
+                match claim {
+                    WriteClaim::Granted => Ok(()),
+                    WriteClaim::Held(by) => {
+                        audit("agent-lock", "write_refused");
+                        Err(format!(
                         "another agent ({}) is working on this file, so no change was proposed; work on something else \
                          or tell the user",
                         names(&by)
                     ))
-                }
-                WriteClaim::Unavailable => {
-                    audit("agent-lock", "unavailable");
-                    Ok(())
+                    }
+                    WriteClaim::Unavailable => {
+                        audit("agent-lock", "unavailable");
+                        Ok(())
+                    }
                 }
             };
             let seams = Seams { runner: call.runner, extra: call.extra, guard: Some(&mut guard) };

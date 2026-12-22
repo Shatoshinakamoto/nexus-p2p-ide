@@ -19,6 +19,21 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
   file. Neither was in the safety checkpoint, so the content was lost.
 
 
+## 2026-12-22 - Agent worktrees and overlap reports (SHP-3, SHP-4)
+### Added
+- Source Control > **Agent worktrees**: a separate checkout and branch for an agent in the app's data folder; open it, go
+  back, finish it after a report of what would be lost (`core/src/agent_worktrees.rs`, shell
+  `app/src-tauri/src/worktrees.rs`). [features/agent-worktrees.md](features/agent-worktrees.md).
+- Source Control > **Plans in this repository** and a check of staged files against other agents' plans; the chat agent
+  announces the paths it proposes (`core/src/overlap.rs`, shell `app/src-tauri/src/overlap.rs`).
+  [features/overlap-reports.md](features/overlap-reports.md).
+- Source control, checkpoints and agent commits work when the open folder is a linked Git worktree.
+- 10 shell commands, 12 integration tests, 13 ui-smoke checks.
+### Fixed
+- The commit message box no longer shrinks to a line when the Source Control view is longer than the window.
+### Security
+- A `.git` folder with a `commondir` file could hide program-running settings from the check; it is refused (CWE-829).
+
 ## 2026-12-22 - Checkpoint labels in a narrow side bar
 ### Fixed
 - Source Control > Checkpoints: a checkpoint's label has its own line. Beside the date and buttons it could shrink to

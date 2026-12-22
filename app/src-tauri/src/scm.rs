@@ -21,7 +21,7 @@ use serde::Serialize;
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::State;
 
-fn workspace(state: &State<AppState>) -> Result<Workspace, String> {
+pub(crate) fn workspace(state: &State<AppState>) -> Result<Workspace, String> {
     state
         .workspace
         .lock()
@@ -35,15 +35,17 @@ fn msg(e: ScmError) -> String {
 }
 
 /// Runs a git call off the UI thread.
-async fn blocking<T: Send + 'static>(f: impl FnOnce() -> Result<T, String> + Send + 'static) -> Result<T, String> {
+pub(crate) async fn blocking<T: Send + 'static>(
+    f: impl FnOnce() -> Result<T, String> + Send + 'static,
+) -> Result<T, String> {
     tauri::async_runtime::spawn_blocking(f).await.map_err(|_| "internal error".to_string())?
 }
 
 /// Holds the one-write-at-a-time flag until dropped.
-struct Busy<'a>(&'a AtomicBool);
+pub(crate) struct Busy<'a>(&'a AtomicBool);
 
 impl<'a> Busy<'a> {
-    fn take(flag: &'a AtomicBool) -> Result<Busy<'a>, String> {
+    pub(crate) fn take(flag: &'a AtomicBool) -> Result<Busy<'a>, String> {
         if flag.swap(true, Ordering::SeqCst) {
             return Err("git is still busy with the last step".into());
         }

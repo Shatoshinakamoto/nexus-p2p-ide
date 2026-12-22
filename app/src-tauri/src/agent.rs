@@ -132,6 +132,8 @@ pub async fn agent_send(
     let decision = state.run_decision.clone();
     // SHP-1: this turn's path locks; dropped (released) with the worker closure below however the turn ends.
     let locks = crate::locks::turn_locks(&app, &state, ws.root(), "ide-chat")?;
+    // SHP-4: `None` in a folder that is not a repository, or that source control refuses.
+    let plans = crate::overlap::plans(&app, &state, &ws, "ide-chat").ok();
     let sync_busy = state.sync_busy.clone();
     // SECURITY: one turn at a time per window, shared with plain chat (CWE-400).
     if state.chat_busy.swap(true, Ordering::SeqCst) {
@@ -222,11 +224,18 @@ pub async fn agent_send(
         };
         let has_nexus = !nexus_map.is_empty();
         // The core claims a path lock before each proposed change, releases the locks and settles the budget turn.
+        // SHP-4: the paths it proposes to change are announced to agents in this repository's other worktrees.
+        let tell = |rel: &str| {
+            if plans.as_ref().is_some_and(|p| p.announce(rel, None).is_err()) {
+                audit("overlap", "unavailable");
+            }
+        };
         let call = TurnCall {
             ws: &ws,
             pending: &mut pending,
             history: &messages,
             locks: &locks,
+            announce: Some(&tell),
             runner: if has_runner { Some(&mut run) } else { None },
             extra: if has_nexus { Some(&mut nexus) } else { None },
         };
@@ -313,6 +322,10 @@ pub fn change_reject(app: AppHandle, state: State<AppState>, rel: String) -> Res
         audit("change", "rejected");
         let left = p.files.len();
         drop(p);
+        // SHP-4: a rejected change is no longer a plan.
+        if let Ok(plans) = crate::overlap::plans(&app, &state, &ws, "ide-chat") {
+            let _ = plans.withdraw(&rel, None);
+        }
         review_done(&app, ws, left);
     }
     Ok(())

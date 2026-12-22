@@ -19,6 +19,8 @@ pub mod agent;
 pub mod agent_locks;
 /// One Agent chat turn with its budget and path locks around it (SHP-1, SHP-14).
 pub mod agent_turn;
+/// SHP-3: one Git worktree and branch per agent, under the app's data folder; checked removal.
+pub mod agent_worktrees;
 /// Tamper-evident SHA-256 hash chain for the IDE activity audit trail (NIST AU-9/AU-10).
 pub mod audit_chain;
 /// Bandwidth-over-capacity fit advisor (Video 26oVpZpUFmg).
@@ -69,6 +71,8 @@ pub mod mission_snapshot;
 pub mod nexus;
 pub mod nexus_node;
 pub mod node_host;
+/// SHP-4: announced plans (path, optional symbol) of agents and the person, shared by a repository's worktrees; hints.
+pub mod overlap;
 /// Polyglot zero-port-forwarding P2P, open-source LAN dev mesh & TandemForge Dreaming/Autopilot gate.
 pub mod polyglot_lan_and_autopilot;
 pub mod precommit_secret_scan;

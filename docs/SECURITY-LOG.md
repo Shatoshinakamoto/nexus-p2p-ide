@@ -2,6 +2,24 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-22 — Settings check could be bypassed with a `commondir` file; linked worktrees allowed (plan SHP-3)
+- **Type:** patch and hardening
+- **CVE / CWE / advisory:** none (first-party); CWE-829, CWE-94, CWE-346, CWE-59
+- **Severity:** no CVSS assigned. Staging a file or taking a checkpoint in a prepared folder made git run a program named in the hidden settings (reproduced with git 2.43.0; needs the person to open that folder; found in our own review, not known to be exploited). KEV: no.
+- **Affected:** `core/src/scm.rs` (`Repo::open`), and with it source control, checkpoints and agent commits, in earlier versions.
+- **What changed:** git reads its settings from where `.git/commondir` points, but the check read `.git/config` only. A `.git` folder with a `commondir` file is now refused. A `.git` *file* (linked worktree) is accepted only when the link holds in both directions; then the common folder's `config` and any `config.worktree` are checked. `extensions.worktreeConfig` stays refused, submodule roots too.
+- **Why it is secure now:** the files checked are the files git reads, and a folder cannot attach itself to another repository. Accepted risk: check and use are separate steps, as before (CWE-367); formal compliance needs an assessment.
+- **Verification:** `core/tests/agent_worktrees.rs` (`the_settings_check_covers_…`, `a_folder_cannot_attach_itself_…`); redirect confirmed with git 2.43.0. `@RUNP@`.
+
+## 2026-12-22 — Agent worktrees and overlap reports (plan SHP-3, SHP-4)
+- **Type:** hardening (new features with their own controls)
+- **CVE / CWE / advisory:** none (first-party). CWE-22/CWE-59/CWE-73 (folder computed from a recorded id, never a link, never a path from the webview), CWE-367 / NIST CP-9 (removal bound to the report shown), CWE-78/CWE-88/CWE-20 (argument lists, allow-listed names), CWE-918 (no LFS fetch), CWE-400 (caps), CWE-502/CWE-79 (plan files checked on load, shown as text), CWE-117/CWE-532 (fixed audit words).
+- **Severity:** no CVSS (new features, no known vulnerability).
+- **Affected:** `core/src/{agent_worktrees,overlap,agent_turn,scm}.rs`, `app/src-tauri/src/{worktrees,overlap,agent,scm,main}.rs`, `app/src/components/{WorktreesSection,OverlapSection,SourceControlView,Editor}.tsx`, `app/src/App.tsx`, `app/src/ipc.ts`.
+- **What changed:** see `docs/features/agent-worktrees.md` and `docs/features/overlap-reports.md`.
+- **Why it is secure now:** the app removes only checkouts it recorded making, and only after the person saw what would be lost. Accepted risks: plans are hints that any program of the same user can change; edits hidden from `git status` and a worktree open in another window are not detected. Formal compliance needs an assessment.
+- **Verification:** `@RUNP@`; no dependency changed, so the supply-chain job was not run.
+
 ## 2026-12-22 — Likely secrets stay out of checkpoints; restore never loses an unsaved file (plan SHP-2)
 - **Type:** patch and hardening
 - **CVE / CWE / advisory:** none (first-party). CWE-538/CWE-312 (secrets copied into the local Git object database), CWE-367 (git gets an explicit file list; the person's answer is a list of names), CWE-22/CWE-59 (removals through the workspace handle), CWE-117 (names recorded as JSON), CWE-400 (names capped). NIST CP-9, CP-10, CM-7, SI-7.

@@ -29,7 +29,7 @@ sequenceDiagram
   participant C as core scm.rs
   participant G as git (installed)
   V->>S: scm_status
-  S->>C: Repo::open (check .git/config) then status
+  S->>C: Repo::open (check the repository's settings) then status
   C->>G: git -C root -c core.hooksPath=NUL ... status --porcelain=v2 -z
   G-->>C: entries
   C-->>V: branch, files (each path checked)
@@ -43,8 +43,9 @@ sequenceDiagram
 * **git** is the person's own installation, found on PATH. The IDE adds no git library.
 * **Repository check.** Every command first reads `.git/config` and refuses the repository if it sets something that
   makes git run a program or read other files during these commands (see section 3). The folder must be the top of
-  the repository and hold a real `.git` folder (worktrees and submodules, where `.git` is a file, are not supported
-  yet).
+  the repository: it holds a real `.git` folder, or the `.git` file of a linked worktree whose link holds in both
+  directions ([agent-worktrees.md](agent-worktrees.md)). The check then reads the common folder's `config` and any
+  `config.worktree`; a `.git` folder with a `commondir` file is refused. Submodule folders are not supported.
 * **Status** uses `git status --porcelain=v2 -z --branch --no-renames --untracked-files=all` (machine format, no
   quoting). Each reported path is checked with the workspace's own path rules; a name the IDE would refuse
   elsewhere, anything in `.git`, and submodules are listed but get no actions.
@@ -96,7 +97,7 @@ lucide-react (already pinned). cargo audit and npm audit on 2026-11-17 (run link
 ## 6. Limitations and known risks
 
 * No fetch, pull, push, branch switching, discard or merge-conflict tools yet; use a terminal or another git client.
-* Worktrees and submodules (where `.git` is a file) are not supported; submodule entries are listed without actions.
+* Submodule folders cannot be opened as the repository; submodule entries are listed without actions.
 * Some repositories are refused on purpose (a local filter other than git-lfs, signing settings, includes). The
   message says so; the person can still use git outside the IDE.
 * Git itself is trusted: a compromised git installation is out of scope.

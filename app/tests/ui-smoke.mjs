@@ -178,6 +178,12 @@ const fake = () => {
     files: [{ rel: "src/orders.py", index: ".", work: "M", conflict: false, untracked: false, actionable: true },
       { rel: "<img src=x onerror=window.__xss5=1>.md", index: ".", work: "?", conflict: false, untracked: true, actionable: true }] };
   window.__scm = scm; // lets a check change what the fake repository holds
+  // SHP-3: agent worktrees of the fake repository; the report's names and commit texts are hostile.
+  const wts = { items: [], open: null, token: "t".repeat(64) };
+  const wtView = () => wts.items.map((w) => ({ ...w, current: w.id === wts.open }));
+  // SHP-4: plans of this window's person and of an agent in another worktree (hostile text), and the staged check.
+  const evilTree = "<img src=x onerror=window.__xss_ov=1>";
+  const plans = [{ holder: "agent:ann", tree: "0123456789abcdef", tree_name: evilTree, path: "src", symbol: null, announced_ms: 1760000000000, mine: false, person: false, here: false, clash: null }];
   // SHP-1: the open folder's agent lock table (holders and paths written by agents: untrusted text).
   const locks = { idle_ttl_ms: 900000, now_ms: 1760000000000,
     leases: [{ holder: "agent:chat-1", path: "src/<img src=x onerror=window.__xss_lock=1>.py", turn_scoped: true, reason: "fix <b>orders</b>", granted_ms: 1760000000000 - 720000, renewed_ms: 1760000000000 - 30000 },
@@ -416,6 +422,32 @@ exports.activate = async (ctx) => {
         case "checkpoint_auto_get": return scm.cpAuto === true;
         case "checkpoint_auto_set": if (typeof args.on !== "boolean") throw "bad args"; scm.cpAuto = args.on; return scm.cpAuto;
         case "checkpoint_diff": return "diff --git a/src/orders.py b/src/orders.py\n-<img src=x onerror=\"window.__xss_cp=1\">\n";
+        case "agent_worktrees_list": return wtView();
+        case "agent_worktree_create": {
+          if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$/.test(args.agent)) throw "use 1 to 40 letters, digits, dots, dashes or underscores for the agent's name, starting with a letter or digit";
+          const w = { id: `${args.agent}-0000000${wts.items.length}`, agent: args.agent, branch: args.branch ?? `agent/${args.agent}`, created_ms: 1760000000000, state: "ready", current: false };
+          wts.items.push(w); return w;
+        }
+        case "agent_worktree_open": wts.open = args.id; return { name: args.id ?? "shop-api" };
+        case "agent_worktree_report": {
+          const w = wts.items.find((x) => x.id === args.id);
+          if (!w) throw "this app did not make that worktree";
+          return { id: w.id, branch: w.branch, changed: ["<img src=x onerror=window.__xss_wt=1>.py"], changed_total: 60, ignored: [".env"], ignored_total: 1,
+            commits: [{ id: "abc1234", subject: "<b>only here</b>", author: "a", time: 1 }], commits_total: 1, loose_total: 0, token: wts.token };
+        }
+        case "agent_worktree_remove":
+          if (args.token !== wts.token) throw "it holds work that would be lost, or it changed since you looked; look again";
+          wts.items = wts.items.filter((w) => w.id !== args.id); return args.deleteBranch;
+        case "overlap_list": return JSON.parse(JSON.stringify(plans));
+        case "overlap_announce": {
+          if (args.path.includes("..")) throw "write a plain path inside this folder";
+          plans.unshift({ holder: "person:w1", tree: "fedcba9876543210", tree_name: "shop-api", path: args.path, symbol: args.symbol, announced_ms: 1760000000000, mine: true, person: true, here: true, clash: null });
+          const other = plans.find((p) => p.holder === "agent:ann"); if (other && args.path.startsWith("src/")) other.clash = "path";
+          return null;
+        }
+        case "overlap_withdraw": plans.splice(plans.findIndex((p) => p.person && p.path === args.path && p.symbol === args.symbol), 1); return null;
+        case "overlap_clear": for (let i = plans.length - 1; i >= 0; i--) if (plans[i].holder === args.holder && plans[i].tree === args.tree) plans.splice(i, 1); return null;
+        case "overlap_staged": return [...scm.staged].filter((r) => r.startsWith("src/")).flatMap((r) => plans.filter((p) => !p.mine).map((p) => ({ path: r, kind: "path", other: { holder: p.holder, tree: p.tree, tree_name: p.tree_name, path: p.path, symbol: p.symbol, announced_ms: p.announced_ms } })));
         case "agent_locks_list": return JSON.parse(JSON.stringify(locks));
         case "agent_lock_force_unlock": {
           if (!Array.isArray(args.paths) || args.paths.length === 0 || args.paths.some((x) => x.includes(".."))) throw "That path is not a plain path inside the checkout.";
@@ -826,13 +858,35 @@ try {
   await page.getByText("left: last commit · right: on disk (view only)").waitFor();
   check("a file's diff against the last commit is view-only (no Accept or Reject)", (await page.getByRole("button", { name: "Accept and save" }).count()) === 0);
   await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
+  // SHP-4: the staged check says who else plans that file, as text, and Commit stays usable.
+  const ovBox = page.getByRole("region", { name: "Overlaps" });
+  await ovBox.getByRole("list", { name: "Staged overlaps" }).getByText("agent:ann").waitFor();
+  const ovText = await ovBox.getByRole("list", { name: "Staged overlaps" }).innerText();
+  check("SHP-4 staged files that another agent plans to touch are reported as text", /src\/orders\.py: agent:ann in <img src=x onerror/.test(ovText) && (await page.evaluate(() => window.__xss_ov)) === undefined, ovText.slice(0, 120));
   await page.getByLabel("Commit message").fill("Fix orders <b>now</b>");
+  check("SHP-4 an overlap never disables Commit", await page.getByRole("button", { name: /^Commit 1 staged/ }).isEnabled());
   await page.getByRole("button", { name: /^Commit 1 staged/ }).click();
   await page.getByRole("region", { name: "History" }).getByText("abc1234").waitFor();
   const commitCall = (await page.evaluate(() => window.__calls)).find((c) => c.cmd === "scm_commit");
   check("Commit sends the message and the history shows it as text", commitCall?.args.message === "Fix orders <b>now</b>" && /Fix orders <b>now<\/b>/.test(await page.getByRole("region", { name: "History" }).innerText()));
   await page.getByRole("region", { name: "Staged changes" }).getByText("Staged (0)").waitFor();
   check("after the commit the message box is empty and Staged is empty", (await page.getByLabel("Commit message").inputValue()) === "");
+  await ovBox.getByRole("list", { name: "Staged overlaps" }).waitFor({ state: "detached" });
+  // SHP-4: announce, see the clash, withdraw; drop another's plans with a second click.
+  await ovBox.getByText(/^Plans in this repository/).click();
+  await ovBox.getByLabel("Planned path").fill("src/orders.py");
+  await ovBox.getByLabel("Planned symbol (optional)").fill("orders");
+  await ovBox.getByRole("button", { name: "Announce" }).click();
+  await ovBox.getByText("same path as yours").waitFor();
+  const annCall = (await page.evaluate(() => window.__calls)).find((c) => c.cmd === "overlap_announce");
+  check("SHP-4 Announce sends path and symbol, and another's overlapping plan is marked", annCall?.args.path === "src/orders.py" && annCall.args.symbol === "orders");
+  await ovBox.getByRole("button", { name: "Withdraw src/orders.py · orders" }).click();
+  await ovBox.getByText("you", { exact: true }).waitFor({ state: "detached" });
+  await ovBox.getByRole("button", { name: "Drop plans of agent:ann" }).click();
+  check("SHP-4 dropping another's plans needs a second click", (await page.evaluate(() => window.__calls)).every((c) => c.cmd !== "overlap_clear"));
+  await ovBox.getByRole("button", { name: "Yes, drop all its plans" }).click();
+  await ovBox.getByText("Plans in this repository (0)").waitFor();
+  check("SHP-4 withdraw and drop empty the list", true);
   // SHP-2 turn checkpoints in Source Control.
   const cpAuto = page.getByRole("checkbox", { name: "Take checkpoints automatically around agent turns" });
   await cpAuto.waitFor();
@@ -880,6 +934,47 @@ try {
   await cpAsk.getByRole("button", { name: "Include them" }).click();
   await cpRegion.getByText(/Includes likely secrets: \.env/).waitFor();
   check("included: exactly the files that were shown are sent", JSON.stringify((await cpCreates())[2]?.args.include) === JSON.stringify([".env", "k/<img src=x onerror='window.__xss_cps=1'>.pem"]));
+
+  // SHP-3 agent worktrees in Source Control.
+  const wtBox = page.getByRole("region", { name: "Agent worktrees" });
+  await wtBox.getByLabel("Agent name").fill("--force");
+  await wtBox.getByRole("button", { name: "New worktree" }).click();
+  await page.getByText(/use 1 to 40 letters/).waitFor();
+  check("SHP-3 a refused agent name says why and makes nothing", (await wtBox.getByRole("listitem").count()) === 0);
+  await wtBox.getByLabel("Agent name").fill("builder");
+  await wtBox.getByRole("button", { name: "New worktree" }).click();
+  await wtBox.getByText("builder · agent/builder").waitFor();
+  const wtCall = (await page.evaluate(() => window.__calls)).filter((c) => c.cmd === "agent_worktree_create").at(-1);
+  check("SHP-3 New worktree sends the name and lists its branch", wtCall?.args.agent === "builder" && wtCall.args.branch === null);
+  await wtBox.getByRole("button", { name: "Open worktree of builder" }).click();
+  await page.locator("header").getByText("builder-00000000").waitFor();
+  await page.getByRole("button", { name: "Source control", exact: true }).click();
+  await wtBox.getByText("open now").waitFor();
+  check("SHP-3 the open worktree cannot be finished, only left", (await wtBox.getByRole("button", { name: /^Finish/ }).count()) === 0);
+  await wtBox.getByRole("button", { name: "Back to main folder" }).click();
+  await page.locator("header").getByText("shop-api").waitFor();
+  check("SHP-3 a worktree opens as the current folder by id and the way back is null", JSON.stringify((await page.evaluate(() => window.__calls)).filter((c) => c.cmd === "agent_worktree_open").map((c) => c.args.id)) === JSON.stringify(["builder-00000000", null]));
+  // Opening a folder closes the files: with unsaved edits a worktree is not opened. (The tree is folded again here.)
+  await page.getByRole("navigation", { name: "Files" }).getByText("src").click();
+  await page.getByRole("navigation", { name: "Files" }).getByText("server.py").click();
+  await page.locator(".monaco-editor .view-lines").first().click();
+  await page.keyboard.type("x");
+  await page.getByRole("button", { name: "Source control", exact: true }).click();
+  await wtBox.getByRole("button", { name: "Open worktree of builder" }).click();
+  await page.getByText("save or close your changed files first").waitFor();
+  check("SHP-3 a worktree is not opened over unsaved edits", (await page.evaluate(() => window.__calls)).filter((c) => c.cmd === "agent_worktree_open").length === 2);
+  await page.locator(".monaco-editor .view-lines").first().click();
+  await page.keyboard.press("Control+Z");
+  await wtBox.getByRole("button", { name: "Finish worktree of builder" }).click();
+  const wtReport = wtBox.getByRole("group", { name: "Before removing" });
+  await wtReport.waitFor();
+  const wtText = await wtReport.innerText();
+  check("SHP-3 Finish first shows what would be lost, as text", /onerror/.test(wtText) && /\(60\)/.test(wtText) && /and 59 more/.test(wtText) && /\.env/.test(wtText) && /<b>only here<\/b>/.test(wtText) && (await page.evaluate(() => window.__xss_wt)) === undefined, wtText.replace(/\s+/g, " ").slice(0, 160));
+  check("SHP-3 nothing is removed by the first click and the branch is kept by default", (await page.evaluate(() => window.__calls)).every((c) => c.cmd !== "agent_worktree_remove") && !(await wtReport.getByRole("checkbox").isChecked()));
+  await wtReport.getByRole("button", { name: "Yes, remove" }).click();
+  await wtBox.getByText("Agent worktrees (0)").waitFor();
+  const rmCall = (await page.evaluate(() => window.__calls)).find((c) => c.cmd === "agent_worktree_remove");
+  check("SHP-3 the second click sends the shown report's token and keeps the branch", rmCall?.args.token === "t".repeat(64) && rmCall.args.deleteBranch === false);
 
   // The Extensions view (phase I6a) is tested in full near the end; here it only has to open with an empty list.
   await page.getByRole("button", { name: "Extensions", exact: true }).click();

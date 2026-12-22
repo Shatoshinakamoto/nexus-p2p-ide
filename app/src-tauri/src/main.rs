@@ -5,12 +5,14 @@
 //! Purpose: opens the window and exposes typed commands to the webview: pick a workspace folder, show its name,
 //! list a folder, read a file, save a file and search (here), plus the gateway and chat commands in `net.rs`, the
 //! chat tools in `agent.rs` and the Missions view in `missions.rs`; agent path locks (`locks.rs`, SHP-1), review
-//! notes (`review.rs`, SHP-6) and the chat task budget (`budget.rs`, SHP-14).
+//! notes (`review.rs`, SHP-6), the chat task budget (`budget.rs`, SHP-14), agent worktrees (`worktrees.rs`, SHP-3) and
+//! overlap reports (`overlap.rs`, SHP-4).
 //! All file and network work is done by p2p-ide-core.
 //!
 //! Trust boundaries: the webview is untrusted input to every command (it renders file contents and, later, model
 //! output). The folder itself is chosen by the person in the OS folder picker, never typed by the webview, so a
-//! compromised page cannot point the IDE at another folder (CWE-73, NIST AC-6).
+//! compromised page cannot point the IDE at another folder (CWE-73, NIST AC-6). The one other way is an agent worktree the
+//! app made itself, named by its id, and back from it to the repository's main folder (SHP-3).
 //!
 //! Security controls:
 //!   * No plugin permissions for the webview; the dialog plugin is called from Rust only (capabilities/default.json).
@@ -39,11 +41,13 @@ mod locks;
 mod missions;
 mod net;
 mod nodehost;
+mod overlap;
 mod review;
 mod run;
 mod scm;
 mod settings_io;
 mod uacl_jarvis;
+mod worktrees;
 
 use p2p_ide_core::{FileText, Listing, SearchResult, Workspace, WsError};
 use serde::Serialize;
@@ -128,6 +132,24 @@ fn with_ws<T>(state: &State<AppState>, f: impl FnOnce(&Workspace) -> Result<T, W
     f(ws).map_err(refuse)
 }
 
+/// Opens `path` as the workspace: ends what belonged to the folder open before and drops its pending changes, notes and
+/// budget. Shared by the folder picker and by agent worktrees (worktrees.rs, SHP-3).
+///
+/// Security: `path` comes from the OS picker or from the app's own worktree records, never from the webview (CWE-73).
+fn open_workspace(state: &State<AppState>, path: &std::path::Path) -> Result<WorkspaceInfo, String> {
+    let ws = Workspace::open(path).map_err(refuse)?;
+    // SECURITY: the Node extension host serves one folder; opening another ends it (phase I6c, CWE-829).
+    nodehost::stop_all();
+    let info = WorkspaceInfo { name: ws.name() };
+    // SECURITY: pending agent changes belong to the folder they were proposed in; never carry them over.
+    p2p_ide_core::agent_turn::switch_folder(&state.workspace, &state.pending, ws)?;
+    // SECURITY: review notes and the task budget belong to the folder they were made for (SHP-6, SHP-14).
+    *state.review.lock().map_err(|_| "internal error".to_string())? = p2p_ide_core::review_notes::Review::new();
+    *state.budget.lock().map_err(|_| "internal error".to_string())? = None;
+    audit("workspace", "opened");
+    Ok(info)
+}
+
 /// Shows the OS folder picker and opens the chosen folder as the workspace.
 ///
 /// Returns the folder's name, or `None` when the person cancels.
@@ -141,17 +163,7 @@ async fn pick_folder(app: tauri::AppHandle, state: State<'_, AppState>) -> Resul
         return Ok(None);
     };
     let path = picked.into_path().map_err(|_| WsError::BadRoot.message().to_string())?;
-    let ws = Workspace::open(&path).map_err(refuse)?;
-    // SECURITY: the Node extension host serves one folder; opening another ends it (phase I6c, CWE-829).
-    nodehost::stop_all();
-    let info = WorkspaceInfo { name: ws.name() };
-    // SECURITY: pending agent changes belong to the folder they were proposed in; never carry them over.
-    p2p_ide_core::agent_turn::switch_folder(&state.workspace, &state.pending, ws)?;
-    // SECURITY: review notes and the task budget belong to the folder they were made for (SHP-6, SHP-14).
-    *state.review.lock().map_err(|_| "internal error".to_string())? = p2p_ide_core::review_notes::Review::new();
-    *state.budget.lock().map_err(|_| "internal error".to_string())? = None;
-    audit("workspace", "opened");
-    Ok(Some(info))
+    Ok(Some(open_workspace(&state, &path)?))
 }
 
 /// The open workspace's name, or `None`.
@@ -307,6 +319,16 @@ fn main() {
             checkpoints::checkpoint_restore,
             checkpoints::checkpoint_auto_get,
             checkpoints::checkpoint_auto_set,
+            worktrees::agent_worktrees_list,
+            worktrees::agent_worktree_create,
+            worktrees::agent_worktree_open,
+            worktrees::agent_worktree_report,
+            worktrees::agent_worktree_remove,
+            overlap::overlap_list,
+            overlap::overlap_announce,
+            overlap::overlap_withdraw,
+            overlap::overlap_clear,
+            overlap::overlap_staged,
             locks::agent_locks_list,
             locks::agent_lock_force_unlock,
             review::review_notes_list,

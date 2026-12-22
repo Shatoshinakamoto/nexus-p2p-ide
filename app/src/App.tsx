@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { Blocks, Boxes, Share2, FlaskConical, KanbanSquare, Files, FolderOpen, GitBranch, MessageSquare, Network, Rocket, Search, ServerCog, Waypoints } from "lucide-react";
-import { gatewaysList, pickFolder, workspaceInfo, type GatewayList, type ScmDiff, type Switches, type WorkspaceInfo } from "./ipc.ts";
+import { agentWorktreeOpen, gatewaysList, pickFolder, workspaceInfo, type GatewayList, type ScmDiff, type Switches, type WorkspaceInfo } from "./ipc.ts";
 import { SourceControlView } from "./components/SourceControlView.tsx";
 import { RunView } from "./components/RunView.tsx";
 import { MissionsView } from "./components/MissionsView.tsx";
@@ -92,18 +92,26 @@ export function App() {
   const onCursor = useCallback((line: number, col: number, language: string) => setCursor({ line, col, language }), []);
   const onActive = useCallback((rel: string | null) => setActiveRel(rel), []);
 
+  const folderOpened = (info: WorkspaceInfo) => {
+    editor.current?.reset();
+    setReview(null);
+    setScmDiffView(null);
+    setWs(info);
+    setWsGen((g) => g + 1);
+    setView("explorer");
+    setNotice(`Opened ${info.name}`);
+  };
+
+  // SHP-3: an agent worktree (null: the repository's main folder). One click opens it, so unsaved edits are kept first.
+  const openWorktree = async (id: string | null) => {
+    if (editor.current?.hasUnsaved()) throw new Error("save or close your changed files first");
+    folderOpened(await agentWorktreeOpen(id));
+  };
+
   const openFolder = async () => {
     try {
       const info = await pickFolder();
-      if (info) {
-        editor.current?.reset();
-        setReview(null);
-        setScmDiffView(null);
-        setWs(info);
-        setWsGen((g) => g + 1);
-        setView("explorer");
-        setNotice(`Opened ${info.name}`);
-      }
+      if (info) folderOpened(info);
     } catch (e) {
       setNotice((e as Error).message);
     }
@@ -122,7 +130,7 @@ export function App() {
       case "search":
         return ws ? <SearchView onOpenAt={(rel, line) => void editor.current?.open(rel, line)} onError={onNotice} /> : <p className="px-3 text-ide-dim">Open a folder to search it.</p>;
       case "scm":
-        return ws ? <SourceControlView refreshTick={changesTick} onNotice={onNotice} onDiff={onScmDiff} /> : <p className="px-3 text-ide-dim">Open a folder to see its source control.</p>;
+        return ws ? <SourceControlView refreshTick={changesTick} onNotice={onNotice} onDiff={onScmDiff} onOpenWorktree={openWorktree} /> : <p className="px-3 text-ide-dim">Open a folder to see its source control.</p>;
       case "run":
         // RunView stays mounted below while a folder is open (so a run in progress and its result survive switching).
         return ws ? null : <p className="px-3 text-ide-dim">Open a folder to run its tests.</p>;
