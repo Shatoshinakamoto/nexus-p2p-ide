@@ -3,6 +3,11 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-22 - Minimum benchmark score per agent role (roadmap)
+### Changed
+- Owner ask 2026-12-22 (choose a model or peer by a minimum score on a named benchmark): pointer page
+  `docs/roadmap/NETWORK-BENCHMARK-SCORING.md` gains row NBS-51 (floor per agent role, scores in the model picker). Docs only.
+
 ## 2026-12-22 - A2A: adopt agents from a NEXUS hub's directory (A2A-4a, IDE side)
 ### Added
 - Outside agents (A2A) panel: **Adopt from a NEXUS hub's directory** lists the members of an allow-listed hub's signed

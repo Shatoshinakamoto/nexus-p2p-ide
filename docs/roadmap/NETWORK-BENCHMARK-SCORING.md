@@ -11,6 +11,7 @@ Score, and published scores of other models are imported with citations.
 | Id | Task | Builds on |
 |---|---|---|
 | NBS-29 | Benchmark results block in the IDE community panel: universal score, type and axis scores with provenance badges and citations, comparison to the closest models, "versus base" for fine-tunes, LoRA adapters and quantisations | NBS-25 (engine), CSH-23 |
+| NBS-51 | Open (owner ask 2026-12-22: choose a model or peer by a minimum score on a named benchmark, measured on the computer that runs it; engine plan section 8.9). A floor per agent role (planner, coder, reviewer) in settings, and scores in the model picker. The network side exists: request field `requirements.min_score` and tier floors in nexus-p2p-network (NBS-45) | NBS-45 (network), NBS-29 |
 
 ## Security notes (planned controls)
 
