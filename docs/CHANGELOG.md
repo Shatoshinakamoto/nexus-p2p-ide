@@ -3,6 +3,17 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-22 - Sheprd concepts: review notes (SHP-6) and task budgets (SHP-14)
+### Added
+- `core/src/review_notes.rs`: numbered line and file notes on an agent's changes, built into one prompt (`path:line`,
+  fenced quoted line, note); later sends carry only new or edited notes; a batch for a busy agent can be withdrawn;
+  never delivered to an agent asking the person. [features/review-notes.md](features/review-notes.md).
+- `core/src/budgets.rs`: turn/token/second budgets with one root ledger; a turn is reserved before dispatch and
+  returned if delivery is refused; pause on reach; only the person extends or resumes; helper agents share the ledger.
+  [features/task-budgets.md](features/task-budgets.md).
+### Security
+- OWASP LLM01/CWE-74, CWE-22/20/117/190/400/770, NIST AC-3/AC-6; see `SECURITY-LOG.md`.
+
 ## 2026-12-21 - Plan: omasheet concepts (OMS)
 ### Added
 - [roadmap/OMASHEET-CONCEPTS.md](roadmap/OMASHEET-CONCEPTS.md): this repo's rows of the omasheet concepts plan (ideas from omasheet, MIT, no code copied); full

@@ -1,0 +1,75 @@
+# Task budgets with one root ledger (SHP-14)
+
+Plan: [roadmap/SHEPRD-CONCEPTS-PLAN.md](../roadmap/SHEPRD-CONCEPTS-PLAN.md) row SHP-14. Code: `core/src/budgets.rs`.
+Idea credited to Sheprd's budgets (Apache-2.0, behaviour read from its docs, no code copied; see `CREDITS.md`).
+
+## 1. Overview
+
+The person gives an agent task a budget of **turns**, **tokens** and/or **seconds**. When a limit is reached the task
+pauses and asks to extend or stop. Helper agents the task starts spend from the **same** ledger, so delegation cannot
+multiply the spend.
+
+## 2. How it works
+
+```mermaid
+sequenceDiagram
+  participant Shell
+  participant Ledger
+  Shell->>Ledger: reserve(agent)   (before the prompt is sent)
+  alt limit already reached
+    Ledger-->>Shell: Exhausted(axis), task paused
+  else delivery refused (busy, asking person, pane closed)
+    Shell->>Ledger: release(agent)  (turn given back)
+  else turn ran
+    Shell->>Ledger: settle(agent, tokens, seconds)
+    Ledger-->>Shell: Some(axis) if a limit is now reached -> paused
+  end
+```
+
+* Open reservations count as spent turns, so parallel helpers cannot overshoot the turn limit.
+* `extend(Person, more)` adds to limited axes (unlimited stays unlimited) and does not resume by itself;
+  `resume(Person)` is refused while a limit is still reached. `pause()` is open to anyone.
+* `add_child(parent, child)` registers a helper; depth at most 4, at most 64 helpers per root.
+
+## 3. How it is secure
+
+| Threat | Control | Reference |
+|---|---|---|
+| Runaway agent spend | Limits checked before dispatch; pause on reach | CWE-400, CWE-770 |
+| Agent raises its own limit | `extend`/`resume` need `Actor::Person` (the shell sets it only for the person's own clicks) | NIST AC-6, AC-3 |
+| Fan-out through helpers | One shared ledger; depth and helper caps | CWE-770 |
+| Counter overflow | Saturating arithmetic | CWE-190 |
+| Bad helper ids | `[A-Za-z0-9._:-]{1,64}` allow-list | CWE-20 |
+
+## 4. How to use it
+
+```rust
+use p2p_ide_core::budgets::{Actor, Ledger, Limits};
+let mut l = Ledger::new(Limits { turns: Some(20), tokens: Some(200_000), seconds: None });
+l.reserve("root")?;               // before sending a prompt
+l.settle("root", 1_850, 12)?;     // after the turn: tokens, seconds
+l.add_child("root", "helper-1")?; // helpers share the ledger
+l.extend(Actor::Person, Limits { turns: Some(10), ..Default::default() })?;
+```
+
+## 5. Dependencies
+
+None new (std, serde).
+
+## 6. Limitations & known risks
+
+* Token counts come from the model client; a backend that reports none only counts turns and seconds.
+* A turn already running is not cut off when it crosses a limit; the task pauses after it.
+* Webview controls are the next step (plan row stays `[~]`).
+
+## 7. Troubleshooting
+
+| Message | Meaning |
+|---|---|
+| "The task used all its turns. Extend the budget or stop." | Extend, then resume |
+| "Only you can change a budget." | An agent tried to extend or resume |
+| "That agent already has a turn waiting." | Settle or release the open reservation first |
+
+## 8. Test evidence
+
+`core/src/budgets.rs` tests (5). Run folder: see the 2026-12-22 `ide-core` run in `HistoryTest/`.

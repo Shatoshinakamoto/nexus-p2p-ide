@@ -21,6 +21,8 @@ pub mod agent_locks;
 pub mod audit_chain;
 /// Bandwidth-over-capacity fit advisor (Video 26oVpZpUFmg).
 pub mod bandwidth_fit_advisor;
+/// SHP-14: task budgets (turns, tokens, seconds) with one root ledger shared by delegated child agents.
+pub mod budgets;
 pub mod chats;
 /// SHP-2: turn checkpoints of the open repository as hidden Git refs (capture, list, diff, restore).
 pub mod checkpoints;
@@ -66,6 +68,8 @@ pub mod polyglot_lan_and_autopilot;
 pub mod precommit_secret_scan;
 pub mod profile;
 pub mod projects;
+/// SHP-6: line-anchored review notes on an agent's changes, sent to the agent as one prompt (new or edited only).
+pub mod review_notes;
 pub mod routing;
 pub mod routing_pages;
 pub mod runner;

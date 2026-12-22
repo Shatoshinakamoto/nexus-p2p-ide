@@ -2,6 +2,15 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-22 — Review notes and task budgets (plan SHP-6, SHP-14)
+- **Type:** hardening (new controls for agent review prompts and agent resource use)
+- **CVE / CWE / advisory:** none (first-party). OWASP LLM01 / CWE-74 (quoted file lines flattened and fenced with a fence longer than any backtick run, labelled as file text), CWE-22/CWE-73 (note paths allow-listed), CWE-20/CWE-117 (control characters dropped, ids allow-listed), CWE-400/CWE-770 (note, prompt, helper-count and depth caps; budgets checked before dispatch), CWE-190 (saturating counters). NIST AC-3 (review batches never typed into an agent asking the person), AC-6 (only the person extends or resumes a budget).
+- **Severity:** no CVSS (new feature, no known vulnerability).
+- **Affected:** `core/src/review_notes.rs`, `core/src/budgets.rs`, `core/src/lib.rs`.
+- **What changed:** see `docs/features/review-notes.md` and `docs/features/task-budgets.md`.
+- **Why it is secure now:** untrusted file text cannot break out of its block in the review prompt, and agents can spend a budget but never raise it. The fence does not stop a model from being persuaded by quoted text; tool calls keep their approvals. Formal compliance needs an assessment.
+- **Verification:** core CI replay (fmt, clippy -D warnings, test --locked): lib 447 passed, 0 failed; 10 new tests. Run folder in `HistoryTest/runs/` dated 2026-12-22 (area `ide-core`).
+
 ## 2026-12-21 — Agent path locks and turn checkpoints (plan SHP-1, SHP-2)
 - **Type:** hardening (new controls against lost updates between agents and for recovery of agent turns)
 - **CVE / CWE / advisory:** none (first-party). CWE-362/CWE-367 (claims + `may_write` before agent writes; checkpoint capture never writes the person's index), CWE-833 (a wait that would close a wait-for cycle is refused), CWE-22/CWE-20/CWE-59 (path and id allow-lists; restore removals through the cap-std root handle, links never followed), CWE-88/CWE-117 (labels and branch text only on git's stdin, flattened and capped), CWE-829/CWE-78 (git with hooks, fsmonitor, protocols, ext diff and textconv off; risky `.git/config` refused), CWE-400 (claim, lease, waiter, table-size and untracked-file caps), CWE-377 (CSPRNG temp index names), CWE-502 (persisted lock table re-validated). NIST AC-3 (only the person can force unlock), AU-2 (lock events), CP-9/CP-10 (checkpoint and safety checkpoint before restore).
