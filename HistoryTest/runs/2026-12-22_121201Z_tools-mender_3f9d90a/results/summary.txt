@@ -1,0 +1,11 @@
+id: 2026-12-22_121201Z_tools-mender_3f9d90a
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 30
+failed: 0
+skipped: 0
+count_unit: not recorded
+exit_code: 0
+duration_s: 3.8
+commit: 3f9d90aac32e159bd4f50f83073985ba6d726492
+machine: cloud

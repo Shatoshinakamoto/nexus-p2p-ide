@@ -10,6 +10,8 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
   paired by their heading line, so that case reads "1 edited, 0 removed". Replaying the real merge with the
   fixed tool gives the same file as before. A whitespace edit against a real edit of the same entry is now
   refused as "both sides changed the entry" (before: "one side removed"). Three new tests (28 in all).
+- Run: [mender fix](../HistoryTest/runs/2026-12-22_121201Z_tools-mender_3f9d90a/RUN.md): 28 of 28 tests pass,
+  0 files with conflict markers, and the replay of the real merge gives "1 edited, 0 removed" and the same file.
 
 ## 2026-12-22 - LTX concepts plan: row LTX-E31 (copy refreshed)
 
