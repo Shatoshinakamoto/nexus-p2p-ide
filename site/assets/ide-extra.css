@@ -72,7 +72,7 @@
 }
 .viz-filter-btn[aria-pressed="true"] {
   background: var(--accent, #38bdf8);
-  color: #0b0f17;
+  color: var(--accent-ink, #0b0f17);
   border-color: var(--accent, #38bdf8);
 }
 .viz-search-wrap {
@@ -237,7 +237,7 @@ html[data-theme="light"] .viz-node-title {
 }
 .viz-stage-btn[aria-pressed="true"] {
   background: var(--accent, #38bdf8);
-  color: #0b0f17;
+  color: var(--accent-ink, #0b0f17);
   border-color: var(--accent, #38bdf8);
 }
 .viz-auto-btn {
@@ -385,3 +385,7 @@ html[data-theme="light"] .viz-node-title {
     margin-left: 0;
   }
 }
+
+/* Light theme: the green of finished steps is darker, so the small text keeps a contrast of at least 4.5 to 1. */
+html[data-theme="light"] .viz-node-done .viz-node-step { fill: #15803d; }
+html[data-theme="light"] .viz-auto-btn[aria-pressed="true"] { border-color: #15803d; color: #15803d; }

@@ -9,14 +9,13 @@ most panels repeated the same four generic steps. Since then a panel is a **flow
 a source file of this repository and the names in it that do the work. The site build and the site checker refuse a
 flow that names a file or a name that is not there.
 
-Today 1 flow(s) are written from the code. 59 older illustration(s) are still listed in `site/tools/flows-legacy.json`. They were written before this format, were never checked against the code, and are shown with the label "Not checked against the code". Each one is rewritten as a flow file or removed. The file is deleted when none is left.
+Today 56 flow(s) are written from the code. No older illustration is left. `site/tools/flows-legacy.json` is gone and the checker runs in strict mode.
 
 ## 2. How it works
 
 ```mermaid
 flowchart LR
   A[site/tools/flows/ID.json] --> B[flows.mjs: validate]
-  L[flows-legacy.json] --> B
   B --> C[build.mjs: write visuals/index.html]
   B --> D[check.mjs and check-flows.mjs: cited files and names exist]
   C --> E[ide-visuals.js: draws the diagram from the page]
@@ -25,15 +24,14 @@ flowchart LR
 - `site/tools/flows/<id>.json`: one flow. Format and every entry: [files/site-visual-flows.md](../files/site-visual-flows.md).
 - `site/tools/flows.mjs`: the rules. `validateFlow` checks shape, vocabulary, length and wording.
   `checkFlowSources` opens each cited file and looks for each cited name as a whole word. `flowPanelHtml` and
-  `flowsPageHtml` write the page markup. `pageFlows` returns the flows in page order: flow files first, then older
-  illustrations that have no file.
+  `flowsPageHtml` write the page markup. `pageFlows` returns the flows in page order.
 - `site/tools/build.mjs`: stops with exit code 1 when a flow file is malformed, otherwise writes the page. Each
   panel is plain HTML: a heading, the status, and an ordered list of the four steps with a link to each source file.
   The page reads completely with JavaScript off.
 - `site/assets/ide-visuals.js`: reads that list and draws the diagram (left to right on a wide screen, top to bottom
   below 640 px), the step buttons, "Play the steps", the group filter and the text filter. It holds no flow text.
 - `site/tools/check.mjs`: runs `checkFlows` on every site check and confirms that the built page holds every flow.
-  `FLOWS_STRICT` is `false` while older illustrations remain; set it to `true` when the last one is gone.
+  `FLOWS_STRICT` is `true` since 2026-12-22: an illustration that was never checked against the code fails the check.
 - `site/tools/check-flows.mjs`: the same check from the command line: [commands/site-check-flows.md](../commands/site-check-flows.md).
 
 A step has a kind from a fixed list (`input`, `check`, `refuse`, `ask`, `store`, `run`, `send`, `show`). The kind is
@@ -66,7 +64,7 @@ Add or change a visual:
 4. `node --test site/tools/flows.test.mjs`
 5. Add the row to [files/site-visual-flows.md](../files/site-visual-flows.md) and open a pull request.
 
-Remove a visual: delete its flow file (and its entry in `flows-legacy.json` if it has one), rebuild, and remove its
+Remove a visual: delete its flow file, rebuild, and remove its
 row from the files page.
 
 ## 5. Dependencies
@@ -80,7 +78,7 @@ third-party version to check for CVEs. Checked 2026-12-22.
   source and read against it a second time before it is merged.
 - A cited name is matched as a whole word anywhere in the file, including in a comment.
 - A flow has exactly four steps and three boundary boxes (step 1, steps 2 and 3, step 4).
-- 59 older illustration(s) are still listed in `site/tools/flows-legacy.json`. They were written before this format, were never checked against the code, and are shown with the label "Not checked against the code". Each one is rewritten as a flow file or removed. The file is deleted when none is left.
+- No older illustration is left. `site/tools/flows-legacy.json` is gone and the checker runs in strict mode.
 - No visual shows a measurement.
 
 ## 7. Troubleshooting
@@ -96,3 +94,4 @@ third-party version to check for CVEs. Checked 2026-12-22.
 ## 8. Test evidence
 
 - [`HistoryTest/runs/2026-12-22_133045Z_site_92d0f97`](../../HistoryTest/runs/2026-12-22_133045Z_site_92d0f97/RUN.md)
+- [`HistoryTest/runs/2026-12-22_145626Z_site_bc397e9`](../../HistoryTest/runs/2026-12-22_145626Z_site_bc397e9/RUN.md)

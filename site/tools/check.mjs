@@ -70,9 +70,9 @@ for (const p of eco.problems) {
 }
 
 // Visuals page: a flow may only cite code that exists. SECURITY: the page must not describe code that is not there
-// (CWE-1104, NIST SA-11). FLOWS_STRICT also fails on an older illustration that was never checked; it turns true
-// when the last one is rewritten or removed.
-const FLOWS_STRICT = false;
+// (CWE-1104, NIST SA-11). FLOWS_STRICT also fails on an illustration that was never checked against the code. The
+// last of the older ones was rewritten or removed on 2026-12-22, so it stays true.
+const FLOWS_STRICT = true;
 {
   const res = checkFlows({ siteDir: SITE_DIR, repoDir: resolve(SITE_DIR, '..'), strict: FLOWS_STRICT });
   for (const p of res.problems) {

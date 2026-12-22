@@ -1,0 +1,44 @@
+{
+  "id": "licence-policy-badge",
+  "order": 36,
+  "title": "Model licence shown, licence refusals explained",
+  "summary": "The gateway, not the IDE, refuses a model because of its licence. The IDE can show the licences your project accepts, explains a licence refusal in plain words and names the licence of the model that answered.",
+  "cat": "gateway",
+  "status": "on",
+  "statusNote": "No switch in the IDE. The licence label appears only when the gateway sends licence data (GATEWAY_LICENCE_RECEIPTS there, on by default) and knows the model's licence.",
+  "zones": ["Missions view", "Rust core", "Chat panel"],
+  "stages": [
+    {
+      "node": "Accepted licences",
+      "title": "You can look up what the project accepts",
+      "body": "In Missions, with the folder linked to a gateway project, you press Show under Allowed model licences. The panel lists the accepted licences and says if unknown ones are refused. It is read only, and you can skip this step. The list belongs to the project. A message in Agent chat does not name the project or send this list.",
+      "kind": "input",
+      "path": "app/src/components/ProjectLicencePanel.tsx",
+      "symbols": ["ProjectLicencePanel", "projectLicence", "load"]
+    },
+    {
+      "node": "Refusal reason",
+      "title": "A licence refusal gets a clear reason",
+      "body": "When the gateway refuses a chat message because of a licence, it sends a short code. The IDE looks for the code in its own table and shows a sentence that explains it and suggests what to do. A code that is not in the table gives a general error. The gateway's own message text is not shown.",
+      "kind": "check",
+      "path": "core/src/licence.rs",
+      "symbols": ["refusal", "CODES"]
+    },
+    {
+      "node": "Licence data",
+      "title": "The licence sent with an answer is checked",
+      "body": "With an answer, the gateway can send the model's licence as an SPDX name, a standard short name such as Apache-2.0, and its duties, such as attribution. The IDE accepts only letters, digits and a few signs, with a length limit. A licence name in any other form is dropped.",
+      "kind": "check",
+      "path": "core/src/licence.rs",
+      "symbols": ["receipt_from", "receipt", "spdx_ok"]
+    },
+    {
+      "node": "Licence label",
+      "title": "The chat names the licence of the last answer",
+      "body": "A label under the message box shows the licence and its duties. After a turn with tools it can list several. If the next message is refused or stopped, the old label stays. The IDE repeats what the gateway reports. It cannot check that claim, and the label does not stop you from using the answer.",
+      "kind": "show",
+      "path": "app/src/components/ChatView.tsx",
+      "symbols": ["licenceLabel", "setLicenceLabel", "licenceText"]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "blind-vault-env-inject",
+  "order": 40,
+  "title": "Saved keys are not passed to programs you run",
+  "summary": "Programs can get settings through environment variables, a list of names and values. For a run on this computer the app builds that list itself and puts no saved key in it. There is no way yet to hand one saved key to one run.",
+  "cat": "sandbox",
+  "status": "on",
+  "statusNote": "No switch is needed for runs on this computer. Handing a saved key to a run you allow is not built: this repository has no code for it.",
+  "zones": ["Your request", "Rust core", "Container on this computer"],
+  "stages": [
+    {
+      "node": "Run request",
+      "title": "A request has no field for a variable",
+      "body": "You pick a test framework or a program with its arguments. The request can also hold a folder and a time limit. A request with any other field, such as a variable, is refused. Runs the assistant asks for are checked too. A key you type into the arguments yourself is passed on as typed.",
+      "kind": "input",
+      "path": "core/src/runner.rs",
+      "symbols": ["RunInput", "deny_unknown_fields", "check", "RunRequest"]
+    },
+    {
+      "node": "Folder copy",
+      "title": "Files with secret-like names stay out",
+      "body": "The program works on a copy of the open folder. In the Linux sandbox, node_modules and .venv are linked, not copied. Files that usually hold secrets, such as .env, .pem and id_rsa, are left out by their name. A secret inside a file with an ordinary name is still copied.",
+      "kind": "check",
+      "path": "core/src/localbox.rs",
+      "symbols": ["snapshot", "denied"]
+    },
+    {
+      "node": "Clean variables",
+      "title": "The local sandbox starts with its own list",
+      "body": "The program does not inherit the app's variables. On Linux the list is emptied and filled with fixed names such as PATH, HOME and CI. On Windows up to 16 system variables, such as SystemRoot, are copied from the app as well. No saved key is added in either case. This sandbox is not built for macOS.",
+      "kind": "run",
+      "path": "core/src/localbox.rs",
+      "symbols": ["run_rail", "env_clear", "win_base_env"]
+    },
+    {
+      "node": "Container",
+      "title": "A container gets a fixed list too",
+      "body": "If you chose a container, the app names each variable it passes: a home folder, cache folders and a few tool settings. No saved key is among them. The app does not check what Docker or Podman add to the container on their own.",
+      "kind": "run",
+      "path": "core/src/container.rs",
+      "symbols": ["run_args", "env", "extra_env"]
+    }
+  ]
+}

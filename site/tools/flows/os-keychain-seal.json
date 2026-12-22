@@ -1,0 +1,44 @@
+{
+  "id": "os-keychain-seal",
+  "order": 10,
+  "title": "Gateway keys are kept in the system keychain",
+  "summary": "A gateway key is a secret that lets you use a gateway. The desktop app keeps it in the password store of your operating system. It is not written to the app's own files and not handed back to the app window.",
+  "cat": "security",
+  "status": "on",
+  "statusNote": "No switch is needed. It uses Windows Credential Manager, the macOS Keychain or the Secret Service on Linux. If that store cannot be used, saving a key fails with a message.",
+  "zones": ["App window", "Rust side of the app", "Rust to the gateway"],
+  "stages": [
+    {
+      "node": "Key field",
+      "title": "You type the key once",
+      "body": "In the Gateways view you type the key into a password field. The window holds the key while you type. On saving, the form passes it to Rust and empties the field.",
+      "kind": "input",
+      "path": "app/src/components/NetworkView.tsx",
+      "symbols": ["gatewayAdd", "gatewaySetKey", "setKey", "setNewKey"]
+    },
+    {
+      "node": "Key check",
+      "title": "Rust checks the key",
+      "body": "A key must have 8 to 512 visible characters and no spaces, or it is refused. When you add a gateway, the key is stored before the gateway is added to the list. If the list then cannot be saved, the key is deleted again.",
+      "kind": "refuse",
+      "path": "core/src/gateways.rs",
+      "symbols": ["check_key", "add", "SecretStore"]
+    },
+    {
+      "node": "System keychain",
+      "title": "The key goes into the system's password store",
+      "body": "Rust saves the key in the operating system's store under the gateway's id. The app's own file, gateways.json, holds the gateway's name and address but not the key. An error from the store is shown as a short fixed message without the key.",
+      "kind": "store",
+      "path": "app/src-tauri/src/net.rs",
+      "symbols": ["Keychain", "kc_set", "entry_in"]
+    },
+    {
+      "node": "Request",
+      "title": "Rust adds the key to each request",
+      "body": "For a request, Rust reads the key and sends it in the Authorization header to that gateway. A gateway you linked to an account gets a short-lived token instead. Rust does not follow redirects, so a gateway cannot pass the key on to another address that way. The window is only told whether a key is saved.",
+      "kind": "send",
+      "path": "core/src/client.rs",
+      "symbols": ["Client", "authorize", "max_redirects"]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "tauri-ipc-allowlist",
+  "order": 46,
+  "title": "The window can call only listed Rust commands",
+  "summary": "The window you see is a web page. Files, keys and gateways are handled by the Rust part of the app. The page asks for them through a fixed list of commands. The file commands also check the path they get.",
+  "cat": "security",
+  "status": "on",
+  "statusNote": "No switch is needed. The list does not ask you before a call: the page may use every command on it. If you turn on Node extensions, the page also talks directly to their server on this computer.",
+  "zones": ["App window", "Rust side of the app", "Rust core"],
+  "stages": [
+    {
+      "node": "Page call",
+      "title": "The page sends a command name",
+      "body": "When you open a file, the page sends the command name read_file and the path to Rust. One file holds all these calls. It uses Tauri, the framework that joins the page and the Rust program.",
+      "kind": "send",
+      "path": "app/src/ipc.ts",
+      "symbols": ["invoke", "call", "readFile"]
+    },
+    {
+      "node": "Command list",
+      "title": "Rust knows only the commands on its list",
+      "body": "All commands of the app are written in one list in the source code. A name that is not on it has nothing to run, so the call fails. The values must also have the types that the Rust function asks for.",
+      "kind": "refuse",
+      "path": "app/src-tauri/src/main.rs",
+      "symbols": ["invoke_handler", "generate_handler", "read_file"]
+    },
+    {
+      "node": "Permission file",
+      "title": "Tauri's own functions need a permission",
+      "body": "A second list covers functions that come with Tauri or its add-ons. The main window gets only Tauri's basic set. The add-on for file dialogs is not in the list, so the page cannot call it. Rust opens those dialogs instead.",
+      "kind": "check",
+      "path": "app/src-tauri/capabilities/default.json",
+      "symbols": ["permissions", "windows"]
+    },
+    {
+      "node": "Path check",
+      "title": "The file commands check the path as well",
+      "body": "A path from the page must be a plain path inside the open folder. Absolute paths, steps up to a parent folder, backslashes and colons are refused. The page then gets a short fixed message that does not repeat the path.",
+      "kind": "refuse",
+      "path": "core/src/workspace.rs",
+      "symbols": ["join_checked", "BadPath", "message"]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "i8a-vscode-companion",
+  "order": 23,
+  "title": "The chat as an extension for VS Code and VSCodium",
+  "summary": "A separate extension brings the gateway chat to VS Code and VSCodium. It has its own list of gateways and its own keys; it does not share them with the desktop app. The assistant can read the open folder and propose changes for you to accept or reject. Its Missions view is not shown here.",
+  "cat": "extensions",
+  "status": "opt-in",
+  "statusNote": "It is not part of the desktop app. You build the file p2p-ai.vsix with npm run package in the folder vscode-extension and install it in VS Code or VSCodium.",
+  "zones": ["VS Code storage", "Extension in VS Code", "Your review"],
+  "stages": [
+    {
+      "node": "Add gateway",
+      "title": "You save a gateway and its key",
+      "body": "The command Add Gateway asks for a name, an address and a key. The key goes into VS Code's secret storage. Name and address go into the extension's own settings file. The address must be https, except for a gateway on this computer.",
+      "kind": "store",
+      "path": "vscode-extension/src/gateways.ts",
+      "symbols": ["GatewayStore", "add", "secretName"]
+    },
+    {
+      "node": "Send",
+      "title": "The extension sends your chat",
+      "body": "The chat panel has no network access of its own. The extension sends the conversation to the gateway. Your key goes in the Authorization header, or a short-lived token if you linked an account. A redirect counts as an error and is not followed. VS Code's own proxy settings may apply to the connection.",
+      "kind": "send",
+      "path": "vscode-extension/src/gateway/client.ts",
+      "symbols": ["GatewayClient", "chatStream", "agentStep", "request"]
+    },
+    {
+      "node": "Folder tools",
+      "title": "The assistant reads and proposes",
+      "body": "In a trusted local folder with Tools on, which is the default, the model can list, read and search files. What it reads is sent to the gateway. Files with names that suggest secrets, such as .env or .pem, are hidden from it. Edits are not written; they wait in a list. It has no tool to run commands.",
+      "kind": "check",
+      "path": "vscode-extension/src/agent/tools.ts",
+      "symbols": ["runTool", "denied", "Pending"]
+    },
+    {
+      "node": "Your decision",
+      "title": "You accept or reject each file",
+      "body": "You can open a proposed change in VS Code's comparison view, which shows the old and the new text. Accept writes the file. If the file changed on disk after the assistant read it, the write is refused. Reject drops the proposal.",
+      "kind": "ask",
+      "path": "vscode-extension/src/review.ts",
+      "symbols": ["ChangeReview", "accept", "reject", "REVIEW_SCHEME"]
+    }
+  ]
+}

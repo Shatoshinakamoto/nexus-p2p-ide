@@ -1,0 +1,44 @@
+{
+  "id": "terminal-pty-caps",
+  "order": 45,
+  "title": "Long program output is cut to a fixed size",
+  "summary": "A program can print more text than the app should hold. For each run the app keeps at most 64 KiB of normal output and 64 KiB of error output. That is about 65,000 plain letters each. This covers the tests and commands the app runs for you or for the assistant.",
+  "cat": "sandbox",
+  "status": "on",
+  "statusNote": "The limits need no switch and cannot be changed in the app. A terminal, a window where you type commands into a shell, is not built.",
+  "zones": ["Sandbox and Rust core", "Rust core", "App window"],
+  "stages": [
+    {
+      "node": "Runs you start",
+      "title": "The start and the end are kept",
+      "body": "The core reads the output until the program ends, so a program that prints a lot does not get stuck. For a run you start in Run and test on this computer it keeps the first 16 KiB and the last part, 64 KiB per stream in all. A note marks the place where text was left out.",
+      "kind": "run",
+      "path": "core/src/test_rail.rs",
+      "symbols": ["read_with", "KEEP_HEAD", "NOTE"]
+    },
+    {
+      "node": "Other runs",
+      "title": "For other runs only the start is kept",
+      "body": "For a run the assistant asked for, or a check in the Agent workspace, only the first 64 KiB of each stream are kept, so the end is lost. Text from a gateway is cut in the same way. In every run control characters are removed, except line breaks and tabs, because they can change how text is shown.",
+      "kind": "check",
+      "path": "core/src/localbox.rs",
+      "symbols": ["read_capped", "clean", "MAX_STREAM"]
+    },
+    {
+      "node": "Assistant's part",
+      "title": "The assistant gets an even shorter part",
+      "body": "After a run it asked for, the assistant gets the exit code, the test counts if there are any, and the last 8 KiB of what was kept of each stream. The mark [...] shows that text before it was cut. This part goes to the model through your gateway.",
+      "kind": "send",
+      "path": "core/src/runner.rs",
+      "symbols": ["for_model", "MAX_MODEL_RESULT", "tail"]
+    },
+    {
+      "node": "Result",
+      "title": "The result says that text is missing",
+      "body": "If something was left out, the result in Run and test says: The output was cut to its limit. The output is shown as plain text, so it cannot add links or buttons. For a run by the assistant, the chat shows the exit code and the test counts but not the output.",
+      "kind": "show",
+      "path": "app/src/components/RunView.tsx",
+      "symbols": ["truncated", "stdout", "stderr"]
+    }
+  ]
+}

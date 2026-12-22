@@ -1,0 +1,44 @@
+{
+  "id": "history-test-archiver",
+  "order": 53,
+  "title": "How the project keeps a record of its own test runs",
+  "summary": "The developers of this IDE keep test runs in the folder HistoryTest of the source code. A script runs the test command or takes in logs from another computer, blanks known kinds of secrets, and stores a checksum for each file. It is not a feature of the app.",
+  "cat": "security",
+  "status": "opt-in",
+  "statusNote": "A separate command for developers, run by hand from the source code: python3 scripts/history_test.py run. It is not part of the app you install, and the automatic checks of this repository do not call it.",
+  "zones": ["Developer's terminal", "Recorder script", "Later, by hand"],
+  "stages": [
+    {
+      "node": "Test command",
+      "title": "The script runs the test or takes in its logs",
+      "body": "With run, the script starts the test command, saves what it prints and stops it after one hour or another set limit. Exit code 0, the usual sign of success, is recorded as pass and any other as fail, unless the developer gives a verdict. The command is not put in a sandbox. With add, the developer brings logs from elsewhere and states the verdict.",
+      "kind": "run",
+      "path": "scripts/history_test.py",
+      "symbols": ["cmd_run", "cmd_add"]
+    },
+    {
+      "node": "Copy and blank",
+      "title": "Files are filtered and secrets are blanked",
+      "body": "Links, model files and files with names that look like secrets, such as .env or names ending in .key, are left out. In text files, known patterns of keys, tokens, passwords, email addresses, private network addresses and user names in folder paths are blanked. This works by pattern, so a secret in an unusual form can stay in the text.",
+      "kind": "check",
+      "path": "scripts/history_test.py",
+      "symbols": ["Packer", "redact", "SKIP_FILE_RE", "RULES"]
+    },
+    {
+      "node": "Run folder",
+      "title": "Each run gets its own folder",
+      "body": "The folder in HistoryTest/runs is named after the time, the area that was tested and the commit, a saved version of the code. The file manifest.json lists the SHA-256 checksum of the recorded files, a kind of fingerprint. It also holds the checksum of the manifest of the run before.",
+      "kind": "store",
+      "path": "scripts/history_test.py",
+      "symbols": ["new_run", "write_manifest", "sha256_file"]
+    },
+    {
+      "node": "Verify command",
+      "title": "A second command looks for changes",
+      "body": "The verify command computes the checksums again. It names changed, missing and added files and broken links between runs. A run that proved wrong is marked invalid and kept. The records are not signed, so checksums alone do not reveal someone who rewrites files and manifests together.",
+      "kind": "check",
+      "path": "scripts/history_test.py",
+      "symbols": ["cmd_verify", "verify_run", "cmd_invalidate"]
+    }
+  ]
+}
