@@ -13,6 +13,8 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
   Kairos-IDE is AGPL-3.0-only, so both are credited for ideas only; no code was copied and nothing is bundled.
 - Run: [docs checks](../HistoryTest/runs/2026-12-22_115740Z_docs_c926435/RUN.md) (conflict-marker check, roadmap
   census check and its unit tests pass).
+- Run after merging main: [docs checks](../HistoryTest/runs/2026-12-22_120510Z_docs_d6e022a/RUN.md), the same
+  three checks pass.
 
 ## 2026-12-22 - Public site: linked with the other NEXUS sites from one checked list
 
