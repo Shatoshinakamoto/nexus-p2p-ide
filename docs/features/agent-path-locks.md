@@ -1,6 +1,7 @@
 # Agent path locks (SHP-1)
 
-Plan: [roadmap/SHEPRD-CONCEPTS-PLAN.md](../roadmap/SHEPRD-CONCEPTS-PLAN.md) row SHP-1. Code: `core/src/agent_locks.rs`.
+Plan: [roadmap/SHEPRD-CONCEPTS-PLAN.md](../roadmap/SHEPRD-CONCEPTS-PLAN.md) row SHP-1. Code: `core/src/agent_locks.rs`,
+`core/src/agent_turn.rs`.
 Idea credited to Sheprd's `lock` command (Apache-2.0, behaviour read from its docs, no code copied; see `CREDITS.md`).
 
 ## 1. Overview
@@ -83,8 +84,23 @@ beside a path asks again (**Yes, force unlock**) before it breaks every lease on
 commands `agent_locks_list` and `agent_lock_force_unlock` (`app/src-tauri/src/locks.rs`) load the open folder's table
 with `table_path` + `load` (expiring idle leases), and the force unlock passes `Actor::Person` because only the
 person's panel calls it; no agent tool maps to it. One read-modify-write at a time per process (`locks_io`). All
-holder ids, paths and reasons are rendered as React text (CWE-79). Still open: IDE agent tools claiming paths and
-calling `may_write` before each write (so today the panel shows locks taken by other agents sharing the table).
+holder ids, paths and reasons are rendered as React text (CWE-79).
+
+**The IDE's own chat agent (2026-12-22)** takes locks at two points, because its tools never write to disk:
+
+1. **During the turn**, `edit_file` and `create_file` claim the path (turn-scoped, holder `ide-chat:<window id>`) before
+   the change is proposed. If another agent holds the path, or waits for it in front, no change is proposed and the
+   model gets `error: another agent (<id>) is working on this file ...`. Bad arguments, hidden files and paths outside
+   the folder are refused first and never reach the table.
+2. **When the person presses Accept**, which is the only moment the change reaches the disk and is often after the turn,
+   the path is claimed again (holder `ide-review:<window id>`) for that one write. If another agent holds it, the change
+   stays pending and the message says to wait or unlock the file here.
+
+`TurnLocks` releases the turn's leases when the turn ends: success, error, Stop, a budget refusal or an unwinding panic
+(it releases on drop). It holds the shared `locks_io` mutex only while it reads, changes and saves the table, never
+across an await, a model step or an approval card, and never waits for another agent, so it cannot deadlock (CWE-833).
+A damaged or full table never stops the person's work: the agent goes on without a lock and the audit log says
+`agent-lock unavailable`. Refusals are logged as `agent-lock write_refused`.
 
 ## 5. Dependencies
 
@@ -97,13 +113,20 @@ dependency.
 * One machine. Locks on another machine's checkout need the SHP-N rows (network) or a lock per host.
 * `save` is atomic per file but concurrent IDE *processes* must serialise through the workspace lease.
 * A path match is a hint, not proof two edits collide (two agents may edit different functions of one file).
-* The IDE's own chat agent does not claim paths yet; the panel shows and breaks locks other agents took in the same
-  table. The write-tool check is the remaining IDE step.
+* Between the end of a turn and Accept, the proposed files are not locked. Another agent may change them; Accept then
+  refuses because the file's version changed.
+* A path claimed early in a turn longer than 15 minutes can expire. The next edit of it claims it again or is refused.
+* Two IDE windows are two processes; `locks_io` covers one process only, so two claims in the same instant can both
+  look granted. The version check on write still prevents a lost update.
+* A killed IDE leaves its leases until they idle out (15 minutes) or the person unlocks them.
+* Applying an agent's commit (Agent commits), mission pulls and the editor's own save do not claim paths. Pulled files
+  do when they are accepted. Paths that differ only in upper or lower case count as different, also on Windows.
 
 ## 7. Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
+| "another agent (...) is working on this file" on Accept | That agent holds the path | Wait, or unlock it in Path locks, then accept again |
 | `Deadlock([..])` | Waiting would form a cycle | Release your own locks, then claim again |
 | `Blocked { by }` with a holder that is gone | Lease not yet idle | Wait for the TTL or ask the person to force unlock |
 | `BadPath` | Absolute path, `..`, `:` or control character | Send a path relative to the checkout |
@@ -118,3 +141,8 @@ tampered tables. Run: [2026-12-21_100002Z_ide-core_e87b7a9](../../HistoryTest/ru
 UI (2026-12-22): 3 ui-smoke checks (holder, path, age and waiters as text with a hostile path; force unlock needs a
 second click; only that path is sent and the lease is gone); full ci.yml replay: [`HistoryTest/runs/2026-12-22_073833Z_ide-app_87f9284`](../../HistoryTest/runs/2026-12-22_073833Z_ide-app_87f9284/RUN.md) (core 465 passed, ui-smoke
 194 passed, 0 failed).
+
+Chat agent (2026-12-22): `core/tests/agent_turn.rs` (10) runs whole turns with the real client against an HTTP fake
+gateway: refusal text the model sees, parent-folder locks, release on success, error and Stop, no claims for refused
+paths, Accept refused and then allowed after an unlock, damaged table. Full ci.yml replay: [`HistoryTest/runs/2026-12-22_080624Z_ide-app_9dafff9`](../../HistoryTest/runs/2026-12-22_080624Z_ide-app_9dafff9/RUN.md)
+(core 477 passed, 0 failed, 5 ignored; webview unit 19 passed; ui-smoke 197 passed, 0 failed). Not tested: the Tauri command wrappers themselves (compiled and clippy-clean only), Windows.

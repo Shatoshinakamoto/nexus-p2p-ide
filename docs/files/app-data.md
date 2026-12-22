@@ -196,3 +196,12 @@ The chosen colour theme is kept in the webview's local storage under `p2p-ide.co
 Security: folders the IDE makes here are 0700 on Unix. The publisher key is not here; it is in `~/.nexus/share-keys` and
 only `nexus-share` reads it. A changed package is no longer shown or listed, because its manifest and signature are
 checked on every read (CWE-345).
+
+## checkpoint-auto/ and agent-locks/ (SHP-1, SHP-2)
+
+| Path | Contents |
+|---|---|
+| `checkpoint-auto/<folder key>` | The text `on` when the person switched automatic checkpoints on for that folder; no file means off. Deleting it switches them off ([features/turn-checkpoints.md](../features/turn-checkpoints.md)) |
+| `agent-locks/<folder key>.json` | The folder's agent path locks ([features/agent-path-locks.md](../features/agent-path-locks.md)). Safe to delete: only lock state is lost |
+
+The folder key is a hash of the folder's path, so no path text is stored in a file name.

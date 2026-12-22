@@ -1,6 +1,7 @@
 # Task budgets with one root ledger (SHP-14)
 
-Plan: [roadmap/SHEPRD-CONCEPTS-PLAN.md](../roadmap/SHEPRD-CONCEPTS-PLAN.md) row SHP-14. Code: `core/src/budgets.rs`.
+Plan: [roadmap/SHEPRD-CONCEPTS-PLAN.md](../roadmap/SHEPRD-CONCEPTS-PLAN.md) row SHP-14. Code: `core/src/budgets.rs`,
+`core/src/agent_turn.rs`.
 Idea credited to Sheprd's budgets (Apache-2.0, behaviour read from its docs, no code copied; see `CREDITS.md`).
 
 ## 1. Overview
@@ -55,13 +56,16 @@ l.extend(Actor::Person, Limits { turns: Some(10), ..Default::default() })?;
 **In the app (2026-12-22):** Agent chat › **Budget** (the bar above the message box; shown with a folder open). Type
 any of turns, tokens and seconds (empty = no limit) and press **Set budget**; the bar then shows `spent of limit` on
 each axis. The budget counts Agent turns (Tools on). The shell (`app/src-tauri/src/budget.rs`, one `Ledger` per
-window, emptied when another folder opens) hooks `agent::agent_send`:
+window, emptied when another folder opens) holds the ledger; `agent::agent_send` runs each turn through
+`agent_turn::BudgetTurn` in the core:
 
 1. **Reserve** one turn after the one-turn-at-a-time flag is taken and BEFORE anything is dispatched; a paused or
    spent budget refuses the turn with the core's message.
-2. **Release** the turn when the gateway refuses the turn before any answer text arrived.
-3. **Settle** after the turn (also when the person pressed Stop): tokens = an estimate of the messages sent plus the
-   answer text received (`context::estimate`, about 4 characters per token), seconds = the turn's wall-clock time.
+2. **Release** the turn when the gateway refuses it before any step was answered (also on every early return: an
+   unused reservation is given back on drop).
+3. **Settle** after the turn (also when the person pressed Stop): tokens = an estimate, added up over
+   **every model step**, of everything sent (system prompt, conversation, tool results so far) plus the answer text and
+   tool calls received (`context::estimate`, about 4 characters per token); seconds = the turn's wall-clock time.
 
 At a limit the bar shows **Paused** with why; the person types how much to add and presses **Extend**, then
 **Resume** (resume is refused while a limit is still reached). **Pause** stops further turns at once. Commands:
@@ -98,3 +102,11 @@ UI (2026-12-22): 6 ui-smoke checks (Set budget sends the limits; the limit pause
 budget is refused; Resume is refused while the limit is reached; extend then resume; Clear budget). The fake core in
 ui-smoke stands in for the shell; the reserve/release/settle hook is compiled and clippy-clean in the shell job and
 the ledger rules are covered by the core tests. Full ci.yml replay: [`HistoryTest/runs/2026-12-22_073833Z_ide-app_87f9284`](../../HistoryTest/runs/2026-12-22_073833Z_ide-app_87f9284/RUN.md) (ui-smoke 194 passed, 0 failed).
+
+Hook (2026-12-22): `core/tests/agent_turn.rs` runs whole turns with the real client against an HTTP fake gateway: reserved
+while running, settled, nothing sent over budget, released on a refused turn, spent on Stop, extend and resume. Writing
+them found two faults, now fixed with regression tests: a turn whose first step answered with tool calls only and whose
+later step was refused was given back for free, and only the first request's messages were counted, so text read by tools
+was free. Token figures are therefore higher than before for the same work. Reading the code also found a small race in
+`budget_set` (a turn starting at that moment could lose its reservation), fixed by order of locking, without a test.
+Full ci.yml replay: [`HistoryTest/runs/2026-12-22_080624Z_ide-app_9dafff9`](../../HistoryTest/runs/2026-12-22_080624Z_ide-app_9dafff9/RUN.md) (core 477 passed, 0 failed, 5 ignored; webview unit 19 passed; ui-smoke 197 passed, 0 failed).

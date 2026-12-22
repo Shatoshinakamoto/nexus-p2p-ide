@@ -17,6 +17,23 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 ### Security
 - See `SECURITY-LOG.md` (CWE-22, 59, 78, 88, 200, 345, 367, 400, 426, 532).
 
+## 2026-12-22 - Chat agent path locks, automatic checkpoints, tested budget hook (SHP-1, SHP-2, SHP-14)
+### Added
+- The chat agent claims a path lock before each proposed change and again when the change is accepted; it is refused with
+  a reason while another agent holds the path, and its locks end with the turn (`core/src/agent_turn.rs`,
+  `agent_locks::TurnLocks`). [features/agent-path-locks.md](features/agent-path-locks.md).
+- Source Control > Checkpoints: switch for automatic checkpoints around agent turns, per folder, off by default (commands
+  `checkpoint_auto_get`, `checkpoint_auto_set`). [features/turn-checkpoints.md](features/turn-checkpoints.md).
+- 10 integration tests of whole turns against an HTTP fake gateway, 2 core tests, 3 ui-smoke checks.
+### Changed
+- Budget tokens now count every model step, including tool results, so figures are higher than before.
+  [features/task-budgets.md](features/task-budgets.md).
+- Pruning removes automatic checkpoints beyond 10 before the person's own.
+### Fixed
+- A turn refused by the gateway after a tool-only step was given back to the budget although it had been answered.
+- Setting a budget at the moment a turn starts could lose that turn's reservation.
+- Opening another folder while an answer came in carried the old folder's proposed changes into the new one.
+
 ## 2026-12-22 - Path locks, review notes and task budget in the app (SHP-1, SHP-6, SHP-14 UI)
 ### Added
 - Agent workspace › Path locks (`app/src/components/PathLocksPanel.tsx`, shell `app/src-tauri/src/locks.rs`): holder,

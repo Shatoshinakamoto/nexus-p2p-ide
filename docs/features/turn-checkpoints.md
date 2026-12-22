@@ -45,6 +45,7 @@ sequenceDiagram
 | Bad or traversal ids from the webview | `id_ok` allow-list | CWE-20 |
 | Git reporting hostile paths during restore | `Workspace::check_rel` then removal through the cap-std root handle; links removed, never followed | CWE-22, CWE-59 |
 | Huge untracked trees | 20,000 files, 50 MiB per file, 512 MiB total checked before hashing | CWE-400 |
+| Copying secrets into Git storage without the person knowing | Automatic checkpoints are opt-in per folder, off on any doubt, with the warning beside the switch | CWE-538, NIST CM-7 |
 | Losing work by restoring | Safety checkpoint first; restore needs the person's confirmation in the UI | NIST CP-9, CP-10 |
 | Temp file planting | Random 64-bit name from the OS CSPRNG | CWE-377 |
 
@@ -68,8 +69,22 @@ let undo = cp.restore(&start.id)?;   // after the person confirms; `undo.id` res
 each entry shows its label and time, **Changes** shows the diff from it to the files on disk (as text), and the
 restore button asks again (**Yes, restore**) before anything changes; the notice names the safety checkpoint. Shell
 commands `checkpoint_list`, `checkpoint_create`, `checkpoint_diff`, `checkpoint_restore`
-(`app/src-tauri/src/checkpoints.rs`) share the Source Control one-git-write-at-a-time flag. Taking a checkpoint
-automatically at every agent turn start/end is still to come.
+(`app/src-tauri/src/checkpoints.rs`) share the Source Control one-git-write-at-a-time flag.
+
+**Automatic checkpoints (2026-12-22, off by default):** tick **Take checkpoints automatically around agent turns** in the
+same section. The switch is per folder (`checkpoint_auto_get` / `checkpoint_auto_set`; stored as
+`<data_dir>/checkpoint-auto/<folder key>`). When it is on, the IDE takes a checkpoint:
+
+| Label | When | Waits |
+|---|---|---|
+| `agent turn start` | before the first model request of an Agent turn (Tools on) | at most 10 seconds; not after Stop |
+| `agent turn end` | after the turn, only if files changed meanwhile | no, in the background |
+| `agent changes reviewed` | after the last proposed change was accepted or rejected, only if files changed | no, in the background |
+
+The third one exists because the agent only *proposes* changes: they reach the disk when the person accepts them, which
+is usually after the turn. An automatic checkpoint is never an error for the turn. It is skipped, with the audit line
+`checkpoint auto_skipped`, when the folder is not a git repository, has no commit, is in a merge or rebase, has too many
+new files, git is busy, or it takes longer than 10 seconds (a late one is dropped, so a label never describes a later state).
 
 ## 5. Dependencies
 
@@ -80,6 +95,10 @@ The person's own `git` (found on an absolute PATH entry outside the open folder)
 
 * **Untracked, not-ignored files are stored in the local Git object database**, including an unignored `.env`. Add
   secrets to `.gitignore`. Objects of deleted checkpoints stay until Git prunes them.
+* This also holds for automatic checkpoints, which is why they are off by default and say so beside the switch.
+* The 50-per-branch limit counts automatic ones too, but beyond 10 they are pruned before the person's own checkpoints.
+* While an automatic checkpoint runs, a stage, commit or restore pressed at that moment says git is still busy.
+* On a large repository the start checkpoint can miss its 10 seconds; take one by hand before the turn.
 * Needs at least one commit (`NoHead` otherwise) and a `.git` folder at the workspace root (no worktree/submodule
   roots yet).
 * Staging state is not restored; ignored files are never touched; empty folders left by removed files remain.
@@ -104,3 +123,8 @@ list, diff and restore round trip including undo; refusals (bad id, unknown id, 
 
 UI (2026-12-22): 4 ui-smoke checks (label as text, changes as text, restore needs a second click, safety
 checkpoint listed); shell clippy and webview jobs: [`HistoryTest/runs/2026-12-22_041814Z_ide-app_3da371a`](../../HistoryTest/runs/2026-12-22_041814Z_ide-app_3da371a/RUN.md) (ui-smoke 178 passed, 0 failed).
+
+Automatic (2026-12-22): 2 core tests (opt-in, unchanged skipped, merge and non-git folder skipped, a cancelled one is not
+recorded; the person's own checkpoint survives 52 automatic ones) and 3 ui-smoke checks (off by default, warning tied to the
+switch, on and off). Full ci.yml replay: [`HistoryTest/runs/2026-12-22_080624Z_ide-app_9dafff9`](../../HistoryTest/runs/2026-12-22_080624Z_ide-app_9dafff9/RUN.md) (core 477 passed, 0 failed, 5 ignored; webview unit 19 passed; ui-smoke 197 passed, 0 failed).
+Not tested: the shell's 10-second wait and background threads (compiled and clippy-clean only), Windows.
