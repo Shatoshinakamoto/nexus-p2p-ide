@@ -131,7 +131,7 @@ What Sheprd adds is a **personal fleet** layer on top: "my machines" as one work
 | SHP-N3 | B | **End-to-end tunnel inside relayed streams with a post-quantum hybrid handshake** (X25519 + ML-KEM-768, FIPS 203) so the relay only ever sees ciphertext; TLS to the relay protects metadata only. Use a vetted library (rustls/aws-lc-rs hybrid groups already chosen in NTI-92), never our own Noise implementation | NTI-92 nexus-tls, post-quantum .nxu v2 | [ ] |
 | SHP-N4 | B | **Signed relay directory with pinned certificates.** One signed `relays.json`; a node listens on every relay it knows, a dialer dials the *target's* relays (relays never forward to each other); a relay whose certificate does not match its pin is refused; people can replace the public list with their own relays | decentralized directory, signed gateway adverts | [x] built 2026-12-22 in `p2preach` (`internal/reach/relaylist.go`, `relaymulti.go`; `relays keygen/pin/sign/show`, `serve`/`dial --relays-file`); see `docs/features/relay-directory.md`. The Go node and p2pegress can dial with a device key. Open: the list in the gateway agent, node.json and p2pegress; fetching it over HTTPS |
 | SHP-N5 | A | **Person-first machine leases.** Extend shared leases with priority classes Human > Agent > Automation, immediate human take-over, emergency disconnect, read-only watchers and a visible wait queue. Applies to remote hands, sandbox sessions, borrowed GPUs and the owner's PC test queue (SHP-17) | `shared_leases.go`, embodied remote-hands scopes, coordinator queues | [x] built 2026-12-22 on coordinator queues (`coord_priority.go`) |
-| SHP-N6 | B | **Smart dispatch across my fleet.** "Where should this run?" ranks my machines by free slots, hardware claims, fit card and network path, then starts the job or agent there | dev-orchestrator slots, node hardware claims, fit-card routing | [ ] |
+| SHP-N6 | B | **Smart dispatch across my fleet.** "Where should this run?" ranks my machines by free slots, hardware claims, fit card and network path, then starts the job or agent there | dev-orchestrator slots, node hardware claims, fit-card routing | [~] read-only slice built 2026-12-22 in the Go gateway: `POST /v1/fleet/dispatch` answers a live member's signed ask with its fleet's machines ranked by free slots, fit rate, session path, jobs in flight and hardware claims, plus a reason for each machine that can't take the job (`docs/features/fleet-dispatch.md` in nexus-p2p-network). **Open:** (1) starting the job or agent on the chosen machine; (2) a client that signs the ask (`p2pnode`, phone, desktop); (3) network path in the ranking: the gateway holds no round-trip time, relay-or-direct or LAN-or-internet fact per node (only "session on this replica or another"), so a node or reach agent would first have to report it; (4) free GPU memory right now (only the total claim is held); (5) fleet machines that are not attached to this gateway as nodes can't be ranked; (6) one nonce table per replica. Windows untested. |
 | SHP-N7 | B | **Teleport a workspace between my machines.** Move a checkout with unpushed commits and uncommitted changes, secret-scanned, refusing symlinks and submodules, re-checking the source right before retiring it | node workspace sync, sync fabric | [ ] |
 | SHP-N8 | B | **Borrow a sandbox or VM on another of my machines** with the same claim commands as a local one, when the local slots are full | sandbox sessions, native sandbox, container engines | [ ] |
 | SHP-N9 | B | **Phone and browser remote control.** Pair with a code both sides confirm (dual approval); follow agents, answer their questions and approvals from the phone; push notifications sealed end to end through a push relay that sees nothing, "generic" (no text on the lock screen) by default; pushing code or opening PRs needs the host's opt-in | P2P-AI-Web, mutual opt-in handshake, held tool calls | [ ] |
@@ -140,7 +140,7 @@ What Sheprd adds is a **personal fleet** layer on top: "my machines" as one work
 | SHP-N12 | C | **Shared workspace layout per node.** One small document per node (bounded size and counts) listing its workspaces and agent tabs, so every client of that node shows the same ones | node manager, projects and workspaces | [ ] |
 | SHP-N13 | C | **Read-only session sharing.** A live link or a fixed snapshot of an agent conversation for a guest, end-to-end encrypted, admission per guest, revocable | settings-shares relay, turn relay | [ ] |
 | SHP-N14 | B | **My fleet as local CI runners.** Idle machines of my fleet take queued local-CI replay jobs (the owner's "prove CI locally before push" rule) and the SHP-24 merge-queue groups, with per-job caps and results signed by the runner | local CI, gateway scheduler, foreman run grants | [ ] |
-| SHP-N15 | C | **Forward a listening port** of a remote agent's dev server to my machine over the tunnel, loopback only, opt-in per port, shown in the UI with who opened it | reach portmap, egress proxy | [ ] |
+| SHP-N15 | C | **Forward a listening port** of a remote agent's dev server to my machine over the tunnel, loopback only, opt-in per port, shown in the UI with who opened it | reach portmap, egress proxy | [~] built 2026-12-22 in the Go agent (`internal/reach/portforward.go`, `portforwardadmin.go`; `p2preach serve --port-forward-ports`, `p2preach forward`, `p2preach forwards list\|close`); see `docs/features/reach-port-forward.md`. Open: a UI that shows the list (the data is `forwards list --json`), the gateway's in-process agent, the Python node and p2pegress, per-device caps, UDP, changing the port list without a restart, Windows (SHP-PC-N15) |
 
 Network-side decisions: SHP-N1/N2/N5 first (they turn existing transport into a safe personal fleet); keep every
 relay blind and stateless; never add a relay path that bypasses the existing node approval and grants; Offline Mode
@@ -217,6 +217,20 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   through `Checkpoints::restore` after the typed words, else it cuts the conversation only and says why files are not
   offered. A fork makes an agent worktree and a chat with a reviewed text excerpt. Open: the engine half, forking from the
   files as they were at an answer, reloading editor tabs after a restore. Evidence: nexus-p2p-ide `HistoryTest/runs/2026-12-22_100426Z_ide-app_c3bb91d/`.
+* 2026-12-22: SHP-N15 port forwarding built in nexus-p2p-network (Go agent): `p2preach serve --port-forward-ports` exposes
+  listed loopback ports to listed device keys, `p2preach forward` opens a loopback listener on the device, and
+  `p2preach forwards list|close` shows each forward with the key id that opened it and closes it. It is one more entry in
+  the existing forward map, so it runs over the relay, allow-list relay, relay list and punch paths unchanged, with TLS
+  1.3 between the two agents inside. Caps on forwards, connections and idle time; audit lines in fixed words. Open: a
+  UI, the gateway's in-process agent, the Python node, p2pegress, per-device caps, UDP, Windows. Run
+  `2026-12-22_100151Z_reach_11c69fb` (60 of 60 Go packages, 14 of 14 real-binary checks) and
+  `2026-12-22_101544Z_reach_164e880` (the same on newest main).
+* 2026-12-22: SHP-N6 read-only slice built in nexus-p2p-network (Go gateway): `POST /v1/fleet/dispatch` ranks the
+  caller's fleet machines for a job from data the gateway already holds and starts nothing. Only a signed ask from a
+  live member of the API key's own fleet is answered; other fleets' machines never appear. The answer lists what the
+  gateway does not know (network path quality, free GPU memory now). Open items are in the row. No new PC check: the
+  route has no Windows-specific code. Run `2026-12-22_110013Z_gateway_8f152d6` (60 of 60 Go packages, SAST
+  gate 0 new).
 
 ## 7. PC checks
 
@@ -240,3 +254,9 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
 * SHP-PC-5: rewind and fork on Windows (nexus-p2p-ide): rewind a chat with files in a checkout with CRLF files and a
   path with spaces, with a second IDE window open on the same folder (the chat's `.json.lock` file); fork from an answer
   and open the fork (worktree under the app's data folder, long path). Not run yet.
+* SHP-PC-N15: port forwarding on Windows (nexus-p2p-network, `p2preach`). Not run yet. Check: `go test ./internal/reach
+  ./cmd/p2preach` (the admin-socket tests skip themselves there); then by hand `serve --port-forward-ports` with
+  `--port-forward-admin` in the user profile, `forward`, a fetch through it, `forwards list` and `forwards close`;
+  that `--listen 0.0.0.0:PORT` is refused; and that Windows Firewall does not ask to open the loopback listeners.
+  Unknown there: Unix-socket support and who can open the socket file (no POSIX modes), and SIGHUP for the key list
+  (Windows has none, so a key removal needs a restart).
