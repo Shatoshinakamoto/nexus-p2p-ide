@@ -164,7 +164,7 @@ does not edit those files; the rows were handed to the coordinator for their own
 | LTX-E19 | B | E | Negative prompts for few-step models by steering the cross-attention output (NAG idea): measure prompt adherence against the cost of one more attention pass | [ ] NRT |
 | LTX-E20 | C | E | Gradient-estimation denoise loop (fewer steps): benchmark on SD 2.1 and SDXL | [ ] NRT |
 | LTX-E21 | C | E | Two stages: small first pass, latent upscale, short refine: benchmark on SDXL | [ ] NRT |
-| LTX-E22 | B | E | **Permissive fast picture model.** Study Z-Image-Turbo (Apache-2.0, 6B, 8 steps) as the licence-clean partner of SD-Turbo (Stability community licence): size, text encoder, CPU cost, what a native loader needs | [ ] |
+| LTX-E22 | B | E | **Permissive fast picture model.** Study Z-Image-Turbo (Apache-2.0, 6B, 8 steps) as the licence-clean partner of SD-Turbo (Stability community licence): size, text encoder, CPU cost, what a native loader needs. Checked 2026-12-22: the weights are 22.9 GiB, so it cannot load on the 15 GB cloud machine (section 4.5.1) | [ ] |
 | LTX-E23 | C | E | LTX-2.x through a **separate helper process** (their Apache-2.0 pipelines), for machines with a 16 to 24 GB GPU: text, image and audio to video with sound. Weights only with `--accept-licence`. It is GPU work, so the GPU safety rule applies in full. A helper is a bridge, not the native runtime | [ ] |
 | LTX-E24 | C | E | Research: what a native LTX-class engine needs (22B transformer, Gemma 4 12B encoder, video and audio VAE). Needs the GPU path, which is parked (MDC) | [ ] |
 | LTX-E25 | C | E | Invisible marks (VideoSeal, AudioSeal) beside the signed mark, opt-in, with a detect route; documented as "not a signature" | [ ] |
@@ -173,7 +173,89 @@ does not edit those files; the rows were handed to the coordinator for their own
 | LTX-E28 | A | E | **Load SD-Turbo without the 3 GiB bump** (found by the planner's measurement, section 6.2). The engine keeps 4.70 GiB but peaks at 7.74 GiB while loading, so a cold start needs 8.1 GiB free for every size up to 704 pixels and a machine with 8 GiB free cannot start. Load tensor by tensor (or map the file) so the peak stays near what is kept; expected entry bar about 5.8 GiB for a 512 pixel picture. Measure with the probe before and after | [ ] NRT |
 | LTX-E29 | B | E | **Sliced attention for large pictures** (same measurement). The denoiser's working memory grows with the square of the cells: 0.85 GiB at 512 pixels, 3.50 GiB at 768. From 704 pixels up it is the peak whatever the decoder. Compute the attention in slices when the planner says the whole pass does not fit; the result must stay bit-identical; measure the time cost | [ ] NRT |
 | LTX-E30 | B | E | **Let the planner pick the decoder** (same measurement). The banded decoder is exact and uses less than half the working memory, but it was slower than the full one at every size (34.6 s against 30.9 s at 512 pixels). When the planner says the full decoder fits, use it; fall back to banded when it does not. Needs the planner wired into the image path | [ ] OGEC |
+| LTX-E31 | B | E | **Native diffusion transformer engine with flow-matching samplers** (asked by the coordinator 2026-12-22; `OGEC-8` waits on it). The runtime makes pictures with U-Net models only (SD 2.1, SD-Turbo, SDXL). Three steps, each kept only with a measured gain: (0) run the reference pipeline of Sana-Sprint 0.6B and Sana 0.6B on the cloud machine against SD-Turbo on the same prompts and record time, peak memory and a CLIP score; (1) build a Sana-class engine: transformer with linear attention, the 32x autoencoder decoder, Gemma-2 2B hidden states as the text encoder, a velocity (flow-matching) sampler and the few-step consistency sampler; (2) wire the Z-Image, FLUX.1 and SD3 model code that the tensor library already ships, for machines with more memory. Size, candidates and verdict: section 4.5.1. Nothing is built yet | [ ] NRT, OGEC |
 | LTX-N3 | C | N | Research: spread guided tiles or decode bands of one job over peers (their "tiled data-parallel" and "distributed decoder"), blended by the requester | [ ] |
+
+### 4.5.1 LTX-E31: candidates, size and verdict (nothing built)
+
+Checked 2026-12-22 at source: the model cards and file lists on the model hub, and the source of the tensor
+library in the Cargo registry. No weights were fetched and no code was written for this row.
+
+**What is already there.** The tensor library the runtime uses (`candle-transformers` 0.11.1, MIT or Apache-2.0,
+already in `Cargo.lock`) ships model code for Z-Image (transformer, 16-channel autoencoder, Qwen3 text encoder,
+flow-matching scheduler; 2,801 lines), for FLUX.1 (also GGUF-quantised) and for the SD3 and SD3.5 transformer.
+The runtime uses none of it: `image_diffusion_candle.rs` imports only the Stable Diffusion U-Net, CLIP and
+autoencoder. The library has no code for Sana, for its 32x autoencoder (DC-AE), or for Wan and its UMT5 encoder.
+
+**Candidates.** Sizes are the published files; "f32" and "f16" say how the file stores the numbers. On a CPU the
+engine computes in f32, so an f16 file takes twice its size in memory.
+
+| Model | Licence on the model card | Gated | Published weights | Fits the 15 GB cloud machine | Code in the tensor library |
+|---|---|---|---|---|---|
+| Sana 0.6B, 512 pixels (NVIDIA), 20 steps | Apache-2.0; the Gemma Terms of Use apply to its Gemma-2 2B text encoder | no | transformer 2.20 GiB (590M parameters, f32), autoencoder 1.16 GiB, text encoder 4.87 GiB | **yes**: 8.2 GiB with everything loaded | no |
+| Sana-Sprint 0.6B, 1,024 pixels, 1 to 4 steps | same | no | transformer 1.11 GiB (f16), same autoencoder and text encoder | **yes** | no |
+| Z-Image-Turbo, 8 steps | Apache-2.0 | no | transformer 22.9 GiB (f32), text encoder 7.5 GiB | no | yes |
+| FLUX.2 klein 4B, 4 steps | Apache-2.0 | no | transformer 7.22 GiB (f16, so 14.4 GiB in memory), text encoder 7.5 GiB | no | no (FLUX.1 only) |
+| FLUX.1-schnell, 4 steps | Apache-2.0 | yes (accept on the hub) | transformer 22.1 GiB (f16); a third-party GGUF file is 11.8 GiB; T5 text encoder 8.9 GiB | no in practice: the quantised transformer leaves about 3 GiB for everything else | yes, also quantised |
+| Lumina-Image 2.0 | Apache-2.0; Gemma text encoder | no | transformer 9.72 GiB (f32), text encoder 9.74 GiB | one part at a time only, and too slow (2.6B parameters, many steps with guidance) | no |
+| SD3 Medium, SD3.5 Medium | Stability licences (card tags `stabilityai-nc-research-community`, `stabilityai-ai-community`) | yes | transformer 3.9 and 4.6 GiB (f16) | yes without the T5 encoder, but gated, so no unattended fetch | yes |
+| Wan 2.1 T2V 1.3B (video) | Apache-2.0 | no | transformer 5.29 GiB (f32), UMT5 text encoder 21.2 GiB (f32), autoencoder 0.47 GiB | transformer yes, text encoder no | no |
+| LTX-Video and LTX-2.x (video) | Lightricks licences (section 1) | no | 8.73 GiB and up | not considered: these weights are never fetched without the owner | no |
+
+**Why Sana first.** It is the only candidate that has open terms, is not gated and fits the cloud machine with
+room. Its autoencoder shrinks the picture 32 times a side, not 8, so the transformer sees 256 tokens for a
+512 pixel picture and 1,024 tokens for a 1,024 pixel picture. SD-Turbo's U-Net works on 4,096 cells at 512 pixels.
+
+**Expected cost on the 4-core cloud machine. These are estimates, not measurements.** They scale the measured
+SD-Turbo step (8.0 s at 512 pixels, table in `docs/features/media-job-planner.md`) by the count of multiply-adds:
+about 3.4 x 10^11 for one pass of the SD U-Net at 512 pixels (the figure usually quoted for it) against 590M
+parameters times the token count for Sana.
+
+| Job | Passes | Estimated denoise time | Note |
+|---|---|---|---|
+| SD-Turbo, 512 pixels, 1 step (measured) | 1 | 8.0 s | decoding adds 30.9 s with the full decoder, 2.3 s with the tiny one |
+| Sana 0.6B, 512 pixels, 20 steps with guidance | 40 | about 140 s | slower than SD-Turbo at this size |
+| Sana-Sprint 0.6B, 512 pixels, 2 steps | 2 | about 7 s | trained for 1,024 pixels; quality at 512 unknown |
+| Sana-Sprint 0.6B, 1,024 pixels, 2 steps | 2 | about 28 s | SD-Turbo cannot do this size here: the fitted law puts its working memory near 10.5 GiB at 1,024 pixels (outside the measured range) |
+
+Not estimated: the 32x autoencoder's decode time and the text encoder's time for Sana's long prompt template. Step
+0 measures both. For SD-Turbo on this machine the decoder, not the denoiser, is the larger part, so the new
+autoencoder's decode time may decide the result. The claimed gain is therefore: 1,024 pixel pictures on a 15 GB
+machine at all, a text encoder that follows prompts better (the authors' claim, not ours), and weights under
+Apache-2.0. The plain 20-step Sana model does not beat SD-Turbo on speed.
+
+**Honest size.**
+
+- Step 0, reference run in Python: half a working session. It needs a yes to fetch the Sana weights with
+  `--accept-licence` (about 8.3 GiB per model; the text encoder falls under the Gemma terms), as was done for
+  SD-Turbo.
+- Step 1, Sana-class engine on `candle-core` and `candle-nn`, no new crate: transformer with linear attention and
+  a convolution feed-forward (about 700 lines), autoencoder decoder (about 600), Gemma-2 hidden states and the
+  prompt template (about 150), samplers in `ogec_sampler.rs` (about 250: velocity model with Euler and a
+  second-order solver for Sana, the consistency sampler for Sana-Sprint), loader, switch, safeguards, planner law
+  and route (about 500), tests and layer-by-layer comparison scripts against the reference (about 600). About
+  2,800 lines and three to five working sessions of one thread. The long part is proving every layer equal to the
+  reference, not writing the code.
+- Step 2, wiring the shipped Z-Image, FLUX.1 and SD3 code: about 800 lines and one to two sessions. Its real
+  pictures cannot be made on the cloud machine, because none of those weights fit. Proof would be a tiny
+  random-weight model in the cloud plus a run on the owner's PC: Z-Image needs about 32 GB of memory on the CPU,
+  and on the GPU it is GPU work under the display-safety rule, which needs the owner's yes.
+
+**Verdict.** Worth doing in this order, with step 0 as the gate.
+
+1. Do step 0 first. It is cheap and decides the rest. Keep going only if Sana-Sprint beats SD-Turbo on at least
+   one of speed, accuracy (CLIP score, text in the picture) or memory at a size both can make.
+2. If it does, step 1 is worth its size: it gives the runtime its first transformer picture engine and the
+   flow-matching sampler `OGEC-8` waits on, on a model that fits the cloud machine, so every claim can be measured
+   here. `OGEC-8`'s token-skipping test can then run on Sana. FLUX.1-schnell itself stays out of reach of the
+   cloud machine.
+3. Step 2 is small but cannot be proved in the cloud. Do it after step 1, when a PC slot is free.
+4. Not worth doing now: FLUX-class models on the CPU (12B parameters is about 25 minutes of denoising for a 512
+   pixel picture on 4 cores, by the same estimate), Lumina-Image 2.0 (hours per picture), and SD3 (gated,
+   restricted licence).
+5. This row does not deliver LTX's own video models. They need this engine plus a video autoencoder and a much
+   larger text encoder (row LTX-E24). The smallest open video transformer found is Wan 2.1 T2V 1.3B (Apache-2.0);
+   its 21.2 GiB text encoder is what keeps it off the cloud machine.
 
 ### 4.6 Engineering habits
 | Id | Rank | Repo | Row | Status |
@@ -207,7 +289,7 @@ does not edit those files; the rows were handed to the coordinator for their own
 | LTX-T5 | C | T | Refusals with numbers in the Model Registry ("needs 15.8 GB, this machine has 12.0 GB") | [ ] |
 | LTX-T6 | C | T | Approvals page reachable from a paired phone | [ ] |
 
-Totals: 56 rows (LTX-E 30, LTX-D 3, LTX-N 3, LTX-X 7, LTX-I 7, LTX-T 6): 2 done, 6 partial, 48 open (2026-12-22).
+Totals: 57 rows (LTX-E 31, LTX-D 3, LTX-N 3, LTX-X 7, LTX-I 7, LTX-T 6): 2 done, 6 partial, 49 open (2026-12-22).
 
 ## 5. Decisions taken (owner standing rule: go with the recommended option)
 

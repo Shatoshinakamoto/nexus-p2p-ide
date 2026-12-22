@@ -2,6 +2,13 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-22 - LTX concepts plan: row LTX-E31 (copy refreshed)
+
+### Changed
+- `docs/roadmap/LTX-CONCEPTS-PLAN.md`: refreshed from the nexus-engine master. New engine row LTX-E31 with
+  section 4.5.1: a native diffusion transformer engine with flow-matching samplers, candidates with licences and
+  sizes checked at source, an honest size and a verdict. Plan only; nothing in this repository changes. 57 rows.
+
 ## 2026-12-22 - Public site: linked with the other NEXUS sites from one checked list
 
 ### Added
