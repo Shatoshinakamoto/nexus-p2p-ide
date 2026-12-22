@@ -2,6 +2,16 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-22 - Windows fixes from the PC checks: checkpoint line endings and long paths, shared lock table
+### Fixed
+- Checkpoints (SHP-PC-1): a restore no longer turns LF files into CRLF when the person's git has `core.autocrlf=true`
+  (the Git for Windows default), and files with paths over 260 characters are no longer left out. Every checkpoint git
+  call pins `core.autocrlf=false`, `core.safecrlf=false`, `core.longpaths=true` (`core/src/checkpoints.rs`).
+- Path locks (SHP-PC-2): two IDE windows no longer damage the lock table. Saves use a unique temporary file, every
+  load-change-save holds an OS file lock (`agent_locks::guard`), and a table that cannot be read is moved to `.bad`
+  and replaced by an empty one instead of failing until deleted by hand (`core/src/agent_locks.rs`,
+  `app/src-tauri/src/locks.rs`).
+
 ## 2026-12-22 - Test rail: tests listed while a run is going (SHP-8)
 ### Added
 - Run and test shows a side panel that lists each test as it passes, fails or is skipped, with counts so far

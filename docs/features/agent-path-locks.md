@@ -100,7 +100,10 @@ holder ids, paths and reasons are rendered as React text (CWE-79).
 (it releases on drop). It holds the shared `locks_io` mutex only while it reads, changes and saves the table, never
 across an await, a model step or an approval card, and never waits for another agent, so it cannot deadlock (CWE-833).
 A damaged or full table never stops the person's work: the agent goes on without a lock and the audit log says
-`agent-lock unavailable`. Refusals are logged as `agent-lock write_refused`.
+`agent-lock unavailable`. A table file that cannot be read as a table (cut short, not JSON, wrong ids) is moved aside to
+`<table>.json.bad` and an empty table takes its place (audit line `agent-lock table_reset`), so it never needs deleting
+by hand; nothing from the damaged file is used. Each save writes its own uniquely named temporary file before the
+rename. Refusals are logged as `agent-lock write_refused`.
 
 ## 5. Dependencies
 
@@ -116,8 +119,10 @@ dependency.
 * Between the end of a turn and Accept, the proposed files are not locked. Another agent may change them; Accept then
   refuses because the file's version changed.
 * A path claimed early in a turn longer than 15 minutes can expire. The next edit of it claims it again or is refused.
-* Two IDE windows are two processes; `locks_io` covers one process only, so two claims in the same instant can both
-  look granted. The version check on write still prevents a lost update.
+* Two IDE windows are two processes. Since 2026-12-22 every read-change-save of the table also holds an operating
+  system file lock on `<table>.json.lock` (`agent_locks::guard`), so two windows can no longer both be granted the same
+  path or damage the file (found by PC check SHP-PC-2). If the lock stays busy for three seconds the agent goes on
+  without a lock, as with any unavailable table.
 * A killed IDE leaves its leases until they idle out (15 minutes) or the person unlocks them.
 * Applying an agent's commit (Agent commits), mission pulls and the editor's own save do not claim paths. Pulled files
   do when they are accepted. Paths that differ only in upper or lower case count as different, also on Windows.

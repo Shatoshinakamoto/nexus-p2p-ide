@@ -486,16 +486,95 @@ pub fn load(file: &Path) -> Result<LockTable, LockError> {
     Ok(t)
 }
 
-/// Saves a table: written to a temporary sibling file, then renamed over the old one, so a crash never leaves half a
-/// table (CWE-367). The caller serialises access (one IDE process owns the table; windows share it through the
-/// workspace lease in `workspace_lock.rs`).
+/// Saves a table: written to a temporary sibling file with a name no other writer uses (process id, a per-process
+/// counter and random bytes), then renamed over the old one, so a crash never leaves half a table and two IDE
+/// processes never write the same temporary file (CWE-367, CWE-377; found by PC check SHP-PC-2, where a shared
+/// `.json.tmp` name let two windows corrupt the table). Callers hold [`guard`] around load-modify-save.
 pub fn save(file: &Path, t: &LockTable) -> Result<(), LockError> {
+    static N: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let dir = file.parent().ok_or(LockError::Full)?;
     std::fs::create_dir_all(dir).map_err(|_| LockError::Full)?;
-    let tmp = file.with_extension("json.tmp");
+    let mut rnd = [0u8; 8];
+    // SECURITY: CSPRNG suffix; with pid + counter the name is unique even if the random source failed (CWE-377).
+    let _ = getrandom::getrandom(&mut rnd);
+    let n = N.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let name = file.file_name().and_then(|x| x.to_str()).ok_or(LockError::Full)?;
+    let tmp = dir.join(format!(".{name}.{}-{n}-{:016x}.tmp", std::process::id(), u64::from_le_bytes(rnd)));
     let bytes = serde_json::to_vec(t).map_err(|_| LockError::Full)?;
-    std::fs::write(&tmp, bytes).map_err(|_| LockError::Full)?;
-    std::fs::rename(&tmp, file).map_err(|_| LockError::Full)
+    let written = (|| {
+        use std::io::Write;
+        // SECURITY: create_new never follows or reuses an existing file or link at the temporary name (CWE-59).
+        let mut f = std::fs::OpenOptions::new().write(true).create_new(true).open(&tmp)?;
+        f.write_all(&bytes)?;
+        f.sync_all()
+    })();
+    if written.is_err() || std::fs::rename(&tmp, file).is_err() {
+        let _ = std::fs::remove_file(&tmp);
+        return Err(LockError::Full);
+    }
+    Ok(())
+}
+
+/// How long [`guard`] waits for another process before giving up.
+const GUARD_WAIT_MS: u64 = 3000;
+
+/// Holds the cross-process lock of one table file until dropped (the operating system also releases it if the
+/// process dies, so a crash never leaves the table locked).
+pub struct TableGuard {
+    _file: std::fs::File,
+}
+
+/// Takes the cross-process lock for `file` (an OS file lock on the sibling `<file>.lock`), waiting up to three
+/// seconds. Every load-modify-save of the table, in every IDE window, runs under it, so two windows cannot interleave
+/// their reads and writes (CWE-362, CWE-367; PC check SHP-PC-2).
+///
+/// Errors: `LockError::Full` when the lock cannot be opened or stays busy; callers treat that as "locks unavailable"
+/// (they are advisory hints) rather than waiting forever (CWE-833).
+pub fn guard(file: &Path) -> Result<TableGuard, LockError> {
+    let dir = file.parent().ok_or(LockError::Full)?;
+    std::fs::create_dir_all(dir).map_err(|_| LockError::Full)?;
+    let mut name = file.as_os_str().to_owned();
+    name.push(".lock");
+    let f = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(PathBuf::from(name))
+        .map_err(|_| LockError::Full)?;
+    let start = std::time::Instant::now();
+    loop {
+        match f.try_lock() {
+            Ok(()) => return Ok(TableGuard { _file: f }),
+            Err(std::fs::TryLockError::WouldBlock) if start.elapsed().as_millis() < u128::from(GUARD_WAIT_MS) => {
+                std::thread::sleep(std::time::Duration::from_millis(5));
+            }
+            Err(_) => return Err(LockError::Full),
+        }
+    }
+}
+
+/// Loads the table like [`load`], but a regular file that cannot be read as a table (cut short, not JSON, wrong
+/// schema, bad ids) is moved aside to `<file>.bad` (replacing an older one) and an empty table is returned with
+/// `true`, so one damaged file never disables locks until someone deletes it by hand (PC check SHP-PC-2).
+/// Call under [`guard`].
+///
+/// Security: leases are advisory hints between cooperating agents, so starting empty loses no protection that
+/// approvals and workspace confinement do not still give; nothing from the damaged file is trusted (CWE-502). A path
+/// that is not a regular file, or is over the size cap, is still refused (CWE-59, CWE-400).
+pub fn load_or_reset(file: &Path) -> Result<(LockTable, bool), LockError> {
+    match load(file) {
+        Ok(t) => Ok((t, false)),
+        Err(e) => match std::fs::symlink_metadata(file) {
+            Ok(m) if m.is_file() && m.len() <= MAX_TABLE_BYTES => {
+                let mut bad = file.as_os_str().to_owned();
+                bad.push(".bad");
+                std::fs::rename(file, PathBuf::from(bad)).map_err(|_| e)?;
+                Ok((LockTable::new(0), true))
+            }
+            _ => Err(e),
+        },
+    }
 }
 
 /// Milliseconds since the Unix epoch (0 if the clock is before it).
@@ -545,7 +624,9 @@ impl TurnLocks {
     /// Claims `rel` for this turn (or renews it) without waiting.
     pub fn claim(&self, rel: &str) -> WriteClaim {
         let _io = self.io();
-        let Ok(mut t) = load(&self.file) else { return WriteClaim::Unavailable };
+        // SECURITY: the OS file lock keeps other IDE windows out of this load-modify-save (CWE-362).
+        let Ok(_g) = guard(&self.file) else { return WriteClaim::Unavailable };
+        let Ok((mut t, _)) = load_or_reset(&self.file) else { return WriteClaim::Unavailable };
         match t.claim(&self.holder, &[rel], true, "chat assistant is changing this file", false, now_ms()) {
             Ok((Claim::Granted, _)) => {
                 if save(&self.file, &t).is_err() {
@@ -565,7 +646,8 @@ impl TurnLocks {
             return;
         }
         let _io = self.io();
-        if let Ok(mut t) = load(&self.file) {
+        let Ok(_g) = guard(&self.file) else { return };
+        if let Ok((mut t, _)) = load_or_reset(&self.file) {
             if t.release_turn(&self.holder, now_ms()).is_ok() {
                 let _ = save(&self.file, &t);
             }
@@ -717,6 +799,86 @@ mod tests {
         assert_eq!(load(&f), Err(LockError::Full));
         std::fs::write(&f, b"{not json").unwrap();
         assert_eq!(load(&f), Err(LockError::Full));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+    /// PC check SHP-PC-2: several writers (each with its own lock-file handle, as separate IDE windows have) hammer
+    /// one table; no claim is lost, no load ever fails, and no temporary file is left behind.
+    #[test]
+    fn many_writers_share_one_table_file() {
+        let dir = std::env::temp_dir().join(format!("p2pide-locks-race-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let file = dir.join("t.json");
+        let rounds = 150;
+        let workers: Vec<_> = (0..4)
+            .map(|w| {
+                let file = file.clone();
+                std::thread::spawn(move || {
+                    let mut failures = 0;
+                    for r in 0..rounds {
+                        let g = guard(&file).expect("guard");
+                        let (mut t, reset) = load_or_reset(&file).expect("load");
+                        failures += usize::from(reset);
+                        let holder = format!("w{w}");
+                        let path = format!("src/w{w}/f{r}.rs");
+                        assert!(matches!(
+                            t.claim(&holder, &[&path], false, "race", false, 1).unwrap().0,
+                            Claim::Granted
+                        ));
+                        save(&file, &t).expect("save");
+                        drop(g);
+                    }
+                    failures
+                })
+            })
+            .collect();
+        let resets: usize = workers.into_iter().map(|h| h.join().unwrap()).sum();
+        assert_eq!(resets, 0, "the table was never found damaged");
+        assert_eq!(load(&file).unwrap().leases.len(), 4 * rounds, "no writer's claim was lost");
+        let left: Vec<_> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name()).collect();
+        assert!(left.iter().all(|n| !n.to_string_lossy().ends_with(".tmp")), "{left:?}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A damaged table is moved aside and replaced by an empty one instead of failing every load until someone
+    /// deletes it by hand; a path that is not a regular file is still refused.
+    #[test]
+    fn damaged_table_is_set_aside_not_trusted() {
+        let dir = std::env::temp_dir().join(format!("p2pide-locks-bad-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("t.json");
+        for junk in
+            [&b"{\"schema\":\"p2p-ide-agent-locks/v1\",\"leases\":[{"[..], b"", b"not json", b"{\"schema\":\"other\"}"]
+        {
+            std::fs::write(&file, junk).unwrap();
+            assert!(load(&file).is_err());
+            let _g = guard(&file).unwrap();
+            let (t, reset) = load_or_reset(&file).unwrap();
+            assert!(reset && t.leases.is_empty());
+            assert_eq!(std::fs::read(dir.join("t.json.bad")).unwrap(), junk);
+            assert!(!file.exists());
+            assert!(!load_or_reset(&file).unwrap().1, "a missing file is just an empty table");
+        }
+        std::fs::create_dir_all(&file).unwrap();
+        assert!(load_or_reset(&file).is_err(), "a folder at the table path is refused, not moved");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The guard really excludes: a second taker waits until the first lets go.
+    #[test]
+    fn guard_excludes_a_second_holder() {
+        let dir = std::env::temp_dir().join(format!("p2pide-locks-guard-{}", std::process::id()));
+        let file = dir.join("t.json");
+        let first = guard(&file).unwrap();
+        let f2 = file.clone();
+        let waiter = std::thread::spawn(move || {
+            let t = std::time::Instant::now();
+            let _g = guard(&f2).unwrap();
+            t.elapsed()
+        });
+        std::thread::sleep(std::time::Duration::from_millis(200));
+        drop(first);
+        assert!(waiter.join().unwrap() >= std::time::Duration::from_millis(150));
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

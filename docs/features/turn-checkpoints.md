@@ -141,6 +141,13 @@ The person's own `git` (found on an absolute PATH entry outside the open folder)
 
 ## 6. Limitations and known risks
 
+* **Line endings and long paths (fixed 2026-12-22, PC check SHP-PC-1).** Every checkpoint git call now runs with
+  `core.autocrlf=false`, `core.safecrlf=false` and `core.longpaths=true`, whatever the person's git settings say. Before,
+  Git for Windows' default `core.autocrlf=true` made a restore write LF files back with CRLF, and files with paths over
+  260 characters were silently left out. Still true: a `.gitattributes` rule that marks files as text (`text`,
+  `text=auto`, `eol=`) is the repository's own choice and converts line endings on capture and restore, as any checkout
+  of that repository does. Because checkpoints now store the bytes on disk, "Changes" against a checkpoint taken before
+  this fix can show whole files as changed on Windows.
 * **Likely secrets are recognised by name only.** A password in `notes.txt` or `config.py` is stored in the local Git
   object database like any untracked, not-ignored file. Add such files to `.gitignore`. Objects of deleted checkpoints stay
   until Git prunes them. This is also why automatic checkpoints are off by default.
@@ -164,6 +171,7 @@ The person's own `git` (found on an absolute PATH entry outside the open folder)
 | Message | Fix |
 |---|---|
 | "This repository has no commit yet" | Make a first commit |
+| After a restore every line of a file shows as changed | The checkpoint was taken before the 2026-12-22 line-ending fix, or `.gitattributes` marks the file as text; take a new checkpoint |
 | "Too many or too large new files" | Ignore build output or large files in `.gitignore` |
 | "Finish or abort the merge ..." | Finish the merge / rebase, then restore |
 | "Left as they are now: ..." after a restore | Those files were not saved by any checkpoint, or look like secrets; compare or change them by hand |

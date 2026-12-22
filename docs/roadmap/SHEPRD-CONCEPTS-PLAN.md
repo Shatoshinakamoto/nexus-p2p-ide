@@ -204,6 +204,10 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
 
 ## 7. PC checks
 
-* SHP-PC-1: IDE checkpoints on a Windows checkout (paths with spaces, CRLF files, long paths).
-* SHP-PC-2: lock files shared by two IDE windows on Windows (file replace semantics).
+* SHP-PC-1: IDE checkpoints on a Windows checkout (paths with spaces, CRLF files, long paths). First PC run
+  2026-12-22 (nexus-p2p-ide 43af463): partial, a restore turned LF into CRLF under `core.autocrlf=true` and a
+  366-character path was left out. Fixed the same day (settings pinned per call); PC recheck pending.
+* SHP-PC-2: lock files shared by two IDE windows on Windows (file replace semantics). First PC run 2026-12-22:
+  fail, two processes wrote the same temporary file and damaged the table. Fixed the same day (unique temporary
+  names, OS file lock around load-change-save, damaged table set aside); PC recheck pending.
 * SHP-PC-3: make, open and finish an agent worktree on Windows (long paths, a file open in another program, CRLF).

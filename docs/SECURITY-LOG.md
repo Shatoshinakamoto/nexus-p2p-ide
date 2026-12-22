@@ -2,6 +2,15 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-22 — Lock table shared by two windows could be damaged; checkpoint restore changed line endings (PC checks SHP-PC-2, SHP-PC-1)
+- **Type:** patch
+- **CVE / CWE / advisory:** none (first-party). CWE-362 / CWE-367 (two processes interleaved load-change-save of the lock table), CWE-377 (both wrote the same `<table>.json.tmp`), CWE-459 (a damaged table stayed until deleted by hand); integrity of restored files (NIST CP-10, SI-7).
+- **Severity:** no CVSS. Availability and integrity of an advisory feature: on Windows the lock table became unreadable within a few rounds with two windows, and a restore rewrote LF files as CRLF; a long-path file was missing from checkpoints without a message. No confidentiality impact. Found on the owner's PC at nexus-p2p-ide 43af463, before any release.
+- **Affected:** `core/src/agent_locks.rs` (`save`, new `guard`, `load_or_reset`, `TurnLocks`), `app/src-tauri/src/locks.rs`, `core/src/checkpoints.rs` (every git call).
+- **What changed:** unique temporary file per save, created with `create_new` and synced before the rename; an operating-system file lock on `<table>.json.lock` around every load-change-save in every window (released by the OS if the process dies; three-second bounded wait, CWE-833); an unreadable regular table file is moved to `.bad` and replaced by an empty table (audit `agent-lock table_reset`), while non-regular or oversized paths are still refused. Checkpoint git calls pin `core.autocrlf=false`, `core.safecrlf=false`, `core.longpaths=true`.
+- **Why it is secure now:** writers are serialised across processes and can no longer share a temporary file; nothing from a damaged table is trusted; restores write back the bytes that were captured. Locks stay advisory hints, not a security boundary. Accepted limit: `.gitattributes` text rules still convert line endings (the repository's own setting).
+- **Verification:** new tests `many_writers_share_one_table_file` (4 writers x 150 rounds, no lost claim, no damaged load, no leftover temp file), `damaged_table_is_set_aside_not_trusted`, `guard_excludes_a_second_holder`, `restore_is_byte_exact_whatever_autocrlf_says` (fails with the pin removed). Run folder: RUNFOLDER. Windows recheck on the owner's PC pending.
+
 ## 2026-12-22 — Test rail reads untrusted program output while a run is going (plan SHP-8)
 - **Type:** hardening (new feature with its own controls)
 - **CVE / CWE / advisory:** none (first-party). CWE-79 (names only as React text), CWE-150 (escapes and control characters removed), CWE-400/CWE-770 (caps on line, tests, bytes, name and update rate), CWE-1333 (one pass, no regular expressions), CWE-117/CWE-532 (no output in the audit log). NIST SI-10; OWASP LLM01.

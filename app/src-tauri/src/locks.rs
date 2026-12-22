@@ -14,7 +14,8 @@
 //! Security controls:
 //!   * `agent_lock_force_unlock` is the person's command: it passes `Actor::Person` because only the person's own UI
 //!     (two clicks in the panel) calls it. No agent tool is ever given this command (NIST AC-3, AC-6).
-//!   * One table read-modify-write at a time in this process (`AppState::locks_io`), atomic save in the core
+//!   * One table read-modify-write at a time in this process (`AppState::locks_io`) and across IDE windows
+//!     (`agent_locks::guard`, an OS file lock), atomic save in the core
 //!     (temp file + rename) (CWE-362, CWE-367).
 //!   * Audit lines with fixed words only, never holder ids or paths (NIST AU-3, CWE-117, CWE-532).
 //!
@@ -118,8 +119,13 @@ fn view(t: &LockTable, now: u64) -> LocksView {
 ///
 /// Security: a table that is too large, not a regular file or not this schema is refused, not trusted (fail closed,
 /// CWE-400, CWE-59, CWE-502).
+/// Precondition: the caller holds `agent_locks::guard(file)`.
 fn load_expired(file: &std::path::Path, now: u64) -> Result<LockTable, String> {
-    let mut t = agent_locks::load(file).map_err(|e| e.message().to_string())?;
+    let (mut t, reset) = agent_locks::load_or_reset(file).map_err(|e| e.message().to_string())?;
+    if reset {
+        // A damaged table was moved aside (`.bad`) and replaced by an empty one (SHP-PC-2).
+        audit("agent-lock", "table_reset");
+    }
     if !t.expire(now).is_empty() {
         agent_locks::save(file, &t).map_err(|e| e.message().to_string())?;
         audit("agent-lock", "expired");
@@ -133,6 +139,8 @@ pub fn agent_locks_list(app: AppHandle, state: State<AppState>) -> Result<LocksV
     let file = table_file(&app, &state)?;
     // SECURITY: one read-modify-write of the table at a time in this process (CWE-362).
     let _io = state.locks_io.lock().map_err(|_| "internal error".to_string())?;
+    // SECURITY: and one at a time across IDE windows (OS file lock; CWE-362, PC check SHP-PC-2).
+    let _guard = agent_locks::guard(&file).map_err(|e| e.message().to_string())?;
     let now = now_ms();
     Ok(view(&load_expired(&file, now)?, now))
 }
@@ -151,6 +159,8 @@ pub fn agent_lock_force_unlock(
 ) -> Result<LocksView, String> {
     let file = table_file(&app, &state)?;
     let _io = state.locks_io.lock().map_err(|_| "internal error".to_string())?;
+    // SECURITY: and one at a time across IDE windows (OS file lock; CWE-362, PC check SHP-PC-2).
+    let _guard = agent_locks::guard(&file).map_err(|e| e.message().to_string())?;
     let now = now_ms();
     let mut t = load_expired(&file, now)?;
     let refs: Vec<&str> = paths.iter().map(String::as_str).collect();

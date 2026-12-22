@@ -117,6 +117,24 @@ impl From<ScmError> for CheckpointError {
     }
 }
 
+/// Settings pinned for every checkpoint git call, whatever the person's own git configuration says (found by PC
+/// check SHP-PC-1 on Windows):
+///
+/// * `core.autocrlf=false` -- Git for Windows ships `core.autocrlf=true`, which made a restore write LF files back
+///   with CRLF endings. With it off, capture stores the bytes on disk and restore writes those bytes back.
+/// * `core.safecrlf=false` -- no line-ending warnings or refusals while capturing.
+/// * `core.longpaths=true` -- without it Git for Windows silently left files with paths over 260 characters out of a
+///   checkpoint (ignored on other systems).
+///
+/// Limit: a `.gitattributes` rule that marks files as text (`text`, `text=auto`, `eol=`) is the repository's own
+/// choice and still converts line endings; documented in docs/features/turn-checkpoints.md.
+const PINNED: [&str; 6] = ["-c", "core.autocrlf=false", "-c", "core.safecrlf=false", "-c", "core.longpaths=true"];
+
+/// `args` with [`PINNED`] in front (global options go before the git subcommand).
+fn pinned<'a>(args: &[&'a str]) -> Vec<&'a str> {
+    PINNED.iter().copied().chain(args.iter().copied()).collect()
+}
+
 /// One checkpoint as the webview sees it.
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct Checkpoint {
@@ -324,12 +342,12 @@ impl Checkpoints {
     }
 
     fn git(&self, args: &[&str]) -> Result<Vec<u8>, ScmError> {
-        self.repo.run_env(args, None, &[])
+        self.repo.run_env(&pinned(args), None, &[])
     }
 
     fn git_idx(&self, idx: &TempIndex, args: &[&str], input: Option<&[u8]>) -> Result<Vec<u8>, ScmError> {
         let env: [(&str, &OsStr); 1] = [("GIT_INDEX_FILE", idx.0.as_os_str())];
-        self.repo.run_env(args, input, &env)
+        self.repo.run_env(&pinned(args), input, &env)
     }
 
     fn head(&self) -> Result<String, CheckpointError> {
@@ -900,6 +918,46 @@ mod tests {
         assert!(git(&d, &["for-each-ref", REF_PREFIX]).contains(&c.commit));
         // No temp index left behind.
         assert_eq!(std::fs::read_dir(data.join("checkpoint-index")).unwrap().count(), 0);
+    }
+
+    /// PC check SHP-PC-1: with the person's `core.autocrlf=true` (the Git for Windows default) a restore must give
+    /// back the exact bytes, for LF and CRLF files, tracked and untracked, and for a path over 260 characters.
+    #[test]
+    fn restore_is_byte_exact_whatever_autocrlf_says() {
+        let (d, data) = repo("crlf");
+        git(&d, &["config", "core.autocrlf", "true"]);
+        let cp = open(&d, &data);
+        let long_dir = d.join("deep").join("a".repeat(120)).join("b".repeat(120));
+        std::fs::create_dir_all(&long_dir).unwrap();
+        let long = long_dir.join(format!("{}.txt", "c".repeat(100)));
+        assert!(long.strip_prefix(&d).unwrap().as_os_str().len() > 340);
+        let files: [(std::path::PathBuf, &[u8]); 5] = [
+            (d.join("a.txt"), b"two\n"),
+            (d.join("crlf tracked.txt"), b"one\r\ntwo\r\n"),
+            (d.join("mixed new.txt"), b"lf\ncrlf\r\nlone-cr\rend"),
+            (d.join("lf new.txt"), b"only\nlf\n"),
+            (long.clone(), b"long path\n"),
+        ];
+        std::fs::write(&files[1].0, files[1].1).unwrap();
+        git(&d, &["add", "-A"]);
+        git(&d, &["commit", "-q", "-m", "tracked crlf"]);
+        git(&d, &["config", "core.safecrlf", "true"]);
+        for (p, bytes) in &files {
+            std::fs::write(p, bytes).unwrap();
+        }
+        let first = cp.create("turn start").unwrap();
+        for (p, _) in &files {
+            std::fs::write(p, b"changed by the agent\r\n").unwrap();
+        }
+        std::fs::remove_file(&long).unwrap();
+        let done = cp.restore(&first.id).unwrap();
+        for (p, bytes) in &files {
+            assert_eq!(&std::fs::read(p).unwrap(), bytes, "{}", p.file_name().unwrap().to_string_lossy());
+        }
+        // And back again from the safety checkpoint, also byte-exact.
+        cp.restore(&done.saved.id).unwrap();
+        assert_eq!(std::fs::read(&files[0].0).unwrap(), b"changed by the agent\r\n");
+        assert!(!long.exists());
     }
 
     #[test]
