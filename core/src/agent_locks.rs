@@ -516,7 +516,7 @@ pub fn save(file: &Path, t: &LockTable) -> Result<(), LockError> {
 }
 
 /// How long [`guard`] waits for another process before giving up.
-const GUARD_WAIT_MS: u64 = 3000;
+const GUARD_WAIT_MS: u64 = 15_000;
 
 /// Holds the cross-process lock of one table file until dropped (the operating system also releases it if the
 /// process dies, so a crash never leaves the table locked).

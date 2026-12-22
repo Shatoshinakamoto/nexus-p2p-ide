@@ -222,11 +222,17 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
 
 * SHP-PC-1: IDE checkpoints on a Windows checkout (paths with spaces, CRLF files, long paths). First PC run
   2026-12-22 (nexus-p2p-ide 43af463): partial, a restore turned LF into CRLF under `core.autocrlf=true` and a
-  366-character path was left out. Fixed the same day (settings pinned per call); PC recheck pending.
+  366-character path was left out. Fixed the same day (settings pinned per call). PC recheck at 0ee6c16: both
+  fixed; it found that `git add -u -- .` fails on an empty commit with git 2.56 (fixed, pathspec dropped) and that a
+  `\\?\` data folder breaks the private index (fixed, prefix dropped); second recheck pending.
 * SHP-PC-2: lock files shared by two IDE windows on Windows (file replace semantics). First PC run 2026-12-22:
   fail, two processes wrote the same temporary file and damaged the table. Fixed the same day (unique temporary
-  names, OS file lock around load-change-save, damaged table set aside); PC recheck pending.
+  names, OS file lock around load-change-save, damaged table set aside). PC recheck at 0ee6c16: fixed (two and
+  four processes, no lost claim); one lock wait timed out once under a heavy build, the wait is now 15 s.
 * SHP-PC-3: make, open and finish an agent worktree on Windows (long paths, a file open in another program, CRLF).
+  First PC run 2026-12-22 (0ee6c16): fail. Long paths were refused, and finishing while a file was open left a
+  half-deleted folder the app would not touch. Fixed the same day (`core.longpaths=true` pinned, the folder is moved
+  aside and back before git removes anything, a half-removed folder can be finished); PC recheck pending.
 * SHP-PC-4: repository memory on Windows (nexus-p2p-ide, SHP-5). Open a repository and one agent worktree of it in two
   IDE windows; both must show the same notes. Save the same note from both windows at once (one must be refused with
   "the note changed in another window", the file must never be damaged); try the names `CON.md`, `a:b.md` and

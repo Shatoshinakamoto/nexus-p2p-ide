@@ -2,6 +2,21 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-22 - Windows fixes from the second PC pass: worktree removal, long paths, empty commits, panel width
+### Fixed
+- Agent worktrees (SHP-PC-3): finishing a worktree while another program has a file in it open no longer leaves a
+  half-deleted folder. The folder is moved aside and back first; if that fails nothing is changed and the message says
+  to close the file. A folder that an interrupted removal left behind (state `leftover`) can now be finished: its
+  remaining files are listed and removed after the second click. Paths over 260 characters work
+  (`core.longpaths=true` on worktree git calls). `core/src/agent_worktrees.rs`, `WorktreesSection.tsx`.
+- Checkpoints: a repository whose commit is empty works with git 2.56 (`git add -u` without a pathspec); this also
+  turned the GitHub "core" check red. A data folder in Windows' `\\?\` form no longer breaks the private index.
+- Path locks: the wait for the lock table is 15 s instead of 3 s (one timeout was seen under a heavy build).
+- Outside agents (A2A) panel: the long SHA-256 line and the form rows wrap instead of widening the panel
+  (`A2APanel.tsx`); ui-smoke measures the panel at four widths while the write question shows.
+- Tests: `core/tests/agent_worktrees.rs` no longer depends on Git for Windows' `core.autocrlf` or passes `\\?\` paths
+  to git.
+
 ## 2026-12-22 - Repository memory: notes shared by all worktrees (SHP-5)
 ### Added
 - Agent workspace has a **Repository memory** panel: plain Markdown notes about the open repository, shared by its main

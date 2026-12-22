@@ -68,6 +68,8 @@ pub enum WorktreeError {
     Current,
     /// Something would be lost and the token does not fit what would be lost now.
     NotConfirmed,
+    /// The folder cannot be moved right now: a program has a file in it open (Windows). Nothing was changed.
+    Busy,
     Io,
 }
 
@@ -90,6 +92,9 @@ impl WorktreeError {
             }
             WorktreeError::Current => "that worktree is open now; go back to the main folder first",
             WorktreeError::NotConfirmed => "it holds work that would be lost, or it changed since you looked; look again",
+            WorktreeError::Busy => {
+                "a file in that worktree is open in another program; close it and try again (nothing was changed)"
+            }
             WorktreeError::Io => "the worktree's folder or record could not be written",
         }
     }
@@ -160,6 +165,9 @@ pub enum State {
     Missing,
     /// The folder is something else now, or git refuses it.
     Damaged,
+    /// What an interrupted removal left behind: a real folder at the worktree's place with no `.git` entry any more
+    /// (for example a file was open in another program on Windows). It can be finished: the rest is listed and deleted.
+    Leftover,
 }
 
 /// One worktree as the webview sees it.
@@ -208,6 +216,42 @@ fn text(v: Vec<u8>) -> String {
 /// A cleaned file name for display (untrusted; no control characters, at most 300 characters).
 fn shown(raw: &[u8]) -> String {
     String::from_utf8_lossy(raw).chars().filter(|c| !c.is_control()).take(300).collect()
+}
+
+/// Git on Windows refuses paths over 260 characters unless told otherwise, whatever the person's own setting is
+/// (PC check SHP-PC-3). Harmless elsewhere.
+const LONG: [&str; 2] = ["-c", "core.longpaths=true"];
+
+/// `LONG` in front of `args`.
+fn long<'a>(args: &[&'a str]) -> Vec<&'a str> {
+    LONG.iter().copied().chain(args.iter().copied()).collect()
+}
+
+/// Most entries looked at when listing what an interrupted removal left behind (resource cap, CWE-400).
+const MAX_LEFT: usize = 200_000;
+
+/// The files still in a leftover folder, as `/`-separated relative names, sorted. Links are listed, never followed
+/// (CWE-59). `None` when there are more than `MAX_LEFT` entries or the folder cannot be read.
+fn left_files(root: &Path) -> Option<Vec<String>> {
+    let (mut out, mut todo, mut seen) = (vec![], vec![PathBuf::new()], 0usize);
+    while let Some(rel) = todo.pop() {
+        for e in std::fs::read_dir(root.join(&rel)).ok()? {
+            let e = e.ok()?;
+            seen += 1;
+            if seen > MAX_LEFT {
+                return None;
+            }
+            let r = rel.join(e.file_name());
+            // file_type() does not follow a link, so a linked folder is listed as one entry and not walked.
+            if e.file_type().ok()?.is_dir() {
+                todo.push(r);
+            } else {
+                out.push(r.to_string_lossy().replace('\\', "/"));
+            }
+        }
+    }
+    out.sort();
+    Some(out)
 }
 
 /// The path as a git argument. Windows' `\\?\` prefix is dropped because git does not take it.
@@ -277,6 +321,9 @@ impl AgentWorktrees {
         let open = open.and_then(|ws| Repo::open(&ws).ok().map(|r| (ws, r)));
         match open.filter(|(_, r)| r.common_dir() == self.repo.common_dir()) {
             Some(o) => (path, State::Ready, Some(o)),
+            // A real folder (not a link) at exactly our place with no `.git` entry at all is what a removal that
+            // git could not finish leaves behind. Anything else stays untouched.
+            None if real && std::fs::symlink_metadata(path.join(".git")).is_err() => (path, State::Leftover, None),
             None => (path, State::Damaged, None),
         }
     }
@@ -332,7 +379,7 @@ impl AgentWorktrees {
         // SECURITY: LFS files stay pointers: their address could come from the repository itself (CWE-918).
         let env = [("GIT_LFS_SKIP_SMUDGE", OsStr::new("1"))];
         let add = ["worktree", "add", "-q", "--no-track", "-b", &rec.branch, "--", &dest, &rec.base];
-        let made = slow.run_env(&add, None, &env).map_err(WorktreeError::Git);
+        let made = slow.run_env(&long(&add), None, &env).map_err(WorktreeError::Git);
         let ready = made.and_then(|_| match self.folder(&id) {
             (_, State::Ready, _) => Ok(()),
             _ => Err(WorktreeError::Damaged),
@@ -340,7 +387,7 @@ impl AgentWorktrees {
         if let Err(e) = ready {
             // Two --force: a killed `worktree add` leaves its worktree locked. The branch goes only if it still is at
             // the commit it was made at.
-            let _ = slow.run_env(&["worktree", "remove", "--force", "--force", "--", &dest], None, &[]);
+            let _ = slow.run_env(&long(&["worktree", "remove", "--force", "--force", "--", &dest]), None, &[]);
             let _ = self.repo.run_env(&["update-ref", "-d", &full, &rec.base], None, &[]);
             if std::fs::symlink_metadata(&path).is_err() {
                 store::remove(&self.record_file(&id))?;
@@ -402,11 +449,18 @@ impl AgentWorktrees {
         if let Some((ws, wt)) = &open {
             let st =
                 ["status", "--porcelain=v2", "-z", "--no-renames", "--untracked-files=all", "--ignore-submodules=none"];
-            status = wt.run_env(&st, None, &[])?;
+            status = wt.run_env(&long(&st), None, &[])?;
             changed = parse_status(&status, |p| ws.check_rel(p).is_ok()).files;
             let ig = ["ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--directory"];
-            ignored = wt.run_env(&ig, None, &[])?;
+            ignored = wt.run_env(&long(&ig), None, &[])?;
             head = Self::commit_of(wt, "HEAD");
+        }
+        // Leftover: git no longer knows the folder, so every file still in it counts as not committed.
+        let mut left = None;
+        if state == State::Leftover {
+            let files = left_files(&self.dir.join(id)).ok_or(WorktreeError::Io)?;
+            status = files.join("\0").into_bytes();
+            left = Some(files);
         }
         let names: Vec<&[u8]> = ignored.split(|b| *b == 0).filter(|r| !r.is_empty()).collect();
         let tip = Self::commit_of(&self.repo, &format!("refs/heads/{}", rec.branch));
@@ -434,8 +488,11 @@ impl AgentWorktrees {
         Ok(Report {
             id: rec.id,
             branch: rec.branch,
-            changed_total: changed.len(),
-            changed: changed.into_iter().take(MAX_SHOWN).map(|f| shown(f.rel.as_bytes())).collect(),
+            changed_total: left.as_ref().map_or(changed.len(), Vec::len),
+            changed: match left {
+                Some(l) => l.iter().take(MAX_SHOWN).map(|n| shown(n.as_bytes())).collect(),
+                None => changed.into_iter().take(MAX_SHOWN).map(|f| shown(f.rel.as_bytes())).collect(),
+            },
             ignored_total: names.len(),
             ignored: names.iter().take(MAX_SHOWN).map(|n| shown(n)).collect(),
             commits,
@@ -443,6 +500,26 @@ impl AgentWorktrees {
             loose_total,
             token: version_of(&all),
         })
+    }
+
+    /// Checks that nothing holds the folder, by moving it to a sibling name and back.
+    ///
+    /// Why: on Windows `git worktree remove` deletes the `.git` link and part of the files before it meets a file that
+    /// another program has open, and then stops (PC check SHP-PC-3). A folder with an open file cannot be renamed
+    /// there, so this fails first and changes nothing. On other systems the move always works.
+    ///
+    /// Security: both names are `<our canonical data folder>/<checked id>[.leaving]`; the sibling must not exist
+    /// (nothing is replaced), and an id holds no dot at all (`id_ok`),
+    /// so the sibling name cannot be another worktree or a record file (`.json`).
+    fn movable(&self, path: &Path, id: &str) -> Result<(), WorktreeError> {
+        let aside = self.dir.join(format!("{id}.leaving"));
+        if std::fs::symlink_metadata(&aside).is_ok() {
+            return Err(WorktreeError::Io);
+        }
+        std::fs::rename(path, &aside).map_err(|_| WorktreeError::Busy)?;
+        // Moving back can only fail if something took the name in between; then the folder stays under the sibling
+        // name with all its files, and the error says the folder could not be written.
+        std::fs::rename(&aside, path).map_err(|_| WorktreeError::Io)
     }
 
     /// Removes worktree `id`; returns whether its branch was deleted too.
@@ -453,7 +530,7 @@ impl AgentWorktrees {
     /// Precondition: the person confirmed in the UI.
     pub fn remove(&self, id: &str, token: Option<&str>, delete_branch: bool) -> Result<bool, WorktreeError> {
         let rec = self.record(id)?;
-        let (path, _, _) = self.folder(id);
+        let (path, state, _) = self.folder(id);
         if path == self.repo.root() {
             return Err(WorktreeError::Current);
         }
@@ -463,13 +540,25 @@ impl AgentWorktrees {
             return Err(WorktreeError::NotConfirmed);
         }
         let dest = arg(&path)?;
-        let mut args = vec!["worktree", "remove"];
-        // Without --force git checks once more that nothing is uncommitted.
-        if now.changed_total > 0 {
-            args.push("--force");
+        let slow = self.repo.with_timeout(SLOW_GIT);
+        if state == State::Leftover {
+            // Git has let go of this folder already. SECURITY: `path` is `<our canonical data folder>/<checked id>`,
+            // a real folder and not a link (checked in `folder`), and remove_dir_all does not follow links inside it
+            // (CWE-59, CWE-22). The person confirmed the list of what is in it.
+            std::fs::remove_dir_all(&path).map_err(|_| WorktreeError::Busy)?;
+            let _ = slow.run_env(&["worktree", "prune"], None, &[]);
+        } else {
+            if state == State::Ready {
+                self.movable(&path, id)?;
+            }
+            let mut args = vec!["worktree", "remove"];
+            // Without --force git checks once more that nothing is uncommitted.
+            if now.changed_total > 0 {
+                args.push("--force");
+            }
+            args.extend(["--", &dest]);
+            slow.run_env(&long(&args), None, &[])?;
         }
-        args.extend(["--", &dest]);
-        self.repo.with_timeout(SLOW_GIT).run_env(&args, None, &[])?;
         store::remove(&self.record_file(id))?;
         Ok(delete_branch && self.repo.run_env(&["branch", "-q", "-D", "--", &rec.branch], None, &[]).is_ok())
     }
