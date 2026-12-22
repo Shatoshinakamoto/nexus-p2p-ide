@@ -2,6 +2,15 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-22 — Community hub view and workspace installs (plan CSH-23, part)
+- **Type:** hardening (new feature with its own controls)
+- **CVE / CWE / advisory:** none (first-party). CWE-345/CWE-347 (CID recomputed over RFC 8785 bytes, Ed25519 signature checked, manifest re-fetched inside the install command), CWE-494 (per-file SHA-256 and size), CWE-22/CWE-59/CWE-73 (allow-listed paths, links refused, cap-std writes, folder from the OS dialog), CWE-79 (plain-text README), CWE-400/CWE-770 (answer, manifest, file caps; one install at a time), CWE-117/CWE-532 (fixed audit words). OWASP LLM06 / NIST AC-6 (nothing run, scripts need a tick, MCP servers never started).
+- **Severity:** no CVSS (new feature, no known vulnerability).
+- **Affected:** `core/src/community.rs`, `core/src/workspace.rs`, `core/src/lib.rs`, `app/src-tauri/src/community.rs`, `app/src-tauri/src/main.rs`, `app/src/components/CommunityPanel.tsx`, `app/src/ipc.ts`, `app/src/App.tsx`.
+- **What changed:** see `docs/features/community-panel.md`.
+- **Why it is secure now:** nothing reaches the workspace unless the manifest's CID and signature verify and every file matches its signed hash. Accepted risk: the ML-DSA-65 half of hybrid signatures is not checked in the IDE (`TODO(security)`); NEXUS checks it on fetch. Formal compliance needs an assessment.
+- **Verification:** ci.yml replay: core fmt/clippy/tests 465 passed 0 failed, shell fmt/clippy clean, webview tests + build pass, UI smoke 178/178. HistoryTest run folder for this change (area `community`).
+
 ## 2026-12-22 — A2A adopt from a hub directory (plan A2A-4a, IDE side)
 - **Type:** hardening (new opt-in feature with its own controls)
 - **CVE / CWE / advisory:** none (first-party). CWE-347 (directory signed with the hub's pinned Ed25519 key), CWE-294/CWE-613 (expiry, at most 2 h validity, at most 5 min future issue time), CWE-345 (the shell re-reads the signed list; the webview sends only hub, member id and name), CWE-20/CWE-150 (entries re-checked, names cleaned), CWE-79 (names rendered as text).

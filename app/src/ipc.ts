@@ -708,3 +708,26 @@ export const codexboxGet = () => call<CodexboxView>("codexbox_get");
 export const codexboxSet = (settings: CodexboxSettings) => call<CodexboxView>("codexbox_set", { settings });
 export const codexboxBackendsBody = (linux: string[], windows: string[]) =>
   call<Record<string, string>>("codexbox_backends_body", { linux, windows });
+
+/* Community sharing hub (CSH-23, docs/features/community-panel.md). The core checks every value and the signature. */
+export interface HubItem {
+  cid: string; kind: string; name: string; version: string; title: string; summary: string; licence: string; bytes: number;
+  categories: string[]; tags: string[]; publisher: string; pq: boolean; verified_publisher: boolean; mature: boolean;
+  contains_scripts: boolean; providers: number;
+}
+export interface CommunitySearch { text: string; kind: string; category: string; verified_only: boolean; mature: boolean; offset: number }
+export interface ManifestFile { path: string; bytes: number; sha256: string }
+export interface VerifiedManifest {
+  cid: string; kind: string; name: string; version: string; title: string; summary: string; licence: string; publisher: string;
+  hybrid: boolean; pq_checked: boolean; contains_scripts: boolean; mature: boolean; pointer_only: boolean; files: ManifestFile[];
+  readme: string | null;
+}
+export interface InstallPlan { opens_in: "workspace" | "nexus"; target: string | null; warnings: string[]; needs_script_ok: boolean }
+export interface CommunityItem { manifest: VerifiedManifest; plan: InstallPlan }
+export interface Installed { target: string; files: string[]; skipped_binary: string[] }
+/** Searches the hub on the active gateway. */
+export const communitySearch = (args: CommunitySearch) => call<HubItem[]>("community_search", { args });
+/** Fetches and verifies one item's signed manifest (CID + signature checked in Rust). */
+export const communityItem = (cid: string) => call<CommunityItem>("community_item", { cid });
+/** Installs a text package into the open folder from a folder picked in the OS dialog; null when cancelled. */
+export const communityInstall = (cid: string, scriptsOk: boolean) => call<Installed | null>("community_install", { cid, scriptsOk });

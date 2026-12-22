@@ -19,6 +19,7 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [features/a2a-dispatch.md](features/a2a-dispatch.md) | A2A-3: send an Agent workspace item to an allow-listed, signature-pinned A2A 1.0 agent (opt-in, off in Offline Mode); threat model and controls |
 | [features/ade-board.md](features/ade-board.md) | HX-1/HX-5: the agent-workspace board and the Open VSX extension detail record; threat model and controls |
 | [features/mcp-nx-tools.md](features/mcp-nx-tools.md) | HX-17: read-only list of the MCP tools NEXUS Proxy's MCP-NX layer knows; threat model and controls |
+| [features/community-panel.md](features/community-panel.md) | CSH-23: Community hub view: search, signed item view, hash-checked text installs into the workspace |
 | [features/nexus-node-status.md](features/nexus-node-status.md) | HX-14/HX-15: read-only peer-swarm and network-training status of the local NEXUS Runtime; threat model and controls |
 | [features/context-ring.md](features/context-ring.md) | HX-13: Chat context ring (window from /api/show, usage estimate); threat model and limits |
 | [features/explain-folder.md](features/explain-folder.md) | HX-19: "Explain this folder" chat draft from a local overview; prompt-injection fencing |

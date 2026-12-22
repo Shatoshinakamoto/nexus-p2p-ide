@@ -3,6 +3,17 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-22 - Community hub view (CSH-23, part)
+### Added
+- Community hub view (`app/src/components/CommunityPanel.tsx`; shell `app/src-tauri/src/community.rs`; core
+  `core/src/community.rs`): search the active gateway's community hub by text, kind, category, verified publishers
+  and a mature switch; open an item to see its signed manifest, files and README as plain text; install skills,
+  prompts, workflows, quorums, routers and MCP toolkits as text files into `.nexus/community/` of the open folder.
+  Other kinds open in NEXUS. `Workspace::create_dirs`. [features/community-panel.md](features/community-panel.md).
+### Security
+- Manifest CID and Ed25519 signature checked in Rust (hybrid v2: Ed25519 half); every file's size and SHA-256
+  checked before writing; no links, no overwrites, nothing run; scripts need a tick.
+
 ## 2026-12-22 - A2A: adopt agents from a NEXUS hub's directory (A2A-4a, IDE side)
 ### Added
 - Outside agents (A2A) panel: **Adopt from a NEXUS hub's directory** lists the members of an allow-listed hub's signed

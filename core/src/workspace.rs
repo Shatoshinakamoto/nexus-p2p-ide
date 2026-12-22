@@ -300,6 +300,26 @@ impl Workspace {
         }
     }
 
+    /// Creates a folder and any missing parents beneath the root (CSH-23 community installs).
+    ///
+    /// * `rel` -- `/`-separated folder path relative to the root, checked by the same allow-list as every file call.
+    ///
+    /// Security: the path is checked (CWE-22, CWE-73) and created through the root handle (cap-std), so a link on the way
+    /// cannot lead the creation outside the workspace (CWE-59). An existing folder is fine; an existing file is
+    /// `WrongKind`.
+    pub fn create_dirs(&self, rel: &str) -> Result<(), WsError> {
+        let path = self.join_checked(rel)?;
+        if rel.is_empty() {
+            return Ok(());
+        }
+        self.dir.create_dir_all(&path).map_err(io_err)?;
+        match self.dir.metadata(&path) {
+            Ok(m) if m.is_dir() => Ok(()),
+            Ok(_) => Err(WsError::WrongKind),
+            Err(e) => Err(io_err(e)),
+        }
+    }
+
     /// Opens an existing folder of the workspace as its own handle (`""` gives a second handle to the root).
     ///
     /// Security: resolved beneath the root handle; a link that leads outside fails here (CWE-59). Later operations use

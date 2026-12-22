@@ -29,6 +29,7 @@ mod ade;
 mod agent;
 mod agent_commits;
 mod checkpoints;
+mod community;
 mod devorch;
 mod ext;
 mod missions;
@@ -202,6 +203,9 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             pick_folder,
+            community::community_search,
+            community::community_item,
+            community::community_install,
             workspace_info,
             list_dir,
             read_file,

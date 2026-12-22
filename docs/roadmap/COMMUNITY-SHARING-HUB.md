@@ -1,6 +1,7 @@
 # Community sharing hub: IDE side (CSH rows)
 
-Status: **Plan** (2026-12-21). Nothing built yet. The full plan, format and owner decisions live in nexus-engine
+Status: **Partial** (2026-12-22). CSH-23 browse, search, item view and workspace install built; publishing from the
+workspace is open. Feature page: [../features/community-panel.md](../features/community-panel.md). The full plan, format and owner decisions live in nexus-engine
 [`docs/roadmap/COMMUNITY-SHARING-HUB-PLAN.md`](https://github.com/Shatoshinakamoto/nexus-engine/blob/main/docs/roadmap/COMMUNITY-SHARING-HUB-PLAN.md).
 This page lists only the rows this repository owns.
 
@@ -15,9 +16,9 @@ Nobody has to be trusted for the bytes: every block is hashed by the reader.
 
 ## What this repository builds
 
-| Id | Task |
-|---|---|
-| CSH-23 | Community panel in the IDE: browse, search, preview (safe Markdown) and install skills, MCP toolkits, prompts, workflows and quorums into the workspace; publish from the workspace with the same redaction wizard as NEXUS Desktop; LoRA and model items open in NEXUS. Installs never run scripts; MCP servers from a package are listed, not started, until the user approves them |
+| Id | Status | Task |
+|---|---|---|
+| CSH-23 | Partial (publish open) | Community panel in the IDE: browse, search, preview (safe Markdown) and install skills, MCP toolkits, prompts, workflows and quorums into the workspace; publish from the workspace with the same redaction wizard as NEXUS Desktop; LoRA and model items open in NEXUS. Installs never run scripts; MCP servers from a package are listed, not started, until the user approves them |
 
 Depends on nexus-engine CSH-1..CSH-10 (format, validators, index, renderer).
 

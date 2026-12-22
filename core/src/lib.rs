@@ -32,6 +32,8 @@ pub mod codexbox;
 pub mod collab_session_engine;
 /// D04: advisory per-command risk classification (low/medium/high + reasons) for the run-approval UI.
 pub mod command_risk;
+/// CSH-23 community sharing hub: browse, verify and install text packages into the workspace (community.rs).
+pub mod community;
 pub mod container;
 pub mod context;
 pub mod dev_orch;
