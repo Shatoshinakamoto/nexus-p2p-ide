@@ -292,4 +292,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_040852Z_ide-ci_a18e3f7,2026-12-22T04:08:52Z,ide-ci,a18e3f7,,cloud container,pass,14,0,0,Full CI replay for A2A-4a adopt-from-directory in the IDE
 2026-12-22_041814Z_ide-app_3da371a,2026-12-22T04:18:14Z,ide-app,3da371a,,cloud container,pass,19,0,0,Shell + webview CI replay after SHP-2 checkpoints UI
 2026-12-22_055950Z_community_ab12117,2026-12-22T05:59:50Z,community,ab12117,,cloud container,pass,,,,"CSH-23 Community hub view: ci.yml replay (core, shell, webview, UI smoke)"
+2026-12-22_073833Z_ide-app_87f9284,2026-12-22T07:38:33Z,ide-app,87f9284,,cloud container,pass,19,0,0,"Full ci.yml replay after SHP-1/6/14 UI (path locks, review notes, task budget)"
 2026-12-22_080046Z_community_62e10d9,2026-12-22T08:00:46Z,community,62e10d9,,cloud container,pass,700,0,0,"CSH-23 publish from the workspace: ci.yml replay, real nexus-share and real Go hub"

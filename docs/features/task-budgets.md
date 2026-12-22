@@ -52,6 +52,23 @@ l.add_child("root", "helper-1")?; // helpers share the ledger
 l.extend(Actor::Person, Limits { turns: Some(10), ..Default::default() })?;
 ```
 
+**In the app (2026-12-22):** Agent chat › **Budget** (the bar above the message box; shown with a folder open). Type
+any of turns, tokens and seconds (empty = no limit) and press **Set budget**; the bar then shows `spent of limit` on
+each axis. The budget counts Agent turns (Tools on). The shell (`app/src-tauri/src/budget.rs`, one `Ledger` per
+window, emptied when another folder opens) hooks `agent::agent_send`:
+
+1. **Reserve** one turn after the one-turn-at-a-time flag is taken and BEFORE anything is dispatched; a paused or
+   spent budget refuses the turn with the core's message.
+2. **Release** the turn when the gateway refuses the turn before any answer text arrived.
+3. **Settle** after the turn (also when the person pressed Stop): tokens = an estimate of the messages sent plus the
+   answer text received (`context::estimate`, about 4 characters per token), seconds = the turn's wall-clock time.
+
+At a limit the bar shows **Paused** with why; the person types how much to add and presses **Extend**, then
+**Resume** (resume is refused while a limit is still reached). **Pause** stops further turns at once. Commands:
+`budget_get`, `budget_set`, `budget_extend`, `budget_resume`, `budget_pause`; extend and resume pass
+`Actor::Person` because only this person UI calls them. Limits are range-checked in the shell (up to 10 000 turns,
+1 000 000 000 tokens, 604 800 seconds).
+
 ## 5. Dependencies
 
 None new (std, serde).
@@ -60,7 +77,10 @@ None new (std, serde).
 
 * Token counts come from the model client; a backend that reports none only counts turns and seconds.
 * A turn already running is not cut off when it crosses a limit; the task pauses after it.
-* Webview controls are the next step (plan row stays `[~]`).
+* In the IDE, token counts are an estimate (gateways do not report usage to this client yet) and seconds include
+  time the turn waited on the person's approval cards. Plain chat (Tools off) and Missions are not counted yet.
+* Child agents (`add_child`) are not used by the IDE chat; the NEXUS engine and TandemForge ports are still open
+  (plan row stays `[~]`).
 
 ## 7. Troubleshooting
 
@@ -73,3 +93,8 @@ None new (std, serde).
 ## 8. Test evidence
 
 `core/src/budgets.rs` tests (5). Run folder: [`HistoryTest/runs/2026-12-22_035640Z_ide-core_83f4d17`](../../HistoryTest/runs/2026-12-22_035640Z_ide-core_83f4d17/RUN.md).
+
+UI (2026-12-22): 6 ui-smoke checks (Set budget sends the limits; the limit pauses the task and says why; a turn over
+budget is refused; Resume is refused while the limit is reached; extend then resume; Clear budget). The fake core in
+ui-smoke stands in for the shell; the reserve/release/settle hook is compiled and clippy-clean in the shell job and
+the ledger rules are covered by the core tests. Full ci.yml replay: [`HistoryTest/runs/2026-12-22_073833Z_ide-app_87f9284`](../../HistoryTest/runs/2026-12-22_073833Z_ide-app_87f9284/RUN.md) (ui-smoke 194 passed, 0 failed).

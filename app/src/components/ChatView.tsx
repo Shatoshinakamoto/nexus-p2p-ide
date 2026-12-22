@@ -9,6 +9,10 @@
  * Phase I5b (docs/features/run-and-test.md): with **Runs** on (off by default) the assistant may also ask to run the
  * project's tests or one program in the gateway sandbox. Each request shows an approval card with exactly what would
  * run; nothing runs until the person presses Allow, and Decline, Stop or no answer means it does not run.
+ * SHP-14 (docs/features/task-budgets.md): a Task budget bar above the message box sets optional turn, token and second
+ * limits for Agent turns (Tools on); the shell reserves a turn before each one and pauses at a limit; only the person
+ * extends or resumes. SHP-6: review notes from the diff view arrive in the message box through CHAT_DRAFT_EVENT and
+ * are sent only when the person presses Send.
  * Trust boundary: model answers are untrusted text. They are rendered with React text nodes only (code fences in a
  * <pre>), never as HTML or Markdown-to-HTML, so an answer cannot inject markup or script (CWE-79). Links in answers
  * are not clickable. Nothing an answer says is run. Tool lines show only the tool name and its target as text.
@@ -18,8 +22,9 @@ import { Check, Eye, FileDiff, FlaskConical, History, Plus, Search, Send, Square
 import {
   agentDecide, agentSend, changeAccept, changeGet, changeReject, changesList, chatDelete, chatLoad, chatSave, chatSend, chatsList,
   chatsSearch, chatStop, gatewayCheck, routingGet,
-  type ChangeText, type ChangeView, type Chat, type ChatHit, type ChatMessage, type ChatSummary, type GatewayView, type Msg, adeApplyReply, adeEnabled, chatContextWindow, chatFit, estimateTokens, folderExplain, licenceText, servedText, type ModelFit } from "../ipc.ts";
+  type ChangeText, type ChangeView, type Chat, type ChatHit, type ChatMessage, type ChatSummary, type GatewayView, type Msg, adeApplyReply, adeEnabled, chatContextWindow, chatFit, estimateTokens, folderExplain, licenceText, servedText, type ModelFit, CHAT_DRAFT_EVENT } from "../ipc.ts";
 import { ContextRing } from "./ContextRing.tsx";
+import { BudgetBar } from "./BudgetBar.tsx";
 
 /** A change open in the diff view, with what Accept and Reject do. */
 export interface Review { change: ChangeText; accept: () => void; reject: () => void }
@@ -93,6 +98,18 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
   const [hits, setHits] = useState<ChatHit[] | null>(null);
   const [deleteArmed, setDeleteArmed] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null);
+  // SHP-14: bumped after every agent turn so the task budget reloads its counts.
+  const [budgetTick, setBudgetTick] = useState(0);
+
+  // SHP-6: review notes put their prompt in the message box (never sent from here; the person presses Send).
+  useEffect(() => {
+    const put = (e: Event) => {
+      const text = (e as CustomEvent<string>).detail;
+      if (typeof text === "string" && text) setDraft((d) => (d.trim() ? `${d}\n\n${text}` : text));
+    };
+    window.addEventListener(CHAT_DRAFT_EVENT, put);
+    return () => window.removeEventListener(CHAT_DRAFT_EVENT, put);
+  }, []);
 
   useEffect(() => {
     setRouteLabel("");
@@ -245,6 +262,7 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
     } finally {
       setBusy(false);
       setAsk(null);
+      if (useTools) setBudgetTick((t) => t + 1);
     }
     const kept = turn.filter((m) => !(m.role === "assistant" && m.content === ""));
     if (failed) kept.push({ role: "error", content: failed === "stopped" ? "Stopped." : failed, at: now() });
@@ -424,6 +442,7 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
           </ul>
         </section>
       ) : null}
+      {hasFolder ? <BudgetBar refreshTick={budgetTick} busy={busy} onNotice={onNotice} /> : null}
       <form className="flex flex-col gap-1 border-t border-ide-line p-2" onSubmit={(e) => { e.preventDefault(); void send(); }}>
         <textarea
           aria-label="Message"

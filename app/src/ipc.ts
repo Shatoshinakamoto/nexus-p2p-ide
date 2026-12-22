@@ -462,6 +462,60 @@ export const checkpointDiff = (a: string, b: string | null) => call<string>("che
 /** Restores a checkpoint; the current state is saved as a checkpoint first (returned). */
 export const checkpointRestore = (id: string) => call<Checkpoint>("checkpoint_restore", { id });
 
+// ---- Agent path locks (SHP-1): src-tauri/src/locks.rs, docs/features/agent-path-locks.md
+// Holder ids, paths and reasons are written by agents (untrusted): render them as text only (CWE-79).
+
+/** One agent's lease on a path of the open folder ("" is the whole folder). */
+export interface LockLease { holder: string; path: string; turn_scoped: boolean; reason: string; granted_ms: number; renewed_ms: number }
+/** An agent waiting for paths held by others, in queue order. */
+export interface LockWaiter { holder: string; paths: string[]; reason: string; since_ms: number }
+/** The open folder's lock table; ages are computed against the shell's `now_ms`. */
+export interface LocksView { leases: LockLease[]; waiters: LockWaiter[]; idle_ttl_ms: number; now_ms: number }
+
+export const agentLocksList = () => call<LocksView>("agent_locks_list");
+/** Breaks every lease conflicting with these paths. The person's command only: call it from the two-click button. */
+export const agentLockForceUnlock = (paths: string[]) => call<LocksView>("agent_lock_force_unlock", { paths });
+
+// ---- Review notes (SHP-6): src-tauri/src/review.rs, docs/features/review-notes.md
+
+export type NoteSide = "added" | "removed" | "unchanged" | "file";
+/** One numbered note; text and quote are untrusted text (render as text only). */
+export interface ReviewNote { n: number; path: string; line: number | null; side: NoteSide; quote: string; text: string; sent: boolean; dirty: boolean }
+export interface ReviewView { notes: ReviewNote[]; send_label: string; pending: number[] }
+/** now: put the prompt in the chat box; when_idle: held until the answer finishes; copy_only: offer Copy only. */
+export type NoteDelivery = "now" | "when_idle" | "copy_only";
+export interface ReviewSend { prompt: string; delivery: NoteDelivery; review: ReviewView }
+
+export const reviewNotesList = () => call<ReviewView>("review_notes_list");
+export const reviewNoteAdd = (path: string, line: number | null, side: NoteSide, quote: string, text: string) =>
+  call<ReviewView>("review_note_add", { path, line, side, quote, text });
+export const reviewNoteEdit = (n: number, text: string) => call<ReviewView>("review_note_edit", { n, text });
+export const reviewNoteRemove = (n: number) => call<ReviewView>("review_note_remove", { n });
+export const reviewNotesClearSent = () => call<ReviewView>("review_notes_clear_sent");
+export const reviewNotesSend = () => call<ReviewSend>("review_notes_send");
+export const reviewNotesDelivered = () => call<ReviewView>("review_notes_delivered");
+export const reviewNotesWithdraw = () => call<ReviewView>("review_notes_withdraw");
+
+/** Window event that puts a draft in the Agent chat's message box (the person still presses Send). */
+export const CHAT_DRAFT_EVENT = "ide-chat-draft";
+/** Puts `text` in the Agent chat's message box; nothing is sent. */
+export const putChatDraft = (text: string) => window.dispatchEvent(new CustomEvent<string>(CHAT_DRAFT_EVENT, { detail: text }));
+
+// ---- Task budget (SHP-14): src-tauri/src/budget.rs, docs/features/task-budgets.md
+
+export interface BudgetLimits { turns: number | null; tokens: number | null; seconds: number | null }
+export interface BudgetView {
+  set: boolean; limits: BudgetLimits; spent: { turns: number; tokens: number; seconds: number }; left: BudgetLimits;
+  paused: boolean; paused_by: "turns" | "tokens" | "seconds" | null;
+}
+export const budgetGet = () => call<BudgetView>("budget_get");
+/** Starts a new budget (all null clears it). Person only. */
+export const budgetSet = (l: BudgetLimits) => call<BudgetView>("budget_set", { ...l });
+/** Adds to the limits. Person only; does not resume by itself. */
+export const budgetExtend = (l: BudgetLimits) => call<BudgetView>("budget_extend", { ...l });
+export const budgetResume = () => call<BudgetView>("budget_resume");
+export const budgetPause = () => call<BudgetView>("budget_pause");
+
 // ---- Agent commits: git_commit mode "local" (src-tauri/src/agent_commits.rs, docs/features/agent-commits.md)
 
 /** An agent's checkpoint that waits for the person's commit in the open folder. */

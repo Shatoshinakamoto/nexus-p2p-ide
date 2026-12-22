@@ -4,7 +4,8 @@
 //!
 //! Purpose: opens the window and exposes typed commands to the webview: pick a workspace folder, show its name,
 //! list a folder, read a file, save a file and search (here), plus the gateway and chat commands in `net.rs`, the
-//! chat tools in `agent.rs` and the Missions view in `missions.rs`.
+//! chat tools in `agent.rs` and the Missions view in `missions.rs`; agent path locks (`locks.rs`, SHP-1), review
+//! notes (`review.rs`, SHP-6) and the chat task budget (`budget.rs`, SHP-14).
 //! All file and network work is done by p2p-ide-core.
 //!
 //! Trust boundaries: the webview is untrusted input to every command (it renders file contents and, later, model
@@ -28,14 +29,17 @@ mod account;
 mod ade;
 mod agent;
 mod agent_commits;
+mod budget;
 mod checkpoints;
 mod community;
 mod community_publish;
 mod devorch;
 mod ext;
+mod locks;
 mod missions;
 mod net;
 mod nodehost;
+mod review;
 mod run;
 mod scm;
 mod settings_io;
@@ -79,6 +83,12 @@ struct AppState {
     /// Phase A3: one account sign-in waiting for the browser at a time, and its Cancel switch.
     acct_busy: AtomicBool,
     acct_cancel: Arc<AtomicBool>,
+    /// SHP-6: the open folder's review notes (one review per open folder; cleared when another folder opens).
+    review: Mutex<p2p_ide_core::review_notes::Review>,
+    /// SHP-14: the Agent chat task's budget ledger, if the person set one (cleared when another folder opens).
+    budget: Mutex<Option<p2p_ide_core::budgets::Ledger>>,
+    /// SHP-1: one read-modify-write of the open folder's agent lock table at a time in this process (CWE-362).
+    locks_io: Mutex<()>,
 }
 
 /// What the webview learns about the open workspace: its name only.
@@ -133,6 +143,9 @@ async fn pick_folder(app: tauri::AppHandle, state: State<'_, AppState>) -> Resul
     *state.workspace.lock().map_err(|_| "internal error".to_string())? = Some(ws);
     // SECURITY: pending agent changes belong to the folder they were proposed in; never carry them over.
     *state.pending.lock().map_err(|_| "internal error".to_string())? = Default::default();
+    // SECURITY: review notes and the task budget belong to the folder they were made for (SHP-6, SHP-14).
+    *state.review.lock().map_err(|_| "internal error".to_string())? = p2p_ide_core::review_notes::Review::new();
+    *state.budget.lock().map_err(|_| "internal error".to_string())? = None;
     audit("workspace", "opened");
     Ok(Some(info))
 }
@@ -201,6 +214,9 @@ fn main() {
             ext_busy: AtomicBool::new(false),
             acct_busy: AtomicBool::new(false),
             acct_cancel: Arc::new(AtomicBool::new(false)),
+            review: Mutex::new(p2p_ide_core::review_notes::Review::new()),
+            budget: Mutex::new(None),
+            locks_io: Mutex::new(()),
         })
         .invoke_handler(tauri::generate_handler![
             pick_folder,
@@ -283,6 +299,21 @@ fn main() {
             checkpoints::checkpoint_create,
             checkpoints::checkpoint_diff,
             checkpoints::checkpoint_restore,
+            locks::agent_locks_list,
+            locks::agent_lock_force_unlock,
+            review::review_notes_list,
+            review::review_note_add,
+            review::review_note_edit,
+            review::review_note_remove,
+            review::review_notes_clear_sent,
+            review::review_notes_send,
+            review::review_notes_delivered,
+            review::review_notes_withdraw,
+            budget::budget_get,
+            budget::budget_set,
+            budget::budget_extend,
+            budget::budget_resume,
+            budget::budget_pause,
             agent_commits::agent_commits_pending,
             agent_commits::agent_commit_diff,
             agent_commits::agent_commit_apply,

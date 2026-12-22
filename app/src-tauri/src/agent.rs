@@ -20,6 +20,9 @@
 //!     while the network call runs; opening another folder clears the pending list (main.rs).
 //!   * Audit lines with fixed words only, never paths, tool names or text: agent turn, change accepted, change
 //!     rejected, run allowed, run declined, nexus-tool allowed, nexus-tool declined (NIST AU-3, CWE-117, CWE-532).
+//!   * SHP-14: with a task budget set (budget.rs), one turn is reserved BEFORE the turn is dispatched and the turn is
+//!     refused when the budget is paused or spent; afterwards the turn is settled with its estimated tokens and its
+//!     seconds, or the reservation is returned when the gateway refused the turn before any answer (CWE-400).
 //!   * HX-17: with "NEXUS tools" on, the local NEXUS Proxy's READ-ONLY MCP-NX tools are added for the turn; each call
 //!     needs the person's Allow on the same approval card (runner word "nexus") before core mcp_tools::execute_on
 //!     sends it (OWASP LLM06, NIST AC-3).
@@ -127,15 +130,31 @@ pub async fn agent_send(
     if state.chat_busy.swap(true, Ordering::SeqCst) {
         return Err("an answer is still coming in; stop it first".into());
     }
+    // SHP-14: reserve one turn of the task budget BEFORE anything is dispatched; a paused or spent budget refuses
+    // the turn here (CWE-400). `reserved` is false when no budget is set.
+    let reserved = match crate::budget::reserve(&state) {
+        Ok(r) => r,
+        Err(e) => {
+            state.chat_busy.store(false, Ordering::SeqCst);
+            return Err(e);
+        }
+    };
     state.chat_stop.store(false, Ordering::SeqCst);
     let mut pending = match state.pending.lock() {
         Ok(mut p) => std::mem::take(&mut *p),
         Err(_) => {
+            if reserved {
+                crate::budget::release(&state);
+            }
             state.chat_busy.store(false, Ordering::SeqCst);
             return Err("internal error".into());
         }
     };
     audit("agent", "turn");
+    // SHP-14: the turn's cost for the budget: an estimate of the tokens sent now, the answer's tokens counted below
+    // from the streamed text (gateways do not report usage to this client yet), and the turn's wall-clock seconds.
+    let tokens_in = p2p_ide_core::context::estimate(messages.iter().map(|m| m.content.as_str()));
+    let started = Instant::now();
     let stop = state.chat_stop.clone();
     let mut tools = agent::tool_defs_for(run_target.is_some());
     let use_nexus = nexus_tools.unwrap_or(false);
@@ -197,6 +216,8 @@ pub async fn agent_send(
             }
         };
         let has_nexus = !nexus_map.is_empty();
+        // SHP-14: characters of answer text streamed in this turn (for the budget's token estimate).
+        let mut out_chars: u64 = 0;
         let r = agent::run_turn_with(
             &ws,
             &mut pending,
@@ -204,20 +225,34 @@ pub async fn agent_send(
             &mut step,
             if has_runner { Some(&mut run) } else { None },
             if has_nexus { Some(&mut nexus) } else { None },
-            &mut |e| !stop.load(Ordering::SeqCst) && on_event.send(e).is_ok(),
+            &mut |e| {
+                if let AgentEvent::Delta { text } = &e {
+                    out_chars = out_chars.saturating_add(text.chars().count() as u64);
+                }
+                !stop.load(Ordering::SeqCst) && on_event.send(e).is_ok()
+            },
         );
-        (r, pending)
+        (r, pending, out_chars)
     })
     .await;
-    let result = match joined {
-        Ok((r, pending)) => {
+    let (result, out_chars) = match joined {
+        Ok((r, pending, out_chars)) => {
             if let Ok(mut p) = state.pending.lock() {
                 *p = pending;
             }
-            r
+            (r, out_chars)
         }
-        Err(_) => Err(NetError::Upstream),
+        Err(_) => (Err(NetError::Upstream), 0),
     };
+    if reserved {
+        // SHP-14: a turn that answered (or was stopped by the person) is spent; a turn the gateway refused before any
+        // answer text gives its reserved turn back.
+        if result.is_ok() || matches!(result, Err(NetError::Stopped)) || out_chars > 0 {
+            crate::budget::settle(&state, tokens_in.saturating_add(out_chars.div_ceil(4)), started.elapsed().as_secs());
+        } else {
+            crate::budget::release(&state);
+        }
+    }
     state.chat_busy.store(false, Ordering::SeqCst);
     match result {
         Ok(end) => Ok(end),
