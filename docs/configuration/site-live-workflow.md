@@ -98,6 +98,10 @@ node --test site/tools/site-live.test.mjs
 The test runs the script from the workflow file against a stand-in for `gh` and covers: branch missing, branch
 behind, same commit, branch ahead, diverged, a read failure, a malformed answer and malformed inputs.
 
+## Test evidence
+
+- `HistoryTest/runs/2026-12-22_120925Z_site_9a20216`: the 8 script tests, the site check, the cross-site link check and the conflict-marker check (pass).
+
 ## Dependencies
 
 | Name | Version | Purpose | CVE check |

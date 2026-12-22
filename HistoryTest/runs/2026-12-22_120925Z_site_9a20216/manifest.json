@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6725b1a3af200bf5ce58f60b1ce1d8264adca9f898a2bd8094d6d21bc74cbb0b",
+   "size": 1601
+  },
+  "command.txt": {
+   "sha256": "9857259fce4e8772f75312f7686a19a6c4c8a82015e80d14591fbf27de619d7e",
+   "size": 253
+  },
+  "environment.md": {
+   "sha256": "9976a110407a95402a1809b90c1e17e58d1368b7cf37e40ec8da7515cd9cafe9",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "7376130fe14724328219991746e7dea99c88297ae04349d4c918a905394f0082",
+   "size": 1842
+  },
+  "results/summary.txt": {
+   "sha256": "605ebbc9d7df8ec782312f287600a34a595e508625431f6c882f56c6cd0f995d",
+   "size": 247
+  }
+ },
+ "previous": {
+  "manifest_sha256": "33b7e3b36e743cd78d9de400bc02342abdaf263b05929df74de919e22206b586",
+  "run_id": "2026-12-22_115010Z_site_74ec0ce"
+ },
+ "run": {
+  "area": "site",
+  "branch_or_pr": "claude/project-thread-y2fgpw",
+  "collected_utc": "",
+  "commit": "9a20216bc65ac3909c5d3808ce83b4b7830839ab",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T12:09:25Z",
+  "dirty": false,
+  "duration_s": 0.8,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_120925Z_site_9a20216",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 8,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "site-live workflow script tests and site checks",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
