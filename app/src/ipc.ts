@@ -449,6 +449,19 @@ export const scmUnstage = (rel: string | null) => call<void>("scm_unstage", { re
 export const scmCommit = (message: string) => call<string>("scm_commit", { message });
 export const scmLog = () => call<ScmCommit[]>("scm_log");
 
+// ---- Turn checkpoints (SHP-2): src-tauri/src/checkpoints.rs, docs/features/turn-checkpoints.md
+
+/** One checkpoint of the whole working tree, kept as a hidden Git ref. */
+export interface Checkpoint { id: string; commit: string; head: string; branch: string; label: string; created_ms: number }
+/** The current branch's checkpoints, newest first. */
+export const checkpointList = () => call<Checkpoint[]>("checkpoint_list");
+/** Takes a checkpoint of tracked and untracked, not-ignored files. */
+export const checkpointCreate = (label: string) => call<Checkpoint>("checkpoint_create", { label });
+/** Diff text from checkpoint a to b, or to the working tree when b is null. */
+export const checkpointDiff = (a: string, b: string | null) => call<string>("checkpoint_diff", { a, b });
+/** Restores a checkpoint; the current state is saved as a checkpoint first (returned). */
+export const checkpointRestore = (id: string) => call<Checkpoint>("checkpoint_restore", { id });
+
 // ---- Agent commits: git_commit mode "local" (src-tauri/src/agent_commits.rs, docs/features/agent-commits.md)
 
 /** An agent's checkpoint that waits for the person's commit in the open folder. */

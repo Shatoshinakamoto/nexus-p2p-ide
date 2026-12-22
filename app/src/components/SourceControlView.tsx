@@ -3,6 +3,7 @@
  * files split into Staged and Changes, a diff of each against the last commit, stage and unstage, a commit message
  * box with Commit, and the recent history. Like VS Code's Source Control view, without any network step (no pull,
  * push or fetch). "From the agent" (AgentCommits.tsx) lists commits an agent asked for, for the person to make.
+ * Checkpoints (CheckpointsSection.tsx, SHP-2) take, compare and restore whole-tree checkpoints.
  *
  * Trust boundary: file names, commit subjects and author names come from git and the repository (untrusted); they
  * are rendered by React as text, never as HTML or links (CWE-79). Every action goes through ipc.ts to the Rust core,
@@ -12,6 +13,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Check, GitBranch, Minus, Plus, RefreshCw } from "lucide-react";
 import { AgentCommits } from "./AgentCommits.tsx";
+import { CheckpointsSection } from "./CheckpointsSection.tsx";
 import { scmCommit, scmDiff, scmLog, scmStage, scmStatus, scmUnstage, type ScmCommit, type ScmDiff, type ScmFile, type ScmState } from "../ipc.ts";
 
 interface Props {
@@ -148,6 +150,7 @@ export function SourceControlView({ refreshTick, onNotice, onDiff }: Props) {
         {st.truncated ? <p className="text-xs text-ide-dim">Only the first 5000 changed files are listed.</p> : null}
         {st.files.length === 0 ? <p className="text-xs text-ide-dim">No changes.</p> : null}
       </section>
+      <CheckpointsSection refreshTick={refreshTick} onNotice={onNotice} onRestored={() => void reload()} />
       <section aria-label="History">
         <div className="text-[11px] uppercase tracking-wide text-ide-dim">History</div>
         {log.length === 0 ? <p className="text-xs text-ide-dim">No commits yet.</p> : null}

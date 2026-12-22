@@ -28,6 +28,7 @@ mod account;
 mod ade;
 mod agent;
 mod agent_commits;
+mod checkpoints;
 mod devorch;
 mod ext;
 mod missions;
@@ -266,6 +267,10 @@ fn main() {
             scm::scm_unstage,
             scm::scm_commit,
             scm::scm_log,
+            checkpoints::checkpoint_list,
+            checkpoints::checkpoint_create,
+            checkpoints::checkpoint_diff,
+            checkpoints::checkpoint_restore,
             agent_commits::agent_commits_pending,
             agent_commits::agent_commit_diff,
             agent_commits::agent_commit_apply,

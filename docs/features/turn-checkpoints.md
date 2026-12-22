@@ -64,8 +64,12 @@ let patch = cp.diff(&start.id, Some(&end.id))?;
 let undo = cp.restore(&start.id)?;   // after the person confirms; `undo.id` restores the state before
 ```
 
-UI wiring (taking checkpoints at each agent turn start/end, a Checkpoints list with diff and restore) is the next
-step of SHP-2.
+**In the app (2026-12-22):** Source Control › **Checkpoints**. Type an optional label and press **Take checkpoint**;
+each entry shows its label and time, **Changes** shows the diff from it to the files on disk (as text), and the
+restore button asks again (**Yes, restore**) before anything changes; the notice names the safety checkpoint. Shell
+commands `checkpoint_list`, `checkpoint_create`, `checkpoint_diff`, `checkpoint_restore`
+(`app/src-tauri/src/checkpoints.rs`) share the Source Control one-git-write-at-a-time flag. Taking a checkpoint
+automatically at every agent turn start/end is still to come.
 
 ## 5. Dependencies
 

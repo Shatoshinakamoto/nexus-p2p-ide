@@ -169,7 +169,7 @@ const fake = () => {
     sync: { state: "none", version: 0, delta_state: "", delta_version: 0, delta_added: 0, delta_modified: 0, delta_deleted: 0, delta_conflicts: [] },
     proposals: [{ id: "prp_1", title: "Add CI", kind: "integration", rationale: "<b>bold</b> idea", effort: "small", steps: [], sources: ["https://example.org/docs"], state: "new" }] };
   // Phase I5: the fake repository. The first status is refused (as for a repository with a filter program).
-  const scm = { refuse: true, staged: new Set(), log: [],
+  const scm = { refuse: true, staged: new Set(), log: [], cps: [],
     files: [{ rel: "src/orders.py", index: ".", work: "M", conflict: false, untracked: false, actionable: true },
       { rel: "<img src=x onerror=window.__xss5=1>.md", index: ".", work: "?", conflict: false, untracked: true, actionable: true }] };
   const scmView = () => scm.files.map((f) => (scm.staged.has(f.rel) ? { ...f, index: f.untracked ? "A" : f.work, work: ".", untracked: false } : f));
@@ -375,6 +375,10 @@ exports.activate = async (ctx) => {
           if (scm.refuse) { scm.refuse = false; return { available: false, reason: "this repository's own git settings name programs to run (filters, signing or includes), so source control is off for it", status: null }; }
           return { available: true, reason: "", status: { branch: "main", initial: false, ahead: 1, behind: 0, files: scmView(), truncated: false } };
         case "scm_log": return scm.log;
+        case "checkpoint_list": return scm.cps;
+        case "checkpoint_create": { const c = { id: `176000000000${scm.cps.length}-0000000${scm.cps.length}`, commit: "c".repeat(40), head: "h".repeat(40), branch: "main", label: args.label, created_ms: 1760000000000 }; scm.cps.unshift(c); return c; }
+        case "checkpoint_diff": return "diff --git a/src/orders.py b/src/orders.py\n-<img src=x onerror=\"window.__xss_cp=1\">\n";
+        case "checkpoint_restore": { const c = { id: "1760000000009-00000009", commit: "d".repeat(40), head: "h".repeat(40), branch: "main", label: "before restore", created_ms: 1760000000000 }; scm.cps.unshift(c); return c; }
         case "scm_stage": if (args.rel === null) scm.files.forEach((f) => scm.staged.add(f.rel)); else scm.staged.add(args.rel); return null;
         case "scm_unstage": if (args.rel === null) scm.staged.clear(); else scm.staged.delete(args.rel); return null;
         case "scm_diff": return { rel: args.rel, before: "def orders():\n    return []\n", after: files.get(args.rel) ?? "", deleted: false };
@@ -730,6 +734,21 @@ try {
   check("Commit sends the message and the history shows it as text", commitCall?.args.message === "Fix orders <b>now</b>" && /Fix orders <b>now<\/b>/.test(await page.getByRole("region", { name: "History" }).innerText()));
   await page.getByRole("region", { name: "Staged changes" }).getByText("Staged (0)").waitFor();
   check("after the commit the message box is empty and Staged is empty", (await page.getByLabel("Commit message").inputValue()) === "");
+  // SHP-2 turn checkpoints in Source Control.
+  await page.getByLabel("Checkpoint label").fill("before <b>agent</b>");
+  await page.getByRole("button", { name: "Take checkpoint" }).click();
+  const cpRegion = page.getByRole("region", { name: "Checkpoints" });
+  await cpRegion.getByText("before <b>agent</b>").waitFor();
+  const cpCall = (await page.evaluate(() => window.__calls)).find((c) => c.cmd === "checkpoint_create");
+  check("Take checkpoint sends the label and lists it as text", cpCall?.args.label === "before <b>agent</b>");
+  await page.getByRole("button", { name: "Changes since before <b>agent</b>" }).click();
+  await page.getByLabel("Checkpoint changes").waitFor();
+  check("checkpoint changes are shown as text (no HTML)", (await page.evaluate(() => window.__xss_cp)) === undefined && /onerror/.test(await page.getByLabel("Checkpoint changes").innerText()));
+  await page.getByRole("button", { name: "Restore before <b>agent</b>" }).click();
+  check("restore needs a second click", (await page.evaluate(() => window.__calls)).every((c) => c.cmd !== "checkpoint_restore"));
+  await page.getByRole("button", { name: "Yes, restore" }).click();
+  await cpRegion.getByText("before restore").waitFor();
+  check("after a restore the state before it is listed as a checkpoint", (await cpRegion.getByRole("listitem").count()) === 2);
 
   // The Extensions view (phase I6a) is tested in full near the end; here it only has to open with an empty list.
   await page.getByRole("button", { name: "Extensions", exact: true }).click();

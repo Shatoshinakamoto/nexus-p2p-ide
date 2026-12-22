@@ -13,6 +13,12 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 - Directories must verify with the hub's pinned key, be current (at most 2 h valid) and have only well-formed
   entries; the webview never supplies a card address or key when adopting.
 
+## 2026-12-22 - Checkpoints in Source Control (SHP-2 UI)
+### Added
+- Source Control › Checkpoints (`app/src/components/CheckpointsSection.tsx`, shell `app/src-tauri/src/checkpoints.rs`):
+  take a labelled checkpoint, see the changes since one (text only), restore after a second click; the state before a
+  restore is saved and listed. Four ui-smoke checks. [features/turn-checkpoints.md](features/turn-checkpoints.md).
+
 ## 2026-12-22 - Sheprd concepts: review notes (SHP-6) and task budgets (SHP-14)
 ### Added
 - `core/src/review_notes.rs`: numbered line and file notes on an agent's changes, built into one prompt (`path:line`,
