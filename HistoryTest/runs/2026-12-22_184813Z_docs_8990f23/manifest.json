@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ea2f2901c7ebda49305001fe41c32b7a22e922a24b4eab2b9fb60783412cf345",
+   "size": 1746
+  },
+  "command.txt": {
+   "sha256": "fc6670bc79da3cf50d02a0758d26386bb6769066fd3eb7cc15b5801c8c2074cc",
+   "size": 89
+  },
+  "environment.md": {
+   "sha256": "c1d2f039e411a6244c279ef706eba13930ae7f668ddee5bb83916e5adfa65525",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "c52bdba4fe4e77217ddb839b35185b084461d69e163be1642f2eeb4a4bab0ce4",
+   "size": 60
+  },
+  "results/summary.txt": {
+   "sha256": "978a5d383863ccf700cc6d51420c6a910b1a3870aebe38f94cf6b9fb44fb24dc",
+   "size": 284
+  }
+ },
+ "previous": {
+  "manifest_sha256": "5adb3978ae271d4d1ec67981c2f473c53f8eba065bcce89fe8b5051821a4f3b6",
+  "run_id": "2026-12-22_184741Z_docs_12d9a4e"
+ },
+ "run": {
+  "area": "docs",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "8990f23a1b087261da271a979abbae1dbbe1e8f7",
+  "count_unit": "",
+  "date_utc": "2026-12-22T18:48:13Z",
+  "dirty": false,
+  "duration_s": 0.8,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_184813Z_docs_8990f23",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "FocusQueue and Kairos concepts thread (cloud)",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Site check repeated with the build packages installed (FocusQueue and Kairos-IDE plan refresh)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
