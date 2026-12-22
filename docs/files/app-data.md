@@ -120,7 +120,11 @@ own history and the path is not in the folder name), or `none` when no folder is
 | `gateway` | string | display name of the gateway used last (not its URL or key) |
 | `model` | string | up to 200 chars |
 | `created`, `updated` | number | seconds since 1970 |
-| `messages[]` | `{role, content, at}` | role `user`, `assistant`, `error` (a local error line) or `tool` (a tool step line, phase I3); `error` and `tool` lines are never sent to a model; up to 400 messages |
+| `messages[]` | `{role, content, at, checkpoint?}` | role `user`, `assistant`, `error` (a local error line) or `tool` (a tool step line, phase I3); `error` and `tool` lines are never sent to a model; up to 400 messages |
+| `messages[].checkpoint` | string, optional | only on a `user` message: the id of the checkpoint taken when that Agent turn started (`<13 digits>-<8 hex>`), used by Rewind ([features/rewind-and-fork.md](../features/rewind-and-fork.md)); any other value refuses the file |
+
+A file `<id>.json.lock` (empty) may sit beside a chat that was rewound: it is the lock two IDE windows share while one of
+them cuts the chat. It is removed with the chat.
 
 Limits: 500 chats per folder, 4 MiB per chat. Delete chats in the History list (two clicks); deleting the folder
 removes all history.

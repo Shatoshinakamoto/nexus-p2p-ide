@@ -108,6 +108,9 @@ Open **Agent chat** (the speech bubble). Pick a model, type your question, and p
 - **Repository memory** (in Agent workspace) keeps Markdown notes about the repository, shared by all its worktrees. If
   you tick the box there, the assistant gets the notes that fit your message, marked as notes; it can propose a note, and
   you accept or reject it. See [features/repository-memory.md](features/repository-memory.md).
+- **Rewind** on one of your prompts cuts the chat back to before it; files change only if you tick the box and type
+  `rewind files`. **Fork** on an answer starts a new agent worktree with an excerpt you review first. See
+  [features/rewind-and-fork.md](features/rewind-and-fork.md).
 
 ![Agent chat with a proposed change](images/agent-chat.png)
 

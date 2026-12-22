@@ -576,6 +576,46 @@ exports.activate = async (ctx) => {
         case "chats_list": return [...chats.values()].map((c) => ({ id: c.id, title: c.title, updated: 1, count: c.messages.length }));
         case "chat_load": return chats.get(args.id);
         case "chat_delete": chats.delete(args.id); return null;
+        // ---- SHP-9 rewind and fork (src-tauri/src/rewind.rs): the chat is taken from the store by id, as the core does.
+        case "chat_turn_checkpoint": return window.__turnCp ?? null;
+        case "chat_rewind_preview": case "chat_rewind": {
+          const c = chats.get(args.chatId), m = c?.messages[args.index];
+          if (!m) throw "that message is no longer in the chat; open the chat again";
+          if (m.role !== "user") throw "a chat can only be rewound to one of your own prompts";
+          if (cmd === "chat_rewind_preview") return { index: args.index, removed: c.messages.length - args.index, prompt: m.content.slice(0, 200), confirm_words: "rewind files",
+            files: m.checkpoint ? { available: true, reason: "", label: "<img src=x onerror=window.__xss_rw=1>", created_ms: 1760000000000 }
+              : { available: false, reason: "No checkpoint was taken when this turn started. Automatic checkpoints are off unless you switch them on for the folder (Source Control, Checkpoints), and a turn without Tools takes none.", label: "", created_ms: 0 } };
+          if (args.restoreFiles && args.confirm.trim() !== "rewind files") throw "type \"rewind files\" to put the files back, or untick the files box";
+          if (args.restoreFiles && !m.checkpoint) throw "no checkpoint was taken when that turn started, so the files cannot be put back";
+          window.__rwUndo = c;
+          const cut = { ...c, messages: c.messages.slice(0, args.index) };
+          chats.set(c.id, cut);
+          const saved = { id: "1760000000009-00000009", commit: "d".repeat(40), head: "h".repeat(40), branch: "main", label: "before restore", created_ms: 1760000000000, skipped: { names: [], total: 0 }, included: { names: [], total: 0 }, skip_recorded: true };
+          return { chat: cut, prompt: m.content, removed: c.messages.length - args.index, restored: args.restoreFiles ? { saved, kept: { names: ["keys/<i>x</i>.pem"], total: 1 } } : null };
+        }
+        case "chat_rewind_undo": {
+          const c = window.__rwUndo;
+          if (!c || c.id !== args.chatId) throw "there is no rewind to undo for this chat";
+          window.__rwUndo = null; chats.set(c.id, c); return c;
+        }
+        case "chat_fork_preview": {
+          const c = chats.get(args.chatId), m = c?.messages[args.index];
+          if (!m) throw "that message is no longer in the chat; open the chat again";
+          if (m.role !== "assistant") throw "a fork starts from an answer of the assistant that has text";
+          const text = c.messages.slice(0, args.index + 1).filter((x) => x.role !== "error")
+            .map((x) => (x.role === "tool" ? `--- Tool step (not run again): ${x.content}` : `--- ${x.role === "user" ? "You" : "Assistant"}\n${x.content}`)).join("\n\n");
+          return { text, left_out: 0, max_bytes: 32768, header: "Below is an excerpt of an earlier conversation, as text only." };
+        }
+        case "chat_fork": {
+          if (new TextEncoder().encode(args.excerpt).length > 32768) throw "the excerpt is larger than 32 KiB; shorten it";
+          if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$/.test(args.agent)) throw "the agent name must be 1 to 40 characters";
+          if (chats.get(args.chatId)?.messages[args.index]?.role !== "assistant") throw "a fork starts from an answer of the assistant that has text";
+          const w = { id: `${args.agent}-0000000f`, agent: args.agent, branch: `agent/${args.agent}`, created_ms: 1760000000000, state: "ready", current: false };
+          wts.items.push(w);
+          const id = hex();
+          chats.set(id, { id, title: `Fork: ${args.agent}`, gateway: "", model: "", created: 1, updated: 1, messages: [{ role: "user", content: `Below is an excerpt of an earlier conversation, as text only.\n\n${args.excerpt}`, at: 1 }] });
+          return { worktree: w, chat_id: id };
+        }
         case "chats_search": { const q = args.query.toLowerCase(); return [...chats.values()].filter((c) => c.messages.some((m) => m.content.toLowerCase().includes(q))).map((c) => ({ id: c.id, title: c.title, preview: q })); }
         case "pick_folder": opened = true; return { name: "shop-api" };
         case "workspace_info": return opened ? { name: "shop-api" } : null;
@@ -1186,6 +1226,101 @@ try {
   await page.getByRole("button", { name: "Reject src/new_util.py" }).click();
   await changesBox.waitFor({ state: "detached" });
   check("Reject drops a change without writing it", (await page.evaluate(() => window.__file("src/new_util.py"))) === undefined);
+  // ---- SHP-9: rewind a stopped chat to before a prompt, and fork from an answer (RewindFork.tsx).
+  const msgBox = page.getByLabel("Message", { exact: true });
+  const msgLog = page.getByRole("log", { name: "Messages" });
+  const sendCount = async () => (await page.evaluate(() => window.__calls)).filter((c) => /^(agent_send|chat_send)$/.test(c.cmd)).length;
+  await msgBox.fill("");
+  // The first turn ran without a checkpoint (automatic checkpoints are opt-in): the files box says why it is not there.
+  await page.getByRole("button", { name: "Rewind to before prompt 1" }).click();
+  const rw = page.getByRole("dialog", { name: "Rewind chat" });
+  const rwFiles = rw.getByRole("checkbox", { name: "Also put the files back" });
+  await rwFiles.waitFor();
+  check("SHP-9 without a checkpoint the files box is greyed out and the panel says why", (await rwFiles.isDisabled()) && /Automatic checkpoints are off/.test(await rw.getByRole("note").innerText()));
+  await rw.getByRole("button", { name: "Cancel" }).click();
+  await rw.waitFor({ state: "detached" });
+  check("SHP-9 Cancel rewinds nothing", (await page.evaluate(() => window.__calls)).every((c) => c.cmd !== "chat_rewind"));
+  // A second Agent turn, this time with a start checkpoint: its id is stored on that turn's prompt.
+  await page.evaluate(() => { window.__turnCp = "1760000000001-00000001"; });
+  await msgBox.fill("second prompt");
+  await page.keyboard.press("Control+Enter");
+  await page.getByRole("button", { name: "Rewind to before prompt 6" }).waitFor();
+  await page.evaluate(() => { window.__turnCp = null; });
+  const savedTurn = window_calls(await page.evaluate(() => window.__calls), "chat_save")?.chat;
+  check("SHP-9 the turn's start checkpoint is stored on its prompt and nowhere else",
+    savedTurn?.messages[5]?.checkpoint === "1760000000001-00000001" && savedTurn.messages.filter((m) => m.checkpoint !== undefined).length === 1, JSON.stringify(savedTurn?.messages.map((m) => [m.role, m.checkpoint])));
+  await page.getByRole("button", { name: "Reject src/orders.py" }).click();
+  await page.getByRole("button", { name: "Reject src/new_util.py" }).click();
+  await changesBox.waitFor({ state: "detached" });
+  // Conversation only: no file is touched, the prompt comes back, and the removed messages can be put back.
+  await page.getByRole("button", { name: "Rewind to before prompt 6" }).click();
+  await rw.getByText("second prompt").waitFor();
+  check("SHP-9 with a checkpoint the files box can be ticked, and is not ticked by default", (await rwFiles.isEnabled()) && !(await rwFiles.isChecked()));
+  await rw.getByRole("button", { name: "Rewind conversation" }).click();
+  const undoBar = page.getByRole("group", { name: "Rewind undo" });
+  await undoBar.waitFor();
+  const rw1 = window_calls(await page.evaluate(() => window.__calls), "chat_rewind");
+  check("SHP-9 a rewind without the box asks for no restore, cuts the chat and gives the prompt back",
+    rw1?.restoreFiles === false && rw1.confirm === "" && rw1.index === 5 && (await msgBox.inputValue()) === "second prompt" && (await page.getByRole("button", { name: /^Rewind to before prompt/ }).count()) === 1, JSON.stringify(rw1 ?? {}));
+  await undoBar.getByRole("button", { name: "Put them back" }).click();
+  await page.getByRole("button", { name: "Rewind to before prompt 6" }).waitFor();
+  check("SHP-9 the removed messages can be put back once", window_calls(await page.evaluate(() => window.__calls), "chat_rewind_undo")?.chatId === savedTurn?.id && (await undoBar.count()) === 0);
+  await msgBox.fill("");
+  // With files: only after the box is ticked and the words are typed exactly.
+  await page.getByRole("button", { name: "Rewind to before prompt 6" }).click();
+  await rwFiles.check();
+  const rwConfirm = rw.getByRole("group", { name: "Confirm putting the files back" });
+  const rwGo = rw.getByRole("button", { name: "Rewind and put files back" });
+  check("SHP-9 the checkpoint label is shown as text (no element, no script)", (await rw.locator("img").count()) === 0 && (await page.evaluate(() => window.__xss_rw)) === undefined && (await rwConfirm.innerText()).includes("<img src=x"));
+  const typedBox = rw.getByLabel("Type rewind files to confirm");
+  const offEmpty = await rwGo.isDisabled();
+  await typedBox.fill("rewind file");
+  const offWrong = await rwGo.isDisabled();
+  check("SHP-9 files are not restored without the typed words", offEmpty && offWrong && (await page.evaluate(() => window.__calls)).filter((c) => c.cmd === "chat_rewind").every((c) => c.args.restoreFiles === false));
+  await typedBox.fill("rewind files");
+  await rwGo.click();
+  await page.getByText(/the files are back as they were/).waitFor();
+  const rw2 = window_calls(await page.evaluate(() => window.__calls), "chat_rewind");
+  const rwNotice = await page.getByText(/the files are back as they were/).innerText();
+  check("SHP-9 a confirmed rewind sends the typed words and names the safety checkpoint and the files left alone, as text",
+    rw2?.restoreFiles === true && rw2.confirm === "rewind files" && rw2.index === 5 && rwNotice.includes("before restore") && rwNotice.includes("keys/<i>x</i>.pem"), rwNotice);
+  await msgBox.fill("");
+  // Fork: the excerpt is shown for review and editing; an oversized one cannot be sent; nothing is run or sent.
+  const sendsBeforeFork = await sendCount();
+  await page.getByRole("button", { name: "Fork from answer 5" }).click();
+  const fk = page.getByRole("dialog", { name: "Fork chat" });
+  const fkText = fk.getByLabel("Excerpt to carry over");
+  await fkText.waitFor();
+  const fkDraft = await fkText.inputValue();
+  check("SHP-9 the fork excerpt is text: tool steps as one line, answer text not turned into elements",
+    fkDraft.includes("--- Tool step (not run again): read_file src/orders.py") && fkDraft.includes("<img src=x") && (await fk.locator("img").count()) === 0, fkDraft.slice(0, 120));
+  const fkGo = fk.getByRole("button", { name: "Create fork" });
+  const offNoName = await fkGo.isDisabled();
+  await fk.getByLabel("Fork agent name").fill("forker");
+  await fkText.fill("é".repeat(16385));
+  await fk.getByText(/too long, shorten it/).waitFor();
+  check("SHP-9 a fork needs a name, and an excerpt over the cap (counted in bytes) cannot be sent", offNoName && (await fkGo.isDisabled()) && /32770 of 32768 bytes/.test(await fk.getByRole("status", { name: "Excerpt size" }).innerText()));
+  await fkText.fill("--- You\nExplain the timeout\n--- Assistant\nIt is 5 s.\n\nMy note: keep it.");
+  await fkGo.click();
+  await fk.getByRole("button", { name: "Open the fork" }).waitFor();
+  const fkCall = window_calls(await page.evaluate(() => window.__calls), "chat_fork");
+  check("SHP-9 Create fork sends the reviewed text and the answer's position, and nothing goes to a model",
+    fkCall?.agent === "forker" && fkCall.index === 4 && fkCall.excerpt.endsWith("My note: keep it.") && fkCall.chatId === savedTurn?.id && (await sendCount()) === sendsBeforeFork, JSON.stringify(fkCall ?? {}).slice(0, 160));
+  await fk.getByRole("button", { name: "Open the fork" }).click();
+  await page.locator("header").getByText("forker-0000000f").waitFor();
+  await page.getByRole("button", { name: "Agent chat", exact: true }).click();
+  await msgLog.getByText(/Below is an excerpt of an earlier conversation/).waitFor();
+  check("SHP-9 Open the fork opens the worktree by id and shows its chat with the excerpt; still nothing was sent",
+    window_calls(await page.evaluate(() => window.__calls), "agent_worktree_open")?.id === "forker-0000000f" && /My note: keep it\./.test(await msgLog.innerText()) && (await sendCount()) === sendsBeforeFork);
+  // Back to the main folder and the chat from before, for the checks that follow. (The tree is folded again here.)
+  await page.getByRole("button", { name: "Source control", exact: true }).click();
+  await wtBox.getByRole("button", { name: "Back to main folder" }).click();
+  await page.locator("header").getByText("shop-api").waitFor();
+  await page.getByRole("navigation", { name: "Files" }).getByText("src").click();
+  await page.getByRole("button", { name: "Agent chat", exact: true }).click();
+  await page.getByRole("button", { name: "Chat history" }).click();
+  await page.getByRole("list", { name: "Saved chats" }).getByText("Explain the timeout").click();
+  await msgLog.getByText(/from the gateway/).waitFor();
   // SHP-14: a task budget for Agent turns; at the limit the next turn is refused until the person extends and resumes.
   const budgetBox = page.getByRole("region", { name: "Task budget" });
   await budgetBox.getByRole("button", { name: "Budget", exact: true }).click();
@@ -1300,8 +1435,9 @@ try {
   await page.getByRole("navigation", { name: "Files" }).getByText("server.py").click({ timeout: 5000 });
   check("explorer keeps expanded folders across views", true);
   const saves = (await page.evaluate(() => window.__calls)).filter((c) => c.cmd === "chat_save").map((c) => c.args.chat.id);
-  // Four saves: the first turn, the two SHP-14 budget turns and the plain question, all of the same chat.
-  check("switching views keeps the chat in progress (one chat, saved after each turn)", saves.length === 4 && saves[0] === "" && saves[1] !== "" && saves.slice(1).every((x) => x === saves[1]), JSON.stringify(saves));
+  // Five saves: the first turn, the second turn of the SHP-9 rewind checks, the two SHP-14 budget turns and the plain
+  // question, all of the same chat (a rewind and its undo are saved by the core, not through chat_save).
+  check("switching views keeps the chat in progress (one chat, saved after each turn)", saves.length === 5 && saves[0] === "" && saves[1] !== "" && saves.slice(1).every((x) => x === saves[1]), JSON.stringify(saves));
 
   // ---- Phase I5b: Run and test view, and runs the assistant asks for.
   await page.getByRole("button", { name: "Run and test", exact: true }).click();
@@ -1409,6 +1545,7 @@ try {
   await page.keyboard.press("Control+Enter");
   const card = page.getByRole("alertdialog", { name: "Run request" });
   await card.waitFor();
+  check("SHP-9 rewind and fork are not offered while an answer is coming in", (await page.getByRole("button", { name: /^(Rewind to before prompt|Fork from answer)/ }).count()) === 0);
   check("a run request shows exactly what would run and where, as text", (await card.locator("pre").innerText()) === "run_tests pytest <i>now</i>" && (await card.locator("i").count()) === 0 && /local sandbox on this computer/.test(await card.innerText()));
   check("nothing runs before Allow", window_calls(await page.evaluate(() => window.__calls), "agent_send")?.runs === true && !(await page.evaluate(() => window.__calls)).some((c) => c.cmd === "agent_decide"));
   await card.getByRole("button", { name: "Allow run" }).click();

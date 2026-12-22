@@ -31,6 +31,9 @@ sequenceDiagram
 * **Message:** `p2p-ide-checkpoint v1`, then `branch:`, `label:`, `created_ms:`, and `skipped:` and `included:` as one
   line of JSON each (`[number, [names]]`, at most 50 names and 4 KiB; the number is always the real one). Refs under the prefix that are not such
   commits are ignored when listing.
+* **Turn link (SHP-9):** `auto_held` and `create_or_same` also give the id of the checkpoint that holds the files as they
+  are now (the new one, or the newest when nothing changed). The chat stores it on the turn's prompt, and
+  [Rewind](rewind-and-fork.md) offers to restore exactly that checkpoint.
 * **Diff:** `diff(a, Some(b))` between two checkpoints, `diff(a, None)` against the files now
   (`--no-ext-diff --no-textconv`). A file one side left out as a likely secret is not compared, so it never looks deleted.
 * **Restore:** refuse during merge / rebase / cherry-pick / revert and on another branch; take a `before restore`

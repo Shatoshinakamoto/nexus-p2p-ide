@@ -17,6 +17,25 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 - `agent_send` puts the notes block in front of the newest message and offers `propose_note` when the person turned
   notes on for the repository; otherwise a turn is unchanged.
 
+## 2026-12-22 - Rewind and fork in Agent chat (SHP-9, IDE half)
+### Added
+- **Rewind:** each of your prompts in a stopped, saved chat has **Rewind**. It cuts the conversation back to before that
+  prompt and puts the prompt back into the message box. With the box ticked and `rewind files` typed, the files go back
+  too, through the checkpoint taken when that turn started (the existing restore, which saves the current state first).
+  When no such checkpoint exists the box is grey and the panel says why. **Put them back** restores the removed messages
+  until you send something new or close the app (`core/src/rewind_fork.rs`, `app/src-tauri/src/rewind.rs`,
+  `app/src/components/RewindFork.tsx`).
+- **Fork:** each answer has **Fork**. It shows a text excerpt of the conversation up to that answer (tool steps as one
+  line each, 32 KiB cap) for you to edit, then makes an agent worktree and a new chat there that starts with the excerpt.
+  No tool is run again and nothing is sent to a model. [features/rewind-and-fork.md](features/rewind-and-fork.md).
+- Shell commands `chat_turn_checkpoint`, `chat_rewind_preview`, `chat_rewind`, `chat_rewind_undo`, `chat_fork_preview`,
+  `chat_fork`.
+### Changed
+- An Agent turn's start checkpoint is now linked to the turn: its id is stored on that turn's prompt in the chat file
+  (`messages[].checkpoint`, optional). `checkpoints::auto_held` and `Checkpoints::create_or_same` return the id of the
+  checkpoint that holds the current files; `auto` and `create_if_changed` behave as before.
+- `ChatStore::guard` gives a per-chat OS file lock; deleting a chat also removes its lock file.
+
 ## 2026-12-22 - Windows fixes from the PC checks: checkpoint line endings and long paths, shared lock table
 ### Fixed
 - Checkpoints (SHP-PC-1): a restore no longer turns LF files into CRLF when the person's git has `core.autocrlf=true`

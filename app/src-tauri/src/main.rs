@@ -44,6 +44,7 @@ mod net;
 mod nodehost;
 mod overlap;
 mod review;
+mod rewind;
 mod run;
 mod scm;
 mod settings_io;
@@ -329,6 +330,12 @@ fn main() {
             worktrees::agent_worktree_open,
             worktrees::agent_worktree_report,
             worktrees::agent_worktree_remove,
+            rewind::chat_turn_checkpoint,
+            rewind::chat_rewind_preview,
+            rewind::chat_rewind,
+            rewind::chat_rewind_undo,
+            rewind::chat_fork_preview,
+            rewind::chat_fork,
             overlap::overlap_list,
             overlap::overlap_announce,
             overlap::overlap_withdraw,

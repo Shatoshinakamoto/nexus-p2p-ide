@@ -156,39 +156,53 @@ pub fn checkpoint_auto_set(app: AppHandle, state: State<AppState>, on: bool) -> 
 
 /// Takes one automatic checkpoint if the person switched them on (blocking; for a worker thread). Never fails: a folder
 /// that is not a repository, a busy git or a git error only leaves an audit line.
-fn auto_now(app: &AppHandle, ws: &Workspace, label: &'static str, cancel: &AtomicBool) {
-    let Ok(data) = crate::net::data_dir(app) else { return };
+///
+/// Returns the id of the checkpoint that holds the files as they are now (the new one, or the newest when it already
+/// records this state), or `None` when there is none. SHP-9 links an agent turn to it.
+fn auto_now(app: &AppHandle, ws: &Workspace, label: &'static str, cancel: &AtomicBool) -> Option<String> {
+    let data = crate::net::data_dir(app).ok()?;
     if !checkpoints::auto_enabled(&data, ws.root()) {
-        return;
+        return None;
     }
     let state = app.state::<AppState>();
     // SECURITY: the same one-git-write-at-a-time flag as Source Control; busy means skip, not wait (CWE-362).
     let Ok(_busy) = Busy::take(&state.scm_busy) else {
-        return audit("checkpoint", "auto_skipped");
+        audit("checkpoint", "auto_skipped");
+        return None;
     };
-    match checkpoints::auto(ws, &data, label, cancel) {
+    let (outcome, held) = checkpoints::auto_held(ws, &data, label, cancel);
+    match outcome {
         AutoOutcome::Taken(_) => audit("checkpoint", "auto_created"),
         AutoOutcome::Skipped => audit("checkpoint", "auto_skipped"),
         AutoOutcome::Off | AutoOutcome::Unchanged => {}
     }
+    held
 }
 
 /// The checkpoint at the start of an agent turn. Waits for it at most [`AUTO_WAIT`], and not after Stop; a checkpoint
 /// that comes too late is dropped, so its label never lies about the state it holds. Blocking; call on a worker thread.
-pub(crate) fn auto_start(app: &AppHandle, ws: &Workspace, stop: &AtomicBool) {
+///
+/// Returns the id of the checkpoint that holds the files as they were when the turn started, or `None` (switched off,
+/// too late, stopped, or not possible). SHP-9 keeps it with the turn's prompt for a later rewind.
+pub(crate) fn auto_start(app: &AppHandle, ws: &Workspace, stop: &AtomicBool) -> Option<String> {
     let cancel = Arc::new(AtomicBool::new(false));
-    let (tx, rx) = mpsc::channel::<()>();
+    let (tx, rx) = mpsc::channel::<Option<String>>();
     let (app, ws, cancel2) = (app.clone(), ws.clone(), cancel.clone());
     std::thread::spawn(move || {
-        auto_now(&app, &ws, checkpoints::AUTO_TURN_START, &cancel2);
-        let _ = tx.send(());
+        let _ = tx.send(auto_now(&app, &ws, checkpoints::AUTO_TURN_START, &cancel2));
     });
     let t = Instant::now();
-    while let Err(mpsc::RecvTimeoutError::Timeout) = rx.recv_timeout(Duration::from_millis(100)) {
-        if stop.load(Ordering::SeqCst) || t.elapsed() > AUTO_WAIT {
-            cancel.store(true, Ordering::SeqCst);
-            audit("checkpoint", "auto_skipped");
-            return;
+    loop {
+        match rx.recv_timeout(Duration::from_millis(100)) {
+            Ok(held) => return held,
+            Err(mpsc::RecvTimeoutError::Disconnected) => return None,
+            Err(mpsc::RecvTimeoutError::Timeout) => {
+                if stop.load(Ordering::SeqCst) || t.elapsed() > AUTO_WAIT {
+                    cancel.store(true, Ordering::SeqCst);
+                    audit("checkpoint", "auto_skipped");
+                    return None;
+                }
+            }
         }
     }
 }
@@ -197,5 +211,7 @@ pub(crate) fn auto_start(app: &AppHandle, ws: &Workspace, stop: &AtomicBool) {
 /// changed since the newest checkpoint.
 pub(crate) fn auto_later(app: &AppHandle, ws: Workspace, label: &'static str) {
     let app = app.clone();
-    std::thread::spawn(move || auto_now(&app, &ws, label, &AtomicBool::new(false)));
+    std::thread::spawn(move || {
+        auto_now(&app, &ws, label, &AtomicBool::new(false));
+    });
 }

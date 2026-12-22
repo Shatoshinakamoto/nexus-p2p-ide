@@ -80,7 +80,7 @@ Develop, `nexus` CLI), **I** nexus-p2p-ide, **T** TandemForge, **N** nexus-p2p-n
 | SHP-6 | A | I, E, T | **Line-anchored review notes → one prompt.** Notes on diff lines or files, numbered; "Send to agent" builds one prompt (`path:line`, the quoted line, the note); send only new/edited notes; withdraw while the agent is busy; never typed into an agent that is asking the person a question | [~] I built incl. UI 2026-12-22 (notes beside every diff, prompt into the chat box or Copy) |
 | SHP-7 | B | E | **Annotate a page for the agent** in the native browser (NTI-10): pick element / region, selector path + text + short HTML snippet + crop; a local page may queue a result for its agent (one-line summary ≤300 chars, data ≤8 KB), sent only when the person presses Send | [ ] |
 | SHP-8 | B | I, E | **Test rail.** `nexus rail run -- <cmd>` (and the IDE Run panel) streams per-test pass/fail into a side panel using the existing `testparse.rs` parsers; exit status is the command's | [~] I built 2026-12-22 (Run and test side panel, `docs/features/test-rail.md` in nexus-p2p-ide); E (`nexus rail`) open |
-| SHP-9 | B | E, I | **Rewind and fork.** Rewind a stopped chat to before a prompt (conversation and, optionally, files via SHP-2 checkpoints, with typed confirmation); fork from a response into a new worktree (SHP-3) with a reviewed excerpt, never replaying tool calls | [ ] |
+| SHP-9 | B | E, I | **Rewind and fork.** Rewind a stopped chat to before a prompt (conversation and, optionally, files via SHP-2 checkpoints, with typed confirmation); fork from a response into a new worktree (SHP-3) with a reviewed excerpt, never replaying tool calls | [~] I built incl. UI 2026-12-22 (Rewind and Fork in Agent chat; files only through the turn's start checkpoint with typed `rewind files`; fork excerpt is reviewed text, 32 KiB cap, no tool replay; removed messages kept for the session); E open |
 | SHP-10 | C | E | **Review service over MCP.** Expose the Quality hub (QAH) as a review service an agent or another app can call, and accept external review findings into the Develop rail | [ ] |
 
 ### 4.3 Sessions that survive
@@ -212,6 +212,11 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   refused; `MEMORY.md` and per-message recall go to the Agent chat as labelled data within two separate budgets (off until
   the person turns it on); the assistant can only propose a note. The index is rebuilt in memory from the files (the core
   has no SQLite crate). Open: the engine half, plain chat, Missions, sync between machines. Evidence: nexus-p2p-ide `HistoryTest/runs/2026-12-22_095936Z_ide-app_d59a3d8/`.
+* 2026-12-22: SHP-9 rewind and fork built in nexus-p2p-ide (`core/src/rewind_fork.rs`, `app/src-tauri/src/rewind.rs`,
+  `RewindFork.tsx` in Agent chat). An Agent turn's start checkpoint is linked to its prompt; a rewind restores files only
+  through `Checkpoints::restore` after the typed words, else it cuts the conversation only and says why files are not
+  offered. A fork makes an agent worktree and a chat with a reviewed text excerpt. Open: the engine half, forking from the
+  files as they were at an answer, reloading editor tabs after a restore. Evidence: nexus-p2p-ide `HistoryTest/runs/RUNFOLDER/`.
 
 ## 7. PC checks
 
@@ -226,3 +231,6 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   IDE windows; both must show the same notes. Save the same note from both windows at once (one must be refused with
   "the note changed in another window", the file must never be damaged); try the names `CON.md`, `a:b.md` and
   `Build.md` (all refused); place a shortcut or symbolic link named `x.md` in the `notes` folder (not listed). Not yet run.
+* SHP-PC-5: rewind and fork on Windows (nexus-p2p-ide): rewind a chat with files in a checkout with CRLF files and a
+  path with spaces, with a second IDE window open on the same folder (the chat's `.json.lock` file); fork from an answer
+  and open the fork (worktree under the app's data folder, long path). Not run yet.

@@ -84,7 +84,8 @@ export function servedText(engines: string[]): string {
   const words = engines.map((e) => ENGINE_WORDS[e]).filter((w): w is string => !!w);
   return words.length ? `served by ${words.join(" and ")}` : "";
 }
-export interface ChatMessage { role: "user" | "assistant" | "error" | "tool"; content: string; at: number }
+/** `checkpoint` (SHP-9): on a prompt of an Agent turn, the id of the checkpoint taken when that turn started, if one was. */
+export interface ChatMessage { role: "user" | "assistant" | "error" | "tool"; content: string; at: number; checkpoint?: string }
 export interface Chat { id: string; title: string; gateway: string; model: string; created: number; updated: number; messages: ChatMessage[] }
 export interface ChatSummary { id: string; title: string; updated: number; count: number }
 export interface ChatHit { id: string; title: string; preview: string }
@@ -454,6 +455,31 @@ export const scmUnstage = (rel: string | null) => call<void>("scm_unstage", { re
 /** Commits what is staged (hooks off); resolves to the short commit id. */
 export const scmCommit = (message: string) => call<string>("scm_commit", { message });
 export const scmLog = () => call<ScmCommit[]>("scm_log");
+
+// ---- Rewind and fork (SHP-9): src-tauri/src/rewind.rs, docs/features/rewind-and-fork.md
+
+/** Whether a rewind can also put the files back, and in plain words why not. */
+export interface RewindFiles { available: boolean; reason: string; label: string; created_ms: number }
+/** What a rewind to one prompt would do. `confirm_words` is what the person types to put the files back. */
+export interface RewindPreview { index: number; removed: number; prompt: string; files: RewindFiles; confirm_words: string }
+/** What a rewind did: the cut chat, the removed prompt, and (when files were put back) the restore's report. */
+export interface Rewound { chat: Chat; prompt: string; removed: number; restored: Restored | null }
+/** A drafted fork excerpt: text only, capped at `max_bytes`; `header` is the fixed text put in front of it. */
+export interface ForkExcerpt { text: string; left_out: number; max_bytes: number; header: string }
+/** What a fork made: the worktree, and the chat saved in its history (null when that chat could not be saved). */
+export interface Forked { worktree: AgentWorktree; chat_id: string | null }
+/** The id of the checkpoint taken when the newest Agent turn started, or null when none was taken. */
+export const chatTurnCheckpoint = () => call<string | null>("chat_turn_checkpoint");
+export const chatRewindPreview = (chatId: string, index: number) => call<RewindPreview>("chat_rewind_preview", { chatId, index });
+/** Cuts the chat to before the prompt at `index`; with `restoreFiles` the typed `confirm` words are checked in the core. */
+export const chatRewind = (chatId: string, index: number, restoreFiles: boolean, confirm: string) =>
+  call<Rewound>("chat_rewind", { chatId, index, restoreFiles, confirm });
+/** Puts the messages of the newest rewind back, if the chat did not change since. */
+export const chatRewindUndo = (chatId: string) => call<Chat>("chat_rewind_undo", { chatId });
+export const chatForkPreview = (chatId: string, index: number) => call<ForkExcerpt>("chat_fork_preview", { chatId, index });
+/** Makes a worktree for `agent` and a chat there that starts with the reviewed `excerpt`. Nothing is run or sent. */
+export const chatFork = (chatId: string, index: number, agent: string, excerpt: string) =>
+  call<Forked>("chat_fork", { chatId, index, agent, excerpt });
 
 // ---- Turn checkpoints (SHP-2): src-tauri/src/checkpoints.rs, docs/features/turn-checkpoints.md
 

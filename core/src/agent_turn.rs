@@ -55,6 +55,41 @@ pub struct TurnCall<'a, 's, 'r, 'x> {
     pub extra: Option<&'s mut ExtraFn<'x>>,
 }
 
+/// SHP-9: the checkpoint (SHP-2) that holds the files as they were when the newest agent turn started, so the chat can
+/// keep it with that turn's prompt and a later rewind can offer to put the files back (`rewind_fork.rs`).
+///
+/// The shell calls [`TurnCheckpoint::begin`] when a turn starts and [`TurnCheckpoint::set`] when its start checkpoint
+/// is known; a turn without one (automatic checkpoints are opt-in) leaves it empty, so an older turn's checkpoint is
+/// never handed out for a newer turn (CWE-367). Only ids in the checkpoint id format are kept (CWE-20).
+#[derive(Debug, Default)]
+pub struct TurnCheckpoint(Mutex<Option<String>>);
+
+impl TurnCheckpoint {
+    pub const fn new() -> TurnCheckpoint {
+        TurnCheckpoint(Mutex::new(None))
+    }
+
+    fn slot(&self) -> MutexGuard<'_, Option<String>> {
+        // A plain value: a poisoned mutex still holds a whole one.
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// A turn starts: forget the turn before.
+    pub fn begin(&self) {
+        *self.slot() = None;
+    }
+
+    /// The running turn's start checkpoint, if one was taken.
+    pub fn set(&self, id: Option<String>) {
+        *self.slot() = id.filter(|i| crate::checkpoints::id_ok(i));
+    }
+
+    /// The newest turn's start checkpoint id, or `None`.
+    pub fn get(&self) -> Option<String> {
+        self.slot().clone()
+    }
+}
+
 /// Estimated tokens of one request: message text and tool-call arguments (`context::estimate`).
 fn request_tokens(msgs: &[Value]) -> u64 {
     let texts = msgs.iter().filter_map(|m| m["content"].as_str());
@@ -322,6 +357,18 @@ mod tests {
         drop(turn);
         assert_eq!(replace_budget(&ledger, &|| false, Limits::default()), Ok(None));
         assert!(ledger.lock().unwrap().is_none());
+    }
+
+    #[test]
+    fn a_turn_without_a_checkpoint_never_shows_the_one_of_the_turn_before() {
+        let link = TurnCheckpoint::new();
+        link.begin();
+        link.set(Some("1734000000000-0a1b2c3d".into()));
+        assert_eq!(link.get().as_deref(), Some("1734000000000-0a1b2c3d"));
+        link.begin(); // the next turn: automatic checkpoints were switched off meanwhile
+        assert_eq!(link.get(), None);
+        link.set(Some("../../heads/main".into()));
+        assert_eq!(link.get(), None, "only a checkpoint id is kept");
     }
 
     fn folder(tag: &str) -> Workspace {

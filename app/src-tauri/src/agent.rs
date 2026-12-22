@@ -25,6 +25,8 @@
 //!     gateway refused it before any answer (CWE-400).
 //!   * SHP-1: the turn claims a path lock before each proposed change, and Accept claims it again for the write
 //!     (CWE-362). Advisory between agents; the review and the version check do not depend on it.
+//!   * SHP-9: the id of the turn's start checkpoint (SHP-2, only when the person switched automatic checkpoints on) is
+//!     kept in `rewind::TURN_CHECKPOINT` for the chat to store with the prompt (rewind.rs).
 //!   * HX-17: with "NEXUS tools" on, the local NEXUS Proxy's READ-ONLY MCP-NX tools are added for the turn; each call
 //!     needs the person's Allow on the same approval card (runner word "nexus") before core mcp_tools::execute_on
 //!     sends it (OWASP LLM06, NIST AC-3).
@@ -116,6 +118,9 @@ pub async fn agent_send(
     nexus_tools: Option<bool>,
     on_event: Channel<AgentEvent>,
 ) -> Result<TurnEnd, String> {
+    // SHP-9: this turn's start checkpoint is not known yet. Cleared before anything can refuse the turn, so a turn that
+    // never starts is not linked to the checkpoint of the turn before (a rewind would put back the wrong state).
+    crate::rewind::TURN_CHECKPOINT.begin();
     let ws = workspace(&state)?;
     let client = active_client(&app)?;
     let runner_name = runner.unwrap_or_else(|| "gateway".into());
@@ -169,7 +174,8 @@ pub async fn agent_send(
         };
         audit("agent", "turn");
         // SHP-2: the state before the turn, if the person switched automatic checkpoints on for this folder.
-        crate::checkpoints::auto_start(&app2, &ws2, &stop);
+        // SHP-9: its id is kept for the chat, so a later rewind to this prompt can offer to put the files back.
+        crate::rewind::TURN_CHECKPOINT.set(crate::checkpoints::auto_start(&app2, &ws2, &stop));
         if stop.load(Ordering::SeqCst) {
             return (Ok(Err(NetError::Stopped)), pending);
         }

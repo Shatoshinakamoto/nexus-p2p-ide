@@ -511,6 +511,16 @@ impl Checkpoints {
     ///
     /// Refused with `Busy` during a merge, rebase, cherry-pick or revert.
     pub fn create_if_changed(&self, label: &str, cancel: &AtomicBool) -> Result<Option<Checkpoint>, CheckpointError> {
+        Ok(match self.create_or_same(label, cancel)? {
+            Held::New(c) => Some(c),
+            Held::Same(_) | Held::Cancelled => None,
+        })
+    }
+
+    /// Like [`Checkpoints::create_if_changed`], and when nothing new was recorded it says why: the newest checkpoint of
+    /// this branch already holds exactly these files on this commit ([`Held::Same`], with its id), or the caller stopped
+    /// waiting ([`Held::Cancelled`]). SHP-9 uses the id to link an agent turn to the checkpoint of its start.
+    pub fn create_or_same(&self, label: &str, cancel: &AtomicBool) -> Result<Held, CheckpointError> {
         if self.in_progress()? {
             return Err(CheckpointError::Busy);
         }
@@ -518,13 +528,13 @@ impl Checkpoints {
         if let Some(last) = self.list()?.first() {
             let last_tree = text(self.git(&["rev-parse", "--verify", "-q", &format!("{}^{{tree}}", last.commit)])?);
             if last_tree == snap.tree && last.head == snap.head {
-                return Ok(None);
+                return Ok(Held::Same(last.id.clone()));
             }
         }
         if cancel.load(Ordering::SeqCst) {
-            return Ok(None);
+            return Ok(Held::Cancelled);
         }
-        self.record(snap, label).map(Some)
+        self.record(snap, label).map(Held::New)
     }
 
     /// Stores `snap` as a new checkpoint of the current branch and prunes old ones.
@@ -828,18 +838,40 @@ pub enum AutoOutcome {
     Skipped,
 }
 
+/// What [`Checkpoints::create_or_same`] found or did.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Held {
+    /// A new checkpoint was recorded.
+    New(Checkpoint),
+    /// Nothing new: the checkpoint with this id already holds exactly this state.
+    Same(String),
+    /// Nothing new: the caller stopped waiting while the files were being recorded.
+    Cancelled,
+}
+
 /// Takes an automatic checkpoint if the person allowed it for this folder. Never fails. Untracked likely secrets are
 /// always left out: nobody is there to ask.
 ///
 /// * `label` -- one of the `AUTO_*` labels; * `cancel` -- set by a caller that stops waiting.
 pub fn auto(ws: &Workspace, data_dir: &Path, label: &str, cancel: &AtomicBool) -> AutoOutcome {
+    auto_held(ws, data_dir, label, cancel).0
+}
+
+/// Like [`auto`], and also gives the id of the checkpoint that holds the files as they are now: the new one, or the
+/// newest one when it already records exactly this state. `None` when automatic checkpoints are off, the caller stopped
+/// waiting, or no checkpoint could be taken. SHP-9 (`rewind_fork.rs`) links an agent turn to this id.
+pub fn auto_held(ws: &Workspace, data_dir: &Path, label: &str, cancel: &AtomicBool) -> (AutoOutcome, Option<String>) {
     if !auto_enabled(data_dir, ws.root()) {
-        return AutoOutcome::Off;
+        return (AutoOutcome::Off, None);
     }
-    match Checkpoints::open(ws, data_dir).and_then(|c| c.create_if_changed(label, cancel)) {
-        Ok(Some(c)) => AutoOutcome::Taken(c),
-        Ok(None) => AutoOutcome::Unchanged,
-        Err(_) => AutoOutcome::Skipped,
+    match Checkpoints::open(ws, data_dir).and_then(|c| c.create_or_same(label, cancel)) {
+        Ok(Held::New(c)) => {
+            let id = c.id.clone();
+            (AutoOutcome::Taken(c), Some(id))
+        }
+        Ok(Held::Same(id)) => (AutoOutcome::Unchanged, Some(id)),
+        Ok(Held::Cancelled) => (AutoOutcome::Unchanged, None),
+        Err(_) => (AutoOutcome::Skipped, None),
     }
 }
 
