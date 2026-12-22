@@ -2,6 +2,13 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-22 - Ideas plan refreshed: a Windows test installer of the Kairos fork comes first (FQK)
+
+### Changed
+- [roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md](roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md): copied again from the
+  nexus-engine master. The owner chose to build a Windows test installer in the separate AGPL-3.0 fork first. The
+  letter to the author says so; it is ready and not sent. Nothing changes for this IDE. Docs only: no code change.
+
 ## 2026-12-22 - LTX concepts plan: faster SD-Turbo and the Windows measurements (copy refreshed)
 
 ### Changed
