@@ -290,3 +290,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-21_100002Z_ide-core_e87b7a9,2026-12-21T10:00:02Z,ide-core,e87b7a9,,cloud container,pass,,,,Core CI replay after agent path locks and turn checkpoints
 2026-12-22_035640Z_ide-core_83f4d17,2026-12-22T03:56:40Z,ide-core,83f4d17,,cloud container,pass,447,0,2,Core CI replay after SHP-6 review notes and SHP-14 task budgets
 2026-12-22_040852Z_ide-ci_a18e3f7,2026-12-22T04:08:52Z,ide-ci,a18e3f7,,cloud container,pass,14,0,0,Full CI replay for A2A-4a adopt-from-directory in the IDE
+2026-12-22_041814Z_ide-app_3da371a,2026-12-22T04:18:14Z,ide-app,3da371a,,cloud container,pass,19,0,0,Shell + webview CI replay after SHP-2 checkpoints UI

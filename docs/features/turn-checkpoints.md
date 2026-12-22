@@ -101,3 +101,6 @@ The person's own `git` (found on an absolute PATH entry outside the open folder)
 `core/src/checkpoints.rs` tests (7): id and label rules; untracked-but-not-ignored capture with the index unchanged;
 list, diff and restore round trip including undo; refusals (bad id, unknown id, other branch, merge in progress);
 50-per-branch pruning; repository without commit; planted foreign refs ignored. Run: [2026-12-21_100002Z_ide-core_e87b7a9](../../HistoryTest/runs/2026-12-21_100002Z_ide-core_e87b7a9/RUN.md) (449 passed, 0 failed).
+
+UI (2026-12-22): 4 ui-smoke checks (label as text, changes as text, restore needs a second click, safety
+checkpoint listed); shell clippy and webview jobs: [`HistoryTest/runs/2026-12-22_041814Z_ide-app_3da371a`](../../HistoryTest/runs/2026-12-22_041814Z_ide-app_3da371a/RUN.md) (ui-smoke 178 passed, 0 failed).

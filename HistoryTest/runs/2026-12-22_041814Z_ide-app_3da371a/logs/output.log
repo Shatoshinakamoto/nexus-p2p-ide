@@ -1,0 +1,533 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.35s
+
+added 121 packages, and audited 129 packages in 11s
+
+13 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+> p2p-ai-ide@0.1.0 test
+> node --test tests/*.test.ts
+
+TAP version 13
+# Subtest: peer ids are 40 hex digits only
+ok 1 - peer ids are 40 hex digits only
+  ---
+  duration_ms: 1.229039
+  type: 'test'
+  ...
+# Subtest: host names refuse shell and URL characters
+ok 2 - host names refuse shell and URL characters
+  ---
+  duration_ms: 0.337483
+  type: 'test'
+  ...
+# Subtest: sha256 and clean absolute paths
+ok 3 - sha256 and clean absolute paths
+  ---
+  duration_ms: 0.357721
+  type: 'test'
+  ...
+# Subtest: ports
+ok 4 - ports
+  ---
+  duration_ms: 0.170557
+  type: 'test'
+  ...
+# Subtest: slot caps can only be lowered
+ok 5 - slot caps can only be lowered
+  ---
+  duration_ms: 0.420846
+  type: 'test'
+  ...
+# Subtest: settings and codex pin problems
+ok 6 - settings and codex pin problems
+  ---
+  duration_ms: 0.312082
+  type: 'test'
+  ...
+# Subtest: shellLine quotes so a pasted line cannot carry a second command
+ok 7 - shellLine quotes so a pasted line cannot carry a second command
+  ---
+  duration_ms: 0.299826
+  type: 'test'
+  ...
+# Subtest: poolLine
+ok 8 - poolLine
+  ---
+  duration_ms: 0.223434
+  type: 'test'
+  ...
+# Subtest: routing names and models
+ok 9 - routing names and models
+  ---
+  duration_ms: 1.239285
+  type: 'test'
+  ...
+# Subtest: combo problems and edits
+ok 10 - combo problems and edits
+  ---
+  duration_ms: 0.777258
+  type: 'test'
+  ...
+# Subtest: addCombo stops at the combo limit
+ok 11 - addCombo stops at the combo limit
+  ---
+  duration_ms: 0.282479
+  type: 'test'
+  ...
+# Subtest: baseName and dirName split on /
+ok 12 - baseName and dirName split on /
+  ---
+  duration_ms: 0.796704
+  type: 'test'
+  ...
+# Subtest: crumbs
+ok 13 - crumbs
+  ---
+  duration_ms: 0.630332
+  type: 'test'
+  ...
+# Subtest: languageFor maps extensions and names
+ok 14 - languageFor maps extensions and names
+  ---
+  duration_ms: 0.130139
+  type: 'test'
+  ...
+# Subtest: sizeLabel
+ok 15 - sizeLabel
+  ---
+  duration_ms: 0.135423
+  type: 'test'
+  ...
+# Subtest: minorOf keeps major.minor
+ok 16 - minorOf keeps major.minor
+  ---
+  duration_ms: 2.480994
+  type: 'test'
+  ...
+# Subtest: minorOf refuses what isn't a version
+ok 17 - minorOf refuses what isn't a version
+  ---
+  duration_ms: 0.232813
+  type: 'test'
+  ...
+# Subtest: sameMinor matches only the same minor version
+ok 18 - sameMinor matches only the same minor version
+  ---
+  duration_ms: 0.265612
+  type: 'test'
+  ...
+# Subtest: sameMinor fails closed on bad input
+ok 19 - sameMinor fails closed on bad input
+  ---
+  duration_ms: 0.130672
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 137.543494
+
+> p2p-ai-ide@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.3.8 building client environment for production...
+transforming...
+[plugin rolldown:vite-resolve] Module "node:fs/promises" has been externalized for browser compatibility, imported by "/home/user/nexus-p2p-ide/app/node_modules/@vscode/diff/dist/wire.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin rolldown:vite-resolve] Module "node:fs/promises" has been externalized for browser compatibility, imported by "/home/user/nexus-p2p-ide/app/node_modules/@vscode/diff/dist/wire.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin rolldown:vite-resolve] Module "node:fs/promises" has been externalized for browser compatibility, imported by "/home/user/nexus-p2p-ide/app/node_modules/@vscode/diff/dist/wire.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin rolldown:vite-resolve] Module "node:fs/promises" has been externalized for browser compatibility, imported by "/home/user/nexus-p2p-ide/app/node_modules/@vscode/diff/dist/wire.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+✓ 4520 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/__vite-browser-external-BTL7rvht.js                           0.10 kB
+dist/assets/__vite-browser-external-UYcPPjIt.js                           0.10 kB
+dist/assets/jschardet-Cm2z8TWA.js                                         0.20 kB
+dist/index.html                                                           1.60 kB │ gzip:     0.76 kB
+dist/assets/webWorkerExtensionHostIframe-Cln55oZg.html                    3.77 kB │ gzip:     1.49 kB
+dist/assets/javascript-CQTOjwzq.code-snippets                             4.11 kB
+dist/assets/JSONC.tmLanguage-DGdrviQG.json                                4.19 kB │ gzip:     1.22 kB
+dist/assets/dark_modern-DjNuLzCv.json                                     4.90 kB │ gzip:     1.20 kB
+dist/assets/typescript-BgDXb0oW.code-snippets                             5.04 kB
+dist/assets/xml.tmLanguage-D5DjnjsA.json                                  5.61 kB │ gzip:     1.36 kB
+dist/assets/light_modern-C1KegOb-.json                                    5.86 kB │ gzip:     1.39 kB
+dist/assets/Regular_Expressions_(JavaScript)-CTzfUj5i.tmLanguage          5.86 kB
+dist/assets/sassdoc.tmLanguage-DP-P7vDa.json                              6.60 kB │ gzip:     1.75 kB
+dist/assets/php-Cx7DJLWi.code-snippets                                    6.69 kB
+dist/assets/dark_vs-HiVtBCT7.json                                         6.71 kB │ gzip:     1.74 kB
+dist/assets/hc_black-DVuf3XgW.json                                        7.19 kB │ gzip:     1.77 kB
+dist/assets/light_vs-CVY2fmuV.json                                        7.64 kB │ gzip:     1.96 kB
+dist/assets/MagicRegExp.tmLanguage-XKSD9R-M.json                          8.37 kB │ gzip:     1.64 kB
+dist/assets/hc_light-vGZ7P-MS.json                                        8.88 kB │ gzip:     1.82 kB
+dist/assets/yaml-embedded.tmLanguage-BH_-t3A6.json                        9.45 kB │ gzip:     2.32 kB
+dist/assets/batchfile.tmLanguage-Cr0jobHw.json                           13.08 kB │ gzip:     3.45 kB
+dist/assets/lua.tmLanguage-CiPPwmTA.json                                 15.46 kB │ gzip:     3.36 kB
+dist/assets/2026-light-BCxctWqn.json                                     16.44 kB │ gzip:     3.30 kB
+dist/assets/2026-dark-CPx3nGrS.json                                      16.52 kB │ gzip:     3.41 kB
+dist/assets/rust.tmLanguage-DTyCCW7C.json                                17.83 kB │ gzip:     3.59 kB
+dist/assets/yaml-1.0.tmLanguage-CD_pQ-0c.json                            21.00 kB │ gzip:     3.62 kB
+dist/assets/powershell.tmLanguage-CjsUwbrl.json                          22.02 kB │ gzip:     4.84 kB
+dist/assets/sql.tmLanguage-DfXeY0NU.json                                 24.51 kB │ gzip:     8.01 kB
+dist/assets/java.tmLanguage-C3lOwSRs.json                                27.44 kB │ gzip:     4.74 kB
+dist/assets/yaml-1.2.tmLanguage-wtZJkEWj.json                            30.02 kB │ gzip:     4.86 kB
+dist/assets/scss.tmLanguage-XDR0qDuI.json                                30.41 kB │ gzip:     4.71 kB
+dist/assets/yaml-1.1.tmLanguage-B4SOQ8XS.json                            31.62 kB │ gzip:     4.74 kB
+dist/assets/worker-BQocTGt8.js                                           34.54 kB
+dist/assets/shell-unix-bash.tmLanguage-DVSAOcrv.json                     41.43 kB │ gzip:     6.47 kB
+dist/assets/dist-CCcH9WeK.js                                             41.59 kB
+dist/assets/ruby.tmLanguage-BrD9Tc5B.json                                50.17 kB │ gzip:     7.25 kB
+dist/assets/go.tmLanguage-B4WmyOob.json                                  51.82 kB │ gzip:     6.55 kB
+dist/assets/html.tmLanguage-DqURBG9A.json                                60.40 kB │ gzip:    12.17 kB
+dist/assets/markdown.tmLanguage-Di6u7FjP.json                            60.46 kB │ gzip:     5.97 kB
+dist/assets/main-BFTn1-MB.js                                             60.85 kB
+dist/assets/css.tmLanguage-CTvkaWsh.json                                 65.56 kB │ gzip:    16.10 kB
+dist/assets/c.tmLanguage-BcaaOJ5Z.json                                   72.13 kB │ gzip:    11.15 kB
+dist/assets/MagicPython.tmLanguage-DSrfAYO2.json                         78.24 kB │ gzip:    11.27 kB
+dist/assets/less.tmLanguage-nKZ-UilS.json                               101.40 kB │ gzip:    15.67 kB
+dist/assets/csharp.tmLanguage-CUdO_Lb2.json                             101.76 kB │ gzip:    11.73 kB
+dist/assets/swift.tmLanguage-CayRaeEm.json                              103.68 kB │ gzip:    18.58 kB
+dist/assets/php.tmLanguage-k_C0Npjy.json                                115.28 kB │ gzip:    29.95 kB
+dist/assets/diff_wasm_bg-c6YkaZRL-c6YkaZRL.wasm                         118.88 kB │ gzip:    53.32 kB
+dist/assets/codicon-DsB5k-Si.ttf                                        154.32 kB
+dist/assets/JavaScript.tmLanguage-mfGXB9Lg.json                         188.34 kB │ gzip:    17.68 kB
+dist/assets/TypeScriptReact.tmLanguage-Ii5i6L-Z.json                    189.08 kB │ gzip:    17.67 kB
+dist/assets/JavaScriptReact.tmLanguage-yXjQJDfq.json                    191.35 kB │ gzip:    17.81 kB
+dist/assets/TypeScript.tmLanguage-B8aV4xMT.json                         193.97 kB │ gzip:    17.75 kB
+dist/assets/snippets.tmLanguage-Bt1Bw9n-.json                           252.44 kB │ gzip:    11.91 kB
+dist/assets/worker-CRcBW2e-.js                                          267.72 kB
+dist/assets/cpp.embedded.macro.tmLanguage-Xer0BwxK.json                 294.17 kB │ gzip:    23.69 kB
+dist/assets/iconv-lite-umd-DSFtfLsK.js                                  297.03 kB
+dist/assets/editor.worker-B4yTDktF.js                                   380.64 kB
+dist/assets/onig-Du5pRr7Y.wasm                                          466.61 kB │ gzip:   159.69 kB
+dist/assets/cuda-cpp.tmLanguage-CLki45UZ.json                           484.20 kB │ gzip:    37.78 kB
+dist/assets/cpp.tmLanguage-BVhtIoT9.json                                516.78 kB │ gzip:    38.47 kB
+dist/assets/platform.tmLanguage-BtxvkeXe.json                           561.56 kB │ gzip:   197.32 kB
+dist/assets/extHostWorker-SaJBdeds.js                                 2,033.22 kB
+dist/assets/monaco-vscode-remote-agent-service-override-izd5lpUj.css      3.36 kB │ gzip:     0.77 kB
+dist/assets/configuration-CIdG7wL6.css                                   58.55 kB │ gzip:     9.02 kB
+dist/assets/index-DY8Db2mR.css                                          215.78 kB │ gzip:    31.30 kB
+dist/assets/__vite-browser-external-BDfy7Drd.js                           0.10 kB │ gzip:     0.11 kB
+dist/assets/_commonjsHelpers-DMmVv2OA.js                                  0.11 kB │ gzip:     0.12 kB
+dist/assets/jschardet-BGQVn0dm.js                                         0.19 kB │ gzip:     0.16 kB
+dist/assets/rolldown-runtime-XKyaHtl9.js                                  0.72 kB │ gzip:     0.42 kB
+dist/assets/preload-helper-7y9sWmk5.js                                    1.61 kB │ gzip:     0.82 kB
+dist/assets/main2-CmH8rwDf.js                                            11.28 kB │ gzip:     4.23 kB
+dist/assets/dist-Cv5Gc7RY.js                                             41.14 kB │ gzip:    12.21 kB
+dist/assets/main-dz8xoVG6.js                                             60.69 kB │ gzip:    17.19 kB
+dist/assets/monaco-vscode-remote-agent-service-override-ZbBmd5-T.js     143.18 kB │ gzip:    39.47 kB
+dist/assets/iconv-lite-umd-O0nqJ1jJ.js                                  296.89 kB │ gzip:   179.84 kB
+dist/assets/configuration.service-CclzUle7.js                         2,403.64 kB │ gzip:   634.34 kB
+dist/assets/index-CerkaVcA.js                                         5,774.70 kB │ gzip: 1,475.93 kB
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-tooltip/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-tooltip/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-visually-hidden/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-visually-hidden/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-portal/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-portal/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-focus-scope/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-focus-scope/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-popper/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-popper/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-presence/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-presence/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-primitive/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-primitive/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-arrow/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-arrow/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/lucide-react/dist/esm/context.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/lucide-react/dist/esm/context.mjs:2:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m2 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/lucide-react/dist/esm/Icon.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/lucide-react/dist/esm/Icon.mjs:2:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m2 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+✓ built in 3.78s
+
+> p2p-ai-ide@0.1.0 ui-smoke
+> node tests/ui-smoke.mjs
+
+PASS welcome state shows Open folder
+PASS status bar shows the gateway chip and the mission switches (off until a project says otherwise)
+PASS explorer lists folders first -- src, README.md
+PASS Monaco opens the file with its text
+PASS typing marks the tab unsaved
+PASS Ctrl+S saves the edited text
+PASS save sends the loaded version (lost-update guard)
+PASS multi-cursor edits two lines at once -- "X# edited\nXimport os\n\n"
+PASS conflicting save is refused and explained
+PASS reload replaces the editor copy with the disk version
+PASS two files open in two tabs -- server.py, README.md
+PASS status bar shows the new tab's language -- No gateway Tools: Local Reloaded server.py from disk Autopilot off Auto Improve off Ln 1, Col 1 markdown
+PASS search finds matches -- 1 result in 1 file
+PASS a refused repository says why and offers no actions
+PASS source control lists the branch's changes; odd file names are text -- CHANGES (2) Stage all src/orders.py modified <img src=x onerror=window.__xss5=1>.md new
+PASS Commit is off until something is staged and a message is written
+PASS staging sends one file's path -- {"rel":"src/orders.py"}
+PASS a file's diff against the last commit is view-only (no Accept or Reject)
+PASS Commit sends the message and the history shows it as text
+PASS after the commit the message box is empty and Staged is empty
+PASS Take checkpoint sends the label and lists it as text
+PASS checkpoint changes are shown as text (no HTML)
+PASS restore needs a second click
+PASS after a restore the state before it is listed as a checkpoint
+PASS the Extensions view opens with nothing installed
+PASS Missions without a gateway points to the Gateways view
+PASS chat without a gateway points to the Gateways view
+PASS a bad gateway address is refused with the core's message
+PASS added gateway is listed with its key in the keychain, key never shown -- Home manual https://gw.example.org key in keychain Check Replace key Use account Routing Pin CA Remove
+PASS status bar chip names the active gateway
+PASS Check shows latency and model count
+PASS a plain-http loopback gateway is marked INSECURE — DEV ONLY
+PASS removing a gateway takes two clicks
+PASS public list fetches nothing until a directory is added
+PASS a private directory address is refused with the core's message
+PASS public list shows latency, access mode and the prompt-logging notice -- fe812c12 eu 41 ms llama3.2:1b, <img src=x onerror="window.__xss2=1"> Sign-up gives a key · chat, openai_api Logs prompts, kept 30 days API https://pub.example.o
+PASS advert text is shown as text (no element, no script, links not clickable)
+PASS skipped adverts are counted by reason
+PASS adding a public gateway sends only its advert id (the core takes the address) -- {"gatewayId":"fe812c12f3ab4ce6ac5db69ac352f906cb1b11ef","key":null}
+PASS an added public gateway is marked Added in the list
+PASS HX-13 fit prediction shows a fixed verdict word with sizes, marked as a prediction -- Memory: tight on this computer (needs about 6.0 GiB of 8.0 GiB free at 4.1k tokens; prediction)
+PASS HX-19 Explain this folder puts a draft in the box and sends nothing -- 0 -> 0
+PASS HX-13 context ring shows window share and grows with the draft (estimate) -- Context: about 0 of 100 tokens (0%, estimate) -> Context: about 11 of 100 tokens (11%, estimate)
+PASS streamed answer is shown as text (no element from the answer, no script ran) -- imgs=0
+PASS code fences in an answer render as a code block
+PASS with a folder open and Tools on, the turn runs with tools and carries the model and message -- {"model":"tiny-model","messages":[{"role":"user","content":"Explain the timeout\nplease"}],"runs":false,"runner":"gatewa
+PASS tool steps are shown in the chat (name and target only) -- Explain the timeout please Hello read_file src/orders.py failed: read_file .env from the gateway. <img src=x onerror="window.__xss=1"> const a = 1; 
+PASS a tools turn shows every distinct served model licence (I8b)
+PASS HX-12 a tools turn shows which engines served it
+PASS proposed edits are listed under Changes and not written yet
+PASS the diff view shows the proposed text as text (no element from it)
+PASS Accept writes the reviewed file
+PASS an open clean tab reloads after the change is accepted
+PASS Reject drops a change without writing it
+PASS with Tools off the turn is a plain chat, and tool lines are not sent to the model -- ["user","assistant","assistant","user"]
+PASS the served model licence is shown after a plain chat answer (I8b)
+PASS HX-12 a plain answer shows the engine that served it
+PASS the chat is saved in history with a title from the first message
+PASS history search finds the chat by answer text
+PASS deleting a chat takes two clicks
+PASS Missions on a plain model endpoint says it has no projects instead of offering a link
+PASS sending the folder reports what was sent and what stayed home
+PASS switching Autopilot on for the project shows in the status bar
+PASS HX-9 project licences show accepted set, required flags, uses and unknown policy as text, no switches -- Allowed model licences Refresh Accepted: apache-2.0 (Apache-2.0: permissive, attribution), <b>mit</b> Must allow: commercial-allowed Uses: train Unknown licences: refused Read only. Change it in the project's flow file; the gateway enforces it.
+PASS Autopilot starts with the goal, model and a tests check -- {"kind":"autopilot","goal":"Make the tests pass","model":"tiny-model","checks":[{"id":"tests","kind":"tests","framework":"pytest"}],"confirmPublicSandbox":false}
+PASS an approval shows the call's arguments as text (no element, no script)
+PASS Approve sends the decision bound to the arguments' digest -- {"runId":"run_1","approvalId":"apr_1","decision":"approve","argumentsSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+PASS proposals show text only and their sources are not links
+PASS a proposal can be dismissed
+PASS stopping a mission takes two clicks
+PASS task titles from the gateway are shown as text
+PASS Collect changes shows the new version
+PASS pulled files wait in Changes to review and are not written
+PASS explorer keeps expanded folders across views
+PASS switching views keeps the chat in progress (one chat, saved twice) -- ["","0000000000000004"]
+PASS the gateway, local sandbox and container runners are offered -- ["Gateway sandbox (no network, changes not kept)","Local sandbox on this computer (no network, changes not kept)","Local container, Docker or Podman"]
+PASS a test run shows the verdict, counts and failing tests -- Failed (exit code 1) run_tests pytest · on node-1 · 2.3 s Tests: 3 passed, 1 failed, 0 skipped tests/test_orders.py::test_<b>total</b> Output collected 4 items 
+PASS run output is shown as text (no element, no script)
+PASS a test run sends the runner, framework and time limit -- {"runner":"gateway","input":{"kind":"tests","framework":"pytest","cwd":"","timeout_s":120},"image":"python","onStage":{"id":3}}
+PASS a command is sent as words; shell signs are plain words -- {"kind":"command","argv":["echo","a b",";","ls","$HOME"],"cwd":"","timeout_s":120}
+PASS a run on the local sandbox goes to the local runner
+PASS a missing image offers Get image and no run
+PASS Get image asks for that image by its id
+PASS a container run sends the runner and the chosen image -- {"runner":"container","input":{"kind":"command","argv":["echo","a b",";","ls","$HOME"],"cwd":"","timeout_s":120},"image":"node","onStage":{"id":7}}
+PASS cargo tests need the Rust image, which is built here
+PASS showing Run and test again reads the runner list again
+PASS Runs is off until the person turns it on
+PASS a run request shows exactly what would run and where, as text
+PASS nothing runs before Allow
+PASS Allow answers the request's own id -- {"id":"0000000000000005","allow":true}
+PASS the chat's runs use the runner chosen in Run and test
+PASS the chat shows the run and its result
+PASS Decline answers no and the card goes away
+PASS HX-17 NEXUS tools are off until the person turns them on
+PASS HX-17 the NEXUS tool card shows the tool id and arguments as text before anything runs
+PASS HX-17 an allowed NEXUS tool call shows as a tool line
+PASS extension search results render as text (no markup from Open VSX)
+PASS an extension that runs code is refused with the phase that adds its host
+PASS Install puts the theme in the installed list with its verified badge
+PASS picking the installed theme recolours the editor -- rgb(18, 52, 86)
+PASS Remove takes the extension off the list and out of the theme picker
+PASS removing the theme in use goes back to Dark Modern -- rgb(31, 31, 31)
+PASS a web extension installs and is listed as one
+PASS the first internet request of a web extension asks the person, naming the site -- Allow internet for Hover Web? Hover Web wants to reach example.org. If you allow it, it can reach public https sites while it is on, and can send them what it s
+PASS the web extension's code runs in the worker host and its hover shows in the editor -- WEBEXT xhr=blocked ipc=blocked http=blocked tauri=none dom=none open=refused local=open lxhr=blocked lws=blocked live=blocked borrow=none
+PASS Not now: no request is made and the extension gets an error -- WEBEXT xhr=blocked ipc=blocked http=blocked tauri=none dom=none open=refused local=open lxhr=blocked lws=blocked live=blocked borrow=none
+PASS the web extension can't reach other local ports (XMLHttpRequest or WebSocket), so the Node host's CSP opening stays out of the worker -- WEBEXT xhr=blocked ipc=blocked http=blocked tauri=none dom=none open=refused local=open lxhr=blocked lws=blocked live=blocked borrow=none hits=0
+PASS the web extension can't reach the network itself, the Tauri bridge or the page -- WEBEXT xhr=blocked ipc=blocked http=blocked tauri=none dom=none open=refused local=open lxhr=blocked lws=blocked live=blocked borrow=none
+PASS the web extension can't open a link or window on its own -- []
+PASS Allow internet saves the grant for that extension only -- {"id":"smoke.hover-web","allowed":true}
+PASS an allowed extension's https request goes through the core and gets the answer -- WEBEXT xhr=blocked ipc=blocked http=blocked tauri=none dom=none open=refused local=open lxhr=blocked lws=blocked live=200:hello-from-site borrow=blocked
+PASS a call with no extension code on the stack is refused even while allowed -- WEBEXT xhr=blocked ipc=blocked http=blocked tauri=none dom=none open=refused local=open lxhr=blocked lws=blocked live=200:hello-from-site borrow=blocked
+PASS a forged hello later on is ignored, so forged requests get nothing made -- none
+PASS Stop internet takes it away at once -- WEBEXT xhr=blocked ipc=blocked http=blocked tauri=none dom=none open=refused local=open lxhr=blocked lws=blocked live=blocked borrow=blocked
+PASS the IDE page itself still can't evaluate strings (only the extension host iframe can)
+PASS the extension host runs in a hidden, sandboxed iframe of the app's own origin -- allow-scripts allow-same-origin|none
+PASS removing the web extension stops its code (no hover from it)
+PASS TandemForge running here is found without typing a port
+PASS a code TandemForge does not know is refused, and the field is cleared
+PASS paired TandemForge is listed and active, code in the keychain, never shown -- TandemForge (this computer) TandemForge http://127.0.0.1:41234 paired (code in keychain) Check Remove
+PASS the loopback TandemForge entry is not marked INSECURE and has no key or CA buttons -- TandemForge (this computer) TandemForge http://127.0.0.1:41234 paired (code in keychain) Check Remove
+PASS NEXUS telemetry shows as text (no element from simd string)
+PASS HX-16 import preview lists new, existing and extensions as text, warns no key -- Will add: Team <b>gw</b> Already saved: Home Install these from Extensions yourself: redhat.java New gateways have no key: add one or link an account afterwards. Apply Cancel
+PASS HX-16 Apply adds the gateway and closes the preview
+PASS HX-16 share code made with one use and one day -- {"days":1,"maxUses":1}
+PASS HX-16 opening a share code shows the same preview before Apply
+PASS I9 profile name and link render as text, no link element -- This build: Master <b>build</b> Boards: https://master.example.org/boards Use this build's preset
+PASS I9 preset opens the same preview before Apply
+PASS HX-15 swarm status shows state, peers and swarms (read-only) -- What this computer shares Refresh Read only. Change these in NEXUS Desktop. Peer swarms: on · running · 3 peers · 2 swarms · LAN listening Node id abcdef0123456789… Network training: on for some models · privacy noise required <b>m1</b>: learning m2: off
+PASS HX-14 network training lists models as text, privacy noise noted, no toggles
+PASS HX-17 MCP tools list shows servers, classes and params as text, nothing to run -- MCP tools in NEXUS Proxy All Read only Write Destructive Refresh Read only. The IDE lists these tools; it does not run them. 3 tools fs read_file (reads only) · Read a file <img src=x onerror="window.
+PASS HX-17 class filter asks the proxy for that class only -- {"class":"destructive"}
+PASS connected NEXUS Proxy shows as local engine without key, INSECURE flag, or CA/account buttons -- NEXUS Proxy (this computer) NEXUS Engine http://127.0.0.1:11435 local engine (no key needed) Check Remove
+PASS NEXUS custom privileged port (<1024) is refused cleanly
+PASS Missions with NEXUS Engine shows local-engine guidance instead of missing-key prompt
+PASS NEXUS Runtime loads models, warns Tools is chat-only, and chats without an API key
+PASS an account service address without https is refused
+PASS signed in: the account and 'choose your own password' are shown
+PASS a short new password is refused and both fields are cleared
+PASS password changed; the warning is gone
+PASS the link form offers the signed-in account service
+PASS the gateway card shows it signs in with the account
+PASS account-linked gateway without an API key loads models in Chat
+PASS account-linked gateway without an API key opens Missions instead of asking for a key
+PASS signed out: the account is gone and the gateway card asks to sign in
+PASS 'Use key instead' unlinks the account
+PASS Node extensions start only in a trusted folder, and the panel says what they can do
+PASS trusting is its own click, and the download is named before it happens
+PASS Electron compatibility is off by default and nothing about it was called
+PASS the compatibility hint names the extension as text, never markup
+PASS turning compatibility on is one call from the click, and the start names both downloads
+PASS the host starts with the download allowed only after that click, then the window reloads -- [{"cmd":"node_host_start","args":{"allowDownload":true}},{"cmd":"node_host_start","args":{"allowDownload":false}}]
+PASS after the reload the editor connects to the Node host on 127.0.0.1 only -- ws://127.0.0.1:45157/stable-0123456789abcdef0123456789abcdef01234567?reconnectionToken=[REDACTED:secret]&reconnection=false&skipWebSocketFrames=false ws://127.0.0.1:45157/stable-0123456789abcdef0123456789abcdef01234567?reconnectionToken=[REDACTED:secret]&reconnection=false&skipWebSocketFrames=false
+PASS the editor announces the server's pinned commit -- ws://127.0.0.1:45157/stable-0123456789abcdef0123456789abcdef01234567?reconnectionToken=[REDACTED:secret]&reconnection=false&skipWebSocketFrames=false
+PASS the connection token reaches the host over the socket, not the URL or the page's own storage -- 264 bytes
+PASS the running host says it uses Electron, and the Electron download came with the same allowed start
+PASS taking trust back stops the host, and the reloaded editor connects to nothing
+PASS a Node host built from another VS Code version is not offered or connected -- NODE EXTENSIONS (0)
+
+Node extensions can't run with this version of the IDE yet: the editor is built on VS Code 1.145.2, but the available Node extension host is built on VS Code 1.0.0. They must match. Web extensions still work.
+PASS an Agent workspace item renders as text (no markup)
+PASS an item with an unapproved check cannot be finished
+PASS an approved check runs on the chosen runner and records its result (HX-10)
+PASS after approve + pass the person finishes the item
+PASS a model's credit needs the person's confirmation (HX-11)
+PASS Develop export shows it_/ck_ ids and no approvals (I8e) -- {
+ "schema": "develop-export/v1",
+ "items": [
+  {
+   "id": "it_0000000000000001",
+   "state": "done"
+  }
+ ],
+ "checks": 
+PASS A2A agent added with its pinned key and no token value (A2A-3) -- {"name":"gw","cardUrl":"https://gw.example.test/.well-known/agent-card.json","key":"79b5562e8fe654f94078b112e8a98ba7901f853ae695bed7e0e3910bad049664","tokenEnv":null}
+PASS an outside agent's answer renders as text and is labelled untrusted (A2A-3)
+PASS the remote answer is noted on the board by the model (A2A-3)
+PASS approving a remote write quotes the approval id and arguments SHA-256 shown (A2A-3) -- {"agent":"gw","taskId":"run_1","approvalId":"ap_1","argumentsSha256":"abababababababababababababababababababababababababababababababab","approve":true}
+PASS hub member names render as text only (A2A-4a)
+PASS adopting sends only hub, member id, name and token variable (A2A-4a) -- {"hub":"gw","memberId":"member-1","name":"m1","tokenEnv":null}
+PASS reply blocks run as the model: approve refused, note applied -- [{"action":"x","ok":false,"message":"only the person can do that"},{"action":"noteAdd","ok":true,"message":""}]
+PASS a code extension from a file is refused without the trust tick (HX-8)
+PASS an extension from a file is listed as not verified (HX-8)
+PASS extensions browse by category and sort, with a second page (HX-7) -- {"query":"","category":"Themes","sort":"downloadCount","offset":20}
+PASS the folder's file types suggest searches, offline (HX-7)
+PASS extension detail shows licence and rating as text, links not clickable
+PASS no CSP violations under the shipped CSP
+PASS no page errors
+
+178 passed, 0 failed
