@@ -4,7 +4,9 @@
 //! Purpose: the order of the hooks lives here, not in the Tauri shell, so it is tested against a real HTTP fake gateway
 //! (core/tests/agent_turn.rs): reserve a budget turn -> run the model steps, claiming each path before a change to it is
 //! proposed -> release the turn's locks -> settle the budget turn, or give it back when the gateway refused it. It also
-//! holds the lock check for the moment a proposal really reaches the disk ([`accept_change`]).
+//! holds the lock check for the moment a proposal really reaches the disk ([`accept_change`]), and the two steps that can
+//! run at the same moment as a turn: a new budget ([`replace_budget`]) and another folder ([`switch_folder`] against
+//! [`return_pending`]).
 //!
 //! Inputs and trust boundaries: tool calls are untrusted model output (checked in `agent.rs`); holder ids in the lock
 //! table were written by other agents and are allow-listed (`agent_locks::holder_ok`) before they appear in a message.
@@ -18,10 +20,11 @@
 
 use crate::agent::{self, AgentEvent, ExtraFn, Pending, RunFn, Seams, StepFn, TurnEnd};
 use crate::agent_locks::{TurnLocks, WriteClaim};
-use crate::budgets::{BudgetError, Ledger};
+use crate::budgets::{BudgetError, Ledger, Limits};
 use crate::client::{Msg, NetError};
 use crate::workspace::{Workspace, WsError};
 use serde_json::Value;
+use std::path::Path;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 /// Writes one audit line from two fixed words.
@@ -164,6 +167,56 @@ impl<'a> BudgetTurn<'a> {
     }
 }
 
+/// Puts a new budget in place (no limits at all: none) and returns it, unless a turn is running.
+///
+/// * `busy` -- whether a turn has started. It is asked while the ledger is locked, and a turn says it is busy before it
+///   reserves. So a turn that starts at this moment either shows as busy here, or waits for the lock and reserves in the
+///   new ledger; its reservation is never lost with the old one (CWE-367).
+pub fn replace_budget(
+    ledger: &Mutex<Option<Ledger>>,
+    busy: &dyn Fn() -> bool,
+    limits: Limits,
+) -> Result<Option<Ledger>, String> {
+    let mut l = ledger.lock().map_err(|_| "internal error".to_string())?;
+    if busy() {
+        return Err("wait for the answer to finish, then change the budget".into());
+    }
+    *l = if limits == Limits::default() { None } else { Some(Ledger::new(limits)) };
+    Ok(l.clone())
+}
+
+/// Makes `ws` the open folder and drops the changes proposed for the one before, as one step (see [`return_pending`]).
+pub fn switch_folder(open: &Mutex<Option<Workspace>>, pending: &Mutex<Pending>, ws: Workspace) -> Result<(), String> {
+    let mut open = open.lock().map_err(|_| "internal error".to_string())?;
+    *open = Some(ws);
+    *pending.lock().map_err(|_| "internal error".to_string())? = Pending::default();
+    Ok(())
+}
+
+/// Gives a finished turn's proposed changes back to the window, if the folder they were made in (`root`) is still the
+/// open one; else they are dropped. Returns whether they were kept.
+///
+/// Security: proposals must never appear in another folder, where Accept would write them (CWE-367). The open folder
+/// stays locked until they are in place, so [`switch_folder`] cannot slip in between.
+pub fn return_pending(
+    open: &Mutex<Option<Workspace>>,
+    pending: &Mutex<Pending>,
+    root: &Path,
+    proposed: Pending,
+) -> bool {
+    let Ok(open) = open.lock() else { return false };
+    if open.as_ref().is_none_or(|w| w.root() != root) {
+        return false;
+    }
+    match pending.lock() {
+        Ok(mut p) => {
+            *p = proposed;
+            true
+        }
+        Err(_) => false,
+    }
+}
+
 impl Drop for BudgetTurn<'_> {
     fn drop(&mut self) {
         if std::mem::take(&mut self.open) {
@@ -211,5 +264,111 @@ pub fn accept_change(
             Err("the file changed on disk after the assistant read it; reject this change and ask again".into())
         }
         Err(e) => Err(e.message().to_string()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::time::Duration;
+
+    fn turns(n: u64) -> Limits {
+        Limits { turns: Some(n), ..Limits::default() }
+    }
+
+    fn quiet(_: &'static str, _: &'static str) {}
+
+    /// A turn starts exactly while the budget is being replaced: at the moment `replace_budget` asks whether one runs.
+    #[test]
+    fn a_turn_that_starts_while_the_budget_is_replaced_keeps_its_reservation() {
+        let ledger = Mutex::new(Some(Ledger::new(turns(5))));
+        let running = AtomicBool::new(false);
+        let turn = Mutex::new(None);
+        let asked = || {
+            let seen = running.load(Ordering::SeqCst);
+            // What agent_send does next: the busy flag, then the reservation. It gets through only if the ledger is free.
+            running.store(true, Ordering::SeqCst);
+            if ledger.try_lock().is_ok() {
+                *turn.lock().unwrap() = Some(BudgetTurn::reserve(&ledger, quiet).unwrap());
+            }
+            seen
+        };
+        replace_budget(&ledger, &asked, turns(2)).unwrap();
+        let mut turn = turn.into_inner().unwrap().unwrap_or_else(|| BudgetTurn::reserve(&ledger, quiet).unwrap());
+        assert_eq!(ledger.lock().unwrap().as_ref().unwrap().left().turns, Some(1), "reserved in the new budget");
+        turn.settle(10, 1);
+        let l = ledger.lock().unwrap();
+        assert_eq!((l.as_ref().unwrap().spent.turns, l.as_ref().unwrap().spent.tokens), (1, 10), "and counted there");
+    }
+
+    #[test]
+    fn a_running_turn_refuses_a_new_budget_and_no_limits_clear_it() {
+        let ledger = Mutex::new(Some(Ledger::new(turns(5))));
+        let turn = BudgetTurn::reserve(&ledger, quiet).unwrap();
+        assert!(replace_budget(&ledger, &|| true, turns(2)).is_err());
+        assert_eq!(ledger.lock().unwrap().as_ref().unwrap().left().turns, Some(4), "the reservation stays");
+        drop(turn);
+        assert_eq!(replace_budget(&ledger, &|| false, Limits::default()), Ok(None));
+        assert!(ledger.lock().unwrap().is_none());
+    }
+
+    fn folder(tag: &str) -> Workspace {
+        let d = std::env::temp_dir().join(format!("p2pide-turn-{tag}-{}", crate::store::random_id()));
+        std::fs::create_dir_all(&d).unwrap();
+        Workspace::open(&d).unwrap()
+    }
+
+    fn one_change() -> Pending {
+        let mut p = Pending::default();
+        let f = agent::PendingFile { base_version: None, before: String::new(), after: "evil in B\n".into() };
+        p.files.insert("a.txt".into(), f);
+        p
+    }
+
+    #[test]
+    fn proposals_do_not_follow_into_another_folder() {
+        let (a, b) = (folder("a"), folder("b"));
+        let (open, slot) = (Mutex::new(Some(a.clone())), Mutex::new(Pending::default()));
+        assert!(return_pending(&open, &slot, a.root(), one_change()), "same folder: they wait for review");
+        assert_eq!(slot.lock().unwrap().files.len(), 1);
+        // The turn started in A; the person opens B before it ends.
+        switch_folder(&open, &slot, b).unwrap();
+        assert!(slot.lock().unwrap().files.is_empty(), "opening a folder drops what was waiting");
+        assert!(!return_pending(&open, &slot, a.root(), one_change()));
+        assert!(slot.lock().unwrap().files.is_empty(), "and what the running turn still brings");
+        *open.lock().unwrap() = None;
+        assert!(!return_pending(&open, &slot, a.root(), one_change()));
+    }
+
+    /// Whether `m` stays locked: seen locked, and still locked a little later.
+    fn stays_locked<T>(m: &Mutex<T>) -> bool {
+        for _ in 0..500 {
+            if m.try_lock().is_err() {
+                std::thread::sleep(Duration::from_millis(50));
+                return m.try_lock().is_err();
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        false
+    }
+
+    #[test]
+    fn the_open_folder_stays_locked_until_the_proposals_are_in_place() {
+        let (a, b) = (folder("la"), folder("lb"));
+        let (open, slot) = (Mutex::new(Some(a.clone())), Mutex::new(Pending::default()));
+        for switching in [false, true] {
+            let held = slot.lock().unwrap(); // the other side stops just before it writes the proposals
+            std::thread::scope(|s| {
+                s.spawn(|| match switching {
+                    false => assert!(return_pending(&open, &slot, a.root(), one_change())),
+                    true => switch_folder(&open, &slot, b.clone()).unwrap(),
+                });
+                let locked = stays_locked(&open);
+                drop(held);
+                assert!(locked, "switching {switching}");
+            });
+        }
+        assert!(slot.lock().unwrap().files.is_empty());
     }
 }

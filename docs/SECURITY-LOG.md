@@ -2,6 +2,15 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-22 — Likely secrets stay out of checkpoints; restore never loses an unsaved file (plan SHP-2)
+- **Type:** patch and hardening
+- **CVE / CWE / advisory:** none (first-party). CWE-538/CWE-312 (secrets copied into the local Git object database), CWE-367 (git gets an explicit file list; the person's answer is a list of names), CWE-22/CWE-59 (removals through the workspace handle), CWE-117 (names recorded as JSON), CWE-400 (names capped). NIST CP-9, CP-10, CM-7, SI-7.
+- **Severity:** no CVSS scored; found in our own review, local app, not known to be exploited. KEV listed: no.
+- **Affected:** `core/src/checkpoints.rs`, `core/src/agent_turn.rs`, `app/src-tauri/src/{checkpoints,agent,budget,main}.rs`, `app/src/components/CheckpointsSection.tsx`, `app/src/ipc.ts`.
+- **What changed:** untracked files with secret-like names are never read into git storage unless the person picks them for one checkpoint. A restore no longer uses `reset --hard`: it changes only files the safety checkpoint holds, never removes a likely secret, and names what it left alone. Before, an ignored file that the checkpoint or its commit also held was overwritten without a copy.
+- **Why it is secure now:** left-out files are taken off the list before git hashes anything (checked in the object store), and every path a restore would write or remove is compared with what was saved first, failing towards "leave it". This narrows the accepted risk of 2026-12-21; what remains: recognition goes by name, so a password in an ordinary untracked file is still stored, and older checkpoints may hold secrets until Git prunes them. Formal compliance needs an assessment.
+- **Verification:** VERIFY1
+
 ## 2026-12-22 — Publishing from the workspace (plan CSH-23, rest)
 - **Type:** hardening (new feature with its own controls)
 - **CVE / CWE / advisory:** none (first-party). CWE-200/CWE-532/CWE-798 (cleaning by `nexus-share`, a second search that blocks, findings without text, uncleaned copy deleted), CWE-22/CWE-59/CWE-367 (sources confirmed inside the folder, links refused, checks repeated on confirm), CWE-78/CWE-88 (argument vector, allow-lists, no leading dash), CWE-426/CWE-427/CWE-732 (program from the OS dialog or absolute PATH entries, never from the open folder), CWE-400 (time, output, size caps), CWE-345/CWE-347 (own verifier on the result), CWE-377 (private temporary folder), CWE-209 (fixed messages). NIST SI-7, SI-10, AC-6, AU-2; OWASP LLM02, LLM06.

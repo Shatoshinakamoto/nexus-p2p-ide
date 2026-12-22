@@ -69,7 +69,7 @@ Develop, `nexus` CLI), **I** nexus-p2p-ide, **T** TandemForge, **N** nexus-p2p-n
 | Id | Rank | Repo | Row | Status |
 |---|---|---|---|---|
 | SHP-1 | A | I, then E, T | **Agent path locks.** Path-scoped advisory leases (a path conflicts with itself and its component-prefix ancestors only: `src/foo` vs `src/foobar` do not conflict), atomic multi-path claim, idle expiry (15 min default), FIFO waiters so a big claim is not starved, **exact wait-for-graph cycle check** that refuses a deadlocking wait at once, turn-scoped locks released at turn end, force-unlock only by the person. Agent tools check the lock before each write | [~] I built incl. UI 2026-12-22 (Path locks panel, person-only force unlock; the chat agent claims before each proposal and on Accept, releases at turn end); E, T open |
-| SHP-2 | A | I, E | **Turn checkpoints as hidden Git refs** (`refs/nexus/checkpoints/<branch>/<n>`): a temporary index captures tracked + untracked non-ignored files without touching the person's index; newest 50 per branch; diff between two; restore saves the current state first and refuses during merge/rebase | [~] I built incl. UI 2026-12-22 (Checkpoints in Source Control; automatic checkpoints around agent turns, opt-in per folder); E open |
+| SHP-2 | A | I, E | **Turn checkpoints as hidden Git refs** (`refs/nexus/checkpoints/<branch>/<n>`): a temporary index captures tracked + untracked non-ignored files without touching the person's index; newest 50 per branch; diff between two; restore saves the current state first and refuses during merge/rebase | [~] I built incl. UI 2026-12-22 (Checkpoints in Source Control; automatic checkpoints around agent turns, opt-in per folder; likely secrets left out, restore never touches an unsaved file); E open |
 | SHP-3 | B | I, E | **Agent worktrees.** "New worktree for this agent / mission" (git worktree add under the app's data folder, never inside the repo), one branch per agent, cleanup on finish; Develop threads and IDE missions can each own one | [ ] |
 | SHP-4 | B | I, E | **Overlap reports ("pods").** Each agent announces `plan PATH [SYMBOL]`; the store reports other agents (other worktrees, and via swarm other machines) touching the same path or symbol; `staged` check before commit. Hint only, never permission | [ ] |
 | SHP-5 | B | E, I | **Repository memory shared across worktrees.** Markdown is the source of truth, SQLite FTS index rebuildable; scoped reads (an unscoped query is refused); `MEMORY.md` injected with its own character budget and per-turn recall with a *separate* budget (Sheprd's notes on Moltis's bug: recall pushed out by a long MEMORY.md). Reuse catdb / NXDB as the index | [ ] |
@@ -191,6 +191,9 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   opt-in dial allow-list; `p2preach serve --dial-allow-fleet` takes its list from a verified fleet log, removals close
   sessions. Open: desktop/phone signers, gossip, node in-process device-key dialing, direct paths. Runs
   `2026-12-22_081849Z_fleet_fa66789`, `2026-12-22_082516Z_fleet_fa66789`.
+* 2026-12-22: SHP-2 in nexus-p2p-ide leaves untracked likely secrets out of checkpoints (asked by hand, never automatic),
+  records them, and a restore changes only files the safety checkpoint holds. Tests added for the `budget_set` and
+  folder-switch fixes. An engine port should take over the same restore rule. Evidence: nexus-p2p-ide RUNDIR1.
 
 ## 7. PC checks
 

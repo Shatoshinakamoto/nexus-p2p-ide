@@ -145,9 +145,8 @@ async fn pick_folder(app: tauri::AppHandle, state: State<'_, AppState>) -> Resul
     // SECURITY: the Node extension host serves one folder; opening another ends it (phase I6c, CWE-829).
     nodehost::stop_all();
     let info = WorkspaceInfo { name: ws.name() };
-    *state.workspace.lock().map_err(|_| "internal error".to_string())? = Some(ws);
     // SECURITY: pending agent changes belong to the folder they were proposed in; never carry them over.
-    *state.pending.lock().map_err(|_| "internal error".to_string())? = Default::default();
+    p2p_ide_core::agent_turn::switch_folder(&state.workspace, &state.pending, ws)?;
     // SECURITY: review notes and the task budget belong to the folder they were made for (SHP-6, SHP-14).
     *state.review.lock().map_err(|_| "internal error".to_string())? = p2p_ide_core::review_notes::Review::new();
     *state.budget.lock().map_err(|_| "internal error".to_string())? = None;
@@ -302,6 +301,7 @@ fn main() {
             scm::scm_commit,
             scm::scm_log,
             checkpoints::checkpoint_list,
+            checkpoints::checkpoint_secrets,
             checkpoints::checkpoint_create,
             checkpoints::checkpoint_diff,
             checkpoints::checkpoint_restore,

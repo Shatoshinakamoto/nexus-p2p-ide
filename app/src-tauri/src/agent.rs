@@ -35,7 +35,7 @@ use crate::net::active_client;
 use crate::run::{run_on, RunBusy};
 use crate::{audit, AppState};
 use p2p_ide_core::agent::{self, AgentEvent, ChangeView, TurnEnd};
-use p2p_ide_core::agent_turn::{accept_change, BudgetTurn, TurnCall};
+use p2p_ide_core::agent_turn::{accept_change, return_pending, BudgetTurn, TurnCall};
 use p2p_ide_core::checkpoints::{AUTO_REVIEWED, AUTO_TURN_END};
 use p2p_ide_core::client::{Msg, NetError};
 use p2p_ide_core::runner::{RunRequest, RunResult};
@@ -240,14 +240,7 @@ pub async fn agent_send(
         Ok((r, pending)) => {
             // SECURITY: proposals belong to the folder they were made in. If the person opened another folder while
             // the answer came in, they are dropped, never carried over (CWE-367).
-            // The workspace stays locked until they are back, so opening a folder cannot slip in between.
-            if let Ok(open) = state.workspace.lock() {
-                if open.as_ref().is_some_and(|w| w.root() == root) {
-                    if let Ok(mut p) = state.pending.lock() {
-                        *p = pending;
-                    }
-                }
-            }
+            return_pending(&state.workspace, &state.pending, &root, pending);
             r
         }
         Err(_) => Ok(Err(NetError::Upstream)),

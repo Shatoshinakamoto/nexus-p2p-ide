@@ -9,11 +9,17 @@
 //! (Apache-2.0, <https://github.com/sheprd-labs/sheprd>, docs only, no code copied; CREDITS.md).
 //!
 //! How: a private temporary index (`GIT_INDEX_FILE` in the IDE's data folder, never in the repository) is seeded from
-//! `HEAD`, `git add -A` records the working tree into it, `write-tree` + `commit-tree` make the commit (parent `HEAD`),
-//! and `update-ref` stores it under `refs/p2p-ide/checkpoints/<branch key>/<id>`. The newest `KEEP_PER_BRANCH` per
-//! branch are kept. A restore first takes a checkpoint of the current state (so it can be undone), refuses while a
-//! merge, rebase, cherry-pick or revert is in progress, refuses on another branch, then moves the branch back to the
-//! commit the checkpoint was taken on, removes files that did not exist then, and writes the checkpoint's files.
+//! `HEAD`, `git add -u` plus a filtered list of new files record the working tree into it, `write-tree` + `commit-tree`
+//! make the commit (parent `HEAD`), and `update-ref` stores it under `refs/p2p-ide/checkpoints/<branch key>/<id>`. The
+//! newest `KEEP_PER_BRANCH` per branch are kept. A restore first takes a checkpoint of the current state (so it can be
+//! undone), refuses while a merge, rebase, cherry-pick or revert is in progress, refuses on another branch, then moves
+//! the branch back to the commit the checkpoint was taken on, removes files that did not exist then, and writes the
+//! checkpoint's files.
+//!
+//! Likely secret files ([`likely_secret`]: `.env`, private keys, credentials files ...) that git does not track are left
+//! out of every checkpoint unless the person names them for one checkpoint, and the checkpoint records which ones. The
+//! rule that keeps this safe: **a restore never changes or removes a file whose content the safety checkpoint does not
+//! hold, and never removes a likely secret file** ([`Checkpoints::restore`]).
 //!
 //! Inputs and trust boundaries:
 //!   * the open folder's repository, opened through `scm::Repo` (its `.git/config` is checked and refused when it would
@@ -27,15 +33,17 @@
 //! first), CWE-400 (untracked file count and size caps before anything is hashed; output caps in `scm`), CWE-209 (fixed
 //! error messages), NIST SI-7 (checkpoint commits are content-addressed), NIST CP-9/CP-10 (backup and recovery of the
 //! working tree). Checkpoints are local refs: `git push` does not send `refs/p2p-ide/*` unless the person pushes them
-//! by name. Untracked, not-ignored files (for example an unignored `.env`) ARE stored in the local object database;
-//! see the feature page's limitations.
+//! by name. CWE-538 / CWE-312: likely secrets are never hashed into the object database unless the person chose them; the
+//! list goes by name only, so a password in any other untracked file is still stored (feature page, limitations).
 //!
-//! Dependencies: std, serde, sha2 (branch key), getrandom (id suffix) -- all already in this crate.
+//! Dependencies: std, serde, serde_json (file names in the record), sha2 (branch key), getrandom (id suffix) -- all
+//! already in this crate.
 
 use crate::scm::{Repo, ScmError};
 use crate::workspace::Workspace;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
+use std::collections::BTreeSet;
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -59,6 +67,10 @@ pub const AUTO_TURN_END: &str = "agent turn end";
 pub const AUTO_REVIEWED: &str = "agent changes reviewed";
 /// Automatic checkpoints beyond this many are pruned before any of the person's own.
 pub const KEEP_AUTO: usize = 10;
+/// Most file names a checkpoint records or a call returns per list; the real number is always given beside it.
+pub const MAX_NAMED_FILES: usize = 50;
+/// Most bytes of file names per list (every checkpoint's message is read when listing, CWE-400).
+const MAX_NAMED_BYTES: usize = 4 << 10;
 /// First line of every checkpoint commit message; anything else under the ref prefix is ignored when listing.
 const MAGIC: &str = "p2p-ide-checkpoint v1";
 
@@ -120,6 +132,117 @@ pub struct Checkpoint {
     pub label: String,
     /// Unix milliseconds when it was taken.
     pub created_ms: u64,
+    /// Likely secret files that were on disk but left out (names only, untrusted text).
+    pub skipped: Names,
+    /// Likely secret files that git did not track and the person chose to include.
+    pub included: Names,
+    /// False for a checkpoint of an older version, which recorded nothing and may hold such files.
+    pub skip_recorded: bool,
+}
+
+/// A capped list of file names and how many there really are.
+#[derive(Debug, Clone, Default, Serialize, PartialEq, Eq)]
+pub struct Names {
+    pub names: Vec<String>,
+    pub total: usize,
+}
+
+impl Names {
+    fn new<'a>(all: impl IntoIterator<Item = &'a Vec<u8>>) -> Names {
+        let mut n = Names::default();
+        let mut bytes = 0;
+        for p in all {
+            n.total += 1;
+            bytes += p.len();
+            if n.names.len() < MAX_NAMED_FILES && bytes <= MAX_NAMED_BYTES {
+                n.names.push(String::from_utf8_lossy(p).into_owned());
+            }
+        }
+        n
+    }
+
+    /// As one line of the checkpoint message: JSON escapes line breaks, so a file name cannot forge a field (CWE-117).
+    fn line(&self) -> String {
+        serde_json::json!([self.total, self.names]).to_string()
+    }
+
+    fn parse(line: &str) -> Names {
+        serde_json::from_str::<(usize, Vec<String>)>(line)
+            .map(|(total, names)| Names { names, total })
+            .unwrap_or_default()
+    }
+}
+
+/// What a restore did.
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub struct Restored {
+    /// The checkpoint of the state before the restore; restore it to undo.
+    pub saved: Checkpoint,
+    /// Files the checkpoint would have changed or removed but that were left as they are, because their content is not
+    /// saved anywhere or their names look like secrets.
+    pub kept: Names,
+}
+
+/// Whether a path (relative, `/`-separated) looks like a file that holds secrets. By name only, ASCII
+/// case-insensitive, in any folder: everything the agent may never read ([`crate::agent::denied`]) plus a few more. The
+/// list is documented in docs/features/turn-checkpoints.md; `.env.example`, `.env.sample` and `.env.template` are not
+/// on it.
+pub fn likely_secret(rel: &str) -> bool {
+    const NAMES: [&str; 6] = [".envrc", "credentials", ".credentials", ".pgpass", ".htpasswd", ".vault-token"];
+    const EXTS: [&str; 5] = [".env", ".ppk", ".p8", ".pkcs12", ".kubeconfig"];
+    const KEYS: [&str; 4] = ["id_rsa", "id_dsa", "id_ecdsa", "id_ed25519"];
+    const STEMS: [&str; 6] = ["credentials", ".credentials", "secret", "secrets", "service-account", "service_account"];
+    const DATA: [&str; 10] = ["json", "yml", "yaml", "toml", "ini", "xml", "csv", "txt", "properties", "conf"];
+    let rel = rel.trim_end_matches('/').to_ascii_lowercase();
+    if crate::agent::denied(&rel) || rel.split('/').any(|p| p == ".kube") {
+        return true;
+    }
+    let last = rel.rsplit('/').next().unwrap_or("");
+    NAMES.contains(&last)
+        || EXTS.iter().any(|e| last.ends_with(e))
+        || KEYS.iter().any(|k| last.strip_prefix(k).is_some_and(|r| r.starts_with(['_', '-', '.']) || r.is_empty()))
+        || last.rsplit_once('.').is_some_and(|(stem, ext)| STEMS.contains(&stem) && DATA.contains(&ext))
+        || (last.starts_with("client_secret") && last.ends_with(".json"))
+}
+
+/// The working tree recorded as a tree object, and what was left out of it.
+struct Snapshot {
+    tree: String,
+    head: String,
+    /// Likely secrets on disk that git does not track and that were not asked for.
+    skipped: BTreeSet<Vec<u8>>,
+    /// The ones that were asked for.
+    included: BTreeSet<Vec<u8>>,
+}
+
+/// One entry of `git diff-tree --raw`: status letter, mode and object on the first side, path.
+struct Change {
+    status: u8,
+    old: String,
+    path: Vec<u8>,
+}
+
+fn zsplit(out: &[u8]) -> impl Iterator<Item = &[u8]> {
+    out.split(|b| *b == 0).filter(|p| !p.is_empty())
+}
+
+fn zjoin<'a>(paths: impl IntoIterator<Item = &'a Vec<u8>>) -> Vec<u8> {
+    paths.into_iter().flat_map(|p| p.iter().copied().chain([0])).collect()
+}
+
+fn lossy_secret(p: &[u8]) -> bool {
+    likely_secret(&String::from_utf8_lossy(p))
+}
+
+/// A path as git reports it (raw bytes on Unix, UTF-8 on Windows) as a native relative path.
+fn native(p: &[u8]) -> PathBuf {
+    #[cfg(unix)]
+    {
+        use std::os::unix::ffi::OsStrExt;
+        PathBuf::from(OsStr::from_bytes(p))
+    }
+    #[cfg(not(unix))]
+    PathBuf::from(String::from_utf8_lossy(p).into_owned())
 }
 
 /// Whether `id` has the checkpoint id format: 13 digits, `-`, 8 lowercase hex (CWE-20 allow-list).
@@ -232,27 +355,25 @@ impl Checkpoints {
         }
     }
 
-    /// Checks the untracked, not-ignored files against the caps before git hashes any of them (CWE-400).
-    fn check_untracked(&self) -> Result<(), CheckpointError> {
-        let out = self.git(&["ls-files", "-z", "--others", "--exclude-standard"])?;
-        let mut count = 0usize;
+    /// Whether something (file, link, folder) is at `p`. SECURITY: any doubt counts as yes, so it is not overwritten.
+    fn on_disk(&self, p: &[u8]) -> bool {
+        match std::fs::symlink_metadata(self.ws.root().join(native(p))) {
+            Ok(_) => true,
+            Err(e) => !matches!(e.kind(), std::io::ErrorKind::NotFound | std::io::ErrorKind::NotADirectory),
+        }
+    }
+
+    /// Checks the new files to record against the caps before git hashes any of them (CWE-400).
+    fn check_new(&self, new: &BTreeSet<Vec<u8>>) -> Result<(), CheckpointError> {
+        if new.len() > MAX_UNTRACKED_FILES {
+            return Err(CheckpointError::TooLarge);
+        }
         let mut total = 0u64;
-        for rel in out.split(|b| *b == 0).filter(|r| !r.is_empty()) {
-            count += 1;
-            if count > MAX_UNTRACKED_FILES {
-                return Err(CheckpointError::TooLarge);
-            }
-            let rel = String::from_utf8_lossy(rel);
-            if self.ws.check_rel(&rel).is_err() {
-                continue; // git will still record it; the size check only covers names we can safely stat.
-            }
-            if let Ok(m) = std::fs::symlink_metadata(self.ws.root().join(rel.as_ref())) {
+        for rel in new {
+            if let Ok(m) = std::fs::symlink_metadata(self.ws.root().join(native(rel))) {
                 if m.is_file() {
-                    if m.len() > MAX_UNTRACKED_FILE_BYTES {
-                        return Err(CheckpointError::TooLarge);
-                    }
-                    total += m.len();
-                    if total > MAX_UNTRACKED_TOTAL_BYTES {
+                    total = total.saturating_add(m.len());
+                    if m.len() > MAX_UNTRACKED_FILE_BYTES || total > MAX_UNTRACKED_TOTAL_BYTES {
                         return Err(CheckpointError::TooLarge);
                     }
                 }
@@ -261,29 +382,109 @@ impl Checkpoints {
         Ok(())
     }
 
-    /// Records the working tree as a tree object through a private index. Returns `(tree, head)`.
-    fn snapshot_tree(&self) -> Result<(String, String), CheckpointError> {
+    /// Fills the private index `idx` with the tracked files as they are on disk and sorts the files git does not track
+    /// into: to record, likely secrets left out, likely secrets asked for. Nothing untracked is hashed here.
+    ///
+    /// "Tracked" means in `HEAD` or staged. A likely secret that is still in `HEAD` but that the person took out of the
+    /// index (`git rm --cached .env`) counts as untracked: its content on disk is no longer meant for git.
+    fn sort_files(&self, idx: &TempIndex, head: &str, include: &[String]) -> Result<[BTreeSet<Vec<u8>>; 3], ScmError> {
+        self.git_idx(idx, &["read-tree", head], None)?;
+        // What the person staged as new (tracked, though not in HEAD) or took out of the index.
+        let out = self.git(&[
+            "diff-index",
+            "--cached",
+            "--no-renames",
+            "--ita-invisible-in-index",
+            "--name-status",
+            "--diff-filter=AD",
+            "-z",
+            head,
+            "--",
+        ])?;
+        let (mut new, mut skipped, mut included) = (BTreeSet::new(), BTreeSet::new(), BTreeSet::new());
+        let mut parts = zsplit(&out);
+        while let (Some(st), Some(p)) = (parts.next(), parts.next()) {
+            if !self.on_disk(p) {
+                continue;
+            }
+            if st == b"A" {
+                new.insert(p.to_vec());
+            } else if lossy_secret(p) {
+                skipped.insert(p.to_vec());
+            }
+        }
+        if !skipped.is_empty() {
+            // SECURITY: out of the private index BEFORE `add -u`, which would otherwise store the file's content.
+            self.git_idx(idx, &["update-index", "--force-remove", "-z", "--stdin"], Some(&zjoin(&skipped)))?;
+        }
+        self.git_idx(idx, &["add", "-u", "--", "."], None)?;
+        for p in zsplit(&self.git_idx(idx, &["ls-files", "-z", "--others", "--exclude-standard"], None)?) {
+            if !lossy_secret(p) {
+                // A nested repository is reported as `name/`; git records it as a link to its commit.
+                new.insert(p.strip_suffix(b"/").unwrap_or(p).to_vec());
+            } else if !new.contains(p) {
+                skipped.insert(p.to_vec());
+            }
+        }
+        skipped.retain(|p| {
+            let wanted = std::str::from_utf8(p).is_ok_and(|s| include.iter().any(|i| i == s));
+            if wanted {
+                included.insert(p.clone());
+            }
+            !wanted
+        });
+        Ok([new, skipped, included])
+    }
+
+    /// Records the working tree as a tree object through a private index.
+    ///
+    /// * `include` -- exact paths of untracked likely secrets to record too; all others are left out and listed.
+    fn snapshot(&self, include: &[String]) -> Result<Snapshot, CheckpointError> {
         let head = self.head()?;
-        self.check_untracked()?;
         let idx = TempIndex::new(&self.data_dir)?;
         // SECURITY: every write goes to the private index named by GIT_INDEX_FILE; the person's index is untouched.
-        self.git_idx(&idx, &["read-tree", &head], None)?;
-        self.git_idx(&idx, &["add", "-A", "--", "."], None)?;
-        let tree = text(self.git_idx(&idx, &["write-tree"], None)?);
-        if !hex_ok(&tree) {
-            return Err(CheckpointError::Git(ScmError::Failed));
+        let [mut new, skipped, included] = self.sort_files(&idx, &head, include)?;
+        new.extend(included.iter().cloned());
+        self.check_new(&new)?;
+        // SECURITY: only the names sorted above are added, so a secret that appears meanwhile is not swept in (CWE-367).
+        // `--remove`: a file that is gone again by now is no error.
+        self.git_idx(&idx, &["update-index", "--add", "--remove", "-z", "--stdin"], Some(&zjoin(&new)))?;
+        let tree = self.write_tree(&idx)?;
+        Ok(Snapshot { tree, head, skipped, included })
+    }
+
+    fn write_tree(&self, idx: &TempIndex) -> Result<String, CheckpointError> {
+        let tree = text(self.git_idx(idx, &["write-tree"], None)?);
+        if hex_ok(&tree) {
+            Ok(tree)
+        } else {
+            Err(CheckpointError::Git(ScmError::Failed))
         }
-        Ok((tree, head))
+    }
+
+    /// The likely secret files a checkpoint taken now would leave out, so the person can be asked. Stores none of them.
+    pub fn likely_secrets(&self) -> Result<Names, CheckpointError> {
+        let idx = TempIndex::new(&self.data_dir)?;
+        let [_, skipped, _] = self.sort_files(&idx, &self.head()?, &[])?;
+        Ok(Names::new(&skipped))
     }
 
     /// Takes a checkpoint of the working tree now.
     ///
     /// * `label` -- free text from the person or the agent loop (cleaned, capped).
     ///
-    /// Returns the new checkpoint. Older checkpoints of the same branch beyond `KEEP_PER_BRANCH` are deleted.
+    /// Returns the new checkpoint. Older checkpoints of the same branch beyond `KEEP_PER_BRANCH` are deleted. Untracked
+    /// likely secrets are left out and listed in `skipped`.
     pub fn create(&self, label: &str) -> Result<Checkpoint, CheckpointError> {
-        let (tree, head) = self.snapshot_tree()?;
-        self.record(&tree, head, label)
+        self.create_with(label, &[])
+    }
+
+    /// Like [`Checkpoints::create`], and also records the untracked likely secrets named in `include`.
+    ///
+    /// * `include` -- exact paths, as returned by [`Checkpoints::likely_secrets`] and chosen by the person. A path that is
+    ///   not such a file now is ignored; a likely secret that is not named is still left out.
+    pub fn create_with(&self, label: &str, include: &[String]) -> Result<Checkpoint, CheckpointError> {
+        self.record(self.snapshot(include)?, label)
     }
 
     /// Takes a checkpoint unless the newest one of this branch already records exactly the same files on the same
@@ -295,21 +496,23 @@ impl Checkpoints {
         if self.in_progress()? {
             return Err(CheckpointError::Busy);
         }
-        let (tree, head) = self.snapshot_tree()?;
+        let snap = self.snapshot(&[])?;
         if let Some(last) = self.list()?.first() {
             let last_tree = text(self.git(&["rev-parse", "--verify", "-q", &format!("{}^{{tree}}", last.commit)])?);
-            if last_tree == tree && last.head == head {
+            if last_tree == snap.tree && last.head == snap.head {
                 return Ok(None);
             }
         }
         if cancel.load(Ordering::SeqCst) {
             return Ok(None);
         }
-        self.record(&tree, head, label).map(Some)
+        self.record(snap, label).map(Some)
     }
 
-    /// Stores `tree` (taken on commit `head`) as a new checkpoint of the current branch and prunes old ones.
-    fn record(&self, tree: &str, head: String, label: &str) -> Result<Checkpoint, CheckpointError> {
+    /// Stores `snap` as a new checkpoint of the current branch and prunes old ones.
+    fn record(&self, snap: Snapshot, label: &str) -> Result<Checkpoint, CheckpointError> {
+        let Snapshot { tree, head, skipped, included } = snap;
+        let (skipped, included) = (Names::new(&skipped), Names::new(&included));
         let branch = self.branch();
         let label = clean_label(label);
         let created_ms = now_ms();
@@ -317,7 +520,12 @@ impl Checkpoints {
         getrandom::getrandom(&mut r).map_err(|_| CheckpointError::Io)?;
         let id = format!("{created_ms:013}-{}", r.iter().map(|b| format!("{b:02x}")).collect::<String>());
         // The branch name and label go in the message on standard input, never on the command line (CWE-88).
-        let msg = format!("{MAGIC}\n\nbranch: {}\nlabel: {label}\ncreated_ms: {created_ms}\n", clean_label(&branch));
+        let msg = format!(
+            "{MAGIC}\n\nbranch: {}\nlabel: {label}\ncreated_ms: {created_ms}\nskipped: {}\nincluded: {}\n",
+            clean_label(&branch),
+            skipped.line(),
+            included.line()
+        );
         let ident: [(&str, &OsStr); 4] = [
             ("GIT_AUTHOR_NAME", OsStr::new("P2P-AI IDE checkpoint")),
             ("GIT_AUTHOR_EMAIL", OsStr::new("checkpoint@p2p-ide.invalid")),
@@ -325,7 +533,7 @@ impl Checkpoints {
             ("GIT_COMMITTER_EMAIL", OsStr::new("checkpoint@p2p-ide.invalid")),
         ];
         let commit =
-            text(self.repo.run_env(&["commit-tree", tree, "-p", &head, "-F", "-"], Some(msg.as_bytes()), &ident)?);
+            text(self.repo.run_env(&["commit-tree", &tree, "-p", &head, "-F", "-"], Some(msg.as_bytes()), &ident)?);
         if !hex_ok(&commit) {
             return Err(CheckpointError::Git(ScmError::Failed));
         }
@@ -333,7 +541,7 @@ impl Checkpoints {
         // `update-ref <ref> <new> ""` creates only: it fails if the ref already exists (no silent overwrite).
         self.git(&["update-ref", &refname, &commit, ""])?;
         self.prune(&branch)?;
-        Ok(Checkpoint { id, commit, head, branch, label, created_ms })
+        Ok(Checkpoint { id, commit, head, branch, label, created_ms, skipped, included, skip_recorded: true })
     }
 
     fn prune(&self, branch: &str) -> Result<(), CheckpointError> {
@@ -373,6 +581,7 @@ impl Checkpoints {
             let field = |name: &str| {
                 body.lines().find_map(|l| l.strip_prefix(&format!("{name}: ")).map(str::to_string)).unwrap_or_default()
             };
+            let skipped = field("skipped");
             v.push(Checkpoint {
                 id: id.to_string(),
                 commit: commit.to_string(),
@@ -380,6 +589,9 @@ impl Checkpoints {
                 branch: field("branch"),
                 label: field("label"),
                 created_ms: field("created_ms").parse().unwrap_or(0),
+                skip_recorded: !skipped.is_empty(),
+                skipped: Names::parse(&skipped),
+                included: Names::parse(&field("included")),
             });
         }
         v.sort_by(|a, b| b.id.cmp(&a.id));
@@ -406,26 +618,56 @@ impl Checkpoints {
 
     /// A unified diff from checkpoint `a` to checkpoint `b`, or to the working tree now when `b` is `None`.
     ///
+    /// A file that either side left out as a likely secret is not compared: it would look deleted or new although it was
+    /// only not recorded. Looking at a diff never stores such a file.
+    ///
     /// Security: external diff drivers and text conversion programs are off (`--no-ext-diff --no-textconv`), so a
     /// repository's attributes cannot make git run a program (CWE-829). Output is capped by `scm`.
     pub fn diff(&self, a: &str, b: Option<&str>) -> Result<String, CheckpointError> {
         let from = self.get(a)?;
-        let to = match b {
-            Some(id) => self.get(id)?.commit,
-            None => self.snapshot_tree()?.0,
+        let names = |c: &Checkpoint| c.skipped.names.iter().map(|n| n.clone().into_bytes()).collect::<BTreeSet<_>>();
+        let mut hide = names(&from);
+        let mut to = match b {
+            Some(id) => {
+                let b = self.get(id)?;
+                hide.append(&mut names(&b));
+                b.commit
+            }
+            None => {
+                let mut snap = self.snapshot(&[])?;
+                hide.append(&mut snap.skipped);
+                snap.tree
+            }
         };
+        let mut same = Vec::new();
+        for c in self.changed(&from.commit, &to)?.iter().filter(|c| hide.contains(&c.path)) {
+            same.extend_from_slice(format!("{}\t", c.old).as_bytes());
+            same.extend_from_slice(&c.path);
+            same.push(0);
+        }
+        if !same.is_empty() {
+            // Give the second side the first side's entry for these paths (or none), so git sees no difference.
+            let idx = TempIndex::new(&self.data_dir)?;
+            self.git_idx(&idx, &["read-tree", &to], None)?;
+            self.git_idx(&idx, &["update-index", "-z", "--index-info"], Some(&same))?;
+            to = self.write_tree(&idx)?;
+        }
         let out = self.git(&["diff", "--no-color", "--no-ext-diff", "--no-textconv", &from.commit, &to, "--"])?;
         Ok(String::from_utf8_lossy(&out).into_owned())
     }
 
-    /// Paths (relative, `/`-separated) whose content differs from `from` to `to`, with git's status letter.
-    fn changed(&self, from: &str, to: &str) -> Result<Vec<(char, String)>, CheckpointError> {
-        let out = self.git(&["diff-tree", "-r", "-z", "--no-renames", "--name-status", from, to])?;
-        let mut parts = out.split(|b| *b == 0).filter(|p| !p.is_empty());
+    /// Paths (relative, `/`-separated) that differ from `from` to `to`.
+    fn changed(&self, from: &str, to: &str) -> Result<Vec<Change>, CheckpointError> {
+        let out = self.git(&["diff-tree", "-r", "-z", "--no-renames", "--no-abbrev", "--raw", from, to])?;
+        let mut parts = zsplit(&out);
         let mut v = Vec::new();
-        while let (Some(st), Some(path)) = (parts.next(), parts.next()) {
-            let s = st.first().copied().unwrap_or(b'?') as char;
-            v.push((s, String::from_utf8_lossy(path).into_owned()));
+        while let (Some(meta), Some(path)) = (parts.next(), parts.next()) {
+            // `:<old mode> <new mode> <old object> <new object> <status>`
+            let meta = String::from_utf8_lossy(meta);
+            let f: Vec<&str> = meta.trim_start_matches(':').split(' ').collect();
+            let [mode, _, object, _, status] = f[..] else { return Err(CheckpointError::Git(ScmError::Failed)) };
+            let status = status.bytes().next().unwrap_or(b'?');
+            v.push(Change { status, old: format!("{mode} {object}"), path: path.to_vec() });
         }
         Ok(v)
     }
@@ -438,19 +680,49 @@ impl Checkpoints {
             .any(|n| g.join(n).exists()))
     }
 
+    /// Whether writing the file `p` would destroy something that is not in the safety checkpoint. Called after the files
+    /// to remove are gone, for a path the safety checkpoint does (`saved`) or does not hold.
+    fn blocked(&self, p: &[u8], saved: bool) -> bool {
+        let root = self.ws.root();
+        let rel = native(p);
+        // A file or link where a folder must be: git would remove it. The ones that are saved were removed above.
+        let mut up = rel.parent();
+        while let Some(d) = up.filter(|d| !d.as_os_str().is_empty()) {
+            match std::fs::symlink_metadata(root.join(d)) {
+                Ok(m) if m.is_dir() => break,
+                Ok(_) => return true,
+                Err(_) => up = d.parent(),
+            }
+        }
+        match std::fs::symlink_metadata(root.join(&rel)) {
+            // git removes a folder in the way with everything in it, ignored and left-out files too.
+            Ok(m) if m.is_dir() => holds_files(&root.join(&rel), 0),
+            _ => !saved && self.on_disk(p),
+        }
+    }
+
     /// Restores the working tree to checkpoint `id`.
     ///
     /// Steps: refuse during a merge/rebase/cherry-pick/revert or on another branch; take a `before restore` checkpoint
-    /// of the current state (returned, so the restore can be undone); move the branch back to the commit the checkpoint
-    /// was taken on (`reset --hard`); remove files that exist now but not in the checkpoint; write the checkpoint's
-    /// files through a private index (the person's index ends equal to that commit, i.e. unstaged).
+    /// of the current state (returned, so the restore can be undone); move the branch and the person's index back to the
+    /// commit the checkpoint was taken on (`reset --mixed`: files are not touched, restored changes show as unstaged);
+    /// then only the files that differ between the two checkpoints: remove those the checkpoint does not have, write
+    /// the others through a private index.
+    ///
+    /// Files that are never touched, and are named in `kept` when the checkpoint would have changed them:
+    ///   * a likely secret the checkpoint does not have, tracked or not. It may have been there and been left out (then
+    ///     the checkpoint says so), or been ignored, or (an older checkpoint) nobody recorded it;
+    ///   * any file on disk that the safety checkpoint does not hold: a likely secret it left out, or an ignored file.
+    ///
+    /// The safety checkpoint leaves likely secrets out like any other, with one exception: a file the person had included
+    /// in checkpoint `id` is recorded again before it is overwritten, so that the overwrite can be undone.
     ///
     /// Precondition: the person confirmed in the UI (this call changes files and moves the branch).
     ///
     /// Security: every path git reports is re-checked with `Workspace::check_rel` and removed through the workspace
     /// handle (CWE-22, CWE-59); `checkout-index` writes only paths inside the repository's own tree (git refuses `..`
     /// and `.git` entries). The safety checkpoint is taken before anything changes (NIST CP-10).
-    pub fn restore(&self, id: &str) -> Result<Checkpoint, CheckpointError> {
+    pub fn restore(&self, id: &str) -> Result<Restored, CheckpointError> {
         let target = self.get(id)?;
         if self.in_progress()? {
             return Err(CheckpointError::Busy);
@@ -458,26 +730,48 @@ impl Checkpoints {
         if target.branch != clean_label(&self.branch()) {
             return Err(CheckpointError::OtherBranch);
         }
-        let safety = self.create(&format!("before restore of {id}"))?;
-        // Files that exist now (in the safety snapshot) but not in the target are removed after the reset.
-        let gone: Vec<String> = self
-            .changed(&target.commit, &safety.commit)?
-            .into_iter()
-            .filter(|(s, _)| *s == 'A')
-            .map(|(_, p)| p)
-            .collect();
-        self.git(&["reset", "--hard", "-q", &target.head])?;
-        for rel in &gone {
+        let saved = self.create_with(&format!("before restore of {id}"), &target.included.names)?;
+        let changes = self.changed(&target.commit, &saved.commit)?;
+        let left_out: BTreeSet<&[u8]> = target.skipped.names.iter().map(|n| n.as_bytes()).collect();
+        self.git(&["reset", "--mixed", "-q", &target.head])?;
+        let mut kept = BTreeSet::new();
+        for c in changes.iter().filter(|c| c.status == b'A') {
+            // SECURITY: never remove a likely secret, whatever git knows about it now (data loss).
+            let rel = String::from_utf8_lossy(&c.path);
             // SECURITY: git's path text is untrusted; refuse anything outside the allow-list (CWE-22).
-            if self.ws.check_rel(rel).is_ok() {
-                let _ = self.ws.remove_file(rel);
+            if likely_secret(&rel)
+                || left_out.contains(&c.path[..])
+                || self.ws.check_rel(&rel).is_err()
+                || self.ws.remove_file(&rel).is_err()
+            {
+                kept.insert(c.path.clone());
+            }
+        }
+        let mut write = Vec::new();
+        for c in changes.iter().filter(|c| c.status != b'A') {
+            if self.blocked(&c.path, c.status != b'D') {
+                kept.insert(c.path.clone());
+            } else {
+                write.push(&c.path);
             }
         }
         let idx = TempIndex::new(&self.data_dir)?;
         self.git_idx(&idx, &["read-tree", &target.commit], None)?;
-        self.git_idx(&idx, &["checkout-index", "-a", "-f"], None)?;
-        Ok(safety)
+        self.git_idx(&idx, &["checkout-index", "-f", "-z", "--stdin"], Some(&zjoin(write)))?;
+        Ok(Restored { saved, kept: Names::new(&kept) })
     }
+}
+
+/// Whether a folder holds anything but folders (or cannot be read, or is very deep). Links are not followed.
+fn holds_files(dir: &Path, depth: usize) -> bool {
+    let Ok(entries) = std::fs::read_dir(dir) else { return true };
+    depth > 32
+        || entries.into_iter().any(|e| {
+            e.map_or(true, |e| match e.file_type() {
+                Ok(t) if t.is_dir() => holds_files(&e.path(), depth + 1),
+                _ => true,
+            })
+        })
 }
 
 fn is_auto(label: &str) -> bool {
@@ -491,8 +785,8 @@ fn auto_file(data_dir: &Path, root: &Path) -> PathBuf {
 
 /// Whether the person switched automatic checkpoints on for this folder. Off by default and on any doubt.
 ///
-/// Security: opt-in per folder, because a checkpoint copies untracked, not-ignored files (an unignored `.env`) into the
-/// repository's local object store (CWE-538, NIST CM-7).
+/// Security: opt-in per folder, because a checkpoint copies untracked, not-ignored files into the repository's local
+/// object store. Likely secrets are left out, but only by name (CWE-538, NIST CM-7).
 pub fn auto_enabled(data_dir: &Path, root: &Path) -> bool {
     crate::store::read_capped(&auto_file(data_dir, root), 16).is_ok_and(|b| b == b"on")
 }
@@ -516,7 +810,8 @@ pub enum AutoOutcome {
     Skipped,
 }
 
-/// Takes an automatic checkpoint if the person allowed it for this folder. Never fails.
+/// Takes an automatic checkpoint if the person allowed it for this folder. Never fails. Untracked likely secrets are
+/// always left out: nobody is there to ask.
 ///
 /// * `label` -- one of the `AUTO_*` labels; * `cancel` -- set by a caller that stops waiting.
 pub fn auto(ws: &Workspace, data_dir: &Path, label: &str, cancel: &AtomicBool) -> AutoOutcome {
@@ -633,7 +928,9 @@ mod tests {
         let now = cp.diff(&second.id, None).unwrap();
         assert!(now.is_empty(), "nothing changed since the second checkpoint");
 
-        let safety = cp.restore(&first.id).unwrap();
+        let done = cp.restore(&first.id).unwrap();
+        assert_eq!(done.kept, Names::default());
+        let safety = done.saved;
         assert_eq!(std::fs::read_to_string(d.join("a.txt")).unwrap(), "two\n");
         assert_eq!(std::fs::read_to_string(d.join("keep.txt")).unwrap(), "untracked at checkpoint\n");
         assert!(!d.join("src/later.rs").exists(), "files created after the checkpoint are removed");
@@ -738,5 +1035,334 @@ mod tests {
         // A ref someone planted under our prefix pointing at an ordinary commit is not listed.
         git(&d, &["update-ref", &format!("{REF_PREFIX}{}/1734000000000-deadbeef", branch_key("main")), &head]);
         assert!(open(&d, &data).list().unwrap().is_empty());
+    }
+
+    fn put(d: &Path, rel: &str, body: &str) {
+        std::fs::create_dir_all(d.join(rel).parent().unwrap()).unwrap();
+        std::fs::write(d.join(rel), body).unwrap();
+    }
+
+    fn got(d: &Path, rel: &str) -> Option<String> {
+        std::fs::read_to_string(d.join(rel)).ok()
+    }
+
+    fn files(d: &Path, c: &Checkpoint) -> Vec<String> {
+        git(d, &["ls-tree", "-r", "--name-only", &c.commit]).lines().map(str::to_string).collect()
+    }
+
+    /// Whether git's object store holds a file with this content.
+    fn stored(d: &Path, body: &str) -> bool {
+        put(d, ".git/probe", body);
+        let id = git(d, &["hash-object", "--no-filters", ".git/probe"]);
+        let all = git(d, &["cat-file", "--batch-all-objects", "--batch-check=%(objectname)"]);
+        all.lines().any(|l| l == id.trim())
+    }
+
+    /// A checkpoint as the first version wrote it: every file that is not ignored, and no record of skipped files.
+    fn old_checkpoint(d: &Path, cp: &Checkpoints) -> Checkpoint {
+        git(d, &["add", "-A"]);
+        let tree = git(d, &["write-tree"]).trim().to_string();
+        git(d, &["reset", "-q"]);
+        let id = "1734000000000-0a1b2c3d";
+        let msg = format!("{MAGIC}\n\nbranch: main\nlabel: old\ncreated_ms: 1734000000000\n");
+        let commit = git(d, &["commit-tree", &tree, "-p", "HEAD", "-m", &msg]).trim().to_string();
+        git(d, &["update-ref", &format!("{REF_PREFIX}{}/{id}", branch_key("main")), &commit]);
+        let c = cp.get(id).unwrap();
+        assert!(!c.skip_recorded && c.skipped.total == 0);
+        c
+    }
+
+    #[test]
+    fn likely_secret_names() {
+        for p in [
+            ".env",
+            "a/b/.ENV.Production",
+            "prod.env",
+            ".envrc",
+            "certs/Server.PEM",
+            "x.key",
+            "x.p12",
+            "x.PFX",
+            "x.ppk",
+            "id_rsa",
+            "k/ID_ED25519",
+            "id_ed25519_work",
+            "id_rsa.bak",
+            "credentials",
+            "credentials.json",
+            "Credentials.yml",
+            "secrets.toml",
+            "client_secret_12.json",
+            ".netrc",
+            ".npmrc",
+            ".kube/config",
+            ".aws/config",
+            "secrets/",
+        ] {
+            assert!(likely_secret(p), "{p}");
+        }
+        for p in [
+            ".env.example",
+            "a/.env.SAMPLE",
+            ".env.template",
+            "environment.md",
+            "credentials.rs",
+            "secrets.py",
+            "id_rsalike.txt",
+            "keyboard.json",
+            "monkey",
+        ] {
+            assert!(!likely_secret(p), "{p}");
+        }
+    }
+
+    #[test]
+    fn untracked_secrets_are_left_out_named_and_never_stored() {
+        let (d, data) = repo("secrets");
+        let cp = open(&d, &data);
+        put(&d, "tracked.pem", "tracked v1\n");
+        git(&d, &["add", "tracked.pem"]);
+        git(&d, &["commit", "-q", "-m", "tracked key"]);
+        put(&d, "tracked.pem", "tracked v2\n");
+        put(&d, "staged.key", "staged\n");
+        git(&d, &["add", "staged.key"]);
+        put(&d, ".env", "PW=root\n");
+        git(&d, &["add", "-N", ".env"]); // intent to add: git holds no content yet
+        put(&d, "sub/dir/ID_RSA", "private\n");
+        put(&d, ".env.example", "PW=\n");
+        put(&d, "new.txt", "n\n");
+        let ask = cp.likely_secrets().unwrap();
+        assert_eq!((ask.names.join(" "), ask.total), (".env sub/dir/ID_RSA".into(), 2));
+        assert!(!stored(&d, "n\n"), "asking stores nothing");
+        let c = cp.create("x").unwrap();
+        let f = files(&d, &c);
+        for has in ["tracked.pem", "staged.key", ".env.example", "new.txt"] {
+            assert!(f.iter().any(|x| x == has), "{has}");
+        }
+        assert!(!f.iter().any(|x| x == ".env" || x == "sub/dir/ID_RSA"));
+        assert_eq!(git(&d, &["show", &format!("{}:tracked.pem", c.commit)]), "tracked v2\n", "tracked stays captured");
+        assert_eq!((&c.skipped, c.included.total, c.skip_recorded), (&ask, 0, true));
+        assert_eq!(cp.get(&c.id).unwrap(), c, "the record is read back");
+        // SECURITY: not even an unreferenced copy of the content (CWE-538).
+        assert!(!stored(&d, "PW=root\n") && !stored(&d, "private\n"));
+        cp.diff(&c.id, None).unwrap();
+        assert!(!stored(&d, "PW=root\n"), "looking at a diff stores nothing");
+        // The person's choice covers exactly the files named.
+        let c = cp.create_with("with", &[".env".into(), "not/there.key".into()]).unwrap();
+        assert_eq!((c.included.names.join(" "), c.skipped.names.join(" ")), (".env".into(), "sub/dir/ID_RSA".into()));
+        assert!(stored(&d, "PW=root\n") && !stored(&d, "private\n"));
+    }
+
+    #[test]
+    fn restore_never_touches_a_skipped_file() {
+        let (d, data) = repo("keep");
+        let cp = open(&d, &data);
+        put(&d, ".env", "v1\n");
+        put(&d, "conf/server.key", "k1\n");
+        let c = cp.create(AUTO_TURN_START).unwrap();
+        // Later: one changed, one the same, one new, and an ordinary new file.
+        put(&d, ".env", "v2 only copy\n");
+        put(&d, "later.pem", "new key\n");
+        put(&d, "later.txt", "x\n");
+        let r = cp.restore(&c.id).unwrap();
+        let check = |when: &str| {
+            assert_eq!(got(&d, ".env").as_deref(), Some("v2 only copy\n"), "{when}");
+            assert_eq!(got(&d, "conf/server.key").as_deref(), Some("k1\n"), "{when}");
+            assert_eq!(got(&d, "later.pem").as_deref(), Some("new key\n"), "{when}");
+        };
+        check("restore");
+        assert_eq!(got(&d, "later.txt"), None, "ordinary new files are still removed");
+        // The safety checkpoint left them out as well, says so, and restoring it is just as harmless.
+        assert_eq!(r.saved.skipped.names, [".env", "conf/server.key", "later.pem"]);
+        cp.restore(&r.saved.id).unwrap();
+        check("undo");
+        assert_eq!(got(&d, "later.txt").as_deref(), Some("x\n"));
+        assert!(!stored(&d, "v2 only copy\n"));
+    }
+
+    #[test]
+    fn restore_keeps_a_skipped_file_that_became_tracked() {
+        let (d, data) = repo("became");
+        let cp = open(&d, &data);
+        put(&d, ".env", "v1\n");
+        let c = cp.create("untracked then").unwrap();
+        put(&d, ".env", "v2\n");
+        git(&d, &["add", ".env"]);
+        assert_eq!(cp.restore(&c.id).unwrap().kept.names, [".env"], "staged since");
+        assert_eq!(got(&d, ".env").as_deref(), Some("v2\n"));
+        git(&d, &["add", ".env"]);
+        git(&d, &["commit", "-q", "-m", "env"]);
+        // `reset --hard` alone would delete it here: tracked now, not in the older commit.
+        assert_eq!(cp.restore(&c.id).unwrap().kept.names, [".env"], "committed since");
+        assert_eq!(got(&d, ".env").as_deref(), Some("v2\n"));
+    }
+
+    #[test]
+    fn restore_keeps_a_tracked_secret_that_was_taken_out_of_git() {
+        let (d, data) = repo("untrack");
+        let cp = open(&d, &data);
+        put(&d, ".env", "old\n");
+        git(&d, &["add", ".env"]);
+        git(&d, &["commit", "-q", "-m", "env"]);
+        let c = cp.create("tracked then").unwrap();
+        assert!(files(&d, &c).contains(&".env".to_string()));
+        // Still in HEAD, out of the index, on disk with new content: not ignored, then ignored, then committed.
+        git(&d, &["rm", "-q", "--cached", ".env"]);
+        put(&d, ".env", "new\n");
+        for step in ["untracked", "ignored", "committed"] {
+            if step != "untracked" {
+                put(&d, ".gitignore", "*.log\n.env\n");
+                git(&d, &["rm", "-q", "--cached", ".env"]);
+            }
+            if step == "committed" {
+                git(&d, &["commit", "-q", "-am", "ignore env"]);
+            }
+            let r = cp.restore(&c.id).unwrap();
+            assert_eq!(got(&d, ".env").as_deref(), Some("new\n"), "{step}");
+            assert_eq!(r.kept.names, [".env"], "{step}");
+            assert!(!files(&d, &r.saved).contains(&".env".to_string()), "{step}");
+        }
+        assert!(!stored(&d, "new\n"));
+        // Gone from disk: nothing to lose, so the checkpoint's version comes back.
+        std::fs::remove_file(d.join(".env")).unwrap();
+        cp.restore(&c.id).unwrap();
+        assert_eq!(got(&d, ".env").as_deref(), Some("old\n"));
+    }
+
+    #[test]
+    fn restore_brings_back_a_tracked_secret_and_can_undo_it() {
+        let (d, data) = repo("trk");
+        let cp = open(&d, &data);
+        put(&d, "t.pem", "one\n");
+        git(&d, &["add", "t.pem"]);
+        git(&d, &["commit", "-q", "-m", "pem"]);
+        put(&d, "t.pem", "two\n");
+        let c = cp.create("x").unwrap();
+        put(&d, "t.pem", "three\n");
+        let r = cp.restore(&c.id).unwrap();
+        assert_eq!((got(&d, "t.pem").as_deref(), r.kept.total), (Some("two\n"), 0));
+        cp.restore(&r.saved.id).unwrap();
+        assert_eq!(got(&d, "t.pem").as_deref(), Some("three\n"));
+    }
+
+    #[test]
+    fn restoring_a_checkpoint_without_the_record_loses_nothing() {
+        // It holds an earlier .env: the present one is nowhere else, so it stays.
+        let (d, data) = repo("old1");
+        let cp = open(&d, &data);
+        put(&d, ".env", "old\n");
+        put(&d, "a.txt", "two\n");
+        let c = old_checkpoint(&d, &cp);
+        put(&d, ".env", "new\n");
+        put(&d, "a.txt", "three\n");
+        assert_eq!(cp.restore(&c.id).unwrap().kept.names, [".env"]);
+        assert_eq!((got(&d, ".env").as_deref(), got(&d, "a.txt").as_deref()), (Some("new\n"), Some("two\n")));
+        // It has no .env (there was none, or it was ignored): the one that is there now stays, tracked or not.
+        let (d, data) = repo("old2");
+        let cp = open(&d, &data);
+        let c = old_checkpoint(&d, &cp);
+        put(&d, ".env", "new\n");
+        cp.restore(&c.id).unwrap();
+        assert_eq!(got(&d, ".env").as_deref(), Some("new\n"));
+        git(&d, &["add", ".env"]);
+        git(&d, &["commit", "-q", "-m", "env"]);
+        cp.restore(&c.id).unwrap();
+        assert_eq!(got(&d, ".env").as_deref(), Some("new\n"));
+    }
+
+    #[test]
+    fn an_included_secret_is_restored_and_the_overwrite_can_be_undone() {
+        let (d, data) = repo("incl");
+        let cp = open(&d, &data);
+        put(&d, ".env", "v1\n");
+        put(&d, "x.key", "k1\n");
+        let c = cp.create_with("mine", &[".env".into()]).unwrap();
+        put(&d, ".env", "v2\n");
+        put(&d, "x.key", "k2\n");
+        let r = cp.restore(&c.id).unwrap();
+        assert_eq!((got(&d, ".env").as_deref(), got(&d, "x.key").as_deref()), (Some("v1\n"), Some("k2\n")));
+        // The safety checkpoint holds exactly the file the restore overwrote.
+        assert_eq!((r.saved.included.names, r.saved.skipped.names), (vec![".env".into()], vec!["x.key".into()]));
+        cp.restore(&r.saved.id).unwrap();
+        assert_eq!((got(&d, ".env").as_deref(), got(&d, "x.key").as_deref()), (Some("v2\n"), Some("k2\n")));
+    }
+
+    #[test]
+    fn a_folder_or_file_in_the_way_is_not_removed_with_unsaved_files() {
+        let (d, data) = repo("inway");
+        let cp = open(&d, &data);
+        put(&d, "a", "a file\n");
+        put(&d, "b/x.txt", "in a folder\n");
+        let c = cp.create("x").unwrap();
+        // `a` becomes a folder with a left-out and an ignored file; `b` becomes an ignored file.
+        std::fs::remove_file(d.join("a")).unwrap();
+        put(&d, "a/.env", "only copy\n");
+        put(&d, "a/deep/run.log", "log\n");
+        std::fs::remove_dir_all(d.join("b")).unwrap();
+        put(&d, "b", "ignored file\n");
+        put(&d, ".gitignore", "*.log\n/b\n");
+        assert_eq!(cp.restore(&c.id).unwrap().kept.names, ["a", "b/x.txt"]);
+        assert_eq!(got(&d, "a/.env").as_deref(), Some("only copy\n"));
+        assert_eq!(got(&d, "a/deep/run.log").as_deref(), Some("log\n"));
+        assert_eq!(got(&d, "b").as_deref(), Some("ignored file\n"));
+        // With only saved files in the way the checkpoint's shape comes back.
+        std::fs::remove_dir_all(d.join("a")).unwrap();
+        put(&d, "a/saved.txt", "s\n");
+        std::fs::remove_file(d.join("b")).unwrap();
+        cp.restore(&c.id).unwrap();
+        assert_eq!((got(&d, "a").as_deref(), got(&d, "b/x.txt").as_deref()), (Some("a file\n"), Some("in a folder\n")));
+    }
+
+    #[test]
+    fn a_diff_does_not_call_a_left_out_file_deleted_or_new() {
+        let (d, data) = repo("quiet");
+        let cp = open(&d, &data);
+        put(&d, ".env", "PW=1\n");
+        let with = cp.create_with("with", &[".env".into()]).unwrap();
+        put(&d, "a.txt", "two\n");
+        let without = cp.create("without").unwrap();
+        for (a, b) in [(&with, None), (&with, Some(&without)), (&without, Some(&with))] {
+            let p = cp.diff(&a.id, b.map(|c| c.id.as_str())).unwrap();
+            assert!(!p.contains("PW=1") && !p.contains(".env"), "{p}");
+        }
+        assert!(cp.diff(&with.id, None).unwrap().contains("+two"));
+    }
+
+    #[test]
+    fn a_long_list_of_names_is_capped_but_every_file_is_protected() {
+        let (d, data) = repo("many");
+        let cp = open(&d, &data);
+        for i in 0..MAX_NAMED_FILES + 5 {
+            put(&d, &format!("k/{i:03}.pem"), "k\n");
+        }
+        let c = cp.create("x").unwrap();
+        assert_eq!((c.skipped.names.len(), c.skipped.total), (MAX_NAMED_FILES, MAX_NAMED_FILES + 5));
+        git(&d, &["add", "-A"]);
+        cp.restore(&c.id).unwrap();
+        assert_eq!(std::fs::read_dir(d.join("k")).unwrap().count(), MAX_NAMED_FILES + 5);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_file_name_cannot_forge_a_field_of_the_record() {
+        let (d, data) = repo("forge");
+        let cp = open(&d, &data);
+        let odd = "x\nlabel: forged\nincluded: [1,[\".env\"]]\n.pem";
+        put(&d, odd, "k\n");
+        let c = cp.get(&cp.create("honest").unwrap().id).unwrap();
+        assert_eq!((c.label.as_str(), c.included.total, c.skipped.names), ("honest", 0, vec![odd.to_string()]));
+    }
+
+    #[test]
+    fn a_repository_with_an_empty_commit_works() {
+        let d = tmpdir("empty");
+        let data = tmpdir("empty-data");
+        git(&d, &["init", "-q", "-b", "main"]);
+        git(&d, &["commit", "-q", "--allow-empty", "-m", "i"]);
+        let cp = open(&d, &data);
+        let c = cp.create("nothing").unwrap();
+        put(&d, "n.txt", "n\n");
+        cp.restore(&c.id).unwrap();
+        assert_eq!(got(&d, "n.txt"), None);
     }
 }

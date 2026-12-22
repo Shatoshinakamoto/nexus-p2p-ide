@@ -20,6 +20,7 @@
 //! Dependencies: tauri, serde, p2p-ide-core.
 
 use crate::{audit, AppState};
+use p2p_ide_core::agent_turn::replace_budget;
 use p2p_ide_core::budgets::{Actor, Axis, Ledger, Limits, Spent, State as LedgerState};
 use serde::Serialize;
 use std::sync::atomic::Ordering;
@@ -92,13 +93,8 @@ pub fn budget_set(
     seconds: Option<u64>,
 ) -> Result<BudgetView, String> {
     let limits = checked(turns, tokens, seconds)?;
-    // SECURITY: the ledger is locked BEFORE the busy check. `agent_send` sets the flag before it reserves, so a turn
-    // that starts now either shows as busy here or reserves in the new ledger; its reservation is never lost (CWE-367).
-    let mut l = ledger(&state)?;
-    if state.chat_busy.load(Ordering::SeqCst) {
-        return Err("wait for the answer to finish, then change the budget".into());
-    }
-    *l = if limits == Limits::default() { None } else { Some(Ledger::new(limits)) };
+    // SECURITY: the core locks the ledger BEFORE it asks; `agent_send` sets the flag before it reserves (CWE-367).
+    let l = replace_budget(&state.budget, &|| state.chat_busy.load(Ordering::SeqCst), limits)?;
     audit("budget", if l.is_some() { "set" } else { "cleared" });
     Ok(view(&l))
 }

@@ -7,7 +7,8 @@ Plan: [roadmap/SHEPRD-CONCEPTS-PLAN.md](../roadmap/SHEPRD-CONCEPTS-PLAN.md) row 
 ## 1. Overview
 
 Before and after an agent turn (or whenever the person asks) the IDE records the **whole working tree**: tracked files
-with unstaged edits and untracked files that are not ignored. Checkpoints can be listed, compared, and restored.
+with unstaged edits and untracked files that are not ignored. Untracked files whose names look like secrets are left out
+unless the person includes them. Checkpoints can be listed, compared, and restored.
 Compared with [mission snapshots](mission-snapshot-rollback.md) (copies of the files one mission touches), a checkpoint
 also covers files the agent created and files a shell command changed, and Git stores each file content once.
 
@@ -18,7 +19,8 @@ sequenceDiagram
   participant IDE
   participant Git as git (hooks, fsmonitor, network off)
   IDE->>Git: GIT_INDEX_FILE=<data>/checkpoint-index/index-<random> read-tree HEAD
-  IDE->>Git: same private index: add -A -- .  (respects .gitignore)
+  IDE->>Git: same private index: add -u (tracked files), then update-index with the new files by name
+  Note over IDE,Git: new files: not ignored, and likely secrets taken off the list before git reads them
   IDE->>Git: write-tree -> tree;  commit-tree tree -p HEAD (message on stdin)
   IDE->>Git: update-ref refs/p2p-ide/checkpoints/<branch key>/<id> <commit> ""  (create only)
   IDE->>Git: delete refs beyond the newest 50 of this branch
@@ -26,14 +28,54 @@ sequenceDiagram
 
 * **Id:** `<13-digit unix ms>-<8 hex>`; sorts by time.
 * **Branch key:** 16 hex of SHA-256 of the branch name, so branch text never reaches a ref name.
-* **Message:** `p2p-ide-checkpoint v1`, then `branch:`, `label:`, `created_ms:`. Refs under the prefix that are not such
+* **Message:** `p2p-ide-checkpoint v1`, then `branch:`, `label:`, `created_ms:`, and `skipped:` and `included:` as one
+  line of JSON each (`[number, [names]]`, at most 50 names and 4 KiB; the number is always the real one). Refs under the prefix that are not such
   commits are ignored when listing.
 * **Diff:** `diff(a, Some(b))` between two checkpoints, `diff(a, None)` against the files now
-  (`--no-ext-diff --no-textconv`).
+  (`--no-ext-diff --no-textconv`). A file one side left out as a likely secret is not compared, so it never looks deleted.
 * **Restore:** refuse during merge / rebase / cherry-pick / revert and on another branch; take a `before restore`
-  checkpoint (returned, so the restore can be undone); `reset --hard` to the commit the checkpoint was taken on;
-  remove files that exist now but not in the checkpoint; write the checkpoint's files through a private index. The
-  person's index ends equal to that commit, so restored changes show as unstaged (staging is not restored).
+  checkpoint (returned, so the restore can be undone); `reset --mixed` to the commit the checkpoint was taken on (moves
+  the branch and the index, touches no file); then only files that differ: remove those that exist now but not in the
+  checkpoint, write the others through a private index. The person's index ends equal to that commit, so restored changes
+  show as unstaged (staging is not restored).
+
+### Likely secret files
+
+**The list** (`checkpoints::likely_secret`; by name only, any upper or lower case, in any folder) is everything the chat agent
+may never read (`agent::denied`) plus a few more names:
+
+| Kind | Names |
+|---|---|
+| Environment files | `.env`, `.env.*`, `*.env`, `.envrc`; **not** `.env.example`, `.env.sample`, `.env.template` |
+| Private keys and key stores | `*.pem`, `*.key`, `*.p8`, `*.p12`, `*.pkcs12`, `*.pfx`, `*.ppk`, `*.jks`, `*.keystore`, `*.kdbx`; `id_rsa`, `id_dsa`, `id_ecdsa`, `id_ed25519`, also with `.`, `_` or `-` and more after it |
+| Credentials files | `credentials`, `.credentials`, `.netrc`, `.npmrc`, `.pypirc`, `.git-credentials`, `.pgpass`, `.htpasswd`, `.vault-token`, `*.kubeconfig`, `client_secret*.json`; `credentials`, `secret`, `secrets`, `service-account` with a data ending (`json yml yaml toml ini xml csv txt properties conf`) |
+| Folders | anything in `.ssh`, `.gnupg`, `.aws`, `.docker`, `.kube`, `secrets` |
+
+**Capture.** "Untracked" means neither in the last commit nor staged. Tracked files are captured as they are on disk, secret
+or not: git holds them already. A file taken out of git (`git rm --cached .env`) but still in the last commit counts as
+untracked. Left-out files are never read by git, not even into an unreferenced object. A checkpoint by hand names them first
+and the person chooses **Leave them out** (first choice), **Include them** or **Cancel**; the answer is a list of names, so a
+file that appears after the question is left out. Automatic checkpoints always leave them out.
+
+**Restore.** The rule: *a restore never changes or removes a file whose content the safety checkpoint does not hold, and
+never removes a likely secret.*
+
+| The likely secret now | In the checkpoint | What a restore does |
+|---|---|---|
+| Untracked | Left out, or was not there, or an older checkpoint without the record | Nothing |
+| Staged or committed since | Left out or not there | Leaves the file as it is (after the restore it is untracked) and says so |
+| Untracked or ignored now | There (it was tracked then, or an older checkpoint) | Leaves the file as it is and says so |
+| Tracked | There (tracked then too) | Restores it; the safety checkpoint has the present version |
+| Not on disk | There | Writes it; nothing can be lost |
+| Untracked | **Included** by the person | Restores it, after the safety checkpoint recorded the present version |
+
+The same rule protects ordinary **ignored** files (they are in no checkpoint) and stops git from removing a folder that is in
+the way together with ignored or left-out files inside it. The notice after a restore names what was left as it is.
+
+**The safety checkpoint** before a restore leaves likely secrets out like any other. Storing them "to be safe" would put
+passwords into git without a question, and is not needed because the restore does not touch them. The one exception is the
+last row above: the person already chose to keep that file in this folder's checkpoints, and without a copy the overwrite
+could not be undone.
 
 ## 3. How it is secure
 
@@ -45,8 +87,11 @@ sequenceDiagram
 | Bad or traversal ids from the webview | `id_ok` allow-list | CWE-20 |
 | Git reporting hostile paths during restore | `Workspace::check_rel` then removal through the cap-std root handle; links removed, never followed | CWE-22, CWE-59 |
 | Huge untracked trees | 20,000 files, 50 MiB per file, 512 MiB total checked before hashing | CWE-400 |
-| Copying secrets into Git storage without the person knowing | Automatic checkpoints are opt-in per folder, off on any doubt, with the warning beside the switch | CWE-538, NIST CM-7 |
+| Copying secrets into Git storage without the person knowing | Likely secrets left out by name and listed; included only by exact name after a question; automatic checkpoints also opt-in per folder, off on any doubt | CWE-538, CWE-312, NIST CM-7 |
+| A secret appears between the question or listing and the capture | git gets an explicit list of files, never "everything" | CWE-367 |
+| Losing a file by restoring that no checkpoint holds | Files outside the safety checkpoint are never written over or removed; any doubt about a path counts as "exists" | NIST CP-9, SI-7 |
 | Losing work by restoring | Safety checkpoint first; restore needs the person's confirmation in the UI | NIST CP-9, CP-10 |
+| A file name with line breaks forges a field of the record | Names are stored as one line of JSON | CWE-117 |
 | Temp file planting | Random 64-bit name from the OS CSPRNG | CWE-377 |
 
 Checkpoint refs are local: `git push` does not send `refs/p2p-ide/*` unless pushed by name.
@@ -62,13 +107,16 @@ let start = cp.create("turn start")?;
 // ... the agent works ...
 let end = cp.create("turn end")?;
 let patch = cp.diff(&start.id, Some(&end.id))?;
-let undo = cp.restore(&start.id)?;   // after the person confirms; `undo.id` restores the state before
+let done = cp.restore(&start.id)?;   // after the person confirms; `done.saved.id` restores the state before
+let ask = cp.likely_secrets()?;      // names to show; then cp.create_with("mine", &chosen)?
 ```
 
-**In the app (2026-12-22):** Source Control › **Checkpoints**. Type an optional label and press **Take checkpoint**;
+**In the app (2026-12-22):** Source Control › **Checkpoints**. Type an optional label and press **Take checkpoint**. If
+new files look like secrets, they are named and **Leave them out** has the keyboard; **Include them** copies them into the
+folder's local Git storage. Each checkpoint shows what it left out or includes;
 each entry shows its label and time, **Changes** shows the diff from it to the files on disk (as text), and the
 restore button asks again (**Yes, restore**) before anything changes; the notice names the safety checkpoint. Shell
-commands `checkpoint_list`, `checkpoint_create`, `checkpoint_diff`, `checkpoint_restore`
+commands `checkpoint_list`, `checkpoint_secrets`, `checkpoint_create` (`label`, `include`: names), `checkpoint_diff`, `checkpoint_restore`
 (`app/src-tauri/src/checkpoints.rs`) share the Source Control one-git-write-at-a-time flag.
 
 **Automatic checkpoints (2026-12-22, off by default):** tick **Take checkpoints automatically around agent turns** in the
@@ -93,16 +141,22 @@ The person's own `git` (found on an absolute PATH entry outside the open folder)
 
 ## 6. Limitations and known risks
 
-* **Untracked, not-ignored files are stored in the local Git object database**, including an unignored `.env`. Add
-  secrets to `.gitignore`. Objects of deleted checkpoints stay until Git prunes them.
-* This also holds for automatic checkpoints, which is why they are off by default and say so beside the switch.
+* **Likely secrets are recognised by name only.** A password in `notes.txt` or `config.py` is stored in the local Git
+  object database like any untracked, not-ignored file. Add such files to `.gitignore`. Objects of deleted checkpoints stay
+  until Git prunes them. This is also why automatic checkpoints are off by default.
+* A file with a listed name that is no secret (a public certificate `ca.pem`, code in a folder named `secrets`) is left out
+  too while it is untracked, so a checkpoint cannot bring it back. The checkpoint names it; include it by hand or commit it.
+* After a restore a key file that an agent created stays on disk; it is named in the notice when git tracked it.
+* Checkpoints taken before 2026-12-22 (second change) may hold likely secrets; the list says "From an older version".
+  Restoring one is safe. To drop one: `git update-ref -d refs/p2p-ide/checkpoints/<key>/<id>`, then let Git prune.
+* A file that changes in the moment between the safety checkpoint and the write is not protected (as with any git command).
 * The 50-per-branch limit counts automatic ones too, but beyond 10 they are pruned before the person's own checkpoints.
 * While an automatic checkpoint runs, a stage, commit or restore pressed at that moment says git is still busy.
 * On a large repository the start checkpoint can miss its 10 seconds; take one by hand before the turn.
 * Needs at least one commit (`NoHead` otherwise) and a `.git` folder at the workspace root (no worktree/submodule
   roots yet).
 * Staging state is not restored; ignored files are never touched; empty folders left by removed files remain.
-* A restore moves the branch back (`reset --hard`); commits made after the checkpoint stay reachable from the safety
+* A restore moves the branch back; commits made after the checkpoint stay reachable from the safety
   checkpoint and the reflog.
 
 ## 7. Troubleshooting
@@ -112,6 +166,7 @@ The person's own `git` (found on an absolute PATH entry outside the open folder)
 | "This repository has no commit yet" | Make a first commit |
 | "Too many or too large new files" | Ignore build output or large files in `.gitignore` |
 | "Finish or abort the merge ..." | Finish the merge / rebase, then restore |
+| "Left as they are now: ..." after a restore | Those files were not saved by any checkpoint, or look like secrets; compare or change them by hand |
 | "taken on another branch" | Switch to that branch first |
 | A git error about ownership or settings | See [source-control.md](source-control.md) |
 
@@ -127,4 +182,10 @@ checkpoint listed); shell clippy and webview jobs: [`HistoryTest/runs/2026-12-22
 Automatic (2026-12-22): 2 core tests (opt-in, unchanged skipped, merge and non-git folder skipped, a cancelled one is not
 recorded; the person's own checkpoint survives 52 automatic ones) and 3 ui-smoke checks (off by default, warning tied to the
 switch, on and off). Full ci.yml replay: [`HistoryTest/runs/2026-12-22_080837Z_ide-app_f10731d`](../../HistoryTest/runs/2026-12-22_080837Z_ide-app_f10731d/RUN.md) (core 492 passed, 0 failed, 6 ignored; webview unit 19 passed; ui-smoke 206 passed, 0 failed).
+Likely secrets (2026-12-22): 13 core tests with real git, one per row of the restore table and more: names; nothing stored
+(checked in git's object store) by a checkpoint, a diff or the question; left out, then changed, staged or committed; tracked,
+then taken out of git, ignored, committed or gone; older checkpoints with and without the file; included, overwritten and
+undone; a file or folder in the way; forged names; more than 50 files. Each protection was removed in turn and at least one
+test failed every time. 8 ui-smoke checks (named as text, first choice, Cancel, left out, included, record, notice). Run:
+RUN1.
 Not tested: the shell's 10-second wait and background threads (compiled and clippy-clean only), Windows.

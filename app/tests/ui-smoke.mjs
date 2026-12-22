@@ -177,6 +177,7 @@ const fake = () => {
   const scm = { refuse: true, staged: new Set(), log: [], cps: [],
     files: [{ rel: "src/orders.py", index: ".", work: "M", conflict: false, untracked: false, actionable: true },
       { rel: "<img src=x onerror=window.__xss5=1>.md", index: ".", work: "?", conflict: false, untracked: true, actionable: true }] };
+  window.__scm = scm; // lets a check change what the fake repository holds
   // SHP-1: the open folder's agent lock table (holders and paths written by agents: untrusted text).
   const locks = { idle_ttl_ms: 900000, now_ms: 1760000000000,
     leases: [{ holder: "agent:chat-1", path: "src/<img src=x onerror=window.__xss_lock=1>.py", turn_scoped: true, reason: "fix <b>orders</b>", granted_ms: 1760000000000 - 720000, renewed_ms: 1760000000000 - 30000 },
@@ -410,7 +411,8 @@ exports.activate = async (ctx) => {
           return { available: true, reason: "", status: { branch: "main", initial: false, ahead: 1, behind: 0, files: scmView(), truncated: false } };
         case "scm_log": return scm.log;
         case "checkpoint_list": return scm.cps;
-        case "checkpoint_create": { const c = { id: `176000000000${scm.cps.length}-0000000${scm.cps.length}`, commit: "c".repeat(40), head: "h".repeat(40), branch: "main", label: args.label, created_ms: 1760000000000 }; scm.cps.unshift(c); return c; }
+        case "checkpoint_secrets": return scm.cpSecrets ?? { names: [], total: 0 };
+        case "checkpoint_create": { if (!Array.isArray(args.include)) throw "bad args"; const all = scm.cpSecrets?.names ?? [], names = (keep) => { const n = all.filter((x) => args.include.includes(x) === keep); return { names: n, total: n.length }; }; const c = { id: `176000000000${scm.cps.length}-0000000${scm.cps.length}`, commit: "c".repeat(40), head: "h".repeat(40), branch: "main", label: args.label, created_ms: 1760000000000 + scm.cps.length, skipped: names(false), included: names(true), skip_recorded: true }; scm.cps.unshift(c); return c; }
         case "checkpoint_auto_get": return scm.cpAuto === true;
         case "checkpoint_auto_set": if (typeof args.on !== "boolean") throw "bad args"; scm.cpAuto = args.on; return scm.cpAuto;
         case "checkpoint_diff": return "diff --git a/src/orders.py b/src/orders.py\n-<img src=x onerror=\"window.__xss_cp=1\">\n";
@@ -453,7 +455,7 @@ exports.activate = async (ctx) => {
         case "budget_extend": { if (!bud) throw "set a budget first"; if (bud.limits.turns !== null && args.turns) bud.limits.turns += args.turns; return budView(); }
         case "budget_resume": { if (!bud) throw "set a budget first"; if (budReached()) throw "The task used all its turns. Extend the budget or stop."; bud.paused = false; bud.paused_by = null; return budView(); }
         case "budget_pause": { if (!bud) throw "set a budget first"; bud.paused = true; return budView(); }
-        case "checkpoint_restore": { const c = { id: "1760000000009-00000009", commit: "d".repeat(40), head: "h".repeat(40), branch: "main", label: "before restore", created_ms: 1760000000000 }; scm.cps.unshift(c); return c; }
+        case "checkpoint_restore": { const c = { id: "1760000000009-00000009", commit: "d".repeat(40), head: "h".repeat(40), branch: "main", label: "before restore", created_ms: 1760000000000, skipped: { names: [], total: 0 }, included: { names: [], total: 0 }, skip_recorded: false }; scm.cps.unshift(c); return { saved: c, kept: { names: ["keys/<i>x</i>.pem"], total: 1 } }; }
         case "scm_stage": if (args.rel === null) scm.files.forEach((f) => scm.staged.add(f.rel)); else scm.staged.add(args.rel); return null;
         case "scm_unstage": if (args.rel === null) scm.staged.clear(); else scm.staged.delete(args.rel); return null;
         case "scm_diff": return { rel: args.rel, before: "def orders():\n    return []\n", after: files.get(args.rel) ?? "", deleted: false };
@@ -835,7 +837,7 @@ try {
   const cpAuto = page.getByRole("checkbox", { name: "Take checkpoints automatically around agent turns" });
   await cpAuto.waitFor();
   check("automatic checkpoints are off by default and nothing switches them on", !(await cpAuto.isChecked()) && (await page.evaluate(() => window.__calls)).every((c) => c.cmd !== "checkpoint_auto_set"));
-  check("the switch says that an unignored .env is copied into local Git storage", /unignored \.env/.test(await page.locator("#cp-auto-note").innerText()) && (await cpAuto.getAttribute("aria-describedby")) === "cp-auto-note");
+  check("the switch says that files are copied into local Git storage and that an unignored .env is left out", /unignored \.env[^.]* left out/.test(await page.locator("#cp-auto-note").innerText()) && /copied into this folder's local Git storage/.test(await page.locator("#cp-auto-note").innerText()) && (await cpAuto.getAttribute("aria-describedby")) === "cp-auto-note");
   await cpAuto.click();
   await page.waitForFunction(() => window.__calls.some((c) => c.cmd === "checkpoint_auto_set" && c.args.on === true));
   await page.waitForFunction(() => [...document.querySelectorAll("input[type=checkbox][aria-describedby=cp-auto-note]")].some((x) => x.checked && !x.disabled));
@@ -848,6 +850,7 @@ try {
   await cpRegion.getByText("before <b>agent</b>").waitFor();
   const cpCall = (await page.evaluate(() => window.__calls)).find((c) => c.cmd === "checkpoint_create");
   check("Take checkpoint sends the label and lists it as text", cpCall?.args.label === "before <b>agent</b>");
+  check("without likely secrets nothing is asked and nothing is included", cpCall?.args.include.length === 0);
   await page.getByRole("button", { name: "Changes since before <b>agent</b>" }).click();
   await page.getByLabel("Checkpoint changes").waitFor();
   check("checkpoint changes are shown as text (no HTML)", (await page.evaluate(() => window.__xss_cp)) === undefined && /onerror/.test(await page.getByLabel("Checkpoint changes").innerText()));
@@ -856,6 +859,27 @@ try {
   await page.getByRole("button", { name: "Yes, restore" }).click();
   await cpRegion.getByText("before restore").waitFor();
   check("after a restore the state before it is listed as a checkpoint", (await cpRegion.getByRole("listitem").count()) === 2);
+  await page.getByText("Left as they are now: keys/<i>x</i>.pem").first().waitFor();
+  check("the restore names the files it left as they are, as text", true);
+  check("an older checkpoint without a record says so", /older version/.test(await cpRegion.innerText()));
+  // Likely secrets: named before a checkpoint by hand, left out unless the person includes them.
+  await page.evaluate(() => { window.__scm.cpSecrets = { names: [".env", "k/<img src=x onerror='window.__xss_cps=1'>.pem"], total: 60 }; });
+  const cpCreates = async () => (await page.evaluate(() => window.__calls)).filter((c) => c.cmd === "checkpoint_create");
+  await page.getByRole("button", { name: "Take checkpoint" }).click();
+  const cpAsk = page.getByRole("group", { name: "Likely secret files" });
+  await cpAsk.waitFor();
+  check("likely secrets are named as text and nothing is taken before the person answers", (await cpCreates()).length === 1 && /\.env/.test(await cpAsk.innerText()) && /onerror/.test(await cpAsk.innerText()) && /58 more/.test(await cpAsk.innerText()) && (await page.evaluate(() => window.__xss_cps)) === undefined);
+  check("leaving them out is the first choice", await cpAsk.getByRole("button", { name: "Leave them out" }).evaluate((b) => b === document.activeElement));
+  await cpAsk.getByRole("button", { name: "Cancel" }).click();
+  check("Cancel takes no checkpoint", (await cpAsk.count()) === 0 && (await cpCreates()).length === 1);
+  await page.getByRole("button", { name: "Take checkpoint" }).click();
+  await cpAsk.getByRole("button", { name: "Leave them out" }).click();
+  await cpRegion.getByText(/Left out as likely secrets: \.env/).waitFor();
+  check("left out: none is sent, and the checkpoint names them", (await cpCreates())[1]?.args.include.length === 0);
+  await page.getByRole("button", { name: "Take checkpoint" }).click();
+  await cpAsk.getByRole("button", { name: "Include them" }).click();
+  await cpRegion.getByText(/Includes likely secrets: \.env/).waitFor();
+  check("included: exactly the files that were shown are sent", JSON.stringify((await cpCreates())[2]?.args.include) === JSON.stringify([".env", "k/<img src=x onerror='window.__xss_cps=1'>.pem"]));
 
   // The Extensions view (phase I6a) is tested in full near the end; here it only has to open with an empty list.
   await page.getByRole("button", { name: "Extensions", exact: true }).click();

@@ -17,14 +17,16 @@
 //!     on git's index lock (CWE-362).
 //!   * Restore is only offered to the person in the view (two clicks), and the core saves the current state as a
 //!     checkpoint first and refuses during a merge, rebase or on another branch (NIST CP-9/CP-10).
-//!   * The automatic switch is off by default and per folder: a checkpoint copies untracked, not-ignored files (an
-//!     unignored `.env`) into the repository's local object store (CWE-538, NIST CM-7).
+//!   * The automatic switch is off by default and per folder: a checkpoint copies untracked, not-ignored files into the
+//!     repository's local object store (CWE-538, NIST CM-7).
+//!   * Untracked files that are likely secrets are left out, always for automatic checkpoints, and for the person's own
+//!     unless the person picked them by name after [`checkpoint_secrets`] listed them (CWE-538).
 //!   * Audit lines with fixed words only, never labels or paths (NIST AU-3, CWE-532).
 //!
 //! Dependencies: tauri, p2p-ide-core.
 
 use crate::{audit, AppState};
-use p2p_ide_core::checkpoints::{self, AutoOutcome, Checkpoint, CheckpointError, Checkpoints};
+use p2p_ide_core::checkpoints::{self, AutoOutcome, Checkpoint, CheckpointError, Checkpoints, Names, Restored};
 use p2p_ide_core::workspace::Workspace;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc};
@@ -81,18 +83,35 @@ pub async fn checkpoint_list(app: AppHandle, state: State<'_, AppState>) -> Resu
     blocking(move || Checkpoints::open(&ws, &data).and_then(|c| c.list()).map_err(msg)).await
 }
 
+/// The untracked files that are likely secrets and that a checkpoint would leave out, to ask the person about.
+#[tauri::command]
+pub async fn checkpoint_secrets(app: AppHandle, state: State<'_, AppState>) -> Result<Names, String> {
+    let (ws, data) = open(&app, &state)?;
+    blocking(move || Checkpoints::open(&ws, &data).and_then(|c| c.likely_secrets()).map_err(msg)).await
+}
+
 /// Takes a checkpoint of tracked and untracked, not-ignored files. `label` is cleaned and capped in the core.
+///
+/// * `include` -- likely secrets the person chose to include, by exact name; every other one is left out.
+///
+/// Security: a list of names, not a yes or no, so a file that appears after the question is not included (CWE-367).
 #[tauri::command]
 pub async fn checkpoint_create(
     app: AppHandle,
     state: State<'_, AppState>,
     label: String,
+    include: Vec<String>,
 ) -> Result<Checkpoint, String> {
+    if include.len() > checkpoints::MAX_NAMED_FILES {
+        return Err("too many files to include".into());
+    }
     let (ws, data) = open(&app, &state)?;
     let _busy = Busy::take(&state.scm_busy)?;
-    let out = blocking(move || Checkpoints::open(&ws, &data).and_then(|c| c.create(&label)).map_err(msg)).await;
-    if out.is_ok() {
-        audit("checkpoint", "created");
+    let out =
+        blocking(move || Checkpoints::open(&ws, &data).and_then(|c| c.create_with(&label, &include)).map_err(msg))
+            .await;
+    if let Ok(c) = &out {
+        audit("checkpoint", if c.included.total > 0 { "created_with_secrets" } else { "created" });
     }
     out
 }
@@ -109,9 +128,9 @@ pub async fn checkpoint_diff(
     blocking(move || Checkpoints::open(&ws, &data).and_then(|c| c.diff(&a, b.as_deref())).map_err(msg)).await
 }
 
-/// Restores checkpoint `id` after saving the current state as a checkpoint (returned).
+/// Restores checkpoint `id` after saving the current state as a checkpoint (returned with the files left as they are).
 #[tauri::command]
-pub async fn checkpoint_restore(app: AppHandle, state: State<'_, AppState>, id: String) -> Result<Checkpoint, String> {
+pub async fn checkpoint_restore(app: AppHandle, state: State<'_, AppState>, id: String) -> Result<Restored, String> {
     let (ws, data) = open(&app, &state)?;
     let _busy = Busy::take(&state.scm_busy)?;
     let out = blocking(move || Checkpoints::open(&ws, &data).and_then(|c| c.restore(&id)).map_err(msg)).await;

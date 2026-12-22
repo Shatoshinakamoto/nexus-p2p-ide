@@ -2,6 +2,22 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-22 - Checkpoints leave likely secrets out and restore never loses an unsaved file (SHP-2)
+### Added
+- Untracked files whose names look like secrets (`.env`, private keys, credentials files; list in
+  [features/turn-checkpoints.md](features/turn-checkpoints.md)) are left out of checkpoints. A checkpoint by hand names them
+  and asks; each checkpoint records and shows what it left out or includes (shell command `checkpoint_secrets`,
+  `checkpoint_create` takes `include`).
+- Tests for two earlier fixes: replacing the budget while a turn starts, and opening another folder during a turn. Their
+  logic moved from the shell to `core/src/agent_turn.rs` (`replace_budget`, `switch_folder`, `return_pending`).
+### Changed
+- `checkpoint_restore` returns the safety checkpoint and the files left as they are. A restore rewrites only files that
+  differ, so unchanged files keep their time stamps.
+### Fixed
+- Restoring a checkpoint could overwrite an ignored file that the checkpoint or its commit held (for example a `.env` that
+  was committed once and ignored later), and could remove ignored files in a folder that stood where the checkpoint has a
+  file. Neither was in the safety checkpoint, so the content was lost.
+
 
 ## 2026-12-22 - Checkpoint labels in a narrow side bar
 ### Fixed

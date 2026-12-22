@@ -452,15 +452,21 @@ export const scmLog = () => call<ScmCommit[]>("scm_log");
 // ---- Turn checkpoints (SHP-2): src-tauri/src/checkpoints.rs, docs/features/turn-checkpoints.md
 
 /** One checkpoint of the whole working tree, kept as a hidden Git ref. */
-export interface Checkpoint { id: string; commit: string; head: string; branch: string; label: string; created_ms: number }
+export interface Checkpoint { id: string; commit: string; head: string; branch: string; label: string; created_ms: number; skipped: Names; included: Names; skip_recorded: boolean }
+/** A capped list of file names (untrusted text) and how many there really are. */
+export interface Names { names: string[]; total: number }
+/** What a restore did: the checkpoint of the state before it, and the files it left as they are. */
+export interface Restored { saved: Checkpoint; kept: Names }
 /** The current branch's checkpoints, newest first. */
 export const checkpointList = () => call<Checkpoint[]>("checkpoint_list");
-/** Takes a checkpoint of tracked and untracked, not-ignored files. */
-export const checkpointCreate = (label: string) => call<Checkpoint>("checkpoint_create", { label });
+/** Untracked files that are likely secrets; a checkpoint leaves them out unless they are named. */
+export const checkpointSecrets = () => call<Names>("checkpoint_secrets");
+/** Takes a checkpoint of tracked and untracked, not-ignored files. `include`: likely secrets the person chose. */
+export const checkpointCreate = (label: string, include: string[]) => call<Checkpoint>("checkpoint_create", { label, include });
 /** Diff text from checkpoint a to b, or to the working tree when b is null. */
 export const checkpointDiff = (a: string, b: string | null) => call<string>("checkpoint_diff", { a, b });
-/** Restores a checkpoint; the current state is saved as a checkpoint first (returned). */
-export const checkpointRestore = (id: string) => call<Checkpoint>("checkpoint_restore", { id });
+/** Restores a checkpoint; the current state is saved as a checkpoint first. */
+export const checkpointRestore = (id: string) => call<Restored>("checkpoint_restore", { id });
 /** Whether the open folder gets automatic checkpoints around agent turns (default off). */
 export const checkpointAutoGet = () => call<boolean>("checkpoint_auto_get");
 /** The person's switch for automatic checkpoints in the open folder; returns the new setting. */

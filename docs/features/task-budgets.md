@@ -108,5 +108,10 @@ while running, settled, nothing sent over budget, released on a refused turn, sp
 them found two faults, now fixed with regression tests: a turn whose first step answered with tool calls only and whose
 later step was refused was given back for free, and only the first request's messages were counted, so text read by tools
 was free. Token figures are therefore higher than before for the same work. Reading the code also found a small race in
-`budget_set` (a turn starting at that moment could lose its reservation), fixed by order of locking, without a test.
+`budget_set` (a turn starting at that moment could lose its reservation), fixed by order of locking.
 Full ci.yml replay: [`HistoryTest/runs/2026-12-22_080837Z_ide-app_f10731d`](../../HistoryTest/runs/2026-12-22_080837Z_ide-app_f10731d/RUN.md) (core 492 passed, 0 failed, 6 ignored; webview unit 19 passed; ui-smoke 206 passed, 0 failed).
+
+Replacing the budget (2026-12-22): the step moved from the shell to `agent_turn::replace_budget` and has 2 tests; one starts a
+turn at the exact moment the running check is made, and fails when the check is put before the lock again. The neighbouring
+fix, dropping a turn's proposals when another folder was opened meanwhile, moved to `agent_turn::switch_folder` and
+`return_pending` with 2 tests, which fail without the folder check or when the lock is let go early. Run: RUN1.
