@@ -77,9 +77,10 @@ export function CheckpointsSection({ refreshTick, onNotice, onRestored }: Props)
       <ul>
         {items.map((c) => (
           <li key={c.id} className="py-0.5 text-xs">
-            <div className="flex items-center gap-2">
-              <span className="truncate text-ide-bright" title={c.label}>{c.label}</span>
-              <span className="ml-auto shrink-0 text-ide-dim">{when(c.created_ms)}</span>
+            {/* The label has its own line: beside the date and buttons it shrank to nothing in a narrow side bar. */}
+            <div className="flex flex-wrap items-center gap-x-2">
+              <span className="basis-full truncate text-ide-bright" title={c.label}>{c.label}</span>
+              <span className="mr-auto shrink-0 text-ide-dim">{when(c.created_ms)}</span>
               <button type="button" disabled={busy} onClick={() => void show(c.id)} aria-label={`Changes since ${c.label}`} className="rounded px-1 hover:bg-ide-hover">Changes</button>
               {confirm === c.id ? (
                 <button type="button" disabled={busy} onClick={() => void restore(c.id)} className="rounded bg-ide-accent px-1 text-white">Yes, restore</button>

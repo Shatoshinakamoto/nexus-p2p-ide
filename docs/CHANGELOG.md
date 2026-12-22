@@ -3,6 +3,12 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-22 - Checkpoint labels in a narrow side bar
+### Fixed
+- Source Control > Checkpoints: a checkpoint's label has its own line. Beside the date and buttons it could shrink to
+  nothing, which also failed the UI smoke test on GitHub since the view was added
+  (`app/src/components/CheckpointsSection.tsx`).
+
 ## 2026-12-22 - Publish from the workspace (CSH-23 done)
 ### Added
 - Community hub > **Publish** (`app/src/components/PublishPanel.tsx`; shell `app/src-tauri/src/community_publish.rs`;
