@@ -111,6 +111,8 @@ Open **Agent chat** (the speech bubble). Pick a model, type your question, and p
 - **Rewind** on one of your prompts cuts the chat back to before it; files change only if you tick the box and type
   `rewind files`. **Fork** on an answer starts a new agent worktree with an excerpt you review first. See
   [features/rewind-and-fork.md](features/rewind-and-fork.md).
+- When you open another folder (or a fork), a message you had typed but not sent is not taken along. A bar above the
+  message box keeps it for you: **Put it in the message box** or **Discard**.
 
 ![Agent chat with a proposed change](images/agent-chat.png)
 

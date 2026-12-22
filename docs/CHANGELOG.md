@@ -2,6 +2,33 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-22 - Fixes from the third PC pass: window scroll bar, dark scroll bars, unsent text and forks
+
+### Fixed
+- The window no longer gets a scroll bar of its own. In Agent workspace the whole window could be scrolled by about
+  1,300 pixels, which left empty space below the status bar (PC check at 8e9cdf3). Hidden labels for screen readers
+  are positioned elements; inside a scrolling panel that was not itself positioned they were laid out against the
+  page, far below the window. A scrolling panel now holds what is positioned inside it (`app/src/styles.css`, base
+  layer), and the window itself cannot scroll. A new check walks every view and found the same fault in Extensions
+  (113 pixels) and, in a low window, in Routing pages (15 pixels), where the view had no scrolling of its own; the
+  side bar now scrolls such a view (`app/src/App.tsx`).
+- Scroll bars are dark. WebView2 drew a bright white scroll bar track in the side panel; the page now declares the
+  dark colour scheme, which also covers select lists and check boxes, and the scroll bar thumb has its own colour
+  token (`--color-ide-scroll`, 3.2:1 or more against the panels).
+- Agent chat: text typed but not sent is no longer carried into the chat of another folder. After **Fork** and
+  **Open the fork** the text sat in the new chat's message box (PC check SHP-PC-5). On every change of folder the box
+  is now emptied and the text is kept aside: a bar above the message box says so and offers **Put it in the message
+  box** and **Discard**. It is never sent by itself and never written to disk (`app/src/components/ChatView.tsx`).
+  See [features/rewind-and-fork.md](features/rewind-and-fork.md).
+- Tests: `core/tests/repo_memory.rs` no longer hands git a path in Windows' `\\?\` form (`git worktree add` refused
+  it there; the feature itself passed its PC check).
+
+### Added
+- `app/tests/ui-smoke.mjs`: for each of the 13 views at two window heights, the window must not be scrollable (also
+  not by a script) and the status bar must end at the window's edge, and a failure names the element that sticks out;
+  the page must declare the dark colour scheme and a scroll bar colour; unsent text must stay out of a fork's chat,
+  come back only on request and never be sent.
+
 ## 2026-12-22 - Public site: only real site changes are deployed
 
 ### Added

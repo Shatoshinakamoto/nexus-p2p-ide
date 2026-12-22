@@ -2,6 +2,16 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-22 — Unsent chat text was carried into another folder's chat (PC check SHP-PC-5)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none (first-party). CWE-449 (the interface does something other than what the person asked for); CWE-770 for the cap on the text that is kept.
+- **Severity:** no CVSS; low. Text typed for one folder's chat stayed in the message box when another folder was opened, including the worktree of a new fork, so one press of Enter would have sent it in a chat it was not written for. Nothing was sent by the app itself, and nothing left the computer without that key press. Found on the owner's PC at 8e9cdf3, before any release.
+- **Affected:** `app/src/components/ChatView.tsx` (webview only; no core or shell change), `app/tests/ui-smoke.mjs`. No dependency was added or changed, so no CVE lookup was needed.
+- **What changed:** on every real change of folder the message box is emptied. The unsent text is kept in the view's memory (at most 100,000 characters, the newest part beyond that), shown only as a character count in a bar above the message box, and put back as text when the person presses **Put it in the message box**, or dropped with **Discard**. Text already kept is not lost when the folder changes again.
+- **Why it is secure now:** a prompt reaches a model only from the chat the person typed it in or moved it to themselves. The kept text is never sent, never written to disk and never rendered as markup (it goes back as a textarea value; CWE-79 does not arise). The same pass also stopped the window from scrolling and made scroll bars dark; those two are display fixes with no security effect and are recorded in the changelog only.
+- **Accepted risk:** the kept text lives until it is put back, discarded or the app is closed; it is not tied to the folder it was typed in, so the person decides where it goes.
+- **Verification:** ui-smoke checks "SHP-9 unsent text is not carried into the fork's chat", "the kept text comes back only when asked" and "kept text can be discarded"; with the fix taken out the first of them fails (the text is in the fork's box). Run folder: see the changelog entry of the same day. The Windows window itself: PC recheck pending (SHP-PC-6).
+
 ## 2026-12-22 — Public site: deployments only for site changes (branch `site-live`), new workflow with a write token
 - **Type:** hardening
 - **CVE / CWE / advisory:** none. CWE-400 (deployment allowance used up by unrelated pushes), CWE-829 and CWE-78 (what may run with a write token), CWE-20 and CWE-22 (shape of the two inputs), CWE-345 (no rewrite of the published branch).

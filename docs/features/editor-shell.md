@@ -48,6 +48,15 @@ flowchart LR
 
 Relative paths always use `/`. The full folder path stays in Rust; the webview only learns the folder's name.
 
+**Window layout.** The shell fills the window and the window itself never scrolls: the title bar, the view rail, the
+side bar, the editor and the status bar keep their places, and each panel scrolls by itself. Three rules in
+`app/src/styles.css` and `app/src/App.tsx` keep that true for every view, old and new: the page cannot scroll
+(`html, body { overflow: hidden }`), every scrolling panel holds what is positioned inside it (hidden labels for screen
+readers are positioned elements and were once laid out against the page), and the side bar scrolls a view that has
+no scrolling of its own. The page declares the dark colour scheme, so the parts the browser draws itself (scroll
+bars, select lists, check boxes) are dark too; the scroll bar thumb uses the colour token `--color-ide-scroll`.
+ui-smoke walks all views at two window heights and fails when the window can be scrolled.
+
 ## 3. How it is secure
 
 Threat model (STRIDE, brief): the webview renders untrusted file contents (and later model output), so it is treated as

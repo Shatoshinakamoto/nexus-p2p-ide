@@ -68,6 +68,10 @@ branch, or the folder is not a Git repository.
    worktree on branch `agent/<name>` at the last commit, and saves one new chat in that worktree's history. Its first
    message is a fixed header ("Below is an excerpt of an earlier conversation, as text only. ...") and your text.
 4. **Open the fork** opens the worktree and shows that chat. Nothing is sent to a model until you write a prompt there.
+5. Text you had typed but not sent does not come along. On every change of folder the message box is emptied and the
+   text is kept in memory; a bar above the message box ("Text you had not sent in the folder before is kept") offers
+   **Put it in the message box** and **Discard**. The kept text stays until you choose, also when you change folder
+   again, and is gone when the app closes.
 
 ## 3. How it is secure
 
@@ -86,6 +90,7 @@ branch, or the folder is not a Git repository.
 | Secrets carried into the new chat | The excerpt passes the secret redactor before it is stored (best effort, by shape) | CWE-312, CWE-532 |
 | Markup in prompts, labels or file names | React renders them as text; the excerpt is a textarea value | CWE-79 |
 | A refused fork leaving things behind | Everything is checked before the worktree is made | CWE-459 |
+| Unsent text for one chat sent in another | A change of folder empties the message box; the text is kept in memory (100,000 characters at most), never sent or stored, and comes back only when the person asks | CWE-449, CWE-770 |
 
 No agent tool reaches these commands. Audit words: `chat-rewind rewound | rewound_with_files | undone | refused`,
 `chat-fork created | refused`. Following these standards does not make the product certified; that needs an assessment.
@@ -100,7 +105,8 @@ No agent tool reaches these commands. Audit words: `chat-rewind rewound | rewoun
    "before restore of ..." under Source Control › Checkpoints.
 3. **Put them back** (the bar above the message box) restores the removed messages. It does not change files.
 4. **Fork:** press **Fork** on an answer. Type an agent name, read and edit the excerpt, press **Create fork**, then
-   **Open the fork** or **Stay here**. Save or close changed files before you open it.
+   **Open the fork** or **Stay here**. Save or close changed files before you open it. If you had typed a message
+   without sending it, the fork's message box is empty and a bar offers the text back.
 
 ```rust
 use p2p_ide_core::rewind_fork::{self, FilesRequest, CONFIRM_WORDS};
@@ -135,6 +141,8 @@ needed (2026-12-22).
 * **Undo is for the session and one step deep:** the newest rewind only, lost when the app closes. It never changes files.
 * **A fork starts at the last commit.** Uncommitted changes and the files as they were at that answer are not carried.
   To fork from an older state, rewind with files first, commit, then fork.
+* **Unsent text is kept in memory only.** The text that was in the message box when the folder changed is offered back
+  until you take or discard it; it is lost when the app closes, and beyond 100,000 characters the oldest part goes.
 * **The excerpt is still untrusted text for the next model.** It can carry instructions an earlier answer contained. Read
   it before you create the fork; the header tells the model that no tool was run again.
 * **The new chat begins with a message of yours and no answer.** Your first prompt there follows it directly; a few

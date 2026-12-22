@@ -13,10 +13,19 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+/// A path as text for git's command line. On Windows `fs::canonicalize` gives the `\\?\` form, and git cannot make
+/// folders under a path written that way: `git worktree add` ended with "could not create leading directories" in
+/// the PC check of 2026-12-22. The plain form names the same folder; on other systems the text is unchanged.
+/// (The app itself never hands git such a path: `agent_worktrees.rs` strips the prefix the same way.)
+fn plain(p: &Path) -> String {
+    let s = p.to_str().unwrap();
+    s.strip_prefix(r"\\?\").unwrap_or(s).to_string()
+}
+
 fn git(dir: &Path, args: &[&str]) -> String {
     let o = Command::new("git")
         .arg("-C")
-        .arg(dir)
+        .arg(plain(dir))
         .args(["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false"])
         .args(args)
         .output()
@@ -64,7 +73,7 @@ fn every_worktree_of_a_repository_shares_one_note_store() {
     let wts = AgentWorktrees::open(&main_ws, &data).unwrap();
     let agent_dir = wts.folder_of(&wts.create("ann", None).unwrap().id).unwrap();
     let hand_dir = t.0.join("by-hand");
-    git(&main, &["worktree", "add", "-q", "-b", "side", hand_dir.to_str().unwrap()]);
+    git(&main, &["worktree", "add", "-q", "-b", "side", &plain(&hand_dir)]);
     let (agent_ws, hand_ws) = (Workspace::open(&agent_dir).unwrap(), Workspace::open(&hand_dir).unwrap());
 
     let scope = scope_of(&main_ws).unwrap();
