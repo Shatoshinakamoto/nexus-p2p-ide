@@ -1,0 +1,11 @@
+id: 2026-12-22_055950Z_community_ab12117
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 51.7
+commit: ab121174aedf5648af4fae8101de89cf05d01e8c
+machine: cloud

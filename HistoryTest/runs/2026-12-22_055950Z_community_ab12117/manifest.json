@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "6316f387cf0a912d277e89a402ce1819f0f4391a7c7bc64866384bb3d08adaa6",
+   "size": 1842
+  },
+  "command.txt": {
+   "sha256": "0b46c0b35d1c5eb4a6074eec2904e687024fa2eae83889b32c5dec44cd63eb2e",
+   "size": 89
+  },
+  "environment.md": {
+   "sha256": "a2081ea15ac25abc89574830ea42096521c8986af5e66fc727b31de379fdfe2b",
+   "size": 199
+  },
+  "logs/core-test.log": {
+   "sha256": "6482d798dd01ad332689de8b6a3181e3142552e272e3d964cfceef1fdcbbf051",
+   "size": 33805
+  },
+  "logs/output.log": {
+   "sha256": "27b6de36df9206343f5f8fb64adaa6608e72ea05ea359689d08096b4d966cf6c",
+   "size": 10190
+  },
+  "results/summary.txt": {
+   "sha256": "642c2ac0cc2c7de7ea28bc5980fa346e6d71810d6c49a5b353b673d886816943",
+   "size": 290
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e86184119c9d78f77e0d9178541e2e8c02794ae6e402a8bdbd652c72ef9aa2ae",
+  "run_id": "2026-12-22_041814Z_ide-app_3da371a"
+ },
+ "run": {
+  "area": "community",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "ab121174aedf5648af4fae8101de89cf05d01e8c",
+  "count_unit": "",
+  "date_utc": "2026-12-22T05:59:50Z",
+  "dirty": false,
+  "duration_s": 51.7,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_055950Z_community_ab12117",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {
+   "logs/core-test.log": {
+    "secret": 22
+   }
+  },
+  "requested_by": "Plan decentralized community sharing hub (CSH-23)",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "CSH-23 Community hub view: ci.yml replay (core, shell, webview, UI smoke)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
