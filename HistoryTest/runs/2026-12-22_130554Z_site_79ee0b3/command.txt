@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c set -e; node site/tools/build.mjs; node site/tools/check.mjs; node site/tools/check-ecosystem.mjs --site ide; node --test site/tools/site-live.test.mjs; python3 scripts/mend_conflicts.py --check; python3 scripts/universal_roadmap_inventory.py --check; python3 scripts/test_universal_roadmap_inventory.py

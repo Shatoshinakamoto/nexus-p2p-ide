@@ -2,6 +2,20 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-22 - Site credits: FocusQueue has no licence; ideas plan refreshed (FQK)
+
+### Fixed
+- `site/tools/build.mjs` and the generated `site/credits/index.html`: FocusQueue was listed in a shared row under
+  "Various / MIT". It now has a row of its own that says "No licence published" and "ideas only", as `CREDITS.md`
+  already did. FocusQueue has no licence and none of its code was copied.
+
+### Changed
+- [Plan](roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md), the same text as the master copy in nexus-engine: row FQK-1
+  part (b) is recorded as done, the draft letter wording follows, and new open decision 11 asks the owner for a
+  licence route for any code derived from Kairos-IDE. No `LICENSE` or `NOTICE` file changed.
+- Run: [site and docs checks](../HistoryTest/runs/2026-12-22_130554Z_site_79ee0b3/RUN.md) (site build, site
+  check, ecosystem check, 8 workflow tests, mender check, roadmap inventory check and its 4 tests: all pass).
+
 ## 2026-12-22 - Public site: only real site changes are deployed
 
 ### Added

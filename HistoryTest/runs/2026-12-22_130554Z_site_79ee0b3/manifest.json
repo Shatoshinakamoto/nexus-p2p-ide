@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "aa033c7fcf67d1a2fdf9db7ddb24ea2e673b29fd38122a4b4b5b2fd0e7e93a44",
+   "size": 2225
+  },
+  "command.txt": {
+   "sha256": "1618dacf05aaf3bcd3fa80a4cffeaee64b07dff5d5be67ea7163192366333fb3",
+   "size": 375
+  },
+  "environment.md": {
+   "sha256": "0811b7855c702c13ea377f0c29a19eead2792e421d4824d9c8c2e09ab7328767",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "60e92a2caf04db37b8cf0b99ebda9898d8883e65be3072681bb3c4910068f588",
+   "size": 1985
+  },
+  "results/summary.txt": {
+   "sha256": "2f52860c4c858c56a2115e6c951bfbfe367cde6d3420e3f3be461265bbe19e1b",
+   "size": 244
+  }
+ },
+ "previous": {
+  "manifest_sha256": "6ddcdcf812a45cc1a2e2b61cc0db0cd507b8e284d3a013da3122599bb34c2e6f",
+  "run_id": "2026-12-22_121201Z_tools-mender_3f9d90a"
+ },
+ "run": {
+  "area": "site",
+  "branch_or_pr": "claude/project-thread-s298rl",
+  "collected_utc": "",
+  "commit": "79ee0b39b17e4058de6d72667396a593b9419402",
+  "count_unit": "tests",
+  "date_utc": "2026-12-22T13:05:54Z",
+  "dirty": true,
+  "duration_s": 1.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_130554Z_site_79ee0b3",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": 4,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "thread: Bring FocusQueue and Kairos IDE ideas in",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Site and docs checks after the FocusQueue credits row fix and the FQK plan refresh",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
