@@ -2,6 +2,30 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-22 - Public site: linked with the other NEXUS sites from one checked list
+
+### Added
+- One list of the public NEXUS sites, `site/tools/ecosystem.json`, read by `site/tools/ecosystem.mjs`. The same
+  files are kept in the four repositories that publish a site. The builder writes from it: a project bar under the
+  page header, the "NEXUS projects" row of the footer, the project cards and table on the home page and the
+  repository table on the credits page. Docs: [files/site-ecosystem.md](files/site-ecosystem.md).
+- `site/tools/check-ecosystem.mjs` and the same rules inside `site/tools/check.mjs`: this site keeps the pages it
+  promises to the other sites, links only to pages they promise, and links to no repository outside a public
+  allow-list. `--live` asks the other sites over HTTPS. Docs:
+  [commands/site-check-ecosystem.md](commands/site-check-ecosystem.md).
+- [configuration/site-vercel.md](configuration/site-vercel.md): every key of `site/vercel.json`.
+
+### Changed
+- `site/vercel.json`: Vercel deploys only `main` and branches named `site-preview/...`, and skips a deployment
+  when nothing under `site/` changed. On 2026-12-22 the four site projects had made 76 deployments in 24 hours,
+  against an account limit of 100 a day.
+- Site rebuilt (8 pages).
+
+### Fixed
+- Phone layout: wide tables and code blocks scroll inside their own box instead of widening the page.
+
+### Removed
+- The hand-written project lists on the home page, the credits page and in the footer.
 ## 2026-12-22 - LTX concepts plan and conflict mender (LTX-X1, LTX-I1)
 ### Added
 - `docs/roadmap/LTX-CONCEPTS-PLAN.md`: copy of the nexus-engine plan with the ideas taken from LTX Desktop, the

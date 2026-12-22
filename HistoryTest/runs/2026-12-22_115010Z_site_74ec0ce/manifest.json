@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "51067282ae870d8a392405925869f50b85f94005f9074e9df129bf42893e71b9",
+   "size": 1498
+  },
+  "command.txt": {
+   "sha256": "a6e1e0c0c46b72723e5aa892826ac552c73bf73d68bb70cd9b135f4f50bee14b",
+   "size": 147
+  },
+  "environment.md": {
+   "sha256": "fcb06e3ea704dcae3786086cacd7ef176aed8bdf6e640cd143353cb0d9b8aa6e",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "6810e0e7f9d90023f51e569b1532243d277f271abb0d3794daf8e871d9c8231f",
+   "size": 157
+  },
+  "results/summary.txt": {
+   "sha256": "aefcc5800ac06fbb9ea657727ceaa60f9e97140675ee5dd697c271c5e70bbd1a",
+   "size": 284
+  }
+ },
+ "previous": {
+  "manifest_sha256": "8a246a5677f2563072e5163ad9c6759af9bb777105f72e74ce1e44668cf7771f",
+  "run_id": "2026-12-22_114128Z_tools-mender_00bab48"
+ },
+ "run": {
+  "area": "site",
+  "branch_or_pr": "PR-50",
+  "collected_utc": "",
+  "commit": "74ec0ce39f9def799e2e7ab2a9cc20fe9900798f",
+  "count_unit": "",
+  "date_utc": "2026-12-22T11:50:10Z",
+  "dirty": false,
+  "duration_s": 0.1,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_115010Z_site_74ec0ce",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Site checks after merging main into the site branch",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

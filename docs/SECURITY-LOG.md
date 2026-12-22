@@ -2,6 +2,15 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-22 — Public site: one validated list of sister sites, a public allow-list for repository links, fewer deployments
+- **Type:** hardening
+- **CVE / CWE / advisory:** none. CWE-200 (links to non-public repositories), CWE-601 and CWE-918 (hosts on a fixed allow-list; the live check follows no redirect), CWE-183 (allow-list instead of deny-list), CWE-20 (strict manifest validation), CWE-79 (values escaped on output), CWE-400 (deployment allowance, request caps).
+- **Severity:** not scored. No known exploit.
+- **Affected:** `site/tools/{ecosystem.mjs,ecosystem.json,check-ecosystem.mjs,check.mjs,build.mjs}`, `site/vercel.json`, `site/assets/site.css`, the generated pages. No new third-party dependencies, so no CVE lookup was needed.
+- **What changed:** every link between the NEXUS sites is written from `site/tools/ecosystem.json`, which is validated before use (https only, host on a fixed list, repository on a public allow-list, relative paths without `..`, unknown keys refused, 64 KB cap). `check.mjs` now fails on a link to a page a sister site does not promise and on a link to any repository of the project account that is not on the allow-list. `vercel.json` deploys only `main` and `site-preview/...` branches and skips deployments that change nothing under `site/`.
+- **Why it is secure now:** repository links are denied by default (NIST AC-3); the manifest is the single checked input for cross-site links (NIST SI-10); unfinished work branches no longer get a public preview copy and cannot use up the deployment allowance that a security fix would need (NIST SC-5). No control was removed: the Content-Security-Policy and the other headers are unchanged.
+- **Accepted risk:** the three shared files are copies in four repositories and can drift; the command page gives the checksum comparison. Whether a deployment skipped by `ignoreCommand` counts toward Vercel's daily limit is not documented; the branch rule does not depend on it.
+- **Verification:** `node site/tools/build.mjs` (8 pages), `node site/tools/check.mjs` (no problems), `node site/tools/check-ecosystem.mjs --site ide` (0 problems); the visuals page opened in headless Chromium at 1366 and 390 pixels wide (60 of 60 visuals draw and answer every stage button).
 ## 2026-12-22 — Conflict markers can no longer reach main unnoticed; log merges are mended, not hand-edited (plan LTX-X1)
 - **Type:** hardening (repository tooling)
 - **CVE / CWE / advisory:** none. CWE-78 / CWE-88 (commands built from file names), CWE-22 / CWE-59 (paths and links from the index), CWE-367 (file swapped during the write), CWE-400 (oversized input), CWE-150 (control characters in output).
