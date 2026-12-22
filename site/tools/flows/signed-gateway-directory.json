@@ -1,0 +1,44 @@
+{
+  "id": "signed-gateway-directory",
+  "order": 11,
+  "title": "Public gateway entries are signature-checked before you see them",
+  "summary": "A directory is a server that lists public gateways. The app reads the directories you add, checks the signature on every entry, and shows only entries that pass. The entries are signed, each by its own gateway; the directory's list as a whole is not.",
+  "cat": "gateway",
+  "status": "opt-in",
+  "statusNote": "The app ships with no directory. Nothing is fetched until you add a directory address under Public gateways in the Gateways view and press Refresh list.",
+  "zones": ["App window", "Rust core", "Back in the app"],
+  "stages": [
+    {
+      "node": "Directory address",
+      "title": "You add a directory and refresh",
+      "body": "You type the address of a directory you want to use and press Refresh list. Up to 8 can be saved. It must be an https address. This computer's own address or a private network number, such as 192.168.1.2, is refused.",
+      "kind": "input",
+      "path": "app/src/components/PublicGateways.tsx",
+      "symbols": ["directoriesSet", "saveDirs", "refresh"]
+    },
+    {
+      "node": "Fetch",
+      "title": "Rust fetches the entries",
+      "body": "Rust asks each directory for its entries. It connects only to public IPv4 addresses, follows no redirects and sends no key. An answer over 2 MiB or with more than 500 entries is not used.",
+      "kind": "check",
+      "path": "core/src/discovery.rs",
+      "symbols": ["list_public", "PublicOnly", "MAX_ADVERTS", "MAX_LIST_BYTES"]
+    },
+    {
+      "node": "Signature check",
+      "title": "Every entry must pass its signature check",
+      "body": "Each entry carries a digital signature (Ed25519), made with the gateway's own secret key. Rust checks it, and checks that the gateway's id belongs to that key. Changed or expired entries are left out. A valid signature shows which key signed the entry, not that the gateway is trustworthy.",
+      "kind": "refuse",
+      "path": "core/src/discovery.rs",
+      "symbols": ["verify_advert", "SIG_PREFIX", "AD_MAX_LIFETIME"]
+    },
+    {
+      "node": "Gateway list",
+      "title": "You see the entries that passed",
+      "body": "Before the list appears, Rust sends a short request to listed gateways, 100 at most, to time the response. The list shows that time, region, models, how to get a key, and what the operator says about logging prompts. Skipped entries are counted with the reason. Add sends only the entry's id to Rust, which uses the address from the entry it checked.",
+      "kind": "show",
+      "path": "app/src/components/PublicGateways.tsx",
+      "symbols": ["PublicGateways", "gatewayAddPublic", "skipped"]
+    }
+  ]
+}

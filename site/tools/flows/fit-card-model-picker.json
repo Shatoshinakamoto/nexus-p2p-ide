@@ -1,0 +1,44 @@
+{
+  "id": "fit-card-model-picker",
+  "order": 35,
+  "title": "Does the model fit in this computer's memory?",
+  "summary": "When NEXUS Runtime on this computer is your active gateway, the chat can show if the chosen model fits in memory. The IDE does not rank models, by speed or by memory.",
+  "cat": "gateway",
+  "status": "opt-in",
+  "statusNote": "The label needs NEXUS Runtime on this computer as the active gateway, started with NEXUS_FIT_ROUTE=1. The model picker itself needs no switch.",
+  "zones": ["Chat panel", "Rust core", "Back in the chat panel"],
+  "stages": [
+    {
+      "node": "Model picker",
+      "title": "You pick a model from the gateway's list",
+      "body": "The picker in Agent chat shows the models that your active gateway reports, in order of name. The first model in the list is selected until you pick another one. The order says nothing about speed or memory.",
+      "kind": "input",
+      "path": "app/src/components/ChatView.tsx",
+      "symbols": ["gatewayCheck", "setModels", "setModel"]
+    },
+    {
+      "node": "Address check",
+      "title": "Only a program on this computer is asked",
+      "body": "The IDE asks for a memory estimate only when the active gateway's address is http://127.0.0.1 plus a port. That address means this computer. For any other gateway no such request is sent and no label is shown.",
+      "kind": "check",
+      "path": "core/src/client.rs",
+      "symbols": ["nexus_fit", "is_engine_url"]
+    },
+    {
+      "node": "Answer check",
+      "title": "Only an answer of the expected form is used",
+      "body": "NEXUS Runtime works out the memory the model needs and the memory that is free. The IDE accepts one of three verdicts (fits, tight or will not fit) and whole numbers within limits. An answer of any other form is dropped, and then there is no label.",
+      "kind": "check",
+      "path": "core/src/context.rs",
+      "symbols": ["parse_fit", "Fit", "MAX_FIT_CTX"]
+    },
+    {
+      "node": "Fit label",
+      "title": "A short label appears beside the picker",
+      "body": "The label says fits, tight or won't fit. Point at it to see the memory needed and the memory free. It is a prediction for that moment and for the engine's default chat length, not a test. A longer chat can need more. It is advice only: you can still send a message to a model that is marked won't fit.",
+      "kind": "show",
+      "path": "app/src/components/ContextRing.tsx",
+      "symbols": ["FIT_WORDS", "fitText"]
+    }
+  ]
+}

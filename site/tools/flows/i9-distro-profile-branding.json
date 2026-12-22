@@ -1,0 +1,44 @@
+{
+  "id": "i9-distro-profile-branding",
+  "order": 24,
+  "title": "A build can bring its own name, links and gateway list",
+  "summary": "A team can build this app with one filled-in profile file. It holds a name, a few links, and a preset with gateways, routing choices and extension ids. It does not change the app's look, title or safety settings, and it has no field for a key.",
+  "cat": "gateway",
+  "status": "opt-in",
+  "statusNote": "Set when the app is built: fill in app/src-tauri/profile/profile.json. The file in this repository is empty, so the public build shows no preset.",
+  "zones": ["Before the build", "Rust side of the app", "App window"],
+  "stages": [
+    {
+      "node": "Profile file",
+      "title": "The builder fills in one file",
+      "body": "Before building, a team can replace profile.json with its own version. It can hold a name, up to 8 links and a settings preset. The file here has an empty name, no preset and no links.",
+      "kind": "input",
+      "path": "app/src-tauri/profile/profile.json",
+      "symbols": ["schema", "name", "settings", "links"]
+    },
+    {
+      "node": "Built in",
+      "title": "The file becomes part of the program",
+      "body": "The file is copied into the program when it is built, so changing it later takes a new build. When you open the Gateways view, the app reads this copy. An empty profile shows nothing.",
+      "kind": "store",
+      "path": "app/src-tauri/src/settings_io.rs",
+      "symbols": ["PROFILE", "profile_get", "ProfileView"]
+    },
+    {
+      "node": "Profile check",
+      "title": "Rust checks the profile before use",
+      "body": "Unknown fields, a file over 300 KiB, or more than 8 links make the whole profile invalid. Links must be https, except to this computer. The preset gets the same checks as a settings file you import. If any check fails, an error is shown and nothing is used.",
+      "kind": "refuse",
+      "path": "core/src/profile.rs",
+      "symbols": ["parse", "check_link_url", "MAX_PROFILE", "MAX_LINKS"]
+    },
+    {
+      "node": "This build",
+      "title": "You decide whether to use the preset",
+      "body": "Move settings shows the build's name and its links as text to copy. If there is a preset, the button Use this build's preset opens a preview that lists new gateways by name. Only Apply adds them, with their routing choices and without keys. Extensions are only listed, for you to install yourself.",
+      "kind": "ask",
+      "path": "app/src/components/SettingsMove.tsx",
+      "symbols": ["SettingsMove", "profile", "settingsImportApply"]
+    }
+  ]
+}

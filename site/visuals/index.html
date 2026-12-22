@@ -36,7 +36,7 @@
 <div class="callout callout-note"><p class="callout-title">What a visual shows, and what it does not</p><p>A visual marked <strong>On by default</strong>, <strong>Off until you switch it on</strong> or <strong>Experimental</strong> was written from the code: the site build refuses it when a file or name it cites is not in the repository. A visual marked <strong>Not checked against the code</strong> is an older illustration that is being rewritten or removed. No visual shows a measurement.</p></div>
 <div class="viz-toolbar" role="region" aria-label="Filter the visuals">
   <div class="viz-filter-group">
-    <button type="button" class="viz-filter-btn" data-viz-filter="all" aria-pressed="true">All (60)</button>
+    <button type="button" class="viz-filter-btn" data-viz-filter="all" aria-pressed="true">All (58)</button>
     <button type="button" class="viz-filter-btn" data-viz-filter="editor" aria-pressed="false">Editor &amp; Workspace</button>
     <button type="button" class="viz-filter-btn" data-viz-filter="security" aria-pressed="false">Security &amp; Confinement</button>
     <button type="button" class="viz-filter-btn" data-viz-filter="sandbox" aria-pressed="false">Sandboxes &amp; Runners</button>
@@ -44,8 +44,8 @@
     <button type="button" class="viz-filter-btn" data-viz-filter="extensions" aria-pressed="false">Extensions &amp; Profiles</button>
   </div>
   <div class="viz-search-wrap">
-    <input type="search" class="viz-search-input" data-viz-search placeholder="Filter 60 visuals (for example: keychain, sandbox)" aria-label="Filter the visuals">
-    <span class="viz-count-badge" data-viz-count>60 / 60 visuals</span>
+    <input type="search" class="viz-search-input" data-viz-search placeholder="Filter 58 visuals (for example: keychain, sandbox)" aria-label="Filter the visuals">
+    <span class="viz-count-badge" data-viz-count>58 / 58 visuals</span>
   </div>
 </div>
 
@@ -73,98 +73,114 @@
   </ol>
 </section>
 
-<section class="viz-panel" id="flow-ecosystem" data-viz-flow="ecosystem" data-viz-cat="gateway" data-viz-legacy>
-  <div class="viz-head"><h2>2. Full NEXUS Ecosystem Routing &amp; MCP-NX Tools (HX-12 / HX-17)</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Follow a prompt from NEXUS P2P IDE or the VS Code extension through a NEXUS P2P Network gateway to NEXUS Engine, returning served-engine attribution and approved MCP-NX tool calls.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="IDE / VS Code Client" data-zone-b="P2P Gateway &amp; Engine" data-zone-c="Attribution &amp; Review">
-    <li class="viz-step" data-node="IDE / VS Code Prompt">
-      <h3 class="viz-step-title">1. IDE Chat &amp; Engine Routing</h3>
-      <p>You send a prompt from Agent Chat or the VS Code companion extension. The IDE attaches your selected gateway, SPDX licence policy, and target model profile.</p>
+<section class="viz-panel" id="flow-ecosystem" data-viz-flow="ecosystem" data-viz-cat="gateway">
+  <div class="viz-head"><h2>2. From your prompt to a gateway or local engine, and back</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Off until you switch it on</span></span></div>
+  <p>The chat sends your message to the gateway or engine you made active. If you switch it on, the model may also ask to use read-only tools of NEXUS Proxy, a program from NEXUS Engine that runs on your computer. The chat then shows which kind of engine answered, if the gateway says so.</p>
+  <p class="viz-status-note">Chat needs a gateway or engine you add in the Gateways view. NEXUS tools stay off until you press the NEXUS button in the chat, and they need NEXUS Proxy started with NEXUS_MCP_NX=1.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="App window" data-zone-b="Rust side of the app" data-zone-c="Back in the chat">
+    <li class="viz-step" data-node="Agent chat" data-kind="input">
+      <h3 class="viz-step-title">1. You send a message <span class="viz-kind viz-kind-input">You do this</span></h3>
+      <p>You write in Agent chat and pick a model. With a folder open and Tools on, the message starts a turn in which the model can use tools. Without them it is a plain chat. The window itself does not contact the gateway; it hands the message to Rust.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/ChatView.tsx" rel="noopener"><code>app/src/components/ChatView.tsx</code></a> · <code>agentSend</code>, <code>chatSend</code>, <code>nexusTools</code></p>
     </li>
-    <li class="viz-step" data-node="P2P Gateway Dispatch">
-      <h3 class="viz-step-title">2. Gateway &amp; NEXUS Engine Dispatch</h3>
-      <p>The NEXUS P2P Network gateway authenticates your bearer token, enforces trust-tier rules, and routes inference to local NEXUS Engine or a verified peer.</p>
+    <li class="viz-step" data-node="Pick the target" data-kind="send">
+      <h3 class="viz-step-title">2. Rust looks up your active gateway <span class="viz-kind viz-kind-send">Sends</span></h3>
+      <p>Rust takes the entry you made active. A gateway on another computer is called over https with its key or an account token. NEXUS Engine on this computer is called at 127.0.0.1, an address that stays on your machine, without a key.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/net.rs" rel="noopener"><code>app/src-tauri/src/net.rs</code></a> · <code>active_gateway</code>, <code>client_for</code></p>
     </li>
-    <li class="viz-step" data-node="MCP-NX Read Gate">
-      <h3 class="viz-step-title">3. Read-Only MCP-NX Tools &amp; NXDB</h3>
-      <p>When enabled, the agent requests read-only MCP-NX / NXDB lookups through a mandatory per-call approval card before inspecting runtime or knowledge partitions.</p>
+    <li class="viz-step" data-node="NEXUS tool card" data-kind="ask">
+      <h3 class="viz-step-title">3. Each NEXUS tool call waits for your answer <span class="viz-kind viz-kind-ask">Asks you first</span></h3>
+      <p>With the NEXUS button on, Rust offers the model only tools that NEXUS Proxy lists as read-only, at most 24. Each call shows a card with the tool&#39;s name and the start of its inputs. It runs only after you allow it. No answer within five minutes counts as no. The result goes to the model, so also to the gateway or engine you use.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/agent.rs" rel="noopener"><code>app/src-tauri/src/agent.rs</code></a> · <code>ask_person</code>, <code>nexus_tools</code>, <code>agent_defs</code>, <code>execute_on</code></p>
     </li>
-    <li class="viz-step" data-node="Served-Engine Badge">
-      <h3 class="viz-step-title">4. Attribution Badge &amp; Diff Review</h3>
-      <p>Every streamed reply carries served_model_engine provenance and proposed code edits land in the Monaco diff queue rather than touching disk directly.</p>
-    </li>
-  </ol>
-</section>
-
-<section class="viz-panel" id="flow-extensions" data-viz-flow="extensions" data-viz-cat="extensions" data-viz-legacy>
-  <div class="viz-head"><h2>3. Open VSX Extension Verification Pipeline (I6)</h2><span class="viz-head-pills"><span class="viz-cat-pill">Extensions &amp; Profiles</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Inspect how NEXUS P2P IDE installs and isolates VS Code-compatible extensions with zero Microsoft telemetry.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="Open Registry" data-zone-b="Rust Integrity Gate" data-zone-c="Isolated Runtime">
-    <li class="viz-step" data-node="Eclipse Open VSX">
-      <h3 class="viz-step-title">1. Open VSX Registry Lookup</h3>
-      <p>NEXUS P2P IDE queries strictly the open-source Eclipse Open VSX registry over HTTPS and never contacts proprietary marketplace telemetry endpoints.</p>
-    </li>
-    <li class="viz-step" data-node="VSIX Size &amp; Schema">
-      <h3 class="viz-step-title">2. Archive Size &amp; Manifest Check</h3>
-      <p>Before buffering or extracting, Rust core validates content-length caps, zip-slip path rules, and package.json contribution point schemas.</p>
-    </li>
-    <li class="viz-step" data-node="SHA-256 &amp; Signature">
-      <h3 class="viz-step-title">3. Cryptographic Digest Verification</h3>
-      <p>Computes the VSIX SHA-256 digest and publisher signature against the signed registry metadata; mismatches abort installation fail-closed.</p>
-    </li>
-    <li class="viz-step" data-node="Node Ext Host">
-      <h3 class="viz-step-title">4. Isolated Node Extension Host</h3>
-      <p>Verified extensions execute inside a separate Node extension host process without direct access to Tauri privileged commands or OS keychain secrets.</p>
+    <li class="viz-step" data-node="Served by" data-kind="show">
+      <h3 class="viz-step-title">4. The chat shows what kind of engine answered <span class="viz-kind viz-kind-show">Shows</span></h3>
+      <p>If the gateway names the engine kind at the end of an answer, the chat shows it: Ollama, NEXUS Proxy or NEXUS Runtime. This is what the gateway reports; the app cannot check it. If the gateway sends nothing, or a name the app does not know, nothing is shown.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/ipc.ts" rel="noopener"><code>app/src/ipc.ts</code></a> · <code>servedText</code>, <code>ENGINE_WORDS</code></p>
     </li>
   </ol>
 </section>
 
-<section class="viz-panel" id="flow-profiles" data-viz-flow="profiles" data-viz-cat="extensions" data-viz-legacy>
-  <div class="viz-head"><h2>4. Distribution Profiles, ADE Boards &amp; NXE Share Codes (I9 / G-20 / HX-16)</h2><span class="viz-head-pills"><span class="viz-cat-pill">Extensions &amp; Profiles</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Explore how downstream distributions customize NEXUS P2P IDE, coordinate tasks on ADE boards, and share non-secret settings securely.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="Profile Manifest" data-zone-b="Workspace Coordination" data-zone-c="Encrypted Share">
-    <li class="viz-step" data-node="Distro Profile JSON">
-      <h3 class="viz-step-title">1. Typed Distribution Profile</h3>
-      <p>Downstream builds load a schema-validated distribution profile setting default gateways, branding, and locked safety policies without forking core/.</p>
+<section class="viz-panel" id="flow-extensions" data-viz-flow="extensions" data-viz-cat="extensions">
+  <div class="viz-head"><h2>3. Installing an extension, from search to use</h2><span class="viz-head-pills"><span class="viz-cat-pill">Extensions &amp; Profiles</span><span class="chip chip-real">On by default</span></span></div>
+  <p>You can add VS Code extensions from Open VSX, an open registry. The core checks each download. What an extension may do then depends on its kind: files only, code in a web worker, or Node code in a folder you trust.</p>
+  <p class="viz-status-note">The Extensions view needs no switch. Nothing is installed until you press Install or pick a file. A file from your disk skips the Open VSX checks. Node extensions also need a folder you trust and a separate start.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="App window" data-zone-b="Rust core" data-zone-c="Editor in the app">
+    <li class="viz-step" data-node="Install button" data-kind="input">
+      <h3 class="viz-step-title">1. You search and press Install <span class="viz-kind viz-kind-input">You do this</span></h3>
+      <p>You search by text or category and can open the details of a result first. Installing starts only with your click. The names and descriptions come from the registry and are shown as plain text.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/ExtensionsView.tsx" rel="noopener"><code>app/src/components/ExtensionsView.tsx</code></a> · <code>runSearch</code>, <code>showDetail</code>, <code>extInstall</code></p>
     </li>
-    <li class="viz-step" data-node="ADE Kanban Board">
-      <h3 class="viz-step-title">2. ADE Workspace Task Board</h3>
-      <p>Synchronizes engineering tasks using the shared NEXUS Engine Desktop Develop record format; agents can request review but cannot mark cards done.</p>
+    <li class="viz-step" data-node="Download check" data-kind="check">
+      <h3 class="viz-step-title">2. The core checks the download <span class="viz-kind viz-kind-check">Checks</span></h3>
+      <p>The package must match the SHA-256 value (a file fingerprint) that Open VSX publishes, and its signature must be valid. If a check fails, nothing is installed. The checks show that the file is the published one, not that the extension is harmless.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/extensions.rs" rel="noopener"><code>core/src/extensions.rs</code></a> · <code>install</code>, <code>verify_signature</code></p>
     </li>
-    <li class="viz-step" data-node="Memory Snapshot">
-      <h3 class="viz-step-title">3. Deterministic Project Memory</h3>
-      <p>Loads user-audited project memory snapshots across sessions while fencing untrusted repo instructions against silent prompt injection.</p>
+    <li class="viz-step" data-node="Three kinds" data-kind="check">
+      <h3 class="viz-step-title">3. The package file decides the kind <span class="viz-kind viz-kind-check">Checks</span></h3>
+      <p>The core reads package.json. Without code it is declarative: themes, language colours or snippets. With a browser entry it is a web extension. With only a main entry it is a Node extension. One with code that asks for unstable VS Code functions is refused.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/extensions.rs" rel="noopener"><code>core/src/extensions.rs</code></a> · <code>kind_of</code>, <code>Kind</code>, <code>ProposedApi</code></p>
     </li>
-    <li class="viz-step" data-node="NXE Share Envelope">
-      <h3 class="viz-step-title">4. NXE Non-Secret Share Code</h3>
-      <p>Packages non-secret gateway URLs and preferences into an HKDF-authenticated NXE share code while keeping OS keychain credentials strictly local.</p>
+    <li class="viz-step" data-node="In the editor" data-kind="run">
+      <h3 class="viz-step-title">4. The editor loads it by kind <span class="viz-kind viz-kind-run">Runs</span></h3>
+      <p>Declarative extensions only hand over files. Web extensions share one web worker, a separate part of the app. They can read and change files open in the editor, and reach other files while the server for Node extensions runs. Internet is off until you allow it for one of them, but another could misuse that. Node extensions start separately.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/extensions.ts" rel="noopener"><code>app/src/extensions.ts</code></a> · <code>syncExtensions</code>, <code>registerOne</code>, <code>browserEntry</code></p>
     </li>
   </ol>
 </section>
 
-<section class="viz-panel" id="flow-monaco-tabs-dirty-state" data-viz-flow="monaco-tabs-dirty-state" data-viz-cat="editor" data-viz-legacy>
-  <div class="viz-head"><h2>5. Monaco Multi-Tab &amp; Stale-Disk Guard</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Tracks dirty buffers and refuses silent overwrite if disk mtime/hash changed.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="Monaco Workbench" data-zone-b="Confined Rust FS / AST" data-zone-c="Atomic Workspace State">
-    <li class="viz-step" data-node="Monaco Buffer / UI">
-      <h3 class="viz-step-title">1. Monaco Buffer / UI (Monaco Multi-Tab &amp;)</h3>
-      <p>Tracks dirty buffers and refuses silent overwrite if disk mtime/hash changed. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+<section class="viz-panel" id="flow-profiles" data-viz-flow="profiles" data-viz-cat="extensions">
+  <div class="viz-head"><h2>4. Bring a saved setup to this computer</h2><span class="viz-head-pills"><span class="viz-cat-pill">Extensions &amp; Profiles</span><span class="chip chip-real">On by default</span></span></div>
+  <p>A setup is a list of gateways, routing choices and extension names. It can come from a file, a share code or a preset inside a custom build. All three get the same checks and the same preview. A setup has no field for a key.</p>
+  <p class="viz-status-note">Move settings in the Gateways view needs no switch. Share codes work only if the owner of your gateway has switched settings shares on. The public build has no preset.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="App window" data-zone-b="Rust core" data-zone-c="Saved on this computer">
+    <li class="viz-step" data-node="Move settings" data-kind="input">
+      <h3 class="viz-step-title">1. You choose where the setup comes from <span class="viz-kind viz-kind-input">You do this</span></h3>
+      <p>In Move settings you pick a settings file or type a share code that someone gave you. A team can also build its own copy of the IDE with a preset inside, called a profile. Such a build shows one more button here.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/SettingsMove.tsx" rel="noopener"><code>app/src/components/SettingsMove.tsx</code></a> · <code>settingsImportPreview</code>, <code>settingsShareOpen</code>, <code>profileGet</code></p>
     </li>
-    <li class="viz-step" data-node="Path &amp; Size Guard">
-      <h3 class="viz-step-title">2. Path &amp; Size Guard Confinement</h3>
-      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/fs.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    <li class="viz-step" data-node="Strict check" data-kind="refuse">
+      <h3 class="viz-step-title">2. The core checks every entry <span class="viz-kind viz-kind-refuse">Refuses</span></h3>
+      <p>The setup may be at most 256 KiB, and an unknown field is refused. Gateway addresses must use https, except for a gateway on your own computer. There is no field for a key or an account, so a file that carries one is refused.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/settings_io.rs" rel="noopener"><code>core/src/settings_io.rs</code></a> · <code>parse</code>, <code>Bundle</code>, <code>GatewayEntry</code>, <code>MAX_BUNDLE</code></p>
     </li>
-    <li class="viz-step" data-node="SHA-256 / AST Engine">
-      <h3 class="viz-step-title">3. SHA-256 / AST Engine Verification</h3>
-      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    <li class="viz-step" data-node="Preview" data-kind="show">
+      <h3 class="viz-step-title">3. You see what would change <span class="viz-kind viz-kind-show">Shows</span></h3>
+      <p>The preview lists the gateways that would be added, the ones you already have, and the extensions not installed here from Open VSX. Nothing on this computer has changed yet, and you can cancel. Opening a share code already uses it. A code made in the IDE works only once, even if you cancel here.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/settings_io.rs" rel="noopener"><code>core/src/settings_io.rs</code></a> · <code>preview</code>, <code>Preview</code></p>
     </li>
-    <li class="viz-step" data-node="Atomic View Commit">
-      <h3 class="viz-step-title">4. Atomic View Commit &amp; Audit</h3>
-      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#5/60).</p>
+    <li class="viz-step" data-node="Apply" data-kind="store">
+      <h3 class="viz-step-title">4. Apply adds the gateways without keys <span class="viz-kind viz-kind-store">Stores</span></h3>
+      <p>After you press Apply, the core saves the new gateways and their routing choices. They have no key; you add one or link an account later. Gateways you already have stay as they are. Extensions are only listed, so you install them yourself.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/settings_io.rs" rel="noopener"><code>core/src/settings_io.rs</code></a> · <code>apply</code>, <code>GatewayStore</code>, <code>RoutingStore</code></p>
+    </li>
+  </ol>
+</section>
+
+<section class="viz-panel" id="flow-monaco-tabs-dirty-state" data-viz-flow="monaco-tabs-dirty-state" data-viz-cat="editor">
+  <div class="viz-head"><h2>5. A save first checks that the file did not change on disk</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-real">On by default</span></span></div>
+  <p>Each open file has its own tab, and a dot shows that it has unsaved text. When you save, the Rust core first checks that the file on disk is still the one you opened. If it is not, nothing is written and the editor tells you.</p>
+  <p class="viz-status-note">Tabs and the save check are part of the editor and need no switch. The disk is not watched: a change made by another program is noticed when you save.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="App window" data-zone-b="Rust core and your disk" data-zone-c="Back in the app">
+    <li class="viz-step" data-node="Editor tab" data-kind="input">
+      <h3 class="viz-step-title">1. Each tab knows what you have not saved <span class="viz-kind viz-kind-input">You do this</span></h3>
+      <p>A tab keeps the version code the file had when it was opened or last saved. As you type, a dot marks the tab as unsaved. Closing an unsaved tab needs a second click. The Open folder button and closing the app do not ask: unsaved text is lost.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/Editor.tsx" rel="noopener"><code>app/src/components/Editor.tsx</code></a> · <code>trackDirty</code>, <code>savedAlt</code>, <code>close</code>, <code>reset</code></p>
+    </li>
+    <li class="viz-step" data-node="Version check" data-kind="refuse">
+      <h3 class="viz-step-title">2. The core compares before it writes <span class="viz-kind viz-kind-refuse">Refuses</span></h3>
+      <p>The core reads the file again and computes its SHA-256, a code made from the content. File dates are not used. If the code differs from the one the tab holds, or the file is gone, the save is refused. Text over 5 MiB and files that are links to other files are refused too.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/workspace.rs" rel="noopener"><code>core/src/workspace.rs</code></a> · <code>write_text</code>, <code>version_of</code>, <code>Conflict</code></p>
+    </li>
+    <li class="viz-step" data-node="File swap" data-kind="store">
+      <h3 class="viz-step-title">3. The new text goes in as a whole file <span class="viz-kind viz-kind-store">Stores</span></h3>
+      <p>The core writes your text to a new temporary file in the same folder and then renames it over the old file. A failed write does not leave half a file. The check and the rename are two steps, so a write by another program in that short moment would still be lost.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/workspace.rs" rel="noopener"><code>core/src/workspace.rs</code></a> · <code>temp_name</code>, <code>create_new</code>, <code>sync_all</code>, <code>rename</code></p>
+    </li>
+    <li class="viz-step" data-node="Warning bar" data-kind="show">
+      <h3 class="viz-step-title">4. You choose what to do after a refusal <span class="viz-kind viz-kind-show">Shows</span></h3>
+      <p>After a refused save a bar says that the file changed on disk. You can reload it, which drops your edits, or keep editing. Keep editing only hides the bar: the next save is refused again. The two versions are not merged for you.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/Editor.tsx" rel="noopener"><code>app/src/components/Editor.tsx</code></a> · <code>conflict</code>, <code>setConflict</code>, <code>reload</code></p>
     </li>
   </ol>
 </section>
@@ -197,26 +213,30 @@
   </ol>
 </section>
 
-<section class="viz-panel" id="flow-diff-before-write-queue" data-viz-flow="diff-before-write-queue" data-viz-cat="editor" data-viz-legacy>
-  <div class="viz-head"><h2>7. Diff-Before-Write Review Queue</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Stages agent file edits as pending diffs until explicit Accept or Reject.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="Monaco Workbench" data-zone-b="Confined Rust FS / AST" data-zone-c="Atomic Workspace State">
-    <li class="viz-step" data-node="Monaco Buffer / UI">
-      <h3 class="viz-step-title">1. Monaco Buffer / UI (Diff-Before-Write Review Queue)</h3>
-      <p>Stages agent file edits as pending diffs until explicit Accept or Reject. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+<section class="viz-panel" id="flow-diff-before-write-queue" data-viz-flow="diff-before-write-queue" data-viz-cat="editor">
+  <div class="viz-head"><h2>7. The assistant proposes edits, you accept or reject them</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-real">On by default</span></span></div>
+  <p>In Agent chat the assistant cannot write to your files itself. Its edits wait in a list called Changes to review. You can look at the difference, and you accept or reject each file.</p>
+  <p class="viz-status-note">The Tools button in Agent chat is on by default. You need an open folder, a saved gateway and a model that can use tools. Accepting only part of a file is not built into the app.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Rust core, during the answer" data-zone-b="In the app, not on disk" data-zone-c="Your disk">
+    <li class="viz-step" data-node="Edit request" data-kind="check">
+      <h3 class="viz-step-title">1. The core checks what the assistant asks for <span class="viz-kind viz-kind-check">Checks</span></h3>
+      <p>The assistant can ask to replace one piece of text that appears exactly once in a file, or to create a new file. Paths must stay in the open folder. Names that often hold secrets, such as .env or key files, are refused. Neither request changes a file in your folder.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/agent.rs" rel="noopener"><code>core/src/agent.rs</code></a> · <code>run_tool</code>, <code>path_arg</code>, <code>denied</code></p>
     </li>
-    <li class="viz-step" data-node="Path &amp; Size Guard">
-      <h3 class="viz-step-title">2. Path &amp; Size Guard Confinement</h3>
-      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside app/src/views/Review.tsx \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    <li class="viz-step" data-node="Waiting list" data-kind="store">
+      <h3 class="viz-step-title">2. The edit is kept in memory <span class="viz-kind viz-kind-store">Stores</span></h3>
+      <p>The core stores the text before and the text after for each file, up to 50 files. The list is kept in memory only: it is gone when you close the app or open another folder. Files brought back from a gateway mission wait in the same list.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/agent.rs" rel="noopener"><code>core/src/agent.rs</code></a> · <code>propose</code>, <code>PendingFile</code>, <code>MAX_PENDING_FILES</code></p>
     </li>
-    <li class="viz-step" data-node="SHA-256 / AST Engine">
-      <h3 class="viz-step-title">3. SHA-256 / AST Engine Verification</h3>
-      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    <li class="viz-step" data-node="Diff view" data-kind="show">
+      <h3 class="viz-step-title">3. You compare the two versions <span class="viz-kind viz-kind-show">Shows</span></h3>
+      <p>Review opens both texts side by side: on disk at the left, proposed at the right. Both sides are read-only. The list also has its own Accept button, so the app does not force you to open the comparison first.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/DiffReview.tsx" rel="noopener"><code>app/src/components/DiffReview.tsx</code></a> · <code>DiffReview</code>, <code>createDiffEditor</code>, <code>onAccept</code>, <code>onReject</code></p>
     </li>
-    <li class="viz-step" data-node="Atomic View Commit">
-      <h3 class="viz-step-title">4. Atomic View Commit &amp; Audit</h3>
-      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#7/60).</p>
+    <li class="viz-step" data-node="Accept or reject" data-kind="store">
+      <h3 class="viz-step-title">4. Only Accept writes the file <span class="viz-kind viz-kind-store">Stores</span></h3>
+      <p>Accept writes that one file, as a whole, after checking that it did not change on disk. Reject drops the proposal and leaves your file as it is. Both work only while no answer is coming in. Code to accept single parts of a file exists in the core (edit_hunks.rs), but nothing in the app uses it yet.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/agent.rs" rel="noopener"><code>app/src-tauri/src/agent.rs</code></a> · <code>change_accept</code>, <code>change_reject</code></p>
     </li>
   </ol>
 </section>
@@ -269,146 +289,170 @@
   </ol>
 </section>
 
-<section class="viz-panel" id="flow-os-keychain-seal" data-viz-flow="os-keychain-seal" data-viz-cat="gateway" data-viz-legacy>
-  <div class="viz-head"><h2>10. OS Keychain Gateway Secret Sealing</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Stores gateway tokens in Windows Credential Manager / Keychain, never in webview state.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="IDE Client Layer" data-zone-b="Keychain &amp; Transport Gate" data-zone-c="NEXUS Runtime / NXDB">
-    <li class="viz-step" data-node="IDE Route / Tool Call">
-      <h3 class="viz-step-title">1. IDE Route / Tool Call (OS Keychain Gateway)</h3>
-      <p>Stores gateway tokens in Windows Credential Manager / Keychain, never in webview state. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+<section class="viz-panel" id="flow-os-keychain-seal" data-viz-flow="os-keychain-seal" data-viz-cat="security">
+  <div class="viz-head"><h2>10. Gateway keys are kept in the system keychain</h2><span class="viz-head-pills"><span class="viz-cat-pill">Security &amp; Confinement</span><span class="chip chip-real">On by default</span></span></div>
+  <p>A gateway key is a secret that lets you use a gateway. The desktop app keeps it in the password store of your operating system. It is not written to the app&#39;s own files and not handed back to the app window.</p>
+  <p class="viz-status-note">No switch is needed. It uses Windows Credential Manager, the macOS Keychain or the Secret Service on Linux. If that store cannot be used, saving a key fails with a message.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="App window" data-zone-b="Rust side of the app" data-zone-c="Rust to the gateway">
+    <li class="viz-step" data-node="Key field" data-kind="input">
+      <h3 class="viz-step-title">1. You type the key once <span class="viz-kind viz-kind-input">You do this</span></h3>
+      <p>In the Gateways view you type the key into a password field. The window holds the key while you type. On saving, the form passes it to Rust and empties the field.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/NetworkView.tsx" rel="noopener"><code>app/src/components/NetworkView.tsx</code></a> · <code>gatewayAdd</code>, <code>gatewaySetKey</code>, <code>setKey</code>, <code>setNewKey</code></p>
     </li>
-    <li class="viz-step" data-node="Keychain &amp; TLS Gate">
-      <h3 class="viz-step-title">2. Keychain &amp; TLS Gate Confinement</h3>
-      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/gateways.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    <li class="viz-step" data-node="Key check" data-kind="refuse">
+      <h3 class="viz-step-title">2. Rust checks the key <span class="viz-kind viz-kind-refuse">Refuses</span></h3>
+      <p>A key must have 8 to 512 visible characters and no spaces, or it is refused. When you add a gateway, the key is stored before the gateway is added to the list. If the list then cannot be saved, the key is deleted again.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/gateways.rs" rel="noopener"><code>core/src/gateways.rs</code></a> · <code>check_key</code>, <code>add</code>, <code>SecretStore</code></p>
     </li>
-    <li class="viz-step" data-node="NEXUS / NXDB Endpoint">
-      <h3 class="viz-step-title">3. NEXUS / NXDB Endpoint Verification</h3>
-      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    <li class="viz-step" data-node="System keychain" data-kind="store">
+      <h3 class="viz-step-title">3. The key goes into the system&#39;s password store <span class="viz-kind viz-kind-store">Stores</span></h3>
+      <p>Rust saves the key in the operating system&#39;s store under the gateway&#39;s id. The app&#39;s own file, gateways.json, holds the gateway&#39;s name and address but not the key. An error from the store is shown as a short fixed message without the key.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/net.rs" rel="noopener"><code>app/src-tauri/src/net.rs</code></a> · <code>Keychain</code>, <code>kc_set</code>, <code>entry_in</code></p>
     </li>
-    <li class="viz-step" data-node="Provenance Receipt">
-      <h3 class="viz-step-title">4. Provenance Receipt &amp; Audit</h3>
-      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#10/60).</p>
-    </li>
-  </ol>
-</section>
-
-<section class="viz-panel" id="flow-signed-gateway-directory" data-viz-flow="signed-gateway-directory" data-viz-cat="gateway" data-viz-legacy>
-  <div class="viz-head"><h2>11. Ed25519 Signed Gateway Directory</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Verifies Ed25519 signatures on public gateway lists before showing endpoints.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="IDE Client Layer" data-zone-b="Keychain &amp; Transport Gate" data-zone-c="NEXUS Runtime / NXDB">
-    <li class="viz-step" data-node="IDE Route / Tool Call">
-      <h3 class="viz-step-title">1. IDE Route / Tool Call (Ed25519 Signed Gateway)</h3>
-      <p>Verifies Ed25519 signatures on public gateway lists before showing endpoints. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
-    </li>
-    <li class="viz-step" data-node="Keychain &amp; TLS Gate">
-      <h3 class="viz-step-title">2. Keychain &amp; TLS Gate Confinement</h3>
-      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/directory.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
-    </li>
-    <li class="viz-step" data-node="NEXUS / NXDB Endpoint">
-      <h3 class="viz-step-title">3. NEXUS / NXDB Endpoint Verification</h3>
-      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
-    </li>
-    <li class="viz-step" data-node="Provenance Receipt">
-      <h3 class="viz-step-title">4. Provenance Receipt &amp; Audit</h3>
-      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#11/60).</p>
+    <li class="viz-step" data-node="Request" data-kind="send">
+      <h3 class="viz-step-title">4. Rust adds the key to each request <span class="viz-kind viz-kind-send">Sends</span></h3>
+      <p>For a request, Rust reads the key and sends it in the Authorization header to that gateway. A gateway you linked to an account gets a short-lived token instead. Rust does not follow redirects, so a gateway cannot pass the key on to another address that way. The window is only told whether a key is saved.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/client.rs" rel="noopener"><code>core/src/client.rs</code></a> · <code>Client</code>, <code>authorize</code>, <code>max_redirects</code></p>
     </li>
   </ol>
 </section>
 
-<section class="viz-panel" id="flow-openvsx-zero-telemetry" data-viz-flow="openvsx-zero-telemetry" data-viz-cat="extensions" data-viz-legacy>
-  <div class="viz-head"><h2>12. Open VSX Zero-Telemetry Installer</h2><span class="viz-head-pills"><span class="viz-cat-pill">Extensions &amp; Profiles</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Fetches extensions strictly from open-vsx.org with zero Microsoft endpoints.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="Package / Profile Input" data-zone-b="Digest &amp; Capability Gate" data-zone-c="Isolated Host">
-    <li class="viz-step" data-node="Manifest / Package">
-      <h3 class="viz-step-title">1. Manifest / Package (Open VSX Zero-Telemetry)</h3>
-      <p>Fetches extensions strictly from open-vsx.org with zero Microsoft endpoints. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+<section class="viz-panel" id="flow-signed-gateway-directory" data-viz-flow="signed-gateway-directory" data-viz-cat="gateway">
+  <div class="viz-head"><h2>11. Public gateway entries are signature-checked before you see them</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Off until you switch it on</span></span></div>
+  <p>A directory is a server that lists public gateways. The app reads the directories you add, checks the signature on every entry, and shows only entries that pass. The entries are signed, each by its own gateway; the directory&#39;s list as a whole is not.</p>
+  <p class="viz-status-note">The app ships with no directory. Nothing is fetched until you add a directory address under Public gateways in the Gateways view and press Refresh list.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="App window" data-zone-b="Rust core" data-zone-c="Back in the app">
+    <li class="viz-step" data-node="Directory address" data-kind="input">
+      <h3 class="viz-step-title">1. You add a directory and refresh <span class="viz-kind viz-kind-input">You do this</span></h3>
+      <p>You type the address of a directory you want to use and press Refresh list. Up to 8 can be saved. It must be an https address. This computer&#39;s own address or a private network number, such as 192.168.1.2, is refused.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/PublicGateways.tsx" rel="noopener"><code>app/src/components/PublicGateways.tsx</code></a> · <code>directoriesSet</code>, <code>saveDirs</code>, <code>refresh</code></p>
     </li>
-    <li class="viz-step" data-node="SHA-256 &amp; Sig Gate">
-      <h3 class="viz-step-title">2. SHA-256 &amp; Sig Gate Confinement</h3>
-      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/extensions.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    <li class="viz-step" data-node="Fetch" data-kind="check">
+      <h3 class="viz-step-title">2. Rust fetches the entries <span class="viz-kind viz-kind-check">Checks</span></h3>
+      <p>Rust asks each directory for its entries. It connects only to public IPv4 addresses, follows no redirects and sends no key. An answer over 2 MiB or with more than 500 entries is not used.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/discovery.rs" rel="noopener"><code>core/src/discovery.rs</code></a> · <code>list_public</code>, <code>PublicOnly</code>, <code>MAX_ADVERTS</code>, <code>MAX_LIST_BYTES</code></p>
     </li>
-    <li class="viz-step" data-node="Capability Sandbox">
-      <h3 class="viz-step-title">3. Capability Sandbox Verification</h3>
-      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    <li class="viz-step" data-node="Signature check" data-kind="refuse">
+      <h3 class="viz-step-title">3. Every entry must pass its signature check <span class="viz-kind viz-kind-refuse">Refuses</span></h3>
+      <p>Each entry carries a digital signature (Ed25519), made with the gateway&#39;s own secret key. Rust checks it, and checks that the gateway&#39;s id belongs to that key. Changed or expired entries are left out. A valid signature shows which key signed the entry, not that the gateway is trustworthy.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/discovery.rs" rel="noopener"><code>core/src/discovery.rs</code></a> · <code>verify_advert</code>, <code>SIG_PREFIX</code>, <code>AD_MAX_LIFETIME</code></p>
     </li>
-    <li class="viz-step" data-node="Isolated Activation">
-      <h3 class="viz-step-title">4. Isolated Activation &amp; Audit</h3>
-      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#12/60).</p>
-    </li>
-  </ol>
-</section>
-
-<section class="viz-panel" id="flow-extension-sha256-verify" data-viz-flow="extension-sha256-verify" data-viz-cat="extensions" data-viz-legacy>
-  <div class="viz-head"><h2>13. Extension VSIX SHA-256 &amp; Size Gate</h2><span class="viz-head-pills"><span class="viz-cat-pill">Extensions &amp; Profiles</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Checks archive digest and manifest bounds before unpacking into Node extension host.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="Package / Profile Input" data-zone-b="Digest &amp; Capability Gate" data-zone-c="Isolated Host">
-    <li class="viz-step" data-node="Manifest / Package">
-      <h3 class="viz-step-title">1. Manifest / Package (Extension VSIX SHA-256)</h3>
-      <p>Checks archive digest and manifest bounds before unpacking into Node extension host. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
-    </li>
-    <li class="viz-step" data-node="SHA-256 &amp; Sig Gate">
-      <h3 class="viz-step-title">2. SHA-256 &amp; Sig Gate Confinement</h3>
-      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/extensions.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
-    </li>
-    <li class="viz-step" data-node="Capability Sandbox">
-      <h3 class="viz-step-title">3. Capability Sandbox Verification</h3>
-      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
-    </li>
-    <li class="viz-step" data-node="Isolated Activation">
-      <h3 class="viz-step-title">4. Isolated Activation &amp; Audit</h3>
-      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#13/60).</p>
+    <li class="viz-step" data-node="Gateway list" data-kind="show">
+      <h3 class="viz-step-title">4. You see the entries that passed <span class="viz-kind viz-kind-show">Shows</span></h3>
+      <p>Before the list appears, Rust sends a short request to listed gateways, 100 at most, to time the response. The list shows that time, region, models, how to get a key, and what the operator says about logging prompts. Skipped entries are counted with the reason. Add sends only the entry&#39;s id to Rust, which uses the address from the entry it checked.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/PublicGateways.tsx" rel="noopener"><code>app/src/components/PublicGateways.tsx</code></a> · <code>PublicGateways</code>, <code>gatewayAddPublic</code>, <code>skipped</code></p>
     </li>
   </ol>
 </section>
 
-<section class="viz-panel" id="flow-node-ext-host-isolation" data-viz-flow="node-ext-host-isolation" data-viz-cat="extensions" data-viz-legacy>
-  <div class="viz-head"><h2>14. Isolated Node Extension Host Bridge</h2><span class="viz-head-pills"><span class="viz-cat-pill">Extensions &amp; Profiles</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Separates @codingame/monaco-vscode-api extensions from Tauri privileged commands.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="Package / Profile Input" data-zone-b="Digest &amp; Capability Gate" data-zone-c="Isolated Host">
-    <li class="viz-step" data-node="Manifest / Package">
-      <h3 class="viz-step-title">1. Manifest / Package (Isolated Node Extension)</h3>
-      <p>Separates @codingame/monaco-vscode-api extensions from Tauri privileged commands. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+<section class="viz-panel" id="flow-openvsx-zero-telemetry" data-viz-flow="openvsx-zero-telemetry" data-viz-cat="extensions">
+  <div class="viz-head"><h2>12. Extensions are looked up only at Open VSX</h2><span class="viz-head-pills"><span class="viz-cat-pill">Extensions &amp; Profiles</span><span class="chip chip-real">On by default</span></span></div>
+  <p>Extension searches, details and downloads go to Open VSX, an open registry for VS Code extensions. The IDE does not ask the Visual Studio Marketplace. The only other way to add an extension is a file from your disk.</p>
+  <p class="viz-status-note">No switch is needed; the registry address is fixed in the code. Not covered: what an extension sends itself (web extensions need your yes to go online, Node extensions do not), and the Node extension server, which comes from GitHub.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="App window" data-zone-b="Rust core" data-zone-c="Rust core, then the app">
+    <li class="viz-step" data-node="Search box" data-kind="input">
+      <h3 class="viz-step-title">1. You press Search <span class="viz-kind viz-kind-input">You do this</span></h3>
+      <p>Typing sends nothing. The view asks the core for results when you press Search, click a suggestion or load more results. The suggestions for your folder are worked out on your computer from file types.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/ExtensionsView.tsx" rel="noopener"><code>app/src/components/ExtensionsView.tsx</code></a> · <code>runSearch</code>, <code>extBrowse</code>, <code>extRecommend</code></p>
     </li>
-    <li class="viz-step" data-node="SHA-256 &amp; Sig Gate">
-      <h3 class="viz-step-title">2. SHA-256 &amp; Sig Gate Confinement</h3>
-      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside app/src/ext-host/ \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    <li class="viz-step" data-node="Request check" data-kind="refuse">
+      <h3 class="viz-step-title">2. The core builds the request <span class="viz-kind viz-kind-refuse">Refuses</span></h3>
+      <p>Search text over 100 characters or with a control character is refused. The category and the sort order must be on a fixed list. The core then writes the web address itself, always at open-vsx.org.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/ext_detail.rs" rel="noopener"><code>core/src/ext_detail.rs</code></a> · <code>browse</code>, <code>CATEGORIES</code>, <code>SORTS</code></p>
     </li>
-    <li class="viz-step" data-node="Capability Sandbox">
-      <h3 class="viz-step-title">3. Capability Sandbox Verification</h3>
-      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    <li class="viz-step" data-node="Two allowed hosts" data-kind="send">
+      <h3 class="viz-step-title">3. Only two hosts are allowed <span class="viz-kind viz-kind-send">Sends</span></h3>
+      <p>Each request must use https and go to open-vsx.org or its download host, openvsx.eclipsecontent.org. One redirect is followed, and only to these hosts. The request names the program but adds no account or computer id. The registry still sees your IP address.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/extensions.rs" rel="noopener"><code>core/src/extensions.rs</code></a> · <code>real_get</code>, <code>allowed_url</code>, <code>ALLOWED_HOSTS</code></p>
     </li>
-    <li class="viz-step" data-node="Isolated Activation">
-      <h3 class="viz-step-title">4. Isolated Activation &amp; Audit</h3>
-      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#14/60).</p>
+    <li class="viz-step" data-node="Result list" data-kind="show">
+      <h3 class="viz-step-title">4. The answer becomes a plain list <span class="viz-kind viz-kind-show">Shows</span></h3>
+      <p>A search answer over 1 MiB is refused. The core keeps at most 20 results per page, with name, version, description and download count. Control characters are removed, and a result with an unusual name is left out. The app then shows the list as plain text.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/extensions.rs" rel="noopener"><code>core/src/extensions.rs</code></a> · <code>search_url</code>, <code>Summary</code>, <code>PAGE</code></p>
     </li>
   </ol>
 </section>
 
-<section class="viz-panel" id="flow-git-local-hunk-stage" data-viz-flow="git-local-hunk-stage" data-viz-cat="editor" data-viz-legacy>
-  <div class="viz-head"><h2>15. Local Git Hunk Staging &amp; Diffs</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Runs local git binary with bounded output and zero credential prompting.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="Monaco Workbench" data-zone-b="Confined Rust FS / AST" data-zone-c="Atomic Workspace State">
-    <li class="viz-step" data-node="Monaco Buffer / UI">
-      <h3 class="viz-step-title">1. Monaco Buffer / UI (Local Git Hunk)</h3>
-      <p>Runs local git binary with bounded output and zero credential prompting. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+<section class="viz-panel" id="flow-extension-sha256-verify" data-viz-flow="extension-sha256-verify" data-viz-cat="extensions">
+  <div class="viz-head"><h2>13. An extension is checked before it is unpacked</h2><span class="viz-head-pills"><span class="viz-cat-pill">Extensions &amp; Profiles</span><span class="chip chip-real">On by default</span></span></div>
+  <p>Extensions arrive as one package file, a .vsix. Before unpacking it, the core compares its fingerprint and its signature with what Open VSX publishes. This finds a damaged or swapped download, not a harmful extension.</p>
+  <p class="viz-status-note">Runs on every install from Open VSX, with no switch. A .vsix file you pick from your disk skips the fingerprint and signature checks and is marked as not verified.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Download from Open VSX" data-zone-b="Rust core" data-zone-c="Your disk">
+    <li class="viz-step" data-node="Version record" data-kind="check">
+      <h3 class="viz-step-title">1. The core looks up four files <span class="viz-kind viz-kind-check">Checks</span></h3>
+      <p>Open VSX says where to find the package, its SHA-256 value, its signature and the public key. All four must be at an Open VSX address. If one is missing, the install stops. The package may be at most 50 MiB.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/extensions.rs" rel="noopener"><code>core/src/extensions.rs</code></a> · <code>install</code>, <code>allowed_url</code>, <code>MAX_VSIX</code></p>
     </li>
-    <li class="viz-step" data-node="Path &amp; Size Guard">
-      <h3 class="viz-step-title">2. Path &amp; Size Guard Confinement</h3>
-      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/git.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    <li class="viz-step" data-node="Fingerprint" data-kind="refuse">
+      <h3 class="viz-step-title">2. The SHA-256 values must match <span class="viz-kind viz-kind-refuse">Refuses</span></h3>
+      <p>SHA-256 is a fingerprint of a file: a changed file gives a different value. The core works it out from the download and compares it with the published value. If they differ, nothing is installed.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/extensions.rs" rel="noopener"><code>core/src/extensions.rs</code></a> · <code>Sha256</code>, <code>HashMismatch</code></p>
     </li>
-    <li class="viz-step" data-node="SHA-256 / AST Engine">
-      <h3 class="viz-step-title">3. SHA-256 / AST Engine Verification</h3>
-      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    <li class="viz-step" data-node="Signature" data-kind="refuse">
+      <h3 class="viz-step-title">3. The signature must be valid <span class="viz-kind viz-kind-refuse">Refuses</span></h3>
+      <p>The signature covers the whole package and is checked with the public key for that version. An unsigned package is refused. The key comes from Open VSX too, so you still have to trust the registry and the author.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/extensions.rs" rel="noopener"><code>core/src/extensions.rs</code></a> · <code>verify_signature</code>, <code>BadSignature</code></p>
     </li>
-    <li class="viz-step" data-node="Atomic View Commit">
-      <h3 class="viz-step-title">4. Atomic View Commit &amp; Audit</h3>
-      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#15/60).</p>
+    <li class="viz-step" data-node="Safe unpacking" data-kind="store">
+      <h3 class="viz-step-title">4. File names are checked, then unpacked <span class="viz-kind viz-kind-store">Stores</span></h3>
+      <p>Every name is checked before the first file is written. A link, or a path that could leave the extension&#39;s folder, stops the install. The limits are 10,000 files, 50 MiB per file and 300 MiB in total. A finished copy is then moved into place.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/extensions.rs" rel="noopener"><code>core/src/extensions.rs</code></a> · <code>place</code>, <code>unpack</code>, <code>safe_parts</code>, <code>MAX_TOTAL</code></p>
+    </li>
+  </ol>
+</section>
+
+<section class="viz-panel" id="flow-node-ext-host-isolation" data-viz-flow="node-ext-host-isolation" data-viz-cat="extensions">
+  <div class="viz-head"><h2>14. Node extensions run in a separate process</h2><span class="viz-head-pills"><span class="viz-cat-pill">Extensions &amp; Profiles</span><span class="chip chip-warn">Off until you switch it on</span></span></div>
+  <p>Some extensions need Node.js, which runs JavaScript outside a browser. The IDE runs them in a separate server on your computer, and only for folders you trust. This is not a sandbox: they can read and change the same files as you.</p>
+  <p class="viz-status-note">In the Extensions view, press Trust this folder for Node extensions, then start them. Works on Windows and Linux with a 64-bit Intel or AMD processor, not on macOS.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="App window" data-zone-b="Rust core" data-zone-c="Back in the app">
+    <li class="viz-step" data-node="Trust question" data-kind="ask">
+      <h3 class="viz-step-title">1. You decide for each folder <span class="viz-kind viz-kind-ask">Asks you first</span></h3>
+      <p>The panel says that Node extensions run with your own rights and can change any of your files and run programs. You trust the open folder with one click and start the extensions with another. If a download is needed, its size is named first.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/NodeHostPanel.tsx" rel="noopener"><code>app/src/components/NodeHostPanel.tsx</code></a> · <code>NodeHostPanel</code>, <code>nodeHostTrust</code>, <code>nodeHostStart</code></p>
+    </li>
+    <li class="viz-step" data-node="Server download" data-kind="check">
+      <h3 class="viz-step-title">2. The first start downloads the server <span class="viz-kind viz-kind-check">Checks</span></h3>
+      <p>The server is built from the open source code of VS Code and comes from this project&#39;s releases on GitHub. The file must match the SHA-256 value (a file fingerprint) written in the app, or it is not unpacked. Other systems have no entry and get nothing.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/node_host.rs" rel="noopener"><code>core/src/node_host.rs</code></a> · <code>PINS</code>, <code>pin_for</code>, <code>ensure_installed</code></p>
+    </li>
+    <li class="viz-step" data-node="Local server" data-kind="run">
+      <h3 class="viz-step-title">3. The server starts with fewer variables <span class="viz-kind viz-kind-run">Runs</span></h3>
+      <p>The core checks again that you trust the folder. The server listens only on this computer and asks for a random token. It gets environment variables from a short list only, so a key kept in another variable is not passed on. Your files are not hidden from it.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/node_host.rs" rel="noopener"><code>core/src/node_host.rs</code></a> · <code>start</code>, <code>TrustStore</code>, <code>scrubbed_env</code>, <code>ENV_ALLOW</code></p>
+    </li>
+    <li class="viz-step" data-node="Editor connects" data-kind="check">
+      <h3 class="viz-step-title">4. The window reloads and connects <span class="viz-kind viz-kind-check">Checks</span></h3>
+      <p>The editor connects only if the server is running, the folder is trusted and both were built from the same VS Code minor version. If one of these is not true, the editor starts without Node extensions. While it is connected, web extensions can reach files through the server too, also outside the folder.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/nodeHost.ts" rel="noopener"><code>app/src/nodeHost.ts</code></a> · <code>resolveNodeHost</code>, <code>hostMatchesEditor</code>, <code>reloadForNodeHost</code></p>
+    </li>
+  </ol>
+</section>
+
+<section class="viz-panel" id="flow-git-local-hunk-stage" data-viz-flow="git-local-hunk-stage" data-viz-cat="editor">
+  <div class="viz-head"><h2>15. Stage and commit whole files with your own Git</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-real">On by default</span></span></div>
+  <p>The Source Control view shows changed files and lets you stage, unstage and commit them with the Git program on your computer. It works on whole files and never fetches, pulls or pushes.</p>
+  <p class="viz-status-note">No switch is needed. Git must be installed, and the open folder must be the top folder of a repository. Staging single parts (hunks) of a file is not built.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="App window" data-zone-b="Rust core and your Git" data-zone-c="Your repository">
+    <li class="viz-step" data-node="Source Control" data-kind="input">
+      <h3 class="viz-step-title">1. You pick a changed file <span class="viz-kind viz-kind-input">You do this</span></h3>
+      <p>The view lists staged files and other changes. A click on a file shows a read-only comparison of the last commit and the file on disk. The plus button stages the file, which means it will be part of the next commit. The minus button takes it out again.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/SourceControlView.tsx" rel="noopener"><code>app/src/components/SourceControlView.tsx</code></a> · <code>scmStatus</code>, <code>scmDiff</code>, <code>scmStage</code>, <code>scmUnstage</code></p>
+    </li>
+    <li class="viz-step" data-node="Settings check" data-kind="refuse">
+      <h3 class="viz-step-title">2. Risky repository settings are refused <span class="viz-kind viz-kind-refuse">Refuses</span></h3>
+      <p>A repository can carry settings that make Git start other programs. The core reads them before every action. It refuses a repository that sets filters (except the standard Git LFS ones), a signing program or further settings files. Your personal Git settings still apply. A git program inside the open folder is never used.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/scm.rs" rel="noopener"><code>core/src/scm.rs</code></a> · <code>check_config</code>, <code>risky</code>, <code>find_git</code>, <code>Unsafe</code></p>
+    </li>
+    <li class="viz-step" data-node="Git call" data-kind="run">
+      <h3 class="viz-step-title">3. Git runs without a shell and with limits <span class="viz-kind viz-kind-run">Runs</span></h3>
+      <p>Git is started directly with a list of arguments. Most environment variables are removed, and its password questions in a terminal are switched off. Hooks, scripts that Git starts by itself around a commit, are off, also your own. These calls are stopped after 60 seconds, and output over 8 MiB is refused.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/scm.rs" rel="noopener"><code>core/src/scm.rs</code></a> · <code>run_env</code>, <code>GIT_TERMINAL_PROMPT</code>, <code>GIT_TIMEOUT</code>, <code>MAX_OUTPUT</code></p>
+    </li>
+    <li class="viz-step" data-node="Stage and commit" data-kind="store">
+      <h3 class="viz-step-title">4. The change is recorded on your computer <span class="viz-kind viz-kind-store">Stores</span></h3>
+      <p>Stage adds the whole file to the next commit. Unstage takes it out and leaves the file on disk as it is. Commit needs a message and at least one staged file. The commit stays on this computer until you push it with another tool.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/scm.rs" rel="noopener"><code>core/src/scm.rs</code></a> · <code>stage</code>, <code>unstage</code>, <code>commit</code>, <code>NothingStaged</code></p>
     </li>
   </ol>
 </section>
@@ -485,146 +529,170 @@
   </ol>
 </section>
 
-<section class="viz-panel" id="flow-hx12-engine-routing" data-viz-flow="hx12-engine-routing" data-viz-cat="gateway" data-viz-legacy>
-  <div class="viz-head"><h2>19. HX-12 Ecosystem Engine Routing</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Attaches gateway, licence policy, and model profile to every IDE agent prompt.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="IDE Client Layer" data-zone-b="Keychain &amp; Transport Gate" data-zone-c="NEXUS Runtime / NXDB">
-    <li class="viz-step" data-node="IDE Route / Tool Call">
-      <h3 class="viz-step-title">1. IDE Route / Tool Call (HX-12 Ecosystem Engine)</h3>
-      <p>Attaches gateway, licence policy, and model profile to every IDE agent prompt. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+<section class="viz-panel" id="flow-hx12-engine-routing" data-viz-flow="hx12-engine-routing" data-viz-cat="gateway">
+  <div class="viz-head"><h2>19. Ask a gateway for a certain engine</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Off until you switch it on</span></span></div>
+  <p>A gateway can have several engines, the programs that run a model. For each gateway you can ask for a kind of engine and for an order in which to try its machines. The app only passes the wish on. The gateway decides where a request runs.</p>
+  <p class="viz-status-note">Nothing is sent until you save a choice under Routing in the Gateways view, or import settings that hold one. The gateway must run with GATEWAY_ENGINE_ROUTING=auto; otherwise it ignores the choice.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="App window" data-zone-b="Rust core" data-zone-c="Back in the chat">
+    <li class="viz-step" data-node="Routing form" data-kind="input">
+      <h3 class="viz-step-title">1. You choose an engine and a route <span class="viz-kind viz-kind-input">You do this</span></h3>
+      <p>In the Gateways view you open Routing for one gateway. You can pick an engine, such as Ollama or NEXUS, and a route: the order in which the gateway tries its tiers, its groups of smaller and bigger machines. The default is that the gateway decides.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/RoutingPanel.tsx" rel="noopener"><code>app/src/components/RoutingPanel.tsx</code></a> · <code>RoutingPanel</code>, <code>POLICIES</code>, <code>ROUTE_PRESETS</code></p>
     </li>
-    <li class="viz-step" data-node="Keychain &amp; TLS Gate">
-      <h3 class="viz-step-title">2. Keychain &amp; TLS Gate Confinement</h3>
-      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside docs/features/engine-routing.md \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    <li class="viz-step" data-node="Choice check" data-kind="refuse">
+      <h3 class="viz-step-title">2. Rust checks the choice and saves it <span class="viz-kind viz-kind-refuse">Refuses</span></h3>
+      <p>Rust accepts only engine names from a fixed list and routes in a fixed form, with at most 256 characters and 8 steps. Anything else is refused with a fixed message. The choice is saved per gateway in routing.json, which holds no key.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/routing.rs" rel="noopener"><code>core/src/routing.rs</code></a> · <code>check_prefs</code>, <code>check_route</code>, <code>ENGINE_POLICIES</code>, <code>RoutingStore</code></p>
     </li>
-    <li class="viz-step" data-node="NEXUS / NXDB Endpoint">
-      <h3 class="viz-step-title">3. NEXUS / NXDB Endpoint Verification</h3>
-      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    <li class="viz-step" data-node="Two headers" data-kind="send">
+      <h3 class="viz-step-title">3. The wish travels with the request <span class="viz-kind viz-kind-send">Sends</span></h3>
+      <p>The choice goes out as up to two extra headers, small labels on a web request. They are added to chat and assistant requests only, not to missions. If the gateway refuses the choice with a reason the app knows, the app shows its own fixed sentence for it.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/client.rs" rel="noopener"><code>core/src/client.rs</code></a> · <code>with_routing</code>, <code>route</code>, <code>check_chat_status</code></p>
     </li>
-    <li class="viz-step" data-node="Provenance Receipt">
-      <h3 class="viz-step-title">4. Provenance Receipt &amp; Audit</h3>
-      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#19/60).</p>
-    </li>
-  </ol>
-</section>
-
-<section class="viz-panel" id="flow-hx16-nxe-share-codes" data-viz-flow="hx16-nxe-share-codes" data-viz-cat="gateway" data-viz-legacy>
-  <div class="viz-head"><h2>20. HX-16 NXE Non-Secret Share Codes</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Exports and imports encrypted non-secret IDE settings bundles with tamper checks.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="IDE Client Layer" data-zone-b="Keychain &amp; Transport Gate" data-zone-c="NEXUS Runtime / NXDB">
-    <li class="viz-step" data-node="IDE Route / Tool Call">
-      <h3 class="viz-step-title">1. IDE Route / Tool Call (HX-16 NXE Non-Secret)</h3>
-      <p>Exports and imports encrypted non-secret IDE settings bundles with tamper checks. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
-    </li>
-    <li class="viz-step" data-node="Keychain &amp; TLS Gate">
-      <h3 class="viz-step-title">2. Keychain &amp; TLS Gate Confinement</h3>
-      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/settings_bundle.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
-    </li>
-    <li class="viz-step" data-node="NEXUS / NXDB Endpoint">
-      <h3 class="viz-step-title">3. NEXUS / NXDB Endpoint Verification</h3>
-      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
-    </li>
-    <li class="viz-step" data-node="Provenance Receipt">
-      <h3 class="viz-step-title">4. Provenance Receipt &amp; Audit</h3>
-      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#20/60).</p>
+    <li class="viz-step" data-node="Status line" data-kind="show">
+      <h3 class="viz-step-title">4. The chat shows what was asked for <span class="viz-kind viz-kind-show">Shows</span></h3>
+      <p>The line under the message box shows the engine and route you asked for. If the gateway reports which kind of engine answered, that is shown next to it. The two can differ, and the app cannot check the gateway&#39;s report.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/ChatView.tsx" rel="noopener"><code>app/src/components/ChatView.tsx</code></a> · <code>routeLabel</code>, <code>servedLabel</code>, <code>servedText</code></p>
     </li>
   </ol>
 </section>
 
-<section class="viz-panel" id="flow-hx17-mcp-nx-tool-gate" data-viz-flow="hx17-mcp-nx-tool-gate" data-viz-cat="gateway" data-viz-legacy>
-  <div class="viz-head"><h2>21. HX-17 MCP-NX Tool Call Approval Gate</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Holds every MCP-NX tool call for user inspection before forwarding to gateway.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="IDE Client Layer" data-zone-b="Keychain &amp; Transport Gate" data-zone-c="NEXUS Runtime / NXDB">
-    <li class="viz-step" data-node="IDE Route / Tool Call">
-      <h3 class="viz-step-title">1. IDE Route / Tool Call (HX-17 MCP-NX Tool)</h3>
-      <p>Holds every MCP-NX tool call for user inspection before forwarding to gateway. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+<section class="viz-panel" id="flow-hx16-nxe-share-codes" data-viz-flow="hx16-nxe-share-codes" data-viz-cat="gateway">
+  <div class="viz-head"><h2>20. Move your IDE settings with a short share code</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Off until you switch it on</span></span></div>
+  <p>You can take your gateway list and extension list to another computer with a short code. The gateway you use stores an encrypted copy and is not sent the code. Keys and sign-ins are not part of the copy.</p>
+  <p class="viz-status-note">The IDE has no switch for this. The gateway must keep shares: GATEWAY_SETTINGS_SHARES set to open or keys, off by default. The buttons are in the Gateways view, under Move settings.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="First computer" data-zone-b="Rust core to gateway" data-zone-c="Second computer">
+    <li class="viz-step" data-node="Settings bundle" data-kind="input">
+      <h3 class="viz-step-title">1. Your settings are collected without keys <span class="viz-kind viz-kind-input">You do this</span></h3>
+      <p>You press Make a share code. The IDE collects your gateways (name, address, pinned certificate), their routing choices and the ids of extensions from Open VSX, a public extension site. The bundle has no field for a key or a sign-in. TandemForge and NEXUS Engine entries are left out.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/settings_io.rs" rel="noopener"><code>core/src/settings_io.rs</code></a> · <code>export</code>, <code>GatewayEntry</code>, <code>Bundle</code></p>
     </li>
-    <li class="viz-step" data-node="Keychain &amp; TLS Gate">
-      <h3 class="viz-step-title">2. Keychain &amp; TLS Gate Confinement</h3>
-      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/mcp.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    <li class="viz-step" data-node="Encryption" data-kind="run">
+      <h3 class="viz-step-title">2. The bundle is encrypted with a random code <span class="viz-kind viz-kind-run">Runs</span></h3>
+      <p>The IDE makes a random code of 16 hex digits and derives a key from it. It encrypts the bundle with AES-256-GCM, a cipher that also shows if data was changed. A lookup id is made from the code with a one-way hash. Settings that would go over 256 KiB are refused.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/settings_share.rs" rel="noopener"><code>core/src/settings_share.rs</code></a> · <code>seal</code>, <code>ShareCode</code>, <code>lookup_id</code>, <code>MAX_ENVELOPE</code></p>
     </li>
-    <li class="viz-step" data-node="NEXUS / NXDB Endpoint">
-      <h3 class="viz-step-title">3. NEXUS / NXDB Endpoint Verification</h3>
-      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    <li class="viz-step" data-node="Gateway store" data-kind="send">
+      <h3 class="viz-step-title">3. The gateway gets the encrypted copy <span class="viz-kind viz-kind-send">Sends</span></h3>
+      <p>The active gateway receives the lookup id, the encrypted copy, an end time and a use limit. The button asks for one use and one day. Keeping to these limits is the gateway&#39;s job. The code itself is not sent. If the gateway keeps no shares, a message says so. Revoke, shown with the new code, asks the gateway to delete the copy early.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/client.rs" rel="noopener"><code>core/src/client.rs</code></a> · <code>share_put</code>, <code>is_lookup_id</code></p>
     </li>
-    <li class="viz-step" data-node="Provenance Receipt">
-      <h3 class="viz-step-title">4. Provenance Receipt &amp; Audit</h3>
-      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#21/60).</p>
-    </li>
-  </ol>
-</section>
-
-<section class="viz-panel" id="flow-g20-ade-board-sync" data-viz-flow="g20-ade-board-sync" data-viz-cat="gateway" data-viz-legacy>
-  <div class="viz-head"><h2>22. G-20 ADE Shared Task Board Sync</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Synchronizes team mission cards and test receipts over authenticated P2P boards.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="IDE Client Layer" data-zone-b="Keychain &amp; Transport Gate" data-zone-c="NEXUS Runtime / NXDB">
-    <li class="viz-step" data-node="IDE Route / Tool Call">
-      <h3 class="viz-step-title">1. IDE Route / Tool Call (G-20 ADE Shared)</h3>
-      <p>Synchronizes team mission cards and test receipts over authenticated P2P boards. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
-    </li>
-    <li class="viz-step" data-node="Keychain &amp; TLS Gate">
-      <h3 class="viz-step-title">2. Keychain &amp; TLS Gate Confinement</h3>
-      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/ade.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
-    </li>
-    <li class="viz-step" data-node="NEXUS / NXDB Endpoint">
-      <h3 class="viz-step-title">3. NEXUS / NXDB Endpoint Verification</h3>
-      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
-    </li>
-    <li class="viz-step" data-node="Provenance Receipt">
-      <h3 class="viz-step-title">4. Provenance Receipt &amp; Audit</h3>
-      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#22/60).</p>
+    <li class="viz-step" data-node="Preview and Apply" data-kind="ask">
+      <h3 class="viz-step-title">4. You see a preview before anything changes <span class="viz-kind viz-kind-ask">Asks you first</span></h3>
+      <p>On the other computer, with the same gateway active, you type the code. This counts as its one use, even if you then cancel. A wrong code or changed data is refused, and every field is checked. The preview shows what is new. Apply adds the new gateways without keys and changes no saved one. Extensions are only listed for you to install.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/settings_io.rs" rel="noopener"><code>app/src-tauri/src/settings_io.rs</code></a> · <code>settings_share_open</code>, <code>settings_import_apply</code></p>
     </li>
   </ol>
 </section>
 
-<section class="viz-panel" id="flow-i8a-vscode-companion" data-viz-flow="i8a-vscode-companion" data-viz-cat="extensions" data-viz-legacy>
-  <div class="viz-head"><h2>23. I8a VS Code Companion Extension</h2><span class="viz-head-pills"><span class="viz-cat-pill">Extensions &amp; Profiles</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Shares the same gateway keychain, parity rules, and attribution headers in VS Code.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="Package / Profile Input" data-zone-b="Digest &amp; Capability Gate" data-zone-c="Isolated Host">
-    <li class="viz-step" data-node="Manifest / Package">
-      <h3 class="viz-step-title">1. Manifest / Package (I8a VS Code)</h3>
-      <p>Shares the same gateway keychain, parity rules, and attribution headers in VS Code. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+<section class="viz-panel" id="flow-hx17-mcp-nx-tool-gate" data-viz-flow="hx17-mcp-nx-tool-gate" data-viz-cat="gateway">
+  <div class="viz-head"><h2>21. Read-only NEXUS tools, allowed one call at a time</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Off until you switch it on</span></span></div>
+  <p>The chat assistant can ask to use tools from NEXUS Proxy on your computer. Only tools that NEXUS lists as read-only are offered, and each call waits for your answer. The IDE does not test what a tool really does.</p>
+  <p class="viz-status-note">Press NEXUS in Agent chat; it starts switched off. NEXUS Proxy must run on this computer with NEXUS_MCP_NX=1. If the proxy has a management token, the IDE gets no tool list.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Chat panel" data-zone-b="Rust part of the app" data-zone-c="NEXUS on this computer">
+    <li class="viz-step" data-node="NEXUS button" data-kind="input">
+      <h3 class="viz-step-title">1. You switch the tools on in the chat <span class="viz-kind viz-kind-input">You do this</span></h3>
+      <p>In Agent chat, with a folder open and Tools on, you press NEXUS. The assistant may then ask for tools that NEXUS Proxy knows through MCP, a common way to offer tools to an assistant.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/ChatView.tsx" rel="noopener"><code>app/src/components/ChatView.tsx</code></a> · <code>nexusTools</code>, <code>setNexusTools</code></p>
     </li>
-    <li class="viz-step" data-node="SHA-256 &amp; Sig Gate">
-      <h3 class="viz-step-title">2. SHA-256 &amp; Sig Gate Confinement</h3>
-      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside docs/features/vscode-extension.md \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    <li class="viz-step" data-node="Tool list" data-kind="check">
+      <h3 class="viz-step-title">2. Only read-only tools are offered <span class="viz-kind viz-kind-check">Checks</span></h3>
+      <p>For each message you send, the IDE reads the tool list from NEXUS Proxy on this computer. Tools marked write or destructive are left out, and at most 24 are offered. The read-only mark comes from NEXUS. The IDE relies on it.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/mcp_tools.rs" rel="noopener"><code>core/src/mcp_tools.rs</code></a> · <code>read_from</code>, <code>agent_defs</code>, <code>MAX_AGENT_TOOLS</code></p>
     </li>
-    <li class="viz-step" data-node="Capability Sandbox">
-      <h3 class="viz-step-title">3. Capability Sandbox Verification</h3>
-      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    <li class="viz-step" data-node="Approval card" data-kind="ask">
+      <h3 class="viz-step-title">3. You allow or decline each call <span class="viz-kind viz-kind-ask">Asks you first</span></h3>
+      <p>When the assistant calls such a tool, its turn waits. A card shows the tool id and the first 300 characters of the arguments. If there is more, the card does not show it and does not say so. The call is sent only after you press Allow tool. Decline, Stop or no answer within 5 minutes means the tool does not run.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/agent.rs" rel="noopener"><code>app/src-tauri/src/agent.rs</code></a> · <code>ask_person</code>, <code>DECIDE_WAIT</code>, <code>agent_decide</code></p>
     </li>
-    <li class="viz-step" data-node="Isolated Activation">
-      <h3 class="viz-step-title">4. Isolated Activation &amp; Audit</h3>
-      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#23/60).</p>
+    <li class="viz-step" data-node="NEXUS Proxy" data-kind="send">
+      <h3 class="viz-step-title">4. The allowed call goes to NEXUS Proxy <span class="viz-kind viz-kind-send">Sends</span></h3>
+      <p>The call goes to 127.0.0.1, which means this computer, with the tool id, the arguments and a fixed session name. It does not tell NEXUS that you approved it, so NEXUS can still refuse. The answer is cut to about 16 KiB and passed to the model through your active gateway.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/mcp_tools.rs" rel="noopener"><code>core/src/mcp_tools.rs</code></a> · <code>execute_on</code>, <code>result_text</code>, <code>SESSION_ID</code>, <code>MAX_RESULT</code></p>
     </li>
   </ol>
 </section>
 
-<section class="viz-panel" id="flow-i9-distro-profile-branding" data-viz-flow="i9-distro-profile-branding" data-viz-cat="extensions" data-viz-legacy>
-  <div class="viz-head"><h2>24. I9 Downstream Distribution Profiles</h2><span class="viz-head-pills"><span class="viz-cat-pill">Extensions &amp; Profiles</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Customizes default gateway directories, themes, and safety defaults cleanly.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="Package / Profile Input" data-zone-b="Digest &amp; Capability Gate" data-zone-c="Isolated Host">
-    <li class="viz-step" data-node="Manifest / Package">
-      <h3 class="viz-step-title">1. Manifest / Package (I9 Downstream Distribution)</h3>
-      <p>Customizes default gateway directories, themes, and safety defaults cleanly. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+<section class="viz-panel" id="flow-g20-ade-board-sync" data-viz-flow="g20-ade-board-sync" data-viz-cat="editor">
+  <div class="viz-head"><h2>22. Agent task board for one folder, with a text export</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-warn">Off until you switch it on</span></span></div>
+  <p>The Agent workspace keeps goals, tasks, notes and checks for the open folder on this computer. You can export the board as text for NEXUS Develop, the task board in the separate NEXUS Desktop app. The board does not sync with other people or computers.</p>
+  <p class="viz-status-note">Off until you press Turn on Agent workspace in the Agent workspace view. The board and the text export are built. Syncing a board between people or computers is not: this repository has no code for it.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="App window" data-zone-b="Rust core and your disk" data-zone-c="Back in the app">
+    <li class="viz-step" data-node="Agent workspace" data-kind="input">
+      <h3 class="viz-step-title">1. You turn the board on and add tasks <span class="viz-kind viz-kind-input">You do this</span></h3>
+      <p>You open the Agent workspace view and turn it on. Goals, plans and todos of the open folder stand in four lists: Today&#39;s focus, Queue, Needs your review and Done. If a chat reply holds board changes, a button in the chat lets you apply them.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/AgentWorkspaceView.tsx" rel="noopener"><code>app/src/components/AgentWorkspaceView.tsx</code></a> · <code>setAdeEnabled</code>, <code>adeAct</code>, <code>COLUMNS</code></p>
     </li>
-    <li class="viz-step" data-node="SHA-256 &amp; Sig Gate">
-      <h3 class="viz-step-title">2. SHA-256 &amp; Sig Gate Confinement</h3>
-      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/profiles.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    <li class="viz-step" data-node="Board rules" data-kind="check">
+      <h3 class="viz-step-title">2. Some actions are yours alone <span class="viz-kind viz-kind-check">Checks</span></h3>
+      <p>The assistant&#39;s changes can add and move items, add notes and propose checks, which are commands that test the work. Only you can approve a check, record its result, remove an item or write instructions. An item with checks can move to Done only when each check has a recorded pass for the command you approved. You can also record a pass by hand.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/ade.rs" rel="noopener"><code>core/src/ade.rs</code></a> · <code>apply</code>, <code>person_only</code>, <code>check_passed</code>, <code>Actor</code></p>
     </li>
-    <li class="viz-step" data-node="Capability Sandbox">
-      <h3 class="viz-step-title">3. Capability Sandbox Verification</h3>
-      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    <li class="viz-step" data-node="Board file" data-kind="store">
+      <h3 class="viz-step-title">3. The board is saved on this computer <span class="viz-kind viz-kind-store">Stores</span></h3>
+      <p>Each folder has one board file in the app&#39;s data folder. Its size and fields are checked when it is read. A damaged file gives an error and is not replaced. The IDE does not copy this file to a team or to another computer.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/ade.rs" rel="noopener"><code>core/src/ade.rs</code></a> · <code>AdeStore</code>, <code>validate</code>, <code>MAX_BOARD_BYTES</code></p>
     </li>
-    <li class="viz-step" data-node="Isolated Activation">
-      <h3 class="viz-step-title">4. Isolated Activation &amp; Audit</h3>
-      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#24/60).</p>
+    <li class="viz-step" data-node="Text export" data-kind="show">
+      <h3 class="viz-step-title">4. You can copy the board as text <span class="viz-kind viz-kind-show">Shows</span></h3>
+      <p>You type a NEXUS Develop project id and press Export. The view shows the items, notes and checks as text for you to copy. The export itself sends nothing. Your check approvals and results are left out, so each command has to be approved again in the other app.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/ade.rs" rel="noopener"><code>app/src-tauri/src/ade.rs</code></a> · <code>ade_export_develop</code>, <code>export_develop</code></p>
+    </li>
+  </ol>
+</section>
+
+<section class="viz-panel" id="flow-i8a-vscode-companion" data-viz-flow="i8a-vscode-companion" data-viz-cat="extensions">
+  <div class="viz-head"><h2>23. The chat as an extension for VS Code and VSCodium</h2><span class="viz-head-pills"><span class="viz-cat-pill">Extensions &amp; Profiles</span><span class="chip chip-warn">Off until you switch it on</span></span></div>
+  <p>A separate extension brings the gateway chat to VS Code and VSCodium. It has its own list of gateways and its own keys; it does not share them with the desktop app. The assistant can read the open folder and propose changes for you to accept or reject. Its Missions view is not shown here.</p>
+  <p class="viz-status-note">It is not part of the desktop app. You build the file p2p-ai.vsix with npm run package in the folder vscode-extension and install it in VS Code or VSCodium.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="VS Code storage" data-zone-b="Extension in VS Code" data-zone-c="Your review">
+    <li class="viz-step" data-node="Add gateway" data-kind="store">
+      <h3 class="viz-step-title">1. You save a gateway and its key <span class="viz-kind viz-kind-store">Stores</span></h3>
+      <p>The command Add Gateway asks for a name, an address and a key. The key goes into VS Code&#39;s secret storage. Name and address go into the extension&#39;s own settings file. The address must be https, except for a gateway on this computer.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/vscode-extension/src/gateways.ts" rel="noopener"><code>vscode-extension/src/gateways.ts</code></a> · <code>GatewayStore</code>, <code>add</code>, <code>secretName</code></p>
+    </li>
+    <li class="viz-step" data-node="Send" data-kind="send">
+      <h3 class="viz-step-title">2. The extension sends your chat <span class="viz-kind viz-kind-send">Sends</span></h3>
+      <p>The chat panel has no network access of its own. The extension sends the conversation to the gateway. Your key goes in the Authorization header, or a short-lived token if you linked an account. A redirect counts as an error and is not followed. VS Code&#39;s own proxy settings may apply to the connection.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/vscode-extension/src/gateway/client.ts" rel="noopener"><code>vscode-extension/src/gateway/client.ts</code></a> · <code>GatewayClient</code>, <code>chatStream</code>, <code>agentStep</code>, <code>request</code></p>
+    </li>
+    <li class="viz-step" data-node="Folder tools" data-kind="check">
+      <h3 class="viz-step-title">3. The assistant reads and proposes <span class="viz-kind viz-kind-check">Checks</span></h3>
+      <p>In a trusted local folder with Tools on, which is the default, the model can list, read and search files. What it reads is sent to the gateway. Files with names that suggest secrets, such as .env or .pem, are hidden from it. Edits are not written; they wait in a list. It has no tool to run commands.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/vscode-extension/src/agent/tools.ts" rel="noopener"><code>vscode-extension/src/agent/tools.ts</code></a> · <code>runTool</code>, <code>denied</code>, <code>Pending</code></p>
+    </li>
+    <li class="viz-step" data-node="Your decision" data-kind="ask">
+      <h3 class="viz-step-title">4. You accept or reject each file <span class="viz-kind viz-kind-ask">Asks you first</span></h3>
+      <p>You can open a proposed change in VS Code&#39;s comparison view, which shows the old and the new text. Accept writes the file. If the file changed on disk after the assistant read it, the write is refused. Reject drops the proposal.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/vscode-extension/src/review.ts" rel="noopener"><code>vscode-extension/src/review.ts</code></a> · <code>ChangeReview</code>, <code>accept</code>, <code>reject</code>, <code>REVIEW_SCHEME</code></p>
+    </li>
+  </ol>
+</section>
+
+<section class="viz-panel" id="flow-i9-distro-profile-branding" data-viz-flow="i9-distro-profile-branding" data-viz-cat="gateway">
+  <div class="viz-head"><h2>24. A build can bring its own name, links and gateway list</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Off until you switch it on</span></span></div>
+  <p>A team can build this app with one filled-in profile file. It holds a name, a few links, and a preset with gateways, routing choices and extension ids. It does not change the app&#39;s look, title or safety settings, and it has no field for a key.</p>
+  <p class="viz-status-note">Set when the app is built: fill in app/src-tauri/profile/profile.json. The file in this repository is empty, so the public build shows no preset.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Before the build" data-zone-b="Rust side of the app" data-zone-c="App window">
+    <li class="viz-step" data-node="Profile file" data-kind="input">
+      <h3 class="viz-step-title">1. The builder fills in one file <span class="viz-kind viz-kind-input">You do this</span></h3>
+      <p>Before building, a team can replace profile.json with its own version. It can hold a name, up to 8 links and a settings preset. The file here has an empty name, no preset and no links.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/profile/profile.json" rel="noopener"><code>app/src-tauri/profile/profile.json</code></a> · <code>schema</code>, <code>name</code>, <code>settings</code>, <code>links</code></p>
+    </li>
+    <li class="viz-step" data-node="Built in" data-kind="store">
+      <h3 class="viz-step-title">2. The file becomes part of the program <span class="viz-kind viz-kind-store">Stores</span></h3>
+      <p>The file is copied into the program when it is built, so changing it later takes a new build. When you open the Gateways view, the app reads this copy. An empty profile shows nothing.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/settings_io.rs" rel="noopener"><code>app/src-tauri/src/settings_io.rs</code></a> · <code>PROFILE</code>, <code>profile_get</code>, <code>ProfileView</code></p>
+    </li>
+    <li class="viz-step" data-node="Profile check" data-kind="refuse">
+      <h3 class="viz-step-title">3. Rust checks the profile before use <span class="viz-kind viz-kind-refuse">Refuses</span></h3>
+      <p>Unknown fields, a file over 300 KiB, or more than 8 links make the whole profile invalid. Links must be https, except to this computer. The preset gets the same checks as a settings file you import. If any check fails, an error is shown and nothing is used.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/profile.rs" rel="noopener"><code>core/src/profile.rs</code></a> · <code>parse</code>, <code>check_link_url</code>, <code>MAX_PROFILE</code>, <code>MAX_LINKS</code></p>
+    </li>
+    <li class="viz-step" data-node="This build" data-kind="ask">
+      <h3 class="viz-step-title">4. You decide whether to use the preset <span class="viz-kind viz-kind-ask">Asks you first</span></h3>
+      <p>Move settings shows the build&#39;s name and its links as text to copy. If there is a preset, the button Use this build&#39;s preset opens a preview that lists new gateways by name. Only Apply adds them, with their routing choices and without keys. Extensions are only listed, for you to install yourself.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/SettingsMove.tsx" rel="noopener"><code>app/src/components/SettingsMove.tsx</code></a> · <code>SettingsMove</code>, <code>profile</code>, <code>settingsImportApply</code></p>
     </li>
   </ol>
 </section>
@@ -797,194 +865,226 @@
   </ol>
 </section>
 
-<section class="viz-panel" id="flow-cow-workspace-draft" data-viz-flow="cow-workspace-draft" data-viz-cat="editor" data-viz-legacy>
-  <div class="viz-head"><h2>32. Copy-on-Write Multi-File Agent Draft</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Applies multi-file refactors atomically only after diff review passes.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="Monaco Workbench" data-zone-b="Confined Rust FS / AST" data-zone-c="Atomic Workspace State">
-    <li class="viz-step" data-node="Monaco Buffer / UI">
-      <h3 class="viz-step-title">1. Monaco Buffer / UI (Copy-on-Write Multi-File Agent)</h3>
-      <p>Applies multi-file refactors atomically only after diff review passes. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+<section class="viz-panel" id="flow-cow-workspace-draft" data-viz-flow="cow-workspace-draft" data-viz-cat="editor">
+  <div class="viz-head"><h2>32. Edits to many files wait in one draft</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-real">On by default</span></span></div>
+  <p>When the assistant changes several files, the core keeps a draft copy of each one in memory. Your files stay as they are until you accept them. You accept file by file, not all at once.</p>
+  <p class="viz-status-note">Works when Tools is on in Agent chat, which is the default once a folder is open. Applying all files of a draft in one step is not built.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Your files, only read" data-zone-b="Draft in memory" data-zone-c="Your disk, file by file">
+    <li class="viz-step" data-node="First edit" data-kind="store">
+      <h3 class="viz-step-title">1. The first edit copies the file <span class="viz-kind viz-kind-store">Stores</span></h3>
+      <p>When the assistant first changes a file, the core reads it and keeps two texts in memory: the one from disk and the proposed one. The file itself is not changed. A proposed file can be 5 MiB at most, and a draft can hold 50 files.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/agent.rs" rel="noopener"><code>core/src/agent.rs</code></a> · <code>propose</code>, <code>before</code>, <code>after</code>, <code>MAX_PROPOSED_BYTES</code></p>
     </li>
-    <li class="viz-step" data-node="Path &amp; Size Guard">
-      <h3 class="viz-step-title">2. Path &amp; Size Guard Confinement</h3>
-      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/drafts.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    <li class="viz-step" data-node="Next edits" data-kind="check">
+      <h3 class="viz-step-title">2. Later edits build on the draft <span class="viz-kind viz-kind-check">Checks</span></h3>
+      <p>If the assistant reads or edits the same file again, it gets the draft text, so several edits add up. Search, folder lists and test runs do not see the draft. They use the files on disk. Text you typed in the editor but did not save is not seen either.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/agent.rs" rel="noopener"><code>core/src/agent.rs</code></a> · <code>current_text</code>, <code>run_tool</code></p>
     </li>
-    <li class="viz-step" data-node="SHA-256 / AST Engine">
-      <h3 class="viz-step-title">3. SHA-256 / AST Engine Verification</h3>
-      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    <li class="viz-step" data-node="One folder only" data-kind="check">
+      <h3 class="viz-step-title">3. The draft belongs to the open folder <span class="viz-kind viz-kind-check">Checks</span></h3>
+      <p>Opening another folder empties the draft. If you switch folders while the assistant is still answering, its new proposals are dropped, so they cannot end up in the wrong folder. The draft is never saved to disk, so closing the app loses it.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/agent_turn.rs" rel="noopener"><code>core/src/agent_turn.rs</code></a> · <code>switch_folder</code>, <code>return_pending</code></p>
     </li>
-    <li class="viz-step" data-node="Atomic View Commit">
-      <h3 class="viz-step-title">4. Atomic View Commit &amp; Audit</h3>
-      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#32/60).</p>
-    </li>
-  </ol>
-</section>
-
-<section class="viz-panel" id="flow-stale-disk-conflict-merge" data-viz-flow="stale-disk-conflict-merge" data-viz-cat="editor" data-viz-legacy>
-  <div class="viz-head"><h2>33. Stale-Disk Conflict Detection</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Checks SHA-256 of on-disk file before applying any accepted agent edit.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="Monaco Workbench" data-zone-b="Confined Rust FS / AST" data-zone-c="Atomic Workspace State">
-    <li class="viz-step" data-node="Monaco Buffer / UI">
-      <h3 class="viz-step-title">1. Monaco Buffer / UI (Stale-Disk Conflict Detection)</h3>
-      <p>Checks SHA-256 of on-disk file before applying any accepted agent edit. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
-    </li>
-    <li class="viz-step" data-node="Path &amp; Size Guard">
-      <h3 class="viz-step-title">2. Path &amp; Size Guard Confinement</h3>
-      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/fs.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
-    </li>
-    <li class="viz-step" data-node="SHA-256 / AST Engine">
-      <h3 class="viz-step-title">3. SHA-256 / AST Engine Verification</h3>
-      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
-    </li>
-    <li class="viz-step" data-node="Atomic View Commit">
-      <h3 class="viz-step-title">4. Atomic View Commit &amp; Audit</h3>
-      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#33/60).</p>
+    <li class="viz-step" data-node="Accept a file" data-kind="store">
+      <h3 class="viz-step-title">4. Each file is written on its own <span class="viz-kind viz-kind-store">Stores</span></h3>
+      <p>Accept writes one file and takes it out of the draft. Before that, the core checks that the file on disk is still the one the draft started from. Files are not tied together: if you accept some and reject others, a change that needs all of them is only half done.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/agent.rs" rel="noopener"><code>core/src/agent.rs</code></a> · <code>accept</code>, <code>write_text</code>, <code>reject</code></p>
     </li>
   </ol>
 </section>
 
-<section class="viz-panel" id="flow-multi-cursor-lsp-sync" data-viz-flow="multi-cursor-lsp-sync" data-viz-cat="editor" data-viz-legacy>
-  <div class="viz-head"><h2>34. Monaco Multi-Cursor &amp; LSP Diagnostics</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Streams Language Server diagnostics into Monaco markers with zero UI lag.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="Monaco Workbench" data-zone-b="Confined Rust FS / AST" data-zone-c="Atomic Workspace State">
-    <li class="viz-step" data-node="Monaco Buffer / UI">
-      <h3 class="viz-step-title">1. Monaco Buffer / UI (Monaco Multi-Cursor &amp;)</h3>
-      <p>Streams Language Server diagnostics into Monaco markers with zero UI lag. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+<section class="viz-panel" id="flow-stale-disk-conflict-merge" data-viz-flow="stale-disk-conflict-merge" data-viz-cat="editor">
+  <div class="viz-head"><h2>33. An accepted edit is refused if the file changed meanwhile</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-real">On by default</span></span></div>
+  <p>Time can pass between the edit the assistant proposes and your click on Accept. The core compares the file with the version the edit was made for. If it changed, nothing is written. The two versions are not merged.</p>
+  <p class="viz-status-note">The check runs on every Accept and has no switch. The app only detects the change. A tool to merge both versions is not built.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Rust core, during the answer" data-zone-b="Rust core, after your click" data-zone-c="App window">
+    <li class="viz-step" data-node="Version code" data-kind="store">
+      <h3 class="viz-step-title">1. The proposal remembers the file version <span class="viz-kind viz-kind-store">Stores</span></h3>
+      <p>With the first edit to a file the core keeps the SHA-256 that the file on disk has at that time. SHA-256 is a code made from the content, so a changed text gives a different code. Later edits keep the first code. A proposal for a new file has no code. File dates are not used.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/agent.rs" rel="noopener"><code>core/src/agent.rs</code></a> · <code>PendingFile</code>, <code>base_version</code>, <code>current_text</code></p>
     </li>
-    <li class="viz-step" data-node="Path &amp; Size Guard">
-      <h3 class="viz-step-title">2. Path &amp; Size Guard Confinement</h3>
-      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside app/src/editor/ \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    <li class="viz-step" data-node="Your Accept" data-kind="check">
+      <h3 class="viz-step-title">2. Accept first claims the file <span class="viz-kind viz-kind-check">Checks</span></h3>
+      <p>You press Accept for one file. The core looks in a shared list whether the assistant in another IDE window is working on that file. If so, the edit is not written and keeps waiting for you. Other programs do not use this list, so it does not hold them back. If the list cannot be read, the core goes on without it.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/agent_turn.rs" rel="noopener"><code>core/src/agent_turn.rs</code></a> · <code>accept_change</code>, <code>claim</code>, <code>WriteClaim</code></p>
     </li>
-    <li class="viz-step" data-node="SHA-256 / AST Engine">
-      <h3 class="viz-step-title">3. SHA-256 / AST Engine Verification</h3>
-      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    <li class="viz-step" data-node="Compare" data-kind="refuse">
+      <h3 class="viz-step-title">3. The core compares the file again <span class="viz-kind viz-kind-refuse">Refuses</span></h3>
+      <p>The core reads the file on disk again and compares the codes. If they differ, the file is gone, or a new file already exists, it writes nothing. If they match, the new text replaces the file. A write by another program right between check and replace is not noticed.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/workspace.rs" rel="noopener"><code>core/src/workspace.rs</code></a> · <code>write_text</code>, <code>version_of</code>, <code>Conflict</code></p>
     </li>
-    <li class="viz-step" data-node="Atomic View Commit">
-      <h3 class="viz-step-title">4. Atomic View Commit &amp; Audit</h3>
-      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#34/60).</p>
-    </li>
-  </ol>
-</section>
-
-<section class="viz-panel" id="flow-fit-card-model-picker" data-viz-flow="fit-card-model-picker" data-viz-cat="gateway" data-viz-legacy>
-  <div class="viz-head"><h2>35. Fit-Card Model &amp; Gateway Selector</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Ranks remote and local models by signed tok/s and RAM fit before chat start.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="IDE Client Layer" data-zone-b="Keychain &amp; Transport Gate" data-zone-c="NEXUS Runtime / NXDB">
-    <li class="viz-step" data-node="IDE Route / Tool Call">
-      <h3 class="viz-step-title">1. IDE Route / Tool Call (Fit-Card Model &amp;)</h3>
-      <p>Ranks remote and local models by signed tok/s and RAM fit before chat start. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
-    </li>
-    <li class="viz-step" data-node="Keychain &amp; TLS Gate">
-      <h3 class="viz-step-title">2. Keychain &amp; TLS Gate Confinement</h3>
-      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/fit.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
-    </li>
-    <li class="viz-step" data-node="NEXUS / NXDB Endpoint">
-      <h3 class="viz-step-title">3. NEXUS / NXDB Endpoint Verification</h3>
-      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
-    </li>
-    <li class="viz-step" data-node="Provenance Receipt">
-      <h3 class="viz-step-title">4. Provenance Receipt &amp; Audit</h3>
-      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#35/60).</p>
+    <li class="viz-step" data-node="Message" data-kind="show">
+      <h3 class="viz-step-title">4. You see why it was refused <span class="viz-kind viz-kind-show">Shows</span></h3>
+      <p>The status bar says that the file changed after the assistant read it, and that you should reject the change and ask again. The proposal stays in the list. If the write worked, an open tab is loaded again, unless it has unsaved text. Then you get a warning bar.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/ChatView.tsx" rel="noopener"><code>app/src/components/ChatView.tsx</code></a> · <code>changeAccept</code>, <code>onNotice</code>, <code>refreshChanges</code>, <code>onFileWritten</code></p>
     </li>
   </ol>
 </section>
 
-<section class="viz-panel" id="flow-licence-policy-badge" data-viz-flow="licence-policy-badge" data-viz-cat="gateway" data-viz-legacy>
-  <div class="viz-head"><h2>36. Model Licence Compatibility Badge</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Displays detected SPDX licence and blocks incompatible commercial/research routing.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="IDE Client Layer" data-zone-b="Keychain &amp; Transport Gate" data-zone-c="NEXUS Runtime / NXDB">
-    <li class="viz-step" data-node="IDE Route / Tool Call">
-      <h3 class="viz-step-title">1. IDE Route / Tool Call (Model Licence Compatibility)</h3>
-      <p>Displays detected SPDX licence and blocks incompatible commercial/research routing. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+<section class="viz-panel" id="flow-multi-cursor-lsp-sync" data-viz-flow="multi-cursor-lsp-sync" data-viz-cat="extensions">
+  <div class="viz-head"><h2>34. Several cursors, and error marks from extensions</h2><span class="viz-head-pills"><span class="viz-cat-pill">Extensions &amp; Profiles</span><span class="chip chip-warn">Off until you switch it on</span></span></div>
+  <p>You can type at several places in a file at once. The editor itself has no code checker. Error marks come from extensions. Most language servers, the programs that check code, are Node extensions. They run only after you trust the folder and start them.</p>
+  <p class="viz-status-note">Several cursors work without a switch. For Node extensions open Extensions, press &quot;Trust this folder for Node extensions&quot;, then start them. Linux and Windows on x86-64 only.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="App window" data-zone-b="Rust side and Node server" data-zone-c="App window again">
+    <li class="viz-step" data-node="Trust and start" data-kind="ask">
+      <h3 class="viz-step-title">1. You trust the folder first <span class="viz-kind viz-kind-ask">Asks you first</span></h3>
+      <p>Node extensions run with your own rights. They can read and change any of your files and run programs. The panel says so and asks you to trust the folder. Starting is a second click, and the first start downloads a server of about 90 MB.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/NodeHostPanel.tsx" rel="noopener"><code>app/src/components/NodeHostPanel.tsx</code></a> · <code>nodeHostTrust</code>, <code>nodeHostStart</code>, <code>needDownload</code></p>
     </li>
-    <li class="viz-step" data-node="Keychain &amp; TLS Gate">
-      <h3 class="viz-step-title">2. Keychain &amp; TLS Gate Confinement</h3>
-      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/licence.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    <li class="viz-step" data-node="Server check" data-kind="check">
+      <h3 class="viz-step-title">2. The download is checked, then extensions are copied <span class="viz-kind viz-kind-check">Checks</span></h3>
+      <p>A folder that is not trusted is refused first. The downloaded file must match a SHA-256, a code made from the content, that is written in the source code. If not, it is not used. Then the Node extensions you installed and turned on are copied into a fresh folder. The server also brings its own, for example for TypeScript and JSON.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/node_host.rs" rel="noopener"><code>core/src/node_host.rs</code></a> · <code>ensure_installed</code>, <code>PINS</code>, <code>stage_extensions</code>, <code>TrustStore</code></p>
     </li>
-    <li class="viz-step" data-node="NEXUS / NXDB Endpoint">
-      <h3 class="viz-step-title">3. NEXUS / NXDB Endpoint Verification</h3>
-      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    <li class="viz-step" data-node="Node server" data-kind="run">
+      <h3 class="viz-step-title">3. The server runs on your computer <span class="viz-kind viz-kind-run">Runs</span></h3>
+      <p>The server accepts connections only from this computer, and it asks for a random token. It gets only a short list of environment variables, so keys stored in others are not passed on. This is not a sandbox: the extensions keep your rights to your files.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/node_host.rs" rel="noopener"><code>core/src/node_host.rs</code></a> · <code>start</code>, <code>scrubbed_env</code>, <code>ENV_ALLOW</code>, <code>token</code></p>
     </li>
-    <li class="viz-step" data-node="Provenance Receipt">
-      <h3 class="viz-step-title">4. Provenance Receipt &amp; Audit</h3>
-      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#36/60).</p>
-    </li>
-  </ol>
-</section>
-
-<section class="viz-panel" id="flow-sse-stream-cancel" data-viz-flow="sse-stream-cancel" data-viz-cat="gateway" data-viz-legacy>
-  <div class="viz-head"><h2>37. SSE Mid-Stream Cancellation &amp; Abort</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Propagates Stop button abort cleanly through Tauri IPC to gateway and runtime.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="IDE Client Layer" data-zone-b="Keychain &amp; Transport Gate" data-zone-c="NEXUS Runtime / NXDB">
-    <li class="viz-step" data-node="IDE Route / Tool Call">
-      <h3 class="viz-step-title">1. IDE Route / Tool Call (SSE Mid-Stream Cancellation)</h3>
-      <p>Propagates Stop button abort cleanly through Tauri IPC to gateway and runtime. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
-    </li>
-    <li class="viz-step" data-node="Keychain &amp; TLS Gate">
-      <h3 class="viz-step-title">2. Keychain &amp; TLS Gate Confinement</h3>
-      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/chat.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
-    </li>
-    <li class="viz-step" data-node="NEXUS / NXDB Endpoint">
-      <h3 class="viz-step-title">3. NEXUS / NXDB Endpoint Verification</h3>
-      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
-    </li>
-    <li class="viz-step" data-node="Provenance Receipt">
-      <h3 class="viz-step-title">4. Provenance Receipt &amp; Audit</h3>
-      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#37/60).</p>
+    <li class="viz-step" data-node="Editor" data-kind="show">
+      <h3 class="viz-step-title">4. The editor shows what extensions report <span class="viz-kind viz-kind-show">Shows</span></h3>
+      <p>The window reloads and connects to the server. Save first: unsaved text is lost without a question. A file you open now has an address on the server, so extensions can check it. The editor library, taken from VS Code, draws the marks. The IDE has no list of all problems. Alt+click adds a cursor, also without any of this.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/Editor.tsx" rel="noopener"><code>app/src/components/Editor.tsx</code></a> · <code>uriFor</code>, <code>nodeHost</code>, <code>multiCursorModifier</code></p>
     </li>
   </ol>
 </section>
 
-<section class="viz-panel" id="flow-context-token-budget" data-viz-flow="context-token-budget" data-viz-cat="editor" data-viz-legacy>
-  <div class="viz-head"><h2>38. Agent Context Window Token Budgeter</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Caps attached files and outlines by UTF-8 byte &amp; token budget before dispatch.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="Monaco Workbench" data-zone-b="Confined Rust FS / AST" data-zone-c="Atomic Workspace State">
-    <li class="viz-step" data-node="Monaco Buffer / UI">
-      <h3 class="viz-step-title">1. Monaco Buffer / UI (Agent Context Window)</h3>
-      <p>Caps attached files and outlines by UTF-8 byte &amp; token budget before dispatch. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+<section class="viz-panel" id="flow-fit-card-model-picker" data-viz-flow="fit-card-model-picker" data-viz-cat="gateway">
+  <div class="viz-head"><h2>35. Does the model fit in this computer&#39;s memory?</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Off until you switch it on</span></span></div>
+  <p>When NEXUS Runtime on this computer is your active gateway, the chat can show if the chosen model fits in memory. The IDE does not rank models, by speed or by memory.</p>
+  <p class="viz-status-note">The label needs NEXUS Runtime on this computer as the active gateway, started with NEXUS_FIT_ROUTE=1. The model picker itself needs no switch.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Chat panel" data-zone-b="Rust core" data-zone-c="Back in the chat panel">
+    <li class="viz-step" data-node="Model picker" data-kind="input">
+      <h3 class="viz-step-title">1. You pick a model from the gateway&#39;s list <span class="viz-kind viz-kind-input">You do this</span></h3>
+      <p>The picker in Agent chat shows the models that your active gateway reports, in order of name. The first model in the list is selected until you pick another one. The order says nothing about speed or memory.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/ChatView.tsx" rel="noopener"><code>app/src/components/ChatView.tsx</code></a> · <code>gatewayCheck</code>, <code>setModels</code>, <code>setModel</code></p>
     </li>
-    <li class="viz-step" data-node="Path &amp; Size Guard">
-      <h3 class="viz-step-title">2. Path &amp; Size Guard Confinement</h3>
-      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/context.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    <li class="viz-step" data-node="Address check" data-kind="check">
+      <h3 class="viz-step-title">2. Only a program on this computer is asked <span class="viz-kind viz-kind-check">Checks</span></h3>
+      <p>The IDE asks for a memory estimate only when the active gateway&#39;s address is http://127.0.0.1 plus a port. That address means this computer. For any other gateway no such request is sent and no label is shown.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/client.rs" rel="noopener"><code>core/src/client.rs</code></a> · <code>nexus_fit</code>, <code>is_engine_url</code></p>
     </li>
-    <li class="viz-step" data-node="SHA-256 / AST Engine">
-      <h3 class="viz-step-title">3. SHA-256 / AST Engine Verification</h3>
-      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    <li class="viz-step" data-node="Answer check" data-kind="check">
+      <h3 class="viz-step-title">3. Only an answer of the expected form is used <span class="viz-kind viz-kind-check">Checks</span></h3>
+      <p>NEXUS Runtime works out the memory the model needs and the memory that is free. The IDE accepts one of three verdicts (fits, tight or will not fit) and whole numbers within limits. An answer of any other form is dropped, and then there is no label.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/context.rs" rel="noopener"><code>core/src/context.rs</code></a> · <code>parse_fit</code>, <code>Fit</code>, <code>MAX_FIT_CTX</code></p>
     </li>
-    <li class="viz-step" data-node="Atomic View Commit">
-      <h3 class="viz-step-title">4. Atomic View Commit &amp; Audit</h3>
-      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#38/60).</p>
+    <li class="viz-step" data-node="Fit label" data-kind="show">
+      <h3 class="viz-step-title">4. A short label appears beside the picker <span class="viz-kind viz-kind-show">Shows</span></h3>
+      <p>The label says fits, tight or won&#39;t fit. Point at it to see the memory needed and the memory free. It is a prediction for that moment and for the engine&#39;s default chat length, not a test. A longer chat can need more. It is advice only: you can still send a message to a model that is marked won&#39;t fit.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/ContextRing.tsx" rel="noopener"><code>app/src/components/ContextRing.tsx</code></a> · <code>FIT_WORDS</code>, <code>fitText</code></p>
     </li>
   </ol>
 </section>
 
-<section class="viz-panel" id="flow-symbol-outline-slicer" data-viz-flow="symbol-outline-slicer" data-viz-cat="editor" data-viz-legacy>
-  <div class="viz-head"><h2>39. AST / Symbol Outline Context Slicer</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Sends compact symbol outlines instead of whole 100 KB source files.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="Monaco Workbench" data-zone-b="Confined Rust FS / AST" data-zone-c="Atomic Workspace State">
-    <li class="viz-step" data-node="Monaco Buffer / UI">
-      <h3 class="viz-step-title">1. Monaco Buffer / UI (AST / Symbol)</h3>
-      <p>Sends compact symbol outlines instead of whole 100 KB source files. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+<section class="viz-panel" id="flow-licence-policy-badge" data-viz-flow="licence-policy-badge" data-viz-cat="gateway">
+  <div class="viz-head"><h2>36. Model licence shown, licence refusals explained</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-real">On by default</span></span></div>
+  <p>The gateway, not the IDE, refuses a model because of its licence. The IDE can show the licences your project accepts, explains a licence refusal in plain words and names the licence of the model that answered.</p>
+  <p class="viz-status-note">No switch in the IDE. The licence label appears only when the gateway sends licence data (GATEWAY_LICENCE_RECEIPTS there, on by default) and knows the model&#39;s licence.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Missions view" data-zone-b="Rust core" data-zone-c="Chat panel">
+    <li class="viz-step" data-node="Accepted licences" data-kind="input">
+      <h3 class="viz-step-title">1. You can look up what the project accepts <span class="viz-kind viz-kind-input">You do this</span></h3>
+      <p>In Missions, with the folder linked to a gateway project, you press Show under Allowed model licences. The panel lists the accepted licences and says if unknown ones are refused. It is read only, and you can skip this step. The list belongs to the project. A message in Agent chat does not name the project or send this list.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/ProjectLicencePanel.tsx" rel="noopener"><code>app/src/components/ProjectLicencePanel.tsx</code></a> · <code>ProjectLicencePanel</code>, <code>projectLicence</code>, <code>load</code></p>
     </li>
-    <li class="viz-step" data-node="Path &amp; Size Guard">
-      <h3 class="viz-step-title">2. Path &amp; Size Guard Confinement</h3>
-      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/outline.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    <li class="viz-step" data-node="Refusal reason" data-kind="check">
+      <h3 class="viz-step-title">2. A licence refusal gets a clear reason <span class="viz-kind viz-kind-check">Checks</span></h3>
+      <p>When the gateway refuses a chat message because of a licence, it sends a short code. The IDE looks for the code in its own table and shows a sentence that explains it and suggests what to do. A code that is not in the table gives a general error. The gateway&#39;s own message text is not shown.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/licence.rs" rel="noopener"><code>core/src/licence.rs</code></a> · <code>refusal</code>, <code>CODES</code></p>
     </li>
-    <li class="viz-step" data-node="SHA-256 / AST Engine">
-      <h3 class="viz-step-title">3. SHA-256 / AST Engine Verification</h3>
-      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    <li class="viz-step" data-node="Licence data" data-kind="check">
+      <h3 class="viz-step-title">3. The licence sent with an answer is checked <span class="viz-kind viz-kind-check">Checks</span></h3>
+      <p>With an answer, the gateway can send the model&#39;s licence as an SPDX name, a standard short name such as Apache-2.0, and its duties, such as attribution. The IDE accepts only letters, digits and a few signs, with a length limit. A licence name in any other form is dropped.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/licence.rs" rel="noopener"><code>core/src/licence.rs</code></a> · <code>receipt_from</code>, <code>receipt</code>, <code>spdx_ok</code></p>
     </li>
-    <li class="viz-step" data-node="Atomic View Commit">
-      <h3 class="viz-step-title">4. Atomic View Commit &amp; Audit</h3>
-      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#39/60).</p>
+    <li class="viz-step" data-node="Licence label" data-kind="show">
+      <h3 class="viz-step-title">4. The chat names the licence of the last answer <span class="viz-kind viz-kind-show">Shows</span></h3>
+      <p>A label under the message box shows the licence and its duties. After a turn with tools it can list several. If the next message is refused or stopped, the old label stays. The IDE repeats what the gateway reports. It cannot check that claim, and the label does not stop you from using the answer.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/ChatView.tsx" rel="noopener"><code>app/src/components/ChatView.tsx</code></a> · <code>licenceLabel</code>, <code>setLicenceLabel</code>, <code>licenceText</code></p>
+    </li>
+  </ol>
+</section>
+
+<section class="viz-panel" id="flow-sse-stream-cancel" data-viz-flow="sse-stream-cancel" data-viz-cat="gateway">
+  <div class="viz-head"><h2>37. Stop ends an answer that is still coming in</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-real">On by default</span></span></div>
+  <p>The Stop button sets a flag. The code that reads the answer checks the flag at each new piece of text. If the flag is set, it stops reading and drops the connection. The IDE does not send the gateway a separate cancel message.</p>
+  <p class="viz-status-note">No switch is needed. The Stop button is shown while an answer is coming in.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Chat panel" data-zone-b="Rust part of the app" data-zone-c="Back in the chat panel">
+    <li class="viz-step" data-node="Stop button" data-kind="input">
+      <h3 class="viz-step-title">1. You press Stop <span class="viz-kind viz-kind-input">You do this</span></h3>
+      <p>While an answer is coming in, the Send button is replaced by Stop. Pressing it calls a command in the Rust part of the app. The gateway is not told anything at this point.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/ChatView.tsx" rel="noopener"><code>app/src/components/ChatView.tsx</code></a> · <code>chatStop</code>, <code>busy</code></p>
+    </li>
+    <li class="viz-step" data-node="Stop flag" data-kind="run">
+      <h3 class="viz-step-title">2. The command sets a stop flag <span class="viz-kind viz-kind-run">Runs</span></h3>
+      <p>The command only sets a flag. Plain chat and chat with Tools use the same flag, because the app lets one answer run at a time. The flag is cleared when your next message starts.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/net.rs" rel="noopener"><code>app/src-tauri/src/net.rs</code></a> · <code>chat_stop</code>, <code>chat_send</code>, <code>chat_busy</code></p>
+    </li>
+    <li class="viz-step" data-node="Stream reader" data-kind="check">
+      <h3 class="viz-step-title">3. The reader stops at the next piece of text <span class="viz-kind viz-kind-check">Checks</span></h3>
+      <p>The answer arrives as server-sent events, a stream of short text lines. At each new piece of text the flag is checked. If it is set, reading ends and the connection is dropped. If no text is arriving, Stop waits for the next piece, the end of the answer or the 10-minute limit.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/client.rs" rel="noopener"><code>core/src/client.rs</code></a> · <code>read_stream_calls</code>, <code>on_delta</code>, <code>Stopped</code></p>
+    </li>
+    <li class="viz-step" data-node="Partial answer" data-kind="show">
+      <h3 class="viz-step-title">4. The text you already have is kept <span class="viz-kind viz-kind-show">Shows</span></h3>
+      <p>The text received so far stays in the chat, followed by a line that says Stopped. The chat is then saved on this computer. Whether the gateway and the model also stop working on the answer is up to them. Their code is not in this repository.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/ChatView.tsx" rel="noopener"><code>app/src/components/ChatView.tsx</code></a> · <code>failed</code>, <code>kept</code>, <code>chatSave</code></p>
+    </li>
+  </ol>
+</section>
+
+<section class="viz-panel" id="flow-context-token-budget" data-viz-flow="context-token-budget" data-viz-cat="editor">
+  <div class="viz-head"><h2>38. Size limits on what the assistant sends to the model</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-real">On by default</span></span></div>
+  <p>A model can only take in a limited amount of text. The chat shows an estimate of how full that space is. The hard limits are set in bytes and counts, not in tokens (the small pieces of text a model counts in).</p>
+  <p class="viz-status-note">These limits need no switch. A separate task budget for turns, tokens and seconds is off until you set one with the Budget button in Agent chat.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="App window" data-zone-b="Rust core" data-zone-c="On the way to the gateway">
+    <li class="viz-step" data-node="Context ring" data-kind="show">
+      <h3 class="viz-step-title">1. A ring shows an estimate <span class="viz-kind viz-kind-show">Shows</span></h3>
+      <p>The ring counts about four characters as one token and compares the sum with the limit of the model, if the gateway reports one. It covers your messages, the answers and your draft, but not the files the assistant reads. It only informs: nothing is cut or stopped because of it.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/ChatView.tsx" rel="noopener"><code>app/src/components/ChatView.tsx</code></a> · <code>ContextRing</code>, <code>estimateTokens</code>, <code>ctxWindow</code></p>
+    </li>
+    <li class="viz-step" data-node="Chat size" data-kind="refuse">
+      <h3 class="viz-step-title">2. A chat that is too large is refused <span class="viz-kind viz-kind-refuse">Refuses</span></h3>
+      <p>Before anything is sent, the core checks the chat. It may hold 200 messages, 256 KiB per message and a little under 2 MiB in total. Over a limit, the chat is refused with a message that says why. Old messages are not shortened for you.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/client.rs" rel="noopener"><code>core/src/client.rs</code></a> · <code>check_messages</code>, <code>MAX_MESSAGES</code>, <code>MAX_MESSAGE_BYTES</code></p>
+    </li>
+    <li class="viz-step" data-node="Files read" data-kind="check">
+      <h3 class="viz-step-title">3. What the assistant reads is cut <span class="viz-kind viz-kind-check">Checks</span></h3>
+      <p>With Tools on, the assistant asks for files itself. One file text or search result is cut at 64 KiB, with a note that it was cut. All results of one answer together stop at about 1 MiB. After that the assistant is told to answer with what it has. It gets 12 steps at most.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/agent.rs" rel="noopener"><code>core/src/agent.rs</code></a> · <code>cap</code>, <code>MAX_RESULT_BYTES</code>, <code>MAX_TURN_RESULT_BYTES</code>, <code>MAX_STEPS</code></p>
+    </li>
+    <li class="viz-step" data-node="Request size" data-kind="send">
+      <h3 class="viz-step-title">4. The whole request has a limit too <span class="viz-kind viz-kind-send">Sends</span></h3>
+      <p>Each step sends the chat, the tool list and the results so far to your gateway. If that is more than 2 MiB, the core does not send it and shows a message. These limits do not depend on the model you chose, so a small model can still get more text than it can take in.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/client.rs" rel="noopener"><code>core/src/client.rs</code></a> · <code>agent_step</code>, <code>MAX_REQUEST_BYTES</code></p>
+    </li>
+  </ol>
+</section>
+
+<section class="viz-panel" id="flow-symbol-outline-slicer" data-viz-flow="symbol-outline-slicer" data-viz-cat="editor">
+  <div class="viz-head"><h2>39. A code outline that the app does not use yet</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-req">Partly built</span></span></div>
+  <p>The Rust core can list the functions, classes and types of a source file with their line numbers. It looks for keywords and does not truly understand the code. No screen shows this list, and it is not sent to a model.</p>
+  <p class="viz-status-note">The code and its tests exist in the Rust core, but nothing in the app calls it. An outline panel and the use for the assistant are missing. The assistant still reads files, or lines of files, as text.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Rust core: the input" data-zone-b="Rust core: the scan" data-zone-c="Rust core: not used yet">
+    <li class="viz-step" data-node="Language" data-kind="check">
+      <h3 class="viz-step-title">1. The file ending picks the language <span class="viz-kind viz-kind-check">Checks</span></h3>
+      <p>The function takes a file name and its text. It knows Rust, JavaScript and TypeScript, Python and Go. For any other file ending it returns nothing. Only the first 4 MiB of the text are looked at. It opens no files itself.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/symbol_outline.rs" rel="noopener"><code>core/src/symbol_outline.rs</code></a> · <code>outline_path</code>, <code>Language</code>, <code>from_extension</code>, <code>MAX_SOURCE_BYTES</code></p>
+    </li>
+    <li class="viz-step" data-node="Clean the text" data-kind="check">
+      <h3 class="viz-step-title">2. Comments and quoted text are blanked <span class="viz-kind viz-kind-check">Checks</span></h3>
+      <p>Comments and quoted text are replaced by spaces, so a word such as &quot;class&quot; inside a comment is not taken for code. Line breaks stay, so the line numbers still fit. The text is only read as text. Nothing in it is run.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/symbol_outline.rs" rel="noopener"><code>core/src/symbol_outline.rs</code></a> · <code>blank_noncode</code>, <code>blank_keep_newlines</code></p>
+    </li>
+    <li class="viz-step" data-node="Find names" data-kind="run">
+      <h3 class="viz-step-title">3. Each line is searched for keywords <span class="viz-kind viz-kind-run">Runs</span></h3>
+      <p>The code looks for words such as fn, class or def and takes the name after them. Curly brackets, or the indent in Python, tell what belongs inside what. It can miss names or list too many when code is written in an unusual way. It keeps 20,000 names at most.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/symbol_outline.rs" rel="noopener"><code>core/src/symbol_outline.rs</code></a> · <code>scan_braces</code>, <code>scan_indent</code>, <code>detect_decl</code>, <code>MAX_SYMBOLS</code></p>
+    </li>
+    <li class="viz-step" data-node="Outline" data-kind="run">
+      <h3 class="viz-step-title">4. The result is a tree of names <span class="viz-kind viz-kind-run">Runs</span></h3>
+      <p>Each entry has a kind, a name, a first line and an estimated last line. Entries inside a class or module sit below it. A flag says when a size or count limit cut the list. The tree goes back to the caller, but so far only the tests call this code.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/symbol_outline.rs" rel="noopener"><code>core/src/symbol_outline.rs</code></a> · <code>build_tree</code>, <code>Symbol</code>, <code>Outline</code>, <code>truncated</code></p>
     </li>
   </ol>
 </section>
@@ -1013,26 +1113,30 @@
   </ol>
 </section>
 
-<section class="viz-panel" id="flow-loopback-cors-guard" data-viz-flow="loopback-cors-guard" data-viz-cat="gateway" data-viz-legacy>
-  <div class="viz-head"><h2>41. Loopback-Only Local Runtime Bridge</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Connects to 127.0.0.1 NEXUS Engine ports while refusing non-loopback origins.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="IDE Client Layer" data-zone-b="Keychain &amp; Transport Gate" data-zone-c="NEXUS Runtime / NXDB">
-    <li class="viz-step" data-node="IDE Route / Tool Call">
-      <h3 class="viz-step-title">1. IDE Route / Tool Call (Loopback-Only Local Runtime)</h3>
-      <p>Connects to 127.0.0.1 NEXUS Engine ports while refusing non-loopback origins. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+<section class="viz-panel" id="flow-loopback-cors-guard" data-viz-flow="loopback-cors-guard" data-viz-cat="gateway">
+  <div class="viz-head"><h2>41. NEXUS Engine entries point only at this computer</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-real">On by default</span></span></div>
+  <p>The IDE connects a NEXUS Engine entry only to this computer&#39;s own address and refuses any other. Other kinds of gateway can be on another computer. This rule covers where the IDE connects, not which other programs can reach the engine.</p>
+  <p class="viz-status-note">No switch is needed. The Gateways view looks for the engine when you open it, and you press Connect yourself. The engine has to be installed and running.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Gateways view" data-zone-b="Rust core" data-zone-c="Your disk">
+    <li class="viz-step" data-node="Connect button" data-kind="input">
+      <h3 class="viz-step-title">1. You choose the engine to connect <span class="viz-kind viz-kind-input">You do this</span></h3>
+      <p>The Gateways view looks for NEXUS Proxy and NEXUS Runtime on this computer and shows if they are running. You press Connect Proxy or Connect Runtime, or you type another local port from 1024 to 65535.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/NexusConnect.tsx" rel="noopener"><code>app/src/components/NexusConnect.tsx</code></a> · <code>nexusStatus</code>, <code>nexusConnect</code>, <code>connectCustom</code></p>
     </li>
-    <li class="viz-step" data-node="Keychain &amp; TLS Gate">
-      <h3 class="viz-step-title">2. Keychain &amp; TLS Gate Confinement</h3>
-      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/gateways.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    <li class="viz-step" data-node="Address rule" data-kind="refuse">
+      <h3 class="viz-step-title">2. Only 127.0.0.1 is accepted <span class="viz-kind viz-kind-refuse">Refuses</span></h3>
+      <p>The address has to be http://127.0.0.1 plus a port of 1024 or higher. 127.0.0.1 always means this computer. The IDE also reads the ports that NEXUS Studio saved in its settings file. If that file names another computer, the entry is ignored and the default port is used.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/nexus.rs" rel="noopener"><code>core/src/nexus.rs</code></a> · <code>is_engine_url</code>, <code>parse_settings_url</code>, <code>discover_endpoints</code></p>
     </li>
-    <li class="viz-step" data-node="NEXUS / NXDB Endpoint">
-      <h3 class="viz-step-title">3. NEXUS / NXDB Endpoint Verification</h3>
-      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    <li class="viz-step" data-node="Health check" data-kind="check">
+      <h3 class="viz-step-title">3. The IDE asks which program is listening <span class="viz-kind viz-kind-check">Checks</span></h3>
+      <p>The program on that port has to report the name nexus-proxy or nexus-runtime. Redirects are not followed, and proxy settings from the environment are ignored. The name shows that you picked the right port. It is no proof of identity: another local program could report the same name.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/nexus.rs" rel="noopener"><code>core/src/nexus.rs</code></a> · <code>probe_endpoint</code>, <code>probe_agent</code>, <code>ServiceKind</code></p>
     </li>
-    <li class="viz-step" data-node="Provenance Receipt">
-      <h3 class="viz-step-title">4. Provenance Receipt &amp; Audit</h3>
-      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#41/60).</p>
+    <li class="viz-step" data-node="Gateway list" data-kind="store">
+      <h3 class="viz-step-title">4. The entry is saved without a key <span class="viz-kind viz-kind-store">Stores</span></h3>
+      <p>When the engine has also listed its models, the entry is saved in your gateway list and becomes the active one. The address is checked once more here, and any address other than this computer&#39;s is refused. If the saved list is later edited to point elsewhere, the IDE refuses to load it. No API key is stored for the entry.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/gateways.rs" rel="noopener"><code>core/src/gateways.rs</code></a> · <code>save_nexus</code>, <code>is_engine_url</code>, <code>load</code></p>
     </li>
   </ol>
 </section>
@@ -1157,26 +1261,30 @@
   </ol>
 </section>
 
-<section class="viz-panel" id="flow-installer-sha256-manifest" data-viz-flow="installer-sha256-manifest" data-viz-cat="extensions" data-viz-legacy>
-  <div class="viz-head"><h2>47. Signed MSI / AppImage SHA-256 Sums</h2><span class="viz-head-pills"><span class="viz-cat-pill">Extensions &amp; Profiles</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Publishes verifiable SHA256SUMS and Authenticode/developer signatures per release.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="Package / Profile Input" data-zone-b="Digest &amp; Capability Gate" data-zone-c="Isolated Host">
-    <li class="viz-step" data-node="Manifest / Package">
-      <h3 class="viz-step-title">1. Manifest / Package (Signed MSI /)</h3>
-      <p>Publishes verifiable SHA256SUMS and Authenticode/developer signatures per release. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+<section class="viz-panel" id="flow-installer-sha256-manifest" data-viz-flow="installer-sha256-manifest" data-viz-cat="security">
+  <div class="viz-head"><h2>47. Release files get checksums and, if set up, a signed record</h2><span class="viz-head-pills"><span class="viz-cat-pill">Security &amp; Confinement</span><span class="chip chip-req">Partly built</span></span></div>
+  <p>When a version is tagged, a workflow on GitHub adds checksums to its release. A checksum is a short fingerprint of a file. The workflow covers archives of the core&#39;s source code. Installers are built by a separate script in the P2P gateway repository, which is not shown here.</p>
+  <p class="viz-status-note">Missing here: installers, and Windows code signing, whose job only prints a message. The signed record needs the secret PROVENANCE_SIGNING_SEED_B64; without it a release gets only the checksum list.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="GitHub build machines" data-zone-b="GitHub release job" data-zone-c="Your computer">
+    <li class="viz-step" data-node="Version tag" data-kind="run">
+      <h3 class="viz-step-title">1. A version tag starts the workflow <span class="viz-kind viz-kind-run">Runs</span></h3>
+      <p>Pushing a tag, a version mark that starts with v, starts the workflow. Machines with Linux, Windows and macOS compile the core. The archives they pass on hold the core&#39;s source code, not a finished program or an installer.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/.github/workflows/release.yml" rel="noopener"><code>.github/workflows/release.yml</code></a> · <code>build-multi-os</code>, <code>tags</code>, <code>matrix</code></p>
     </li>
-    <li class="viz-step" data-node="SHA-256 &amp; Sig Gate">
-      <h3 class="viz-step-title">2. SHA-256 &amp; Sig Gate Confinement</h3>
-      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside scripts/package.mjs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    <li class="viz-step" data-node="Checksum list" data-kind="store">
+      <h3 class="viz-step-title">2. Each archive gets a checksum <span class="viz-kind viz-kind-store">Stores</span></h3>
+      <p>The release job makes a SHA-256 checksum of every archive and writes them to SHA256SUMS.txt. Both are uploaded to a release page that must already exist; the workflow does not create one. The list itself is not signed, so it helps to spot a damaged download but does not show who made the files.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/.github/workflows/release.yml" rel="noopener"><code>.github/workflows/release.yml</code></a> · <code>attach-release</code>, <code>SHA256SUMS</code>, <code>sha256sum</code></p>
     </li>
-    <li class="viz-step" data-node="Capability Sandbox">
-      <h3 class="viz-step-title">3. Capability Sandbox Verification</h3>
-      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    <li class="viz-step" data-node="Signed record" data-kind="run">
+      <h3 class="viz-step-title">3. If a key is set up, a record is signed <span class="viz-kind viz-kind-run">Runs</span></h3>
+      <p>The tool nexus-sbom hashes the archives and the checksum list. It writes a list of the files and a record of the build, and signs the record with a secret key (Ed25519), so that a later change can be noticed. The workflow skips this step when no signing key is set up.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/sbom_cli.rs" rel="noopener"><code>core/src/sbom_cli.rs</code></a> · <code>attest</code>, <code>ProvenanceSigner</code>, <code>ProvenanceBuilder</code></p>
     </li>
-    <li class="viz-step" data-node="Isolated Activation">
-      <h3 class="viz-step-title">4. Isolated Activation &amp; Audit</h3>
-      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#47/60).</p>
+    <li class="viz-step" data-node="Check it yourself" data-kind="check">
+      <h3 class="viz-step-title">4. You can check a signed release <span class="viz-kind viz-kind-check">Checks</span></h3>
+      <p>You build nexus-sbom and run its verify command with the public key. It checks the signature, then hashes every file named in the record again; a changed or missing file is an error. The public key is in the same release, so this does not help if someone replaced the whole release.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/sbom_cli.rs" rel="noopener"><code>core/src/sbom_cli.rs</code></a> · <code>verify</code>, <code>verify_and_check</code>, <code>verifying_key_from_b64</code></p>
     </li>
   </ol>
 </section>
@@ -1325,104 +1433,64 @@
   </ol>
 </section>
 
-<section class="viz-panel" id="flow-theme-dark-light-sync" data-viz-flow="theme-dark-light-sync" data-viz-cat="editor" data-viz-legacy>
-  <div class="viz-head"><h2>54. Zero-Flash Dark/Light Theme Sync</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Applies saved theme preference before first paint with strict CSP class toggles.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="Monaco Workbench" data-zone-b="Confined Rust FS / AST" data-zone-c="Atomic Workspace State">
-    <li class="viz-step" data-node="Monaco Buffer / UI">
-      <h3 class="viz-step-title">1. Monaco Buffer / UI (Zero-Flash Dark/Light Theme)</h3>
-      <p>Applies saved theme preference before first paint with strict CSP class toggles. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+<section class="viz-panel" id="flow-theme-dark-light-sync" data-viz-flow="theme-dark-light-sync" data-viz-cat="editor">
+  <div class="viz-head"><h2>54. The editor remembers your colour theme</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-real">On by default</span></span></div>
+  <p>You pick a colour theme for the editor. The choice is kept on this computer and used again the next time you start the IDE. Only the editor changes colour; the rest of the window is always dark.</p>
+  <p class="viz-status-note">No switch is needed. The theme list is at the bottom of the Extensions view. The IDE does not follow the light or dark setting of your system.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Extensions view" data-zone-b="This computer" data-zone-c="Editor area">
+    <li class="viz-step" data-node="Theme list" data-kind="input">
+      <h3 class="viz-step-title">1. You pick a theme <span class="viz-kind viz-kind-input">You do this</span></h3>
+      <p>The list offers Dark Modern, Light Modern and themes from installed extensions that are switched on. Your choice is saved, and the editor changes without a restart.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/ExtensionsView.tsx" rel="noopener"><code>app/src/components/ExtensionsView.tsx</code></a> · <code>pickTheme</code>, <code>themesOf</code></p>
     </li>
-    <li class="viz-step" data-node="Path &amp; Size Guard">
-      <h3 class="viz-step-title">2. Path &amp; Size Guard Confinement</h3>
-      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside assets/theme.js \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    <li class="viz-step" data-node="Saved name" data-kind="store">
+      <h3 class="viz-step-title">2. Only the theme&#39;s name is saved <span class="viz-kind viz-kind-store">Stores</span></h3>
+      <p>The name goes into the app&#39;s own web storage on this computer. When it is read back, a name over 200 characters or with a control character is ignored. If the storage is blocked, the next start uses the default theme.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/lib/theme.ts" rel="noopener"><code>app/src/lib/theme.ts</code></a> · <code>saveTheme</code>, <code>savedTheme</code></p>
     </li>
-    <li class="viz-step" data-node="SHA-256 / AST Engine">
-      <h3 class="viz-step-title">3. SHA-256 / AST Engine Verification</h3>
-      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    <li class="viz-step" data-node="Dark start" data-kind="run">
+      <h3 class="viz-step-title">3. The next start begins in Dark Modern <span class="viz-kind viz-kind-run">Runs</span></h3>
+      <p>The editor always starts with the built-in theme Dark Modern. The theme is set before the editor starts, so it opens dark even when you saved a light theme.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/monaco.ts" rel="noopener"><code>app/src/monaco.ts</code></a> · <code>startEditor</code>, <code>DEFAULT_THEME</code></p>
     </li>
-    <li class="viz-step" data-node="Atomic View Commit">
-      <h3 class="viz-step-title">4. Atomic View Commit &amp; Audit</h3>
-      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#54/60).</p>
-    </li>
-  </ol>
-</section>
-
-<section class="viz-panel" id="flow-keyboard-shortcut-grammar" data-viz-flow="keyboard-shortcut-grammar" data-viz-cat="editor" data-viz-legacy>
-  <div class="viz-head"><h2>55. Validated Keyboard Shortcut Grammar</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Parses and binds custom IDE keybindings through a strict allow-listed grammar.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="Monaco Workbench" data-zone-b="Confined Rust FS / AST" data-zone-c="Atomic Workspace State">
-    <li class="viz-step" data-node="Monaco Buffer / UI">
-      <h3 class="viz-step-title">1. Monaco Buffer / UI (Validated Keyboard Shortcut)</h3>
-      <p>Parses and binds custom IDE keybindings through a strict allow-listed grammar. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
-    </li>
-    <li class="viz-step" data-node="Path &amp; Size Guard">
-      <h3 class="viz-step-title">2. Path &amp; Size Guard Confinement</h3>
-      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/shortcuts.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
-    </li>
-    <li class="viz-step" data-node="SHA-256 / AST Engine">
-      <h3 class="viz-step-title">3. SHA-256 / AST Engine Verification</h3>
-      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
-    </li>
-    <li class="viz-step" data-node="Atomic View Commit">
-      <h3 class="viz-step-title">4. Atomic View Commit &amp; Audit</h3>
-      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#55/60).</p>
+    <li class="viz-step" data-node="Your theme" data-kind="show">
+      <h3 class="viz-step-title">4. Then your theme is put back <span class="viz-kind viz-kind-show">Shows</span></h3>
+      <p>The IDE loads your extensions in the background and then switches to the saved theme. With a light theme you may see the editor change from dark to light. If the saved theme is no longer installed, the editor stays in Dark Modern.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/main.tsx" rel="noopener"><code>app/src/main.tsx</code></a> · <code>syncExtensions</code>, <code>savedTheme</code>, <code>setColorTheme</code></p>
     </li>
   </ol>
 </section>
 
-<section class="viz-panel" id="flow-multi-window-workspace-lock" data-viz-flow="multi-window-workspace-lock" data-viz-cat="editor" data-viz-legacy>
-  <div class="viz-head"><h2>56. Per-Workspace Lock &amp; Lease Guard</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Prevents two IDE windows from racing on the same .nexus draft state.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="Monaco Workbench" data-zone-b="Confined Rust FS / AST" data-zone-c="Atomic Workspace State">
-    <li class="viz-step" data-node="Monaco Buffer / UI">
-      <h3 class="viz-step-title">1. Monaco Buffer / UI (Per-Workspace Lock &amp;)</h3>
-      <p>Prevents two IDE windows from racing on the same .nexus draft state. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+<section class="viz-panel" id="flow-multi-window-workspace-lock" data-viz-flow="multi-window-workspace-lock" data-viz-cat="editor">
+  <div class="viz-head"><h2>55. A claim on a folder for one IDE window</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-req">Partly built</span></span></div>
+  <p>The core can give one IDE window a short-lived claim on a folder, called a lease, so a second window could warn you. The app does not use it yet, so opening a folder takes no lease and checks none.</p>
+  <p class="viz-status-note">The lease code exists in the core, but nothing in the app uses it yet. Taking and renewing the lease while a folder is open, and showing the warning, are still missing. There is no setting for it.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="App data folder" data-zone-b="Rust core" data-zone-c="App, not connected yet">
+    <li class="viz-step" data-node="Lease file" data-kind="store">
+      <h3 class="viz-step-title">1. One window writes the lease file <span class="viz-kind viz-kind-store">Stores</span></h3>
+      <p>The function acquire writes a small file into the app&#39;s data folder, not into your project. The file is created only if it does not exist yet, so one window wins. It holds a hash of the folder path, a random window id, a process number and two times.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/workspace_lock.rs" rel="noopener"><code>core/src/workspace_lock.rs</code></a> · <code>acquire</code>, <code>LeaseRecord</code>, <code>folder_key</code></p>
     </li>
-    <li class="viz-step" data-node="Path &amp; Size Guard">
-      <h3 class="viz-step-title">2. Path &amp; Size Guard Confinement</h3>
-      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/lock.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    <li class="viz-step" data-node="Busy answer" data-kind="refuse">
+      <h3 class="viz-step-title">2. A second window would be told it is busy <span class="viz-kind viz-kind-refuse">Refuses</span></h3>
+      <p>If the file is there and was renewed in the last 30 seconds, the core answers that the folder is open in another window. No screen shows this message yet. The lease is only a notice between IDE windows and does not stop other programs from writing.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/workspace_lock.rs" rel="noopener"><code>core/src/workspace_lock.rs</code></a> · <code>LockError</code>, <code>Busy</code>, <code>read_record</code></p>
     </li>
-    <li class="viz-step" data-node="SHA-256 / AST Engine">
-      <h3 class="viz-step-title">3. SHA-256 / AST Engine Verification</h3>
-      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    <li class="viz-step" data-node="Renew or expire" data-kind="check">
+      <h3 class="viz-step-title">3. The lease runs out after a crash <span class="viz-kind viz-kind-check">Checks</span></h3>
+      <p>The holder must renew the lease within 30 seconds. A window that crashed stops renewing, so another window may take over. Renewing first checks that the file still belongs to this window. In a rare race two windows can both go on until the next renewal.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/workspace_lock.rs" rel="noopener"><code>core/src/workspace_lock.rs</code></a> · <code>renew</code>, <code>LEASE_TTL_SECS</code></p>
     </li>
-    <li class="viz-step" data-node="Atomic View Commit">
-      <h3 class="viz-step-title">4. Atomic View Commit &amp; Audit</h3>
-      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#56/60).</p>
-    </li>
-  </ol>
-</section>
-
-<section class="viz-panel" id="flow-telemetry-opt-in-switch" data-viz-flow="telemetry-opt-in-switch" data-viz-cat="extensions" data-viz-legacy>
-  <div class="viz-head"><h2>57. Opt-In Local Diagnostics Switch</h2><span class="viz-head-pills"><span class="viz-cat-pill">Extensions &amp; Profiles</span><span class="chip chip-warn">Not checked against the code</span></span></div>
-  <p>Keeps all diagnostics off by default with one-click local export and delete.</p>
-  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="Package / Profile Input" data-zone-b="Digest &amp; Capability Gate" data-zone-c="Isolated Host">
-    <li class="viz-step" data-node="Manifest / Package">
-      <h3 class="viz-step-title">1. Manifest / Package (Opt-In Local Diagnostics)</h3>
-      <p>Keeps all diagnostics off by default with one-click local export and delete. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
-    </li>
-    <li class="viz-step" data-node="SHA-256 &amp; Sig Gate">
-      <h3 class="viz-step-title">2. SHA-256 &amp; Sig Gate Confinement</h3>
-      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/diagnostics.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
-    </li>
-    <li class="viz-step" data-node="Capability Sandbox">
-      <h3 class="viz-step-title">3. Capability Sandbox Verification</h3>
-      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
-    </li>
-    <li class="viz-step" data-node="Isolated Activation">
-      <h3 class="viz-step-title">4. Isolated Activation &amp; Audit</h3>
-      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#57/60).</p>
+    <li class="viz-step" data-node="Open folder" data-kind="run">
+      <h3 class="viz-step-title">4. Opening a folder does not use it yet <span class="viz-kind viz-kind-run">Runs</span></h3>
+      <p>Today the app opens the folder you choose without taking or checking a lease. A second IDE window with the same folder gets no warning from this code. Connecting the two is the part that is still missing.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/main.rs" rel="noopener"><code>app/src-tauri/src/main.rs</code></a> · <code>pick_folder</code>, <code>open_workspace</code></p>
     </li>
   </ol>
 </section>
 
 <section class="viz-panel" id="flow-wasm-plugin-sandbox" data-viz-flow="wasm-plugin-sandbox" data-viz-cat="sandbox" data-viz-legacy>
-  <div class="viz-head"><h2>58. Capability-Scoped Plugin Sandbox</h2><span class="viz-head-pills"><span class="viz-cat-pill">Sandboxes &amp; Runners</span><span class="chip chip-warn">Not checked against the code</span></span></div>
+  <div class="viz-head"><h2>56. Capability-Scoped Plugin Sandbox</h2><span class="viz-head-pills"><span class="viz-cat-pill">Sandboxes &amp; Runners</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Restricts third-party helpers to declared read/write scopes and CPU budgets.</p>
   <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
   <ol class="viz-steps" data-viz-steps data-zone-a="Agent Run Proposal" data-zone-b="Human Approval &amp; Airlock" data-zone-c="Isolated Execution">
@@ -1446,7 +1514,7 @@
 </section>
 
 <section class="viz-panel" id="flow-served-engine-attribution" data-viz-flow="served-engine-attribution" data-viz-cat="gateway" data-viz-legacy>
-  <div class="viz-head"><h2>59. Served-Engine Attribution Footer</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
+  <div class="viz-head"><h2>57. Served-Engine Attribution Footer</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Displays exact gateway node id, model hash, and quant policy per reply.</p>
   <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
   <ol class="viz-steps" data-viz-steps data-zone-a="IDE Client Layer" data-zone-b="Keychain &amp; Transport Gate" data-zone-c="NEXUS Runtime / NXDB">
@@ -1470,7 +1538,7 @@
 </section>
 
 <section class="viz-panel" id="flow-zero-trust-startup-check" data-viz-flow="zero-trust-startup-check" data-viz-cat="security" data-viz-legacy>
-  <div class="viz-head"><h2>60. Zero-Trust Startup Integrity Check</h2><span class="viz-head-pills"><span class="viz-cat-pill">Security &amp; Confinement</span><span class="chip chip-warn">Not checked against the code</span></span></div>
+  <div class="viz-head"><h2>58. Zero-Trust Startup Integrity Check</h2><span class="viz-head-pills"><span class="viz-cat-pill">Security &amp; Confinement</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Verifies keychain, profile schema, and CSP invariants before opening workspace.</p>
   <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
   <ol class="viz-steps" data-viz-steps data-zone-a="Webview Request" data-zone-b="Rust Core Policy Gate" data-zone-c="Verified Commit">

@@ -1,0 +1,44 @@
+{
+  "id": "extensions",
+  "order": 3,
+  "title": "Installing an extension, from search to use",
+  "summary": "You can add VS Code extensions from Open VSX, an open registry. The core checks each download. What an extension may do then depends on its kind: files only, code in a web worker, or Node code in a folder you trust.",
+  "cat": "extensions",
+  "status": "on",
+  "statusNote": "The Extensions view needs no switch. Nothing is installed until you press Install or pick a file. A file from your disk skips the Open VSX checks. Node extensions also need a folder you trust and a separate start.",
+  "zones": ["App window", "Rust core", "Editor in the app"],
+  "stages": [
+    {
+      "node": "Install button",
+      "title": "You search and press Install",
+      "body": "You search by text or category and can open the details of a result first. Installing starts only with your click. The names and descriptions come from the registry and are shown as plain text.",
+      "kind": "input",
+      "path": "app/src/components/ExtensionsView.tsx",
+      "symbols": ["runSearch", "showDetail", "extInstall"]
+    },
+    {
+      "node": "Download check",
+      "title": "The core checks the download",
+      "body": "The package must match the SHA-256 value (a file fingerprint) that Open VSX publishes, and its signature must be valid. If a check fails, nothing is installed. The checks show that the file is the published one, not that the extension is harmless.",
+      "kind": "check",
+      "path": "core/src/extensions.rs",
+      "symbols": ["install", "verify_signature"]
+    },
+    {
+      "node": "Three kinds",
+      "title": "The package file decides the kind",
+      "body": "The core reads package.json. Without code it is declarative: themes, language colours or snippets. With a browser entry it is a web extension. With only a main entry it is a Node extension. One with code that asks for unstable VS Code functions is refused.",
+      "kind": "check",
+      "path": "core/src/extensions.rs",
+      "symbols": ["kind_of", "Kind", "ProposedApi"]
+    },
+    {
+      "node": "In the editor",
+      "title": "The editor loads it by kind",
+      "body": "Declarative extensions only hand over files. Web extensions share one web worker, a separate part of the app. They can read and change files open in the editor, and reach other files while the server for Node extensions runs. Internet is off until you allow it for one of them, but another could misuse that. Node extensions start separately.",
+      "kind": "run",
+      "path": "app/src/extensions.ts",
+      "symbols": ["syncExtensions", "registerOne", "browserEntry"]
+    }
+  ]
+}

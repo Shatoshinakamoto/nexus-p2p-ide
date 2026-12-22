@@ -1,0 +1,44 @@
+{
+  "id": "theme-dark-light-sync",
+  "order": 54,
+  "title": "The editor remembers your colour theme",
+  "summary": "You pick a colour theme for the editor. The choice is kept on this computer and used again the next time you start the IDE. Only the editor changes colour; the rest of the window is always dark.",
+  "cat": "editor",
+  "status": "on",
+  "statusNote": "No switch is needed. The theme list is at the bottom of the Extensions view. The IDE does not follow the light or dark setting of your system.",
+  "zones": ["Extensions view", "This computer", "Editor area"],
+  "stages": [
+    {
+      "node": "Theme list",
+      "title": "You pick a theme",
+      "body": "The list offers Dark Modern, Light Modern and themes from installed extensions that are switched on. Your choice is saved, and the editor changes without a restart.",
+      "kind": "input",
+      "path": "app/src/components/ExtensionsView.tsx",
+      "symbols": ["pickTheme", "themesOf"]
+    },
+    {
+      "node": "Saved name",
+      "title": "Only the theme's name is saved",
+      "body": "The name goes into the app's own web storage on this computer. When it is read back, a name over 200 characters or with a control character is ignored. If the storage is blocked, the next start uses the default theme.",
+      "kind": "store",
+      "path": "app/src/lib/theme.ts",
+      "symbols": ["saveTheme", "savedTheme"]
+    },
+    {
+      "node": "Dark start",
+      "title": "The next start begins in Dark Modern",
+      "body": "The editor always starts with the built-in theme Dark Modern. The theme is set before the editor starts, so it opens dark even when you saved a light theme.",
+      "kind": "run",
+      "path": "app/src/monaco.ts",
+      "symbols": ["startEditor", "DEFAULT_THEME"]
+    },
+    {
+      "node": "Your theme",
+      "title": "Then your theme is put back",
+      "body": "The IDE loads your extensions in the background and then switches to the saved theme. With a light theme you may see the editor change from dark to light. If the saved theme is no longer installed, the editor stays in Dark Modern.",
+      "kind": "show",
+      "path": "app/src/main.tsx",
+      "symbols": ["syncExtensions", "savedTheme", "setColorTheme"]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "hx16-nxe-share-codes",
+  "order": 20,
+  "title": "Move your IDE settings with a short share code",
+  "summary": "You can take your gateway list and extension list to another computer with a short code. The gateway you use stores an encrypted copy and is not sent the code. Keys and sign-ins are not part of the copy.",
+  "cat": "gateway",
+  "status": "opt-in",
+  "statusNote": "The IDE has no switch for this. The gateway must keep shares: GATEWAY_SETTINGS_SHARES set to open or keys, off by default. The buttons are in the Gateways view, under Move settings.",
+  "zones": ["First computer", "Rust core to gateway", "Second computer"],
+  "stages": [
+    {
+      "node": "Settings bundle",
+      "title": "Your settings are collected without keys",
+      "body": "You press Make a share code. The IDE collects your gateways (name, address, pinned certificate), their routing choices and the ids of extensions from Open VSX, a public extension site. The bundle has no field for a key or a sign-in. TandemForge and NEXUS Engine entries are left out.",
+      "kind": "input",
+      "path": "core/src/settings_io.rs",
+      "symbols": ["export", "GatewayEntry", "Bundle"]
+    },
+    {
+      "node": "Encryption",
+      "title": "The bundle is encrypted with a random code",
+      "body": "The IDE makes a random code of 16 hex digits and derives a key from it. It encrypts the bundle with AES-256-GCM, a cipher that also shows if data was changed. A lookup id is made from the code with a one-way hash. Settings that would go over 256 KiB are refused.",
+      "kind": "run",
+      "path": "core/src/settings_share.rs",
+      "symbols": ["seal", "ShareCode", "lookup_id", "MAX_ENVELOPE"]
+    },
+    {
+      "node": "Gateway store",
+      "title": "The gateway gets the encrypted copy",
+      "body": "The active gateway receives the lookup id, the encrypted copy, an end time and a use limit. The button asks for one use and one day. Keeping to these limits is the gateway's job. The code itself is not sent. If the gateway keeps no shares, a message says so. Revoke, shown with the new code, asks the gateway to delete the copy early.",
+      "kind": "send",
+      "path": "core/src/client.rs",
+      "symbols": ["share_put", "is_lookup_id"]
+    },
+    {
+      "node": "Preview and Apply",
+      "title": "You see a preview before anything changes",
+      "body": "On the other computer, with the same gateway active, you type the code. This counts as its one use, even if you then cancel. A wrong code or changed data is refused, and every field is checked. The preview shows what is new. Apply adds the new gateways without keys and changes no saved one. Extensions are only listed for you to install.",
+      "kind": "ask",
+      "path": "app/src-tauri/src/settings_io.rs",
+      "symbols": ["settings_share_open", "settings_import_apply"]
+    }
+  ]
+}

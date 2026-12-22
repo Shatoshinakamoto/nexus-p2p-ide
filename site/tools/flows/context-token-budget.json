@@ -1,0 +1,44 @@
+{
+  "id": "context-token-budget",
+  "order": 38,
+  "title": "Size limits on what the assistant sends to the model",
+  "summary": "A model can only take in a limited amount of text. The chat shows an estimate of how full that space is. The hard limits are set in bytes and counts, not in tokens (the small pieces of text a model counts in).",
+  "cat": "editor",
+  "status": "on",
+  "statusNote": "These limits need no switch. A separate task budget for turns, tokens and seconds is off until you set one with the Budget button in Agent chat.",
+  "zones": ["App window", "Rust core", "On the way to the gateway"],
+  "stages": [
+    {
+      "node": "Context ring",
+      "title": "A ring shows an estimate",
+      "body": "The ring counts about four characters as one token and compares the sum with the limit of the model, if the gateway reports one. It covers your messages, the answers and your draft, but not the files the assistant reads. It only informs: nothing is cut or stopped because of it.",
+      "kind": "show",
+      "path": "app/src/components/ChatView.tsx",
+      "symbols": ["ContextRing", "estimateTokens", "ctxWindow"]
+    },
+    {
+      "node": "Chat size",
+      "title": "A chat that is too large is refused",
+      "body": "Before anything is sent, the core checks the chat. It may hold 200 messages, 256 KiB per message and a little under 2 MiB in total. Over a limit, the chat is refused with a message that says why. Old messages are not shortened for you.",
+      "kind": "refuse",
+      "path": "core/src/client.rs",
+      "symbols": ["check_messages", "MAX_MESSAGES", "MAX_MESSAGE_BYTES"]
+    },
+    {
+      "node": "Files read",
+      "title": "What the assistant reads is cut",
+      "body": "With Tools on, the assistant asks for files itself. One file text or search result is cut at 64 KiB, with a note that it was cut. All results of one answer together stop at about 1 MiB. After that the assistant is told to answer with what it has. It gets 12 steps at most.",
+      "kind": "check",
+      "path": "core/src/agent.rs",
+      "symbols": ["cap", "MAX_RESULT_BYTES", "MAX_TURN_RESULT_BYTES", "MAX_STEPS"]
+    },
+    {
+      "node": "Request size",
+      "title": "The whole request has a limit too",
+      "body": "Each step sends the chat, the tool list and the results so far to your gateway. If that is more than 2 MiB, the core does not send it and shows a message. These limits do not depend on the model you chose, so a small model can still get more text than it can take in.",
+      "kind": "send",
+      "path": "core/src/client.rs",
+      "symbols": ["agent_step", "MAX_REQUEST_BYTES"]
+    }
+  ]
+}

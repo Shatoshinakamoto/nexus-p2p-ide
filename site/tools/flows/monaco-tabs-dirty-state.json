@@ -1,0 +1,44 @@
+{
+  "id": "monaco-tabs-dirty-state",
+  "order": 5,
+  "title": "A save first checks that the file did not change on disk",
+  "summary": "Each open file has its own tab, and a dot shows that it has unsaved text. When you save, the Rust core first checks that the file on disk is still the one you opened. If it is not, nothing is written and the editor tells you.",
+  "cat": "editor",
+  "status": "on",
+  "statusNote": "Tabs and the save check are part of the editor and need no switch. The disk is not watched: a change made by another program is noticed when you save.",
+  "zones": ["App window", "Rust core and your disk", "Back in the app"],
+  "stages": [
+    {
+      "node": "Editor tab",
+      "title": "Each tab knows what you have not saved",
+      "body": "A tab keeps the version code the file had when it was opened or last saved. As you type, a dot marks the tab as unsaved. Closing an unsaved tab needs a second click. The Open folder button and closing the app do not ask: unsaved text is lost.",
+      "kind": "input",
+      "path": "app/src/components/Editor.tsx",
+      "symbols": ["trackDirty", "savedAlt", "close", "reset"]
+    },
+    {
+      "node": "Version check",
+      "title": "The core compares before it writes",
+      "body": "The core reads the file again and computes its SHA-256, a code made from the content. File dates are not used. If the code differs from the one the tab holds, or the file is gone, the save is refused. Text over 5 MiB and files that are links to other files are refused too.",
+      "kind": "refuse",
+      "path": "core/src/workspace.rs",
+      "symbols": ["write_text", "version_of", "Conflict"]
+    },
+    {
+      "node": "File swap",
+      "title": "The new text goes in as a whole file",
+      "body": "The core writes your text to a new temporary file in the same folder and then renames it over the old file. A failed write does not leave half a file. The check and the rename are two steps, so a write by another program in that short moment would still be lost.",
+      "kind": "store",
+      "path": "core/src/workspace.rs",
+      "symbols": ["temp_name", "create_new", "sync_all", "rename"]
+    },
+    {
+      "node": "Warning bar",
+      "title": "You choose what to do after a refusal",
+      "body": "After a refused save a bar says that the file changed on disk. You can reload it, which drops your edits, or keep editing. Keep editing only hides the bar: the next save is refused again. The two versions are not merged for you.",
+      "kind": "show",
+      "path": "app/src/components/Editor.tsx",
+      "symbols": ["conflict", "setConflict", "reload"]
+    }
+  ]
+}

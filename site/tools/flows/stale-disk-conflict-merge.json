@@ -1,0 +1,44 @@
+{
+  "id": "stale-disk-conflict-merge",
+  "order": 33,
+  "title": "An accepted edit is refused if the file changed meanwhile",
+  "summary": "Time can pass between the edit the assistant proposes and your click on Accept. The core compares the file with the version the edit was made for. If it changed, nothing is written. The two versions are not merged.",
+  "cat": "editor",
+  "status": "on",
+  "statusNote": "The check runs on every Accept and has no switch. The app only detects the change. A tool to merge both versions is not built.",
+  "zones": ["Rust core, during the answer", "Rust core, after your click", "App window"],
+  "stages": [
+    {
+      "node": "Version code",
+      "title": "The proposal remembers the file version",
+      "body": "With the first edit to a file the core keeps the SHA-256 that the file on disk has at that time. SHA-256 is a code made from the content, so a changed text gives a different code. Later edits keep the first code. A proposal for a new file has no code. File dates are not used.",
+      "kind": "store",
+      "path": "core/src/agent.rs",
+      "symbols": ["PendingFile", "base_version", "current_text"]
+    },
+    {
+      "node": "Your Accept",
+      "title": "Accept first claims the file",
+      "body": "You press Accept for one file. The core looks in a shared list whether the assistant in another IDE window is working on that file. If so, the edit is not written and keeps waiting for you. Other programs do not use this list, so it does not hold them back. If the list cannot be read, the core goes on without it.",
+      "kind": "check",
+      "path": "core/src/agent_turn.rs",
+      "symbols": ["accept_change", "claim", "WriteClaim"]
+    },
+    {
+      "node": "Compare",
+      "title": "The core compares the file again",
+      "body": "The core reads the file on disk again and compares the codes. If they differ, the file is gone, or a new file already exists, it writes nothing. If they match, the new text replaces the file. A write by another program right between check and replace is not noticed.",
+      "kind": "refuse",
+      "path": "core/src/workspace.rs",
+      "symbols": ["write_text", "version_of", "Conflict"]
+    },
+    {
+      "node": "Message",
+      "title": "You see why it was refused",
+      "body": "The status bar says that the file changed after the assistant read it, and that you should reject the change and ask again. The proposal stays in the list. If the write worked, an open tab is loaded again, unless it has unsaved text. Then you get a warning bar.",
+      "kind": "show",
+      "path": "app/src/components/ChatView.tsx",
+      "symbols": ["changeAccept", "onNotice", "refreshChanges", "onFileWritten"]
+    }
+  ]
+}
