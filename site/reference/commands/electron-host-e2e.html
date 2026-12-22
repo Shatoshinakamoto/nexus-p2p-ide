@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>app/tests/electron-host-e2e.sh · NEXUS P2P IDE</title>
+<meta name="description" content="Purpose. Phase I6d development check: runs the real Node extension host server, through the core&#39;s own install and start code, with or without the Electron compatibility host. It…">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="app/tests/electron-host-e2e.sh">
+<meta property="og:description" content="Purpose. Phase I6d development check: runs the real Node extension host server, through the core&#39;s own install and start code, with or without the Electron compatibility host. It…">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/ide-extra.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference" data-notoc>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../../reference/index.html">All documents</a>
+<details class="side-group"><summary>Project <span class="count">8</span></summary><ul><li><a href="../../reference/readme.html">P2P-AI IDE</a></li><li><a href="../../reference/credits.html">Credits and inspirations</a></li><li><a href="../../reference/document-index.html">P2P-AI IDE documentation</a></li><li><a href="../../reference/user-guide.html">P2P-AI IDE user guide: a screenshot tour</a></li><li><a href="../../reference/roadmap-checklist.html">P2P-AI IDE roadmap and checklist</a></li><li><a href="../../reference/changelog.html">Changelog</a></li><li><a href="../../reference/security-log.html">Security log</a></li><li><a href="../../reference/test-history-rules.html">HistoryTest: the record of every test run</a></li></ul></details>
+<details class="side-group"><summary>Features <span class="count">60</span></summary><ul><li><a href="../../reference/features/a2a-dispatch.html">A2A dispatch from the Agent workspace (plan A2A-3)</a></li><li><a href="../../reference/features/account-sign-in.html">Sign in with a P2P-AI account (universal accounts, phase A3)</a></li><li><a href="../../reference/features/activity-audit-chain.html">Activity audit hash chain (core::audit_chain)</a></li><li><a href="../../reference/features/ade-board.html">ADE board and extension detail (hybrid IDE + ADE, batch 1)</a></li><li><a href="../../reference/features/agent-commits.html">Agent commits: commit an agent's checkpoint in your own repository</a></li><li><a href="../../reference/features/agent-loop-contract.html">Agent-loop contract shared with p2pai chat and the NEXUS CLI (roadmap I8f)</a></li><li><a href="../../reference/features/agent-path-locks.html">Agent path locks (SHP-1)</a></li><li><a href="../../reference/features/agent-tools.html">Chat tools on the open folder, with diff review (phase I3)</a></li><li><a href="../../reference/features/agent-worktrees.html">Agent worktrees (SHP-3)</a></li><li><a href="../../reference/features/codex-local-sandbox.html">Codex sandbox on this computer and the macOS Seatbelt sandbox (PRC-F-25: M8 and M12, ADR-039)</a></li><li><a href="../../reference/features/command-risk-badges.html">Per-Command Risk Classification Badges</a></li><li><a href="../../reference/features/community-panel.html">Community panel (CSH-23)</a></li><li><a href="../../reference/features/container-runner.html">Local container runner: Docker or Podman (phase I5d)</a></li><li><a href="../../reference/features/context-ring.html">Context ring and fit prediction in Chat (HX-13)</a></li><li><a href="../../reference/features/develop-parity-contract.html">Develop parity contract: shared ids with NEXUS Develop (I8e, HX-2)</a></li><li><a href="../../reference/features/distribution-profile.html">Distribution profiles (I9 / owner goal G-12)</a></li><li><a href="../../reference/features/editor-shell.html">Editor shell (phase I1)</a></li><li><a href="../../reference/features/embedding-contract.html">Embedding contract: the IDE inside the NEXUS desktop's IDE/ADE tab (roadmap I8h)</a></li><li><a href="../../reference/features/engine-routing.html">Engine and route choice for P2P-AI gateways (roadmap I8a)</a></li><li><a href="../../reference/features/explain-folder.html">Explain this folder (HX-19)</a></li><li><a href="../../reference/features/extension-lockfile.html">Reproducible Extension Lockfiles</a></li><li><a href="../../reference/features/extensions.html">Extensions from Open VSX (phases I6a and I6b)</a></li><li><a href="../../reference/features/gateways-and-chat.html">Gateways and chat (phase I2a)</a></li><li><a href="../../reference/features/gitignore-file-index.html">Gitignore-Aware Fast File Indexing</a></li><li><a href="../../reference/features/ide-dev-orchestrator.html">IDE Dev-Orchestrator: sidecar, slot board, sandbox setup pages (PRC-F-23, ADR-039 M7)</a></li><li><a href="../../reference/features/ide-routing-pages.html">IDE Routing pages: combos, picker, decision model, dry run (PRC-F-24, ADR-039 M9/M10 IDE side)</a></li><li><a href="../../reference/features/installers.html">Installers and signed releases</a></li><li><a href="../../reference/features/licence-awareness.html">Licence awareness: refusals and model-licence receipts (I8b, HX-9)</a></li><li><a href="../../reference/features/local-sandbox.html">Local sandbox on this computer (phase I5c)</a></li><li><a href="../../reference/features/long-runs.html">Tool lane before a mission and the long-run view (roadmap I8c, I8d)</a></li><li><a href="../../reference/features/mcp-nx-tools.html">MCP tools in NEXUS Proxy (HX-17)</a></li><li><a href="../../reference/features/mission-snapshot-rollback.html">One-click mission snapshot rollback (core::mission_snapshot)</a></li><li><a href="../../reference/features/missions.html">Missions: Autopilot and Auto Improve from the IDE (phase I4)</a></li><li><a href="../../reference/features/nexus-engine.html">NEXUS Engine on this computer</a></li><li><a href="../../reference/features/nexus-node-status.html">NEXUS node status: "What this computer shares" (HX-14, HX-15)</a></li><li><a href="../../reference/features/node-extensions-design.html">Node extensions (phase I6c): design</a></li><li><a href="../../reference/features/overlap-reports.html">Overlap reports (SHP-4)</a></li><li><a href="../../reference/features/per-hunk-accept-undo.html">Per-hunk edit acceptance &amp; undo-after-accept (core::edit_hunks)</a></li><li><a href="../../reference/features/precommit-secret-scan.html">Pre-Commit Secret &amp; Key Redaction Check</a></li><li><a href="../../reference/features/public-gateways.html">Public gateway list (phase I2b)</a></li><li><a href="../../reference/features/repository-memory.html">Repository memory: notes shared by all worktrees (SHP-5)</a></li><li><a href="../../reference/features/review-notes.html">Review notes into one prompt (SHP-6)</a></li><li><a href="../../reference/features/rewind-and-fork.html">Rewind and fork (SHP-9)</a></li><li><a href="../../reference/features/run-and-test.html">Run and test, and runs the assistant asks for (phase I5b)</a></li><li><a href="../../reference/features/settings-export.html">Move settings: export, import and share codes (HX-16)</a></li><li><a href="../../reference/features/signed-execution-receipts.html">Signed Execution Receipt Archival</a></li><li><a href="../../reference/features/site-roadmap-page.html">Roadmap page of the documentation site</a></li><li><a href="../../reference/features/site-visual-flows.html">Visuals page of the documentation site</a></li><li><a href="../../reference/features/slsa-provenance-sbom.html">SLSA Provenance and SBOM</a></li><li><a href="../../reference/features/source-control.html">Source Control view (phase I5a)</a></li><li><a href="../../reference/features/startup-integrity-check.html">Zero-Trust Startup Integrity Self-Check</a></li><li><a href="../../reference/features/supply-chain-cve-gate.html">Supply-chain &amp; CVE diff gate (core::supply_chain_gate)</a></li><li><a href="../../reference/features/symbol-outline.html">Symbol Outline (lexical)</a></li><li><a href="../../reference/features/tandemforge-engine.html">TandemForge on this computer as a model engine (phase I7)</a></li><li><a href="../../reference/features/task-budgets.html">Task budgets with one root ledger (SHP-14)</a></li><li><a href="../../reference/features/test-rail.html">Test rail (SHP-8)</a></li><li><a href="../../reference/features/transcript-secret-redactor.html">Transcript secret &amp; API-key redactor (core::secret_redactor)</a></li><li><a href="../../reference/features/turn-checkpoints.html">Turn checkpoints (SHP-2)</a></li><li><a href="../../reference/features/vscode-extension.html">P2P-AI extension for VS Code and VSCodium (side track X)</a></li><li><a href="../../reference/features/workspace-lease.html">Per-Workspace Lock &amp; Multi-Window Lease</a></li></ul></details>
+<details class="side-group" open><summary>Commands <span class="count">18</span></summary><ul><li><a href="../../reference/commands/app-scripts.html">App scripts (app/package.json)</a></li><li><a href="../../reference/commands/build-node-host.html">scripts/build_node_host.py - build the Node extension host server</a></li><li><a href="../../reference/commands/docs-screenshots.html">Documentation screenshots: app/tests/docs-shots.mjs</a></li><li><a href="../../reference/commands/electron-host-e2e.html" aria-current="page">app/tests/electron-host-e2e.sh</a></li><li><a href="../../reference/commands/history-test.html">scripts/history_test.py - record and check test runs in HistoryTest/</a></li><li><a href="../../reference/commands/live-accounts-e2e.html">scripts/live_accounts_e2e.mjs: live check of "Sign in with a P2P-AI account"</a></li><li><a href="../../reference/commands/live-gateway-e2e.html">scripts/live_gateway_e2e.py: live check of missions and runs against a real gateway</a></li><li><a href="../../reference/commands/live-nexus-e2e.html">scripts/live_nexus_e2e.py: live check against real NEXUS Proxy and NEXUS Runtime</a></li><li><a href="../../reference/commands/local-containers.html">cargo run --example local_containers: live check of the container runner, and the engine commands it uses</a></li><li><a href="../../reference/commands/local-toolchains.html">cargo run --example local_toolchains: live check of real toolchains in the local sandbox</a></li><li><a href="../../reference/commands/mend-conflicts.html">scripts/mend_conflicts.py - mend merge conflicts in the project logs</a></li><li><a href="../../reference/commands/nexus-sbom.html">nexus-sbom command</a></li><li><a href="../../reference/commands/npm-audit-gate.html">scripts/npm_audit_gate.py and app/npm-audit-exceptions.json: the npm audit gate</a></li><li><a href="../../reference/commands/settings-share-checks.html">Gateway, runtime and proxy check scripts (HX-16, HX-9, HX-13, HX-17)</a></li><li><a href="../../reference/commands/site-check-ecosystem.html">site/tools/check-ecosystem.mjs: check the links between the NEXUS sites</a></li><li><a href="../../reference/commands/site-check-flows.html">site/tools/check-flows.mjs</a></li><li><a href="../../reference/commands/universal-roadmap-inventory.html">scripts/universal_roadmap_inventory.py: universal roadmap census</a></li><li><a href="../../reference/commands/vscode-extension.html">vscode-extension/ npm scripts</a></li></ul></details>
+<details class="side-group"><summary>Configuration <span class="count">5</span></summary><ul><li><a href="../../reference/configuration/community-publish.html">community-publish.json - the program the Publish tab uses</a></li><li><a href="../../reference/configuration/release-signing.html">Release signing configuration</a></li><li><a href="../../reference/configuration/site-live-workflow.html">.github/workflows/site-live.yml: publish the site only when it changed</a></li><li><a href="../../reference/configuration/site-vercel.html">site/vercel.json: how the public site is deployed and which headers it sends</a></li><li><a href="../../reference/configuration/tauri-conf.html">app/src-tauri/tauri.conf.json and capabilities/default.json</a></li></ul></details>
+<details class="side-group"><summary>Files and formats <span class="count">11</span></summary><ul><li><a href="../../reference/files/advisory-db.html">Advisory database (supply-chain CVE gate)</a></li><li><a href="../../reference/files/app-data.html">The IDE's own data files (app data folder)</a></li><li><a href="../../reference/files/app-icons.html">App icons (app/src-tauri/icons/)</a></li><li><a href="../../reference/files/discovery-vectors.html">Shared advert vectors (core/tests/vectors/discovery-vectors.json)</a></li><li><a href="../../reference/files/ide-profile-v1.html">Distribution profile format p2p-ide-profile/v1</a></li><li><a href="../../reference/files/ide-settings-v1.html">IDE settings file p2p-ide-settings/v1</a></li><li><a href="../../reference/files/jschardet-stub.html">app/stubs/jschardet/ — stand-in for an unused LGPL library</a></li><li><a href="../../reference/files/npm-audit-exceptions.html">app/npm-audit-exceptions.json</a></li><li><a href="../../reference/files/site-ecosystem.html">site/tools/ecosystem.json: the list of public NEXUS sites</a></li><li><a href="../../reference/files/site-visual-flows.html">Flow files of the Visuals page</a></li><li><a href="../../reference/files/third-party-notices.html">app/src-tauri/THIRD-PARTY-NOTICES.txt</a></li></ul></details>
+<details class="side-group"><summary>Plans <span class="count">7</span></summary><ul><li><a href="../../reference/roadmap/hybrid-ide-ade-plan.html">Hybrid IDE + ADE plan (HX ids)</a></li><li><a href="../../reference/roadmap/sheprd-concepts-plan.html">Sheprd concepts for NEXUS, P2P-AI-IDE and TandemForge (SHP ids)</a></li><li><a href="../../reference/roadmap/community-sharing-hub.html">Community sharing hub: IDE side (CSH rows)</a></li><li><a href="../../reference/roadmap/network-benchmark-scoring.html">Network benchmark scoring: IDE side (NBS rows)</a></li><li><a href="../../reference/roadmap/ltx-concepts-plan.html">LTX Desktop and Lightricks concepts for NEXUS, P2P-AI-IDE and TandemForge (LTX ids)</a></li><li><a href="../../reference/roadmap/focusqueue-kairos-concepts-plan.html">FocusQueue and Kairos-IDE concepts for NEXUS, P2P-AI-IDE and TandemForge (FQK ids)</a></li><li><a href="../../reference/roadmap/omasheet-concepts.html">Omasheet concepts: rows for nexus-p2p-ide (OMS plan)</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><span>Commands</span></p>
+<article class="content prose">
+<h1 id="apptestselectron-host-e2esh"><code>app/tests/electron-host-e2e.sh</code></h1>
+<p><strong>Purpose.</strong> Phase I6d development check: runs the real Node extension host server, through the core's own
+install and start code, with or without the Electron compatibility host. It stages the <code>abi-probe</code> test extension,
+whose native module is built for Electron 43.8.3 only. Then it connects the real editor (the UI smoke test with
+<code>NODE_HOST_REAL</code>) and reports whether the extension activated. Not part of the app.
+(<a href="../features/node-extensions-design.html#11-electron-compatibility-host-i6d">features/node-extensions-design.md</a>)</p>
+<p><strong>Synopsis.</strong></p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">SERVER_TGZ=&lt;server.tar.gz&gt; ELECTRON_ZIP=&lt;electron.zip&gt; ELECTRON_SHA256=&lt;64 hex&gt; PROBE_DIR=&lt;fixture&gt; \
+  app/tests/electron-host-e2e.sh &lt;node|electron&gt;</code></pre></div>
+<p><strong>Privileges.</strong> An ordinary user. Needs a built app (<code>npm run build</code> in <code>app/</code>), Playwright's Chromium, Rust, and on
+Linux the desktop libraries Electron links to.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Argument</th>
+<th>Values</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>node</code></td>
+<td></td>
+<td>Starts the server with its own Node 24 (the control): the probe must fail with module version 148 vs 137</td>
+</tr>
+<tr>
+<td><code>electron</code></td>
+<td></td>
+<td>Installs Electron from <code>ELECTRON_ZIP</code> through <code>electron_host::ensure_installed</code> (hash, safe unzip) and starts the server with it in Node mode: the probe must activate</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SERVER_TGZ</code></td>
+<td>yes</td>
+<td>Our server archive from <code>scripts/build_node_host.py</code>, with <code>&lt;file&gt;.sha256</code> beside it</td>
+</tr>
+<tr>
+<td><code>ELECTRON_ZIP</code></td>
+<td>electron mode</td>
+<td>The Electron 43.8.3 zip for this computer</td>
+</tr>
+<tr>
+<td><code>ELECTRON_SHA256</code></td>
+<td>electron mode</td>
+<td>Its SHA-256 (use the pin from <code>core/src/electron_host.rs</code>)</td>
+</tr>
+<tr>
+<td><code>PROBE_DIR</code></td>
+<td>yes</td>
+<td><code>app/tests/fixtures/abi-probe</code> after building its native module (<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/tests/fixtures/abi-probe/README.md" rel="noopener noreferrer" class="src-link">fixture README</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Security.</strong> Nothing is downloaded by the script. Temp folders come from <code>mktemp</code> and are removed at the end. The
+server listens on 127.0.0.1 only, and the connection token stays in a 0600 file. It is never printed (CWE-532).</p>
+<p><strong>Output and exit codes.</strong> It prints the host program (temp path shortened to <code>&lt;tmp&gt;</code>), the UI smoke lines, an
+<code>abi-probe:</code> line and <code>e2e: pass</code> or <code>e2e: fail</code>. It exits 0 when the outcome is the expected one for the mode, and
+1 otherwise.</p>
+<p><strong>Examples.</strong></p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">cd</span> app &amp;&amp; npm run build &amp;&amp; <span class="hljs-built_in">cd</span> ..
+(<span class="hljs-built_in">cd</span> app/tests/fixtures/abi-probe/native &amp;&amp; npx -y node-gyp@11.5.0 rebuild --target=43.8.3 \
+   --dist-url=https://electronjs.org/headers --runtime=electron)
+<span class="hljs-built_in">export</span> SERVER_TGZ=out/p2pide-node-host-linux-x64-1.145.2.tar.gz PROBE_DIR=<span class="hljs-variable">$PWD</span>/app/tests/fixtures/abi-probe
+app/tests/electron-host-e2e.sh node                      <span class="hljs-comment"># control: expected failure</span>
+ELECTRON_ZIP=electron-v43.8.3-linux-x64.zip \
+ELECTRON_SHA256=73d7d6fe120c998db75834c23c8ce7ce8390607c198b2e167a28acd7937bef22 \
+  app/tests/electron-host-e2e.sh electron               <span class="hljs-comment"># compatibility host</span></code></pre></div>
+<p><code>node-gyp</code> flags used: <code>--target</code> (Electron version), <code>--dist-url</code> (Electron's header server), <code>--runtime=electron</code>.
+Full list: <a href="https://github.com/nodejs/node-gyp" rel="noopener noreferrer" class="ext">https://github.com/nodejs/node-gyp</a>.</p>
+
+</article>
+<p class="page-source">This is the document <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/docs/commands/electron-host-e2e.md"><code>docs/commands/electron-host-e2e.md</code></a> of the repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/commands/docs-screenshots.html"><span>Previous</span>Documentation screenshots: app/tests/docs-shots.mjs</a><a class="pager-next" href="../../reference/commands/history-test.html"><span>Next</span>scripts/history_test.py - record and check test runs in HistoryTest/</a></nav>
+</main>
+
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>e4ceda7</code> of 2026-12-22.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../reference/index.html">Repository documents</a><a href="../../reference/changelog.html">Changelog</a><a href="../../reference/security-log.html">Security log</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

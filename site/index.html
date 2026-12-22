@@ -3,10 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NEXUS P2P IDE: Agentic Code Editor for the NEXUS P2P Network</title>
-<meta name="description" content="Rust + Tauri + Monaco code editor with built-in AI agents, diff-before-write review, sandboxed test execution, and Open VSX extensions.">
+<title>NEXUS P2P IDE: A code editor whose AI agents ask first</title>
+<meta name="description" content="NEXUS P2P IDE is a code editor for your own computer. Its AI agents read your project and propose edits; you accept every change and allow every command.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="A code editor whose AI agents ask first">
+<meta property="og:description" content="NEXUS P2P IDE is a code editor for your own computer. Its AI agents read your project and propose edits; you accept every change and allow every command.">
+<meta property="og:type" content="website">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="stylesheet" href="assets/site.css">
@@ -19,8 +22,9 @@
   <div class="top-in">
     <a class="brand" href="index.html"><img src="assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
     <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <nav class="primary" id="primary" aria-label="Primary"><a href="index.html" aria-current="true">Overview</a><a href="docs/index.html">Docs</a><a href="tutorials/index.html">Tutorials</a><a href="examples/index.html">Examples</a><a href="visuals/index.html">Visuals</a><a href="gallery/index.html">Screenshots</a><a href="roadmap/index.html">Roadmap</a><a href="credits/index.html">Credits</a></nav>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="docs/index.html">Docs</a><a href="tutorials/index.html">Tutorials</a><a href="examples/index.html">Examples</a><a href="visuals/index.html">Visuals</a><a href="gallery/index.html">Screenshots</a><a href="reference/index.html">Reference</a><a href="roadmap/index.html">Roadmap</a><a href="credits/index.html">Credits</a></nav>
     <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
       <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
     </div>
@@ -28,38 +32,52 @@
 </header>
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="index.html">IDE</a></div></nav>
 <div class="shell">
+
 <main id="main" class="main">
+
+
 <article class="content prose">
 
 <div class="hero">
-  <h1>Code with AI agents that never write without your approval</h1>
-  <p class="lead"><strong>NEXUS P2P IDE</strong> is a desktop code editor (Rust + Tauri + React + Monaco) powered by the NEXUS P2P Network and NEXUS Engine. Open a folder, chat with agents, review every proposed edit side-by-side, and run tests in a network-isolated sandbox.</p>
+  <h1>A code editor whose AI agents ask before they change anything</h1>
+  <p class="lead">NEXUS P2P IDE runs on your own computer. Open a folder, edit in tabs, and ask an assistant for help. It can read your project and propose edits. <strong>You see every change side by side before it is written, and every command before it runs.</strong></p>
   <div class="hero-actions">
-    <a href="tutorials/index.html">Start tutorial</a>
-    <a href="visuals/index.html">Explore architecture visuals</a>
-    <a href="gallery/index.html">View all 10 screenshots</a>
+    <a href="tutorials/index.html">Start with a tutorial</a>
+    <a href="docs/index.html">Read the guides</a>
+    <a href="visuals/index.html">See 56 features step by step</a>
     <a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a>
   </div>
-  <div class="hero-shot"><img src="screenshots/editor.png" alt="NEXUS P2P IDE desktop window showing explorer, Monaco editor, and status bar"></div>
+  <div class="hero-shot"><img src="screenshots/review-change.png" alt="A proposed change: the old and the new version of a file side by side, with the buttons to accept or reject it"></div>
 </div>
 
-<h2>Why NEXUS P2P IDE</h2>
+<div class="stats">
+  <span class="stat"><b>581</b> tests in the Rust core</span>
+  <span class="stat"><b>327</b> archived test runs, failed ones included</span>
+  <span class="stat"><b>56</b> features drawn step by step</span>
+  <span class="stat"><b>40</b> guides and tutorials</span>
+</div>
+
+<h2 id="what-it-does">What it does</h2>
 <div class="cards">
-  <a class="card" href="docs/index.html#security"><span class="card-kicker">Diff-Before-Write</span><span class="card-title">You approve every edit</span><span class="card-text">Agents only propose edits under Changes to review. Open the side-by-side diff and click Accept and save or Reject.</span></a>
-  <a class="card" href="visuals/index.html"><span class="card-kicker">Sandboxed Runs</span><span class="card-title">Per-run command approval</span><span class="card-text">Every test or command executes only after you allow it, inside a local OS sandbox, Docker/Podman container, or gateway node.</span></a>
-  <a class="card" href="tutorials/index.html#gateways"><span class="card-kicker">Your Keys</span><span class="card-title">OS Keychain &amp; Gateways</span><span class="card-text">Connect your own NEXUS P2P gateway or local NEXUS Engine; API keys are sealed in your OS keychain and never shown again.</span></a>
-  <a class="card" href="credits/index.html"><span class="card-kicker">Open Extensions</span><span class="card-title">Open VSX, zero telemetry</span><span class="card-text">Built on Monaco and Eclipse Open VSX with signature and SHA-256 verification before install.</span></a>
+  <a class="card" href="docs/reviewing-changes.html"><span class="card-kicker">Review</span><span class="card-title">You accept each edit</span><span class="card-text">The assistant writes into a draft. You open the old and the new version side by side and accept or reject. A file that changed meanwhile is not overwritten.</span></a>
+  <a class="card" href="docs/running-code.html"><span class="card-kicker">Run</span><span class="card-title">Each command needs a yes</span><span class="card-text">A card shows the exact command and where it will run: on a gateway, in a sandbox on this computer, or in a container without network.</span></a>
+  <a class="card" href="docs/gateways-and-chat.html"><span class="card-kicker">Models</span><span class="card-title">Your gateways, your keys</span><span class="card-text">Models come from a NEXUS P2P gateway you choose or from an engine on your computer. Keys stay in the keychain of your system.</span></a>
+  <a class="card" href="docs/agents-side-by-side.html"><span class="card-kicker">Agents</span><span class="card-title">Several agents, one project</span><span class="card-text">Each agent can work in its own Git worktree. Path locks and announced plans show when two of them want the same file.</span></a>
+  <a class="card" href="docs/checkpoints-and-rewind.html"><span class="card-kicker">Undo</span><span class="card-title">Go back to before a prompt</span><span class="card-text">Checkpoints are kept as hidden Git references. You can return the files to an earlier turn, or continue from an earlier answer.</span></a>
+  <a class="card" href="docs/extensions.html"><span class="card-kicker">Extend</span><span class="card-title">Extensions from Open VSX</span><span class="card-text">Themes, languages and extensions are installed only when you press Install, and each package is checked first.</span></a>
 </div>
 
-<h2>Build from source</h2>
-<pre><code>git clone https://github.com/Shatoshinakamoto/nexus-p2p-ide.git
-cd nexus-p2p-ide/app
-npm ci --ignore-scripts
-npm run tauri dev     # launch desktop IDE
-npm test &amp;&amp; npm run build</code></pre>
+<h2 id="how-far-it-is">How far it is</h2>
+<p>The parts above are built and have tests. These things are not there yet:</p>
+<ul>
+  <li><strong>No public installer.</strong> You build the app from source; the <a href="tutorials/build-and-open.html">first tutorial</a> shows how. Installers for Windows and Linux can be made with a script, and none is published.</li>
+  <li><strong>No macOS version.</strong> Parts for macOS exist in the code and were not tried on a Mac.</li>
+  <li><strong>Some checks wait for a real desktop.</strong> Many features ran in automated tests on Linux and wait for a check on a Windows or Linux desktop. Each guide says what was tried.</li>
+</ul>
+<p>The <a href="roadmap/index.html">roadmap</a> lists what is open. Failed runs stay in the <a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/tree/main/HistoryTest">test archive</a>.</p>
 
-<h2>The NEXUS Ecosystem</h2>
-<p>NEXUS P2P IDE is the editor of the NEXUS family. Each sister project has its own documentation site with its own visual lab, tutorials and roadmap, and its own public repository. The table is built from one shared file, so all four sites show the same links.</p>
+<h2 id="the-other-nexus-projects">The other NEXUS projects</h2>
+<p>The editor works with the other projects of the family. Each has its own site.</p>
 <div class="table-wrap"><table class="eco-table"><thead><tr><th>Project</th><th>Documentation site</th><th>Visual lab</th><th>Tutorials</th><th>Roadmap</th><th>Source</th><th>Licence</th></tr></thead>
 <tbody>
 <tr><td><strong>NEXUS Engine</strong></td><td><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">nexus-engine-docs-sigma.vercel.app</a></td><td><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a></td><td><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/tutorials/">Tutorials</a></td><td><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/roadmap/">Roadmap</a></td><td><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">Shatoshinakamoto/nexus-engine</a></td><td>MIT OR Apache-2.0</td></tr>
@@ -68,21 +86,27 @@ npm test &amp;&amp; npm run build</code></pre>
 <tr><td><strong>NEXUS P2P IDE</strong></td><td><a href="index.html">nexus-p2p-ide-docs.vercel.app</a> (this site)</td><td><a href="visuals/index.html">Visual lab</a></td><td><a href="tutorials/index.html">Tutorials</a></td><td><a href="roadmap/index.html">Roadmap</a></td><td><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Shatoshinakamoto/nexus-p2p-ide</a></td><td>Apache-2.0</td></tr>
 </tbody></table></div>
 
-<h2>Status</h2>
-<p>The IDE is in active development. The <a href="roadmap/index.html">roadmap</a> lists its phases, and the archived test runs are in <a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/tree/main/HistoryTest"><code>HistoryTest</code></a> in the repository.</p>
-
 </article>
+
+
 </main>
+
 </div>
 <footer class="foot">
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
-      <p>A local-first agentic code editor (Rust + Tauri + React + Monaco) powered by the NEXUS P2P Network and NEXUS Engine. Diff-before-write review, sandboxed test runs, and Open VSX extensions. Licensed Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, no third-party requests, and strict Content-Security-Policy.</p></div>
-    <div class="foot-col"><p class="foot-h">IDE Docs</p><a href="docs/index.html">Architecture &amp; Docs</a><a href="tutorials/index.html">Tutorials</a><a href="examples/index.html">Examples</a><a href="visuals/index.html">Interactive Visuals</a><a href="gallery/index.html">Real Screenshots</a><a href="roadmap/index.html">Roadmap</a><a href="credits/index.html">Credits &amp; licences</a></div>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>e4ceda7</code> of 2026-12-22.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="docs/index.html">Docs</a><a href="tutorials/index.html">Tutorials</a><a href="examples/index.html">Examples</a><a href="visuals/index.html">Visuals</a><a href="gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="reference/index.html">Repository documents</a><a href="reference/changelog.html">Changelog</a><a href="reference/security-log.html">Security log</a><a href="roadmap/index.html">Roadmap</a><a href="credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
   </div>
 </footer>
-<script type="module" src="assets/ide-visuals.js"></script>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="assets/site.js"></script>
 </body>
 </html>

@@ -1,13 +1,13 @@
 /**
  * File: site/assets/ide-visuals.js
- * Purpose: Page script of the NEXUS P2P IDE site. On every page it runs the light/dark switch and the phone menu.
- *          On the Visuals page it turns each flow's plain list of four steps into a clickable diagram, and runs
- *          the group filter and the text filter.
+ * Purpose: Script for the visuals of the NEXUS P2P IDE site. On the Visuals page, and on every guide that shows a
+ *          visual, it turns the plain list of four steps into a clickable diagram. On the Visuals page it also runs
+ *          the group filter and the text filter. The menu and the light/dark switch are in site.js.
  * Inputs:  the page's own markup, written by site/tools/build.mjs from the checked flow files (site/tools/flows).
  *          Each flow is a <section data-viz-flow> that holds an <ol data-viz-steps> with one <li> per step. This
  *          script reads the step label, kind and title from that list. It holds no flow text of its own, so the
  *          page reads the same with JavaScript off, and there is one copy of every sentence.
- * Outputs: DOM nodes on the same page. Nothing is sent anywhere and nothing is stored except the theme choice.
+ * Outputs: DOM nodes on the same page. Nothing is sent anywhere and nothing is stored.
  * Trust boundary: the markup is produced at build time from validated, escaped data. This script still treats
  *          what it reads as text only.
  * Security controls:
@@ -59,30 +59,6 @@ function svgEl(tag, attrs = {}) {
 function trunc(s, max) {
   const str = String(s || '');
   return str.length > max ? str.slice(0, max - 1) + '…' : str;
-}
-
-/**
- * Wire the light/dark switch and the phone menu button. Safe to call on a page that has neither.
- * @returns {void}
- * Security: the only stored value is the word "light" or "dark" (no personal data).
- */
-function initThemeAndNav() {
-  const toggle = document.querySelector('[data-theme-toggle]');
-  if (toggle) {
-    toggle.addEventListener('click', () => {
-      const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', cur);
-      try { localStorage.setItem('nexus-theme', cur); } catch { /* ignore */ }
-    });
-  }
-  const navBtn = document.querySelector('.nav-toggle');
-  const nav = document.getElementById('primary');
-  if (navBtn && nav) {
-    navBtn.addEventListener('click', () => {
-      const open = nav.classList.toggle('open');
-      navBtn.setAttribute('aria-expanded', String(open));
-    });
-  }
 }
 
 /**
@@ -348,5 +324,4 @@ function initVisualizers() {
   applyFilter();
 }
 
-initThemeAndNav();
 initVisualizers();

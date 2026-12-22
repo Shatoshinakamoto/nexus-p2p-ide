@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P2P-AI extension for VS Code and VSCodium (side track X) · NEXUS P2P IDE</title>
+<meta name="description" content="Status: X1, X2 and X3 built (2026-11-22): chat view and gateway picker (X1); agent tools on the open folder with diff review (X2); missions (X3). Not published yet: releases are …">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="P2P-AI extension for VS Code and VSCodium (side track X)">
+<meta property="og:description" content="Status: X1, X2 and X3 built (2026-11-22): chat view and gateway picker (X1); agent tools on the open folder with diff review (X2); missions (X3). Not published yet: releases are …">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/ide-extra.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../../reference/index.html">All documents</a>
+<details class="side-group"><summary>Project <span class="count">8</span></summary><ul><li><a href="../../reference/readme.html">P2P-AI IDE</a></li><li><a href="../../reference/credits.html">Credits and inspirations</a></li><li><a href="../../reference/document-index.html">P2P-AI IDE documentation</a></li><li><a href="../../reference/user-guide.html">P2P-AI IDE user guide: a screenshot tour</a></li><li><a href="../../reference/roadmap-checklist.html">P2P-AI IDE roadmap and checklist</a></li><li><a href="../../reference/changelog.html">Changelog</a></li><li><a href="../../reference/security-log.html">Security log</a></li><li><a href="../../reference/test-history-rules.html">HistoryTest: the record of every test run</a></li></ul></details>
+<details class="side-group" open><summary>Features <span class="count">60</span></summary><ul><li><a href="../../reference/features/a2a-dispatch.html">A2A dispatch from the Agent workspace (plan A2A-3)</a></li><li><a href="../../reference/features/account-sign-in.html">Sign in with a P2P-AI account (universal accounts, phase A3)</a></li><li><a href="../../reference/features/activity-audit-chain.html">Activity audit hash chain (core::audit_chain)</a></li><li><a href="../../reference/features/ade-board.html">ADE board and extension detail (hybrid IDE + ADE, batch 1)</a></li><li><a href="../../reference/features/agent-commits.html">Agent commits: commit an agent's checkpoint in your own repository</a></li><li><a href="../../reference/features/agent-loop-contract.html">Agent-loop contract shared with p2pai chat and the NEXUS CLI (roadmap I8f)</a></li><li><a href="../../reference/features/agent-path-locks.html">Agent path locks (SHP-1)</a></li><li><a href="../../reference/features/agent-tools.html">Chat tools on the open folder, with diff review (phase I3)</a></li><li><a href="../../reference/features/agent-worktrees.html">Agent worktrees (SHP-3)</a></li><li><a href="../../reference/features/codex-local-sandbox.html">Codex sandbox on this computer and the macOS Seatbelt sandbox (PRC-F-25: M8 and M12, ADR-039)</a></li><li><a href="../../reference/features/command-risk-badges.html">Per-Command Risk Classification Badges</a></li><li><a href="../../reference/features/community-panel.html">Community panel (CSH-23)</a></li><li><a href="../../reference/features/container-runner.html">Local container runner: Docker or Podman (phase I5d)</a></li><li><a href="../../reference/features/context-ring.html">Context ring and fit prediction in Chat (HX-13)</a></li><li><a href="../../reference/features/develop-parity-contract.html">Develop parity contract: shared ids with NEXUS Develop (I8e, HX-2)</a></li><li><a href="../../reference/features/distribution-profile.html">Distribution profiles (I9 / owner goal G-12)</a></li><li><a href="../../reference/features/editor-shell.html">Editor shell (phase I1)</a></li><li><a href="../../reference/features/embedding-contract.html">Embedding contract: the IDE inside the NEXUS desktop's IDE/ADE tab (roadmap I8h)</a></li><li><a href="../../reference/features/engine-routing.html">Engine and route choice for P2P-AI gateways (roadmap I8a)</a></li><li><a href="../../reference/features/explain-folder.html">Explain this folder (HX-19)</a></li><li><a href="../../reference/features/extension-lockfile.html">Reproducible Extension Lockfiles</a></li><li><a href="../../reference/features/extensions.html">Extensions from Open VSX (phases I6a and I6b)</a></li><li><a href="../../reference/features/gateways-and-chat.html">Gateways and chat (phase I2a)</a></li><li><a href="../../reference/features/gitignore-file-index.html">Gitignore-Aware Fast File Indexing</a></li><li><a href="../../reference/features/ide-dev-orchestrator.html">IDE Dev-Orchestrator: sidecar, slot board, sandbox setup pages (PRC-F-23, ADR-039 M7)</a></li><li><a href="../../reference/features/ide-routing-pages.html">IDE Routing pages: combos, picker, decision model, dry run (PRC-F-24, ADR-039 M9/M10 IDE side)</a></li><li><a href="../../reference/features/installers.html">Installers and signed releases</a></li><li><a href="../../reference/features/licence-awareness.html">Licence awareness: refusals and model-licence receipts (I8b, HX-9)</a></li><li><a href="../../reference/features/local-sandbox.html">Local sandbox on this computer (phase I5c)</a></li><li><a href="../../reference/features/long-runs.html">Tool lane before a mission and the long-run view (roadmap I8c, I8d)</a></li><li><a href="../../reference/features/mcp-nx-tools.html">MCP tools in NEXUS Proxy (HX-17)</a></li><li><a href="../../reference/features/mission-snapshot-rollback.html">One-click mission snapshot rollback (core::mission_snapshot)</a></li><li><a href="../../reference/features/missions.html">Missions: Autopilot and Auto Improve from the IDE (phase I4)</a></li><li><a href="../../reference/features/nexus-engine.html">NEXUS Engine on this computer</a></li><li><a href="../../reference/features/nexus-node-status.html">NEXUS node status: "What this computer shares" (HX-14, HX-15)</a></li><li><a href="../../reference/features/node-extensions-design.html">Node extensions (phase I6c): design</a></li><li><a href="../../reference/features/overlap-reports.html">Overlap reports (SHP-4)</a></li><li><a href="../../reference/features/per-hunk-accept-undo.html">Per-hunk edit acceptance &amp; undo-after-accept (core::edit_hunks)</a></li><li><a href="../../reference/features/precommit-secret-scan.html">Pre-Commit Secret &amp; Key Redaction Check</a></li><li><a href="../../reference/features/public-gateways.html">Public gateway list (phase I2b)</a></li><li><a href="../../reference/features/repository-memory.html">Repository memory: notes shared by all worktrees (SHP-5)</a></li><li><a href="../../reference/features/review-notes.html">Review notes into one prompt (SHP-6)</a></li><li><a href="../../reference/features/rewind-and-fork.html">Rewind and fork (SHP-9)</a></li><li><a href="../../reference/features/run-and-test.html">Run and test, and runs the assistant asks for (phase I5b)</a></li><li><a href="../../reference/features/settings-export.html">Move settings: export, import and share codes (HX-16)</a></li><li><a href="../../reference/features/signed-execution-receipts.html">Signed Execution Receipt Archival</a></li><li><a href="../../reference/features/site-roadmap-page.html">Roadmap page of the documentation site</a></li><li><a href="../../reference/features/site-visual-flows.html">Visuals page of the documentation site</a></li><li><a href="../../reference/features/slsa-provenance-sbom.html">SLSA Provenance and SBOM</a></li><li><a href="../../reference/features/source-control.html">Source Control view (phase I5a)</a></li><li><a href="../../reference/features/startup-integrity-check.html">Zero-Trust Startup Integrity Self-Check</a></li><li><a href="../../reference/features/supply-chain-cve-gate.html">Supply-chain &amp; CVE diff gate (core::supply_chain_gate)</a></li><li><a href="../../reference/features/symbol-outline.html">Symbol Outline (lexical)</a></li><li><a href="../../reference/features/tandemforge-engine.html">TandemForge on this computer as a model engine (phase I7)</a></li><li><a href="../../reference/features/task-budgets.html">Task budgets with one root ledger (SHP-14)</a></li><li><a href="../../reference/features/test-rail.html">Test rail (SHP-8)</a></li><li><a href="../../reference/features/transcript-secret-redactor.html">Transcript secret &amp; API-key redactor (core::secret_redactor)</a></li><li><a href="../../reference/features/turn-checkpoints.html">Turn checkpoints (SHP-2)</a></li><li><a href="../../reference/features/vscode-extension.html" aria-current="page">P2P-AI extension for VS Code and VSCodium (side track X)</a></li><li><a href="../../reference/features/workspace-lease.html">Per-Workspace Lock &amp; Multi-Window Lease</a></li></ul></details>
+<details class="side-group"><summary>Commands <span class="count">18</span></summary><ul><li><a href="../../reference/commands/app-scripts.html">App scripts (app/package.json)</a></li><li><a href="../../reference/commands/build-node-host.html">scripts/build_node_host.py - build the Node extension host server</a></li><li><a href="../../reference/commands/docs-screenshots.html">Documentation screenshots: app/tests/docs-shots.mjs</a></li><li><a href="../../reference/commands/electron-host-e2e.html">app/tests/electron-host-e2e.sh</a></li><li><a href="../../reference/commands/history-test.html">scripts/history_test.py - record and check test runs in HistoryTest/</a></li><li><a href="../../reference/commands/live-accounts-e2e.html">scripts/live_accounts_e2e.mjs: live check of "Sign in with a P2P-AI account"</a></li><li><a href="../../reference/commands/live-gateway-e2e.html">scripts/live_gateway_e2e.py: live check of missions and runs against a real gateway</a></li><li><a href="../../reference/commands/live-nexus-e2e.html">scripts/live_nexus_e2e.py: live check against real NEXUS Proxy and NEXUS Runtime</a></li><li><a href="../../reference/commands/local-containers.html">cargo run --example local_containers: live check of the container runner, and the engine commands it uses</a></li><li><a href="../../reference/commands/local-toolchains.html">cargo run --example local_toolchains: live check of real toolchains in the local sandbox</a></li><li><a href="../../reference/commands/mend-conflicts.html">scripts/mend_conflicts.py - mend merge conflicts in the project logs</a></li><li><a href="../../reference/commands/nexus-sbom.html">nexus-sbom command</a></li><li><a href="../../reference/commands/npm-audit-gate.html">scripts/npm_audit_gate.py and app/npm-audit-exceptions.json: the npm audit gate</a></li><li><a href="../../reference/commands/settings-share-checks.html">Gateway, runtime and proxy check scripts (HX-16, HX-9, HX-13, HX-17)</a></li><li><a href="../../reference/commands/site-check-ecosystem.html">site/tools/check-ecosystem.mjs: check the links between the NEXUS sites</a></li><li><a href="../../reference/commands/site-check-flows.html">site/tools/check-flows.mjs</a></li><li><a href="../../reference/commands/universal-roadmap-inventory.html">scripts/universal_roadmap_inventory.py: universal roadmap census</a></li><li><a href="../../reference/commands/vscode-extension.html">vscode-extension/ npm scripts</a></li></ul></details>
+<details class="side-group"><summary>Configuration <span class="count">5</span></summary><ul><li><a href="../../reference/configuration/community-publish.html">community-publish.json - the program the Publish tab uses</a></li><li><a href="../../reference/configuration/release-signing.html">Release signing configuration</a></li><li><a href="../../reference/configuration/site-live-workflow.html">.github/workflows/site-live.yml: publish the site only when it changed</a></li><li><a href="../../reference/configuration/site-vercel.html">site/vercel.json: how the public site is deployed and which headers it sends</a></li><li><a href="../../reference/configuration/tauri-conf.html">app/src-tauri/tauri.conf.json and capabilities/default.json</a></li></ul></details>
+<details class="side-group"><summary>Files and formats <span class="count">11</span></summary><ul><li><a href="../../reference/files/advisory-db.html">Advisory database (supply-chain CVE gate)</a></li><li><a href="../../reference/files/app-data.html">The IDE's own data files (app data folder)</a></li><li><a href="../../reference/files/app-icons.html">App icons (app/src-tauri/icons/)</a></li><li><a href="../../reference/files/discovery-vectors.html">Shared advert vectors (core/tests/vectors/discovery-vectors.json)</a></li><li><a href="../../reference/files/ide-profile-v1.html">Distribution profile format p2p-ide-profile/v1</a></li><li><a href="../../reference/files/ide-settings-v1.html">IDE settings file p2p-ide-settings/v1</a></li><li><a href="../../reference/files/jschardet-stub.html">app/stubs/jschardet/ — stand-in for an unused LGPL library</a></li><li><a href="../../reference/files/npm-audit-exceptions.html">app/npm-audit-exceptions.json</a></li><li><a href="../../reference/files/site-ecosystem.html">site/tools/ecosystem.json: the list of public NEXUS sites</a></li><li><a href="../../reference/files/site-visual-flows.html">Flow files of the Visuals page</a></li><li><a href="../../reference/files/third-party-notices.html">app/src-tauri/THIRD-PARTY-NOTICES.txt</a></li></ul></details>
+<details class="side-group"><summary>Plans <span class="count">7</span></summary><ul><li><a href="../../reference/roadmap/hybrid-ide-ade-plan.html">Hybrid IDE + ADE plan (HX ids)</a></li><li><a href="../../reference/roadmap/sheprd-concepts-plan.html">Sheprd concepts for NEXUS, P2P-AI-IDE and TandemForge (SHP ids)</a></li><li><a href="../../reference/roadmap/community-sharing-hub.html">Community sharing hub: IDE side (CSH rows)</a></li><li><a href="../../reference/roadmap/network-benchmark-scoring.html">Network benchmark scoring: IDE side (NBS rows)</a></li><li><a href="../../reference/roadmap/ltx-concepts-plan.html">LTX Desktop and Lightricks concepts for NEXUS, P2P-AI-IDE and TandemForge (LTX ids)</a></li><li><a href="../../reference/roadmap/focusqueue-kairos-concepts-plan.html">FocusQueue and Kairos-IDE concepts for NEXUS, P2P-AI-IDE and TandemForge (FQK ids)</a></li><li><a href="../../reference/roadmap/omasheet-concepts.html">Omasheet concepts: rows for nexus-p2p-ide (OMS plan)</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><span>Features</span></p>
+<article class="content prose">
+<h1 id="p2p-ai-extension-for-vs-code-and-vscodium-side-track-x">P2P-AI extension for VS Code and VSCodium (side track X)</h1>
+<p>Status: <strong>X1, X2 and X3 built</strong> (2026-11-22): chat view and gateway picker (X1); agent tools on the open folder with
+diff review (X2); missions (X3). Not published yet: releases are paused, so it is installed from the <code>.vsix</code> file.</p>
+<h2 id="1-overview">1. Overview</h2>
+<p>ADR-029 (P2P-AI repository, <code>docs/DECISIONS.md</code>) adds a side track to the IDE: an extension that brings the
+P2P-AI gateway chat to people who already use VS Code or VSCodium. It lives in this repository under
+<code>vscode-extension/</code>.</p>
+<p>X1 adds:</p>
+<ul>
+<li>a <strong>P2P-AI</strong> view in the activity bar with a chat that streams the answer and can be stopped;</li>
+<li>commands <strong>P2P-AI: Add Gateway, Pick Gateway, Pick Model, Set Gateway Key, Remove Gateway, New Chat</strong>;</li>
+<li>gateways saved by name and address, keys in VS Code's secret storage, an optional pinned CA per gateway.</li>
+</ul>
+<p>Accounts (P2P-AI ADR-030 phase A3, 2026-11-23; <a href="account-sign-in.html#vs-code-and-vscodium-extension">account-sign-in.md</a>) adds
+commands <strong>P2P-AI: Sign In with a P2P-AI Account, Change Account Password, Sign Out of a P2P-AI Account, Use a P2P-AI
+Account for a Gateway, Use the Key for a Gateway</strong>: a saved gateway can sign in with an account instead of its key.</p>
+<p>X2 adds, like the IDE's phase I3 (<a href="agent-tools.html">agent-tools.md</a>):</p>
+<ul>
+<li>a <strong>Tools</strong> switch in the chat (on by default). With a trusted local folder open, the model can list folders, read
+files and search (<code>list_dir</code>, <code>read_file</code>, <code>search</code>), and propose edits and new files (<code>edit_file</code>, <code>create_file</code>).
+Every tool step shows as a short line in the chat, such as <code>⚙ read_file src/orders.py</code>;</li>
+<li><strong>Changes to review</strong>: each proposed file with its line counts and <strong>Review</strong>, <strong>Accept</strong> and <strong>Reject</strong>. Review
+opens VS Code's own diff editor, read-only, titled &quot;(proposed change, not saved)&quot;. Its title bar also has
+<strong>Accept Change</strong> and <strong>Reject Change</strong> (commands <strong>P2P-AI: Accept Change</strong> and <strong>P2P-AI: Reject Change</strong>).
+Nothing is written until Accept.</li>
+</ul>
+<p>X3 adds, like the IDE's phase I4 (<a href="missions.html">missions.md</a>):</p>
+<ul>
+<li>a <strong>Missions</strong> view under the chat. <strong>Pick a project</strong> (or <strong>Create project</strong>) ties the open folder to a project on
+the active gateway. <strong>Send folder to the project</strong> uploads the folder (the deny list keeps secrets home),
+<strong>Collect changes</strong> brings the gateway's work back and <strong>Review changes</strong> puts each changed file in the chat's
+<strong>Changes to review</strong> list, where it is accepted or rejected per file as in X2;</li>
+<li>the <strong>Autopilot</strong> and <strong>Auto Improve</strong> switches of the project, <strong>Start</strong> for a mission (goal, model, framework
+and acceptance checks), and <strong>Pause</strong>, <strong>Resume</strong> and <strong>Stop</strong> for running missions;</li>
+<li><strong>Approvals</strong>: a mission's request to run a command shows the tool and its arguments, with <strong>Approve</strong> and
+<strong>Reject</strong>. The decision carries the SHA-256 of the arguments the extension itself fetched and showed;</li>
+<li>Auto Improve <strong>proposals</strong> with <strong>Accept</strong>, <strong>Dismiss</strong> and <strong>Snooze 7 days</strong>;</li>
+<li>audit lines (fixed words, no paths or goals) in the <strong>P2P-AI</strong> output channel.</li>
+</ul>
+<p>The extension's settings (gateways without keys, the active gateway, the picked models, the Tools switch and the
+folder-to-project links) now live in <code>state.json</code> in its global storage folder instead of VS Code's <code>globalState</code>.
+On VS Code 1.147 a <code>globalState</code> write was sometimes undone a moment later (about 1 run in 9 in the integration
+test); a file of its own, read fresh and written atomically, has no such race. Old values move over once.</p>
+<h2 id="2-how-it-works">2. How it works</h2>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/3445284f9bc34162-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/3445284f9bc34162-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/3445284f9bc34162-light.svg" title="Open the diagram at full size"><img src="../../diagrams/3445284f9bc34162-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<ul>
+<li><code>src/gateway/checks.ts</code> is a TypeScript port of the IDE's Rust checks (<code>core/src/client.rs</code>,
+<code>core/src/gateways.rs</code>): URL, name, key and model checks, the SSE line parser, the model list parser and the
+HTTP status mapping. It has no <code>vscode</code> import, so it is tested with plain Node.</li>
+<li><code>src/gateway/client.ts</code> makes the two requests with Node's own <code>https</code> (no added dependency).</li>
+<li><code>src/gateways.ts</code> keeps the list in <code>state.json</code> (X1 and X2 used VS Code's global state) and each key in <code>SecretStorage</code>.</li>
+<li><code>src/chatView.ts</code> is the side-bar webview; <code>media/chat.js</code> draws it.</li>
+<li>X2: <code>src/agent/workspace.ts</code> is the open folder (list, read, search, atomic version-checked write);
+<code>src/agent/tools.ts</code> is a port of the IDE's <code>core/src/agent.rs</code> (tools, deny list, pending changes, the turn loop of
+up to 12 model steps); <code>src/review.ts</code> holds the pending changes per folder, serves both sides of the diff from
+memory (<code>p2p-ai-review:</code> documents) and writes on Accept; <code>GatewayClient.agentStep</code> sends the tools and collects the
+streamed <code>tool_calls</code>.</li>
+<li>X3: <code>src/missions/projects.ts</code> is a port of the IDE's <code>core/src/projects.rs</code> (push and pull plans, the gateway's
+path grammar, answer cleaning, view shapes, acceptance checks); <code>src/missionsView.ts</code> is the Missions webview and
+its handlers; <code>GatewayClient.api</code>, <code>uploadFile</code> and <code>download</code> make the project and mission calls;
+<code>src/fileState.ts</code> keeps the settings in <code>state.json</code>.</li>
+</ul>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/2977658ff3c9cf0e-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/2977658ff3c9cf0e-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/2977658ff3c9cf0e-light.svg" title="Open the diagram at full size"><img src="../../diagrams/2977658ff3c9cf0e-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<p><strong>One client contract, two languages.</strong> The ADR planned one TypeScript client shared with the IDE. The IDE's client
+is in Rust on purpose (the webview never holds a key), so the extension has its own TypeScript client (Pheonix chose
+this on 2026-11-22) and both clients run the same test cases from
+<code>core/tests/vectors/gateway_client.json</code> (Rust: <code>core/src/gateway_vectors.rs</code>; TypeScript:
+<code>vscode-extension/tests/vectors.test.ts</code>). A change to one that the other doesn't match fails a test. Writing
+those cases found one real difference: the Rust URL check dropped text after an IPv6 <code>]</code> instead of refusing it.
+It is fixed.</p>
+<p>X2 does the same for the agent: <code>core/tests/vectors/agent_tools.json</code> holds the tool definitions and system prompt
+(byte for byte), the path rules, the deny list, path normalising, edit rules (including Windows line endings), line
+ranges, line counts and argument errors. Rust runs it in <code>core/src/agent_vectors.rs</code>, TypeScript in
+<code>vscode-extension/tests/agent.test.ts</code>. Both passed on the first run.</p>
+<p>X3: <code>core/tests/vectors/missions.json</code> holds the gateway path grammar, ids, path encoding, upload names, error code
+messages, push and pull plans, view shapes and acceptance checks. Rust runs it in <code>core/src/projects_vectors.rs</code>,
+TypeScript in <code>vscode-extension/tests/missions.test.ts</code>.</p>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/6c67d769a507abe4-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/6c67d769a507abe4-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/6c67d769a507abe4-light.svg" title="Open the diagram at full size"><img src="../../diagrams/6c67d769a507abe4-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<h2 id="3-how-it-is-secure">3. How it is secure</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Control</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Key stolen from disk or settings</td>
+<td>Keys only in <code>SecretStorage</code> (OS keychain where VS Code has one); never in settings, global state, the webview or logs; typed into password boxes</td>
+<td>CWE-312, CWE-522, CWE-549, ASVS V6.4</td>
+</tr>
+<tr>
+<td>Key sent to the wrong host</td>
+<td>Strict URL allow-list (scheme, host, port only); redirects never followed (3xx is an error); the key only in <code>Authorization</code></td>
+<td>CWE-601, CWE-918, CWE-522</td>
+</tr>
+<tr>
+<td>Key over plain http</td>
+<td><code>https</code> only, except loopback marked <strong>INSECURE — DEV ONLY</strong> in the view and the picker</td>
+<td>CWE-319, NIST SC-8</td>
+</tr>
+<tr>
+<td>Forged gateway certificate</td>
+<td>Normal trust roots, or a pinned CA (PEM, at most 64 KiB, checked) passed as the only <code>ca</code></td>
+<td>CWE-295</td>
+</tr>
+<tr>
+<td>Script injection through answers</td>
+<td>Webview CSP <code>default-src 'none'</code>, nonce scripts from the extension's own folder, no command URIs; every message drawn with <code>textContent</code></td>
+<td>CWE-79, NIST SC-18</td>
+</tr>
+<tr>
+<td>Hostile webview messages</td>
+<td>Allow-listed message types, text capped at 256 KiB (<code>viewMessages.ts</code>)</td>
+<td>CWE-20, CWE-400</td>
+</tr>
+<tr>
+<td>Huge or endless answers</td>
+<td>Caps: model list 1 MiB / 1000 ids, stream 8 MiB, one line 1 MiB, request 2 MiB / 200 messages; 15 s / 10 min timeouts; Stop aborts</td>
+<td>CWE-400, CWE-770</td>
+</tr>
+<tr>
+<td>Leaks in error text</td>
+<td>Fixed messages by error kind, at most an HTTP status; never the key, address or answer</td>
+<td>CWE-209</td>
+</tr>
+<tr>
+<td>Other extensions reading keys</td>
+<td>Nothing is exported (<code>exports</code> is undefined). Test hooks exist only when VS Code runs the extension in test mode with <code>P2P_AI_EXT_TEST=1</code></td>
+<td>CWE-668</td>
+</tr>
+<tr>
+<td>Bad stored values</td>
+<td>Every saved gateway is re-checked on load; bad entries are dropped</td>
+<td>CWE-20</td>
+</tr>
+<tr>
+<td>Agent writes without consent (X2)</td>
+<td>No tool writes, deletes, renames or runs anything; proposals stay in memory until the person presses Accept</td>
+<td>OWASP LLM06, NIST AC-6</td>
+</tr>
+<tr>
+<td>Prompt injection from files (X2)</td>
+<td>Tools only in a trusted workspace (Restricted Mode turns them off) on a local folder; system prompt marks tool output as data; every tool step is shown</td>
+<td>OWASP LLM01</td>
+</tr>
+<tr>
+<td>Secrets sent to the gateway (X2)</td>
+<td>Deny list (<code>.env</code>, keys, certificates, <code>.git/</code>, <code>.ssh/</code>, <code>secrets/</code> and others) for reads, edits, listings and search</td>
+<td>CWE-200, CWE-538</td>
+</tr>
+<tr>
+<td>Path escape (X2)</td>
+<td>Allow-list of plain <code>/</code> components; no <code>..</code>, absolute paths, backslashes, colons, control characters; links and junctions never followed (stricter than the IDE)</td>
+<td>CWE-22, CWE-59, CWE-73</td>
+</tr>
+<tr>
+<td>Lost update on Accept (X2)</td>
+<td>SHA-256 version check: a file changed on disk since the agent read it is refused; a new file never replaces one that appeared; atomic temp file and rename</td>
+<td>CWE-367</td>
+</tr>
+<tr>
+<td>Hostile tool calls (X2)</td>
+<td>Strict JSON arguments with only the tool's keys; unknown tools refused; 8 calls per step, 1 MiB arguments, 64 KiB per result, 1 MiB per turn, 12 steps, 5 MiB per file, 50 pending files</td>
+<td>CWE-20, CWE-400, CWE-770</td>
+</tr>
+<tr>
+<td>Folder sent to the gateway without trust (X3)</td>
+<td>Missions need a trusted local folder; push uses the agent deny list, never pulls those names back, and lists skipped names</td>
+<td>CWE-200, CWE-538</td>
+</tr>
+<tr>
+<td>Odd names on the gateway (X3)</td>
+<td>Only names the gateway's path grammar accepts (ASCII subset, no Windows device names, no case collisions); ids checked against a fixed pattern before they go into a URL</td>
+<td>CWE-22, CWE-74, CWE-178, CWE-918</td>
+</tr>
+<tr>
+<td>Approving something other than what was shown (X3)</td>
+<td>The decision carries the SHA-256 of the arguments the extension fetched and showed, never a value from the webview</td>
+<td>CWE-345, OWASP LLM06</td>
+</tr>
+<tr>
+<td>Tampered or huge downloads (X3)</td>
+<td>Each download must match the listed SHA-256 and be UTF-8 text; 50 files per pull, 5 MiB per file; pulled files only become pending changes</td>
+<td>NIST SI-7, CWE-345, CWE-400</td>
+</tr>
+<tr>
+<td>Lost update on push (X3)</td>
+<td>Each file is re-read and re-hashed just before upload; the commit carries <code>base_version</code>; one push, collect or pull at a time</td>
+<td>CWE-362, CWE-367</td>
+</tr>
+<tr>
+<td>Hostile gateway text (X3)</td>
+<td>Every field picked by name, typed, capped and stripped of control characters; drawn with <code>textContent</code></td>
+<td>CWE-20, CWE-79, CWE-150</td>
+</tr>
+<tr>
+<td>Settings undone or tampered (X3)</td>
+<td><code>state.json</code> written atomically (<code>wx</code> temp file, mode 0600, rename; folder 0700), read capped at 1 MiB, every value re-checked; keys never stored there</td>
+<td>CWE-367, CWE-59, CWE-276, CWE-312</td>
+</tr>
+<tr>
+<td>Diff shown as markup (X2)</td>
+<td>Both sides are plain-text read-only documents in VS Code's diff editor; the view sends only a path, looked up among pending changes</td>
+<td>CWE-79, CWE-22</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Accepted risk (SECURITY-WARNING):</strong> VS Code can route extension requests through its configured proxy
+(<code>http.proxySupport</code>) and add OS certificates to the trust list. TLS stays end to end through a proxy, but with a
+pinned CA the OS roots may then also be trusted. TODO(security): check the peer chain against the pinned CA in
+<code>checkServerIdentity</code>.</p>
+<p><strong>Accepted risk (SECURITY-WARNING, X2):</strong> Node has no handle-based file access (<code>openat</code>, RESOLVE_BENEATH), so the
+link check on each path component and the open are two steps. A program already running as the person could swap a
+folder for a link between them and redirect one read or write. Such a program can already change the files itself.
+TODO(security): use a handle-based walk if Node gains one.</p>
+<h2 id="4-how-to-use-it">4. How to use it</h2>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">cd</span> vscode-extension
+npm ci
+npm run package                    <span class="hljs-comment"># builds out/ and p2p-ai.vsix</span>
+code --install-extension p2p-ai.vsix   <span class="hljs-comment"># or: codium --install-extension p2p-ai.vsix</span></code></pre></div>
+<p>Then run <strong>P2P-AI: Add Gateway</strong>, open the <strong>P2P-AI</strong> view, click <strong>Pick a model</strong> and type (Ctrl+Enter sends).
+<strong>New</strong> starts a new chat; <strong>Stop</strong> ends an answer early.</p>
+<p>To let the assistant work on your code (X2): open a folder and trust it, keep <strong>Tools</strong> ticked and ask, for example,
+&quot;the total in orders.py is wrong, fix it&quot;. Its steps show in the chat. Then, under <strong>Changes to review</strong>, click
+<strong>Review</strong> to see the diff, and <strong>Accept</strong> (or the ✓ in the diff's title bar) to save it, or <strong>Reject</strong>. Untick
+<strong>Tools</strong> for a plain chat that sends no files.</p>
+<p>To use a P2P-AI account instead of a key (A3): run <strong>P2P-AI: Sign In with a P2P-AI Account</strong>, type the account
+service address and finish in your browser (change the one-time password if asked), then run <strong>P2P-AI: Use a P2P-AI
+Account for a Gateway</strong>, pick the gateway and the account, and type the gateway's account id.</p>
+<p>To use a local NEXUS Engine without a key: run <strong>P2P-AI: Connect NEXUS Engine</strong> (<code>p2pAi.connectNexus</code>) to connect
+<strong>NEXUS Proxy</strong> (<code>127.0.0.1:11435</code>, Agent chat + Context Packer + Airlock) or <strong>NEXUS Runtime</strong> (<code>127.0.0.1:11436</code>,
+native <code>.nexus</code> chat), discovering ports from <code>~/.nexus-studio/studio-settings.json</code> or accepting a custom <code>127.0.0.1</code>
+port (<code>1024-65535</code>). See <a href="nexus-engine.html">features/nexus-engine.md</a>.</p>
+<p>For missions (X3): in the <strong>Missions</strong> view click <strong>Pick a project</strong> (or type a name and <strong>Create project</strong>), then
+<strong>Send folder to the project</strong>. Tick <strong>Autopilot</strong> (or <strong>Auto Improve</strong>), type a goal, pick a model and click
+<strong>Start</strong>. When it asks to run a command, read the arguments and click <strong>Approve</strong> or <strong>Reject</strong>. When it is done,
+click <strong>Collect changes</strong>, then <strong>Review changes</strong>, and accept or reject each file in the chat's list. The scripts are listed in
+<a href="../commands/vscode-extension.html">commands/vscode-extension.md</a>.</p>
+<h2 id="5-dependencies">5. Dependencies</h2>
+<p>Run-time: none besides VS Code's own API and Node's built-in modules.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Dev dependency</th>
+<th>Version (exact)</th>
+<th>Purpose</th>
+<th>CVE check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>typescript</code></td>
+<td>7.0.2</td>
+<td>Compile <code>src/</code> to <code>out/</code></td>
+<td>npm audit 2026-11-22: 0</td>
+</tr>
+<tr>
+<td><code>@types/vscode</code></td>
+<td>1.95.0</td>
+<td>API types for the oldest supported VS Code (<code>engines.vscode</code> ^1.95.0)</td>
+<td>npm audit 2026-11-22: 0</td>
+</tr>
+<tr>
+<td><code>@types/node</code></td>
+<td>22.20.5</td>
+<td>Node types, same as the app</td>
+<td>npm audit 2026-11-22: 0</td>
+</tr>
+<tr>
+<td><code>@vscode/test-electron</code></td>
+<td>3.1.0</td>
+<td>Downloads VS Code and runs the integration test</td>
+<td>npm audit 2026-11-22: 0</td>
+</tr>
+<tr>
+<td><code>@vscode/vsce</code></td>
+<td>4.1.1</td>
+<td>Builds the <code>.vsix</code></td>
+<td>npm audit 2026-11-22: 0 with <code>minimatch</code> overridden to 11.0.9 (GHSA-g3hv-75wg-m249 affects 7.0.0-11.0.0)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6-limitations-and-known-risks">6. Limitations and known risks</h2>
+<ul>
+<li>Not published on Open VSX or the Marketplace yet (releases are paused).</li>
+<li>No run tools in the chat: the extension's agent can't run tests or commands itself (the IDE's I5b can); missions
+run commands on the gateway, with approvals.</li>
+<li>Missions show no live log stream yet; the view refreshes every 10 s while it is open.</li>
+<li>A link is per folder and gateway; removing the gateway drops nothing on the gateway itself.</li>
+<li>Tools use the first folder of a multi-root workspace only, and only local (<code>file:</code>) folders.</li>
+<li>Pending changes are kept in memory; closing VS Code or changing the workspace folders drops them.</li>
+<li>Links inside the folder are listed but never followed, even when they stay inside (the IDE follows those).</li>
+<li>Chats are kept in memory; closing VS Code ends them.</li>
+<li>Only manual gateways (name, address, key); the IDE's signed public gateway list isn't in the extension yet.</li>
+<li>Tested on VS Code 1.95.0 and 1.147.0 (Linux). VSCodium uses the same extension API, but no VSCodium run has been
+recorded yet.</li>
+<li>The proxy and OS-certificate note in section 3.</li>
+</ul>
+<h2 id="7-troubleshooting">7. Troubleshooting</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>this gateway has no key yet</code></td>
+<td>Run <strong>P2P-AI: Set Gateway Key</strong>.</td>
+</tr>
+<tr>
+<td><code>the gateway refused the key</code></td>
+<td>The key is wrong or revoked; set a new one.</td>
+</tr>
+<tr>
+<td><code>the gateway's certificate is not trusted</code></td>
+<td>Add the gateway again with its CA file, or check its certificate.</td>
+</tr>
+<tr>
+<td><code>the address must be https://host[:port]</code></td>
+<td>Use the gateway's base address only, without a path. Plain http works only for <code>127.0.0.1</code>, <code>localhost</code> or <code>[::1]</code>.</td>
+</tr>
+<tr>
+<td>The view is empty</td>
+<td>Run <strong>P2P-AI: Add Gateway</strong> first, then <strong>Pick a model</strong>.</td>
+</tr>
+<tr>
+<td><code>Tools are off in Restricted Mode</code></td>
+<td>Trust the folder (<strong>Manage Workspace Trust</strong>), or keep chatting without tools.</td>
+</tr>
+<tr>
+<td><code>the file changed on disk after the assistant read it</code></td>
+<td>Someone changed the file after the assistant read it. Reject the change and ask again.</td>
+</tr>
+<tr>
+<td><code>that path leads outside the workspace folder</code></td>
+<td>The path goes through a link; the assistant never follows links.</td>
+</tr>
+<tr>
+<td><code>open a trusted local folder first</code></td>
+<td>Trust the folder, or open a local folder (not a remote or virtual one).</td>
+</tr>
+<tr>
+<td><code>pick a gateway project first</code></td>
+<td>Click <strong>Pick a project</strong> in the Missions view.</td>
+</tr>
+<tr>
+<td><code>changed on the gateway while downloading; pull again</code></td>
+<td>The file's checksum didn't match the list. Click <strong>Review changes</strong> again.</td>
+</tr>
+<tr>
+<td><code>not a text file; get it from the gateway's web app</code></td>
+<td>Only text files come back into the editor.</td>
+</tr>
+<tr>
+<td>A file is listed as skipped on push</td>
+<td>Its name has characters the gateway refuses, or it is on the deny list. Rename it if it should be sent.</td>
+</tr>
+<tr>
+<td>The model never uses the tools</td>
+<td>Pick a model that supports tool calls (for example a recent Qwen or Llama instruct model).</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-test-evidence">8. Test evidence</h2>
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_112152Z_core_a704618/RUN.md" rel="noopener noreferrer" class="src-link">Core with the shared cases, 99 + 5 passed</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_112214Z_vscode-ext-unit_a704618/RUN.md" rel="noopener noreferrer" class="src-link">Extension unit tests, 14 of 14</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_112214Z_vscode-ext-integration_a704618/RUN.md" rel="noopener noreferrer" class="src-link">Real VS Code 1.147.0</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_112220Z_vscode-ext-integration_a704618/RUN.md" rel="noopener noreferrer" class="src-link">1.95.0</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_112222Z_vscode-ext-audit_a704618/RUN.md" rel="noopener noreferrer" class="src-link">npm audit, 0 findings</a>; <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_112223Z_vscode-ext-package_a704618/RUN.md" rel="noopener noreferrer" class="src-link">.vsix package</a></li>
+</ul>
+<p>X2:</p>
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_113321Z_core_67b1744/RUN.md" rel="noopener noreferrer" class="src-link">Core with the shared agent-tool cases, 104 + 7 passed</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_113334Z_vscode-ext-unit_67b1744/RUN.md" rel="noopener noreferrer" class="src-link">Extension unit tests, 25 of 25</a></li>
+<li>Real VS Code with an agent turn, diff review and Accept: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_113346Z_vscode-ext-integration_67b1744/RUN.md" rel="noopener noreferrer" class="src-link">1.147.0</a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_113352Z_vscode-ext-integration_67b1744/RUN.md" rel="noopener noreferrer" class="src-link">1.95.0</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_113429Z_vscode-ext-ui_739ab5c/RUN.md" rel="noopener noreferrer" class="src-link">Chat view with tool steps and change list</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_113405Z_vscode-ext-audit_67b1744/RUN.md" rel="noopener noreferrer" class="src-link">npm audit, 0 findings</a>; <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_113405Z_vscode-ext-package_67b1744/RUN.md" rel="noopener noreferrer" class="src-link">.vsix 0.2.0</a></li>
+</ul>
+<p>X3:</p>
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_114442Z_core_ae1f4aa/RUN.md" rel="noopener noreferrer" class="src-link">Core with the shared mission cases: pass</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_115617Z_vscode-ext-unit_0c3ceb5/RUN.md" rel="noopener noreferrer" class="src-link">Extension unit tests, 35 of 35</a></li>
+<li>Real VS Code with link, push, switches, a mission, an approval, a proposal, collect, conflict and Accept:
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_115617Z_vscode-ext-integration_0c3ceb5/RUN.md" rel="noopener noreferrer" class="src-link">1.147.0</a> and
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_115715Z_vscode-ext-integration_0c3ceb5/RUN.md" rel="noopener noreferrer" class="src-link">1.95.0</a>. An earlier 1.147.0 run
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_114456Z_vscode-ext-integration_ae1f4aa/RUN.md" rel="noopener noreferrer" class="src-link">failed</a> on the <code>globalState</code>
+race; its note explains the fix.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_114505Z_vscode-ext-ui_ae1f4aa/RUN.md" rel="noopener noreferrer" class="src-link">Missions view drawn with hostile-looking text</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_115718Z_vscode-ext-audit_0c3ceb5/RUN.md" rel="noopener noreferrer" class="src-link">npm audit, 0 findings</a>; <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_115718Z_vscode-ext-package_0c3ceb5/RUN.md" rel="noopener noreferrer" class="src-link">.vsix 0.3.0</a></li>
+</ul>
+
+</article>
+<p class="page-source">This is the document <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/docs/features/vscode-extension.md"><code>docs/features/vscode-extension.md</code></a> of the repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/features/turn-checkpoints.html"><span>Previous</span>Turn checkpoints (SHP-2)</a><a class="pager-next" href="../../reference/features/workspace-lease.html"><span>Next</span>Per-Workspace Lock &amp; Multi-Window Lease</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-overview">1. Overview</a></li><li class="toc-l2"><a href="#2-how-it-works">2. How it works</a></li><li class="toc-l2"><a href="#3-how-it-is-secure">3. How it is secure</a></li><li class="toc-l2"><a href="#4-how-to-use-it">4. How to use it</a></li><li class="toc-l2"><a href="#5-dependencies">5. Dependencies</a></li><li class="toc-l2"><a href="#6-limitations-and-known-risks">6. Limitations and known risks</a></li><li class="toc-l2"><a href="#7-troubleshooting">7. Troubleshooting</a></li><li class="toc-l2"><a href="#8-test-evidence">8. Test evidence</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>e4ceda7</code> of 2026-12-22.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../reference/index.html">Repository documents</a><a href="../../reference/changelog.html">Changelog</a><a href="../../reference/security-log.html">Security log</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

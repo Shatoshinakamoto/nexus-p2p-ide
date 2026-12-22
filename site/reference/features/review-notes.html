@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review notes into one prompt (SHP-6) · NEXUS P2P IDE</title>
+<meta name="description" content="Plan: roadmap/SHEPRD-CONCEPTS-PLAN.md row SHP-6. Code: core/src/review_notes.rs . Idea credited to Sheprd&#39;s review notes (Apache-2.0, behaviour read from its docs, no code copied…">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Review notes into one prompt (SHP-6)">
+<meta property="og:description" content="Plan: roadmap/SHEPRD-CONCEPTS-PLAN.md row SHP-6. Code: core/src/review_notes.rs . Idea credited to Sheprd&#39;s review notes (Apache-2.0, behaviour read from its docs, no code copied…">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/ide-extra.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../../reference/index.html">All documents</a>
+<details class="side-group"><summary>Project <span class="count">8</span></summary><ul><li><a href="../../reference/readme.html">P2P-AI IDE</a></li><li><a href="../../reference/credits.html">Credits and inspirations</a></li><li><a href="../../reference/document-index.html">P2P-AI IDE documentation</a></li><li><a href="../../reference/user-guide.html">P2P-AI IDE user guide: a screenshot tour</a></li><li><a href="../../reference/roadmap-checklist.html">P2P-AI IDE roadmap and checklist</a></li><li><a href="../../reference/changelog.html">Changelog</a></li><li><a href="../../reference/security-log.html">Security log</a></li><li><a href="../../reference/test-history-rules.html">HistoryTest: the record of every test run</a></li></ul></details>
+<details class="side-group" open><summary>Features <span class="count">60</span></summary><ul><li><a href="../../reference/features/a2a-dispatch.html">A2A dispatch from the Agent workspace (plan A2A-3)</a></li><li><a href="../../reference/features/account-sign-in.html">Sign in with a P2P-AI account (universal accounts, phase A3)</a></li><li><a href="../../reference/features/activity-audit-chain.html">Activity audit hash chain (core::audit_chain)</a></li><li><a href="../../reference/features/ade-board.html">ADE board and extension detail (hybrid IDE + ADE, batch 1)</a></li><li><a href="../../reference/features/agent-commits.html">Agent commits: commit an agent's checkpoint in your own repository</a></li><li><a href="../../reference/features/agent-loop-contract.html">Agent-loop contract shared with p2pai chat and the NEXUS CLI (roadmap I8f)</a></li><li><a href="../../reference/features/agent-path-locks.html">Agent path locks (SHP-1)</a></li><li><a href="../../reference/features/agent-tools.html">Chat tools on the open folder, with diff review (phase I3)</a></li><li><a href="../../reference/features/agent-worktrees.html">Agent worktrees (SHP-3)</a></li><li><a href="../../reference/features/codex-local-sandbox.html">Codex sandbox on this computer and the macOS Seatbelt sandbox (PRC-F-25: M8 and M12, ADR-039)</a></li><li><a href="../../reference/features/command-risk-badges.html">Per-Command Risk Classification Badges</a></li><li><a href="../../reference/features/community-panel.html">Community panel (CSH-23)</a></li><li><a href="../../reference/features/container-runner.html">Local container runner: Docker or Podman (phase I5d)</a></li><li><a href="../../reference/features/context-ring.html">Context ring and fit prediction in Chat (HX-13)</a></li><li><a href="../../reference/features/develop-parity-contract.html">Develop parity contract: shared ids with NEXUS Develop (I8e, HX-2)</a></li><li><a href="../../reference/features/distribution-profile.html">Distribution profiles (I9 / owner goal G-12)</a></li><li><a href="../../reference/features/editor-shell.html">Editor shell (phase I1)</a></li><li><a href="../../reference/features/embedding-contract.html">Embedding contract: the IDE inside the NEXUS desktop's IDE/ADE tab (roadmap I8h)</a></li><li><a href="../../reference/features/engine-routing.html">Engine and route choice for P2P-AI gateways (roadmap I8a)</a></li><li><a href="../../reference/features/explain-folder.html">Explain this folder (HX-19)</a></li><li><a href="../../reference/features/extension-lockfile.html">Reproducible Extension Lockfiles</a></li><li><a href="../../reference/features/extensions.html">Extensions from Open VSX (phases I6a and I6b)</a></li><li><a href="../../reference/features/gateways-and-chat.html">Gateways and chat (phase I2a)</a></li><li><a href="../../reference/features/gitignore-file-index.html">Gitignore-Aware Fast File Indexing</a></li><li><a href="../../reference/features/ide-dev-orchestrator.html">IDE Dev-Orchestrator: sidecar, slot board, sandbox setup pages (PRC-F-23, ADR-039 M7)</a></li><li><a href="../../reference/features/ide-routing-pages.html">IDE Routing pages: combos, picker, decision model, dry run (PRC-F-24, ADR-039 M9/M10 IDE side)</a></li><li><a href="../../reference/features/installers.html">Installers and signed releases</a></li><li><a href="../../reference/features/licence-awareness.html">Licence awareness: refusals and model-licence receipts (I8b, HX-9)</a></li><li><a href="../../reference/features/local-sandbox.html">Local sandbox on this computer (phase I5c)</a></li><li><a href="../../reference/features/long-runs.html">Tool lane before a mission and the long-run view (roadmap I8c, I8d)</a></li><li><a href="../../reference/features/mcp-nx-tools.html">MCP tools in NEXUS Proxy (HX-17)</a></li><li><a href="../../reference/features/mission-snapshot-rollback.html">One-click mission snapshot rollback (core::mission_snapshot)</a></li><li><a href="../../reference/features/missions.html">Missions: Autopilot and Auto Improve from the IDE (phase I4)</a></li><li><a href="../../reference/features/nexus-engine.html">NEXUS Engine on this computer</a></li><li><a href="../../reference/features/nexus-node-status.html">NEXUS node status: "What this computer shares" (HX-14, HX-15)</a></li><li><a href="../../reference/features/node-extensions-design.html">Node extensions (phase I6c): design</a></li><li><a href="../../reference/features/overlap-reports.html">Overlap reports (SHP-4)</a></li><li><a href="../../reference/features/per-hunk-accept-undo.html">Per-hunk edit acceptance &amp; undo-after-accept (core::edit_hunks)</a></li><li><a href="../../reference/features/precommit-secret-scan.html">Pre-Commit Secret &amp; Key Redaction Check</a></li><li><a href="../../reference/features/public-gateways.html">Public gateway list (phase I2b)</a></li><li><a href="../../reference/features/repository-memory.html">Repository memory: notes shared by all worktrees (SHP-5)</a></li><li><a href="../../reference/features/review-notes.html" aria-current="page">Review notes into one prompt (SHP-6)</a></li><li><a href="../../reference/features/rewind-and-fork.html">Rewind and fork (SHP-9)</a></li><li><a href="../../reference/features/run-and-test.html">Run and test, and runs the assistant asks for (phase I5b)</a></li><li><a href="../../reference/features/settings-export.html">Move settings: export, import and share codes (HX-16)</a></li><li><a href="../../reference/features/signed-execution-receipts.html">Signed Execution Receipt Archival</a></li><li><a href="../../reference/features/site-roadmap-page.html">Roadmap page of the documentation site</a></li><li><a href="../../reference/features/site-visual-flows.html">Visuals page of the documentation site</a></li><li><a href="../../reference/features/slsa-provenance-sbom.html">SLSA Provenance and SBOM</a></li><li><a href="../../reference/features/source-control.html">Source Control view (phase I5a)</a></li><li><a href="../../reference/features/startup-integrity-check.html">Zero-Trust Startup Integrity Self-Check</a></li><li><a href="../../reference/features/supply-chain-cve-gate.html">Supply-chain &amp; CVE diff gate (core::supply_chain_gate)</a></li><li><a href="../../reference/features/symbol-outline.html">Symbol Outline (lexical)</a></li><li><a href="../../reference/features/tandemforge-engine.html">TandemForge on this computer as a model engine (phase I7)</a></li><li><a href="../../reference/features/task-budgets.html">Task budgets with one root ledger (SHP-14)</a></li><li><a href="../../reference/features/test-rail.html">Test rail (SHP-8)</a></li><li><a href="../../reference/features/transcript-secret-redactor.html">Transcript secret &amp; API-key redactor (core::secret_redactor)</a></li><li><a href="../../reference/features/turn-checkpoints.html">Turn checkpoints (SHP-2)</a></li><li><a href="../../reference/features/vscode-extension.html">P2P-AI extension for VS Code and VSCodium (side track X)</a></li><li><a href="../../reference/features/workspace-lease.html">Per-Workspace Lock &amp; Multi-Window Lease</a></li></ul></details>
+<details class="side-group"><summary>Commands <span class="count">18</span></summary><ul><li><a href="../../reference/commands/app-scripts.html">App scripts (app/package.json)</a></li><li><a href="../../reference/commands/build-node-host.html">scripts/build_node_host.py - build the Node extension host server</a></li><li><a href="../../reference/commands/docs-screenshots.html">Documentation screenshots: app/tests/docs-shots.mjs</a></li><li><a href="../../reference/commands/electron-host-e2e.html">app/tests/electron-host-e2e.sh</a></li><li><a href="../../reference/commands/history-test.html">scripts/history_test.py - record and check test runs in HistoryTest/</a></li><li><a href="../../reference/commands/live-accounts-e2e.html">scripts/live_accounts_e2e.mjs: live check of "Sign in with a P2P-AI account"</a></li><li><a href="../../reference/commands/live-gateway-e2e.html">scripts/live_gateway_e2e.py: live check of missions and runs against a real gateway</a></li><li><a href="../../reference/commands/live-nexus-e2e.html">scripts/live_nexus_e2e.py: live check against real NEXUS Proxy and NEXUS Runtime</a></li><li><a href="../../reference/commands/local-containers.html">cargo run --example local_containers: live check of the container runner, and the engine commands it uses</a></li><li><a href="../../reference/commands/local-toolchains.html">cargo run --example local_toolchains: live check of real toolchains in the local sandbox</a></li><li><a href="../../reference/commands/mend-conflicts.html">scripts/mend_conflicts.py - mend merge conflicts in the project logs</a></li><li><a href="../../reference/commands/nexus-sbom.html">nexus-sbom command</a></li><li><a href="../../reference/commands/npm-audit-gate.html">scripts/npm_audit_gate.py and app/npm-audit-exceptions.json: the npm audit gate</a></li><li><a href="../../reference/commands/settings-share-checks.html">Gateway, runtime and proxy check scripts (HX-16, HX-9, HX-13, HX-17)</a></li><li><a href="../../reference/commands/site-check-ecosystem.html">site/tools/check-ecosystem.mjs: check the links between the NEXUS sites</a></li><li><a href="../../reference/commands/site-check-flows.html">site/tools/check-flows.mjs</a></li><li><a href="../../reference/commands/universal-roadmap-inventory.html">scripts/universal_roadmap_inventory.py: universal roadmap census</a></li><li><a href="../../reference/commands/vscode-extension.html">vscode-extension/ npm scripts</a></li></ul></details>
+<details class="side-group"><summary>Configuration <span class="count">5</span></summary><ul><li><a href="../../reference/configuration/community-publish.html">community-publish.json - the program the Publish tab uses</a></li><li><a href="../../reference/configuration/release-signing.html">Release signing configuration</a></li><li><a href="../../reference/configuration/site-live-workflow.html">.github/workflows/site-live.yml: publish the site only when it changed</a></li><li><a href="../../reference/configuration/site-vercel.html">site/vercel.json: how the public site is deployed and which headers it sends</a></li><li><a href="../../reference/configuration/tauri-conf.html">app/src-tauri/tauri.conf.json and capabilities/default.json</a></li></ul></details>
+<details class="side-group"><summary>Files and formats <span class="count">11</span></summary><ul><li><a href="../../reference/files/advisory-db.html">Advisory database (supply-chain CVE gate)</a></li><li><a href="../../reference/files/app-data.html">The IDE's own data files (app data folder)</a></li><li><a href="../../reference/files/app-icons.html">App icons (app/src-tauri/icons/)</a></li><li><a href="../../reference/files/discovery-vectors.html">Shared advert vectors (core/tests/vectors/discovery-vectors.json)</a></li><li><a href="../../reference/files/ide-profile-v1.html">Distribution profile format p2p-ide-profile/v1</a></li><li><a href="../../reference/files/ide-settings-v1.html">IDE settings file p2p-ide-settings/v1</a></li><li><a href="../../reference/files/jschardet-stub.html">app/stubs/jschardet/ — stand-in for an unused LGPL library</a></li><li><a href="../../reference/files/npm-audit-exceptions.html">app/npm-audit-exceptions.json</a></li><li><a href="../../reference/files/site-ecosystem.html">site/tools/ecosystem.json: the list of public NEXUS sites</a></li><li><a href="../../reference/files/site-visual-flows.html">Flow files of the Visuals page</a></li><li><a href="../../reference/files/third-party-notices.html">app/src-tauri/THIRD-PARTY-NOTICES.txt</a></li></ul></details>
+<details class="side-group"><summary>Plans <span class="count">7</span></summary><ul><li><a href="../../reference/roadmap/hybrid-ide-ade-plan.html">Hybrid IDE + ADE plan (HX ids)</a></li><li><a href="../../reference/roadmap/sheprd-concepts-plan.html">Sheprd concepts for NEXUS, P2P-AI-IDE and TandemForge (SHP ids)</a></li><li><a href="../../reference/roadmap/community-sharing-hub.html">Community sharing hub: IDE side (CSH rows)</a></li><li><a href="../../reference/roadmap/network-benchmark-scoring.html">Network benchmark scoring: IDE side (NBS rows)</a></li><li><a href="../../reference/roadmap/ltx-concepts-plan.html">LTX Desktop and Lightricks concepts for NEXUS, P2P-AI-IDE and TandemForge (LTX ids)</a></li><li><a href="../../reference/roadmap/focusqueue-kairos-concepts-plan.html">FocusQueue and Kairos-IDE concepts for NEXUS, P2P-AI-IDE and TandemForge (FQK ids)</a></li><li><a href="../../reference/roadmap/omasheet-concepts.html">Omasheet concepts: rows for nexus-p2p-ide (OMS plan)</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><span>Features</span></p>
+<article class="content prose">
+<h1 id="review-notes-into-one-prompt-shp-6">Review notes into one prompt (SHP-6)</h1>
+<p>Plan: <a href="../roadmap/sheprd-concepts-plan.html">roadmap/SHEPRD-CONCEPTS-PLAN.md</a> row SHP-6. Code: <code>core/src/review_notes.rs</code>.
+Idea credited to Sheprd's review notes (Apache-2.0, behaviour read from its docs, no code copied; see <code>CREDITS.md</code>).</p>
+<h2 id="1-overview">1. Overview</h2>
+<p>When an agent writes code faster than a person can review it, review is the bottleneck. The person leaves short notes
+beside diff lines (or on a whole file) while reading, then sends them all to the agent as <strong>one prompt</strong>. Later sends
+carry only new or edited notes, so the agent is not told the same thing twice.</p>
+<h2 id="2-how-it-works">2. How it works</h2>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/e3a099b6bb8e43b9-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/e3a099b6bb8e43b9-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/e3a099b6bb8e43b9-light.svg" title="Open the diagram at full size"><img src="../../diagrams/e3a099b6bb8e43b9-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<ul>
+<li><code>Review::add(path, line, side, quote, text)</code> numbers notes from 1 and never reuses a number.</li>
+<li><code>to_send()</code> is every new or edited note; when all were sent and none edited it is every note (&quot;Resend all&quot;).
+<code>send_label()</code> gives the button text: <code>Send to agent</code>, <code>Send 2 new</code> or <code>Resend all</code>.</li>
+<li><code>prompt(checkout)</code> writes one header, then per note <code>N. path:line (added line)</code>, the quoted line in a fenced <code>text</code>
+block, and <code>Note: ...</code>.</li>
+<li><code>delivery(AgentState)</code>: idle -&gt; send now; busy -&gt; hold as a withdrawable batch (<code>pending</code>) until <code>deliver_pending</code>;
+no agent, or agent asking the person a question -&gt; copy only (nothing is typed into the pane, nothing marked sent).</li>
+</ul>
+<h2 id="3-how-it-is-secure">3. How it is secure</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Control</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A file line written by an agent closes the code block and poses as the person's instruction</td>
+<td>Quote flattened to one line; fence longer than any backtick run in it; header says the quote is file text, not an instruction</td>
+<td>OWASP LLM01, CWE-74</td>
+</tr>
+<tr>
+<td>A review batch is taken as the answer to an agent's permission question</td>
+<td>Never delivered while the agent asks the person; copy only</td>
+<td>NIST AC-3</td>
+</tr>
+<tr>
+<td>Path tricks in a note</td>
+<td>Plain-component allow-list: no absolute, <code>.</code>/<code>..</code>, empty part, <code>\</code>, <code>:</code> or control character</td>
+<td>CWE-22, CWE-73</td>
+</tr>
+<tr>
+<td>Control characters / log or prompt forging</td>
+<td>Control characters dropped (newline and tab kept in notes)</td>
+<td>CWE-117, CWE-20</td>
+</tr>
+<tr>
+<td>Oversized reviews</td>
+<td>200 notes, 4,000 chars per note, 500-char quotes, 1 KiB paths, 256 KiB prompt</td>
+<td>CWE-400</td>
+</tr>
+<tr>
+<td>Error details leaking</td>
+<td>Fixed error messages</td>
+<td>CWE-209</td>
+</tr>
+</tbody>
+</table></div>
+<p>The checkout name in the header is the folder's display name, never its full path (CWE-200).</p>
+<h2 id="4-how-to-use-it">4. How to use it</h2>
+<div class="code" data-lang="rust" data-title="rust"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-keyword">use</span> p2p_ide_core::review_notes::{delivery, AgentState, Review, Side};
+<span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">r</span> = Review::<span class="hljs-title function_ invoke__">new</span>();
+r.<span class="hljs-title function_ invoke__">add</span>(<span class="hljs-string">&quot;src/login.rs&quot;</span>, <span class="hljs-title function_ invoke__">Some</span>(<span class="hljs-number">42</span>), Side::Added, <span class="hljs-string">&quot;    if tries &gt; 5 {&quot;</span>, <span class="hljs-string">&quot;Use the config limit, not 5.&quot;</span>)?;
+r.<span class="hljs-title function_ invoke__">add</span>(<span class="hljs-string">&quot;tests/login.rs&quot;</span>, <span class="hljs-literal">None</span>, Side::File, <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;Add a test for the lockout.&quot;</span>)?;
+<span class="hljs-keyword">let</span> <span class="hljs-variable">prompt</span> = r.<span class="hljs-title function_ invoke__">send</span>(<span class="hljs-string">&quot;acme-api&quot;</span>, <span class="hljs-title function_ invoke__">delivery</span>(AgentState::Idle))?; <span class="hljs-comment">// type `prompt` into the agent pane</span></code></pre></div>
+<p><strong>In the app (2026-12-22):</strong> open any diff (a proposed change from Agent chat › Changes, or a file in Source
+Control). A <strong>Review notes</strong> panel sits beside it. Click a line of the diff to pick it (left side: removed lines;
+right side: added or unchanged lines), or type a line number (empty means the whole file), write the note and press
+<strong>Add note</strong>. Notes are numbered and listed with the quoted line; each can be edited or removed, and <strong>Clear sent</strong>
+drops sent, unedited ones. The send button carries the core's label (<strong>Send to agent</strong>, <strong>Send 2 new</strong>, <strong>Resend
+all</strong>). The shell keeps one <code>Review</code> per open folder (<code>AppState::review</code>, emptied when another folder opens) and
+decides delivery from what it knows about the chat (<code>app/src-tauri/src/review.rs</code>):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Agent chat state</th>
+<th>Delivery</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>idle</td>
+<td><code>now</code></td>
+<td>The prompt goes into the Agent chat's message box; nothing is sent until the person presses Send</td>
+</tr>
+<tr>
+<td>an answer is coming in</td>
+<td><code>when_idle</code></td>
+<td>The batch is held: <strong>Withdraw</strong> it to edit, or <strong>Put in chat</strong> once the answer finished</td>
+</tr>
+<tr>
+<td>an approval card waits for the person</td>
+<td><code>copy_only</code></td>
+<td>Not typed anywhere; the prompt is shown as text with <strong>Copy</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Commands: <code>review_notes_list</code>, <code>review_note_add</code>, <code>review_note_edit</code>, <code>review_note_remove</code>,
+<code>review_notes_clear_sent</code>, <code>review_notes_send</code>, <code>review_notes_delivered</code>, <code>review_notes_withdraw</code>. Notes, quotes and
+the prompt are rendered as React text (CWE-79).</p>
+<h2 id="5-dependencies">5. Dependencies</h2>
+<p>None new (std, serde already in the crate). No CVE check needed for new packages; <code>cargo audit</code> is part of the
+supply-chain CI job.</p>
+<h2 id="6-limitations--known-risks">6. Limitations &amp; known risks</h2>
+<ul>
+<li>Line numbers refer to the diff the person read; if the agent edits the file again before reading the notes, a line
+may have moved. The quoted line is there so the agent can find it.</li>
+<li>The fence stops the quote from closing the block; it cannot stop a model from being persuaded by text inside it.
+Agent tool calls still go through the normal approvals.</li>
+<li>The IDE has one chat agent per window, so &quot;the agent&quot; is that chat. Notes are not typed into a running turn: the
+person sends the box. Notes live in memory for the window and are lost when the app closes or another folder opens.</li>
+<li>The NEXUS engine and TandemForge ports are still open (plan row stays <code>[~]</code>).</li>
+</ul>
+<h2 id="7-troubleshooting">7. Troubleshooting</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;Notes are waiting for the agent. Withdraw them to edit.&quot;</td>
+<td>A batch is pending for a busy agent; withdraw, edit, send again</td>
+</tr>
+<tr>
+<td>&quot;There are no new or edited notes to send.&quot;</td>
+<td>The review is empty</td>
+</tr>
+<tr>
+<td>&quot;That is not a file of this folder.&quot;</td>
+<td>The path failed the allow-list, or a line note had no line</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-test-evidence">8. Test evidence</h2>
+<p><code>core/src/review_notes.rs</code> tests (5). Run folder: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_035640Z_ide-core_83f4d17/RUN.md" rel="noopener noreferrer" class="src-link"><code>HistoryTest/runs/2026-12-22_035640Z_ide-core_83f4d17</code></a>.</p>
+<p>UI (2026-12-22): 7 ui-smoke checks (a click on a changed line picks it; the note carries path, line, side and quoted
+line; notes render as text; Send puts one prompt in the chat box and sends nothing; Resend all after a send;
+copy-only while the agent waits on the person; a held batch can be withdrawn); full ci.yml replay: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_073833Z_ide-app_87f9284/RUN.md" rel="noopener noreferrer" class="src-link"><code>HistoryTest/runs/2026-12-22_073833Z_ide-app_87f9284</code></a>
+(ui-smoke 194 passed, 0 failed).</p>
+
+</article>
+<p class="page-source">This is the document <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/docs/features/review-notes.md"><code>docs/features/review-notes.md</code></a> of the repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/features/repository-memory.html"><span>Previous</span>Repository memory: notes shared by all worktrees (SHP-5)</a><a class="pager-next" href="../../reference/features/rewind-and-fork.html"><span>Next</span>Rewind and fork (SHP-9)</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-overview">1. Overview</a></li><li class="toc-l2"><a href="#2-how-it-works">2. How it works</a></li><li class="toc-l2"><a href="#3-how-it-is-secure">3. How it is secure</a></li><li class="toc-l2"><a href="#4-how-to-use-it">4. How to use it</a></li><li class="toc-l2"><a href="#5-dependencies">5. Dependencies</a></li><li class="toc-l2"><a href="#6-limitations--known-risks">6. Limitations &amp; known risks</a></li><li class="toc-l2"><a href="#7-troubleshooting">7. Troubleshooting</a></li><li class="toc-l2"><a href="#8-test-evidence">8. Test evidence</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>e4ceda7</code> of 2026-12-22.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../reference/index.html">Repository documents</a><a href="../../reference/changelog.html">Changelog</a><a href="../../reference/security-log.html">Security log</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

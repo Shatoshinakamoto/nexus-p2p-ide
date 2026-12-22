@@ -1,0 +1,9 @@
+---
+title: Several agents in one project
+description: A Git worktree for each agent, locks on paths, and a warning when two plans meet.
+group: Several agents
+order: 10
+---
+# Several agents in one project
+
+STUB

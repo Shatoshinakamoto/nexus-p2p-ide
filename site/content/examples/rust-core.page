@@ -1,0 +1,9 @@
+---
+title: Use the Rust core in a program
+description: A small Rust program that calls the core of the editor without the window.
+group: Programs
+order: 10
+---
+# Use the Rust core in a program
+
+STUB

@@ -1,0 +1,9 @@
+---
+title: Limits on what an assistant may use
+description: How full the model's memory is, how many steps a turn may take, and a budget of turns, tokens and time.
+group: Working with an assistant
+order: 50
+---
+# Limits on what an assistant may use
+
+STUB

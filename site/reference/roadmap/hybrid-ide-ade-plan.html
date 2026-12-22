@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hybrid IDE + ADE plan (HX ids) · NEXUS P2P IDE</title>
+<meta name="description" content="Requested by: Pheonix, 2026-12-08 (&quot;make this a hybrid IDE and ADE ... base some of the NEXUS Engine Develop page capabilities into it ... native display of publicly available VS…">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Hybrid IDE + ADE plan (HX ids)">
+<meta property="og:description" content="Requested by: Pheonix, 2026-12-08 (&quot;make this a hybrid IDE and ADE ... base some of the NEXUS Engine Develop page capabilities into it ... native display of publicly available VS…">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/ide-extra.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../../reference/index.html">All documents</a>
+<details class="side-group"><summary>Project <span class="count">8</span></summary><ul><li><a href="../../reference/readme.html">P2P-AI IDE</a></li><li><a href="../../reference/credits.html">Credits and inspirations</a></li><li><a href="../../reference/document-index.html">P2P-AI IDE documentation</a></li><li><a href="../../reference/user-guide.html">P2P-AI IDE user guide: a screenshot tour</a></li><li><a href="../../reference/roadmap-checklist.html">P2P-AI IDE roadmap and checklist</a></li><li><a href="../../reference/changelog.html">Changelog</a></li><li><a href="../../reference/security-log.html">Security log</a></li><li><a href="../../reference/test-history-rules.html">HistoryTest: the record of every test run</a></li></ul></details>
+<details class="side-group"><summary>Features <span class="count">60</span></summary><ul><li><a href="../../reference/features/a2a-dispatch.html">A2A dispatch from the Agent workspace (plan A2A-3)</a></li><li><a href="../../reference/features/account-sign-in.html">Sign in with a P2P-AI account (universal accounts, phase A3)</a></li><li><a href="../../reference/features/activity-audit-chain.html">Activity audit hash chain (core::audit_chain)</a></li><li><a href="../../reference/features/ade-board.html">ADE board and extension detail (hybrid IDE + ADE, batch 1)</a></li><li><a href="../../reference/features/agent-commits.html">Agent commits: commit an agent's checkpoint in your own repository</a></li><li><a href="../../reference/features/agent-loop-contract.html">Agent-loop contract shared with p2pai chat and the NEXUS CLI (roadmap I8f)</a></li><li><a href="../../reference/features/agent-path-locks.html">Agent path locks (SHP-1)</a></li><li><a href="../../reference/features/agent-tools.html">Chat tools on the open folder, with diff review (phase I3)</a></li><li><a href="../../reference/features/agent-worktrees.html">Agent worktrees (SHP-3)</a></li><li><a href="../../reference/features/codex-local-sandbox.html">Codex sandbox on this computer and the macOS Seatbelt sandbox (PRC-F-25: M8 and M12, ADR-039)</a></li><li><a href="../../reference/features/command-risk-badges.html">Per-Command Risk Classification Badges</a></li><li><a href="../../reference/features/community-panel.html">Community panel (CSH-23)</a></li><li><a href="../../reference/features/container-runner.html">Local container runner: Docker or Podman (phase I5d)</a></li><li><a href="../../reference/features/context-ring.html">Context ring and fit prediction in Chat (HX-13)</a></li><li><a href="../../reference/features/develop-parity-contract.html">Develop parity contract: shared ids with NEXUS Develop (I8e, HX-2)</a></li><li><a href="../../reference/features/distribution-profile.html">Distribution profiles (I9 / owner goal G-12)</a></li><li><a href="../../reference/features/editor-shell.html">Editor shell (phase I1)</a></li><li><a href="../../reference/features/embedding-contract.html">Embedding contract: the IDE inside the NEXUS desktop's IDE/ADE tab (roadmap I8h)</a></li><li><a href="../../reference/features/engine-routing.html">Engine and route choice for P2P-AI gateways (roadmap I8a)</a></li><li><a href="../../reference/features/explain-folder.html">Explain this folder (HX-19)</a></li><li><a href="../../reference/features/extension-lockfile.html">Reproducible Extension Lockfiles</a></li><li><a href="../../reference/features/extensions.html">Extensions from Open VSX (phases I6a and I6b)</a></li><li><a href="../../reference/features/gateways-and-chat.html">Gateways and chat (phase I2a)</a></li><li><a href="../../reference/features/gitignore-file-index.html">Gitignore-Aware Fast File Indexing</a></li><li><a href="../../reference/features/ide-dev-orchestrator.html">IDE Dev-Orchestrator: sidecar, slot board, sandbox setup pages (PRC-F-23, ADR-039 M7)</a></li><li><a href="../../reference/features/ide-routing-pages.html">IDE Routing pages: combos, picker, decision model, dry run (PRC-F-24, ADR-039 M9/M10 IDE side)</a></li><li><a href="../../reference/features/installers.html">Installers and signed releases</a></li><li><a href="../../reference/features/licence-awareness.html">Licence awareness: refusals and model-licence receipts (I8b, HX-9)</a></li><li><a href="../../reference/features/local-sandbox.html">Local sandbox on this computer (phase I5c)</a></li><li><a href="../../reference/features/long-runs.html">Tool lane before a mission and the long-run view (roadmap I8c, I8d)</a></li><li><a href="../../reference/features/mcp-nx-tools.html">MCP tools in NEXUS Proxy (HX-17)</a></li><li><a href="../../reference/features/mission-snapshot-rollback.html">One-click mission snapshot rollback (core::mission_snapshot)</a></li><li><a href="../../reference/features/missions.html">Missions: Autopilot and Auto Improve from the IDE (phase I4)</a></li><li><a href="../../reference/features/nexus-engine.html">NEXUS Engine on this computer</a></li><li><a href="../../reference/features/nexus-node-status.html">NEXUS node status: "What this computer shares" (HX-14, HX-15)</a></li><li><a href="../../reference/features/node-extensions-design.html">Node extensions (phase I6c): design</a></li><li><a href="../../reference/features/overlap-reports.html">Overlap reports (SHP-4)</a></li><li><a href="../../reference/features/per-hunk-accept-undo.html">Per-hunk edit acceptance &amp; undo-after-accept (core::edit_hunks)</a></li><li><a href="../../reference/features/precommit-secret-scan.html">Pre-Commit Secret &amp; Key Redaction Check</a></li><li><a href="../../reference/features/public-gateways.html">Public gateway list (phase I2b)</a></li><li><a href="../../reference/features/repository-memory.html">Repository memory: notes shared by all worktrees (SHP-5)</a></li><li><a href="../../reference/features/review-notes.html">Review notes into one prompt (SHP-6)</a></li><li><a href="../../reference/features/rewind-and-fork.html">Rewind and fork (SHP-9)</a></li><li><a href="../../reference/features/run-and-test.html">Run and test, and runs the assistant asks for (phase I5b)</a></li><li><a href="../../reference/features/settings-export.html">Move settings: export, import and share codes (HX-16)</a></li><li><a href="../../reference/features/signed-execution-receipts.html">Signed Execution Receipt Archival</a></li><li><a href="../../reference/features/site-roadmap-page.html">Roadmap page of the documentation site</a></li><li><a href="../../reference/features/site-visual-flows.html">Visuals page of the documentation site</a></li><li><a href="../../reference/features/slsa-provenance-sbom.html">SLSA Provenance and SBOM</a></li><li><a href="../../reference/features/source-control.html">Source Control view (phase I5a)</a></li><li><a href="../../reference/features/startup-integrity-check.html">Zero-Trust Startup Integrity Self-Check</a></li><li><a href="../../reference/features/supply-chain-cve-gate.html">Supply-chain &amp; CVE diff gate (core::supply_chain_gate)</a></li><li><a href="../../reference/features/symbol-outline.html">Symbol Outline (lexical)</a></li><li><a href="../../reference/features/tandemforge-engine.html">TandemForge on this computer as a model engine (phase I7)</a></li><li><a href="../../reference/features/task-budgets.html">Task budgets with one root ledger (SHP-14)</a></li><li><a href="../../reference/features/test-rail.html">Test rail (SHP-8)</a></li><li><a href="../../reference/features/transcript-secret-redactor.html">Transcript secret &amp; API-key redactor (core::secret_redactor)</a></li><li><a href="../../reference/features/turn-checkpoints.html">Turn checkpoints (SHP-2)</a></li><li><a href="../../reference/features/vscode-extension.html">P2P-AI extension for VS Code and VSCodium (side track X)</a></li><li><a href="../../reference/features/workspace-lease.html">Per-Workspace Lock &amp; Multi-Window Lease</a></li></ul></details>
+<details class="side-group"><summary>Commands <span class="count">18</span></summary><ul><li><a href="../../reference/commands/app-scripts.html">App scripts (app/package.json)</a></li><li><a href="../../reference/commands/build-node-host.html">scripts/build_node_host.py - build the Node extension host server</a></li><li><a href="../../reference/commands/docs-screenshots.html">Documentation screenshots: app/tests/docs-shots.mjs</a></li><li><a href="../../reference/commands/electron-host-e2e.html">app/tests/electron-host-e2e.sh</a></li><li><a href="../../reference/commands/history-test.html">scripts/history_test.py - record and check test runs in HistoryTest/</a></li><li><a href="../../reference/commands/live-accounts-e2e.html">scripts/live_accounts_e2e.mjs: live check of "Sign in with a P2P-AI account"</a></li><li><a href="../../reference/commands/live-gateway-e2e.html">scripts/live_gateway_e2e.py: live check of missions and runs against a real gateway</a></li><li><a href="../../reference/commands/live-nexus-e2e.html">scripts/live_nexus_e2e.py: live check against real NEXUS Proxy and NEXUS Runtime</a></li><li><a href="../../reference/commands/local-containers.html">cargo run --example local_containers: live check of the container runner, and the engine commands it uses</a></li><li><a href="../../reference/commands/local-toolchains.html">cargo run --example local_toolchains: live check of real toolchains in the local sandbox</a></li><li><a href="../../reference/commands/mend-conflicts.html">scripts/mend_conflicts.py - mend merge conflicts in the project logs</a></li><li><a href="../../reference/commands/nexus-sbom.html">nexus-sbom command</a></li><li><a href="../../reference/commands/npm-audit-gate.html">scripts/npm_audit_gate.py and app/npm-audit-exceptions.json: the npm audit gate</a></li><li><a href="../../reference/commands/settings-share-checks.html">Gateway, runtime and proxy check scripts (HX-16, HX-9, HX-13, HX-17)</a></li><li><a href="../../reference/commands/site-check-ecosystem.html">site/tools/check-ecosystem.mjs: check the links between the NEXUS sites</a></li><li><a href="../../reference/commands/site-check-flows.html">site/tools/check-flows.mjs</a></li><li><a href="../../reference/commands/universal-roadmap-inventory.html">scripts/universal_roadmap_inventory.py: universal roadmap census</a></li><li><a href="../../reference/commands/vscode-extension.html">vscode-extension/ npm scripts</a></li></ul></details>
+<details class="side-group"><summary>Configuration <span class="count">5</span></summary><ul><li><a href="../../reference/configuration/community-publish.html">community-publish.json - the program the Publish tab uses</a></li><li><a href="../../reference/configuration/release-signing.html">Release signing configuration</a></li><li><a href="../../reference/configuration/site-live-workflow.html">.github/workflows/site-live.yml: publish the site only when it changed</a></li><li><a href="../../reference/configuration/site-vercel.html">site/vercel.json: how the public site is deployed and which headers it sends</a></li><li><a href="../../reference/configuration/tauri-conf.html">app/src-tauri/tauri.conf.json and capabilities/default.json</a></li></ul></details>
+<details class="side-group"><summary>Files and formats <span class="count">11</span></summary><ul><li><a href="../../reference/files/advisory-db.html">Advisory database (supply-chain CVE gate)</a></li><li><a href="../../reference/files/app-data.html">The IDE's own data files (app data folder)</a></li><li><a href="../../reference/files/app-icons.html">App icons (app/src-tauri/icons/)</a></li><li><a href="../../reference/files/discovery-vectors.html">Shared advert vectors (core/tests/vectors/discovery-vectors.json)</a></li><li><a href="../../reference/files/ide-profile-v1.html">Distribution profile format p2p-ide-profile/v1</a></li><li><a href="../../reference/files/ide-settings-v1.html">IDE settings file p2p-ide-settings/v1</a></li><li><a href="../../reference/files/jschardet-stub.html">app/stubs/jschardet/ — stand-in for an unused LGPL library</a></li><li><a href="../../reference/files/npm-audit-exceptions.html">app/npm-audit-exceptions.json</a></li><li><a href="../../reference/files/site-ecosystem.html">site/tools/ecosystem.json: the list of public NEXUS sites</a></li><li><a href="../../reference/files/site-visual-flows.html">Flow files of the Visuals page</a></li><li><a href="../../reference/files/third-party-notices.html">app/src-tauri/THIRD-PARTY-NOTICES.txt</a></li></ul></details>
+<details class="side-group" open><summary>Plans <span class="count">7</span></summary><ul><li><a href="../../reference/roadmap/hybrid-ide-ade-plan.html" aria-current="page">Hybrid IDE + ADE plan (HX ids)</a></li><li><a href="../../reference/roadmap/sheprd-concepts-plan.html">Sheprd concepts for NEXUS, P2P-AI-IDE and TandemForge (SHP ids)</a></li><li><a href="../../reference/roadmap/community-sharing-hub.html">Community sharing hub: IDE side (CSH rows)</a></li><li><a href="../../reference/roadmap/network-benchmark-scoring.html">Network benchmark scoring: IDE side (NBS rows)</a></li><li><a href="../../reference/roadmap/ltx-concepts-plan.html">LTX Desktop and Lightricks concepts for NEXUS, P2P-AI-IDE and TandemForge (LTX ids)</a></li><li><a href="../../reference/roadmap/focusqueue-kairos-concepts-plan.html">FocusQueue and Kairos-IDE concepts for NEXUS, P2P-AI-IDE and TandemForge (FQK ids)</a></li><li><a href="../../reference/roadmap/omasheet-concepts.html">Omasheet concepts: rows for nexus-p2p-ide (OMS plan)</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><span>Plans</span></p>
+<article class="content prose">
+<h1 id="hybrid-ide--ade-plan-hx-ids">Hybrid IDE + ADE plan (HX ids)</h1>
+<p><strong>Requested by:</strong> Pheonix, 2026-12-08 (&quot;make this a hybrid IDE and ADE ... base some of the NEXUS Engine Develop page
+capabilities into it ... native display of publicly available VS Code / VSCodium extensions ... finish all goals&quot;).
+<strong>Status:</strong> plan + batch 1 built 2026-12-08. Rules from the owner: commit directly to <code>main</code>; unstable code in separate
+opt-in files; work from the cloud and list PC checks (section 8); go with the recommended option; never let GPU work
+disturb the display (this repository does no GPU work); follow <code>CLAUDE.md</code> and keep <code>docs/</code> current.</p>
+<h2 id="1-what-hybrid-ide-and-ade-means-here">1. What &quot;hybrid IDE and ADE&quot; means here</h2>
+<ul>
+<li><strong>IDE</strong> (already shipped, phases I0 to I7): open a folder, Monaco editor with VS Code services, source control,
+run and test in a sandbox, extensions from Open VSX, gateways and missions.</li>
+<li><strong>ADE</strong> (agent development environment, new): the place where the <em>agents'</em> work is planned, queued, checked and
+reviewed with the same weight as the code. A person (or a model, under limits) keeps goals, a queue, notes, checks
+and credits next to the files, and agents work from that queue. NEXUS Desktop's Develop tab already does this for
+NEXUS; the IDE gets the same model, in its own app, with <strong>one agent loop</strong> (roadmap I8e: share ids, no second loop).</li>
+</ul>
+<p>The two halves share one rule: <strong>an agent can propose, a person approves</strong>. The ADE board enforces it in code
+(section 4), the same way the Develop board in nexus-engine does.</p>
+<h2 id="2-inventory-of-what-is-open-2026-12-08">2. Inventory of what is open (2026-12-08)</h2>
+<p>From <code>docs/ROADMAP.md</code>, <code>docs/roadmap/OWNER-GOALS-2026-12-05.md</code> and <code>docs/security-audit-2026-12-05.md</code>
+(generated totals: 35 of 48 entries done, 13 not done).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Id</th>
+<th>What</th>
+<th>Where it goes in this plan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>I8a</td>
+<td>Engine-aware chat routing; served lane needs the gateway to report it</td>
+<td>partly gateway-side (P2P-AI); client display built. HX-12</td>
+</tr>
+<tr>
+<td>I8b</td>
+<td>Licence/profile awareness and refusal messages (G-25)</td>
+<td>HX-9 (batch 2)</td>
+</tr>
+<tr>
+<td>I8e</td>
+<td>Develop-tab parity contract: shared run and artifact ids (G-20)</td>
+<td>HX-2, HX-3 (id and schema contract, batch 1)</td>
+</tr>
+<tr>
+<td>I8f</td>
+<td>Terminal/CLI parity (<code>p2pai</code> has no mission command)</td>
+<td>gateway-side; contract exists</td>
+</tr>
+<tr>
+<td>I8g</td>
+<td>PC/manual checks</td>
+<td>section 8 PC pass list</td>
+</tr>
+<tr>
+<td>I9</td>
+<td>Private fork (G-12)</td>
+<td>Partial 2026-12-08: distribution profile here, master IDE build in master-service (PRV-12)</td>
+</tr>
+<tr>
+<td>AUD-IDE-02</td>
+<td>Tauri GTK3 warnings, yanked <code>pin-project-lite</code></td>
+<td>upstream; re-check each batch (HX-18)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-brainstorm-what-the-ide-gains">3. Brainstorm: what the IDE gains</h2>
+<h3 id="31-from-the-nexus-develop-tab-nexus-engine-dev-ids-ideas-ported-schema-shared">3.1 From the NEXUS Develop tab (nexus-engine, DEV ids; ideas ported, schema shared)</h3>
+<p>Project page with instructions and knowledge (person-only), a goal/plan/todo queue with &quot;today's focus&quot; and the rest,
+notes (brainstorm, research, artifacts as text), validation checks with person-approved commands bound to a SHA-256 of
+the argv and workdir, credits ledger, routing policy shown read-only, Ask/Plan/Auto modes, context ring, bypass
+window (person-only, time boxed), subagent thread tree.</p>
+<h3 id="32-from-the-finished-p2p-ai-network-features">3.2 From the finished P2P-AI network features</h3>
+<p>Public gateway directory with signed adverts (done, I2b), account sign-in (done), tool-lane check and per-mission
+public-sandbox confirmation (done, I8c), plan-and-log with event resume (done, I8d), engine routing display (I8a),
+<strong>passive/opt-in network training status</strong> (NT roadmap; show opt-in state and receipts, never enable silently: HX-14),
+<strong>peer swarm / slice status</strong> (read-only view of peers the gateway reports: HX-15), <strong>settings export/import share
+codes</strong> (nexus-settings; HX-16), licence pools and refusals (I8b: HX-9).</p>
+<h3 id="33-from-the-nexus-runtime">3.3 From the NEXUS runtime</h3>
+<p>Local <code>nexus-proxy</code> and <code>nexus-runtime</code> discovery (done), context packer and Data Airlock (done via proxy). Planned:
+show the model's context window and the &quot;fit&quot; prediction before a run (RTM nexus-fit; HX-13), MCP-NX tool layer as an
+optional tool source for the agent (read-only listing first; HX-17), native documenter summaries (DOC ids) as the
+&quot;explain this folder&quot; action (HX-19).</p>
+<h3 id="34-native-display-and-install-of-public-extensions-open-vsx">3.4 Native display and install of public extensions (Open VSX)</h3>
+<p>Built already (I6a to I6d): search, signature-verified install, themes, grammars, snippets, web extensions in a
+worker, Node extensions in a VSCodium-based server. <strong>Gap: the display is a list of names and descriptions.</strong> Plan
+HX-5..HX-8: a native detail page (readme, changelog, licence, categories, rating, download count, publisher and
+verified flag, repository link, dependencies and pack members), paging and sort, categories and &quot;recommended for this
+folder&quot; (from file types, no network), update check, and an install-preview that lists what an extension contributes
+(themes, languages, commands) and which permissions it asks for before the person clicks Install.</p>
+<p><strong>Marketplace terms (important).</strong> The Visual Studio Marketplace terms of use limit use of the Marketplace and its
+extensions to Microsoft's own products and services; many extensions' licences also say so. Open-source editors such as
+VSCodium therefore use <strong>Open VSX</strong> (an Eclipse Foundation registry). ADR-029 D1 already fixes this: <strong>this IDE reads
+Open VSX only and never calls marketplace.visualstudio.com</strong>. Extensions are shown with their own licence field, and an
+extension that is not on Open VSX simply is not offered (the person can install a downloaded <code>.vsix</code> by hand: HX-8,
+with the same signature or hash checks and a visible &quot;unsigned, from file&quot; warning).</p>
+<h3 id="35-inspirations-ideas-only-licences-respected">3.5 Inspirations (ideas only; licences respected)</h3>
+<p>Nothing below was copied as code. The maintained list is <a href="../credits.html">CREDITS.md</a>. Before any code is reused its licence is read at the source, an <code>Attribution:</code> header
+and a <code>NOTICE</code> / CREDITS line are added, and the licence file is kept. Names below are the owner's list.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Inspiration</th>
+<th>What we borrow (idea)</th>
+<th>Licence note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VS Code (Microsoft)</td>
+<td>Workbench services, extension API shape, Dark Modern theme, Monaco</td>
+<td>MIT source; Microsoft builds and the Marketplace have separate terms (not used)</td>
+</tr>
+<tr>
+<td>VSCodium</td>
+<td>Open-source build, Open VSX as registry, telemetry off</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>Open VSX (Eclipse Foundation)</td>
+<td>Public extension registry and signatures</td>
+<td>Server EPL-2.0; each extension has its own licence</td>
+</tr>
+<tr>
+<td>Claude Code / Claude desktop (Anthropic)</td>
+<td>Plan/Ask/Auto modes, context ring, slash commands, subagent threads, permission prompts</td>
+<td>Proprietary products: behaviour ideas only</td>
+</tr>
+<tr>
+<td>NEXUS Desktop and Develop tab</td>
+<td>Board, checks, credits, side panels, theme</td>
+<td>Same owner, same project</td>
+</tr>
+<tr>
+<td>Hermes Agent (Nous Research)</td>
+<td>Kanban &quot;request review&quot; signal; model cannot mark done without evidence</td>
+<td>Verify licence at source before any reuse</td>
+</tr>
+<tr>
+<td>OpenClaw</td>
+<td>Gateway/channel framing for agents</td>
+<td>Verify licence at source before any reuse</td>
+</tr>
+<tr>
+<td>FocusQueue (haelyra)</td>
+<td>&quot;Today's focus / rest of the queue&quot; layout</td>
+<td>Already credited in nexus-engine CREDITS.md; ideas only</td>
+</tr>
+<tr>
+<td>OpenAI Codex, OpenCode</td>
+<td>Rust sandbox design and diff cards (already credited, vendored with LICENSE and NOTICE in P2P-AI)</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>Google Antigravity, Arena, Cogentic</td>
+<td>Agent-manager and evaluation ideas (credited in nexus-engine)</td>
+<td>Ideas only</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4-design-the-ade-board-hx-1-built-in-batch-1">4. Design: the ADE board (HX-1, built in batch 1)</h2>
+<ul>
+<li><strong>File:</strong> <code>core/src/ade.rs</code>, opt-in: not wired into any existing command; the shell adds it behind an &quot;Agent
+workspace&quot; setting (default off) in batch 2. Removing the module is one <code>pub mod</code> line.</li>
+<li><strong>Schema:</strong> <code>ade/v1</code>, a small board whose records map one-to-one onto the Develop board; <code>export_develop</code> writes
+them in Develop's shape with <code>it_</code>/<code>ck_</code>/<code>nt_</code> + the same 16 hex ids (G-20, I8e; <a href="../features/develop-parity-contract.html">contract</a>).</li>
+<li><strong>One file per workspace:</strong> <code>&lt;app data&gt;/ade/&lt;workspace-id&gt;.json</code>, written atomically, owner-only, size capped.</li>
+<li><strong>Items:</strong> kinds <code>goal | plan | todo | note</code>, states <code>queued | focus | review | done</code>, optional linked checks.</li>
+<li><strong>Actors:</strong> <code>person</code> and <code>model</code>. A model can add items, add notes, move an item to <code>focus</code> or <code>review</code>, and request
+review. A model <strong>cannot</strong> mark an item <code>done</code> if it has checks that have not passed, approve or run a check, change
+a check's command without clearing its approval, or edit project instructions (persistent prompt-injection risk).</li>
+<li><strong>Evidence:</strong> an item with linked checks becomes <code>done</code> only when every linked check last passed with the exact
+command digest the person approved (SHA-256 over argv + workdir). Otherwise a model's &quot;done&quot; becomes <code>review</code>.</li>
+<li><strong>Caps:</strong> items 2,000, checks 100, notes 1,000, text lengths, no control characters, closed enums (CWE-20, CWE-400).</li>
+</ul>
+<p>Security standards for the whole feature: NIST AC-3/AC-6 (least privilege), SA-11 (completion needs evidence), SI-10
+(input validation), AU-2 (activity log); OWASP ASVS V5.1, V4.1; CWE-20, CWE-117, CWE-284, CWE-400, CWE-749.</p>
+<h2 id="5-task-table">5. Task table</h2>
+<p>Status: Done / Batch 1 (this commit) / Planned. Order is the recommended build order.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Task</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HX-1</td>
+<td><code>ade.rs</code> board: items, notes, checks, actors, evidence rule, tests</td>
+<td>Done 2026-12-08</td>
+</tr>
+<tr>
+<td>HX-2</td>
+<td>Share ids and schema with the Develop board (I8e contract page)</td>
+<td>Done 2026-12-08: export + contract page; NEXUS Develop boardImport on nexus main 70935931</td>
+</tr>
+<tr>
+<td>HX-3</td>
+<td>Tauri commands <code>ade_get</code> / <code>ade_act</code> + &quot;Agent workspace&quot; view behind a setting</td>
+<td>Done 2026-12-08</td>
+</tr>
+<tr>
+<td>HX-4</td>
+<td>Model blocks: a chat reply with a fenced <code>ade</code> JSON block is applied as the <strong>model</strong> actor after the same limits</td>
+<td>Done 2026-12-08 (applied on the person's click)</td>
+</tr>
+<tr>
+<td>HX-5</td>
+<td><code>ext_detail.rs</code>: Open VSX detail record (readme, licence, rating, categories, publisher verified flag, links) with caps and text-only output</td>
+<td>Done 2026-12-08</td>
+</tr>
+<tr>
+<td>HX-6</td>
+<td>Extension detail page and install preview in the Extensions view</td>
+<td>Done 2026-12-08</td>
+</tr>
+<tr>
+<td>HX-7</td>
+<td>Search paging, sort, category filter; &quot;recommended for this folder&quot; from file types, offline</td>
+<td>Done 2026-12-08</td>
+</tr>
+<tr>
+<td>HX-8</td>
+<td>Install from a local <code>.vsix</code> with a visible &quot;not from registry&quot; warning and hash display</td>
+<td>Done 2026-12-08 (code needs a second confirmation)</td>
+</tr>
+<tr>
+<td>HX-9</td>
+<td>Licence/profile awareness and actionable refusals (I8b, G-25)</td>
+<td>Done 2026-12-08: refusals + receipts + project accepted set (cb21eb9); agent-turn and extension receipts (cded9fb, f9e9394)</td>
+</tr>
+<tr>
+<td>HX-10</td>
+<td>Checks runner in the local sandbox (person-approved argv, digest-bound), results into the board</td>
+<td>Done 2026-12-08 (gateway, local sandbox or container)</td>
+</tr>
+<tr>
+<td>HX-11</td>
+<td>Credits ledger view (what was borrowed, from where, under which licence) per workspace</td>
+<td>Done 2026-12-08</td>
+</tr>
+<tr>
+<td>HX-12</td>
+<td>Show the <strong>served</strong> lane when the gateway starts reporting it (I8a)</td>
+<td>Done 2026-12-08 (7c5657f): <code>served_model_engine</code> from P2P-AI 8e9c2a05 shown in the app and the VS Code extension</td>
+</tr>
+<tr>
+<td>HX-13</td>
+<td>Context ring and fit prediction from the NEXUS runtime</td>
+<td>Done: ring (3c76ad8) + fit verdict from NEXUS <code>GET /v1/nexus/fit</code> (5b7ef6d, real runtime check); features/context-ring.md</td>
+</tr>
+<tr>
+<td>HX-14</td>
+<td>Network-training opt-in status (read-only, never enables)</td>
+<td>Done (81a0456; features/nexus-node-status.md)</td>
+</tr>
+<tr>
+<td>HX-15</td>
+<td>Peer swarm status (read-only)</td>
+<td>Done (81a0456; features/nexus-node-status.md)</td>
+</tr>
+<tr>
+<td>HX-16</td>
+<td>Settings export/import with share codes</td>
+<td>Done: file (92179f9) + share codes via the P2P-AI relay (3a0229b), real relay e2e; features/settings-export.md</td>
+</tr>
+<tr>
+<td>HX-17</td>
+<td>MCP-NX tool listing as an optional agent tool source</td>
+<td>Done 2026-12-08: read-only list (5a1c336) on nexus-engine e79c9bb3, and agent use of READ-ONLY tools with per-call approval via NEXUS <code>/nexus/tools/execute</code> (7309812). Write/destructive tools are not offered by design</td>
+</tr>
+<tr>
+<td>HX-18</td>
+<td>Dependency and audit refresh per batch; AUD-IDE-02</td>
+<td>Open: recurring each batch. Last refresh 2026-12-08 (run 2026-12-08_092043Z_security-audit_0c6ad12): 0 vulnerabilities, 6 Tauri warnings, picomatch exception removed</td>
+</tr>
+<tr>
+<td>HX-19</td>
+<td>Native documenter &quot;explain this folder&quot; action</td>
+<td>Done (f510371; features/explain-folder.md)</td>
+</tr>
+<tr>
+<td>HX-20</td>
+<td>Embed in NEXUS Desktop's IDE/ADE tab (G-22) following the embedding contract</td>
+<td>Planned, needs PC</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6-dependencies">6. Dependencies</h2>
+<p>No new crates in batch 1 (serde, serde_json, sha2 already locked). CVE check: no new third-party dependency, so the
+lockfile audit from 2026-12-05 stands; re-run <code>cargo audit</code> and <code>npm audit</code> in HX-18 (not performed in this commit
+because no dependency changed).</p>
+<h2 id="7-limitations-and-risks">7. Limitations and risks</h2>
+<ul>
+<li>The board is only as strong as the person's review: <code>review</code> items must actually be reviewed. The UI (batch 2)
+shows the digest of a check's command before approval.</li>
+<li>Open VSX descriptions and readmes are untrusted text: shown as text or sanitised Markdown only (HX-6).</li>
+<li>Extension licences vary; the detail page shows the declared licence and does not interpret it.</li>
+</ul>
+<h2 id="8-pc-pass-list-checks-that-need-the-owners-computer">8. PC pass list (checks that need the owner's computer)</h2>
+<ol>
+<li>I6a live Open VSX install on Windows; HX-6 detail page, HX-7 category browse and HX-8 install from a <code>.vsix</code> file
+(OS file dialog) in the desktop window.</li>
+<li>I6b webview extension check; I6c click-through (existing I8g row).</li>
+<li>Agent workspace view click-through in the Tauri app on Windows: add, approve and <strong>Run</strong> a check in the local sandbox
+(AppContainer) and the gateway sandbox; licence messages against a gateway with licence routing on.</li>
+<li>I7 TandemForge side-by-side with a real model; Accounts desktop click-through.</li>
+<li>HX-14/HX-15 panel against a real NEXUS Runtime (swarm off, swarm on, management token set -&gt; &quot;open NEXUS Desktop&quot;).</li>
+<li>HX-16 in the desktop window: Export/Import through the OS dialogs, and a share code made on one computer and opened
+on a second one through a gateway with <code>GATEWAY_SETTINGS_SHARES=keys</code> (cloud only tested <code>open</code> and <code>off</code>).</li>
+<li>HX-13 ring against a real P2P-AI gateway <code>/api/show</code>; HX-19 Explain this folder with a real model.</li>
+<li>HX-12 against a P2P-AI gateway with real Ollama and NEXUS nodes: the footer names the engine that served.</li>
+<li>HX-17 in the desktop window with NEXUS Proxy started by NEXUS Desktop (<code>NEXUS_MCP_NX=1</code>, real MCP servers).</li>
+<li>No GPU work is involved in any HX task.</li>
+</ol>
+<h2 id="9-test-evidence">9. Test evidence</h2>
+<p>See <code>HistoryTest/runs/</code> folders named <code>ade-*</code> (linked from the changelog entry of each batch).</p>
+
+</article>
+<p class="page-source">This is the document <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/docs/roadmap/HYBRID-IDE-ADE-PLAN.md"><code>docs/roadmap/HYBRID-IDE-ADE-PLAN.md</code></a> of the repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/files/third-party-notices.html"><span>Previous</span>app/src-tauri/THIRD-PARTY-NOTICES.txt</a><a class="pager-next" href="../../reference/roadmap/sheprd-concepts-plan.html"><span>Next</span>Sheprd concepts for NEXUS, P2P-AI-IDE and TandemForge (SHP ids)</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-what-hybrid-ide-and-ade-means-here">1. What "hybrid IDE and ADE" means here</a></li><li class="toc-l2"><a href="#2-inventory-of-what-is-open-2026-12-08">2. Inventory of what is open (2026-12-08)</a></li><li class="toc-l2"><a href="#3-brainstorm-what-the-ide-gains">3. Brainstorm: what the IDE gains</a></li><li class="toc-l3"><a href="#31-from-the-nexus-develop-tab-nexus-engine-dev-ids-ideas-ported-schema-shared">3.1 From the NEXUS Develop tab (nexus-engine, DEV ids; ideas ported, schema shared)</a></li><li class="toc-l3"><a href="#32-from-the-finished-p2p-ai-network-features">3.2 From the finished P2P-AI network features</a></li><li class="toc-l3"><a href="#33-from-the-nexus-runtime">3.3 From the NEXUS runtime</a></li><li class="toc-l3"><a href="#34-native-display-and-install-of-public-extensions-open-vsx">3.4 Native display and install of public extensions (Open VSX)</a></li><li class="toc-l3"><a href="#35-inspirations-ideas-only-licences-respected">3.5 Inspirations (ideas only; licences respected)</a></li><li class="toc-l2"><a href="#4-design-the-ade-board-hx-1-built-in-batch-1">4. Design: the ADE board (HX-1, built in batch 1)</a></li><li class="toc-l2"><a href="#5-task-table">5. Task table</a></li><li class="toc-l2"><a href="#6-dependencies">6. Dependencies</a></li><li class="toc-l2"><a href="#7-limitations-and-risks">7. Limitations and risks</a></li><li class="toc-l2"><a href="#8-pc-pass-list-checks-that-need-the-owners-computer">8. PC pass list (checks that need the owner's computer)</a></li><li class="toc-l2"><a href="#9-test-evidence">9. Test evidence</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>e4ceda7</code> of 2026-12-22.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../reference/index.html">Repository documents</a><a href="../../reference/changelog.html">Changelog</a><a href="../../reference/security-log.html">Security log</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

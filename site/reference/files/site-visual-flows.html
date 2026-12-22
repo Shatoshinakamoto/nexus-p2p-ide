@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flow files of the Visuals page · NEXUS P2P IDE</title>
+<meta name="description" content="What they are: one JSON file per panel of the Visuals page, in site/tools/flows/&lt;id&gt;.json . site/tools/build.mjs reads them to write site/visuals/index.html ; site/tools/check.mj…">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Flow files of the Visuals page">
+<meta property="og:description" content="What they are: one JSON file per panel of the Visuals page, in site/tools/flows/&lt;id&gt;.json . site/tools/build.mjs reads them to write site/visuals/index.html ; site/tools/check.mj…">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/ide-extra.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../../reference/index.html">All documents</a>
+<details class="side-group"><summary>Project <span class="count">8</span></summary><ul><li><a href="../../reference/readme.html">P2P-AI IDE</a></li><li><a href="../../reference/credits.html">Credits and inspirations</a></li><li><a href="../../reference/document-index.html">P2P-AI IDE documentation</a></li><li><a href="../../reference/user-guide.html">P2P-AI IDE user guide: a screenshot tour</a></li><li><a href="../../reference/roadmap-checklist.html">P2P-AI IDE roadmap and checklist</a></li><li><a href="../../reference/changelog.html">Changelog</a></li><li><a href="../../reference/security-log.html">Security log</a></li><li><a href="../../reference/test-history-rules.html">HistoryTest: the record of every test run</a></li></ul></details>
+<details class="side-group"><summary>Features <span class="count">60</span></summary><ul><li><a href="../../reference/features/a2a-dispatch.html">A2A dispatch from the Agent workspace (plan A2A-3)</a></li><li><a href="../../reference/features/account-sign-in.html">Sign in with a P2P-AI account (universal accounts, phase A3)</a></li><li><a href="../../reference/features/activity-audit-chain.html">Activity audit hash chain (core::audit_chain)</a></li><li><a href="../../reference/features/ade-board.html">ADE board and extension detail (hybrid IDE + ADE, batch 1)</a></li><li><a href="../../reference/features/agent-commits.html">Agent commits: commit an agent's checkpoint in your own repository</a></li><li><a href="../../reference/features/agent-loop-contract.html">Agent-loop contract shared with p2pai chat and the NEXUS CLI (roadmap I8f)</a></li><li><a href="../../reference/features/agent-path-locks.html">Agent path locks (SHP-1)</a></li><li><a href="../../reference/features/agent-tools.html">Chat tools on the open folder, with diff review (phase I3)</a></li><li><a href="../../reference/features/agent-worktrees.html">Agent worktrees (SHP-3)</a></li><li><a href="../../reference/features/codex-local-sandbox.html">Codex sandbox on this computer and the macOS Seatbelt sandbox (PRC-F-25: M8 and M12, ADR-039)</a></li><li><a href="../../reference/features/command-risk-badges.html">Per-Command Risk Classification Badges</a></li><li><a href="../../reference/features/community-panel.html">Community panel (CSH-23)</a></li><li><a href="../../reference/features/container-runner.html">Local container runner: Docker or Podman (phase I5d)</a></li><li><a href="../../reference/features/context-ring.html">Context ring and fit prediction in Chat (HX-13)</a></li><li><a href="../../reference/features/develop-parity-contract.html">Develop parity contract: shared ids with NEXUS Develop (I8e, HX-2)</a></li><li><a href="../../reference/features/distribution-profile.html">Distribution profiles (I9 / owner goal G-12)</a></li><li><a href="../../reference/features/editor-shell.html">Editor shell (phase I1)</a></li><li><a href="../../reference/features/embedding-contract.html">Embedding contract: the IDE inside the NEXUS desktop's IDE/ADE tab (roadmap I8h)</a></li><li><a href="../../reference/features/engine-routing.html">Engine and route choice for P2P-AI gateways (roadmap I8a)</a></li><li><a href="../../reference/features/explain-folder.html">Explain this folder (HX-19)</a></li><li><a href="../../reference/features/extension-lockfile.html">Reproducible Extension Lockfiles</a></li><li><a href="../../reference/features/extensions.html">Extensions from Open VSX (phases I6a and I6b)</a></li><li><a href="../../reference/features/gateways-and-chat.html">Gateways and chat (phase I2a)</a></li><li><a href="../../reference/features/gitignore-file-index.html">Gitignore-Aware Fast File Indexing</a></li><li><a href="../../reference/features/ide-dev-orchestrator.html">IDE Dev-Orchestrator: sidecar, slot board, sandbox setup pages (PRC-F-23, ADR-039 M7)</a></li><li><a href="../../reference/features/ide-routing-pages.html">IDE Routing pages: combos, picker, decision model, dry run (PRC-F-24, ADR-039 M9/M10 IDE side)</a></li><li><a href="../../reference/features/installers.html">Installers and signed releases</a></li><li><a href="../../reference/features/licence-awareness.html">Licence awareness: refusals and model-licence receipts (I8b, HX-9)</a></li><li><a href="../../reference/features/local-sandbox.html">Local sandbox on this computer (phase I5c)</a></li><li><a href="../../reference/features/long-runs.html">Tool lane before a mission and the long-run view (roadmap I8c, I8d)</a></li><li><a href="../../reference/features/mcp-nx-tools.html">MCP tools in NEXUS Proxy (HX-17)</a></li><li><a href="../../reference/features/mission-snapshot-rollback.html">One-click mission snapshot rollback (core::mission_snapshot)</a></li><li><a href="../../reference/features/missions.html">Missions: Autopilot and Auto Improve from the IDE (phase I4)</a></li><li><a href="../../reference/features/nexus-engine.html">NEXUS Engine on this computer</a></li><li><a href="../../reference/features/nexus-node-status.html">NEXUS node status: "What this computer shares" (HX-14, HX-15)</a></li><li><a href="../../reference/features/node-extensions-design.html">Node extensions (phase I6c): design</a></li><li><a href="../../reference/features/overlap-reports.html">Overlap reports (SHP-4)</a></li><li><a href="../../reference/features/per-hunk-accept-undo.html">Per-hunk edit acceptance &amp; undo-after-accept (core::edit_hunks)</a></li><li><a href="../../reference/features/precommit-secret-scan.html">Pre-Commit Secret &amp; Key Redaction Check</a></li><li><a href="../../reference/features/public-gateways.html">Public gateway list (phase I2b)</a></li><li><a href="../../reference/features/repository-memory.html">Repository memory: notes shared by all worktrees (SHP-5)</a></li><li><a href="../../reference/features/review-notes.html">Review notes into one prompt (SHP-6)</a></li><li><a href="../../reference/features/rewind-and-fork.html">Rewind and fork (SHP-9)</a></li><li><a href="../../reference/features/run-and-test.html">Run and test, and runs the assistant asks for (phase I5b)</a></li><li><a href="../../reference/features/settings-export.html">Move settings: export, import and share codes (HX-16)</a></li><li><a href="../../reference/features/signed-execution-receipts.html">Signed Execution Receipt Archival</a></li><li><a href="../../reference/features/site-roadmap-page.html">Roadmap page of the documentation site</a></li><li><a href="../../reference/features/site-visual-flows.html">Visuals page of the documentation site</a></li><li><a href="../../reference/features/slsa-provenance-sbom.html">SLSA Provenance and SBOM</a></li><li><a href="../../reference/features/source-control.html">Source Control view (phase I5a)</a></li><li><a href="../../reference/features/startup-integrity-check.html">Zero-Trust Startup Integrity Self-Check</a></li><li><a href="../../reference/features/supply-chain-cve-gate.html">Supply-chain &amp; CVE diff gate (core::supply_chain_gate)</a></li><li><a href="../../reference/features/symbol-outline.html">Symbol Outline (lexical)</a></li><li><a href="../../reference/features/tandemforge-engine.html">TandemForge on this computer as a model engine (phase I7)</a></li><li><a href="../../reference/features/task-budgets.html">Task budgets with one root ledger (SHP-14)</a></li><li><a href="../../reference/features/test-rail.html">Test rail (SHP-8)</a></li><li><a href="../../reference/features/transcript-secret-redactor.html">Transcript secret &amp; API-key redactor (core::secret_redactor)</a></li><li><a href="../../reference/features/turn-checkpoints.html">Turn checkpoints (SHP-2)</a></li><li><a href="../../reference/features/vscode-extension.html">P2P-AI extension for VS Code and VSCodium (side track X)</a></li><li><a href="../../reference/features/workspace-lease.html">Per-Workspace Lock &amp; Multi-Window Lease</a></li></ul></details>
+<details class="side-group"><summary>Commands <span class="count">18</span></summary><ul><li><a href="../../reference/commands/app-scripts.html">App scripts (app/package.json)</a></li><li><a href="../../reference/commands/build-node-host.html">scripts/build_node_host.py - build the Node extension host server</a></li><li><a href="../../reference/commands/docs-screenshots.html">Documentation screenshots: app/tests/docs-shots.mjs</a></li><li><a href="../../reference/commands/electron-host-e2e.html">app/tests/electron-host-e2e.sh</a></li><li><a href="../../reference/commands/history-test.html">scripts/history_test.py - record and check test runs in HistoryTest/</a></li><li><a href="../../reference/commands/live-accounts-e2e.html">scripts/live_accounts_e2e.mjs: live check of "Sign in with a P2P-AI account"</a></li><li><a href="../../reference/commands/live-gateway-e2e.html">scripts/live_gateway_e2e.py: live check of missions and runs against a real gateway</a></li><li><a href="../../reference/commands/live-nexus-e2e.html">scripts/live_nexus_e2e.py: live check against real NEXUS Proxy and NEXUS Runtime</a></li><li><a href="../../reference/commands/local-containers.html">cargo run --example local_containers: live check of the container runner, and the engine commands it uses</a></li><li><a href="../../reference/commands/local-toolchains.html">cargo run --example local_toolchains: live check of real toolchains in the local sandbox</a></li><li><a href="../../reference/commands/mend-conflicts.html">scripts/mend_conflicts.py - mend merge conflicts in the project logs</a></li><li><a href="../../reference/commands/nexus-sbom.html">nexus-sbom command</a></li><li><a href="../../reference/commands/npm-audit-gate.html">scripts/npm_audit_gate.py and app/npm-audit-exceptions.json: the npm audit gate</a></li><li><a href="../../reference/commands/settings-share-checks.html">Gateway, runtime and proxy check scripts (HX-16, HX-9, HX-13, HX-17)</a></li><li><a href="../../reference/commands/site-check-ecosystem.html">site/tools/check-ecosystem.mjs: check the links between the NEXUS sites</a></li><li><a href="../../reference/commands/site-check-flows.html">site/tools/check-flows.mjs</a></li><li><a href="../../reference/commands/universal-roadmap-inventory.html">scripts/universal_roadmap_inventory.py: universal roadmap census</a></li><li><a href="../../reference/commands/vscode-extension.html">vscode-extension/ npm scripts</a></li></ul></details>
+<details class="side-group"><summary>Configuration <span class="count">5</span></summary><ul><li><a href="../../reference/configuration/community-publish.html">community-publish.json - the program the Publish tab uses</a></li><li><a href="../../reference/configuration/release-signing.html">Release signing configuration</a></li><li><a href="../../reference/configuration/site-live-workflow.html">.github/workflows/site-live.yml: publish the site only when it changed</a></li><li><a href="../../reference/configuration/site-vercel.html">site/vercel.json: how the public site is deployed and which headers it sends</a></li><li><a href="../../reference/configuration/tauri-conf.html">app/src-tauri/tauri.conf.json and capabilities/default.json</a></li></ul></details>
+<details class="side-group" open><summary>Files and formats <span class="count">11</span></summary><ul><li><a href="../../reference/files/advisory-db.html">Advisory database (supply-chain CVE gate)</a></li><li><a href="../../reference/files/app-data.html">The IDE's own data files (app data folder)</a></li><li><a href="../../reference/files/app-icons.html">App icons (app/src-tauri/icons/)</a></li><li><a href="../../reference/files/discovery-vectors.html">Shared advert vectors (core/tests/vectors/discovery-vectors.json)</a></li><li><a href="../../reference/files/ide-profile-v1.html">Distribution profile format p2p-ide-profile/v1</a></li><li><a href="../../reference/files/ide-settings-v1.html">IDE settings file p2p-ide-settings/v1</a></li><li><a href="../../reference/files/jschardet-stub.html">app/stubs/jschardet/ — stand-in for an unused LGPL library</a></li><li><a href="../../reference/files/npm-audit-exceptions.html">app/npm-audit-exceptions.json</a></li><li><a href="../../reference/files/site-ecosystem.html">site/tools/ecosystem.json: the list of public NEXUS sites</a></li><li><a href="../../reference/files/site-visual-flows.html" aria-current="page">Flow files of the Visuals page</a></li><li><a href="../../reference/files/third-party-notices.html">app/src-tauri/THIRD-PARTY-NOTICES.txt</a></li></ul></details>
+<details class="side-group"><summary>Plans <span class="count">7</span></summary><ul><li><a href="../../reference/roadmap/hybrid-ide-ade-plan.html">Hybrid IDE + ADE plan (HX ids)</a></li><li><a href="../../reference/roadmap/sheprd-concepts-plan.html">Sheprd concepts for NEXUS, P2P-AI-IDE and TandemForge (SHP ids)</a></li><li><a href="../../reference/roadmap/community-sharing-hub.html">Community sharing hub: IDE side (CSH rows)</a></li><li><a href="../../reference/roadmap/network-benchmark-scoring.html">Network benchmark scoring: IDE side (NBS rows)</a></li><li><a href="../../reference/roadmap/ltx-concepts-plan.html">LTX Desktop and Lightricks concepts for NEXUS, P2P-AI-IDE and TandemForge (LTX ids)</a></li><li><a href="../../reference/roadmap/focusqueue-kairos-concepts-plan.html">FocusQueue and Kairos-IDE concepts for NEXUS, P2P-AI-IDE and TandemForge (FQK ids)</a></li><li><a href="../../reference/roadmap/omasheet-concepts.html">Omasheet concepts: rows for nexus-p2p-ide (OMS plan)</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><span>Files and formats</span></p>
+<article class="content prose">
+<h1 id="flow-files-of-the-visuals-page">Flow files of the Visuals page</h1>
+<p>What they are: one JSON file per panel of the Visuals page, in <code>site/tools/flows/&lt;id&gt;.json</code>. <code>site/tools/build.mjs</code>
+reads them to write <code>site/visuals/index.html</code>; <code>site/tools/check.mjs</code> and <code>site/tools/check-flows.mjs</code> check them.
+The folder <code>site/tools</code> is not uploaded to the public site (<code>site/.vercelignore</code>). JSON has no comments, so this page
+is the documentation of the format. Feature page: <a href="../features/site-visual-flows.html">features/site-visual-flows.md</a>.</p>
+<h2 id="format">Format</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Allowed values</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>text</td>
+<td>lower-case letters, digits, dashes, 2 to 60 characters; equal to the file name</td>
+<td>yes</td>
+<td>Address of the panel (<code>#flow-&lt;id&gt;</code>).</td>
+</tr>
+<tr>
+<td><code>order</code></td>
+<td>whole number</td>
+<td>1 to 9999, unique</td>
+<td>yes</td>
+<td>Position on the page.</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>text</td>
+<td>up to 70 characters</td>
+<td>yes</td>
+<td>Heading of the panel.</td>
+</tr>
+<tr>
+<td><code>summary</code></td>
+<td>text</td>
+<td>up to 320 characters</td>
+<td>yes</td>
+<td>One or two sentences under the heading.</td>
+</tr>
+<tr>
+<td><code>cat</code></td>
+<td>text</td>
+<td><code>editor</code>, <code>security</code>, <code>sandbox</code>, <code>gateway</code>, <code>extensions</code></td>
+<td>yes</td>
+<td>Group used by the filter buttons.</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>text</td>
+<td><code>on</code>, <code>opt-in</code>, <code>experimental</code>, <code>planned</code></td>
+<td>yes</td>
+<td>Whether the feature is switched on. Shown as &quot;On by default&quot;, &quot;Off until you switch it on&quot;, &quot;Experimental&quot;, &quot;Partly built&quot;.</td>
+</tr>
+<tr>
+<td><code>statusNote</code></td>
+<td>text</td>
+<td>up to 240 characters</td>
+<td>yes</td>
+<td>How to switch it on, or what is missing.</td>
+</tr>
+<tr>
+<td><code>zones</code></td>
+<td>list of 3 texts</td>
+<td>up to 28 characters each</td>
+<td>yes</td>
+<td>Labels of the three boundary boxes: step 1, steps 2 and 3, step 4.</td>
+</tr>
+<tr>
+<td><code>stages</code></td>
+<td>list of 4 objects</td>
+<td>see below</td>
+<td>yes</td>
+<td>The four steps.</td>
+</tr>
+<tr>
+<td><code>stages[].node</code></td>
+<td>text</td>
+<td>up to 20 characters</td>
+<td>yes</td>
+<td>Label of the box in the diagram.</td>
+</tr>
+<tr>
+<td><code>stages[].title</code></td>
+<td>text</td>
+<td>up to 60 characters</td>
+<td>yes</td>
+<td>Title of the step.</td>
+</tr>
+<tr>
+<td><code>stages[].body</code></td>
+<td>text</td>
+<td>up to 360 characters</td>
+<td>yes</td>
+<td>What the code does in this step.</td>
+</tr>
+<tr>
+<td><code>stages[].kind</code></td>
+<td>text</td>
+<td><code>input</code>, <code>check</code>, <code>refuse</code>, <code>ask</code>, <code>store</code>, <code>run</code>, <code>send</code>, <code>show</code></td>
+<td>yes</td>
+<td>What the step does. Shown as a short label.</td>
+</tr>
+<tr>
+<td><code>stages[].path</code></td>
+<td>text</td>
+<td>a relative path to a source file of this repository; not under <code>site/</code>, <code>docs/</code> or <code>HistoryTest/</code>; not a <code>.md</code> file</td>
+<td>yes</td>
+<td>The file that holds the code of the step.</td>
+</tr>
+<tr>
+<td><code>stages[].symbols</code></td>
+<td>list of 1 to 4 names</td>
+<td>names found in that file as whole words</td>
+<td>yes</td>
+<td>Functions, types, constants or keys that do the work.</td>
+</tr>
+</tbody>
+</table></div>
+<p>No other key is allowed. Text may not hold a line break or control character, and may not use words that claim a
+measurement, a certification or a guarantee. Two steps of one flow may not cite the same file with the same names.</p>
+<p>Security impact: these files are the only source of the page text, so a wrong entry puts a wrong statement about a
+security feature on a public page. The checks above stop a statement about code that does not exist; a reviewer
+has to confirm that the sentence matches the code.</p>
+<h2 id="example">Example</h2>
+<div class="code" data-lang="json" data-title="json"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;workspace-search-confinement&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;order&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">6</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;title&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Search stays inside the open folder&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;summary&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;A workspace search reads only regular files inside the folder you opened.&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;cat&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;editor&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;status&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;on&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;statusNote&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Search is part of the editor and needs no switch.&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;zones&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;App window&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;Rust core&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;Back in the app&quot;</span><span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;stages&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;node&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Query check&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;title&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;The core checks the query&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;body&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;An empty query is refused.&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;kind&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;refuse&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;path&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;core/src/workspace.rs&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;symbols&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;search&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;MAX_QUERY_BYTES&quot;</span><span class="hljs-punctuation">]</span> <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span></code></pre></div>
+<p>(The example shows one step; a real file has four.)</p>
+<h2 id="every-entry">Every entry</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Flow</th>
+<th>Title</th>
+<th>Status</th>
+<th>Source files cited</th>
+<th>Why it is there, who asked</th>
+<th>Added</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>agent</code></td>
+<td>From your request to a changed file</td>
+<td>on</td>
+<td><code>app/src-tauri/src/agent.rs</code>, <code>app/src/components/ChatView.tsx</code>, <code>core/src/agent.rs</code>, <code>core/src/agent_turn.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>ecosystem</code></td>
+<td>From your prompt to a gateway or local engine, and back</td>
+<td>opt-in</td>
+<td><code>app/src-tauri/src/agent.rs</code>, <code>app/src-tauri/src/net.rs</code>, <code>app/src/components/ChatView.tsx</code>, <code>app/src/ipc.ts</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>extensions</code></td>
+<td>Installing an extension, from search to use</td>
+<td>on</td>
+<td><code>app/src/components/ExtensionsView.tsx</code>, <code>app/src/extensions.ts</code>, <code>core/src/extensions.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>profiles</code></td>
+<td>Bring a saved setup to this computer</td>
+<td>on</td>
+<td><code>app/src/components/SettingsMove.tsx</code>, <code>core/src/settings_io.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>monaco-tabs-dirty-state</code></td>
+<td>A save first checks that the file did not change on disk</td>
+<td>on</td>
+<td><code>app/src/components/Editor.tsx</code>, <code>core/src/workspace.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>workspace-search-confinement</code></td>
+<td>Search stays inside the open folder</td>
+<td>on</td>
+<td><code>app/src/components/SearchView.tsx</code>, <code>core/src/workspace.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>diff-before-write-queue</code></td>
+<td>The assistant proposes edits, you accept or reject them</td>
+<td>on</td>
+<td><code>app/src-tauri/src/agent.rs</code>, <code>app/src/components/DiffReview.tsx</code>, <code>core/src/agent.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>per-run-approval-card</code></td>
+<td>The assistant asks before each run</td>
+<td>opt-in</td>
+<td><code>app/src-tauri/src/agent.rs</code>, <code>app/src-tauri/src/run.rs</code>, <code>app/src/components/ChatView.tsx</code>, <code>core/src/runner.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>missions-autopilot-dag</code></td>
+<td>Missions: the gateway works on a goal, you review the result</td>
+<td>experimental</td>
+<td><code>app/src-tauri/src/missions.rs</code>, <code>app/src/components/MissionsView.tsx</code>, <code>core/src/long_run.rs</code>, <code>core/src/projects.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>os-keychain-seal</code></td>
+<td>Gateway keys are kept in the system keychain</td>
+<td>on</td>
+<td><code>app/src-tauri/src/net.rs</code>, <code>app/src/components/NetworkView.tsx</code>, <code>core/src/client.rs</code>, <code>core/src/gateways.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>signed-gateway-directory</code></td>
+<td>Public gateway entries are signature-checked before you see them</td>
+<td>opt-in</td>
+<td><code>app/src/components/PublicGateways.tsx</code>, <code>core/src/discovery.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>openvsx-zero-telemetry</code></td>
+<td>Extensions are looked up only at Open VSX</td>
+<td>on</td>
+<td><code>app/src/components/ExtensionsView.tsx</code>, <code>core/src/ext_detail.rs</code>, <code>core/src/extensions.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>extension-sha256-verify</code></td>
+<td>An extension is checked before it is unpacked</td>
+<td>on</td>
+<td><code>core/src/extensions.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>node-ext-host-isolation</code></td>
+<td>Node extensions run in a separate process</td>
+<td>opt-in</td>
+<td><code>app/src/components/NodeHostPanel.tsx</code>, <code>app/src/nodeHost.ts</code>, <code>core/src/node_host.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>git-local-hunk-stage</code></td>
+<td>Stage and commit whole files with your own Git</td>
+<td>on</td>
+<td><code>app/src/components/SourceControlView.tsx</code>, <code>core/src/scm.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>docker-zero-egress-runner</code></td>
+<td>Test runs in a Docker or Podman container without network</td>
+<td>opt-in</td>
+<td><code>app/src/components/RunView.tsx</code>, <code>core/src/container.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>windows-job-object-runner</code></td>
+<td>Windows sandbox for test runs on your computer</td>
+<td>opt-in</td>
+<td><code>core/src/localbox.rs</code>, <code>core/src/localbox_win.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>gateway-remote-runner</code></td>
+<td>Test runs on a computer behind your gateway</td>
+<td>opt-in</td>
+<td><code>core/src/projects.rs</code>, <code>core/src/runner.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>hx12-engine-routing</code></td>
+<td>Ask a gateway for a certain engine</td>
+<td>opt-in</td>
+<td><code>app/src/components/ChatView.tsx</code>, <code>app/src/components/RoutingPanel.tsx</code>, <code>core/src/client.rs</code>, <code>core/src/routing.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>hx16-nxe-share-codes</code></td>
+<td>Move your IDE settings with a short share code</td>
+<td>opt-in</td>
+<td><code>app/src-tauri/src/settings_io.rs</code>, <code>core/src/client.rs</code>, <code>core/src/settings_io.rs</code>, <code>core/src/settings_share.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>hx17-mcp-nx-tool-gate</code></td>
+<td>Read-only NEXUS tools, allowed one call at a time</td>
+<td>opt-in</td>
+<td><code>app/src-tauri/src/agent.rs</code>, <code>app/src/components/ChatView.tsx</code>, <code>core/src/mcp_tools.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>g20-ade-board-sync</code></td>
+<td>Agent task board for one folder, with a text export</td>
+<td>opt-in</td>
+<td><code>app/src-tauri/src/ade.rs</code>, <code>app/src/components/AgentWorkspaceView.tsx</code>, <code>core/src/ade.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>i8a-vscode-companion</code></td>
+<td>The chat as an extension for VS Code and VSCodium</td>
+<td>opt-in</td>
+<td><code>vscode-extension/src/agent/tools.ts</code>, <code>vscode-extension/src/gateway/client.ts</code>, <code>vscode-extension/src/gateways.ts</code>, <code>vscode-extension/src/review.ts</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>i9-distro-profile-branding</code></td>
+<td>A build can bring its own name, links and gateway list</td>
+<td>opt-in</td>
+<td><code>app/src-tauri/profile/profile.json</code>, <code>app/src-tauri/src/settings_io.rs</code>, <code>app/src/components/SettingsMove.tsx</code>, <code>core/src/profile.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>strict-webview-csp</code></td>
+<td>Rules for what the app window may load</td>
+<td>on</td>
+<td><code>app/src-tauri/src/net.rs</code>, <code>app/src-tauri/tauri.conf.json</code>, <code>app/vite.config.ts</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>symlink-escape-blocker</code></td>
+<td>File access stays inside the open folder</td>
+<td>on</td>
+<td><code>core/src/workspace.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>oversized-file-guard</code></td>
+<td>Files over 5 MiB are not opened in the editor</td>
+<td>on</td>
+<td><code>app/src/components/Editor.tsx</code>, <code>core/src/workspace.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>secret-scrub-transcript</code></td>
+<td>Known key formats are masked in saved chats</td>
+<td>on</td>
+<td><code>app/src/components/ChatView.tsx</code>, <code>core/src/chats.rs</code>, <code>core/src/secret_redactor.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>audit-hash-chain</code></td>
+<td>A linked activity log that the app does not use yet</td>
+<td>planned</td>
+<td><code>app/src-tauri/src/main.rs</code>, <code>core/src/audit_chain.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>cargo-test-parser</code></td>
+<td>How Rust test results are read</td>
+<td>on</td>
+<td><code>app/src/lib/testRail.ts</code>, <code>core/src/test_rail.rs</code>, <code>core/src/testparse.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>pytest-jest-parser</code></td>
+<td>How pytest and npm test results are read</td>
+<td>on</td>
+<td><code>core/src/runner.rs</code>, <code>core/src/test_rail.rs</code>, <code>core/src/testparse.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>cow-workspace-draft</code></td>
+<td>Edits to many files wait in one draft</td>
+<td>on</td>
+<td><code>core/src/agent.rs</code>, <code>core/src/agent_turn.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>stale-disk-conflict-merge</code></td>
+<td>An accepted edit is refused if the file changed meanwhile</td>
+<td>on</td>
+<td><code>app/src/components/ChatView.tsx</code>, <code>core/src/agent.rs</code>, <code>core/src/agent_turn.rs</code>, <code>core/src/workspace.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>multi-cursor-lsp-sync</code></td>
+<td>Several cursors, and error marks from extensions</td>
+<td>opt-in</td>
+<td><code>app/src/components/Editor.tsx</code>, <code>app/src/components/NodeHostPanel.tsx</code>, <code>core/src/node_host.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>fit-card-model-picker</code></td>
+<td>Does the model fit in this computer's memory?</td>
+<td>opt-in</td>
+<td><code>app/src/components/ChatView.tsx</code>, <code>app/src/components/ContextRing.tsx</code>, <code>core/src/client.rs</code>, <code>core/src/context.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>licence-policy-badge</code></td>
+<td>Model licence shown, licence refusals explained</td>
+<td>on</td>
+<td><code>app/src/components/ChatView.tsx</code>, <code>app/src/components/ProjectLicencePanel.tsx</code>, <code>core/src/licence.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>sse-stream-cancel</code></td>
+<td>Stop ends an answer that is still coming in</td>
+<td>on</td>
+<td><code>app/src-tauri/src/net.rs</code>, <code>app/src/components/ChatView.tsx</code>, <code>core/src/client.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>context-token-budget</code></td>
+<td>Size limits on what the assistant sends to the model</td>
+<td>on</td>
+<td><code>app/src/components/ChatView.tsx</code>, <code>core/src/agent.rs</code>, <code>core/src/client.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>symbol-outline-slicer</code></td>
+<td>A code outline that the app does not use yet</td>
+<td>planned</td>
+<td><code>core/src/symbol_outline.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>blind-vault-env-inject</code></td>
+<td>Saved keys are not passed to programs you run</td>
+<td>on</td>
+<td><code>core/src/container.rs</code>, <code>core/src/localbox.rs</code>, <code>core/src/runner.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>loopback-cors-guard</code></td>
+<td>NEXUS Engine entries point only at this computer</td>
+<td>on</td>
+<td><code>app/src/components/NexusConnect.tsx</code>, <code>core/src/gateways.rs</code>, <code>core/src/nexus.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>tls-pin-verifier</code></td>
+<td>Pin the certificate authority a gateway must use</td>
+<td>opt-in</td>
+<td><code>app/src/components/NetworkView.tsx</code>, <code>core/src/client.rs</code>, <code>core/src/gateways.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>proxy-ssrf-cidr-block</code></td>
+<td>Web extension requests stay on public addresses</td>
+<td>opt-in</td>
+<td><code>app/src/extNet.ts</code>, <code>core/src/discovery.rs</code>, <code>core/src/ext_net.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>prompt-injection-fence</code></td>
+<td>The model is told that file text is data, not orders</td>
+<td>on</td>
+<td><code>app/src-tauri/src/agent.rs</code>, <code>core/src/agent.rs</code>, <code>core/src/folder_explain.rs</code>, <code>core/src/review_notes.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>terminal-pty-caps</code></td>
+<td>Long program output is cut to a fixed size</td>
+<td>on</td>
+<td><code>app/src/components/RunView.tsx</code>, <code>core/src/localbox.rs</code>, <code>core/src/runner.rs</code>, <code>core/src/test_rail.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>tauri-ipc-allowlist</code></td>
+<td>The window can call only listed Rust commands</td>
+<td>on</td>
+<td><code>app/src-tauri/capabilities/default.json</code>, <code>app/src-tauri/src/main.rs</code>, <code>app/src/ipc.ts</code>, <code>core/src/workspace.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>installer-sha256-manifest</code></td>
+<td>Release files get checksums and, if set up, a signed record</td>
+<td>planned</td>
+<td><code>.github/workflows/release.yml</code>, <code>core/src/sbom_cli.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>offline-first-airgap</code></td>
+<td>Offline Mode keeps tasks away from outside agents</td>
+<td>planned</td>
+<td><code>app/src-tauri/src/a2a.rs</code>, <code>app/src/components/A2APanel.tsx</code>, <code>core/src/a2a.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>mission-budget-limiter</code></td>
+<td>A step limit and a task budget for Agent chat</td>
+<td>opt-in</td>
+<td><code>app/src/components/BudgetBar.tsx</code>, <code>core/src/agent.rs</code>, <code>core/src/agent_turn.rs</code>, <code>core/src/budgets.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>rollback-snapshot-stack</code></td>
+<td>Undo the file changes of a mission (not connected yet)</td>
+<td>planned</td>
+<td><code>app/src-tauri/src/checkpoints.rs</code>, <code>core/src/mission_snapshot.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>history-test-archiver</code></td>
+<td>How the project keeps a record of its own test runs</td>
+<td>opt-in</td>
+<td><code>scripts/history_test.py</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>theme-dark-light-sync</code></td>
+<td>The editor remembers your colour theme</td>
+<td>on</td>
+<td><code>app/src/components/ExtensionsView.tsx</code>, <code>app/src/lib/theme.ts</code>, <code>app/src/main.tsx</code>, <code>app/src/monaco.ts</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>multi-window-workspace-lock</code></td>
+<td>A claim on a folder for one IDE window</td>
+<td>planned</td>
+<td><code>app/src-tauri/src/main.rs</code>, <code>core/src/workspace_lock.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>wasm-plugin-sandbox</code></td>
+<td>Web extensions ask before they go online</td>
+<td>on</td>
+<td><code>app/src/extNet.ts</code>, <code>app/src/extNetShim.ts</code>, <code>app/src/extensions.ts</code>, <code>core/src/ext_net.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>served-engine-attribution</code></td>
+<td>The chat shows which kind of engine answered</td>
+<td>on</td>
+<td><code>app/src/components/ChatView.tsx</code>, <code>core/src/agent.rs</code>, <code>core/src/client.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+<tr>
+<td><code>zero-trust-startup-check</code></td>
+<td>A start-up file check that the app does not run yet</td>
+<td>planned</td>
+<td><code>app/src-tauri/src/main.rs</code>, <code>core/src/startup_integrity.rs</code></td>
+<td>Written from the code. Requested by the owner (review of every visual, 2026-12-22).</td>
+<td>2026-12-22</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="older-illustrations">Older illustrations</h2>
+<p>No older illustration is left. <code>site/tools/flows-legacy.json</code> is gone and the checker runs in strict mode.</p>
+<h2 id="changing-entries">Changing entries</h2>
+<p>Add, change or remove a flow in a pull request, with <code>node site/tools/check-flows.mjs</code>, the site build and
+<code>node --test site/tools/flows.test.mjs</code> passing, and update the table above. The repository owner approves changes.
+When code is renamed, the site check fails until the flow cites the new name: fix the flow in the same pull request
+as the rename.</p>
+<p>Risk of a wrong entry: a visual that describes a control the code does not have gives readers false confidence.
+Keep each sentence to what the cited code does.</p>
+
+</article>
+<p class="page-source">This is the document <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/docs/files/site-visual-flows.md"><code>docs/files/site-visual-flows.md</code></a> of the repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/files/site-ecosystem.html"><span>Previous</span>site/tools/ecosystem.json: the list of public NEXUS sites</a><a class="pager-next" href="../../reference/files/third-party-notices.html"><span>Next</span>app/src-tauri/THIRD-PARTY-NOTICES.txt</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#format">Format</a></li><li class="toc-l2"><a href="#example">Example</a></li><li class="toc-l2"><a href="#every-entry">Every entry</a></li><li class="toc-l2"><a href="#older-illustrations">Older illustrations</a></li><li class="toc-l2"><a href="#changing-entries">Changing entries</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>e4ceda7</code> of 2026-12-22.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../reference/index.html">Repository documents</a><a href="../../reference/changelog.html">Changelog</a><a href="../../reference/security-log.html">Security log</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+---
+title: Check the editor against a real engine
+description: The script that starts real NEXUS Engine programs and tests the editor's core against them.
+group: Programs
+order: 20
+---
+# Check the editor against a real engine
+
+STUB

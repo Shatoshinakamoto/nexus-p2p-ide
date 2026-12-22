@@ -21,7 +21,7 @@ sequenceDiagram
   IDE->>Git: GIT_INDEX_FILE=<data>/checkpoint-index/index-<random> read-tree HEAD
   IDE->>Git: same private index: add -u (tracked files), then update-index with the new files by name
   Note over IDE,Git: new files: not ignored, and likely secrets taken off the list before git reads them
-  IDE->>Git: write-tree -> tree;  commit-tree tree -p HEAD (message on stdin)
+  IDE->>Git: write-tree -> tree, commit-tree tree -p HEAD (message on stdin)
   IDE->>Git: update-ref refs/p2p-ide/checkpoints/<branch key>/<id> <commit> ""  (create only)
   IDE->>Git: delete refs beyond the newest 50 of this branch
 ```

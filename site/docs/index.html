@@ -1,26 +1,30 @@
 <!doctype html>
-<html lang="en" data-theme="dark" data-layout="wide">
+<html lang="en" data-theme="dark" data-layout="doc">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Architecture & Documentation · NEXUS P2P IDE</title>
-<meta name="description" content="Architecture, workspace layout, security model, MCP-NX tools, distribution profiles, and roadmap phases I1–I9 of NEXUS P2P IDE.">
+<title>Guides to NEXUS P2P IDE · NEXUS P2P IDE</title>
+<meta name="description" content="Guides to every part of the editor, in plain words first, with what is switched on, what is not there yet and links to the code.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Guides to NEXUS P2P IDE">
+<meta property="og:description" content="Guides to every part of the editor, in plain words first, with what is switched on, what is not there yet and links to the code.">
+<meta property="og:type" content="website">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="../assets/ide-extra.css">
 <script src="../assets/theme.js"></script>
 </head>
-<body data-root="../" data-section="docs" data-noside data-notoc>
+<body data-root="../" data-section="docs">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="top-in">
     <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
     <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <nav class="primary" id="primary" aria-label="Primary"><a href="../index.html">Overview</a><a href="../docs/index.html" aria-current="true">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits</a></nav>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../docs/index.html" aria-current="true">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits</a></nav>
     <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
       <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
     </div>
@@ -28,63 +32,72 @@
 </header>
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../index.html">IDE</a></div></nav>
 <div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../docs/index.html" aria-current="page">Overview</a>
+<details class="side-group" open><summary>Start here <span class="count">3</span></summary><ul><li><a href="../docs/architecture.html">How the editor is built</a></li><li><a href="../docs/editing.html">Open a folder, edit, search and save</a></li><li><a href="../docs/settings-and-profiles.html">Move settings, or build your own edition</a></li></ul></details>
+<details class="side-group" open><summary>Working with an assistant <span class="count">6</span></summary><ul><li><a href="../docs/gateways-and-chat.html">Gateways and chat</a></li><li><a href="../docs/assistant-tools.html">What the assistant can read and do</a></li><li><a href="../docs/reviewing-changes.html">Review a proposed change</a></li><li><a href="../docs/project-notes.html">Notes about a project</a></li><li><a href="../docs/limits-and-budgets.html">Limits on what an assistant may use</a></li><li><a href="../docs/missions.html">Missions: a goal that a gateway works on</a></li></ul></details>
+<details class="side-group" open><summary>Running code <span class="count">4</span></summary><ul><li><a href="../docs/running-code.html">Run commands and tests</a></li><li><a href="../docs/local-sandbox.html">The sandbox on this computer</a></li><li><a href="../docs/containers.html">Runs in a container</a></li><li><a href="../docs/test-results.html">Test results while they run</a></li></ul></details>
+<details class="side-group" open><summary>Several agents <span class="count">4</span></summary><ul><li><a href="../docs/agents-side-by-side.html">Several agents in one project</a></li><li><a href="../docs/agent-workspace.html">The agent workspace board</a></li><li><a href="../docs/checkpoints-and-rewind.html">Checkpoints, rewind and fork</a></li><li><a href="../docs/source-control.html">Source control</a></li></ul></details>
+<details class="side-group" open><summary>Engines and gateways <span class="count">5</span></summary><ul><li><a href="../docs/nexus-engine.html">NEXUS Engine on this computer</a></li><li><a href="../docs/tandemforge.html">TandemForge on this computer</a></li><li><a href="../docs/public-gateways-and-accounts.html">Public gateways and accounts</a></li><li><a href="../docs/community.html">The community view</a></li><li><a href="../docs/gateway-owner-pages.html">Pages for the owner of a gateway</a></li></ul></details>
+<details class="side-group" open><summary>Extensions <span class="count">3</span></summary><ul><li><a href="../docs/extensions.html">Extensions from Open VSX</a></li><li><a href="../docs/node-extensions.html">Extensions that need Node</a></li><li><a href="../docs/vscode-extension.html">The extension for VS Code</a></li></ul></details>
+<details class="side-group" open><summary>Safety <span class="count">3</span></summary><ul><li><a href="../docs/safety.html">What protects you, and what does not</a></li><li><a href="../docs/keys-and-privacy.html">Your keys and what leaves your computer</a></li><li><a href="../docs/built-not-connected.html">Parts that are built but not used yet</a></li></ul></details></nav>
 <main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><span>Docs</span></p>
 <article class="content prose">
+<h1 id="guides-to-nexus-p2p-ide">Guides to NEXUS P2P IDE</h1>
 
-<h1>Architecture &amp; Documentation</h1>
-<p>NEXUS P2P IDE separates untrusted UI rendering from privileged filesystem, keychain, git, and sandbox operations across four clean layers.</p>
-
-<h2>Repository Layout</h2>
-<div class="table-wrap"><table>
-  <thead><tr><th>Folder</th><th>Role</th></tr></thead>
-  <tbody>
-    <tr><td><code>core/</code></td><td>Rust core library: path-confined file I/O with size caps, gateway client, engine routing (<code>HX-12</code>), read-only MCP-NX tools (<code>HX-17</code>), missions, git wrapper, distribution profiles (<code>I9</code>), and local/container sandboxes.</td></tr>
-    <tr><td><code>app/src-tauri/</code></td><td>Tauri 2 desktop shell: typed IPC commands, native OS folder picker, OS keychain bindings, and strict Content-Security-Policy.</td></tr>
-    <tr><td><code>app/src/</code></td><td>React + TypeScript + Monaco webview: file explorer, search, tabbed editor, agent chat with served-engine badges, diff review, ADE boards, source control, missions, and run/test views.</td></tr>
-    <tr><td><code>vscode-extension/</code></td><td>Companion VS Code / Open VSX extension bringing NEXUS P2P chat, gateway routing, and served-engine badges (<code>HX-12 / I8a</code>) to existing editors.</td></tr>
-    <tr><td><code>docs/</code></td><td>Complete user guide, feature threat models (30+ feature docs), command references, <code>CHANGELOG.md</code>, <code>SECURITY-LOG.md</code>, and <code>ROADMAP.md</code>.</td></tr>
-  </tbody>
-</table></div>
-
-<h2 id="security">Security Model</h2>
+<p>Each guide explains one part: first in plain words, then how you use it, what is on and what is off, what does not work
+yet, and which source files it follows.</p>
+<aside class="callout plain"><p class="callout-title">What is NEXUS P2P IDE?</p><div class="callout-body">
+<p>It is a code editor for your own computer. You open a folder and edit files in tabs, as in other editors. Beside the
+code sits a chat with an AI assistant. The assistant can read your files, search them and suggest changes. It does not
+write by itself: a suggested change waits until you have seen it and accepted it, and a command waits until you allow
+it. The models come from a gateway that you choose, or from an engine that runs on the same computer.</p>
+</div></aside>
+<h2 id="start-here">Start here</h2>
+<div class="cards"><a class="card" href="architecture.html"><span class="card-title">How the editor is built</span><span class="card-text">The four parts of NEXUS P2P IDE, what each may do, and how a click becomes a change on your disk.</span></a><a class="card" href="editing.html"><span class="card-title">Open a folder, edit, search and save</span><span class="card-text">Folders, tabs, search and saving, and what happens when another program changed the file meanwhile.</span></a><a class="card" href="settings-and-profiles.html"><span class="card-title">Move settings, or build your own edition</span><span class="card-text">Export settings to a file or a short share code, and prepare a build with its own name and gateway list.</span></a></div>
+<h2 id="working-with-an-assistant">Working with an assistant</h2>
+<div class="cards"><a class="card" href="gateways-and-chat.html"><span class="card-title">Gateways and chat</span><span class="card-text">Where the models come from, how you add a gateway or a local engine, and what the chat shows about each answer.</span></a><a class="card" href="assistant-tools.html"><span class="card-title">What the assistant can read and do</span><span class="card-text">The tools the assistant has in an open folder, their limits, and what it cannot do.</span></a><a class="card" href="reviewing-changes.html"><span class="card-title">Review a proposed change</span><span class="card-text">How an edit waits in a draft, how you compare, accept or reject it, and how you send notes back.</span></a><a class="card" href="project-notes.html"><span class="card-title">Notes about a project</span><span class="card-text">Short notes that every copy of a repository shares and the assistant may read, and the draft that explains a folder.</span></a><a class="card" href="limits-and-budgets.html"><span class="card-title">Limits on what an assistant may use</span><span class="card-text">How full the model's memory is, how many steps a turn may take, and a budget of turns, tokens and time.</span></a><a class="card" href="missions.html"><span class="card-title">Missions: a goal that a gateway works on</span><span class="card-text">Send a copy of the folder to a gateway, let it plan, edit and test, and review what comes back.</span></a></div>
+<h2 id="running-code">Running code</h2>
+<div class="cards"><a class="card" href="running-code.html"><span class="card-title">Run commands and tests</span><span class="card-text">The places where a command can run, the card that asks you first, and what each place protects.</span></a><a class="card" href="local-sandbox.html"><span class="card-title">The sandbox on this computer</span><span class="card-text">How a run on your own computer is boxed in on Linux and Windows, and what the box does not stop.</span></a><a class="card" href="containers.html"><span class="card-title">Runs in a container</span><span class="card-text">Use Docker or Podman for a run: which image, which limits, and why there is no network.</span></a><a class="card" href="test-results.html"><span class="card-title">Test results while they run</span><span class="card-text">The list that shows each test as it runs, the test programs it understands, and what decides pass or fail.</span></a></div>
+<h2 id="several-agents">Several agents</h2>
+<div class="cards"><a class="card" href="agents-side-by-side.html"><span class="card-title">Several agents in one project</span><span class="card-text">A Git worktree for each agent, locks on paths, and a warning when two plans meet.</span></a><a class="card" href="agent-workspace.html"><span class="card-title">The agent workspace board</span><span class="card-text">A board for tasks, notes and evidence of one folder, its export, and sending a task to an outside agent.</span></a><a class="card" href="checkpoints-and-rewind.html"><span class="card-title">Checkpoints, rewind and fork</span><span class="card-text">Go back to before a prompt, or continue from an earlier answer in a new copy.</span></a><a class="card" href="source-control.html"><span class="card-title">Source control</span><span class="card-text">Changed files, differences, commits with your own Git, and commits of an agent's work.</span></a></div>
+<h2 id="engines-and-gateways">Engines and gateways</h2>
+<div class="cards"><a class="card" href="nexus-engine.html"><span class="card-title">NEXUS Engine on this computer</span><span class="card-text">Connect the local engine without a key, use its read-only tools, and see whether a model fits in memory.</span></a><a class="card" href="tandemforge.html"><span class="card-title">TandemForge on this computer</span><span class="card-text">Pair the editor with TandemForge and use its local models in the chat.</span></a><a class="card" href="public-gateways-and-accounts.html"><span class="card-title">Public gateways and accounts</span><span class="card-text">Lists of public gateways with signatures, sign-in with an account, and pinning a certificate authority.</span></a><a class="card" href="community.html"><span class="card-title">The community view</span><span class="card-text">Search shared skills and prompts, install a text into your folder, and publish your own after a check for private data.</span></a><a class="card" href="gateway-owner-pages.html"><span class="card-title">Pages for the owner of a gateway</span><span class="card-text">The board of development sandboxes and the routing pages. Both are off until you set them up.</span></a></div>
+<h2 id="extensions">Extensions</h2>
+<div class="cards"><a class="card" href="extensions.html"><span class="card-title">Extensions from Open VSX</span><span class="card-text">Search, checks before an install, themes and languages, and extensions that run inside the window.</span></a><a class="card" href="node-extensions.html"><span class="card-title">Extensions that need Node</span><span class="card-text">A separate process for larger extensions: trust, download, start and limits.</span></a><a class="card" href="vscode-extension.html"><span class="card-title">The extension for VS Code</span><span class="card-text">The same chat, review and missions inside VS Code or VSCodium.</span></a></div>
+<h2 id="safety">Safety</h2>
+<div class="cards"><a class="card" href="safety.html"><span class="card-title">What protects you, and what does not</span><span class="card-text">The protections of the editor in one place, with the gaps you should know.</span></a><a class="card" href="keys-and-privacy.html"><span class="card-title">Your keys and what leaves your computer</span><span class="card-text">Where keys are kept, what is sent to a gateway, what saved chats contain, and what is masked.</span></a><a class="card" href="built-not-connected.html"><span class="card-title">Parts that are built but not used yet</span><span class="card-text">Pieces of the Rust core that have tests but that the app does not call yet.</span></a></div>
+<h2 id="if-you-prefer-something-else">If you prefer something else</h2>
 <ul>
-  <li><strong>Path confinement (CWE-22)</strong>: Every file read, search, and diff stays strictly inside the folder you selected through the native OS picker.</li>
-  <li><strong>Diff-before-write</strong>: Models never write directly to disk; proposed edits wait for side-by-side review and stale-file detection.</li>
-  <li><strong>Per-run &amp; per-tool approval</strong>: Commands and read-only MCP-NX tools (<code>HX-17</code>) require explicit human approval before execution; sandboxes run with zero network egress.</li>
-  <li><strong>OS keychain storage (CWE-312)</strong>: Gateway API keys are stored in the OS keychain and never echoed back to the renderer or exported in NXE share codes.</li>
-  <li><strong>Strict webview CSP (CWE-79)</strong>: Model output is always rendered as text, never raw HTML.</li>
+<li><a href="../tutorials/index.html">Tutorials</a>: follow along step by step.</li>
+<li><a href="../visuals/index.html">Visuals</a>: 56 features, each drawn in four steps.</li>
+<li><a href="../gallery/index.html">Screenshots</a>: 10 pictures of the app.</li>
+<li><a href="../reference/index.html">All 109 documents</a> of the repository, as they stand there. The
+<a href="../reference/user-guide.html">user guide</a> is a tour of every view.</li>
 </ul>
 
-<h2>Development Roadmap (Phases I1–I9 &amp; HX)</h2>
-<div class="table-wrap"><table>
-  <thead><tr><th>Phase / ID</th><th>Scope</th><th>Status</th></tr></thead>
-  <tbody>
-    <tr><td><strong>I1</strong></td><td>Monaco editor, file explorer, tabbed editing, stale-disk guard</td><td>Done</td></tr>
-    <tr><td><strong>I2</strong></td><td>Gateways, signed public directory, OS keychain, streaming chat</td><td>Done</td></tr>
-    <tr><td><strong>I3</strong></td><td>Agent read/search tools and side-by-side diff review</td><td>Done</td></tr>
-    <tr><td><strong>I4</strong></td><td>Missions: Autopilot and Auto Improve workflows</td><td>Done</td></tr>
-    <tr><td><strong>I5</strong></td><td>Git source control, run &amp; test, local OS sandbox, Docker/Podman runner</td><td>Done</td></tr>
-    <tr><td><strong>I6</strong></td><td>Open VSX extension registry, SHA-256 &amp; signature verification, isolated Node extension host</td><td>Built / Active</td></tr>
-    <tr><td><strong>I7</strong></td><td>TandemForge local engine pairing and multi-agent quorum orchestration</td><td>Active</td></tr>
-    <tr><td><strong>I8a / HX-12</strong></td><td>Engine routing &amp; <code>served_model_engine</code> attribution badge in desktop IDE and VS Code extension</td><td>Done</td></tr>
-    <tr><td><strong>HX-17</strong></td><td>Optional read-only NEXUS MCP-NX agent tools with per-call approval cards</td><td>Done</td></tr>
-    <tr><td><strong>I9 / G-12</strong></td><td>Typed distribution profiles for downstream &amp; private builds without forking</td><td>Built</td></tr>
-    <tr><td><strong>G-20</strong></td><td>ADE workspace boards compatible with NEXUS Engine Desktop Develop tab &amp; private board import</td><td>Done</td></tr>
-  </tbody>
-</table></div>
-
 </article>
+<p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/index.page"><code>site/content/docs/index.page</code></a>.</p>
+<nav class="pager" aria-label="Previous and next page"><span></span><a class="pager-next" href="../docs/architecture.html"><span>Next</span>How the editor is built</a></nav>
 </main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#start-here">Start here</a></li><li class="toc-l2"><a href="#working-with-an-assistant">Working with an assistant</a></li><li class="toc-l2"><a href="#running-code">Running code</a></li><li class="toc-l2"><a href="#several-agents">Several agents</a></li><li class="toc-l2"><a href="#engines-and-gateways">Engines and gateways</a></li><li class="toc-l2"><a href="#extensions">Extensions</a></li><li class="toc-l2"><a href="#safety">Safety</a></li><li class="toc-l2"><a href="#if-you-prefer-something-else">If you prefer something else</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
-      <p>A local-first agentic code editor (Rust + Tauri + React + Monaco) powered by the NEXUS P2P Network and NEXUS Engine. Diff-before-write review, sandboxed test runs, and Open VSX extensions. Licensed Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, no third-party requests, and strict Content-Security-Policy.</p></div>
-    <div class="foot-col"><p class="foot-h">IDE Docs</p><a href="../docs/index.html">Architecture &amp; Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Interactive Visuals</a><a href="../gallery/index.html">Real Screenshots</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits &amp; licences</a></div>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>e4ceda7</code> of 2026-12-22.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
   </div>
 </footer>
-<script type="module" src="../assets/ide-visuals.js"></script>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
 </body>
 </html>

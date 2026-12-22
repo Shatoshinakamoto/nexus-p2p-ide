@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Node extensions (phase I6c): design · NEXUS P2P IDE</title>
+<meta name="description" content="Status: accepted 2026-11-22, done for Windows x64 and Linux x64 . Pheonix first picked &quot;VSCodium server, on first need&quot; (option A). Because no VSCodium release matched the editor…">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Node extensions (phase I6c): design">
+<meta property="og:description" content="Status: accepted 2026-11-22, done for Windows x64 and Linux x64 . Pheonix first picked &quot;VSCodium server, on first need&quot; (option A). Because no VSCodium release matched the editor…">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/ide-extra.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../../reference/index.html">All documents</a>
+<details class="side-group"><summary>Project <span class="count">8</span></summary><ul><li><a href="../../reference/readme.html">P2P-AI IDE</a></li><li><a href="../../reference/credits.html">Credits and inspirations</a></li><li><a href="../../reference/document-index.html">P2P-AI IDE documentation</a></li><li><a href="../../reference/user-guide.html">P2P-AI IDE user guide: a screenshot tour</a></li><li><a href="../../reference/roadmap-checklist.html">P2P-AI IDE roadmap and checklist</a></li><li><a href="../../reference/changelog.html">Changelog</a></li><li><a href="../../reference/security-log.html">Security log</a></li><li><a href="../../reference/test-history-rules.html">HistoryTest: the record of every test run</a></li></ul></details>
+<details class="side-group" open><summary>Features <span class="count">60</span></summary><ul><li><a href="../../reference/features/a2a-dispatch.html">A2A dispatch from the Agent workspace (plan A2A-3)</a></li><li><a href="../../reference/features/account-sign-in.html">Sign in with a P2P-AI account (universal accounts, phase A3)</a></li><li><a href="../../reference/features/activity-audit-chain.html">Activity audit hash chain (core::audit_chain)</a></li><li><a href="../../reference/features/ade-board.html">ADE board and extension detail (hybrid IDE + ADE, batch 1)</a></li><li><a href="../../reference/features/agent-commits.html">Agent commits: commit an agent's checkpoint in your own repository</a></li><li><a href="../../reference/features/agent-loop-contract.html">Agent-loop contract shared with p2pai chat and the NEXUS CLI (roadmap I8f)</a></li><li><a href="../../reference/features/agent-path-locks.html">Agent path locks (SHP-1)</a></li><li><a href="../../reference/features/agent-tools.html">Chat tools on the open folder, with diff review (phase I3)</a></li><li><a href="../../reference/features/agent-worktrees.html">Agent worktrees (SHP-3)</a></li><li><a href="../../reference/features/codex-local-sandbox.html">Codex sandbox on this computer and the macOS Seatbelt sandbox (PRC-F-25: M8 and M12, ADR-039)</a></li><li><a href="../../reference/features/command-risk-badges.html">Per-Command Risk Classification Badges</a></li><li><a href="../../reference/features/community-panel.html">Community panel (CSH-23)</a></li><li><a href="../../reference/features/container-runner.html">Local container runner: Docker or Podman (phase I5d)</a></li><li><a href="../../reference/features/context-ring.html">Context ring and fit prediction in Chat (HX-13)</a></li><li><a href="../../reference/features/develop-parity-contract.html">Develop parity contract: shared ids with NEXUS Develop (I8e, HX-2)</a></li><li><a href="../../reference/features/distribution-profile.html">Distribution profiles (I9 / owner goal G-12)</a></li><li><a href="../../reference/features/editor-shell.html">Editor shell (phase I1)</a></li><li><a href="../../reference/features/embedding-contract.html">Embedding contract: the IDE inside the NEXUS desktop's IDE/ADE tab (roadmap I8h)</a></li><li><a href="../../reference/features/engine-routing.html">Engine and route choice for P2P-AI gateways (roadmap I8a)</a></li><li><a href="../../reference/features/explain-folder.html">Explain this folder (HX-19)</a></li><li><a href="../../reference/features/extension-lockfile.html">Reproducible Extension Lockfiles</a></li><li><a href="../../reference/features/extensions.html">Extensions from Open VSX (phases I6a and I6b)</a></li><li><a href="../../reference/features/gateways-and-chat.html">Gateways and chat (phase I2a)</a></li><li><a href="../../reference/features/gitignore-file-index.html">Gitignore-Aware Fast File Indexing</a></li><li><a href="../../reference/features/ide-dev-orchestrator.html">IDE Dev-Orchestrator: sidecar, slot board, sandbox setup pages (PRC-F-23, ADR-039 M7)</a></li><li><a href="../../reference/features/ide-routing-pages.html">IDE Routing pages: combos, picker, decision model, dry run (PRC-F-24, ADR-039 M9/M10 IDE side)</a></li><li><a href="../../reference/features/installers.html">Installers and signed releases</a></li><li><a href="../../reference/features/licence-awareness.html">Licence awareness: refusals and model-licence receipts (I8b, HX-9)</a></li><li><a href="../../reference/features/local-sandbox.html">Local sandbox on this computer (phase I5c)</a></li><li><a href="../../reference/features/long-runs.html">Tool lane before a mission and the long-run view (roadmap I8c, I8d)</a></li><li><a href="../../reference/features/mcp-nx-tools.html">MCP tools in NEXUS Proxy (HX-17)</a></li><li><a href="../../reference/features/mission-snapshot-rollback.html">One-click mission snapshot rollback (core::mission_snapshot)</a></li><li><a href="../../reference/features/missions.html">Missions: Autopilot and Auto Improve from the IDE (phase I4)</a></li><li><a href="../../reference/features/nexus-engine.html">NEXUS Engine on this computer</a></li><li><a href="../../reference/features/nexus-node-status.html">NEXUS node status: "What this computer shares" (HX-14, HX-15)</a></li><li><a href="../../reference/features/node-extensions-design.html" aria-current="page">Node extensions (phase I6c): design</a></li><li><a href="../../reference/features/overlap-reports.html">Overlap reports (SHP-4)</a></li><li><a href="../../reference/features/per-hunk-accept-undo.html">Per-hunk edit acceptance &amp; undo-after-accept (core::edit_hunks)</a></li><li><a href="../../reference/features/precommit-secret-scan.html">Pre-Commit Secret &amp; Key Redaction Check</a></li><li><a href="../../reference/features/public-gateways.html">Public gateway list (phase I2b)</a></li><li><a href="../../reference/features/repository-memory.html">Repository memory: notes shared by all worktrees (SHP-5)</a></li><li><a href="../../reference/features/review-notes.html">Review notes into one prompt (SHP-6)</a></li><li><a href="../../reference/features/rewind-and-fork.html">Rewind and fork (SHP-9)</a></li><li><a href="../../reference/features/run-and-test.html">Run and test, and runs the assistant asks for (phase I5b)</a></li><li><a href="../../reference/features/settings-export.html">Move settings: export, import and share codes (HX-16)</a></li><li><a href="../../reference/features/signed-execution-receipts.html">Signed Execution Receipt Archival</a></li><li><a href="../../reference/features/site-roadmap-page.html">Roadmap page of the documentation site</a></li><li><a href="../../reference/features/site-visual-flows.html">Visuals page of the documentation site</a></li><li><a href="../../reference/features/slsa-provenance-sbom.html">SLSA Provenance and SBOM</a></li><li><a href="../../reference/features/source-control.html">Source Control view (phase I5a)</a></li><li><a href="../../reference/features/startup-integrity-check.html">Zero-Trust Startup Integrity Self-Check</a></li><li><a href="../../reference/features/supply-chain-cve-gate.html">Supply-chain &amp; CVE diff gate (core::supply_chain_gate)</a></li><li><a href="../../reference/features/symbol-outline.html">Symbol Outline (lexical)</a></li><li><a href="../../reference/features/tandemforge-engine.html">TandemForge on this computer as a model engine (phase I7)</a></li><li><a href="../../reference/features/task-budgets.html">Task budgets with one root ledger (SHP-14)</a></li><li><a href="../../reference/features/test-rail.html">Test rail (SHP-8)</a></li><li><a href="../../reference/features/transcript-secret-redactor.html">Transcript secret &amp; API-key redactor (core::secret_redactor)</a></li><li><a href="../../reference/features/turn-checkpoints.html">Turn checkpoints (SHP-2)</a></li><li><a href="../../reference/features/vscode-extension.html">P2P-AI extension for VS Code and VSCodium (side track X)</a></li><li><a href="../../reference/features/workspace-lease.html">Per-Workspace Lock &amp; Multi-Window Lease</a></li></ul></details>
+<details class="side-group"><summary>Commands <span class="count">18</span></summary><ul><li><a href="../../reference/commands/app-scripts.html">App scripts (app/package.json)</a></li><li><a href="../../reference/commands/build-node-host.html">scripts/build_node_host.py - build the Node extension host server</a></li><li><a href="../../reference/commands/docs-screenshots.html">Documentation screenshots: app/tests/docs-shots.mjs</a></li><li><a href="../../reference/commands/electron-host-e2e.html">app/tests/electron-host-e2e.sh</a></li><li><a href="../../reference/commands/history-test.html">scripts/history_test.py - record and check test runs in HistoryTest/</a></li><li><a href="../../reference/commands/live-accounts-e2e.html">scripts/live_accounts_e2e.mjs: live check of "Sign in with a P2P-AI account"</a></li><li><a href="../../reference/commands/live-gateway-e2e.html">scripts/live_gateway_e2e.py: live check of missions and runs against a real gateway</a></li><li><a href="../../reference/commands/live-nexus-e2e.html">scripts/live_nexus_e2e.py: live check against real NEXUS Proxy and NEXUS Runtime</a></li><li><a href="../../reference/commands/local-containers.html">cargo run --example local_containers: live check of the container runner, and the engine commands it uses</a></li><li><a href="../../reference/commands/local-toolchains.html">cargo run --example local_toolchains: live check of real toolchains in the local sandbox</a></li><li><a href="../../reference/commands/mend-conflicts.html">scripts/mend_conflicts.py - mend merge conflicts in the project logs</a></li><li><a href="../../reference/commands/nexus-sbom.html">nexus-sbom command</a></li><li><a href="../../reference/commands/npm-audit-gate.html">scripts/npm_audit_gate.py and app/npm-audit-exceptions.json: the npm audit gate</a></li><li><a href="../../reference/commands/settings-share-checks.html">Gateway, runtime and proxy check scripts (HX-16, HX-9, HX-13, HX-17)</a></li><li><a href="../../reference/commands/site-check-ecosystem.html">site/tools/check-ecosystem.mjs: check the links between the NEXUS sites</a></li><li><a href="../../reference/commands/site-check-flows.html">site/tools/check-flows.mjs</a></li><li><a href="../../reference/commands/universal-roadmap-inventory.html">scripts/universal_roadmap_inventory.py: universal roadmap census</a></li><li><a href="../../reference/commands/vscode-extension.html">vscode-extension/ npm scripts</a></li></ul></details>
+<details class="side-group"><summary>Configuration <span class="count">5</span></summary><ul><li><a href="../../reference/configuration/community-publish.html">community-publish.json - the program the Publish tab uses</a></li><li><a href="../../reference/configuration/release-signing.html">Release signing configuration</a></li><li><a href="../../reference/configuration/site-live-workflow.html">.github/workflows/site-live.yml: publish the site only when it changed</a></li><li><a href="../../reference/configuration/site-vercel.html">site/vercel.json: how the public site is deployed and which headers it sends</a></li><li><a href="../../reference/configuration/tauri-conf.html">app/src-tauri/tauri.conf.json and capabilities/default.json</a></li></ul></details>
+<details class="side-group"><summary>Files and formats <span class="count">11</span></summary><ul><li><a href="../../reference/files/advisory-db.html">Advisory database (supply-chain CVE gate)</a></li><li><a href="../../reference/files/app-data.html">The IDE's own data files (app data folder)</a></li><li><a href="../../reference/files/app-icons.html">App icons (app/src-tauri/icons/)</a></li><li><a href="../../reference/files/discovery-vectors.html">Shared advert vectors (core/tests/vectors/discovery-vectors.json)</a></li><li><a href="../../reference/files/ide-profile-v1.html">Distribution profile format p2p-ide-profile/v1</a></li><li><a href="../../reference/files/ide-settings-v1.html">IDE settings file p2p-ide-settings/v1</a></li><li><a href="../../reference/files/jschardet-stub.html">app/stubs/jschardet/ — stand-in for an unused LGPL library</a></li><li><a href="../../reference/files/npm-audit-exceptions.html">app/npm-audit-exceptions.json</a></li><li><a href="../../reference/files/site-ecosystem.html">site/tools/ecosystem.json: the list of public NEXUS sites</a></li><li><a href="../../reference/files/site-visual-flows.html">Flow files of the Visuals page</a></li><li><a href="../../reference/files/third-party-notices.html">app/src-tauri/THIRD-PARTY-NOTICES.txt</a></li></ul></details>
+<details class="side-group"><summary>Plans <span class="count">7</span></summary><ul><li><a href="../../reference/roadmap/hybrid-ide-ade-plan.html">Hybrid IDE + ADE plan (HX ids)</a></li><li><a href="../../reference/roadmap/sheprd-concepts-plan.html">Sheprd concepts for NEXUS, P2P-AI-IDE and TandemForge (SHP ids)</a></li><li><a href="../../reference/roadmap/community-sharing-hub.html">Community sharing hub: IDE side (CSH rows)</a></li><li><a href="../../reference/roadmap/network-benchmark-scoring.html">Network benchmark scoring: IDE side (NBS rows)</a></li><li><a href="../../reference/roadmap/ltx-concepts-plan.html">LTX Desktop and Lightricks concepts for NEXUS, P2P-AI-IDE and TandemForge (LTX ids)</a></li><li><a href="../../reference/roadmap/focusqueue-kairos-concepts-plan.html">FocusQueue and Kairos-IDE concepts for NEXUS, P2P-AI-IDE and TandemForge (FQK ids)</a></li><li><a href="../../reference/roadmap/omasheet-concepts.html">Omasheet concepts: rows for nexus-p2p-ide (OMS plan)</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><span>Features</span></p>
+<article class="content prose">
+<h1 id="node-extensions-phase-i6c-design">Node extensions (phase I6c): design</h1>
+<p>Status: <strong>accepted 2026-11-22, done for Windows x64 and Linux x64</strong>. Pheonix first picked &quot;VSCodium server, on first need&quot; (option A). Because no VSCodium release matched the editor's VS Code version, Pheonix then chose to build our own server (I6c-4, section 7). I6c-1 (core), I6c-2 (editor), I6c-3 (PC fixes and version check) and I6c-4 (our 1.145.2 builds, pinned) are done. On 2026-11-22 a real Open VSX extension (Code Spell Checker) ran in the Windows desktop app. macOS and Linux arm64 wait for a builder.</p>
+<p>Phase <strong>I6d</strong> (2026-11-22, section 11) adds the optional Electron compatibility host, off by default.</p>
+<h2 id="1-overview">1. Overview</h2>
+<p>Most popular VS Code extensions (language servers, linters, debuggers, formatters) are Node extensions: their <code>package.json</code> has a <code>main</code> entry and they call Node APIs (<code>fs</code>, <code>child_process</code>, <code>net</code>). The IDE refuses them today (I6b only runs <code>browser</code> entries in a sandboxed worker). ADR-029 D1 says Node extensions run in a separate sidecar process, with workspace trust, and with no gateway keys.</p>
+<h2 id="2-what-we-found">2. What we found</h2>
+<ul>
+<li><code>@codingame/monaco-vscode-api</code> (39.0.5, built on VS Code <strong>1.145.2</strong>, commit <code>c4453f8e</code>; the earlier note here said 1.140, which was wrong, see section 7) does <strong>not</strong> ship VS Code's Node extension host. Its only supported way to run Node extensions is a <strong>VS Code server</strong> (&quot;remote extension host&quot;, REH) connected through <code>@codingame/monaco-vscode-remote-agent-service-override</code> (39.0.5 is on npm).</li>
+<li>The remote authority must be set when the editor services start (<code>initialize</code>); it can't be added later. So turning Node extensions on or off needs an editor reload.</li>
+<li>Node extensions only see files of a workspace folder that belongs to the server (<code>vscode-remote://</code> URIs). The IDE's open folder is served by the Rust core today with its own URIs, so the editor's models and the folder would move to the server's file system when Node extensions are on.</li>
+<li>Microsoft's VS Code server licence allows its use with Microsoft products only. <strong>VSCodium</strong> builds the same server from the MIT source (<code>vscodium-reh-&lt;os&gt;-&lt;arch&gt;-&lt;version&gt;.tar.gz</code> on its GitHub releases, about 85 MB, with Node inside). The release must match the workbench's VS Code minor version (1.145.x for 39.0.5); the IDE then sets the server's commit in its product configuration.</li>
+<li>Pinned on the PC 2026-11-22 (section 7): VSCodium 1.140.06880, VS Code commit <code>807ba2d6075c29587f884698cd7370c81ab0724c</code>, files <code>vscodium-reh-&lt;os&gt;-&lt;arch&gt;-1.140.06880.tar.gz</code> (85 MB for Windows).</li>
+</ul>
+<h2 id="3-options">3. Options</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What runs Node extensions</th>
+<th>Compatibility</th>
+<th>Work</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A. VSCodium server, downloaded on first need (recommended)</strong></td>
+<td>The VSCodium REH 1.140.x, started by the Rust core on <code>127.0.0.1</code> with a random connection token, only in a trusted folder</td>
+<td>Same as VSCodium: almost every Open VSX Node extension</td>
+<td>Large: download and verify, sidecar, remote workbench wiring, folder through the server; 3 PRs</td>
+</tr>
+<tr>
+<td>B. Node.js alone and our own host</td>
+<td>A small host we write, giving extensions part of the <code>vscode</code> API</td>
+<td>Low: each API we don't write breaks extensions</td>
+<td>Very large and never finished</td>
+</tr>
+<tr>
+<td>C. Not now</td>
+<td>Nothing; Node extensions stay refused</td>
+<td>Web extensions only</td>
+<td>None</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4-how-option-a-works">4. How option A works</h2>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/5fe16a28251d2e8f-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/5fe16a28251d2e8f-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/5fe16a28251d2e8f-light.svg" title="Open the diagram at full size"><img src="../../diagrams/5fe16a28251d2e8f-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<ol>
+<li>Installing a Node extension is allowed again; the Extensions view says it needs the Node host and a trusted folder.</li>
+<li>The first time a trusted folder has an enabled Node extension, the IDE asks once: &quot;Download the Node extension host (about 85 MB)?&quot; The core downloads the pinned VSCodium server for this OS and CPU from GitHub releases, checks the pinned SHA-256 (fail closed), and unpacks it into the app data folder (no paths outside it, no links).</li>
+<li>The core starts the server with a scrubbed environment (no gateway keys, no tokens, a fixed <code>PATH</code>), <code>--host 127.0.0.1 --port 0</code>, a random connection token from the OS CSPRNG, extensions folder inside the app data, and telemetry off. The token goes to the window only.</li>
+<li>The window reloads with the remote authority <code>127.0.0.1:&lt;port&gt;</code> and the folder as a <code>vscode-remote://</code> workspace folder. Web extensions keep running in the worker.</li>
+<li>Closing the folder, losing trust, or quitting stops the server.</li>
+</ol>
+<h2 id="5-how-it-is-secure">5. How it is secure</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A tampered or swapped download (CWE-494, NIST SI-7, SA-12)</td>
+<td>Exact version pinned per OS and CPU with SHA-256 in the repository; https only; refused on mismatch; unpack refuses <code>..</code>, absolute paths and links (CWE-22, CWE-59)</td>
+</tr>
+<tr>
+<td>A hostile folder runs code on open (CWE-829)</td>
+<td>Workspace trust: an untrusted folder starts no server; trust is asked per folder and stored by the core</td>
+</tr>
+<tr>
+<td>Another local program drives the server (CWE-306, CWE-1327)</td>
+<td>Bound to <code>127.0.0.1</code> only, random port, 192-bit connection token from the OS CSPRNG, never logged (CWE-532)</td>
+</tr>
+<tr>
+<td>Node extensions read gateway keys (CWE-522)</td>
+<td>Keys stay in the OS keychain and the core; the server's environment is rebuilt from an allow-list</td>
+</tr>
+<tr>
+<td>A Node extension does anything Node can (accepted risk)</td>
+<td>Same as VS Code: Node extensions run with the person's rights. Shown in the install text and the trust prompt; only from Open VSX by the person's action</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6-plan-option-a">6. Plan (option A)</h2>
+<ul>
+<li><strong>I6c-1</strong> Core: pinned manifest, download on first need with hash check, safe unpack, sidecar start and stop with token and scrubbed environment, workspace trust store; Tauri commands; tests with a fake server.</li>
+<li><strong>I6c-2</strong> UI: remote-agent service, reload with the remote authority in trusted folders, folder and editors through the server, trust prompt, download prompt, Extensions view texts; smoke test with a fake server.</li>
+<li><strong>I6c-3</strong> PC: pin the real VSCodium 1.140.x hashes for Windows, Linux and macOS, install a real Node extension from Open VSX, archive the run.</li>
+</ul>
+<h2 id="7-built-so-far-i6c-1-option-a">7. Built so far (I6c-1, option A)</h2>
+<ul>
+<li><code>core/src/node_host.rs</code>: <code>PINS</code> (empty until I6c-3, so nothing is ever downloaded), <code>pin_for</code>, <code>download</code> (hash check), <code>unpack_tgz</code>, <code>ensure_installed</code>, <code>TrustStore</code>, <code>scrubbed_env</code>, <code>start</code>.</li>
+<li><code>app/src-tauri/src/nodehost.rs</code>: <code>node_host_status</code>, <code>node_host_trust</code>, <code>node_host_start { allow_download }</code>, <code>node_host_stop</code>. The folder is always the one opened through the OS dialog.</li>
+<li>Checked in I6c-3 with the real server: it prints <code>Extension host agent listening on &lt;port&gt;</code> and accepts <code>--connection-token-file</code>, <code>--server-data-dir</code>, <code>--user-data-dir</code>, <code>--extensions-dir</code> and <code>--disable-telemetry</code>.</li>
+</ul>
+<h3 id="i6c-2-editor">I6c-2 (editor)</h3>
+<ul>
+<li><strong>Install:</strong> Node extensions (a <code>main</code> entry) install from Open VSX with the same hash and signature checks; extensions asking for proposed APIs are still refused. They never get the web worker's internet grant.</li>
+<li><strong>Staging:</strong> each start copies only the enabled Node extensions into <code>&lt;app data&gt;/node-extensions/</code> (<code>node_host::stage_extensions</code>), rebuilt fresh, links never copied. Turning one off or removing it takes effect at the next start.</li>
+<li><strong>Panel:</strong> Extensions view &gt; &quot;Node extensions&quot; (<code>app/src/components/NodeHostPanel.tsx</code>): explains that Node extensions run with the person's rights; <strong>Trust this folder for Node extensions</strong> is its own click; <strong>Download and start</strong> names the size and the hash check; <strong>Restart</strong>, <strong>Stop</strong>, <strong>Stop trusting this folder</strong>. Starting or stopping reloads the window.</li>
+<li><strong>Connection:</strong> before the editor services start, <code>app/src/nodeHost.ts</code> asks the shell whether a host already runs for the open, trusted folder (it never starts one by itself). If so, <code>startEditor</code> loads <code>@codingame/monaco-vscode-remote-agent-service-override</code> (only then, so its remote contributions don't exist in a window without a server) and passes <code>remoteAuthority 127.0.0.1:&lt;port&gt;</code>, the token, the pinned commit (<code>productConfiguration.commit</code>) and the folder as a <code>vscode-remote://</code> workspace. Open files get <code>vscode-remote://</code> URIs so Node extensions see real file paths; text still loads and saves through the Rust core.</li>
+<li><strong>CSP:</strong> the header CSP's <code>connect-src</code> adds <code>ws://127.0.0.1:*</code> and <code>http://127.0.0.1:*</code> for the page. VS Code's extension host iframe ships a meta CSP that also allows localhost; <code>app/vite.config.ts</code> (<code>iframeCsp</code>) removes every localhost and 127.0.0.1 source from it at build time and fails the build if any is left, so web extensions still can't reach this computer (tested with a counting local server: 0 hits).</li>
+<li><strong>Folder path:</strong> the shell gives the webview the folder's full path only in <code>node_host_start</code>, once the folder is trusted (elsewhere it gets the name only).</li>
+</ul>
+<h3 id="i6c-3-real-pins-pc">I6c-3 (real pins, PC)</h3>
+<ul>
+<li><strong>Pins</strong> (<code>core/src/node_host.rs</code>, <code>PINS</code>): VSCodium 1.140.06880 for Linux x64 and arm64, macOS x64 and arm64, and Windows x64. Each file was downloaded from the GitHub release, hashed on the PC (certutil SHA-256), and compared with the <code>.sha256</code> file published next to it: all five matched. The commit comes from the server's <code>product.json</code>. Windows on ARM and 32-bit systems get no pin, so the panel says Node extensions can't run there.</li>
+<li><strong>Real-server check</strong> (<code>core/tests/node_host_real.rs</code>, ignored by default): through the core's own download, hash check, unpack, trust and start, the real Windows server reports the pinned commit at <code>/version</code>, answers 403 without the connection token and accepts it with the token, and closes its port when stopped.</li>
+<li><strong>Server built-ins:</strong> the server ships its own language features (TypeScript, JSON, CSS, HTML, Markdown, PHP, Emmet, Git, npm, js-debug) and no grammars or themes, so nothing duplicates the editor's grammar packages. While the host runs, these give the editor real language servers for those languages.</li>
+<li><strong>PC click-through in the desktop app (2026-11-22).</strong> It found and fixed three bugs:
+<ol>
+<li><strong>Staging layout:</strong> the extension store keeps the <code>.vsix</code>'s <code>extension/</code> contents directly in <code>&lt;folder&gt;/</code>, so <code>stage_extensions</code> now copies that folder itself; before, the server saw no <code>package.json</code> and listed nothing.</li>
+<li><strong>Console window:</strong> on Windows the windowed app gave the server's <code>node.exe</code> (and container engine calls) a visible console window; they now start with <code>CREATE_NO_WINDOW</code>, like the git calls.</li>
+<li><strong>Folder path:</strong> Windows folder paths came back as <code>\\?\D:\...</code>, which made the workspace URI path start with <code>//</code> and broke every file request. The shell now sends the plain path (<code>node_host::editor_folder</code>) and refuses network shares (<code>folder_not_local</code>).</li>
+</ol>
+</li>
+<li><strong>Version mismatch found (open).</strong> With those fixed, the server starts, lists the extensions and the editor loads them, but <strong>no extension ever activates</strong>. Cause: the editor library is built on VS Code 1.145.2, the server on 1.140. VS Code numbers its editor-to-extension-host messages, and the numbering changed in 1.144 (three new message targets), so the editor's messages land on the wrong targets: the server never receives the workspace and waits forever. Checked by calling the host directly from the editor (<code>Unknown method $activateByEvent on actor ExtHostTerminalService</code>) and by comparing the identifier lists of VS Code 1.140.0, 1.143.x and 1.145.2 (1.140 to 1.143 identical; 1.144 and later differ). No VSCodium release matches 1.145 yet (newest 1.143.17232), and the two projects release different versions (editor library 1.138, 1.142, 1.145; VSCodium 1.135, 1.140, 1.143), so they rarely line up.</li>
+<li><strong>Version check:</strong> the shell reports the pinned server's VS Code version (<code>node_host::VSCODE_VERSION</code>) in <code>node_host_status</code> and <code>node_host_start</code>. The editor (<code>app/src/lib/vscodeVersion.ts</code>, <code>nodeHost.ts</code>) compares it with its own and, when the minor versions differ, neither offers the host (the panel says why, and nothing is downloaded) nor connects to a running one. Today that means Node extensions are shown as unavailable on every system until a matching server is pinned; Pheonix's choice of how to get one is pending.</li>
+</ul>
+<h3 id="i6c-4-our-own-server-linux-x64-and-windows-x64-pinned">I6c-4 (our own server: Linux x64 and Windows x64 pinned)</h3>
+<ul>
+<li>
+<p><strong>Decision (2026-11-22, Pheonix):</strong> build our own server from VS Code's MIT source at the editor library's exact version, instead of VSCodium's releases. Tool: <a href="../commands/build-node-host.html"><code>scripts/build_node_host.py</code></a>. The server is the same VS Code server VSCodium ships, minus Copilot (extension and runtime) and the marketplace debugger extensions.</p>
+</li>
+<li>
+<p><strong>Linux x64, VS Code 1.145.2:</strong> built in the cloud (93 MB archive). Installed and started through the core (<code>core/examples/node_host_serve.rs</code>), it works with the real editor: the server got the workspace and started Git, GitHub and merge-conflict, with no error (UI smoke test with <code>NODE_HOST_REAL</code>, 116 of 116).</p>
+</li>
+<li>
+<p><strong>Found with the real host:</strong> extensions couldn't save their state; the editor now registers the extension storage service (in memory).</p>
+</li>
+<li>
+<p><strong>Published and pinned (2026-11-22):</strong> Pheonix chose a GitHub pre-release on the IDE repo, then made the repo public so the app can download without signing in. Pre-release <code>node-host-1.145.2</code> holds the Linux x64 archive (SHA-256 <code>75deb573a1841099c9b17bffe5680a6f32e244439480ab3c25579aa4de38d80e</code>), downloaded back anonymously and hashed again before pinning (HistoryTest <code>2026-11-22_061544Z_node-host-pin_dab272f</code>). <code>PINS</code> now has only our builds: <code>SERVER_BUILD</code> 1.145.2, <code>SERVER_COMMIT</code> c4453f8e…, <code>VSCODE_VERSION</code> 1.145.2. The VSCodium 1.140 pins are gone, because the editor refuses them anyway.</p>
+</li>
+<li>
+<p><strong>Windows x64 (2026-11-22):</strong> built natively on the PC once Visual Studio's Spectre-mitigated libraries were installed and the script found the Windows SDK's <code>signtool.exe</code> (VS Code's packaging step uses it to strip invalidated signatures). 86.6 MB archive, SHA-256 <code>fdbef6ee11aca9e18573815783cc5e536c1275ac3544e00bce76c6c9fadfd22e</code>, uploaded to the same pre-release, downloaded back anonymously, hashed and pinned.</p>
+</li>
+<li>
+<p><strong>Desktop app on the PC (2026-11-22):</strong> the release build downloaded our Windows server from the public pre-release on the first click, and Code Spell Checker activated. It underlined both misspelled words in a Markdown file, and the hover reads <code>Misspelled word. cSpell</code>. The server log has no errors.</p>
+</li>
+<li>
+<p><strong>Left:</strong> macOS has no pin and shows Node extensions as not available (fail closed) until there is a macOS builder; the same goes for Linux arm64. No macOS or Linux arm64 builder while GitHub Actions is billing-locked.</p>
+</li>
+<li>
+<p>To move to a new server build: build it with <code>scripts/build_node_host.py</code> for each platform, publish each archive and its <code>.sha256</code> on a <code>node-host-&lt;version&gt;</code> pre-release, download each one back and hash it yourself, update <code>SERVER_BUILD</code>, <code>SERVER_COMMIT</code>, <code>VSCODE_VERSION</code> and <code>PINS</code> together, and run the real-server check. The server's VS Code minor version must equal the editor library's (<code>vscode/vs/platform/product/common/product.js</code> in <code>@codingame/monaco-vscode-api</code>).</p>
+</li>
+</ul>
+<h2 id="8-dependencies">8. Dependencies</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Version</th>
+<th>Purpose</th>
+<th>CVE check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tar</code></td>
+<td>0.4.46</td>
+<td>Read the server's <code>.tar.gz</code> (entries only; this module writes the files)</td>
+<td>cargo audit 2026-11-21: no advisories</td>
+</tr>
+<tr>
+<td><code>filetime</code></td>
+<td>0.2.30</td>
+<td>Pulled in by <code>tar</code></td>
+<td>cargo audit 2026-11-21: no advisories</td>
+</tr>
+<tr>
+<td><code>@codingame/monaco-vscode-remote-agent-service-override</code></td>
+<td>39.0.5 (exact, MIT)</td>
+<td>Connects the editor services to the server</td>
+<td>npm audit gate 2026-11-22: passed</td>
+</tr>
+<tr>
+<td>Electron (I6d, optional)</td>
+<td>43.8.3 (pinned 2026-11-22, SHA-256 per file; Linux x64 and Windows x64 only)</td>
+<td>Runs our server in Node mode when Electron compatibility is on</td>
+<td>The Electron version VS Code 1.145.2 ships. No advisory known to us for 43.8.3 on 2026-11-22; a live NVD/GitHub advisory lookup was not done from the cloud. Only its Node runtime is used (no windows, no web content), so Chromium renderer flaws don't apply the same way. Re-check on every editor library upgrade</td>
+</tr>
+<tr>
+<td>Our VS Code server build (REH)</td>
+<td>1.145.2, commit c4453f8e… (pinned 2026-11-22, SHA-256 per file)</td>
+<td>Runs Node extensions; ships its own Node 24.22.1</td>
+<td>Built from VS Code 1.145.2 (MIT) with <code>scripts/build_node_host.py</code>. No advisory known to us for 1.145.2 on 2026-11-22; a live NVD/GitHub advisory lookup was not possible from the cloud. Re-check VS Code security fixes on every editor library upgrade</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="9-test-evidence">9. Test evidence</h2>
+<ul>
+<li>
+<p><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-21_232857Z_core_3e0d986/RUN.md" rel="noopener noreferrer" class="src-link">Core unit tests, 93 passed</a></p>
+</li>
+<li>
+<p><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-21_232914Z_security-scan_3e0d986/RUN.md" rel="noopener noreferrer" class="src-link">Static checks, failed on stale notices</a>, then <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-21_232948Z_security-scan_f363048/RUN.md" rel="noopener noreferrer" class="src-link">passed</a></p>
+</li>
+<li>
+<p>I6c-2: core unit tests 94 passed <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_014615Z_core_10da8d4/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-22_014615Z_core_10da8d4</a>; UI smoke test 113 of 113 (web extensions still can't reach local ports, trust and download clicks, connection only to 127.0.0.1 with the pinned commit, token over the socket not the URL or storage, trust removal stops it) <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_014626Z_ui_10da8d4/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-22_014626Z_ui_10da8d4</a>; app unit tests <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_014647Z_app-unit_10da8d4/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-22_014647Z_app-unit_10da8d4</a>; static checks <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_014648Z_security-scan_10da8d4/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-22_014648Z_security-scan_10da8d4</a>.</p>
+</li>
+<li>
+<p>I6c-3: the real pinned server on the PC, 1 of 1 plus 6 node_host unit tests on Windows <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_015908Z_node-host_506f165/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-22_015908Z_node-host_506f165</a>; core tests with the real pins, 94 passed <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_015916Z_core_506f165/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-22_015916Z_core_506f165</a>.</p>
+</li>
+<li>
+<p>I6c-3 PC click-through in the desktop app (3 bugs fixed, version mismatch found, version check verified in the real app; partial, no Node extension ran) <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_042952Z_node-host_c727219/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-22_042952Z_node-host_c727219</a>; core 95 passed <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_042549Z_core_c727219/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-22_042549Z_core_c727219</a>; app unit 8 passed <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_042600Z_app-unit_c727219/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-22_042600Z_app-unit_c727219</a>; UI smoke 114 of 114 incl. a mismatched host that is neither offered nor connected <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_042600Z_ui_c727219/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-22_042600Z_ui_c727219</a>.</p>
+</li>
+<li>
+<p>I6c-4: Linux x64 server build <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_053759Z_node-host-build_4096b2e/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-22_053759Z_node-host-build_4096b2e</a>; real editor with it, 116 of 116 <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_053720Z_ui-node-host-real_832a0a7/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-22_053720Z_ui-node-host-real_832a0a7</a>; published Linux file hash matches the pin <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_061544Z_node-host-pin_dab272f/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-22_061544Z_node-host-pin_dab272f</a>; core <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_061550Z_core_dab272f/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-22_061550Z_core_dab272f</a>; UI smoke 114 of 114 <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_061612Z_ui_dab272f/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-22_061612Z_ui_dab272f</a>; Windows x64 build on the PC <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_071904Z_node-host-build_87b8c86/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-22_071904Z_node-host-build_87b8c86</a>; core downloads, checks and starts the pinned Windows server on the PC <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_071929Z_node-host-real_0c3d711/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-22_071929Z_node-host-real_0c3d711</a>; Code Spell Checker in the Windows desktop app <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_100316Z_desktop-node-ext_311cb8d/RUN.md" rel="noopener noreferrer" class="src-link">2026-11-22_100316Z_desktop-node-ext_311cb8d</a>.</p>
+</li>
+</ul>
+<h2 id="10-limitations-and-known-risks">10. Limitations and known risks</h2>
+<ul>
+<li>
+<p><strong>Accepted risk (I6c-2):</strong> while the Node host runs, the editor can read files through the server (<code>vscode-remote://</code>), and so can web extensions through the VS Code file API, including files outside the folder. This only happens in a folder the person trusted, where Node extensions already have the same access. Turn off internet for web extensions you don't fully trust while Node extensions are on.</p>
+</li>
+<li>
+<p>The VSCodium server's own built-in extensions are listed too (<code>scanRemoteExtensions</code>). They add language features, not grammars (I6c-3). <code>github-authentication</code>, <code>microsoft-authentication</code> and <code>tunnel-forwarding</code> are among them; how they behave in the IDE is still to be checked in the desktop app.</p>
+</li>
+<li>
+<p>Node extensions can't be stopped one by one without restarting the server.</p>
+</li>
+<li>
+<p>The download needs github.com; offline machines stay on web extensions.</p>
+</li>
+<li>
+<p><strong>Node extensions run only on Linux x64 and Windows x64:</strong> those are the pinned builds (section 7). macOS and Linux arm64 have no builder. Every editor library upgrade needs a new server build of the same VS Code minor version.</p>
+</li>
+<li>
+<p>Network folders (<code>\\server\share</code>) are refused for Node extensions for now.</p>
+</li>
+</ul>
+<h2 id="11-electron-compatibility-host-i6d">11. Electron compatibility host (I6d)</h2>
+<h3 id="overview">Overview</h3>
+<p>Some VS Code extensions ship native modules (<code>.node</code> files) built with Node's classic C++ interface for VS Code's
+desktop Electron. A classic module loads only in the runtime it was built for: VS Code 1.145.2 ships Electron 43.8.3,
+whose Node has module version 148, while our server's own Node 24.22.1 has 137. Such an extension installs but fails
+to start with &quot;compiled against a different Node.js version&quot;. Modules built on Node-API (N-API) are ABI-stable and
+work everywhere. Most extensions use N-API or no native code, so this is an opt-in for the few that don't.</p>
+<h3 id="how-it-works">How it works</h3>
+<p>The I6d experiment (2026-11-22) showed that <strong>no second server build is needed</strong>: all of our server's own native
+modules (<code>@parcel/watcher</code>, <code>@vscode/spdlog</code>, <code>node-pty</code>, <code>@vscode/sqlite3</code>, <code>kerberos</code>, <code>@vscode/native-watchdog</code>)
+are N-API, so the same pinned server runs unchanged when started by Electron in Node mode (<code>ELECTRON_RUN_AS_NODE=1</code>),
+which is how desktop VS Code runs its own extension host. The server forks its extension host with the same program,
+so extensions then run on Electron's ABI.</p>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/356067d29e8206fb-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/356067d29e8206fb-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/356067d29e8206fb-light.svg" title="Open the diagram at full size"><img src="../../diagrams/356067d29e8206fb-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<ul>
+<li><code>core/src/electron_host.rs</code>: <code>PINS</code> (Electron's own GitHub release v43.8.3, Linux x64 and Windows x64), <code>download</code>
+(hash check), <code>unpack_zip</code>, <code>ensure_installed</code>, the switch (<code>enabled</code>, <code>set_enabled</code>), <code>launcher</code>, and the
+native-module scan (<code>classify</code>, <code>has_classic_native</code>).</li>
+<li><code>app/src-tauri/src/nodehost.rs</code>: <code>node_host_status</code> reports <code>electron {available, installed, enabled, running, version, needed_by}</code>; <code>node_host_electron {enabled}</code> sets the switch and stops a running host; <code>node_host_start</code>
+uses the Electron launcher when the switch is on, downloading Electron under the same <code>allow_download</code> consent.</li>
+<li><code>app/src/components/NodeHostPanel.tsx</code>: the <strong>Run Node extensions with Electron 43.8.3 (compatibility)</strong> box, the
+download text, and a hint naming enabled Node extensions with classic native modules.</li>
+</ul>
+<p>The scan looks inside each enabled Node extension's <code>.node</code> files for the names they link to: <code>napi_*</code> means
+Node-API, <code>node_module_register</code> means classic. It reads at most 20,000 entries and 64 MiB per file, and never
+follows links. It only drives the hint; the person decides.</p>
+<h3 id="how-it-is-secure">How it is secure</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Control</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tampered or swapped Electron</td>
+<td>Exact version per OS and CPU with SHA-256 pinned in the code, taken from our own download and equal to Electron's <code>SHASUMS256.txt</code>; no pin, no offer (fail closed); https to GitHub's release hosts only, public addresses, redirects checked by hand</td>
+<td>NIST SI-7, CWE-494, CWE-918, CWE-601</td>
+</tr>
+<tr>
+<td>Hostile zip entries</td>
+<td>Allow-listed path parts, links refused, at most 2000 entries, 300 MiB per file, 800 MiB in all, counted on bytes read; <code>create_new</code> through a cap-std handle; fresh folder renamed into place only when complete</td>
+<td>CWE-22, CWE-59, CWE-409, CWE-362</td>
+</tr>
+<tr>
+<td>Set-uid helper</td>
+<td>Electron's <code>chrome-sandbox</code> is never unpacked; every file is owner-only (0700 programs, 0600 data)</td>
+<td>CWE-250, CWE-276, CWE-732</td>
+</tr>
+<tr>
+<td>Code loaded through the environment</td>
+<td>The server's environment stays the scrubbed allow-list plus one fixed <code>ELECTRON_RUN_AS_NODE=1</code>; <code>NODE_OPTIONS</code> and <code>ELECTRON_*</code> from the app's environment never pass</td>
+<td>CWE-94, CWE-522</td>
+</tr>
+<tr>
+<td>Silent downloads or switches</td>
+<td>Off by default; only the person's click changes it (audited <code>electron_on</code> / <code>electron_off</code>); the extra download is named with version and size before the click that allows it</td>
+<td>NIST CM-7, AU-2</td>
+</tr>
+<tr>
+<td>Names in the hint as markup</td>
+<td>Extension names come from our own saved list and are drawn as React text</td>
+<td>CWE-79</td>
+</tr>
+<tr>
+<td>Native modules do what they want</td>
+<td>Accepted, as for Node extensions: they run with the person's rights, only in a trusted folder</td>
+<td>(accepted risk, section 5)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="how-to-use-it">How to use it</h3>
+<ol>
+<li>In the <strong>Extensions</strong> view, trust the folder in the <strong>Node extensions</strong> panel as usual.</li>
+<li>If an extension doesn't start (the panel may list it under &quot;native modules built for one runtime&quot;), tick <strong>Run
+Node extensions with Electron 43.8.3 (compatibility)</strong>.</li>
+<li>Click <strong>Download and start Node extensions</strong> (Electron is downloaded once, about 150 MB, then checked), or
+<strong>Start Node extensions</strong> if it is already there. The panel then says &quot;running for this folder with Electron&quot;.</li>
+<li>Untick the box to go back to the server's own Node; a running host is stopped and the window reloads.</li>
+</ol>
+<h3 id="limitations-and-known-risks">Limitations and known risks</h3>
+<ul>
+<li>Linux x64 and Windows x64 only, like the server. macOS has no server pin yet, so nothing is offered there.</li>
+<li>The switch applies to all Node extensions of the host (the editor connects to one server), not per extension.</li>
+<li>About 150 MB more download and about 350 MB more disk.</li>
+<li>On Linux, Electron needs the usual desktop libraries (GTK, NSS) even in Node mode; without them the host does not
+start and the panel shows &quot;the Node extension host did not start&quot;. Untick the box to use plain Node.</li>
+<li>A classic module built for another Electron (another VS Code version) still won't load.</li>
+<li>The scan is a hint: a module packed inside an archive or loaded from elsewhere isn't seen.</li>
+<li>Windows: checked in the Windows desktop app on the PC on 2026-11-22 (<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_200619Z_desktop-node-ext-electron_cc16e75/RUN.md" rel="noopener noreferrer" class="src-link">run</a>): the switch was off by default, the first start downloaded the pinned Electron 43.8.3, <code>electron.exe</code> ran both the server and the extension host, and Code Spell Checker worked.</li>
+</ul>
+<h3 id="troubleshooting">Troubleshooting</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Message or sign</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Extension host log: <code>was compiled against a different Node.js version using NODE_MODULE_VERSION 148</code></td>
+<td>Turn on Electron compatibility.</td>
+</tr>
+<tr>
+<td><code>... NODE_MODULE_VERSION 137 ...</code> with compatibility on</td>
+<td>The module was built for plain Node; turn compatibility off.</td>
+</tr>
+<tr>
+<td><code>the Node extension host download failed its check and was not used</code></td>
+<td>The Electron download didn't match its pin; try again later, and report it if it keeps failing.</td>
+</tr>
+<tr>
+<td><code>the Node extension host did not start</code> with compatibility on</td>
+<td>Missing desktop libraries on Linux; turn compatibility off.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="test-evidence-i6d">Test evidence (I6d)</h3>
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_121508Z_electron-pin_01bc30e/RUN.md" rel="noopener noreferrer" class="src-link">Pins equal our downloads and SHASUMS256.txt</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_121508Z_core_01bc30e/RUN.md" rel="noopener noreferrer" class="src-link">Core, 116 passed (7 new)</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_121522Z_ui_01bc30e/RUN.md" rel="noopener noreferrer" class="src-link">UI smoke, 118 of 118 (4 new)</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_121549Z_node-host-electron_01bc30e/RUN.md" rel="noopener noreferrer" class="src-link">Real server under Electron through the core: the abi-probe extension activates, 120 of 120</a>,</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_200619Z_desktop-node-ext-electron_cc16e75/RUN.md" rel="noopener noreferrer" class="src-link">Windows desktop app on the PC: Electron downloaded on first start, Code Spell Checker works under it</a>,
+and the <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_121624Z_node-host-electron_01bc30e/RUN.md" rel="noopener noreferrer" class="src-link">control on plain Node, where it fails as expected</a></li>
+<li>Static checks <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_121653Z_security-scan_01bc30e/RUN.md" rel="noopener noreferrer" class="src-link">failed on stale notices from the url bump</a>, then <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_121745Z_security-scan_882c782/RUN.md" rel="noopener noreferrer" class="src-link">passed</a></li>
+</ul>
+
+</article>
+<p class="page-source">This is the document <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/docs/features/node-extensions-design.md"><code>docs/features/node-extensions-design.md</code></a> of the repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/features/nexus-node-status.html"><span>Previous</span>NEXUS node status: "What this computer shares" (HX-14, HX-15)</a><a class="pager-next" href="../../reference/features/overlap-reports.html"><span>Next</span>Overlap reports (SHP-4)</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-overview">1. Overview</a></li><li class="toc-l2"><a href="#2-what-we-found">2. What we found</a></li><li class="toc-l2"><a href="#3-options">3. Options</a></li><li class="toc-l2"><a href="#4-how-option-a-works">4. How option A works</a></li><li class="toc-l2"><a href="#5-how-it-is-secure">5. How it is secure</a></li><li class="toc-l2"><a href="#6-plan-option-a">6. Plan (option A)</a></li><li class="toc-l2"><a href="#7-built-so-far-i6c-1-option-a">7. Built so far (I6c-1, option A)</a></li><li class="toc-l3"><a href="#i6c-2-editor">I6c-2 (editor)</a></li><li class="toc-l3"><a href="#i6c-3-real-pins-pc">I6c-3 (real pins, PC)</a></li><li class="toc-l3"><a href="#i6c-4-our-own-server-linux-x64-and-windows-x64-pinned">I6c-4 (our own server: Linux x64 and Windows x64 pinned)</a></li><li class="toc-l2"><a href="#8-dependencies">8. Dependencies</a></li><li class="toc-l2"><a href="#9-test-evidence">9. Test evidence</a></li><li class="toc-l2"><a href="#10-limitations-and-known-risks">10. Limitations and known risks</a></li><li class="toc-l2"><a href="#11-electron-compatibility-host-i6d">11. Electron compatibility host (I6d)</a></li><li class="toc-l3"><a href="#overview">Overview</a></li><li class="toc-l3"><a href="#how-it-works">How it works</a></li><li class="toc-l3"><a href="#how-it-is-secure">How it is secure</a></li><li class="toc-l3"><a href="#how-to-use-it">How to use it</a></li><li class="toc-l3"><a href="#limitations-and-known-risks">Limitations and known risks</a></li><li class="toc-l3"><a href="#troubleshooting">Troubleshooting</a></li><li class="toc-l3"><a href="#test-evidence-i6d">Test evidence (I6d)</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>e4ceda7</code> of 2026-12-22.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../reference/index.html">Repository documents</a><a href="../../reference/changelog.html">Changelog</a><a href="../../reference/security-log.html">Security log</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

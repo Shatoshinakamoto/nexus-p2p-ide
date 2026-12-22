@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P2P-AI IDE user guide: a screenshot tour · NEXUS P2P IDE</title>
+<meta name="description" content="Added 2026-11-17. A picture-by-picture walk through the IDE, from opening a folder to letting an agent fix your tests. For building and installing, see the README ; for how each …">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="P2P-AI IDE user guide: a screenshot tour">
+<meta property="og:description" content="Added 2026-11-17. A picture-by-picture walk through the IDE, from opening a folder to letting an agent fix your tests. For building and installing, see the README ; for how each …">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/ide-extra.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a><a href="../reference/index.html" aria-current="true">Reference</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../reference/index.html">All documents</a>
+<details class="side-group" open><summary>Project <span class="count">8</span></summary><ul><li><a href="../reference/readme.html">P2P-AI IDE</a></li><li><a href="../reference/credits.html">Credits and inspirations</a></li><li><a href="../reference/document-index.html">P2P-AI IDE documentation</a></li><li><a href="../reference/user-guide.html" aria-current="page">P2P-AI IDE user guide: a screenshot tour</a></li><li><a href="../reference/roadmap-checklist.html">P2P-AI IDE roadmap and checklist</a></li><li><a href="../reference/changelog.html">Changelog</a></li><li><a href="../reference/security-log.html">Security log</a></li><li><a href="../reference/test-history-rules.html">HistoryTest: the record of every test run</a></li></ul></details>
+<details class="side-group"><summary>Features <span class="count">60</span></summary><ul><li><a href="../reference/features/a2a-dispatch.html">A2A dispatch from the Agent workspace (plan A2A-3)</a></li><li><a href="../reference/features/account-sign-in.html">Sign in with a P2P-AI account (universal accounts, phase A3)</a></li><li><a href="../reference/features/activity-audit-chain.html">Activity audit hash chain (core::audit_chain)</a></li><li><a href="../reference/features/ade-board.html">ADE board and extension detail (hybrid IDE + ADE, batch 1)</a></li><li><a href="../reference/features/agent-commits.html">Agent commits: commit an agent's checkpoint in your own repository</a></li><li><a href="../reference/features/agent-loop-contract.html">Agent-loop contract shared with p2pai chat and the NEXUS CLI (roadmap I8f)</a></li><li><a href="../reference/features/agent-path-locks.html">Agent path locks (SHP-1)</a></li><li><a href="../reference/features/agent-tools.html">Chat tools on the open folder, with diff review (phase I3)</a></li><li><a href="../reference/features/agent-worktrees.html">Agent worktrees (SHP-3)</a></li><li><a href="../reference/features/codex-local-sandbox.html">Codex sandbox on this computer and the macOS Seatbelt sandbox (PRC-F-25: M8 and M12, ADR-039)</a></li><li><a href="../reference/features/command-risk-badges.html">Per-Command Risk Classification Badges</a></li><li><a href="../reference/features/community-panel.html">Community panel (CSH-23)</a></li><li><a href="../reference/features/container-runner.html">Local container runner: Docker or Podman (phase I5d)</a></li><li><a href="../reference/features/context-ring.html">Context ring and fit prediction in Chat (HX-13)</a></li><li><a href="../reference/features/develop-parity-contract.html">Develop parity contract: shared ids with NEXUS Develop (I8e, HX-2)</a></li><li><a href="../reference/features/distribution-profile.html">Distribution profiles (I9 / owner goal G-12)</a></li><li><a href="../reference/features/editor-shell.html">Editor shell (phase I1)</a></li><li><a href="../reference/features/embedding-contract.html">Embedding contract: the IDE inside the NEXUS desktop's IDE/ADE tab (roadmap I8h)</a></li><li><a href="../reference/features/engine-routing.html">Engine and route choice for P2P-AI gateways (roadmap I8a)</a></li><li><a href="../reference/features/explain-folder.html">Explain this folder (HX-19)</a></li><li><a href="../reference/features/extension-lockfile.html">Reproducible Extension Lockfiles</a></li><li><a href="../reference/features/extensions.html">Extensions from Open VSX (phases I6a and I6b)</a></li><li><a href="../reference/features/gateways-and-chat.html">Gateways and chat (phase I2a)</a></li><li><a href="../reference/features/gitignore-file-index.html">Gitignore-Aware Fast File Indexing</a></li><li><a href="../reference/features/ide-dev-orchestrator.html">IDE Dev-Orchestrator: sidecar, slot board, sandbox setup pages (PRC-F-23, ADR-039 M7)</a></li><li><a href="../reference/features/ide-routing-pages.html">IDE Routing pages: combos, picker, decision model, dry run (PRC-F-24, ADR-039 M9/M10 IDE side)</a></li><li><a href="../reference/features/installers.html">Installers and signed releases</a></li><li><a href="../reference/features/licence-awareness.html">Licence awareness: refusals and model-licence receipts (I8b, HX-9)</a></li><li><a href="../reference/features/local-sandbox.html">Local sandbox on this computer (phase I5c)</a></li><li><a href="../reference/features/long-runs.html">Tool lane before a mission and the long-run view (roadmap I8c, I8d)</a></li><li><a href="../reference/features/mcp-nx-tools.html">MCP tools in NEXUS Proxy (HX-17)</a></li><li><a href="../reference/features/mission-snapshot-rollback.html">One-click mission snapshot rollback (core::mission_snapshot)</a></li><li><a href="../reference/features/missions.html">Missions: Autopilot and Auto Improve from the IDE (phase I4)</a></li><li><a href="../reference/features/nexus-engine.html">NEXUS Engine on this computer</a></li><li><a href="../reference/features/nexus-node-status.html">NEXUS node status: "What this computer shares" (HX-14, HX-15)</a></li><li><a href="../reference/features/node-extensions-design.html">Node extensions (phase I6c): design</a></li><li><a href="../reference/features/overlap-reports.html">Overlap reports (SHP-4)</a></li><li><a href="../reference/features/per-hunk-accept-undo.html">Per-hunk edit acceptance &amp; undo-after-accept (core::edit_hunks)</a></li><li><a href="../reference/features/precommit-secret-scan.html">Pre-Commit Secret &amp; Key Redaction Check</a></li><li><a href="../reference/features/public-gateways.html">Public gateway list (phase I2b)</a></li><li><a href="../reference/features/repository-memory.html">Repository memory: notes shared by all worktrees (SHP-5)</a></li><li><a href="../reference/features/review-notes.html">Review notes into one prompt (SHP-6)</a></li><li><a href="../reference/features/rewind-and-fork.html">Rewind and fork (SHP-9)</a></li><li><a href="../reference/features/run-and-test.html">Run and test, and runs the assistant asks for (phase I5b)</a></li><li><a href="../reference/features/settings-export.html">Move settings: export, import and share codes (HX-16)</a></li><li><a href="../reference/features/signed-execution-receipts.html">Signed Execution Receipt Archival</a></li><li><a href="../reference/features/site-roadmap-page.html">Roadmap page of the documentation site</a></li><li><a href="../reference/features/site-visual-flows.html">Visuals page of the documentation site</a></li><li><a href="../reference/features/slsa-provenance-sbom.html">SLSA Provenance and SBOM</a></li><li><a href="../reference/features/source-control.html">Source Control view (phase I5a)</a></li><li><a href="../reference/features/startup-integrity-check.html">Zero-Trust Startup Integrity Self-Check</a></li><li><a href="../reference/features/supply-chain-cve-gate.html">Supply-chain &amp; CVE diff gate (core::supply_chain_gate)</a></li><li><a href="../reference/features/symbol-outline.html">Symbol Outline (lexical)</a></li><li><a href="../reference/features/tandemforge-engine.html">TandemForge on this computer as a model engine (phase I7)</a></li><li><a href="../reference/features/task-budgets.html">Task budgets with one root ledger (SHP-14)</a></li><li><a href="../reference/features/test-rail.html">Test rail (SHP-8)</a></li><li><a href="../reference/features/transcript-secret-redactor.html">Transcript secret &amp; API-key redactor (core::secret_redactor)</a></li><li><a href="../reference/features/turn-checkpoints.html">Turn checkpoints (SHP-2)</a></li><li><a href="../reference/features/vscode-extension.html">P2P-AI extension for VS Code and VSCodium (side track X)</a></li><li><a href="../reference/features/workspace-lease.html">Per-Workspace Lock &amp; Multi-Window Lease</a></li></ul></details>
+<details class="side-group"><summary>Commands <span class="count">18</span></summary><ul><li><a href="../reference/commands/app-scripts.html">App scripts (app/package.json)</a></li><li><a href="../reference/commands/build-node-host.html">scripts/build_node_host.py - build the Node extension host server</a></li><li><a href="../reference/commands/docs-screenshots.html">Documentation screenshots: app/tests/docs-shots.mjs</a></li><li><a href="../reference/commands/electron-host-e2e.html">app/tests/electron-host-e2e.sh</a></li><li><a href="../reference/commands/history-test.html">scripts/history_test.py - record and check test runs in HistoryTest/</a></li><li><a href="../reference/commands/live-accounts-e2e.html">scripts/live_accounts_e2e.mjs: live check of "Sign in with a P2P-AI account"</a></li><li><a href="../reference/commands/live-gateway-e2e.html">scripts/live_gateway_e2e.py: live check of missions and runs against a real gateway</a></li><li><a href="../reference/commands/live-nexus-e2e.html">scripts/live_nexus_e2e.py: live check against real NEXUS Proxy and NEXUS Runtime</a></li><li><a href="../reference/commands/local-containers.html">cargo run --example local_containers: live check of the container runner, and the engine commands it uses</a></li><li><a href="../reference/commands/local-toolchains.html">cargo run --example local_toolchains: live check of real toolchains in the local sandbox</a></li><li><a href="../reference/commands/mend-conflicts.html">scripts/mend_conflicts.py - mend merge conflicts in the project logs</a></li><li><a href="../reference/commands/nexus-sbom.html">nexus-sbom command</a></li><li><a href="../reference/commands/npm-audit-gate.html">scripts/npm_audit_gate.py and app/npm-audit-exceptions.json: the npm audit gate</a></li><li><a href="../reference/commands/settings-share-checks.html">Gateway, runtime and proxy check scripts (HX-16, HX-9, HX-13, HX-17)</a></li><li><a href="../reference/commands/site-check-ecosystem.html">site/tools/check-ecosystem.mjs: check the links between the NEXUS sites</a></li><li><a href="../reference/commands/site-check-flows.html">site/tools/check-flows.mjs</a></li><li><a href="../reference/commands/universal-roadmap-inventory.html">scripts/universal_roadmap_inventory.py: universal roadmap census</a></li><li><a href="../reference/commands/vscode-extension.html">vscode-extension/ npm scripts</a></li></ul></details>
+<details class="side-group"><summary>Configuration <span class="count">5</span></summary><ul><li><a href="../reference/configuration/community-publish.html">community-publish.json - the program the Publish tab uses</a></li><li><a href="../reference/configuration/release-signing.html">Release signing configuration</a></li><li><a href="../reference/configuration/site-live-workflow.html">.github/workflows/site-live.yml: publish the site only when it changed</a></li><li><a href="../reference/configuration/site-vercel.html">site/vercel.json: how the public site is deployed and which headers it sends</a></li><li><a href="../reference/configuration/tauri-conf.html">app/src-tauri/tauri.conf.json and capabilities/default.json</a></li></ul></details>
+<details class="side-group"><summary>Files and formats <span class="count">11</span></summary><ul><li><a href="../reference/files/advisory-db.html">Advisory database (supply-chain CVE gate)</a></li><li><a href="../reference/files/app-data.html">The IDE's own data files (app data folder)</a></li><li><a href="../reference/files/app-icons.html">App icons (app/src-tauri/icons/)</a></li><li><a href="../reference/files/discovery-vectors.html">Shared advert vectors (core/tests/vectors/discovery-vectors.json)</a></li><li><a href="../reference/files/ide-profile-v1.html">Distribution profile format p2p-ide-profile/v1</a></li><li><a href="../reference/files/ide-settings-v1.html">IDE settings file p2p-ide-settings/v1</a></li><li><a href="../reference/files/jschardet-stub.html">app/stubs/jschardet/ — stand-in for an unused LGPL library</a></li><li><a href="../reference/files/npm-audit-exceptions.html">app/npm-audit-exceptions.json</a></li><li><a href="../reference/files/site-ecosystem.html">site/tools/ecosystem.json: the list of public NEXUS sites</a></li><li><a href="../reference/files/site-visual-flows.html">Flow files of the Visuals page</a></li><li><a href="../reference/files/third-party-notices.html">app/src-tauri/THIRD-PARTY-NOTICES.txt</a></li></ul></details>
+<details class="side-group"><summary>Plans <span class="count">7</span></summary><ul><li><a href="../reference/roadmap/hybrid-ide-ade-plan.html">Hybrid IDE + ADE plan (HX ids)</a></li><li><a href="../reference/roadmap/sheprd-concepts-plan.html">Sheprd concepts for NEXUS, P2P-AI-IDE and TandemForge (SHP ids)</a></li><li><a href="../reference/roadmap/community-sharing-hub.html">Community sharing hub: IDE side (CSH rows)</a></li><li><a href="../reference/roadmap/network-benchmark-scoring.html">Network benchmark scoring: IDE side (NBS rows)</a></li><li><a href="../reference/roadmap/ltx-concepts-plan.html">LTX Desktop and Lightricks concepts for NEXUS, P2P-AI-IDE and TandemForge (LTX ids)</a></li><li><a href="../reference/roadmap/focusqueue-kairos-concepts-plan.html">FocusQueue and Kairos-IDE concepts for NEXUS, P2P-AI-IDE and TandemForge (FQK ids)</a></li><li><a href="../reference/roadmap/omasheet-concepts.html">Omasheet concepts: rows for nexus-p2p-ide (OMS plan)</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../reference/index.html">Reference</a><span class="sep">/</span><span>Project</span></p>
+<article class="content prose">
+<h1 id="p2p-ai-ide-user-guide-a-screenshot-tour">P2P-AI IDE user guide: a screenshot tour</h1>
+<p><strong>Added 2026-11-17.</strong> A picture-by-picture walk through the IDE, from opening a folder to letting an agent fix your
+tests. For building and installing, see the <a href="readme.html">README</a>; for how each feature is protected, see the
+pages in <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/tree/main/docs/features" rel="noopener noreferrer" class="src-link">features/</a>.</p>
+<blockquote>
+<p><strong>About these pictures.</strong> They were taken from the real IDE interface with a small sample project (&quot;shop-api&quot;) and a
+sample gateway (<code>gateway.example.org</code>, a made-up address). Your screens show your own files and gateways. The
+script that takes them is <a href="commands/docs-screenshots.html">described here</a>.</p>
+</blockquote>
+<h2 id="contents">Contents</h2>
+<ol>
+<li><a href="#1-the-window-at-a-glance">The window at a glance</a></li>
+<li><a href="#2-open-a-folder-and-edit">Open a folder and edit</a></li>
+<li><a href="#3-search">Search</a></li>
+<li><a href="#4-source-control">Source control</a></li>
+<li><a href="#5-connect-to-a-gateway">Connect to a gateway</a></li>
+<li><a href="#6-chat-with-the-agent">Chat with the agent</a></li>
+<li><a href="#7-review-a-proposed-change">Review a proposed change</a></li>
+<li><a href="#8-missions-autopilot-and-auto-improve">Missions: Autopilot and Auto Improve</a></li>
+<li><a href="#9-run-and-test">Run and test</a></li>
+<li><a href="#10-let-the-agent-run-tests-with-your-approval">Let the agent run tests, with your approval</a></li>
+<li><a href="#11-how-it-keeps-your-code-safe">How it keeps your code safe</a></li>
+</ol>
+<h2 id="1-the-window-at-a-glance">1. The window at a glance</h2>
+<p>If you have used VS Code, you will feel at home:</p>
+<ul>
+<li><strong>Activity bar</strong> (the icons on the far left), top to bottom: Explorer, Search, Source control, Run and test, Agent
+chat, Missions, Gateways, Extensions (themes, grammars, snippets, web extensions and Node extensions from Open VSX; see
+<a href="features/extensions.html">features/extensions.md</a>). Node extensions run after you trust the folder in the
+<strong>Node extensions</strong> panel and start the Node extension host (downloaded once, about 90 MB; optional
+Electron compatibility host in I6d on Windows x64 and Linux x64 — macOS &amp; Linux arm64 hosts wait for a builder; see
+<a href="features/node-extensions-design.html">features/node-extensions-design.md</a>).</li>
+<li><strong>Side panel</strong> next to it shows the view you picked.</li>
+<li><strong>Editor</strong> in the middle, with tabs.</li>
+<li><strong>Status bar</strong> at the bottom: the active gateway, where tools run (Tools: Local), the latest message, the
+<strong>Autopilot</strong> and <strong>Auto Improve</strong> switches, the cursor position and the file's language.</li>
+</ul>
+<p>When no folder is open, the Explorer offers <strong>Open folder</strong>:</p>
+<p><img src="../screenshots/welcome.png" alt="The IDE with no folder open" loading="lazy" decoding="async"></p>
+<h2 id="2-open-a-folder-and-edit">2. Open a folder and edit</h2>
+<ol>
+<li>Press <strong>Open folder</strong> (top right, or in the Explorer) and pick your project.</li>
+<li>Click a file in the Explorer to open it in a tab. Folders open and close with a click.</li>
+<li>Edit as usual: multi-cursor (Shift+Alt+Down on Linux, Ctrl+Alt+Down on Windows), find, undo. A dot on the tab
+means unsaved changes.</li>
+<li>Press <strong>Ctrl+S</strong> to save. If someone (or another program) changed the file on disk since you opened it, the IDE
+does not overwrite it: a banner offers <strong>Reload from disk</strong> instead.</li>
+</ol>
+<p><img src="../screenshots/editor.png" alt="Editing a file" loading="lazy" decoding="async"></p>
+<h2 id="3-search">3. Search</h2>
+<p>Click the magnifier, type a word and press <strong>Enter</strong>. Results are grouped by file with the line number; click one to
+open the file at that line. Search is plain text (no patterns), so any word works as typed.</p>
+<p><img src="../screenshots/search.png" alt="Search across the folder" loading="lazy" decoding="async"></p>
+<h2 id="4-source-control">4. Source control</h2>
+<p>The branch icon opens <strong>Source control</strong>, which uses the git already installed on your computer:</p>
+<ul>
+<li><strong>Changes</strong> lists modified and new files; <strong>+</strong> stages one, <strong>Stage all</strong> stages everything.</li>
+<li><strong>Staged</strong> lists what goes into the next commit; click a file to see its diff.</li>
+<li>Type a <strong>commit message</strong> and press <strong>Commit</strong>. Commits stay on your computer.</li>
+<li><strong>From the agent</strong>: when a gateway proposes a checkpoint commit in <code>local</code> mode, review its message and diff, then press <strong>Commit</strong> (using your own git identity) or <strong>Reject</strong>.</li>
+<li><strong>History</strong> shows the latest commits.</li>
+</ul>
+<p>For safety, the IDE turns off the repository's own hooks and programs (filters, signing) when it runs git. If a
+repository asks git to run such programs, the view explains that it is off for that repository.</p>
+<p><img src="../screenshots/source-control.png" alt="Source control" loading="lazy" decoding="async"></p>
+<h2 id="5-connect-to-a-gateway">5. Connect to a gateway</h2>
+<p>The agent's models run on a P2P-AI <strong>gateway</strong>. Open the <strong>Gateways</strong> view (the network icon):</p>
+<ol>
+<li><strong>Add gateway</strong>: give it a name, its address (<code>https://...</code>) and your key, then <strong>Add by address</strong>. The key goes
+into your operating system's keychain and is never shown again (&quot;key in keychain&quot;).</li>
+<li><strong>Check</strong> tests the connection and lists its models (for example &quot;12 ms, 2 models&quot;).</li>
+<li><strong>Public gateways</strong>: add a directory address and press <strong>Refresh list</strong> to see gateways that welcome new users.
+Each one is checked against its signature, and the list shows its region, models, latency, how to sign up, and
+whether it keeps prompts. <strong>Add</strong> saves it.</li>
+<li><strong>TandemForge on this computer</strong>: if you run TandemForge, it can lend the IDE its local models. In TandemForge
+open Settings, Connected apps, and press <strong>Connect</strong>; copy the code it shows once. Here press <strong>Pair with
+TandemForge</strong> and paste it. Nothing leaves your computer.</li>
+<li><strong>NEXUS Engine on this computer</strong>: if you run <strong>NEXUS Proxy</strong> (<code>127.0.0.1:11435</code>, Agent chat + Context Packer +
+Data Airlock) or <strong>NEXUS Runtime</strong> (<code>127.0.0.1:11436</code>, native <code>.nexus</code> chat), the <strong>NEXUS Engine</strong> panel detects
+them automatically (including custom ports from <code>~/.nexus-studio/studio-settings.json</code> or a manual <code>127.0.0.1</code>
+port) and connects without an API key. Note that NEXUS Runtime is chat-only; use NEXUS Proxy for Agent tools.</li>
+<li><strong>P2P-AI accounts</strong>: under <strong>P2P-AI accounts</strong>, sign in with your account service in your browser once (change any
+one-time password when asked), then press <strong>Use account</strong> on a gateway and enter the gateway's account id so
+short-lived 5-minute tokens are fetched automatically instead of storing a static key.</li>
+</ol>
+<p><img src="../screenshots/gateways.png" alt="Gateways and the public list" loading="lazy" decoding="async"></p>
+<h2 id="6-chat-with-the-agent">6. Chat with the agent</h2>
+<p>Open <strong>Agent chat</strong> (the speech bubble). Pick a model, type your question, and press <strong>Ctrl+Enter</strong>.</p>
+<ul>
+<li>With <strong>Tools</strong> on, the assistant may look at your project: each step it takes (read a file, search) is shown as a
+small line in the chat, so you always see what it looked at.</li>
+<li>It never writes files itself. Any edit it suggests lands in <strong>Changes to review</strong> at the bottom of the panel.</li>
+<li>The clock button opens your <strong>chat history</strong>, which you can search; <strong>+</strong> starts a new chat.</li>
+<li><strong>Repository memory</strong> (in Agent workspace) keeps Markdown notes about the repository, shared by all its worktrees. If
+you tick the box there, the assistant gets the notes that fit your message, marked as notes; it can propose a note, and
+you accept or reject it. See <a href="features/repository-memory.html">features/repository-memory.md</a>.</li>
+<li><strong>Rewind</strong> on one of your prompts cuts the chat back to before it; files change only if you tick the box and type
+<code>rewind files</code>. <strong>Fork</strong> on an answer starts a new agent worktree with an excerpt you review first. See
+<a href="features/rewind-and-fork.html">features/rewind-and-fork.md</a>.</li>
+<li>When you open another folder (or a fork), a message you had typed but not sent is not taken along. A bar above the
+message box keeps it for you: <strong>Put it in the message box</strong> or <strong>Discard</strong>.</li>
+</ul>
+<p><img src="../screenshots/agent-chat.png" alt="Agent chat with a proposed change" loading="lazy" decoding="async"></p>
+<h2 id="7-review-a-proposed-change">7. Review a proposed change</h2>
+<p>Click the eye icon next to a file in <strong>Changes to review</strong>. The left side is the file on disk, the right side the
+proposed version (not written yet). Then:</p>
+<ul>
+<li><strong>Accept and save</strong> writes it. An open tab of that file reloads.</li>
+<li><strong>Reject</strong> drops it. Nothing is written.</li>
+</ul>
+<p>You can also accept (tick) or reject (cross) straight from the list.</p>
+<p><img src="../screenshots/review-change.png" alt="Reviewing a change side by side" loading="lazy" decoding="async"></p>
+<h2 id="8-missions-autopilot-and-auto-improve">8. Missions: Autopilot and Auto Improve</h2>
+<p>For a bigger goal, hand the work to the network as a <strong>mission</strong>. Open <strong>Missions</strong> (the rocket):</p>
+<ol>
+<li><strong>Create project and link</strong> makes a project on your gateway for this folder, and <strong>Send folder to the project</strong>
+uploads a copy. Files that may hold secrets, such as <code>.env</code>, stay on your computer.</li>
+<li>Turn on the <strong>Autopilot</strong> switch for this project.</li>
+<li>Write the <strong>goal</strong> (for example &quot;add a test for the timeout setting and make every test pass&quot;), pick a model and the
+checks that must pass (such as <code>pytest</code>), then <strong>Start Autopilot</strong>.</li>
+<li>The mission shows its cycle, tokens, checks and tasks. When it wants to write a file, it waits: press <strong>Review
+approval</strong> to see exactly what it wants to write, then approve or deny. <strong>Pause</strong> and <strong>Stop</strong> are always there.</li>
+<li><strong>Auto Improve ideas</strong> lists suggestions (for example &quot;Add CI&quot;) that you can accept or dismiss.</li>
+<li>When work comes back, <strong>Collect changes</strong> and <strong>Review changes</strong> bring it into the same review as chat edits.</li>
+</ol>
+<p><img src="../screenshots/missions.png" alt="Missions" loading="lazy" decoding="async"></p>
+<h2 id="9-run-and-test">9. Run and test</h2>
+<p>The flask icon opens <strong>Run and test</strong>. Choose <strong>where</strong> to run:</p>
+<ul>
+<li><strong>Gateway sandbox</strong>: on a node of the linked project, with no network; changes are not kept.</li>
+<li><strong>Local sandbox</strong> on this computer (Linux and Windows), with no network and only the copy of your folder.</li>
+<li><strong>Local container</strong>, Docker or Podman, using pinned Red Hat UBI images (Python, Node.js, Go, Rust).</li>
+</ul>
+<p>Then pick <strong>Tests</strong> (choose the framework, such as pytest) or <strong>Command</strong> (a program and its arguments, never a shell
+line), and press <strong>Run</strong>. The result shows the exit code, tests passed and failed, the failing test names, and the
+output and errors.</p>
+<p><img src="../screenshots/run-and-test.png" alt="Run and test" loading="lazy" decoding="async"></p>
+<h2 id="10-let-the-agent-run-tests-with-your-approval">10. Let the agent run tests, with your approval</h2>
+<p>In Agent chat, turn on <strong>Runs</strong> next to Tools. When the assistant wants to run something, a yellow card shows the
+exact command and where it will run. Nothing happens until you press <strong>Allow run</strong>; <strong>Decline</strong> tells the assistant no.</p>
+<p><img src="../screenshots/run-approval.png" alt="The run approval card" loading="lazy" decoding="async"></p>
+<h2 id="11-how-it-keeps-your-code-safe">11. How it keeps your code safe</h2>
+<ul>
+<li><strong>You approve every write and every run.</strong> Chat edits, mission writes and test runs all wait for you.</li>
+<li><strong>Runs are sandboxed</strong> with no network, on a copy of your folder.</li>
+<li><strong>Keys stay in your OS keychain</strong> and never go back to the window.</li>
+<li><strong>The agent can only see the open folder</strong>: paths outside it, and files that may hold secrets, are refused.</li>
+<li><strong>Text from models is shown as text</strong>, never run as code, under a strict Content-Security-Policy.</li>
+</ul>
+<p>Each feature page in <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/tree/main/docs/features" rel="noopener noreferrer" class="src-link">features/</a> lists its threats, controls and standards. Following them does not by
+itself make an installation compliant with any framework; that needs an assessment.</p>
+<h2 id="retaking-the-screenshots">Retaking the screenshots</h2>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">cd app
+npm ci --ignore-scripts &amp;&amp; npm run build
+node tests/docs-shots.mjs            # writes docs/images/*.png</code></pre></div>
+<p>Details: <a href="commands/docs-screenshots.html">commands/docs-screenshots.md</a>. Test evidence for the current pictures:
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_225231Z_docs-shots_64acea3/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest run</a>.</p>
+
+</article>
+<p class="page-source">This is the document <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/docs/user-guide.md"><code>docs/user-guide.md</code></a> of the repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../reference/document-index.html"><span>Previous</span>P2P-AI IDE documentation</a><a class="pager-next" href="../reference/roadmap-checklist.html"><span>Next</span>P2P-AI IDE roadmap and checklist</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#contents">Contents</a></li><li class="toc-l2"><a href="#1-the-window-at-a-glance">1. The window at a glance</a></li><li class="toc-l2"><a href="#2-open-a-folder-and-edit">2. Open a folder and edit</a></li><li class="toc-l2"><a href="#3-search">3. Search</a></li><li class="toc-l2"><a href="#4-source-control">4. Source control</a></li><li class="toc-l2"><a href="#5-connect-to-a-gateway">5. Connect to a gateway</a></li><li class="toc-l2"><a href="#6-chat-with-the-agent">6. Chat with the agent</a></li><li class="toc-l2"><a href="#7-review-a-proposed-change">7. Review a proposed change</a></li><li class="toc-l2"><a href="#8-missions-autopilot-and-auto-improve">8. Missions: Autopilot and Auto Improve</a></li><li class="toc-l2"><a href="#9-run-and-test">9. Run and test</a></li><li class="toc-l2"><a href="#10-let-the-agent-run-tests-with-your-approval">10. Let the agent run tests, with your approval</a></li><li class="toc-l2"><a href="#11-how-it-keeps-your-code-safe">11. How it keeps your code safe</a></li><li class="toc-l2"><a href="#retaking-the-screenshots">Retaking the screenshots</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>e4ceda7</code> of 2026-12-22.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

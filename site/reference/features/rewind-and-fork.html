@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rewind and fork (SHP-9) · NEXUS P2P IDE</title>
+<meta name="description" content="Plan: roadmap/SHEPRD-CONCEPTS-PLAN.md row SHP-9 (IDE half). Code: core/src/rewind_fork.rs , the checkpoint link in core/src/agent_turn.rs ( TurnCheckpoint ), core/src/checkpoints…">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Rewind and fork (SHP-9)">
+<meta property="og:description" content="Plan: roadmap/SHEPRD-CONCEPTS-PLAN.md row SHP-9 (IDE half). Code: core/src/rewind_fork.rs , the checkpoint link in core/src/agent_turn.rs ( TurnCheckpoint ), core/src/checkpoints…">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/ide-extra.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../../reference/index.html">All documents</a>
+<details class="side-group"><summary>Project <span class="count">8</span></summary><ul><li><a href="../../reference/readme.html">P2P-AI IDE</a></li><li><a href="../../reference/credits.html">Credits and inspirations</a></li><li><a href="../../reference/document-index.html">P2P-AI IDE documentation</a></li><li><a href="../../reference/user-guide.html">P2P-AI IDE user guide: a screenshot tour</a></li><li><a href="../../reference/roadmap-checklist.html">P2P-AI IDE roadmap and checklist</a></li><li><a href="../../reference/changelog.html">Changelog</a></li><li><a href="../../reference/security-log.html">Security log</a></li><li><a href="../../reference/test-history-rules.html">HistoryTest: the record of every test run</a></li></ul></details>
+<details class="side-group" open><summary>Features <span class="count">60</span></summary><ul><li><a href="../../reference/features/a2a-dispatch.html">A2A dispatch from the Agent workspace (plan A2A-3)</a></li><li><a href="../../reference/features/account-sign-in.html">Sign in with a P2P-AI account (universal accounts, phase A3)</a></li><li><a href="../../reference/features/activity-audit-chain.html">Activity audit hash chain (core::audit_chain)</a></li><li><a href="../../reference/features/ade-board.html">ADE board and extension detail (hybrid IDE + ADE, batch 1)</a></li><li><a href="../../reference/features/agent-commits.html">Agent commits: commit an agent's checkpoint in your own repository</a></li><li><a href="../../reference/features/agent-loop-contract.html">Agent-loop contract shared with p2pai chat and the NEXUS CLI (roadmap I8f)</a></li><li><a href="../../reference/features/agent-path-locks.html">Agent path locks (SHP-1)</a></li><li><a href="../../reference/features/agent-tools.html">Chat tools on the open folder, with diff review (phase I3)</a></li><li><a href="../../reference/features/agent-worktrees.html">Agent worktrees (SHP-3)</a></li><li><a href="../../reference/features/codex-local-sandbox.html">Codex sandbox on this computer and the macOS Seatbelt sandbox (PRC-F-25: M8 and M12, ADR-039)</a></li><li><a href="../../reference/features/command-risk-badges.html">Per-Command Risk Classification Badges</a></li><li><a href="../../reference/features/community-panel.html">Community panel (CSH-23)</a></li><li><a href="../../reference/features/container-runner.html">Local container runner: Docker or Podman (phase I5d)</a></li><li><a href="../../reference/features/context-ring.html">Context ring and fit prediction in Chat (HX-13)</a></li><li><a href="../../reference/features/develop-parity-contract.html">Develop parity contract: shared ids with NEXUS Develop (I8e, HX-2)</a></li><li><a href="../../reference/features/distribution-profile.html">Distribution profiles (I9 / owner goal G-12)</a></li><li><a href="../../reference/features/editor-shell.html">Editor shell (phase I1)</a></li><li><a href="../../reference/features/embedding-contract.html">Embedding contract: the IDE inside the NEXUS desktop's IDE/ADE tab (roadmap I8h)</a></li><li><a href="../../reference/features/engine-routing.html">Engine and route choice for P2P-AI gateways (roadmap I8a)</a></li><li><a href="../../reference/features/explain-folder.html">Explain this folder (HX-19)</a></li><li><a href="../../reference/features/extension-lockfile.html">Reproducible Extension Lockfiles</a></li><li><a href="../../reference/features/extensions.html">Extensions from Open VSX (phases I6a and I6b)</a></li><li><a href="../../reference/features/gateways-and-chat.html">Gateways and chat (phase I2a)</a></li><li><a href="../../reference/features/gitignore-file-index.html">Gitignore-Aware Fast File Indexing</a></li><li><a href="../../reference/features/ide-dev-orchestrator.html">IDE Dev-Orchestrator: sidecar, slot board, sandbox setup pages (PRC-F-23, ADR-039 M7)</a></li><li><a href="../../reference/features/ide-routing-pages.html">IDE Routing pages: combos, picker, decision model, dry run (PRC-F-24, ADR-039 M9/M10 IDE side)</a></li><li><a href="../../reference/features/installers.html">Installers and signed releases</a></li><li><a href="../../reference/features/licence-awareness.html">Licence awareness: refusals and model-licence receipts (I8b, HX-9)</a></li><li><a href="../../reference/features/local-sandbox.html">Local sandbox on this computer (phase I5c)</a></li><li><a href="../../reference/features/long-runs.html">Tool lane before a mission and the long-run view (roadmap I8c, I8d)</a></li><li><a href="../../reference/features/mcp-nx-tools.html">MCP tools in NEXUS Proxy (HX-17)</a></li><li><a href="../../reference/features/mission-snapshot-rollback.html">One-click mission snapshot rollback (core::mission_snapshot)</a></li><li><a href="../../reference/features/missions.html">Missions: Autopilot and Auto Improve from the IDE (phase I4)</a></li><li><a href="../../reference/features/nexus-engine.html">NEXUS Engine on this computer</a></li><li><a href="../../reference/features/nexus-node-status.html">NEXUS node status: "What this computer shares" (HX-14, HX-15)</a></li><li><a href="../../reference/features/node-extensions-design.html">Node extensions (phase I6c): design</a></li><li><a href="../../reference/features/overlap-reports.html">Overlap reports (SHP-4)</a></li><li><a href="../../reference/features/per-hunk-accept-undo.html">Per-hunk edit acceptance &amp; undo-after-accept (core::edit_hunks)</a></li><li><a href="../../reference/features/precommit-secret-scan.html">Pre-Commit Secret &amp; Key Redaction Check</a></li><li><a href="../../reference/features/public-gateways.html">Public gateway list (phase I2b)</a></li><li><a href="../../reference/features/repository-memory.html">Repository memory: notes shared by all worktrees (SHP-5)</a></li><li><a href="../../reference/features/review-notes.html">Review notes into one prompt (SHP-6)</a></li><li><a href="../../reference/features/rewind-and-fork.html" aria-current="page">Rewind and fork (SHP-9)</a></li><li><a href="../../reference/features/run-and-test.html">Run and test, and runs the assistant asks for (phase I5b)</a></li><li><a href="../../reference/features/settings-export.html">Move settings: export, import and share codes (HX-16)</a></li><li><a href="../../reference/features/signed-execution-receipts.html">Signed Execution Receipt Archival</a></li><li><a href="../../reference/features/site-roadmap-page.html">Roadmap page of the documentation site</a></li><li><a href="../../reference/features/site-visual-flows.html">Visuals page of the documentation site</a></li><li><a href="../../reference/features/slsa-provenance-sbom.html">SLSA Provenance and SBOM</a></li><li><a href="../../reference/features/source-control.html">Source Control view (phase I5a)</a></li><li><a href="../../reference/features/startup-integrity-check.html">Zero-Trust Startup Integrity Self-Check</a></li><li><a href="../../reference/features/supply-chain-cve-gate.html">Supply-chain &amp; CVE diff gate (core::supply_chain_gate)</a></li><li><a href="../../reference/features/symbol-outline.html">Symbol Outline (lexical)</a></li><li><a href="../../reference/features/tandemforge-engine.html">TandemForge on this computer as a model engine (phase I7)</a></li><li><a href="../../reference/features/task-budgets.html">Task budgets with one root ledger (SHP-14)</a></li><li><a href="../../reference/features/test-rail.html">Test rail (SHP-8)</a></li><li><a href="../../reference/features/transcript-secret-redactor.html">Transcript secret &amp; API-key redactor (core::secret_redactor)</a></li><li><a href="../../reference/features/turn-checkpoints.html">Turn checkpoints (SHP-2)</a></li><li><a href="../../reference/features/vscode-extension.html">P2P-AI extension for VS Code and VSCodium (side track X)</a></li><li><a href="../../reference/features/workspace-lease.html">Per-Workspace Lock &amp; Multi-Window Lease</a></li></ul></details>
+<details class="side-group"><summary>Commands <span class="count">18</span></summary><ul><li><a href="../../reference/commands/app-scripts.html">App scripts (app/package.json)</a></li><li><a href="../../reference/commands/build-node-host.html">scripts/build_node_host.py - build the Node extension host server</a></li><li><a href="../../reference/commands/docs-screenshots.html">Documentation screenshots: app/tests/docs-shots.mjs</a></li><li><a href="../../reference/commands/electron-host-e2e.html">app/tests/electron-host-e2e.sh</a></li><li><a href="../../reference/commands/history-test.html">scripts/history_test.py - record and check test runs in HistoryTest/</a></li><li><a href="../../reference/commands/live-accounts-e2e.html">scripts/live_accounts_e2e.mjs: live check of "Sign in with a P2P-AI account"</a></li><li><a href="../../reference/commands/live-gateway-e2e.html">scripts/live_gateway_e2e.py: live check of missions and runs against a real gateway</a></li><li><a href="../../reference/commands/live-nexus-e2e.html">scripts/live_nexus_e2e.py: live check against real NEXUS Proxy and NEXUS Runtime</a></li><li><a href="../../reference/commands/local-containers.html">cargo run --example local_containers: live check of the container runner, and the engine commands it uses</a></li><li><a href="../../reference/commands/local-toolchains.html">cargo run --example local_toolchains: live check of real toolchains in the local sandbox</a></li><li><a href="../../reference/commands/mend-conflicts.html">scripts/mend_conflicts.py - mend merge conflicts in the project logs</a></li><li><a href="../../reference/commands/nexus-sbom.html">nexus-sbom command</a></li><li><a href="../../reference/commands/npm-audit-gate.html">scripts/npm_audit_gate.py and app/npm-audit-exceptions.json: the npm audit gate</a></li><li><a href="../../reference/commands/settings-share-checks.html">Gateway, runtime and proxy check scripts (HX-16, HX-9, HX-13, HX-17)</a></li><li><a href="../../reference/commands/site-check-ecosystem.html">site/tools/check-ecosystem.mjs: check the links between the NEXUS sites</a></li><li><a href="../../reference/commands/site-check-flows.html">site/tools/check-flows.mjs</a></li><li><a href="../../reference/commands/universal-roadmap-inventory.html">scripts/universal_roadmap_inventory.py: universal roadmap census</a></li><li><a href="../../reference/commands/vscode-extension.html">vscode-extension/ npm scripts</a></li></ul></details>
+<details class="side-group"><summary>Configuration <span class="count">5</span></summary><ul><li><a href="../../reference/configuration/community-publish.html">community-publish.json - the program the Publish tab uses</a></li><li><a href="../../reference/configuration/release-signing.html">Release signing configuration</a></li><li><a href="../../reference/configuration/site-live-workflow.html">.github/workflows/site-live.yml: publish the site only when it changed</a></li><li><a href="../../reference/configuration/site-vercel.html">site/vercel.json: how the public site is deployed and which headers it sends</a></li><li><a href="../../reference/configuration/tauri-conf.html">app/src-tauri/tauri.conf.json and capabilities/default.json</a></li></ul></details>
+<details class="side-group"><summary>Files and formats <span class="count">11</span></summary><ul><li><a href="../../reference/files/advisory-db.html">Advisory database (supply-chain CVE gate)</a></li><li><a href="../../reference/files/app-data.html">The IDE's own data files (app data folder)</a></li><li><a href="../../reference/files/app-icons.html">App icons (app/src-tauri/icons/)</a></li><li><a href="../../reference/files/discovery-vectors.html">Shared advert vectors (core/tests/vectors/discovery-vectors.json)</a></li><li><a href="../../reference/files/ide-profile-v1.html">Distribution profile format p2p-ide-profile/v1</a></li><li><a href="../../reference/files/ide-settings-v1.html">IDE settings file p2p-ide-settings/v1</a></li><li><a href="../../reference/files/jschardet-stub.html">app/stubs/jschardet/ — stand-in for an unused LGPL library</a></li><li><a href="../../reference/files/npm-audit-exceptions.html">app/npm-audit-exceptions.json</a></li><li><a href="../../reference/files/site-ecosystem.html">site/tools/ecosystem.json: the list of public NEXUS sites</a></li><li><a href="../../reference/files/site-visual-flows.html">Flow files of the Visuals page</a></li><li><a href="../../reference/files/third-party-notices.html">app/src-tauri/THIRD-PARTY-NOTICES.txt</a></li></ul></details>
+<details class="side-group"><summary>Plans <span class="count">7</span></summary><ul><li><a href="../../reference/roadmap/hybrid-ide-ade-plan.html">Hybrid IDE + ADE plan (HX ids)</a></li><li><a href="../../reference/roadmap/sheprd-concepts-plan.html">Sheprd concepts for NEXUS, P2P-AI-IDE and TandemForge (SHP ids)</a></li><li><a href="../../reference/roadmap/community-sharing-hub.html">Community sharing hub: IDE side (CSH rows)</a></li><li><a href="../../reference/roadmap/network-benchmark-scoring.html">Network benchmark scoring: IDE side (NBS rows)</a></li><li><a href="../../reference/roadmap/ltx-concepts-plan.html">LTX Desktop and Lightricks concepts for NEXUS, P2P-AI-IDE and TandemForge (LTX ids)</a></li><li><a href="../../reference/roadmap/focusqueue-kairos-concepts-plan.html">FocusQueue and Kairos-IDE concepts for NEXUS, P2P-AI-IDE and TandemForge (FQK ids)</a></li><li><a href="../../reference/roadmap/omasheet-concepts.html">Omasheet concepts: rows for nexus-p2p-ide (OMS plan)</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><span>Features</span></p>
+<article class="content prose">
+<h1 id="rewind-and-fork-shp-9">Rewind and fork (SHP-9)</h1>
+<p>Plan: <a href="../roadmap/sheprd-concepts-plan.html">roadmap/SHEPRD-CONCEPTS-PLAN.md</a> row SHP-9 (IDE half). Code:
+<code>core/src/rewind_fork.rs</code>, the checkpoint link in <code>core/src/agent_turn.rs</code> (<code>TurnCheckpoint</code>), <code>core/src/checkpoints.rs</code>
+(<code>auto_held</code>) and <code>core/src/chats.rs</code> (<code>ChatMessage.checkpoint</code>, <code>ChatStore::guard</code>), shell
+<code>app/src-tauri/src/rewind.rs</code>, view <code>app/src/components/RewindFork.tsx</code> inside <code>ChatView.tsx</code>. Idea credited to Sheprd
+(Apache-2.0, behaviour read from its docs, no code copied; see <code>CREDITS.md</code>).</p>
+<h2 id="1-overview">1. Overview</h2>
+<p>Two things a person wants after an agent turn went the wrong way, or went well enough to try a second idea:</p>
+<ul>
+<li><strong>Rewind.</strong> Cut a stopped chat back to just before one of your prompts. The prompt and everything after it leave the
+conversation, and the prompt text goes back into the message box. If you tick the box and type <code>rewind files</code>, the
+files go back too, to the <a href="turn-checkpoints.html">checkpoint</a> that was taken when that turn started.</li>
+<li><strong>Fork.</strong> Start from one of the assistant's answers in a new <a href="agent-worktrees.html">agent worktree</a>. A new chat there
+begins with an excerpt of the conversation up to that answer. You see the excerpt and can edit it before it is used.</li>
+</ul>
+<p>A fork never runs a tool again. The excerpt is text only: a tool step is one line with the tool's name and target, as the
+chat already showed it.</p>
+<h2 id="2-how-it-works">2. How it works</h2>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/a5d82becde2a7ef4-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/a5d82becde2a7ef4-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/a5d82becde2a7ef4-light.svg" title="Open the diagram at full size"><img src="../../diagrams/a5d82becde2a7ef4-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<p><strong>The link between a turn and its checkpoint.</strong> When an Agent turn (Tools on) starts and automatic checkpoints are
+switched on for the folder, the shell takes the start checkpoint as before. Its id is now kept
+(<code>agent_turn::TurnCheckpoint</code>), and the chat view stores it on that turn's prompt (<code>messages[].checkpoint</code> in the chat
+file). When nothing changed since the newest checkpoint, no new one is taken and the turn is linked to that newest one,
+which holds exactly the same files. A turn that is refused before it starts, or whose checkpoint came too late, has no
+link.</p>
+<p><strong>Rewind</strong> (<code>rewind_fork::rewind</code>):</p>
+<ol>
+<li>Refused while an answer is coming in. The command holds the same one-turn-at-a-time flag as a turn.</li>
+<li>The chat is loaded from the history by id under the chat's file lock. The position must name one of your prompts.</li>
+<li>With the files box: the typed words are compared in the core, then the existing checkpoint restore runs. It first
+saves the current state as a checkpoint, refuses on another branch or during a merge or rebase, moves the branch back
+to the commit of the checkpoint, and writes only files that checkpoint holds.</li>
+<li>Only then is the cut conversation saved. If the restore is refused, the conversation stays as it was.</li>
+<li>The chat as it was before stays in the app's memory. <strong>Put them back</strong> restores the messages as long as the chat was
+not changed since (no new message, no second rewind) and the app was not closed.</li>
+</ol>
+<p><strong>When the files box is greyed out,</strong> the panel says why: no checkpoint was taken for that turn (automatic checkpoints are
+off by default, and plain chat takes none), the checkpoint is gone (only the newest are kept), it was taken on another
+branch, or the folder is not a Git repository.</p>
+<p><strong>Fork</strong> (<code>rewind_fork::excerpt</code>, <code>clean_excerpt</code>, <code>fork</code>):</p>
+<ol>
+<li>The draft holds the messages up to and including the chosen answer. Speaker lines start with <code>--- You</code>,
+<code>--- Assistant</code> or <code>--- Tool step (not run again): &lt;name&gt; &lt;target&gt;</code>. Error lines are left out. One message is cut at
+8 KiB; when the whole is over 32 KiB the oldest messages are left out and the draft says how many.</li>
+<li>You edit the text and give the agent a name. The size is counted in bytes and the button is off when it is too long.</li>
+<li>The core checks the edited text again (size first, control characters dropped, likely secrets masked), makes the
+worktree on branch <code>agent/&lt;name&gt;</code> at the last commit, and saves one new chat in that worktree's history. Its first
+message is a fixed header (&quot;Below is an excerpt of an earlier conversation, as text only. ...&quot;) and your text.</li>
+<li><strong>Open the fork</strong> opens the worktree and shows that chat. Nothing is sent to a model until you write a prompt there.</li>
+<li>Text you had typed but not sent does not come along. On every change of folder the message box is emptied and the
+text is kept in memory; a bar above the message box (&quot;Text you had not sent in the folder before is kept&quot;) offers
+<strong>Put it in the message box</strong> and <strong>Discard</strong>. The kept text stays until you choose, also when you change folder
+again, and is gone when the app closes.</li>
+</ol>
+<h2 id="3-how-it-is-secure">3. How it is secure</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Control</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Files changed by a slip of the mouse</td>
+<td>Files go back only with the box ticked AND the words <code>rewind files</code> typed; the core compares the words itself, not only the UI</td>
+<td>CWE-693, NIST CP-10</td>
+</tr>
+<tr>
+<td>Losing work in a restore</td>
+<td>Only the existing <code>Checkpoints::restore</code> changes files: safety checkpoint first, never a file the checkpoint does not hold, never a likely secret file</td>
+<td>NIST CP-9, CP-10</td>
+</tr>
+<tr>
+<td>A rewind or fork racing a running turn</td>
+<td>Each command takes the chat's one-turn-at-a-time flag; a restore and a new worktree also take Source Control's one-git-write flag</td>
+<td>CWE-362, CWE-367</td>
+</tr>
+<tr>
+<td>Two IDE windows cutting the same chat</td>
+<td>Load-cut-save holds an OS file lock beside the chat file (<code>ChatStore::guard</code>)</td>
+<td>CWE-362</td>
+</tr>
+<tr>
+<td>A forged or stale position or id from the webview</td>
+<td>The chat is loaded from the store by id (16 hex); the position must name a prompt (rewind) or an answer with text (fork); nothing from the webview's copy of the chat is used</td>
+<td>CWE-20, CWE-129, CWE-73</td>
+</tr>
+<tr>
+<td>A checkpoint link that names something else</td>
+<td>Stored and loaded only when it has the checkpoint id format and sits on a prompt; a chat file with any other link is refused</td>
+<td>CWE-20</td>
+</tr>
+<tr>
+<td>A checkpoint of another branch</td>
+<td>Refused by the restore; the conversation is then not cut either</td>
+<td>NIST CP-10</td>
+</tr>
+<tr>
+<td>Replaying tool calls in a fork</td>
+<td>The excerpt is text. Tool steps are one line of name and target; no arguments, no results; nothing is run and nothing is sent to a model by the fork</td>
+<td>OWASP LLM06</td>
+</tr>
+<tr>
+<td>Text in an answer posing as another speaker in the excerpt</td>
+<td>A speaker line starts with <code>--- </code>; a line of message text that starts with <code>---</code> gets a space in front</td>
+<td>CWE-116, OWASP LLM01</td>
+</tr>
+<tr>
+<td>An oversized excerpt</td>
+<td>32 KiB cap, checked on the raw input before anything else, in the shell and in the core; refused, never silently cut</td>
+<td>CWE-400, CWE-770</td>
+</tr>
+<tr>
+<td>Secrets carried into the new chat</td>
+<td>The excerpt passes the secret redactor before it is stored (best effort, by shape)</td>
+<td>CWE-312, CWE-532</td>
+</tr>
+<tr>
+<td>Markup in prompts, labels or file names</td>
+<td>React renders them as text; the excerpt is a textarea value</td>
+<td>CWE-79</td>
+</tr>
+<tr>
+<td>A refused fork leaving things behind</td>
+<td>Everything is checked before the worktree is made</td>
+<td>CWE-459</td>
+</tr>
+<tr>
+<td>Unsent text for one chat sent in another</td>
+<td>A change of folder empties the message box; the text is kept in memory (100,000 characters at most), never sent or stored, and comes back only when the person asks</td>
+<td>CWE-449, CWE-770</td>
+</tr>
+</tbody>
+</table></div>
+<p>No agent tool reaches these commands. Audit words: <code>chat-rewind rewound | rewound_with_files | undone | refused</code>,
+<code>chat-fork created | refused</code>. Following these standards does not make the product certified; that needs an assessment.</p>
+<h2 id="4-how-to-use-it">4. How to use it</h2>
+<ol>
+<li>To be able to put files back later, switch on <strong>Take checkpoints automatically around agent turns</strong> for the folder (Source Control ›
+Checkpoints). It is off by default.</li>
+<li><strong>Rewind:</strong> when no answer is coming in, press <strong>Rewind</strong> on one of your prompts. Read what will be removed. Leave the
+box unticked to change the conversation only. To put the files back as well, tick the box, read the warning, type
+<code>rewind files</code> and press <strong>Rewind and put files back</strong>. The state from before is saved as a checkpoint named
+&quot;before restore of ...&quot; under Source Control › Checkpoints.</li>
+<li><strong>Put them back</strong> (the bar above the message box) restores the removed messages. It does not change files.</li>
+<li><strong>Fork:</strong> press <strong>Fork</strong> on an answer. Type an agent name, read and edit the excerpt, press <strong>Create fork</strong>, then
+<strong>Open the fork</strong> or <strong>Stay here</strong>. Save or close changed files before you open it. If you had typed a message
+without sending it, the fork's message box is empty and a bar offers the text back.</li>
+</ol>
+<div class="code" data-lang="rust" data-title="rust"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-keyword">use</span> p2p_ide_core::rewind_fork::{<span class="hljs-keyword">self</span>, FilesRequest, CONFIRM_WORDS};
+<span class="hljs-keyword">let</span> <span class="hljs-variable">pre</span> = rewind_fork::<span class="hljs-title function_ invoke__">preview</span>(&amp;chat, index, <span class="hljs-title function_ invoke__">Some</span>((&amp;ws, &amp;data_dir)))?;      <span class="hljs-comment">// what would happen, and why files may not</span>
+<span class="hljs-keyword">let</span> <span class="hljs-variable">files</span> = <span class="hljs-title function_ invoke__">Some</span>(FilesRequest { ws: &amp;ws, data_dir: &amp;data_dir, confirm: CONFIRM_WORDS });
+<span class="hljs-keyword">let</span> (done, undo) = rewind_fork::<span class="hljs-title function_ invoke__">rewind</span>(&amp;store, &amp;chat.id, index, files, <span class="hljs-literal">false</span>)?;
+rewind_fork::<span class="hljs-title function_ invoke__">undo</span>(&amp;store, &amp;undo, <span class="hljs-literal">false</span>)?;                                   <span class="hljs-comment">// conversation only</span>
+<span class="hljs-keyword">let</span> <span class="hljs-variable">draft</span> = rewind_fork::<span class="hljs-title function_ invoke__">excerpt</span>(&amp;chat, answer_index)?;                     <span class="hljs-comment">// show draft.text to the person</span>
+<span class="hljs-keyword">let</span> <span class="hljs-variable">forked</span> = rewind_fork::<span class="hljs-title function_ invoke__">fork</span>(&amp;ws, &amp;data_dir, &amp;chat, answer_index, <span class="hljs-string">&quot;builder&quot;</span>, &amp;edited_text, <span class="hljs-literal">false</span>)?;</code></pre></div>
+<p>Shell commands: <code>chat_turn_checkpoint()</code>, <code>chat_rewind_preview(chatId, index)</code>,
+<code>chat_rewind(chatId, index, restoreFiles, confirm)</code>, <code>chat_rewind_undo(chatId)</code>, <code>chat_fork_preview(chatId, index)</code>,
+<code>chat_fork(chatId, index, agent, excerpt)</code>.</p>
+<h2 id="5-dependencies">5. Dependencies</h2>
+<p>No new dependency. Uses the person's own <code>git</code> through the existing checkpoint and worktree code (tested with 2.43.0)
+and crates already in <code>core/Cargo.lock</code> (<code>serde</code>, <code>serde_json</code>, <code>sha2</code>). No lockfile changed, so no new CVE check was
+needed (2026-12-22).</p>
+<h2 id="6-limitations-and-known-risks">6. Limitations and known risks</h2>
+<ul>
+<li><strong>Files need a checkpoint.</strong> Without the automatic checkpoint switch, or for a plain chat turn, the files cannot be put
+back with a rewind. Older chats have no links.</li>
+<li><strong>A restore is for the whole folder,</strong> not only the files the agent changed: your own later edits and later commits on
+the branch go back too (the safety checkpoint keeps them). Ignored files and likely secret files stay as they are.</li>
+<li><strong>Open editor tabs</strong> are not reloaded after a restore; a tab with old text gets the usual &quot;changed on disk&quot; warning when
+you save.</li>
+<li><strong>Changes still waiting for review</strong> stay in the list after a rewind. After a restore, accepting one is refused when its
+file no longer matches.</li>
+<li><strong>Undo is for the session and one step deep:</strong> the newest rewind only, lost when the app closes. It never changes files.</li>
+<li><strong>A fork starts at the last commit.</strong> Uncommitted changes and the files as they were at that answer are not carried.
+To fork from an older state, rewind with files first, commit, then fork.</li>
+<li><strong>Unsent text is kept in memory only.</strong> The text that was in the message box when the folder changed is offered back
+until you take or discard it; it is lost when the app closes, and beyond 100,000 characters the oldest part goes.</li>
+<li><strong>The excerpt is still untrusted text for the next model.</strong> It can carry instructions an earlier answer contained. Read
+it before you create the fork; the header tells the model that no tool was run again.</li>
+<li><strong>The new chat begins with a message of yours and no answer.</strong> Your first prompt there follows it directly; a few
+strict model servers want user and assistant messages to alternate. If the first turn is refused, paste the excerpt
+into your prompt instead.</li>
+<li>Chats saved with this version carry <code>checkpoint</code> on some messages; an older build of the IDE does not open such a chat.</li>
+<li>The file lock covers rewinds and undos. A plain save of the same chat from a second window at the same instant can
+still win over a rewind (as two windows saving one chat always could).</li>
+<li>Not tested on Windows or macOS (PC check SHP-PC-5). The engine half of SHP-9 is open.</li>
+</ul>
+<h2 id="7-troubleshooting">7. Troubleshooting</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;an answer is still coming in; stop it first&quot;</td>
+<td>Press <strong>Stop</strong>, then rewind or fork</td>
+</tr>
+<tr>
+<td>The files box is grey</td>
+<td>Read the line under it; switch on automatic checkpoints for later turns</td>
+</tr>
+<tr>
+<td>&quot;type &quot;rewind files&quot; to put the files back&quot;</td>
+<td>Type exactly those two words, or untick the box</td>
+</tr>
+<tr>
+<td>&quot;the checkpoint of that turn was taken on another branch&quot;</td>
+<td>Check out that branch, then rewind again</td>
+</tr>
+<tr>
+<td>&quot;Finish or abort the merge, rebase, cherry-pick or revert first.&quot;</td>
+<td>Do that with git, then rewind again</td>
+</tr>
+<tr>
+<td>&quot;the chat changed after the rewind&quot;</td>
+<td>The removed messages are gone for good; nothing was overwritten</td>
+</tr>
+<tr>
+<td>&quot;the excerpt is larger than 32 KiB&quot;</td>
+<td>Shorten the excerpt</td>
+</tr>
+<tr>
+<td>&quot;that branch already exists&quot;</td>
+<td>Use another agent name</td>
+</tr>
+<tr>
+<td>&quot;the files were put back, but the conversation could not be saved&quot;</td>
+<td>The disk may be full; the state before is in the newest checkpoint</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-test-evidence">8. Test evidence</h2>
+<p><code>core/src/rewind_fork.rs</code> has 13 unit tests with the real git and temporary repositories: positions out of range and on
+the wrong kind of message; refusal while a turn runs; hostile chat ids; hostile checkpoint links in memory and in a chat
+file on disk; no restore without the typed words; restore through the checkpoint with an ignored file and a <code>.env</code> left
+alone and the safety checkpoint usable; a checkpoint of another branch and a missing one (conversation not cut); the
+reasons of the files option; the turn link for a new, an unchanged and a cancelled checkpoint; excerpt as text with
+speaker lines that cannot be forged; caps on long conversations and on one huge message; oversized, empty and
+control-character excerpts; a fork that makes one worktree and one chat with only the reviewed text; refused forks that
+leave nothing behind. <code>core/src/agent_turn.rs</code> has one more test for the link. ui-smoke has 14 SHP-9 checks.
+Full ci.yml replay on the tree as pushed (core 569 passed, 0 failed, 6 ignored; webview unit 23; ui-smoke 262 passed,
+0 failed; shell lint clean; Linux only): <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_100426Z_ide-app_c3bb91d/RUN.md" rel="noopener noreferrer" class="src-link"><code>HistoryTest/runs/2026-12-22_100426Z_ide-app_c3bb91d</code></a>. The run before the
+rebase onto repository memory: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_100056Z_ide-app_8fac7e8/RUN.md" rel="noopener noreferrer" class="src-link"><code>HistoryTest/runs/2026-12-22_100056Z_ide-app_8fac7e8</code></a>.</p>
+<p>PC check SHP-PC-5 on Windows (2026-12-22, at 8e9cdf3) passed: files came back byte for byte, the fork was made on its
+own branch and nothing was sent. It found that unsent text rode into the fork's chat. The fix has three more ui-smoke
+checks (17 SHP-9 checks now; with the fix taken out the first of them fails): <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_133044Z_ide-app_8f42aef/RUN.md" rel="noopener noreferrer" class="src-link"><code>HistoryTest/runs/2026-12-22_133044Z_ide-app_8f42aef</code></a>
+(core 572 passed, 0 failed, 6 ignored; webview unit 23; ui-smoke 272 passed, 0 failed; Linux only, PC recheck pending).</p>
+
+</article>
+<p class="page-source">This is the document <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/docs/features/rewind-and-fork.md"><code>docs/features/rewind-and-fork.md</code></a> of the repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/features/review-notes.html"><span>Previous</span>Review notes into one prompt (SHP-6)</a><a class="pager-next" href="../../reference/features/run-and-test.html"><span>Next</span>Run and test, and runs the assistant asks for (phase I5b)</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-overview">1. Overview</a></li><li class="toc-l2"><a href="#2-how-it-works">2. How it works</a></li><li class="toc-l2"><a href="#3-how-it-is-secure">3. How it is secure</a></li><li class="toc-l2"><a href="#4-how-to-use-it">4. How to use it</a></li><li class="toc-l2"><a href="#5-dependencies">5. Dependencies</a></li><li class="toc-l2"><a href="#6-limitations-and-known-risks">6. Limitations and known risks</a></li><li class="toc-l2"><a href="#7-troubleshooting">7. Troubleshooting</a></li><li class="toc-l2"><a href="#8-test-evidence">8. Test evidence</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>e4ceda7</code> of 2026-12-22.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../reference/index.html">Repository documents</a><a href="../../reference/changelog.html">Changelog</a><a href="../../reference/security-log.html">Security log</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

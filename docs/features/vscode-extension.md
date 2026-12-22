@@ -125,7 +125,7 @@ sequenceDiagram
   E->>G: decision + SHA-256 of the arguments E fetched
   V->>E: pull
   E->>G: list files, download changed ones
-  E->>E: SHA-256 must match the list; into Changes to review
+  E->>E: SHA-256 must match the list, into Changes to review
 ```
 
 ## 3. How it is secure

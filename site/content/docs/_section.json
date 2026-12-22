@@ -1,0 +1,12 @@
+{
+  "title": "Docs",
+  "groups": [
+    "Start here",
+    "Working with an assistant",
+    "Running code",
+    "Several agents",
+    "Engines and gateways",
+    "Extensions",
+    "Safety"
+  ]
+}
