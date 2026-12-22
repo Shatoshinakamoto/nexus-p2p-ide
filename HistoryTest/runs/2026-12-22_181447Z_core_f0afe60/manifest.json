@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "fdec324be74ab9622da86e8bdcc28a2e1add97a3aa07315f1b11096db311a9da",
+   "size": 1606
+  },
+  "artifacts/mutants.py": {
+   "sha256": "4f1d131557c8ee2636c22e18e2aa2575630aa2c777f38af004710ba80d35d9d9",
+   "size": 5181
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "f00ecf3d1e59655543a4d6aba1515fddc8e035fad6c3ebe254cc6984f4ec6bcd",
+   "size": 123
+  },
+  "logs/mut.log": {
+   "sha256": "1fe7d685d9d34c6bdb6043f3623efc0a77dc57f2571c8f6d9d6bd4f5b1734823",
+   "size": 1434
+  },
+  "results/summary.txt": {
+   "sha256": "c022b83b5b9ddc285e95b16ca6c9b2b57a082eab3bb5b0cdfd87c8667abdc8c4",
+   "size": 216
+  }
+ },
+ "previous": {
+  "manifest_sha256": "ebbf407380bd50222db78f957820d7a68181d13cf8de7f1f93a4a47e4f66c1e6",
+  "run_id": "2026-12-22_181446Z_core_f0afe60"
+ },
+ "run": {
+  "area": "core",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-22T18:14:47Z",
+  "commit": "f0afe60",
+  "count_unit": "",
+  "date_utc": "2026-12-22T18:14:47Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_181447Z_core_f0afe60",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": 10,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "thread: network benchmark scoring",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Do the tests notice a missing check of the minimum scores (NBS-51)?",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

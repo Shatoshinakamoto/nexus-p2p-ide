@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "d43ad72d90fcfa7fd3471944b07ba38d48b45facaa66084a64bbbfd71630fb0b",
+   "size": 2177
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "8113b174be83561c6f4dbe33c0644a83aae6ffe0dd7f153f090523f4263e427e",
+   "size": 132
+  },
+  "logs/rec-sec.log": {
+   "sha256": "75aa866be68fda0f64ebc16c2ac1fe1bb5da065e0e027d47ea9e7fc5aee02958",
+   "size": 95919
+  },
+  "logs/rec-site.log": {
+   "sha256": "2aabce30be68c8517f5495cc08b07e7eced4e229b667c6f4d9891e8b190ce890",
+   "size": 10673
+  },
+  "results/summary.txt": {
+   "sha256": "925f3b3ae7451e8ff0f9979912e01bb7e97344f8c0544fe48a72500d0c7696ee",
+   "size": 225
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c77563b826d96104af4a569f0fd65768b34660af959617f43f4a3146715a2913",
+  "run_id": "2026-12-22_181447Z_core_f0afe60"
+ },
+ "run": {
+  "area": "security-scan",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-22T18:18:49Z",
+  "commit": "f440241",
+  "count_unit": "",
+  "date_utc": "2026-12-22T18:18:49Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_181849Z_security-scan_f440241",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": 90,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "thread: network benchmark scoring",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Dependency audits, marker check, census and site checks for the benchmark score panel (NBS-51)",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

@@ -328,3 +328,9 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_145828Z_site_17f6b35,2026-12-22T14:58:28Z,site,17f6b35,,cloud container,pass,36,0,0,Documentation site: checks after rewording nine visuals
 2026-12-22_174035Z_docs-shots_562eb95,2026-12-22T17:40:35Z,docs-shots,562eb95,,cloud container,pass,10,0,0,IDE documentation screenshots (10) from the built webview with the ui-smoke fake bridge
 2026-12-22_175141Z_site_1ba38af,2026-12-22T17:51:41Z,site,1ba38af,,cloud container,pass,48,0,0,"Documentation site: page, link, flow and diagram checks after the guides were rewritten"
+2026-12-22_181426Z_core_f0afe60,2026-12-22T18:14:26Z,core,f0afe60,,cloud container,pass,595,0,7,"IDE core: format, lint, all tests with minimum benchmark scores (NBS-51)"
+2026-12-22_181427Z_shell_f0afe60,2026-12-22T18:14:27Z,shell,f0afe60,,cloud container,pass,,,,IDE shell: format and lint with the nine bench commands (NBS-51)
+2026-12-22_181445Z_ui_f0afe60,2026-12-22T18:14:45Z,ui,f0afe60,,cloud container,pass,320,0,0,"IDE window: unit tests, build, window checks, pictures (NBS-51)"
+2026-12-22_181446Z_core_f0afe60,2026-12-22T18:14:46Z,core,f0afe60,,cloud container,pass,6,0,0,"Minimum scores behind two real gateways, a real node and a real model (NBS-51)"
+2026-12-22_181447Z_core_f0afe60,2026-12-22T18:14:47Z,core,f0afe60,,cloud container,pass,10,0,0,Do the tests notice a missing check of the minimum scores (NBS-51)?
+2026-12-22_181849Z_security-scan_f440241,2026-12-22T18:18:49Z,security-scan,f440241,,cloud container,pass,90,0,0,"Dependency audits, marker check, census and site checks for the benchmark score panel (NBS-51)"

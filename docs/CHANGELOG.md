@@ -22,7 +22,12 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 - `core/src/client.rs`: a gateway's refusal of a minimum score is said in fixed words, never as a bare status number.
 
 ### Tests
-RUNS_PLACEHOLDER
+- Core: format, clippy, 595 tests passed (7 more need a real server or model and are marked as such): [2026-12-22_181426Z_core_f0afe60](../HistoryTest/runs/2026-12-22_181426Z_core_f0afe60/RUN.md)
+- Desktop shell: format and clippy without a warning: [2026-12-22_181427Z_shell_f0afe60](../HistoryTest/runs/2026-12-22_181427Z_shell_f0afe60/RUN.md)
+- Window: 30 unit tests, type check, build, 290 checks in the built window, the two pictures of the guide: [2026-12-22_181445Z_ui_f0afe60](../HistoryTest/runs/2026-12-22_181445Z_ui_f0afe60/RUN.md)
+- Two real gateways, a real node and a real model with a really measured score: accepted at a minimum it meets, refused at a higher one and where the gateway can't check: [2026-12-22_181446Z_core_f0afe60](../HistoryTest/runs/2026-12-22_181446Z_core_f0afe60/RUN.md)
+- Ten safety checks taken out one at a time: a test noticed each of them: [2026-12-22_181447Z_core_f0afe60](../HistoryTest/runs/2026-12-22_181447Z_core_f0afe60/RUN.md)
+- npm audit gate and cargo audit (no known vulnerability), census, website checks: [2026-12-22_181849Z_security-scan_f440241](../HistoryTest/runs/2026-12-22_181849Z_security-scan_f440241/RUN.md)
 
 ## 2026-12-22 - Public site: a new builder, guides written from the code, search, and this repository's documents
 

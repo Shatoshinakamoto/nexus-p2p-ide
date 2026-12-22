@@ -1,0 +1,14 @@
+rustc 1.97.0 (2d8144b78 2026-07-07)
+
+=== Format
++ cargo fmt --check
+=== Format: ok, 0 s
+
+=== Lint
++ cargo clippy --all-targets --locked -- -D warnings
+    Checking p2p-ide-core v0.1.0 (/home/user/nexus-p2p-ide/core)
+    Checking p2p-ide v0.1.0 (/home/user/nexus-p2p-ide/app/src-tauri)
+    Finished `dev` profile [unoptimized] target(s) in 10.77s
+=== Lint: ok, 11 s
+
+all steps ok

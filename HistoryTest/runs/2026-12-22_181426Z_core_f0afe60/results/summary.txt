@@ -1,0 +1,11 @@
+id: 2026-12-22_181426Z_core_f0afe60
+verdict: pass
+verdict_reason: not recorded
+passed: 595
+failed: 0
+skipped: 7
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: f0afe60
+machine: cloud
