@@ -314,4 +314,7 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_113959Z_tools-mender_dbbf92f,2026-12-22T11:39:59Z,tools-mender,dbbf92f,,cloud container,pass,26,0,0,"Conflict mender: the new CI step (25 tests, then the marker check)"
 2026-12-22_114128Z_tools-mender_00bab48,2026-12-22T11:41:28Z,tools-mender,00bab48,,cloud container,pass,4,0,,"Conflict mender: first real use, merging origin/main (3 new commits) into the branch that adds the mender"
 2026-12-22_115010Z_site_74ec0ce,2026-12-22T11:50:10Z,site,74ec0ce,PR-50,cloud container,pass,,,,Site checks after merging main into the site branch
+2026-12-22_115740Z_docs_c926435,2026-12-22T11:57:40Z,docs,c926435,,cloud container,pass,3,0,0,Docs checks after adding the FocusQueue and Kairos-IDE concepts plan (FQK)
+2026-12-22_120510Z_docs_d6e022a,2026-12-22T12:05:10Z,docs,d6e022a,,cloud container,pass,4,0,0,Docs checks after merging main into the FocusQueue and Kairos-IDE plan branch (FQK)
 2026-12-22_120925Z_site_9a20216,2026-12-22T12:09:25Z,site,9a20216,claude/project-thread-y2fgpw,cloud container,pass,8,0,0,site-live workflow script tests and site checks
+2026-12-22_121201Z_tools-mender_3f9d90a,2026-12-22T12:12:01Z,tools-mender,3f9d90a,,cloud container,pass,30,0,0,"Conflict mender fix: an old entry that only gained a blank line is edited, not removed (28 tests, marker check, replay o"

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "4eb8ec6e5ad29862a300f6ae785b18a9365ebd5d8d9c95c697c1afc1ab263458",
+   "size": 1685
+  },
+  "command.txt": {
+   "sha256": "3f636851f2a696e9b042ae9cb02c201d595062324a06d0801ca386ee72a9f864",
+   "size": 259
+  },
+  "environment.md": {
+   "sha256": "064265f9a29e77adbbaefd9a7bc2c5e6471cf974512fcecdd68b4de302c9aa2a",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "7062125d5a93b830cd041fb32b5da5a8fa03cba98d6de95370e7ccf6d8694f5d",
+   "size": 148
+  },
+  "results/summary.txt": {
+   "sha256": "37b43dee2e7ad1ea2b52eba6a76ae222640353bcfc54450a3ca1f11db75e1013",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "8a246a5677f2563072e5163ad9c6759af9bb777105f72e74ce1e44668cf7771f",
+  "run_id": "2026-12-22_114128Z_tools-mender_00bab48"
+ },
+ "run": {
+  "area": "docs",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "c926435e44bfcdb820ee3fc19d7d60a7823e2d1c",
+  "count_unit": "",
+  "date_utc": "2026-12-22T11:57:40Z",
+  "dirty": false,
+  "duration_s": 0.6,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_115740Z_docs_c926435",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 3,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "project thread: Bring FocusQueue and Kairos IDE ideas in",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Docs checks after adding the FocusQueue and Kairos-IDE concepts plan (FQK)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
