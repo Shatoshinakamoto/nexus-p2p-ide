@@ -32,8 +32,9 @@
 <article class="content prose">
 
 <h1>Interactive Architecture Visuals</h1>
-<p>Click any stage node in the SVG architecture diagrams below (or press <strong>Auto-Step</strong>) to trace trust boundaries, Rust <code>core/</code> confinement gates, ecosystem routing, and fail-closed security controls across all 60 NEXUS P2P IDE subsystems.</p>
-<div class="viz-toolbar" role="region" aria-label="Filter architecture visualizers">
+<p>Each visual walks one feature of NEXUS P2P IDE in four steps. Pick a step in the diagram, or press <strong>Play the steps</strong>. Every step names the source file and the names in it that do the work, and links to that file.</p>
+<div class="callout callout-note"><p class="callout-title">What a visual shows, and what it does not</p><p>A visual marked <strong>On by default</strong>, <strong>Off until you switch it on</strong> or <strong>Experimental</strong> was written from the code: the site build refuses it when a file or name it cites is not in the repository. A visual marked <strong>Not checked against the code</strong> is an older illustration that is being rewritten or removed. No visual shows a measurement.</p></div>
+<div class="viz-toolbar" role="region" aria-label="Filter the visuals">
   <div class="viz-filter-group">
     <button type="button" class="viz-filter-btn" data-viz-filter="all" aria-pressed="true">All (60)</button>
     <button type="button" class="viz-filter-btn" data-viz-filter="editor" aria-pressed="false">Editor &amp; Workspace</button>
@@ -43,389 +44,1453 @@
     <button type="button" class="viz-filter-btn" data-viz-filter="extensions" aria-pressed="false">Extensions &amp; Profiles</button>
   </div>
   <div class="viz-search-wrap">
-    <input type="search" class="viz-search-input" data-viz-search placeholder="Filter 60 visualizers (e.g. NXDB, CWE-22, MCP)…" aria-label="Filter visualizers">
-    <span class="viz-count-badge" data-viz-count>60 / 60 visualizers</span>
+    <input type="search" class="viz-search-input" data-viz-search placeholder="Filter 60 visuals (for example: keychain, sandbox)" aria-label="Filter the visuals">
+    <span class="viz-count-badge" data-viz-count>60 / 60 visuals</span>
   </div>
 </div>
 
-<section class="viz-panel" data-viz-flow="agent">
-  <h2>1. Agent Edit &amp; Sandboxed Execution Pipeline</h2>
+<section class="viz-panel" id="flow-agent" data-viz-flow="agent" data-viz-cat="security" data-viz-legacy>
+  <div class="viz-head"><h2>1. Agent Edit &amp; Sandboxed Execution Pipeline</h2><span class="viz-head-pills"><span class="viz-cat-pill">Security &amp; Confinement</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Trace how an agent request moves from folder confinement through diff review and sandboxed execution without ever bypassing user approval.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail">
-    <h4 data-viz-title></h4>
-    <p data-viz-body></p>
-    <div class="viz-meta" data-viz-meta></div>
-  </div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Webview UI (Untrusted)" data-zone-b="Rust Tauri Core (Confined)" data-zone-c="Approval &amp; Sandbox">
+    <li class="viz-step" data-node="Native Folder Picker">
+      <h3 class="viz-step-title">1. Folder Open &amp; Path Confinement</h3>
+      <p>You pick a project folder through the native OS dialog. Rust core/ confines every read, search, and diff strictly inside that root, rejecting symlink escapes and oversized files (CWE-22, CWE-400).</p>
+    </li>
+    <li class="viz-step" data-node="OS Keychain Seal">
+      <h3 class="viz-step-title">2. Gateway &amp; OS Keychain</h3>
+      <p>Agent chat connects to your chosen NEXUS P2P Network gateway or local NEXUS Engine profile. Gateway API keys live in the OS keychain and are never echoed to the webview (CWE-312).</p>
+    </li>
+    <li class="viz-step" data-node="Monaco Diff Queue">
+      <h3 class="viz-step-title">3. Diff-Before-Write Review</h3>
+      <p>The agent proposes edits as pending buffers and can never silently overwrite files. Every change queues under Changes to review with side-by-side Monaco diff and stale-disk hash check.</p>
+    </li>
+    <li class="viz-step" data-node="Zero-Egress Sandbox">
+      <h3 class="viz-step-title">4. Per-Run Sandbox &amp; Git Audit</h3>
+      <p>Test commands display exact argv and backend (OS Job/bwrap, Docker --network=none, or Gateway runner) and wait for Allow run, followed by local git hunk audit.</p>
+    </li>
+  </ol>
 </section>
 
-<section class="viz-panel" data-viz-flow="ecosystem">
-  <h2>2. Full NEXUS Ecosystem Routing &amp; MCP-NX Tools (HX-12 / HX-17)</h2>
+<section class="viz-panel" id="flow-ecosystem" data-viz-flow="ecosystem" data-viz-cat="gateway" data-viz-legacy>
+  <div class="viz-head"><h2>2. Full NEXUS Ecosystem Routing &amp; MCP-NX Tools (HX-12 / HX-17)</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Follow a prompt from NEXUS P2P IDE or the VS Code extension through a NEXUS P2P Network gateway to NEXUS Engine, returning served-engine attribution and approved MCP-NX tool calls.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail">
-    <h4 data-viz-title></h4>
-    <p data-viz-body></p>
-    <div class="viz-meta" data-viz-meta></div>
-  </div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="IDE / VS Code Client" data-zone-b="P2P Gateway &amp; Engine" data-zone-c="Attribution &amp; Review">
+    <li class="viz-step" data-node="IDE / VS Code Prompt">
+      <h3 class="viz-step-title">1. IDE Chat &amp; Engine Routing</h3>
+      <p>You send a prompt from Agent Chat or the VS Code companion extension. The IDE attaches your selected gateway, SPDX licence policy, and target model profile.</p>
+    </li>
+    <li class="viz-step" data-node="P2P Gateway Dispatch">
+      <h3 class="viz-step-title">2. Gateway &amp; NEXUS Engine Dispatch</h3>
+      <p>The NEXUS P2P Network gateway authenticates your bearer token, enforces trust-tier rules, and routes inference to local NEXUS Engine or a verified peer.</p>
+    </li>
+    <li class="viz-step" data-node="MCP-NX Read Gate">
+      <h3 class="viz-step-title">3. Read-Only MCP-NX Tools &amp; NXDB</h3>
+      <p>When enabled, the agent requests read-only MCP-NX / NXDB lookups through a mandatory per-call approval card before inspecting runtime or knowledge partitions.</p>
+    </li>
+    <li class="viz-step" data-node="Served-Engine Badge">
+      <h3 class="viz-step-title">4. Attribution Badge &amp; Diff Review</h3>
+      <p>Every streamed reply carries served_model_engine provenance and proposed code edits land in the Monaco diff queue rather than touching disk directly.</p>
+    </li>
+  </ol>
 </section>
 
-<section class="viz-panel" data-viz-flow="extensions">
-  <h2>3. Open VSX Extension Verification Pipeline (I6)</h2>
+<section class="viz-panel" id="flow-extensions" data-viz-flow="extensions" data-viz-cat="extensions" data-viz-legacy>
+  <div class="viz-head"><h2>3. Open VSX Extension Verification Pipeline (I6)</h2><span class="viz-head-pills"><span class="viz-cat-pill">Extensions &amp; Profiles</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Inspect how NEXUS P2P IDE installs and isolates VS Code-compatible extensions with zero Microsoft telemetry.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail">
-    <h4 data-viz-title></h4>
-    <p data-viz-body></p>
-    <div class="viz-meta" data-viz-meta></div>
-  </div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Open Registry" data-zone-b="Rust Integrity Gate" data-zone-c="Isolated Runtime">
+    <li class="viz-step" data-node="Eclipse Open VSX">
+      <h3 class="viz-step-title">1. Open VSX Registry Lookup</h3>
+      <p>NEXUS P2P IDE queries strictly the open-source Eclipse Open VSX registry over HTTPS and never contacts proprietary marketplace telemetry endpoints.</p>
+    </li>
+    <li class="viz-step" data-node="VSIX Size &amp; Schema">
+      <h3 class="viz-step-title">2. Archive Size &amp; Manifest Check</h3>
+      <p>Before buffering or extracting, Rust core validates content-length caps, zip-slip path rules, and package.json contribution point schemas.</p>
+    </li>
+    <li class="viz-step" data-node="SHA-256 &amp; Signature">
+      <h3 class="viz-step-title">3. Cryptographic Digest Verification</h3>
+      <p>Computes the VSIX SHA-256 digest and publisher signature against the signed registry metadata; mismatches abort installation fail-closed.</p>
+    </li>
+    <li class="viz-step" data-node="Node Ext Host">
+      <h3 class="viz-step-title">4. Isolated Node Extension Host</h3>
+      <p>Verified extensions execute inside a separate Node extension host process without direct access to Tauri privileged commands or OS keychain secrets.</p>
+    </li>
+  </ol>
 </section>
 
-<section class="viz-panel" data-viz-flow="profiles">
-  <h2>4. Distribution Profiles, ADE Boards &amp; NXE Share Codes (I9 / G-20 / HX-16)</h2>
+<section class="viz-panel" id="flow-profiles" data-viz-flow="profiles" data-viz-cat="extensions" data-viz-legacy>
+  <div class="viz-head"><h2>4. Distribution Profiles, ADE Boards &amp; NXE Share Codes (I9 / G-20 / HX-16)</h2><span class="viz-head-pills"><span class="viz-cat-pill">Extensions &amp; Profiles</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Explore how downstream distributions customize NEXUS P2P IDE, coordinate tasks on ADE boards, and share non-secret settings securely.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail">
-    <h4 data-viz-title></h4>
-    <p data-viz-body></p>
-    <div class="viz-meta" data-viz-meta></div>
-  </div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Profile Manifest" data-zone-b="Workspace Coordination" data-zone-c="Encrypted Share">
+    <li class="viz-step" data-node="Distro Profile JSON">
+      <h3 class="viz-step-title">1. Typed Distribution Profile</h3>
+      <p>Downstream builds load a schema-validated distribution profile setting default gateways, branding, and locked safety policies without forking core/.</p>
+    </li>
+    <li class="viz-step" data-node="ADE Kanban Board">
+      <h3 class="viz-step-title">2. ADE Workspace Task Board</h3>
+      <p>Synchronizes engineering tasks using the shared NEXUS Engine Desktop Develop record format; agents can request review but cannot mark cards done.</p>
+    </li>
+    <li class="viz-step" data-node="Memory Snapshot">
+      <h3 class="viz-step-title">3. Deterministic Project Memory</h3>
+      <p>Loads user-audited project memory snapshots across sessions while fencing untrusted repo instructions against silent prompt injection.</p>
+    </li>
+    <li class="viz-step" data-node="NXE Share Envelope">
+      <h3 class="viz-step-title">4. NXE Non-Secret Share Code</h3>
+      <p>Packages non-secret gateway URLs and preferences into an HKDF-authenticated NXE share code while keeping OS keychain credentials strictly local.</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="monaco-tabs-dirty-state">
-  <h2>5. Monaco Multi-Tab & Stale-Disk Guard</h2>
+
+<section class="viz-panel" id="flow-monaco-tabs-dirty-state" data-viz-flow="monaco-tabs-dirty-state" data-viz-cat="editor" data-viz-legacy>
+  <div class="viz-head"><h2>5. Monaco Multi-Tab &amp; Stale-Disk Guard</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Tracks dirty buffers and refuses silent overwrite if disk mtime/hash changed.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Monaco Workbench" data-zone-b="Confined Rust FS / AST" data-zone-c="Atomic Workspace State">
+    <li class="viz-step" data-node="Monaco Buffer / UI">
+      <h3 class="viz-step-title">1. Monaco Buffer / UI (Monaco Multi-Tab &amp;)</h3>
+      <p>Tracks dirty buffers and refuses silent overwrite if disk mtime/hash changed. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Path &amp; Size Guard">
+      <h3 class="viz-step-title">2. Path &amp; Size Guard Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/fs.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="SHA-256 / AST Engine">
+      <h3 class="viz-step-title">3. SHA-256 / AST Engine Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Atomic View Commit">
+      <h3 class="viz-step-title">4. Atomic View Commit &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#5/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="workspace-search-confinement">
-  <h2>6. Path-Confined Workspace Search</h2>
-  <p>Scans only regular files inside the opened folder, skipping .git and symlink escapes.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+
+<section class="viz-panel" id="flow-workspace-search-confinement" data-viz-flow="workspace-search-confinement" data-viz-cat="editor">
+  <div class="viz-head"><h2>6. Search stays inside the open folder</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-real">On by default</span></span></div>
+  <p>A workspace search reads only regular files inside the folder you opened. It never follows links, and it stops at fixed limits.</p>
+  <p class="viz-status-note">Search is part of the editor and needs no switch.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="App window" data-zone-b="Rust core" data-zone-c="Back in the app">
+    <li class="viz-step" data-node="Search box" data-kind="input">
+      <h3 class="viz-step-title">1. You type plain text <span class="viz-kind viz-kind-input">You do this</span></h3>
+      <p>You type into Search in workspace. The view hands the text to the Rust core as plain text. It is never treated as a pattern.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/SearchView.tsx" rel="noopener"><code>app/src/components/SearchView.tsx</code></a> · <code>search</code></p>
+    </li>
+    <li class="viz-step" data-node="Query check" data-kind="refuse">
+      <h3 class="viz-step-title">2. The core checks the query <span class="viz-kind viz-kind-refuse">Refuses</span></h3>
+      <p>An empty query, a query over 256 bytes, or one that holds a control character is refused before any file is opened. Matching is a case-insensitive substring test, so a crafted pattern cannot stall the search.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/workspace.rs" rel="noopener"><code>core/src/workspace.rs</code></a> · <code>search</code>, <code>MAX_QUERY_BYTES</code></p>
+    </li>
+    <li class="viz-step" data-node="Folder walk" data-kind="check">
+      <h3 class="viz-step-title">3. The walk stays in your folder <span class="viz-kind viz-kind-check">Checks</span></h3>
+      <p>Folders are listed through a handle on the open folder. Links are reported and never followed. The folders .git, node_modules, target, dist, .venv and __pycache__ are skipped, and so is any file over 1 MiB or not UTF-8.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/workspace.rs" rel="noopener"><code>core/src/workspace.rs</code></a> · <code>list_dir</code>, <code>SEARCH_SKIP_DIRS</code>, <code>MAX_SEARCH_FILE_BYTES</code></p>
+    </li>
+    <li class="viz-step" data-node="Result list" data-kind="show">
+      <h3 class="viz-step-title">4. Results come back with a cap <span class="viz-kind viz-kind-show">Shows</span></h3>
+      <p>The search stops at 200 matches or 20,000 files and says so with a truncated flag. Matches are sorted by file and line, and each preview line is cut to 200 characters.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/workspace.rs" rel="noopener"><code>core/src/workspace.rs</code></a> · <code>MAX_SEARCH_RESULTS</code>, <code>MAX_SEARCH_FILES</code>, <code>SearchResult</code></p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="diff-before-write-queue">
-  <h2>7. Diff-Before-Write Review Queue</h2>
+
+<section class="viz-panel" id="flow-diff-before-write-queue" data-viz-flow="diff-before-write-queue" data-viz-cat="editor" data-viz-legacy>
+  <div class="viz-head"><h2>7. Diff-Before-Write Review Queue</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Stages agent file edits as pending diffs until explicit Accept or Reject.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Monaco Workbench" data-zone-b="Confined Rust FS / AST" data-zone-c="Atomic Workspace State">
+    <li class="viz-step" data-node="Monaco Buffer / UI">
+      <h3 class="viz-step-title">1. Monaco Buffer / UI (Diff-Before-Write Review Queue)</h3>
+      <p>Stages agent file edits as pending diffs until explicit Accept or Reject. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Path &amp; Size Guard">
+      <h3 class="viz-step-title">2. Path &amp; Size Guard Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside app/src/views/Review.tsx \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="SHA-256 / AST Engine">
+      <h3 class="viz-step-title">3. SHA-256 / AST Engine Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Atomic View Commit">
+      <h3 class="viz-step-title">4. Atomic View Commit &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#7/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="per-run-approval-card">
-  <h2>8. Per-Run Command Approval Card</h2>
+
+<section class="viz-panel" id="flow-per-run-approval-card" data-viz-flow="per-run-approval-card" data-viz-cat="sandbox" data-viz-legacy>
+  <div class="viz-head"><h2>8. Per-Run Command Approval Card</h2><span class="viz-head-pills"><span class="viz-cat-pill">Sandboxes &amp; Runners</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Requires explicit Allow run on exact argv + sandbox backend before any execution.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Agent Run Proposal" data-zone-b="Human Approval &amp; Airlock" data-zone-c="Isolated Execution">
+    <li class="viz-step" data-node="Proposed Command">
+      <h3 class="viz-step-title">1. Proposed Command (Per-Run Command Approval)</h3>
+      <p>Requires explicit Allow run on exact argv + sandbox backend before any execution. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Human Approval Card">
+      <h3 class="viz-step-title">2. Human Approval Card Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/sandbox.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="Zero-Egress Runner">
+      <h3 class="viz-step-title">3. Zero-Egress Runner Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Bounded Diagnostic">
+      <h3 class="viz-step-title">4. Bounded Diagnostic &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#8/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="missions-autopilot-dag">
-  <h2>9. Missions Autopilot & Auto-Improve Loop</h2>
+
+<section class="viz-panel" id="flow-missions-autopilot-dag" data-viz-flow="missions-autopilot-dag" data-viz-cat="sandbox" data-viz-legacy>
+  <div class="viz-head"><h2>9. Missions Autopilot &amp; Auto-Improve Loop</h2><span class="viz-head-pills"><span class="viz-cat-pill">Sandboxes &amp; Runners</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Splits multi-step goals into bounded plan, edit, and verify steps with checkpoints.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Agent Run Proposal" data-zone-b="Human Approval &amp; Airlock" data-zone-c="Isolated Execution">
+    <li class="viz-step" data-node="Proposed Command">
+      <h3 class="viz-step-title">1. Proposed Command (Missions Autopilot &amp;)</h3>
+      <p>Splits multi-step goals into bounded plan, edit, and verify steps with checkpoints. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Human Approval Card">
+      <h3 class="viz-step-title">2. Human Approval Card Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/missions.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="Zero-Egress Runner">
+      <h3 class="viz-step-title">3. Zero-Egress Runner Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Bounded Diagnostic">
+      <h3 class="viz-step-title">4. Bounded Diagnostic &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#9/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="os-keychain-seal">
-  <h2>10. OS Keychain Gateway Secret Sealing</h2>
+
+<section class="viz-panel" id="flow-os-keychain-seal" data-viz-flow="os-keychain-seal" data-viz-cat="gateway" data-viz-legacy>
+  <div class="viz-head"><h2>10. OS Keychain Gateway Secret Sealing</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Stores gateway tokens in Windows Credential Manager / Keychain, never in webview state.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="IDE Client Layer" data-zone-b="Keychain &amp; Transport Gate" data-zone-c="NEXUS Runtime / NXDB">
+    <li class="viz-step" data-node="IDE Route / Tool Call">
+      <h3 class="viz-step-title">1. IDE Route / Tool Call (OS Keychain Gateway)</h3>
+      <p>Stores gateway tokens in Windows Credential Manager / Keychain, never in webview state. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Keychain &amp; TLS Gate">
+      <h3 class="viz-step-title">2. Keychain &amp; TLS Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/gateways.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="NEXUS / NXDB Endpoint">
+      <h3 class="viz-step-title">3. NEXUS / NXDB Endpoint Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Provenance Receipt">
+      <h3 class="viz-step-title">4. Provenance Receipt &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#10/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="signed-gateway-directory">
-  <h2>11. Ed25519 Signed Gateway Directory</h2>
+
+<section class="viz-panel" id="flow-signed-gateway-directory" data-viz-flow="signed-gateway-directory" data-viz-cat="gateway" data-viz-legacy>
+  <div class="viz-head"><h2>11. Ed25519 Signed Gateway Directory</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Verifies Ed25519 signatures on public gateway lists before showing endpoints.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="IDE Client Layer" data-zone-b="Keychain &amp; Transport Gate" data-zone-c="NEXUS Runtime / NXDB">
+    <li class="viz-step" data-node="IDE Route / Tool Call">
+      <h3 class="viz-step-title">1. IDE Route / Tool Call (Ed25519 Signed Gateway)</h3>
+      <p>Verifies Ed25519 signatures on public gateway lists before showing endpoints. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Keychain &amp; TLS Gate">
+      <h3 class="viz-step-title">2. Keychain &amp; TLS Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/directory.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="NEXUS / NXDB Endpoint">
+      <h3 class="viz-step-title">3. NEXUS / NXDB Endpoint Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Provenance Receipt">
+      <h3 class="viz-step-title">4. Provenance Receipt &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#11/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="openvsx-zero-telemetry">
-  <h2>12. Open VSX Zero-Telemetry Installer</h2>
+
+<section class="viz-panel" id="flow-openvsx-zero-telemetry" data-viz-flow="openvsx-zero-telemetry" data-viz-cat="extensions" data-viz-legacy>
+  <div class="viz-head"><h2>12. Open VSX Zero-Telemetry Installer</h2><span class="viz-head-pills"><span class="viz-cat-pill">Extensions &amp; Profiles</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Fetches extensions strictly from open-vsx.org with zero Microsoft endpoints.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Package / Profile Input" data-zone-b="Digest &amp; Capability Gate" data-zone-c="Isolated Host">
+    <li class="viz-step" data-node="Manifest / Package">
+      <h3 class="viz-step-title">1. Manifest / Package (Open VSX Zero-Telemetry)</h3>
+      <p>Fetches extensions strictly from open-vsx.org with zero Microsoft endpoints. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="SHA-256 &amp; Sig Gate">
+      <h3 class="viz-step-title">2. SHA-256 &amp; Sig Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/extensions.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="Capability Sandbox">
+      <h3 class="viz-step-title">3. Capability Sandbox Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Isolated Activation">
+      <h3 class="viz-step-title">4. Isolated Activation &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#12/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="extension-sha256-verify">
-  <h2>13. Extension VSIX SHA-256 & Size Gate</h2>
+
+<section class="viz-panel" id="flow-extension-sha256-verify" data-viz-flow="extension-sha256-verify" data-viz-cat="extensions" data-viz-legacy>
+  <div class="viz-head"><h2>13. Extension VSIX SHA-256 &amp; Size Gate</h2><span class="viz-head-pills"><span class="viz-cat-pill">Extensions &amp; Profiles</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Checks archive digest and manifest bounds before unpacking into Node extension host.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Package / Profile Input" data-zone-b="Digest &amp; Capability Gate" data-zone-c="Isolated Host">
+    <li class="viz-step" data-node="Manifest / Package">
+      <h3 class="viz-step-title">1. Manifest / Package (Extension VSIX SHA-256)</h3>
+      <p>Checks archive digest and manifest bounds before unpacking into Node extension host. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="SHA-256 &amp; Sig Gate">
+      <h3 class="viz-step-title">2. SHA-256 &amp; Sig Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/extensions.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="Capability Sandbox">
+      <h3 class="viz-step-title">3. Capability Sandbox Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Isolated Activation">
+      <h3 class="viz-step-title">4. Isolated Activation &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#13/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="node-ext-host-isolation">
-  <h2>14. Isolated Node Extension Host Bridge</h2>
+
+<section class="viz-panel" id="flow-node-ext-host-isolation" data-viz-flow="node-ext-host-isolation" data-viz-cat="extensions" data-viz-legacy>
+  <div class="viz-head"><h2>14. Isolated Node Extension Host Bridge</h2><span class="viz-head-pills"><span class="viz-cat-pill">Extensions &amp; Profiles</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Separates @codingame/monaco-vscode-api extensions from Tauri privileged commands.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Package / Profile Input" data-zone-b="Digest &amp; Capability Gate" data-zone-c="Isolated Host">
+    <li class="viz-step" data-node="Manifest / Package">
+      <h3 class="viz-step-title">1. Manifest / Package (Isolated Node Extension)</h3>
+      <p>Separates @codingame/monaco-vscode-api extensions from Tauri privileged commands. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="SHA-256 &amp; Sig Gate">
+      <h3 class="viz-step-title">2. SHA-256 &amp; Sig Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside app/src/ext-host/ \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="Capability Sandbox">
+      <h3 class="viz-step-title">3. Capability Sandbox Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Isolated Activation">
+      <h3 class="viz-step-title">4. Isolated Activation &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#14/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="git-local-hunk-stage">
-  <h2>15. Local Git Hunk Staging & Diffs</h2>
+
+<section class="viz-panel" id="flow-git-local-hunk-stage" data-viz-flow="git-local-hunk-stage" data-viz-cat="editor" data-viz-legacy>
+  <div class="viz-head"><h2>15. Local Git Hunk Staging &amp; Diffs</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Runs local git binary with bounded output and zero credential prompting.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Monaco Workbench" data-zone-b="Confined Rust FS / AST" data-zone-c="Atomic Workspace State">
+    <li class="viz-step" data-node="Monaco Buffer / UI">
+      <h3 class="viz-step-title">1. Monaco Buffer / UI (Local Git Hunk)</h3>
+      <p>Runs local git binary with bounded output and zero credential prompting. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Path &amp; Size Guard">
+      <h3 class="viz-step-title">2. Path &amp; Size Guard Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/git.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="SHA-256 / AST Engine">
+      <h3 class="viz-step-title">3. SHA-256 / AST Engine Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Atomic View Commit">
+      <h3 class="viz-step-title">4. Atomic View Commit &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#15/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="docker-zero-egress-runner">
-  <h2>16. Docker / Podman Zero-Egress Runner</h2>
+
+<section class="viz-panel" id="flow-docker-zero-egress-runner" data-viz-flow="docker-zero-egress-runner" data-viz-cat="sandbox" data-viz-legacy>
+  <div class="viz-head"><h2>16. Docker / Podman Zero-Egress Runner</h2><span class="viz-head-pills"><span class="viz-cat-pill">Sandboxes &amp; Runners</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Executes tests with --network=none, read-only rootfs, and memory/PID limits.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Agent Run Proposal" data-zone-b="Human Approval &amp; Airlock" data-zone-c="Isolated Execution">
+    <li class="viz-step" data-node="Proposed Command">
+      <h3 class="viz-step-title">1. Proposed Command (Docker / Podman)</h3>
+      <p>Executes tests with --network=none, read-only rootfs, and memory/PID limits. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Human Approval Card">
+      <h3 class="viz-step-title">2. Human Approval Card Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/sandbox.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="Zero-Egress Runner">
+      <h3 class="viz-step-title">3. Zero-Egress Runner Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Bounded Diagnostic">
+      <h3 class="viz-step-title">4. Bounded Diagnostic &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#16/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="windows-job-object-runner">
-  <h2>17. Windows Job Object Test Runner</h2>
+
+<section class="viz-panel" id="flow-windows-job-object-runner" data-viz-flow="windows-job-object-runner" data-viz-cat="sandbox" data-viz-legacy>
+  <div class="viz-head"><h2>17. Windows Job Object Test Runner</h2><span class="viz-head-pills"><span class="viz-cat-pill">Sandboxes &amp; Runners</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Applies JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE and active-process memory caps.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Agent Run Proposal" data-zone-b="Human Approval &amp; Airlock" data-zone-c="Isolated Execution">
+    <li class="viz-step" data-node="Proposed Command">
+      <h3 class="viz-step-title">1. Proposed Command (Windows Job Object)</h3>
+      <p>Applies JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE and active-process memory caps. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Human Approval Card">
+      <h3 class="viz-step-title">2. Human Approval Card Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/win_sandbox.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="Zero-Egress Runner">
+      <h3 class="viz-step-title">3. Zero-Egress Runner Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Bounded Diagnostic">
+      <h3 class="viz-step-title">4. Bounded Diagnostic &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#17/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="gateway-remote-runner">
-  <h2>18. Remote P2P Gateway Test Runner</h2>
+
+<section class="viz-panel" id="flow-gateway-remote-runner" data-viz-flow="gateway-remote-runner" data-viz-cat="sandbox" data-viz-legacy>
+  <div class="viz-head"><h2>18. Remote P2P Gateway Test Runner</h2><span class="viz-head-pills"><span class="viz-cat-pill">Sandboxes &amp; Runners</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Dispatches test suites to an authenticated P2P gateway worker with signed receipts.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Agent Run Proposal" data-zone-b="Human Approval &amp; Airlock" data-zone-c="Isolated Execution">
+    <li class="viz-step" data-node="Proposed Command">
+      <h3 class="viz-step-title">1. Proposed Command (Remote P2P Gateway)</h3>
+      <p>Dispatches test suites to an authenticated P2P gateway worker with signed receipts. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Human Approval Card">
+      <h3 class="viz-step-title">2. Human Approval Card Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/gateways.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="Zero-Egress Runner">
+      <h3 class="viz-step-title">3. Zero-Egress Runner Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Bounded Diagnostic">
+      <h3 class="viz-step-title">4. Bounded Diagnostic &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#18/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="hx12-engine-routing">
-  <h2>19. HX-12 Ecosystem Engine Routing</h2>
+
+<section class="viz-panel" id="flow-hx12-engine-routing" data-viz-flow="hx12-engine-routing" data-viz-cat="gateway" data-viz-legacy>
+  <div class="viz-head"><h2>19. HX-12 Ecosystem Engine Routing</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Attaches gateway, licence policy, and model profile to every IDE agent prompt.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="IDE Client Layer" data-zone-b="Keychain &amp; Transport Gate" data-zone-c="NEXUS Runtime / NXDB">
+    <li class="viz-step" data-node="IDE Route / Tool Call">
+      <h3 class="viz-step-title">1. IDE Route / Tool Call (HX-12 Ecosystem Engine)</h3>
+      <p>Attaches gateway, licence policy, and model profile to every IDE agent prompt. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Keychain &amp; TLS Gate">
+      <h3 class="viz-step-title">2. Keychain &amp; TLS Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside docs/features/engine-routing.md \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="NEXUS / NXDB Endpoint">
+      <h3 class="viz-step-title">3. NEXUS / NXDB Endpoint Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Provenance Receipt">
+      <h3 class="viz-step-title">4. Provenance Receipt &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#19/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="hx16-nxe-share-codes">
-  <h2>20. HX-16 NXE Non-Secret Share Codes</h2>
+
+<section class="viz-panel" id="flow-hx16-nxe-share-codes" data-viz-flow="hx16-nxe-share-codes" data-viz-cat="gateway" data-viz-legacy>
+  <div class="viz-head"><h2>20. HX-16 NXE Non-Secret Share Codes</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Exports and imports encrypted non-secret IDE settings bundles with tamper checks.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="IDE Client Layer" data-zone-b="Keychain &amp; Transport Gate" data-zone-c="NEXUS Runtime / NXDB">
+    <li class="viz-step" data-node="IDE Route / Tool Call">
+      <h3 class="viz-step-title">1. IDE Route / Tool Call (HX-16 NXE Non-Secret)</h3>
+      <p>Exports and imports encrypted non-secret IDE settings bundles with tamper checks. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Keychain &amp; TLS Gate">
+      <h3 class="viz-step-title">2. Keychain &amp; TLS Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/settings_bundle.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="NEXUS / NXDB Endpoint">
+      <h3 class="viz-step-title">3. NEXUS / NXDB Endpoint Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Provenance Receipt">
+      <h3 class="viz-step-title">4. Provenance Receipt &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#20/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="hx17-mcp-nx-tool-gate">
-  <h2>21. HX-17 MCP-NX Tool Call Approval Gate</h2>
+
+<section class="viz-panel" id="flow-hx17-mcp-nx-tool-gate" data-viz-flow="hx17-mcp-nx-tool-gate" data-viz-cat="gateway" data-viz-legacy>
+  <div class="viz-head"><h2>21. HX-17 MCP-NX Tool Call Approval Gate</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Holds every MCP-NX tool call for user inspection before forwarding to gateway.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="IDE Client Layer" data-zone-b="Keychain &amp; Transport Gate" data-zone-c="NEXUS Runtime / NXDB">
+    <li class="viz-step" data-node="IDE Route / Tool Call">
+      <h3 class="viz-step-title">1. IDE Route / Tool Call (HX-17 MCP-NX Tool)</h3>
+      <p>Holds every MCP-NX tool call for user inspection before forwarding to gateway. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Keychain &amp; TLS Gate">
+      <h3 class="viz-step-title">2. Keychain &amp; TLS Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/mcp.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="NEXUS / NXDB Endpoint">
+      <h3 class="viz-step-title">3. NEXUS / NXDB Endpoint Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Provenance Receipt">
+      <h3 class="viz-step-title">4. Provenance Receipt &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#21/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="g20-ade-board-sync">
-  <h2>22. G-20 ADE Shared Task Board Sync</h2>
+
+<section class="viz-panel" id="flow-g20-ade-board-sync" data-viz-flow="g20-ade-board-sync" data-viz-cat="gateway" data-viz-legacy>
+  <div class="viz-head"><h2>22. G-20 ADE Shared Task Board Sync</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Synchronizes team mission cards and test receipts over authenticated P2P boards.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="IDE Client Layer" data-zone-b="Keychain &amp; Transport Gate" data-zone-c="NEXUS Runtime / NXDB">
+    <li class="viz-step" data-node="IDE Route / Tool Call">
+      <h3 class="viz-step-title">1. IDE Route / Tool Call (G-20 ADE Shared)</h3>
+      <p>Synchronizes team mission cards and test receipts over authenticated P2P boards. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Keychain &amp; TLS Gate">
+      <h3 class="viz-step-title">2. Keychain &amp; TLS Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/ade.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="NEXUS / NXDB Endpoint">
+      <h3 class="viz-step-title">3. NEXUS / NXDB Endpoint Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Provenance Receipt">
+      <h3 class="viz-step-title">4. Provenance Receipt &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#22/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="i8a-vscode-companion">
-  <h2>23. I8a VS Code Companion Extension</h2>
+
+<section class="viz-panel" id="flow-i8a-vscode-companion" data-viz-flow="i8a-vscode-companion" data-viz-cat="extensions" data-viz-legacy>
+  <div class="viz-head"><h2>23. I8a VS Code Companion Extension</h2><span class="viz-head-pills"><span class="viz-cat-pill">Extensions &amp; Profiles</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Shares the same gateway keychain, parity rules, and attribution headers in VS Code.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Package / Profile Input" data-zone-b="Digest &amp; Capability Gate" data-zone-c="Isolated Host">
+    <li class="viz-step" data-node="Manifest / Package">
+      <h3 class="viz-step-title">1. Manifest / Package (I8a VS Code)</h3>
+      <p>Shares the same gateway keychain, parity rules, and attribution headers in VS Code. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="SHA-256 &amp; Sig Gate">
+      <h3 class="viz-step-title">2. SHA-256 &amp; Sig Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside docs/features/vscode-extension.md \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="Capability Sandbox">
+      <h3 class="viz-step-title">3. Capability Sandbox Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Isolated Activation">
+      <h3 class="viz-step-title">4. Isolated Activation &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#23/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="i9-distro-profile-branding">
-  <h2>24. I9 Downstream Distribution Profiles</h2>
+
+<section class="viz-panel" id="flow-i9-distro-profile-branding" data-viz-flow="i9-distro-profile-branding" data-viz-cat="extensions" data-viz-legacy>
+  <div class="viz-head"><h2>24. I9 Downstream Distribution Profiles</h2><span class="viz-head-pills"><span class="viz-cat-pill">Extensions &amp; Profiles</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Customizes default gateway directories, themes, and safety defaults cleanly.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Package / Profile Input" data-zone-b="Digest &amp; Capability Gate" data-zone-c="Isolated Host">
+    <li class="viz-step" data-node="Manifest / Package">
+      <h3 class="viz-step-title">1. Manifest / Package (I9 Downstream Distribution)</h3>
+      <p>Customizes default gateway directories, themes, and safety defaults cleanly. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="SHA-256 &amp; Sig Gate">
+      <h3 class="viz-step-title">2. SHA-256 &amp; Sig Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/profiles.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="Capability Sandbox">
+      <h3 class="viz-step-title">3. Capability Sandbox Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Isolated Activation">
+      <h3 class="viz-step-title">4. Isolated Activation &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#24/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="strict-webview-csp">
-  <h2>25. Strict Tauri Webview CSP Enforcer</h2>
+
+<section class="viz-panel" id="flow-strict-webview-csp" data-viz-flow="strict-webview-csp" data-viz-cat="security" data-viz-legacy>
+  <div class="viz-head"><h2>25. Strict Tauri Webview CSP Enforcer</h2><span class="viz-head-pills"><span class="viz-cat-pill">Security &amp; Confinement</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Enforces script-src self and style-src self with zero inline eval or remote origins.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Webview Request" data-zone-b="Rust Core Policy Gate" data-zone-c="Verified Commit">
+    <li class="viz-step" data-node="UI / Agent Trigger">
+      <h3 class="viz-step-title">1. UI / Agent Trigger (Strict Tauri Webview)</h3>
+      <p>Enforces script-src self and style-src self with zero inline eval or remote origins. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Rust Boundary Gate">
+      <h3 class="viz-step-title">2. Rust Boundary Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside src-tauri/tauri.conf.json \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="Policy &amp; Hash Check">
+      <h3 class="viz-step-title">3. Policy &amp; Hash Check Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Audited State Update">
+      <h3 class="viz-step-title">4. Audited State Update &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#25/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="symlink-escape-blocker">
-  <h2>26. CWE-22 Symlink & Traversal Blocker</h2>
+
+<section class="viz-panel" id="flow-symlink-escape-blocker" data-viz-flow="symlink-escape-blocker" data-viz-cat="security" data-viz-legacy>
+  <div class="viz-head"><h2>26. CWE-22 Symlink &amp; Traversal Blocker</h2><span class="viz-head-pills"><span class="viz-cat-pill">Security &amp; Confinement</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Canonicalizes every path and rejects .. segments or out-of-root symlinks.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Webview Request" data-zone-b="Rust Core Policy Gate" data-zone-c="Verified Commit">
+    <li class="viz-step" data-node="UI / Agent Trigger">
+      <h3 class="viz-step-title">1. UI / Agent Trigger (CWE-22 Symlink &amp;)</h3>
+      <p>Canonicalizes every path and rejects .. segments or out-of-root symlinks. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Rust Boundary Gate">
+      <h3 class="viz-step-title">2. Rust Boundary Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/fs.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="Policy &amp; Hash Check">
+      <h3 class="viz-step-title">3. Policy &amp; Hash Check Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Audited State Update">
+      <h3 class="viz-step-title">4. Audited State Update &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#26/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="oversized-file-guard">
-  <h2>27. CWE-400 Oversized File Read Guard</h2>
+
+<section class="viz-panel" id="flow-oversized-file-guard" data-viz-flow="oversized-file-guard" data-viz-cat="security" data-viz-legacy>
+  <div class="viz-head"><h2>27. CWE-400 Oversized File Read Guard</h2><span class="viz-head-pills"><span class="viz-cat-pill">Security &amp; Confinement</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Caps file reads and search previews before loading into Monaco buffers.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Webview Request" data-zone-b="Rust Core Policy Gate" data-zone-c="Verified Commit">
+    <li class="viz-step" data-node="UI / Agent Trigger">
+      <h3 class="viz-step-title">1. UI / Agent Trigger (CWE-400 Oversized File)</h3>
+      <p>Caps file reads and search previews before loading into Monaco buffers. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Rust Boundary Gate">
+      <h3 class="viz-step-title">2. Rust Boundary Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/fs.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="Policy &amp; Hash Check">
+      <h3 class="viz-step-title">3. Policy &amp; Hash Check Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Audited State Update">
+      <h3 class="viz-step-title">4. Audited State Update &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#27/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="secret-scrub-transcript">
-  <h2>28. Transcript Secret & Key Redactor</h2>
+
+<section class="viz-panel" id="flow-secret-scrub-transcript" data-viz-flow="secret-scrub-transcript" data-viz-cat="security" data-viz-legacy>
+  <div class="viz-head"><h2>28. Transcript Secret &amp; Key Redactor</h2><span class="viz-head-pills"><span class="viz-cat-pill">Security &amp; Confinement</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Scrubs bearer tokens, API keys, and private paths before saving agent logs.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Webview Request" data-zone-b="Rust Core Policy Gate" data-zone-c="Verified Commit">
+    <li class="viz-step" data-node="UI / Agent Trigger">
+      <h3 class="viz-step-title">1. UI / Agent Trigger (Transcript Secret &amp;)</h3>
+      <p>Scrubs bearer tokens, API keys, and private paths before saving agent logs. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Rust Boundary Gate">
+      <h3 class="viz-step-title">2. Rust Boundary Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/audit.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="Policy &amp; Hash Check">
+      <h3 class="viz-step-title">3. Policy &amp; Hash Check Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Audited State Update">
+      <h3 class="viz-step-title">4. Audited State Update &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#28/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="audit-hash-chain">
-  <h2>29. SHA-256 Activity Audit Hash Chain</h2>
+
+<section class="viz-panel" id="flow-audit-hash-chain" data-viz-flow="audit-hash-chain" data-viz-cat="security" data-viz-legacy>
+  <div class="viz-head"><h2>29. SHA-256 Activity Audit Hash Chain</h2><span class="viz-head-pills"><span class="viz-cat-pill">Security &amp; Confinement</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Links every edit acceptance and command approval into a verifiable hash chain.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Webview Request" data-zone-b="Rust Core Policy Gate" data-zone-c="Verified Commit">
+    <li class="viz-step" data-node="UI / Agent Trigger">
+      <h3 class="viz-step-title">1. UI / Agent Trigger (SHA-256 Activity Audit)</h3>
+      <p>Links every edit acceptance and command approval into a verifiable hash chain. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Rust Boundary Gate">
+      <h3 class="viz-step-title">2. Rust Boundary Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/audit.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="Policy &amp; Hash Check">
+      <h3 class="viz-step-title">3. Policy &amp; Hash Check Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Audited State Update">
+      <h3 class="viz-step-title">4. Audited State Update &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#29/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="cargo-test-parser">
-  <h2>30. Rust Cargo Test Output Airlock</h2>
+
+<section class="viz-panel" id="flow-cargo-test-parser" data-viz-flow="cargo-test-parser" data-viz-cat="sandbox" data-viz-legacy>
+  <div class="viz-head"><h2>30. Rust Cargo Test Output Airlock</h2><span class="viz-head-pills"><span class="viz-cat-pill">Sandboxes &amp; Runners</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Parses compiler diagnostics and test failures into structured jump-to-line spans.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Agent Run Proposal" data-zone-b="Human Approval &amp; Airlock" data-zone-c="Isolated Execution">
+    <li class="viz-step" data-node="Proposed Command">
+      <h3 class="viz-step-title">1. Proposed Command (Rust Cargo Test)</h3>
+      <p>Parses compiler diagnostics and test failures into structured jump-to-line spans. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Human Approval Card">
+      <h3 class="viz-step-title">2. Human Approval Card Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/test_parse.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="Zero-Egress Runner">
+      <h3 class="viz-step-title">3. Zero-Egress Runner Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Bounded Diagnostic">
+      <h3 class="viz-step-title">4. Bounded Diagnostic &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#30/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="pytest-jest-parser">
-  <h2>31. Pytest & Node Test Summary Parser</h2>
+
+<section class="viz-panel" id="flow-pytest-jest-parser" data-viz-flow="pytest-jest-parser" data-viz-cat="sandbox" data-viz-legacy>
+  <div class="viz-head"><h2>31. Pytest &amp; Node Test Summary Parser</h2><span class="viz-head-pills"><span class="viz-cat-pill">Sandboxes &amp; Runners</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Extracts failing assertions and file spans without flooding model context.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Agent Run Proposal" data-zone-b="Human Approval &amp; Airlock" data-zone-c="Isolated Execution">
+    <li class="viz-step" data-node="Proposed Command">
+      <h3 class="viz-step-title">1. Proposed Command (Pytest &amp; Node)</h3>
+      <p>Extracts failing assertions and file spans without flooding model context. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Human Approval Card">
+      <h3 class="viz-step-title">2. Human Approval Card Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/test_parse.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="Zero-Egress Runner">
+      <h3 class="viz-step-title">3. Zero-Egress Runner Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Bounded Diagnostic">
+      <h3 class="viz-step-title">4. Bounded Diagnostic &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#31/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="cow-workspace-draft">
-  <h2>32. Copy-on-Write Multi-File Agent Draft</h2>
+
+<section class="viz-panel" id="flow-cow-workspace-draft" data-viz-flow="cow-workspace-draft" data-viz-cat="editor" data-viz-legacy>
+  <div class="viz-head"><h2>32. Copy-on-Write Multi-File Agent Draft</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Applies multi-file refactors atomically only after diff review passes.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Monaco Workbench" data-zone-b="Confined Rust FS / AST" data-zone-c="Atomic Workspace State">
+    <li class="viz-step" data-node="Monaco Buffer / UI">
+      <h3 class="viz-step-title">1. Monaco Buffer / UI (Copy-on-Write Multi-File Agent)</h3>
+      <p>Applies multi-file refactors atomically only after diff review passes. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Path &amp; Size Guard">
+      <h3 class="viz-step-title">2. Path &amp; Size Guard Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/drafts.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="SHA-256 / AST Engine">
+      <h3 class="viz-step-title">3. SHA-256 / AST Engine Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Atomic View Commit">
+      <h3 class="viz-step-title">4. Atomic View Commit &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#32/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="stale-disk-conflict-merge">
-  <h2>33. Stale-Disk Conflict Detection</h2>
+
+<section class="viz-panel" id="flow-stale-disk-conflict-merge" data-viz-flow="stale-disk-conflict-merge" data-viz-cat="editor" data-viz-legacy>
+  <div class="viz-head"><h2>33. Stale-Disk Conflict Detection</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Checks SHA-256 of on-disk file before applying any accepted agent edit.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Monaco Workbench" data-zone-b="Confined Rust FS / AST" data-zone-c="Atomic Workspace State">
+    <li class="viz-step" data-node="Monaco Buffer / UI">
+      <h3 class="viz-step-title">1. Monaco Buffer / UI (Stale-Disk Conflict Detection)</h3>
+      <p>Checks SHA-256 of on-disk file before applying any accepted agent edit. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Path &amp; Size Guard">
+      <h3 class="viz-step-title">2. Path &amp; Size Guard Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/fs.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="SHA-256 / AST Engine">
+      <h3 class="viz-step-title">3. SHA-256 / AST Engine Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Atomic View Commit">
+      <h3 class="viz-step-title">4. Atomic View Commit &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#33/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="multi-cursor-lsp-sync">
-  <h2>34. Monaco Multi-Cursor & LSP Diagnostics</h2>
+
+<section class="viz-panel" id="flow-multi-cursor-lsp-sync" data-viz-flow="multi-cursor-lsp-sync" data-viz-cat="editor" data-viz-legacy>
+  <div class="viz-head"><h2>34. Monaco Multi-Cursor &amp; LSP Diagnostics</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Streams Language Server diagnostics into Monaco markers with zero UI lag.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Monaco Workbench" data-zone-b="Confined Rust FS / AST" data-zone-c="Atomic Workspace State">
+    <li class="viz-step" data-node="Monaco Buffer / UI">
+      <h3 class="viz-step-title">1. Monaco Buffer / UI (Monaco Multi-Cursor &amp;)</h3>
+      <p>Streams Language Server diagnostics into Monaco markers with zero UI lag. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Path &amp; Size Guard">
+      <h3 class="viz-step-title">2. Path &amp; Size Guard Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside app/src/editor/ \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="SHA-256 / AST Engine">
+      <h3 class="viz-step-title">3. SHA-256 / AST Engine Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Atomic View Commit">
+      <h3 class="viz-step-title">4. Atomic View Commit &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#34/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="fit-card-model-picker">
-  <h2>35. Fit-Card Model & Gateway Selector</h2>
+
+<section class="viz-panel" id="flow-fit-card-model-picker" data-viz-flow="fit-card-model-picker" data-viz-cat="gateway" data-viz-legacy>
+  <div class="viz-head"><h2>35. Fit-Card Model &amp; Gateway Selector</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Ranks remote and local models by signed tok/s and RAM fit before chat start.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="IDE Client Layer" data-zone-b="Keychain &amp; Transport Gate" data-zone-c="NEXUS Runtime / NXDB">
+    <li class="viz-step" data-node="IDE Route / Tool Call">
+      <h3 class="viz-step-title">1. IDE Route / Tool Call (Fit-Card Model &amp;)</h3>
+      <p>Ranks remote and local models by signed tok/s and RAM fit before chat start. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Keychain &amp; TLS Gate">
+      <h3 class="viz-step-title">2. Keychain &amp; TLS Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/fit.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="NEXUS / NXDB Endpoint">
+      <h3 class="viz-step-title">3. NEXUS / NXDB Endpoint Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Provenance Receipt">
+      <h3 class="viz-step-title">4. Provenance Receipt &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#35/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="licence-policy-badge">
-  <h2>36. Model Licence Compatibility Badge</h2>
+
+<section class="viz-panel" id="flow-licence-policy-badge" data-viz-flow="licence-policy-badge" data-viz-cat="gateway" data-viz-legacy>
+  <div class="viz-head"><h2>36. Model Licence Compatibility Badge</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Displays detected SPDX licence and blocks incompatible commercial/research routing.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="IDE Client Layer" data-zone-b="Keychain &amp; Transport Gate" data-zone-c="NEXUS Runtime / NXDB">
+    <li class="viz-step" data-node="IDE Route / Tool Call">
+      <h3 class="viz-step-title">1. IDE Route / Tool Call (Model Licence Compatibility)</h3>
+      <p>Displays detected SPDX licence and blocks incompatible commercial/research routing. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Keychain &amp; TLS Gate">
+      <h3 class="viz-step-title">2. Keychain &amp; TLS Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/licence.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="NEXUS / NXDB Endpoint">
+      <h3 class="viz-step-title">3. NEXUS / NXDB Endpoint Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Provenance Receipt">
+      <h3 class="viz-step-title">4. Provenance Receipt &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#36/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="sse-stream-cancel">
-  <h2>37. SSE Mid-Stream Cancellation & Abort</h2>
+
+<section class="viz-panel" id="flow-sse-stream-cancel" data-viz-flow="sse-stream-cancel" data-viz-cat="gateway" data-viz-legacy>
+  <div class="viz-head"><h2>37. SSE Mid-Stream Cancellation &amp; Abort</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Propagates Stop button abort cleanly through Tauri IPC to gateway and runtime.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="IDE Client Layer" data-zone-b="Keychain &amp; Transport Gate" data-zone-c="NEXUS Runtime / NXDB">
+    <li class="viz-step" data-node="IDE Route / Tool Call">
+      <h3 class="viz-step-title">1. IDE Route / Tool Call (SSE Mid-Stream Cancellation)</h3>
+      <p>Propagates Stop button abort cleanly through Tauri IPC to gateway and runtime. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Keychain &amp; TLS Gate">
+      <h3 class="viz-step-title">2. Keychain &amp; TLS Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/chat.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="NEXUS / NXDB Endpoint">
+      <h3 class="viz-step-title">3. NEXUS / NXDB Endpoint Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Provenance Receipt">
+      <h3 class="viz-step-title">4. Provenance Receipt &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#37/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="context-token-budget">
-  <h2>38. Agent Context Window Token Budgeter</h2>
-  <p>Caps attached files and outlines by UTF-8 byte & token budget before dispatch.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+
+<section class="viz-panel" id="flow-context-token-budget" data-viz-flow="context-token-budget" data-viz-cat="editor" data-viz-legacy>
+  <div class="viz-head"><h2>38. Agent Context Window Token Budgeter</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-warn">Not checked against the code</span></span></div>
+  <p>Caps attached files and outlines by UTF-8 byte &amp; token budget before dispatch.</p>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Monaco Workbench" data-zone-b="Confined Rust FS / AST" data-zone-c="Atomic Workspace State">
+    <li class="viz-step" data-node="Monaco Buffer / UI">
+      <h3 class="viz-step-title">1. Monaco Buffer / UI (Agent Context Window)</h3>
+      <p>Caps attached files and outlines by UTF-8 byte &amp; token budget before dispatch. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Path &amp; Size Guard">
+      <h3 class="viz-step-title">2. Path &amp; Size Guard Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/context.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="SHA-256 / AST Engine">
+      <h3 class="viz-step-title">3. SHA-256 / AST Engine Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Atomic View Commit">
+      <h3 class="viz-step-title">4. Atomic View Commit &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#38/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="symbol-outline-slicer">
-  <h2>39. AST / Symbol Outline Context Slicer</h2>
+
+<section class="viz-panel" id="flow-symbol-outline-slicer" data-viz-flow="symbol-outline-slicer" data-viz-cat="editor" data-viz-legacy>
+  <div class="viz-head"><h2>39. AST / Symbol Outline Context Slicer</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Sends compact symbol outlines instead of whole 100 KB source files.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Monaco Workbench" data-zone-b="Confined Rust FS / AST" data-zone-c="Atomic Workspace State">
+    <li class="viz-step" data-node="Monaco Buffer / UI">
+      <h3 class="viz-step-title">1. Monaco Buffer / UI (AST / Symbol)</h3>
+      <p>Sends compact symbol outlines instead of whole 100 KB source files. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Path &amp; Size Guard">
+      <h3 class="viz-step-title">2. Path &amp; Size Guard Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/outline.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="SHA-256 / AST Engine">
+      <h3 class="viz-step-title">3. SHA-256 / AST Engine Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Atomic View Commit">
+      <h3 class="viz-step-title">4. Atomic View Commit &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#39/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="blind-vault-env-inject">
-  <h2>40. Blind Credential Env Injection</h2>
+
+<section class="viz-panel" id="flow-blind-vault-env-inject" data-viz-flow="blind-vault-env-inject" data-viz-cat="security" data-viz-legacy>
+  <div class="viz-head"><h2>40. Blind Credential Env Injection</h2><span class="viz-head-pills"><span class="viz-cat-pill">Security &amp; Confinement</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Injects keychain secrets only into approved runner env, never into prompt text.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Webview Request" data-zone-b="Rust Core Policy Gate" data-zone-c="Verified Commit">
+    <li class="viz-step" data-node="UI / Agent Trigger">
+      <h3 class="viz-step-title">1. UI / Agent Trigger (Blind Credential Env)</h3>
+      <p>Injects keychain secrets only into approved runner env, never into prompt text. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Rust Boundary Gate">
+      <h3 class="viz-step-title">2. Rust Boundary Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/vault.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="Policy &amp; Hash Check">
+      <h3 class="viz-step-title">3. Policy &amp; Hash Check Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Audited State Update">
+      <h3 class="viz-step-title">4. Audited State Update &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#40/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="loopback-cors-guard">
-  <h2>41. Loopback-Only Local Runtime Bridge</h2>
+
+<section class="viz-panel" id="flow-loopback-cors-guard" data-viz-flow="loopback-cors-guard" data-viz-cat="gateway" data-viz-legacy>
+  <div class="viz-head"><h2>41. Loopback-Only Local Runtime Bridge</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Connects to 127.0.0.1 NEXUS Engine ports while refusing non-loopback origins.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="IDE Client Layer" data-zone-b="Keychain &amp; Transport Gate" data-zone-c="NEXUS Runtime / NXDB">
+    <li class="viz-step" data-node="IDE Route / Tool Call">
+      <h3 class="viz-step-title">1. IDE Route / Tool Call (Loopback-Only Local Runtime)</h3>
+      <p>Connects to 127.0.0.1 NEXUS Engine ports while refusing non-loopback origins. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Keychain &amp; TLS Gate">
+      <h3 class="viz-step-title">2. Keychain &amp; TLS Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/gateways.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="NEXUS / NXDB Endpoint">
+      <h3 class="viz-step-title">3. NEXUS / NXDB Endpoint Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Provenance Receipt">
+      <h3 class="viz-step-title">4. Provenance Receipt &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#41/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="tls-pin-verifier">
-  <h2>42. Gateway TLS & Cert Pin Verifier</h2>
+
+<section class="viz-panel" id="flow-tls-pin-verifier" data-viz-flow="tls-pin-verifier" data-viz-cat="gateway" data-viz-legacy>
+  <div class="viz-head"><h2>42. Gateway TLS &amp; Cert Pin Verifier</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Validates gateway TLS chains and pinned Ed25519 node keys on every session.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="IDE Client Layer" data-zone-b="Keychain &amp; Transport Gate" data-zone-c="NEXUS Runtime / NXDB">
+    <li class="viz-step" data-node="IDE Route / Tool Call">
+      <h3 class="viz-step-title">1. IDE Route / Tool Call (Gateway TLS &amp;)</h3>
+      <p>Validates gateway TLS chains and pinned Ed25519 node keys on every session. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Keychain &amp; TLS Gate">
+      <h3 class="viz-step-title">2. Keychain &amp; TLS Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/tls.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="NEXUS / NXDB Endpoint">
+      <h3 class="viz-step-title">3. NEXUS / NXDB Endpoint Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Provenance Receipt">
+      <h3 class="viz-step-title">4. Provenance Receipt &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#42/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="proxy-ssrf-cidr-block">
-  <h2>43. Gateway Connector SSRF CIDR Block</h2>
+
+<section class="viz-panel" id="flow-proxy-ssrf-cidr-block" data-viz-flow="proxy-ssrf-cidr-block" data-viz-cat="gateway" data-viz-legacy>
+  <div class="viz-head"><h2>43. Gateway Connector SSRF CIDR Block</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Blocks private/link-local IP ranges on web/doc connector lookups.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="IDE Client Layer" data-zone-b="Keychain &amp; Transport Gate" data-zone-c="NEXUS Runtime / NXDB">
+    <li class="viz-step" data-node="IDE Route / Tool Call">
+      <h3 class="viz-step-title">1. IDE Route / Tool Call (Gateway Connector SSRF)</h3>
+      <p>Blocks private/link-local IP ranges on web/doc connector lookups. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Keychain &amp; TLS Gate">
+      <h3 class="viz-step-title">2. Keychain &amp; TLS Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/ssrf.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="NEXUS / NXDB Endpoint">
+      <h3 class="viz-step-title">3. NEXUS / NXDB Endpoint Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Provenance Receipt">
+      <h3 class="viz-step-title">4. Provenance Receipt &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#43/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="prompt-injection-fence">
-  <h2>44. OWASP LLM01 Untrusted File Fence</h2>
+
+<section class="viz-panel" id="flow-prompt-injection-fence" data-viz-flow="prompt-injection-fence" data-viz-cat="security" data-viz-legacy>
+  <div class="viz-head"><h2>44. OWASP LLM01 Untrusted File Fence</h2><span class="viz-head-pills"><span class="viz-cat-pill">Security &amp; Confinement</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Labels repository/web snippets as untrusted data inside separate system blocks.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Webview Request" data-zone-b="Rust Core Policy Gate" data-zone-c="Verified Commit">
+    <li class="viz-step" data-node="UI / Agent Trigger">
+      <h3 class="viz-step-title">1. UI / Agent Trigger (OWASP LLM01 Untrusted)</h3>
+      <p>Labels repository/web snippets as untrusted data inside separate system blocks. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Rust Boundary Gate">
+      <h3 class="viz-step-title">2. Rust Boundary Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/chat.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="Policy &amp; Hash Check">
+      <h3 class="viz-step-title">3. Policy &amp; Hash Check Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Audited State Update">
+      <h3 class="viz-step-title">4. Audited State Update &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#44/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="terminal-pty-caps">
-  <h2>45. Bounded Terminal / Runner Output Cap</h2>
+
+<section class="viz-panel" id="flow-terminal-pty-caps" data-viz-flow="terminal-pty-caps" data-viz-cat="sandbox" data-viz-legacy>
+  <div class="viz-head"><h2>45. Bounded Terminal / Runner Output Cap</h2><span class="viz-head-pills"><span class="viz-cat-pill">Sandboxes &amp; Runners</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Truncates pathological stdout/stderr floods cleanly with head+tail preservation.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Agent Run Proposal" data-zone-b="Human Approval &amp; Airlock" data-zone-c="Isolated Execution">
+    <li class="viz-step" data-node="Proposed Command">
+      <h3 class="viz-step-title">1. Proposed Command (Bounded Terminal /)</h3>
+      <p>Truncates pathological stdout/stderr floods cleanly with head+tail preservation. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Human Approval Card">
+      <h3 class="viz-step-title">2. Human Approval Card Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/sandbox.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="Zero-Egress Runner">
+      <h3 class="viz-step-title">3. Zero-Egress Runner Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Bounded Diagnostic">
+      <h3 class="viz-step-title">4. Bounded Diagnostic &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#45/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="tauri-ipc-allowlist">
-  <h2>46. Tauri IPC Command Allow-List</h2>
+
+<section class="viz-panel" id="flow-tauri-ipc-allowlist" data-viz-flow="tauri-ipc-allowlist" data-viz-cat="security" data-viz-legacy>
+  <div class="viz-head"><h2>46. Tauri IPC Command Allow-List</h2><span class="viz-head-pills"><span class="viz-cat-pill">Security &amp; Confinement</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Exposes only typed, argument-validated Rust commands to the React webview.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Webview Request" data-zone-b="Rust Core Policy Gate" data-zone-c="Verified Commit">
+    <li class="viz-step" data-node="UI / Agent Trigger">
+      <h3 class="viz-step-title">1. UI / Agent Trigger (Tauri IPC Command)</h3>
+      <p>Exposes only typed, argument-validated Rust commands to the React webview. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Rust Boundary Gate">
+      <h3 class="viz-step-title">2. Rust Boundary Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside src-tauri/src/main.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="Policy &amp; Hash Check">
+      <h3 class="viz-step-title">3. Policy &amp; Hash Check Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Audited State Update">
+      <h3 class="viz-step-title">4. Audited State Update &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#46/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="installer-sha256-manifest">
-  <h2>47. Signed MSI / AppImage SHA-256 Sums</h2>
+
+<section class="viz-panel" id="flow-installer-sha256-manifest" data-viz-flow="installer-sha256-manifest" data-viz-cat="extensions" data-viz-legacy>
+  <div class="viz-head"><h2>47. Signed MSI / AppImage SHA-256 Sums</h2><span class="viz-head-pills"><span class="viz-cat-pill">Extensions &amp; Profiles</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Publishes verifiable SHA256SUMS and Authenticode/developer signatures per release.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Package / Profile Input" data-zone-b="Digest &amp; Capability Gate" data-zone-c="Isolated Host">
+    <li class="viz-step" data-node="Manifest / Package">
+      <h3 class="viz-step-title">1. Manifest / Package (Signed MSI /)</h3>
+      <p>Publishes verifiable SHA256SUMS and Authenticode/developer signatures per release. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="SHA-256 &amp; Sig Gate">
+      <h3 class="viz-step-title">2. SHA-256 &amp; Sig Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside scripts/package.mjs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="Capability Sandbox">
+      <h3 class="viz-step-title">3. Capability Sandbox Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Isolated Activation">
+      <h3 class="viz-step-title">4. Isolated Activation &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#47/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="offline-first-airgap">
-  <h2>48. Air-Gapped Local Engine Mode</h2>
+
+<section class="viz-panel" id="flow-offline-first-airgap" data-viz-flow="offline-first-airgap" data-viz-cat="gateway" data-viz-legacy>
+  <div class="viz-head"><h2>48. Air-Gapped Local Engine Mode</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Operates 100% offline against local NEXUS Engine + NXDB stores with zero egress.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="IDE Client Layer" data-zone-b="Keychain &amp; Transport Gate" data-zone-c="NEXUS Runtime / NXDB">
+    <li class="viz-step" data-node="IDE Route / Tool Call">
+      <h3 class="viz-step-title">1. IDE Route / Tool Call (Air-Gapped Local Engine)</h3>
+      <p>Operates 100% offline against local NEXUS Engine + NXDB stores with zero egress. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Keychain &amp; TLS Gate">
+      <h3 class="viz-step-title">2. Keychain &amp; TLS Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/offline.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="NEXUS / NXDB Endpoint">
+      <h3 class="viz-step-title">3. NEXUS / NXDB Endpoint Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Provenance Receipt">
+      <h3 class="viz-step-title">4. Provenance Receipt &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#48/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="nxdb-store-attach">
-  <h2>49. NXDB Routed Knowledge Store Attach</h2>
+
+<section class="viz-panel" id="flow-nxdb-store-attach" data-viz-flow="nxdb-store-attach" data-viz-cat="gateway" data-viz-legacy>
+  <div class="viz-head"><h2>49. NXDB Routed Knowledge Store Attach</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Queries local SHA-256 verified NXDB partitions from IDE Agent Chat.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="IDE Client Layer" data-zone-b="Keychain &amp; Transport Gate" data-zone-c="NEXUS Runtime / NXDB">
+    <li class="viz-step" data-node="IDE Route / Tool Call">
+      <h3 class="viz-step-title">1. IDE Route / Tool Call (NXDB Routed Knowledge)</h3>
+      <p>Queries local SHA-256 verified NXDB partitions from IDE Agent Chat. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Keychain &amp; TLS Gate">
+      <h3 class="viz-step-title">2. Keychain &amp; TLS Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/nxdb.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="NEXUS / NXDB Endpoint">
+      <h3 class="viz-step-title">3. NEXUS / NXDB Endpoint Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Provenance Receipt">
+      <h3 class="viz-step-title">4. Provenance Receipt &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#49/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="nxdb-guard-status-pill">
-  <h2>50. NXDB Child-Safety Guard Status Pill</h2>
+
+<section class="viz-panel" id="flow-nxdb-guard-status-pill" data-viz-flow="nxdb-guard-status-pill" data-viz-cat="gateway" data-viz-legacy>
+  <div class="viz-head"><h2>50. NXDB Child-Safety Guard Status Pill</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Displays live locked child_safety and switchable guard states from /v1/nexus/nxdb/guards.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="IDE Client Layer" data-zone-b="Keychain &amp; Transport Gate" data-zone-c="NEXUS Runtime / NXDB">
+    <li class="viz-step" data-node="IDE Route / Tool Call">
+      <h3 class="viz-step-title">1. IDE Route / Tool Call (NXDB Child-Safety Guard)</h3>
+      <p>Displays live locked child_safety and switchable guard states from /v1/nexus/nxdb/guards. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Keychain &amp; TLS Gate">
+      <h3 class="viz-step-title">2. Keychain &amp; TLS Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside app/src/components/ \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="NEXUS / NXDB Endpoint">
+      <h3 class="viz-step-title">3. NEXUS / NXDB Endpoint Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Provenance Receipt">
+      <h3 class="viz-step-title">4. Provenance Receipt &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#50/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="mission-budget-limiter">
-  <h2>51. Mission Step & Token Budget Limiter</h2>
+
+<section class="viz-panel" id="flow-mission-budget-limiter" data-viz-flow="mission-budget-limiter" data-viz-cat="sandbox" data-viz-legacy>
+  <div class="viz-head"><h2>51. Mission Step &amp; Token Budget Limiter</h2><span class="viz-head-pills"><span class="viz-cat-pill">Sandboxes &amp; Runners</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Halts autonomous loops cleanly at max steps or zero-progress stagnation.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Agent Run Proposal" data-zone-b="Human Approval &amp; Airlock" data-zone-c="Isolated Execution">
+    <li class="viz-step" data-node="Proposed Command">
+      <h3 class="viz-step-title">1. Proposed Command (Mission Step &amp;)</h3>
+      <p>Halts autonomous loops cleanly at max steps or zero-progress stagnation. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Human Approval Card">
+      <h3 class="viz-step-title">2. Human Approval Card Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/missions.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="Zero-Egress Runner">
+      <h3 class="viz-step-title">3. Zero-Egress Runner Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Bounded Diagnostic">
+      <h3 class="viz-step-title">4. Bounded Diagnostic &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#51/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="rollback-snapshot-stack">
-  <h2>52. One-Click Mission Snapshot Rollback</h2>
+
+<section class="viz-panel" id="flow-rollback-snapshot-stack" data-viz-flow="rollback-snapshot-stack" data-viz-cat="sandbox" data-viz-legacy>
+  <div class="viz-head"><h2>52. One-Click Mission Snapshot Rollback</h2><span class="viz-head-pills"><span class="viz-cat-pill">Sandboxes &amp; Runners</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Restores workspace files to pre-mission hashes if verification fails.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Agent Run Proposal" data-zone-b="Human Approval &amp; Airlock" data-zone-c="Isolated Execution">
+    <li class="viz-step" data-node="Proposed Command">
+      <h3 class="viz-step-title">1. Proposed Command (One-Click Mission Snapshot)</h3>
+      <p>Restores workspace files to pre-mission hashes if verification fails. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Human Approval Card">
+      <h3 class="viz-step-title">2. Human Approval Card Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/drafts.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="Zero-Egress Runner">
+      <h3 class="viz-step-title">3. Zero-Egress Runner Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Bounded Diagnostic">
+      <h3 class="viz-step-title">4. Bounded Diagnostic &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#52/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="history-test-archiver">
-  <h2>53. IDE HistoryTest Evidence Archiver</h2>
+
+<section class="viz-panel" id="flow-history-test-archiver" data-viz-flow="history-test-archiver" data-viz-cat="sandbox" data-viz-legacy>
+  <div class="viz-head"><h2>53. IDE HistoryTest Evidence Archiver</h2><span class="viz-head-pills"><span class="viz-cat-pill">Sandboxes &amp; Runners</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Records reproducible command, SHA, and pass/fail logs into HistoryTest/runs/.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Agent Run Proposal" data-zone-b="Human Approval &amp; Airlock" data-zone-c="Isolated Execution">
+    <li class="viz-step" data-node="Proposed Command">
+      <h3 class="viz-step-title">1. Proposed Command (IDE HistoryTest Evidence)</h3>
+      <p>Records reproducible command, SHA, and pass/fail logs into HistoryTest/runs/. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Human Approval Card">
+      <h3 class="viz-step-title">2. Human Approval Card Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside scripts/history_test.py \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="Zero-Egress Runner">
+      <h3 class="viz-step-title">3. Zero-Egress Runner Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Bounded Diagnostic">
+      <h3 class="viz-step-title">4. Bounded Diagnostic &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#53/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="theme-dark-light-sync">
-  <h2>54. Zero-Flash Dark/Light Theme Sync</h2>
+
+<section class="viz-panel" id="flow-theme-dark-light-sync" data-viz-flow="theme-dark-light-sync" data-viz-cat="editor" data-viz-legacy>
+  <div class="viz-head"><h2>54. Zero-Flash Dark/Light Theme Sync</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Applies saved theme preference before first paint with strict CSP class toggles.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Monaco Workbench" data-zone-b="Confined Rust FS / AST" data-zone-c="Atomic Workspace State">
+    <li class="viz-step" data-node="Monaco Buffer / UI">
+      <h3 class="viz-step-title">1. Monaco Buffer / UI (Zero-Flash Dark/Light Theme)</h3>
+      <p>Applies saved theme preference before first paint with strict CSP class toggles. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Path &amp; Size Guard">
+      <h3 class="viz-step-title">2. Path &amp; Size Guard Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside assets/theme.js \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="SHA-256 / AST Engine">
+      <h3 class="viz-step-title">3. SHA-256 / AST Engine Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Atomic View Commit">
+      <h3 class="viz-step-title">4. Atomic View Commit &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#54/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="keyboard-shortcut-grammar">
-  <h2>55. Validated Keyboard Shortcut Grammar</h2>
+
+<section class="viz-panel" id="flow-keyboard-shortcut-grammar" data-viz-flow="keyboard-shortcut-grammar" data-viz-cat="editor" data-viz-legacy>
+  <div class="viz-head"><h2>55. Validated Keyboard Shortcut Grammar</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Parses and binds custom IDE keybindings through a strict allow-listed grammar.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Monaco Workbench" data-zone-b="Confined Rust FS / AST" data-zone-c="Atomic Workspace State">
+    <li class="viz-step" data-node="Monaco Buffer / UI">
+      <h3 class="viz-step-title">1. Monaco Buffer / UI (Validated Keyboard Shortcut)</h3>
+      <p>Parses and binds custom IDE keybindings through a strict allow-listed grammar. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Path &amp; Size Guard">
+      <h3 class="viz-step-title">2. Path &amp; Size Guard Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/shortcuts.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="SHA-256 / AST Engine">
+      <h3 class="viz-step-title">3. SHA-256 / AST Engine Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Atomic View Commit">
+      <h3 class="viz-step-title">4. Atomic View Commit &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#55/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="multi-window-workspace-lock">
-  <h2>56. Per-Workspace Lock & Lease Guard</h2>
+
+<section class="viz-panel" id="flow-multi-window-workspace-lock" data-viz-flow="multi-window-workspace-lock" data-viz-cat="editor" data-viz-legacy>
+  <div class="viz-head"><h2>56. Per-Workspace Lock &amp; Lease Guard</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Prevents two IDE windows from racing on the same .nexus draft state.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Monaco Workbench" data-zone-b="Confined Rust FS / AST" data-zone-c="Atomic Workspace State">
+    <li class="viz-step" data-node="Monaco Buffer / UI">
+      <h3 class="viz-step-title">1. Monaco Buffer / UI (Per-Workspace Lock &amp;)</h3>
+      <p>Prevents two IDE windows from racing on the same .nexus draft state. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Path &amp; Size Guard">
+      <h3 class="viz-step-title">2. Path &amp; Size Guard Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/lock.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="SHA-256 / AST Engine">
+      <h3 class="viz-step-title">3. SHA-256 / AST Engine Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Atomic View Commit">
+      <h3 class="viz-step-title">4. Atomic View Commit &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#56/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="telemetry-opt-in-switch">
-  <h2>57. Opt-In Local Diagnostics Switch</h2>
+
+<section class="viz-panel" id="flow-telemetry-opt-in-switch" data-viz-flow="telemetry-opt-in-switch" data-viz-cat="extensions" data-viz-legacy>
+  <div class="viz-head"><h2>57. Opt-In Local Diagnostics Switch</h2><span class="viz-head-pills"><span class="viz-cat-pill">Extensions &amp; Profiles</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Keeps all diagnostics off by default with one-click local export and delete.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Package / Profile Input" data-zone-b="Digest &amp; Capability Gate" data-zone-c="Isolated Host">
+    <li class="viz-step" data-node="Manifest / Package">
+      <h3 class="viz-step-title">1. Manifest / Package (Opt-In Local Diagnostics)</h3>
+      <p>Keeps all diagnostics off by default with one-click local export and delete. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="SHA-256 &amp; Sig Gate">
+      <h3 class="viz-step-title">2. SHA-256 &amp; Sig Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/diagnostics.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="Capability Sandbox">
+      <h3 class="viz-step-title">3. Capability Sandbox Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Isolated Activation">
+      <h3 class="viz-step-title">4. Isolated Activation &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#57/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="wasm-plugin-sandbox">
-  <h2>58. Capability-Scoped Plugin Sandbox</h2>
+
+<section class="viz-panel" id="flow-wasm-plugin-sandbox" data-viz-flow="wasm-plugin-sandbox" data-viz-cat="sandbox" data-viz-legacy>
+  <div class="viz-head"><h2>58. Capability-Scoped Plugin Sandbox</h2><span class="viz-head-pills"><span class="viz-cat-pill">Sandboxes &amp; Runners</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Restricts third-party helpers to declared read/write scopes and CPU budgets.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Agent Run Proposal" data-zone-b="Human Approval &amp; Airlock" data-zone-c="Isolated Execution">
+    <li class="viz-step" data-node="Proposed Command">
+      <h3 class="viz-step-title">1. Proposed Command (Capability-Scoped Plugin Sandbox)</h3>
+      <p>Restricts third-party helpers to declared read/write scopes and CPU budgets. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Human Approval Card">
+      <h3 class="viz-step-title">2. Human Approval Card Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside core/src/plugins.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="Zero-Egress Runner">
+      <h3 class="viz-step-title">3. Zero-Egress Runner Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Bounded Diagnostic">
+      <h3 class="viz-step-title">4. Bounded Diagnostic &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#58/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="served-engine-attribution">
-  <h2>59. Served-Engine Attribution Footer</h2>
+
+<section class="viz-panel" id="flow-served-engine-attribution" data-viz-flow="served-engine-attribution" data-viz-cat="gateway" data-viz-legacy>
+  <div class="viz-head"><h2>59. Served-Engine Attribution Footer</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Displays exact gateway node id, model hash, and quant policy per reply.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="IDE Client Layer" data-zone-b="Keychain &amp; Transport Gate" data-zone-c="NEXUS Runtime / NXDB">
+    <li class="viz-step" data-node="IDE Route / Tool Call">
+      <h3 class="viz-step-title">1. IDE Route / Tool Call (Served-Engine Attribution Footer)</h3>
+      <p>Displays exact gateway node id, model hash, and quant policy per reply. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Keychain &amp; TLS Gate">
+      <h3 class="viz-step-title">2. Keychain &amp; TLS Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside app/src/views/Chat.tsx \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="NEXUS / NXDB Endpoint">
+      <h3 class="viz-step-title">3. NEXUS / NXDB Endpoint Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Provenance Receipt">
+      <h3 class="viz-step-title">4. Provenance Receipt &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#59/60).</p>
+    </li>
+  </ol>
 </section>
-<section class="viz-panel" data-viz-flow="zero-trust-startup-check">
-  <h2>60. Zero-Trust Startup Integrity Check</h2>
+
+<section class="viz-panel" id="flow-zero-trust-startup-check" data-viz-flow="zero-trust-startup-check" data-viz-cat="security" data-viz-legacy>
+  <div class="viz-head"><h2>60. Zero-Trust Startup Integrity Check</h2><span class="viz-head-pills"><span class="viz-cat-pill">Security &amp; Confinement</span><span class="chip chip-warn">Not checked against the code</span></span></div>
   <p>Verifies keychain, profile schema, and CSP invariants before opening workspace.</p>
-  <div class="viz-stages" data-viz-buttons></div>
-  <div class="viz-detail"><h4 data-viz-title></h4><p data-viz-body></p><div class="viz-meta" data-viz-meta></div></div>
+  <p class="viz-status-note">Older illustration. It has not been checked against the code yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Webview Request" data-zone-b="Rust Core Policy Gate" data-zone-c="Verified Commit">
+    <li class="viz-step" data-node="UI / Agent Trigger">
+      <h3 class="viz-step-title">1. UI / Agent Trigger (Zero-Trust Startup Integrity)</h3>
+      <p>Verifies keychain, profile schema, and CSP invariants before opening workspace. Requests enter over a typed schema-checked boundary rather than raw shell or unconstrained DOM state.</p>
+    </li>
+    <li class="viz-step" data-node="Rust Boundary Gate">
+      <h3 class="viz-step-title">2. Rust Boundary Gate Confinement</h3>
+      <p>Enforces canonical workspace root confinement, byte/token budgets, and origin checks inside src-tauri/src/main.rs \u00b7 CWE-20 / CWE-22 before touching OS resources.</p>
+    </li>
+    <li class="viz-step" data-node="Policy &amp; Hash Check">
+      <h3 class="viz-step-title">3. Policy &amp; Hash Check Verification</h3>
+      <p>Applies fail-closed cryptographic digest, keychain seal, or explicit user consent rules so unapproved or tampered state is rejected immediately.</p>
+    </li>
+    <li class="viz-step" data-node="Audited State Update">
+      <h3 class="viz-step-title">4. Audited State Update &amp; Audit</h3>
+      <p>Returns structured results to the Monaco workbench with deterministic status badges and an auditable trace entry (#60/60).</p>
+    </li>
+  </ol>
 </section>
 
 </article>

@@ -6,6 +6,8 @@
  *          other NEXUS sites against tools/ecosystem.json (this site keeps the pages it
  *          promises, links only to pages the other sites promise, never links to a private
  *          repository) and that vercel.json still sends the strict Content-Security-Policy.
+ *          It also runs the Visuals page rules (flows.mjs): every flow file is well formed and every source file
+ *          and name it cites is in this repository.
  * Inputs:  the built files under site/ (read only). Nothing is fetched from the network.
  * Security: read only; the header assertions keep a later edit from quietly loosening the
  *          policy the pages are written for (CWE-693, CWE-1021).
@@ -15,6 +17,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkEcosystem } from './ecosystem.mjs';
+import { checkFlows } from './flows.mjs';
 
 const SITE_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const htmlFiles = [];
@@ -64,6 +67,27 @@ const eco = checkEcosystem(SITE_DIR, 'ide');
 for (const p of eco.problems) {
   console.error(`Ecosystem: ${p.file}: ${p.msg}`);
   errors += 1;
+}
+
+// Visuals page: a flow may only cite code that exists. SECURITY: the page must not describe code that is not there
+// (CWE-1104, NIST SA-11). FLOWS_STRICT also fails on an older illustration that was never checked; it turns true
+// when the last one is rewritten or removed.
+const FLOWS_STRICT = false;
+{
+  const res = checkFlows({ siteDir: SITE_DIR, repoDir: resolve(SITE_DIR, '..'), strict: FLOWS_STRICT });
+  for (const p of res.problems) {
+    console.error(`Flow ${p.id}: ${p.msg}`);
+    errors += 1;
+  }
+  // The built page must hold one section per flow, so a stale page cannot pass after a flow file changed.
+  const page = join(SITE_DIR, 'visuals', 'index.html');
+  const html = existsSync(page) ? readFileSync(page, 'utf8') : '';
+  for (const id of [...res.checked, ...res.legacy]) {
+    if (!html.includes(`data-viz-flow="${id}"`)) {
+      console.error(`Flow ${id}: missing from visuals/index.html (run the site build)`);
+      errors += 1;
+    }
+  }
 }
 
 // Response headers: the pages are written for `script-src 'self'; style-src 'self'` and loopback-only connections.

@@ -2,6 +2,16 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-22 — Public site: a visual may only describe code that exists; flow text is validated and escaped
+- **Type:** hardening
+- **CVE / CWE / advisory:** none. CWE-1104 and NIST SA-11 (a public page described security code that is not in the repository), CWE-79 (flow text reaches HTML), CWE-22 and CWE-59 (the checker opens files named by a flow), CWE-20 (shape of a flow file), CWE-400 (size limits).
+- **Severity:** not scored. No exploit: the fault was wrong public statements about security controls, not a flaw in the IDE.
+- **Affected:** `site/tools/{flows.mjs,check-flows.mjs,flows.test.mjs,flows-legacy.json,build.mjs,check.mjs}` and `site/tools/flows/` (new), `site/assets/{ide-visuals.js,ide-extra.css}`, `site/visuals/index.html`. No new third-party dependency, so no CVE lookup was needed.
+- **What changed:** the 60 panels of the Visuals page were text inside the page script. 32 file names they showed are not in this repository and their badges claimed results nothing measured. A panel is now a flow file; each step cites a source file and names in it. The build stops on a malformed flow file, and the site check fails when a cited file or name is missing. Panels not yet rewritten are labelled "Not checked against the code".
+- **Why it is secure now:** flow files are validated against an allow-list of keys, types, lengths and fixed vocabularies before use (NIST SI-10, CWE-20); every value is escaped on output and the page script writes text only, so the strict Content-Security-Policy still holds (CWE-79, ASVS V5.3); a cited path must be a plain relative path whose real location is inside the repository (CWE-22, CWE-59); size limits bound the work (CWE-400); wording that claims a measurement, a certification or a guarantee is refused.
+- **Accepted risk:** the checker proves that a cited name is in a cited file, not that the sentence about it is right; review covers that. 59 older panels remain on the page with a visible warning until they are rewritten or removed.
+- **Verification:** `node --test site/tools/flows.test.mjs` (13 pass, 0 fail), `node site/tools/check-flows.mjs` (1 checked, 59 older, 0 problems), `node site/tools/check.mjs` (no problems). The page was opened in headless Chromium at 1440 px and at iPhone 13 size, and with JavaScript off: 60 panels, no console error, no text outside a box, page not wider than the screen. HistoryTest run: see the feature page, section 8.
+
 ## 2026-12-22 — Public site: deployments only for site changes (branch `site-live`), new workflow with a write token
 - **Type:** hardening
 - **CVE / CWE / advisory:** none. CWE-400 (deployment allowance used up by unrelated pushes), CWE-829 and CWE-78 (what may run with a write token), CWE-20 and CWE-22 (shape of the two inputs), CWE-345 (no rewrite of the published branch).
