@@ -1,0 +1,136 @@
+{
+ "flows": 60,
+ "stages": 240,
+ "refs": 295,
+ "missing": 210,
+ "truncated": 88,
+ "cats": {
+  "security": 10,
+  "gateway": 17,
+  "extensions": 9,
+  "editor": 12,
+  "sandbox": 12
+ },
+ "flowsWithNoFileRef": 1
+}
+MISSING unique paths: 31
+   app/src/editor/  <-  multi-cursor-lsp-sync#1, multi-cursor-lsp-sync#2, multi-cursor-lsp-sync#2, multi-cursor-lsp-sync#2
+   app/src/ext-host/  <-  node-ext-host-isolation#1, node-ext-host-isolation#2, node-ext-host-isolation#2, node-ext-host-isolation#2
+   app/src/views/Chat.tsx  <-  served-engine-attribution#1, served-engine-attribution#2, served-engine-attribution#2, served-engine-attribution#2
+   app/src/views/Review.tsx  <-  agent#3, diff-before-write-queue#1, diff-before-write-queue#2, diff-before-write-queue#2
+   assets/theme.js  <-  theme-dark-light-sync#1, theme-dark-light-sync#2, theme-dark-light-sync#2, theme-dark-light-sync#2
+   core/src/audit.rs  <-  secret-scrub-transcript#1, secret-scrub-transcript#2, secret-scrub-transcript#2, secret-scrub-transcript#2
+   core/src/chat.rs  <-  sse-stream-cancel#1, sse-stream-cancel#2, sse-stream-cancel#2, sse-stream-cancel#2
+   core/src/diagnostics.rs  <-  telemetry-opt-in-switch#1, telemetry-opt-in-switch#2, telemetry-opt-in-switch#2, telemetry-opt-in-switch#2
+   core/src/directory.rs  <-  signed-gateway-directory#1, signed-gateway-directory#2, signed-gateway-directory#2, signed-gateway-directory#2
+   core/src/drafts.rs  <-  cow-workspace-draft#1, cow-workspace-draft#2, cow-workspace-draft#2, cow-workspace-draft#2
+   core/src/fit.rs  <-  fit-card-model-picker#1, fit-card-model-picker#2, fit-card-model-picker#2, fit-card-model-picker#2
+   core/src/fs.rs  <-  agent#1, agent#1, monaco-tabs-dirty-state#1, monaco-tabs-dirty-state#2
+   core/src/git.rs  <-  git-local-hunk-stage#1, git-local-hunk-stage#2, git-local-hunk-stage#2, git-local-hunk-stage#2
+   core/src/lock.rs  <-  multi-window-workspace-lock#1, multi-window-workspace-lock#2, multi-window-workspace-lock#2, multi-window-workspace-lock#2
+   core/src/mcp.rs  <-  hx17-mcp-nx-tool-gate#1, hx17-mcp-nx-tool-gate#2, hx17-mcp-nx-tool-gate#2, hx17-mcp-nx-tool-gate#2
+   core/src/missions.rs  <-  missions-autopilot-dag#1, missions-autopilot-dag#2, missions-autopilot-dag#2, missions-autopilot-dag#3
+   core/src/nxdb.rs  <-  nxdb-store-attach#1, nxdb-store-attach#2, nxdb-store-attach#2, nxdb-store-attach#2
+   core/src/offline.rs  <-  offline-first-airgap#1, offline-first-airgap#2, offline-first-airgap#2, offline-first-airgap#2
+   core/src/outline.rs  <-  symbol-outline-slicer#1, symbol-outline-slicer#2, symbol-outline-slicer#2, symbol-outline-slicer#2
+   core/src/plugins.rs  <-  wasm-plugin-sandbox#1, wasm-plugin-sandbox#2, wasm-plugin-sandbox#2, wasm-plugin-sandbox#3
+   core/src/profiles.rs  <-  i9-distro-profile-branding#1, i9-distro-profile-branding#2, i9-distro-profile-branding#2, i9-distro-profile-branding#2
+   core/src/sandbox.rs  <-  agent#4, agent#4, per-run-approval-card#1, per-run-approval-card#2
+   core/src/search.rs  <-  workspace-search-confinement#1, workspace-search-confinement#2, workspace-search-confinement#2, workspace-search-confinement#2
+   core/src/settings_bundle.rs  <-  hx16-nxe-share-codes#1, hx16-nxe-share-codes#2, hx16-nxe-share-codes#2, hx16-nxe-share-codes#2
+   core/src/shortcuts.rs  <-  keyboard-shortcut-grammar#1, keyboard-shortcut-grammar#2, keyboard-shortcut-grammar#2, keyboard-shortcut-grammar#2
+   core/src/ssrf.rs  <-  proxy-ssrf-cidr-block#1, proxy-ssrf-cidr-block#2, proxy-ssrf-cidr-block#2, proxy-ssrf-cidr-block#2
+   core/src/test_parse.rs  <-  cargo-test-parser#1, cargo-test-parser#2, cargo-test-parser#2, cargo-test-parser#3
+   core/src/tls.rs  <-  tls-pin-verifier#1, tls-pin-verifier#2, tls-pin-verifier#2, tls-pin-verifier#2
+   core/src/vault.rs  <-  blind-vault-env-inject#1, blind-vault-env-inject#2, blind-vault-env-inject#2, blind-vault-env-inject#2
+   core/src/win_sandbox.rs  <-  windows-job-object-runner#1, windows-job-object-runner#2, windows-job-object-runner#2, windows-job-object-runner#3
+   scripts/package.mjs  <-  installer-sha256-manifest#1, installer-sha256-manifest#2, installer-sha256-manifest#2, installer-sha256-manifest#2
+TRUNCATED labels: 88
+   monaco-tabs-dirty-state | 2 | sub | core/src/fs.rs \u00b7 CWE-20 / CWE-22
+   workspace-search-confinement | 2 | sub | core/src/search.rs \u00b7 CWE-20 / CWE-22
+   diff-before-write-queue | 2 | sub | app/src/views/Review.tsx \u00b7 CWE-20 / CWE-22
+   per-run-approval-card | 3 | sub | core/src/sandbox.rs \u00b7 CWE-20 / CWE-22
+   missions-autopilot-dag | 3 | sub | core/src/missions.rs \u00b7 CWE-20 / CWE-22
+   os-keychain-seal | 1 | node | IDE Route / Tool Call
+   os-keychain-seal | 2 | sub | core/src/gateways.rs \u00b7 CWE-20 / CWE-22
+   os-keychain-seal | 3 | node | NEXUS / NXDB Endpoint
+   signed-gateway-directory | 1 | node | IDE Route / Tool Call
+   signed-gateway-directory | 2 | sub | core/src/directory.rs \u00b7 CWE-20 / CWE-22
+   signed-gateway-directory | 3 | node | NEXUS / NXDB Endpoint
+   openvsx-zero-telemetry | 2 | sub | core/src/extensions.rs \u00b7 CWE-20 / CWE-22
+   extension-sha256-verify | 2 | sub | core/src/extensions.rs \u00b7 CWE-20 / CWE-22
+   node-ext-host-isolation | 2 | sub | app/src/ext-host/ \u00b7 CWE-20 / CWE-22
+   git-local-hunk-stage | 2 | sub | core/src/git.rs \u00b7 CWE-20 / CWE-22
+   docker-zero-egress-runner | 3 | sub | core/src/sandbox.rs \u00b7 CWE-20 / CWE-22
+   windows-job-object-runner | 3 | sub | core/src/win_sandbox.rs \u00b7 CWE-20 / CWE-22
+   gateway-remote-runner | 3 | sub | core/src/gateways.rs \u00b7 CWE-20 / CWE-22
+   hx12-engine-routing | 1 | node | IDE Route / Tool Call
+   hx12-engine-routing | 2 | sub | docs/features/engine-routing.md \u00b7 CWE-20 / CWE-22
+   hx12-engine-routing | 3 | node | NEXUS / NXDB Endpoint
+   hx16-nxe-share-codes | 1 | node | IDE Route / Tool Call
+   hx16-nxe-share-codes | 2 | sub | core/src/settings_bundle.rs \u00b7 CWE-20 / CWE-22
+   hx16-nxe-share-codes | 3 | node | NEXUS / NXDB Endpoint
+   hx17-mcp-nx-tool-gate | 1 | node | IDE Route / Tool Call
+   hx17-mcp-nx-tool-gate | 2 | sub | core/src/mcp.rs \u00b7 CWE-20 / CWE-22
+   hx17-mcp-nx-tool-gate | 3 | node | NEXUS / NXDB Endpoint
+   g20-ade-board-sync | 1 | node | IDE Route / Tool Call
+   g20-ade-board-sync | 2 | sub | core/src/ade.rs \u00b7 CWE-20 / CWE-22
+   g20-ade-board-sync | 3 | node | NEXUS / NXDB Endpoint
+   i8a-vscode-companion | 2 | sub | docs/features/vscode-extension.md \u00b7 CWE-20 / CWE-22
+   i9-distro-profile-branding | 2 | sub | core/src/profiles.rs \u00b7 CWE-20 / CWE-22
+   strict-webview-csp | 2 | sub | src-tauri/tauri.conf.json \u00b7 CWE-20 / CWE-22
+   symlink-escape-blocker | 2 | sub | core/src/fs.rs \u00b7 CWE-20 / CWE-22
+   oversized-file-guard | 2 | sub | core/src/fs.rs \u00b7 CWE-20 / CWE-22
+   secret-scrub-transcript | 2 | sub | core/src/audit.rs \u00b7 CWE-20 / CWE-22
+   audit-hash-chain | 2 | sub | core/src/audit.rs \u00b7 CWE-20 / CWE-22
+   cargo-test-parser | 3 | sub | core/src/test_parse.rs \u00b7 CWE-20 / CWE-22
+   pytest-jest-parser | 3 | sub | core/src/test_parse.rs \u00b7 CWE-20 / CWE-22
+   cow-workspace-draft | 2 | sub | core/src/drafts.rs \u00b7 CWE-20 / CWE-22
+   stale-disk-conflict-merge | 2 | sub | core/src/fs.rs \u00b7 CWE-20 / CWE-22
+   multi-cursor-lsp-sync | 2 | sub | app/src/editor/ \u00b7 CWE-20 / CWE-22
+   fit-card-model-picker | 1 | node | IDE Route / Tool Call
+   fit-card-model-picker | 2 | sub | core/src/fit.rs \u00b7 CWE-20 / CWE-22
+   fit-card-model-picker | 3 | node | NEXUS / NXDB Endpoint
+   licence-policy-badge | 1 | node | IDE Route / Tool Call
+   licence-policy-badge | 2 | sub | core/src/licence.rs \u00b7 CWE-20 / CWE-22
+   licence-policy-badge | 3 | node | NEXUS / NXDB Endpoint
+   sse-stream-cancel | 1 | node | IDE Route / Tool Call
+   sse-stream-cancel | 2 | sub | core/src/chat.rs \u00b7 CWE-20 / CWE-22
+   sse-stream-cancel | 3 | node | NEXUS / NXDB Endpoint
+   context-token-budget | 2 | sub | core/src/context.rs \u00b7 CWE-20 / CWE-22
+   symbol-outline-slicer | 2 | sub | core/src/outline.rs \u00b7 CWE-20 / CWE-22
+   blind-vault-env-inject | 2 | sub | core/src/vault.rs \u00b7 CWE-20 / CWE-22
+   loopback-cors-guard | 1 | node | IDE Route / Tool Call
+   loopback-cors-guard | 2 | sub | core/src/gateways.rs \u00b7 CWE-20 / CWE-22
+   loopback-cors-guard | 3 | node | NEXUS / NXDB Endpoint
+   tls-pin-verifier | 1 | node | IDE Route / Tool Call
+   tls-pin-verifier | 2 | sub | core/src/tls.rs \u00b7 CWE-20 / CWE-22
+   tls-pin-verifier | 3 | node | NEXUS / NXDB Endpoint
+   proxy-ssrf-cidr-block | 1 | node | IDE Route / Tool Call
+   proxy-ssrf-cidr-block | 2 | sub | core/src/ssrf.rs \u00b7 CWE-20 / CWE-22
+   proxy-ssrf-cidr-block | 3 | node | NEXUS / NXDB Endpoint
+   prompt-injection-fence | 2 | sub | core/src/chat.rs \u00b7 CWE-20 / CWE-22
+   terminal-pty-caps | 3 | sub | core/src/sandbox.rs \u00b7 CWE-20 / CWE-22
+   tauri-ipc-allowlist | 2 | sub | src-tauri/src/main.rs \u00b7 CWE-20 / CWE-22
+   installer-sha256-manifest | 2 | sub | scripts/package.mjs \u00b7 CWE-20 / CWE-22
+   offline-first-airgap | 1 | node | IDE Route / Tool Call
+   offline-first-airgap | 2 | sub | core/src/offline.rs \u00b7 CWE-20 / CWE-22
+   offline-first-airgap | 3 | node | NEXUS / NXDB Endpoint
+   nxdb-store-attach | 1 | node | IDE Route / Tool Call
+   nxdb-store-attach | 2 | sub | core/src/nxdb.rs \u00b7 CWE-20 / CWE-22
+   nxdb-store-attach | 3 | node | NEXUS / NXDB Endpoint
+   nxdb-guard-status-pill | 1 | node | IDE Route / Tool Call
+   nxdb-guard-status-pill | 2 | sub | app/src/components/ \u00b7 CWE-20 / CWE-22
+   nxdb-guard-status-pill | 3 | node | NEXUS / NXDB Endpoint
+   mission-budget-limiter | 3 | sub | core/src/missions.rs \u00b7 CWE-20 / CWE-22
+   rollback-snapshot-stack | 3 | sub | core/src/drafts.rs \u00b7 CWE-20 / CWE-22
+   history-test-archiver | 3 | sub | scripts/history_test.py \u00b7 CWE-20 / CWE-22
+   theme-dark-light-sync | 2 | sub | assets/theme.js \u00b7 CWE-20 / CWE-22
+   keyboard-shortcut-grammar | 2 | sub | core/src/shortcuts.rs \u00b7 CWE-20 / CWE-22
+   multi-window-workspace-lock | 2 | sub | core/src/lock.rs \u00b7 CWE-20 / CWE-22
+   telemetry-opt-in-switch | 2 | sub | core/src/diagnostics.rs \u00b7 CWE-20 / CWE-22
+   wasm-plugin-sandbox | 3 | sub | core/src/plugins.rs \u00b7 CWE-20 / CWE-22
+   served-engine-attribution | 1 | node | IDE Route / Tool Call
+   served-engine-attribution | 2 | sub | app/src/views/Chat.tsx \u00b7 CWE-20 / CWE-22
+   served-engine-attribution | 3 | node | NEXUS / NXDB Endpoint
+   zero-trust-startup-check | 2 | sub | src-tauri/src/main.rs \u00b7 CWE-20 / CWE-22

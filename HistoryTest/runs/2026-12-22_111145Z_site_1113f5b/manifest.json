@@ -1,0 +1,82 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "64c6e0bfbd284789d4cafb2745095971916bb1afc91dc1fffbedf1de3ab0e470",
+   "size": 3291
+  },
+  "artifacts/browser-report.json": {
+   "sha256": "bd8a079e24ce5f51593830c7f82919b00a5e82de95c9c9b5e69e805feb9084bb",
+   "size": 1788
+  },
+  "artifacts/ide-audit.cjs": {
+   "sha256": "edcfa7a11ca8070049660c5a93eb676aeaea9d5c8284d73936e5eb4e01bf28e5",
+   "size": 4415
+  },
+  "artifacts/ide-static.mjs": {
+   "sha256": "217bb23d77b53c6b5a53c09af030e3f794cb7d635c51ddb028e54fc395a62ddf",
+   "size": 2205
+  },
+  "artifacts/ide-visuals-first-desktop.png": {
+   "sha256": "09b9bb1275faeec1c551542854f31a8887d602ec508414a640ace0ad6baa423a",
+   "size": 136333
+  },
+  "artifacts/ide-visuals-first-phone.png": {
+   "sha256": "c429e6d73270f3b1d00f95c88e32c61ea6e3d8616f9fd917acf3f7a0568e5fb6",
+   "size": 103968
+  },
+  "artifacts/static-report.txt": {
+   "sha256": "2ce9e1876aceb926bd571851645a6ddd947f68c2d158d67ad8ce82843a66ca81",
+   "size": 10574
+  },
+  "command.txt": {
+   "sha256": "1a4d33a1021031d2209f6a9ebde304a8d2dd6e89918a58a25219c069d1a816df",
+   "size": 195
+  },
+  "environment.md": {
+   "sha256": "d01d50d0eb4f8f9221e7df83e94b720b69f169b8d7efb0069b85e3b719545507",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "2ce9e1876aceb926bd571851645a6ddd947f68c2d158d67ad8ce82843a66ca81",
+   "size": 10574
+  },
+  "results/summary.txt": {
+   "sha256": "d4c3766452129b7c7a3cbea63ab143e1b25f981a415a412254d40db86ec1a0a0",
+   "size": 256
+  }
+ },
+ "previous": {
+  "manifest_sha256": "67c9c13375b510bcf734f965ab92dbe74b3e9ce42ed907e5723f209a8cf960c8",
+  "run_id": "2026-12-22_111125Z_site_1113f5b"
+ },
+ "run": {
+  "area": "site",
+  "branch_or_pr": "claude/project-thread-y2fgpw",
+  "collected_utc": "",
+  "commit": "1113f5bfae64567e9026a4af97b925959531281f",
+  "count_unit": "",
+  "date_utc": "2026-12-22T11:11:45Z",
+  "dirty": false,
+  "duration_s": 0.1,
+  "exit_code": 0,
+  "failed": 31,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_111145Z_site_1113f5b",
+  "kind": "manual",
+  "machine": "cloud",
+  "passed": 60,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "thread: update all project sites and visual labs",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Audit of the 60 visuals on the site: all draw, 31 named source files do not exist",
+  "verdict": "partial",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

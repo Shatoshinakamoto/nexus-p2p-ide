@@ -1,0 +1,11 @@
+id: 2026-12-22_111145Z_site_1113f5b
+verdict: partial
+verdict_reason: The command ended with exit code 0.
+passed: 60
+failed: 31
+skipped: 0
+count_unit: not recorded
+exit_code: 0
+duration_s: 0.1
+commit: 1113f5bfae64567e9026a4af97b925959531281f
+machine: cloud
