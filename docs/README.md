@@ -7,6 +7,7 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [files/site-ecosystem.md](files/site-ecosystem.md) | `site/tools/ecosystem.json`: the list of public NEXUS sites every page of the documentation site links to, every entry and both allow-lists |
 | [commands/site-check-ecosystem.md](commands/site-check-ecosystem.md) | `site/tools/check-ecosystem.mjs`: checks the links between the NEXUS sites, offline or with `--live` |
 | [configuration/site-vercel.md](configuration/site-vercel.md) | `site/vercel.json`: which branches deploy, when a deployment is skipped, redirects and every security header |
+| [configuration/site-live-workflow.md](configuration/site-live-workflow.md) | `.github/workflows/site-live.yml`: moves the branch Vercel deploys, only when `site/` changed on `main` |
 | [features/project-memory-snapshot.md](./features/project-memory-snapshot.md) | Project memory snapshot: the Claude project's memory, instructions and standing workflow rules copied into [`project-memory/`](./project-memory/README.md); refreshed with [`commands/sync-project-memory.md`](./commands/sync-project-memory.md). |
 | [../CREDITS.md](../CREDITS.md) | Credits and inspirations (VS Code, VSCodium, Open VSX, Claude, NEXUS Develop, Hermes, FocusQueue, OpenClaw, Codex, OpenCode) with licence notes |
 | [ROADMAP.md](ROADMAP.md) | Roadmap and checklist: where each phase (I0 to I9, side track X) stands, with the PR that shipped it |
