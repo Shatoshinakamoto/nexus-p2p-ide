@@ -9,6 +9,20 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
   section 4.5.1: a native diffusion transformer engine with flow-matching samplers, candidates with licences and
   sizes checked at source, an honest size and a verdict. Plan only; nothing in this repository changes. 57 rows.
 
+## 2026-12-22 - Plan: concepts from FocusQueue and Kairos-IDE (FQK)
+### Added
+- [`docs/roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md`](roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md): a copy of the plan
+  kept in nexus-engine (`FQK-1`..`FQK-42`). For this IDE it plans a version flag and a running marker (FQK-41), board
+  record v2 and import from NEXUS (FQK-42, FQK-8), a start block that fits a budget (FQK-16), receipts for note
+  proposals (FQK-15), held turns (FQK-26) and an archive-first finish (FQK-30). In NEXUS Desktop's "Choose your IDE"
+  design this IDE stays the default. Docs only: no code change.
+- `CREDITS.md`: the FocusQueue row is widened and a Kairos-IDE row is added. FocusQueue publishes no licence and
+  Kairos-IDE is AGPL-3.0-only, so both are credited for ideas only; no code was copied and nothing is bundled.
+- Run: [docs checks](../HistoryTest/runs/2026-12-22_115740Z_docs_c926435/RUN.md) (conflict-marker check, roadmap
+  census check and its unit tests pass).
+- Run after merging main: [docs checks](../HistoryTest/runs/2026-12-22_120510Z_docs_d6e022a/RUN.md), the same
+  three checks pass.
+
 ## 2026-12-22 - Public site: linked with the other NEXUS sites from one checked list
 
 ### Added
@@ -33,6 +47,7 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 
 ### Removed
 - The hand-written project lists on the home page, the credits page and in the footer.
+
 ## 2026-12-22 - LTX concepts plan and conflict mender (LTX-X1, LTX-I1)
 ### Added
 - `docs/roadmap/LTX-CONCEPTS-PLAN.md`: copy of the nexus-engine plan with the ideas taken from LTX Desktop, the
