@@ -30,6 +30,7 @@ mod agent;
 mod agent_commits;
 mod checkpoints;
 mod community;
+mod community_publish;
 mod devorch;
 mod ext;
 mod missions;
@@ -206,6 +207,13 @@ fn main() {
             community::community_search,
             community::community_item,
             community::community_install,
+            community_publish::community_publish_status,
+            community_publish::community_publish_tool,
+            community_publish::community_publish_pick,
+            community_publish::community_publish_review,
+            community_publish::community_publish_confirm,
+            community_publish::community_publish_discard,
+            community_publish::community_publish_list,
             workspace_info,
             list_dir,
             read_file,

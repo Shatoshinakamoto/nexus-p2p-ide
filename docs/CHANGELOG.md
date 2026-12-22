@@ -3,6 +3,20 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-22 - Publish from the workspace (CSH-23 done)
+### Added
+- Community hub > **Publish** (`app/src/components/PublishPanel.tsx`; shell `app/src-tauri/src/community_publish.rs`;
+  core `core/src/community_publish.rs`): choose a folder or files of the open folder, fill in the package details, read a
+  redaction review (rule, file, line, never the text), confirm, and get a signed `nexus-share-v1` package folder. A
+  separate button lists it on the active gateway's hub. Packing, cleaning and signing are done by nexus-engine's
+  `nexus-share`, which must be installed. [features/community-panel.md](features/community-panel.md).
+- Setting `community-publish.json`: [configuration/community-publish.md](configuration/community-publish.md).
+### Fixed
+- `core/src/secret_redactor.rs` could stop with a panic on a very long line of multi-byte text after a key header or a
+  secret-like name (CWE-248).
+### Security
+- See `SECURITY-LOG.md` (CWE-22, 59, 78, 88, 200, 345, 367, 400, 426, 532).
+
 ## 2026-12-22 - Community hub view (CSH-23, part)
 ### Added
 - Community hub view (`app/src/components/CommunityPanel.tsx`; shell `app/src-tauri/src/community.rs`; core

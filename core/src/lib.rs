@@ -34,6 +34,8 @@ pub mod collab_session_engine;
 pub mod command_risk;
 /// CSH-23 community sharing hub: browse, verify and install text packages into the workspace (community.rs).
 pub mod community;
+/// CSH-23: publish a folder or files of the workspace as a signed community package through `nexus-share`.
+pub mod community_publish;
 pub mod container;
 pub mod context;
 pub mod dev_orch;

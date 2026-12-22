@@ -183,3 +183,16 @@ CWE-22). Deleting the `extensions/` folder removes every extension; nothing else
 
 The chosen colour theme is kept in the webview's local storage under `p2p-ide.colorTheme` (a theme id, no secrets).
 
+## community-publish.json and community/ (CSH-23)
+
+`community-publish.json` holds the chosen `nexus-share` program:
+[configuration/community-publish.md](../configuration/community-publish.md).
+
+| Path | What it holds |
+|---|---|
+| `community/drafts/<32 hex>/` | One package under review: `pkg/` (signed draft) and, only while the review is being made, `src/` (uncleaned copy) and `tmp/`. Moved or deleted when the person confirms or discards; leftovers go after 24 hours at the next review. Safe to delete |
+| `community/published/<kind>/<name>-<version>/` | Finished packages: `manifest.json`, `content.car`, `redaction-report.json`, `content/` ([features/community-panel.md](../features/community-panel.md)). Kept until you delete them |
+
+Security: folders the IDE makes here are 0700 on Unix. The publisher key is not here; it is in `~/.nexus/share-keys` and
+only `nexus-share` reads it. A changed package is no longer shown or listed, because its manifest and signature are
+checked on every read (CWE-345).

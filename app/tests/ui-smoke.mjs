@@ -142,6 +142,11 @@ const fake = () => {
     return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
   };
   window.__calls = [];
+  // CSH-23 publish stand-in: no program at first, one gateway, no packages.
+  window.__pub = {
+    tool: null, gateway: { id: "g1", name: "Team hub" }, published: [], reviews: 0,
+    status() { return { tool: this.tool, problem: this.tool ? null : "nexus-share was not found on this computer", chosen: this.tool !== null, gateway: this.gateway, published: [...this.published] }; },
+  };
   let opened = false;
   const list = (rel) => {
     const prefix = rel === "" ? "" : rel + "/";
@@ -609,6 +614,28 @@ exports.activate = async (ctx) => {
           if (g) { g.name = name; g.url = url; } else { g = { id: hex(), name, url, kind: "nexus" }; gws.push(g); }
           active = g.id;
           return { latency_ms: 2, models: args.role === "runtime" ? ["nexus-native-3b"] : ["nexus-proxy-model"] };
+        }
+        // CSH-23 publish: a stand-in for the core. `window.__pub` lets the test change what it answers.
+        case "community_publish_status": return window.__pub.status();
+        case "community_publish_tool": window.__pub.tool = { path: "/opt/nexus/nexus-share", origin: "setting" }; return window.__pub.status();
+        case "community_publish_pick": return args.files ? ["skills/lint/SKILL.md"] : ["skills/lint"];
+        case "community_publish_review": {
+          if (args.form.name.startsWith("-")) throw "name: lowercase letters, digits and single dashes, at most 64";
+          window.__pub.reviews++;
+          const blocked = window.__pub.reviews === 1;
+          const manifest = { cid: "bafkpub", kind: args.form.kind, name: args.form.name, version: args.form.version, title: args.form.title, summary: args.form.summary, licence: args.form.licence, publisher: "ab".repeat(32), hybrid: args.form.pq, pq_checked: false, contains_scripts: true, mature: false, pointer_only: false, files: [{ path: "SKILL.md", bytes: 90, sha256: "00" }], readme: null };
+          return { id: `d${window.__pub.reviews}`, manifest, removed: 2, left_out: ["skills/lint/.env"], blocked, pq_checked: args.form.pq,
+            findings: [...(blocked ? [{ rule: "gitlab-token", path: "SKILL.md", line: 9, count: 1, state: "blocked" }] : []), { rule: "access token", path: "SKILL.md", line: 6, count: 2, state: "removed" }] };
+        }
+        case "community_publish_discard": return null;
+        case "community_publish_confirm": {
+          const p = { cid: "bafkpub", kind: "skill", name: "lint-helper", version: "1.0.0", title: "<img src=x onerror=\"window.__xss_pub=1\">", folder: "/data/community/published/skill/lint-helper-1.0.0" };
+          window.__pub.published.push(p);
+          return p;
+        }
+        case "community_publish_list": {
+          if (args.gateway !== window.__pub.gateway.id) throw "the active gateway changed; check the name on the button and press it again";
+          return null;
         }
         default: throw "unknown command";
       }
@@ -1524,6 +1551,50 @@ try {
   const adopt = window_calls(await page.evaluate(() => window.__calls), "a2a_adopt");
   check("adopting sends only hub, member id, name and token variable (A2A-4a)", JSON.stringify(Object.keys(adopt ?? {}).sort()) === JSON.stringify(["hub", "memberId", "name", "tokenEnv"]) && adopt.memberId === "member-1", JSON.stringify(adopt ?? {}));
   check("reply blocks run as the model: approve refused, note applied", modelRes[0].ok === false && modelRes[1].ok === true, JSON.stringify(modelRes));
+  // CSH-23: publish from the workspace. Missing program, form, blocked review, clean review, package, listing.
+  const pubCalls = async (cmd) => (await page.evaluate(() => window.__calls)).filter((c) => c.cmd === cmd);
+  await page.getByRole("button", { name: "Community hub", exact: true }).click();
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await page.getByText(/nexus-share was not found on this computer/).waitFor();
+  check("a missing nexus-share is said plainly, with how to get it, and the form cannot be sent (CSH-23)", (await page.getByText("cargo build --release -p nexus-share").count()) === 1 && (await page.getByRole("button", { name: "Review package" }).isDisabled()));
+  await page.getByRole("button", { name: "Choose nexus-share…" }).click();
+  await page.getByText("/opt/nexus/nexus-share").waitFor();
+  check("choosing the program sends no path from the page (CSH-23)", JSON.stringify((await pubCalls("community_publish_tool"))[0].args) === JSON.stringify({ clear: false }));
+  const pubForm = page.getByRole("form", { name: "Publish form" });
+  await page.getByRole("button", { name: "Pick folder…" }).click();
+  await pubForm.getByLabel("Name", { exact: true }).fill("--key");
+  await pubForm.getByLabel("Title").fill("Lint helper");
+  await pubForm.getByLabel("Summary").fill("Helps lint.");
+  await pubForm.getByLabel("Licence").fill("MIT");
+  await pubForm.getByLabel(/Categories/).fill("skills, skills/code-review");
+  await page.getByRole("button", { name: "Review package" }).click();
+  await page.getByRole("alert").getByText(/name: lowercase letters/).waitFor();
+  await pubForm.getByLabel("Name", { exact: true }).fill("lint-helper");
+  await page.getByRole("button", { name: "Review package" }).click();
+  const rev = page.getByRole("region", { name: "Redaction review" });
+  await rev.getByText("SKILL.md:9").waitFor();
+  const pubSent = (await pubCalls("community_publish_review")).at(-1).args.form;
+  check("the form sends relative sources, categories as a list and the typed fields (CSH-23)", JSON.stringify([pubSent.sources, pubSent.categories, pubSent.name, pubSent.pq]) === JSON.stringify([["skills/lint"], ["skills", "skills/code-review"], "lint-helper", true]), JSON.stringify(pubSent));
+  check("a key that is still in the files blocks the package (CSH-23)", (await rev.getByRole("button", { name: "Make package" }).isDisabled()) && (await rev.getByRole("checkbox").count()) === 0);
+  await rev.getByRole("button", { name: "Discard draft" }).click();
+  await page.getByRole("button", { name: "Review package" }).click();
+  await rev.getByText("SKILL.md:6").waitFor();
+  check("the review shows rule, file, line, count and hidden files left out (CSH-23)", /access token \(2\) · removed/.test(await rev.innerText()) && /skills\/lint\/\.env/.test(await rev.innerText()));
+  check("the package needs the reading tick first (CSH-23)", await rev.getByRole("button", { name: "Make package" }).isDisabled());
+  await rev.getByRole("checkbox").check();
+  await page.screenshot({ path: join(here, "..", "ui-smoke-publish.png") });
+  await rev.getByRole("button", { name: "Make package" }).click();
+  const mine = page.getByRole("region", { name: "My packages" });
+  await mine.waitFor();
+  check("confirming names the reviewed draft and lists nothing by itself (CSH-23)", (await pubCalls("community_publish_confirm"))[0].args.id === "d2" && (await pubCalls("community_publish_list")).length === 0);
+  check("package titles are text, never HTML (CSH-23)", (await page.evaluate(() => window.__xss_pub)) === undefined && (await mine.locator("img").count()) === 0);
+  await page.evaluate(() => { window.__pub.gateway = { id: "g2", name: "Other hub" }; });
+  await mine.getByRole("button", { name: "List on Team hub" }).click();
+  await page.getByRole("alert").getByText(/active gateway changed/).waitFor();
+  await mine.getByRole("button", { name: "List on Other hub" }).click();
+  await mine.getByText("Listed on the hub.").waitFor();
+  check("listing is its own click and names the gateway shown on the button (CSH-23)", JSON.stringify((await pubCalls("community_publish_list")).map((c) => c.args)) === JSON.stringify([{ cid: "bafkpub", gateway: "g1" }, { cid: "bafkpub", gateway: "g2" }]));
+
   await page.getByRole("button", { name: "Extensions", exact: true }).click();
   await page.getByLabel("Search Open VSX").fill("night");
   await page.getByLabel("Search Open VSX").press("Enter");

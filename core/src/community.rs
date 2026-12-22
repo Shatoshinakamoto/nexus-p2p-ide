@@ -551,7 +551,7 @@ pub struct Installed {
 }
 
 /// Reads one file of the source folder: no links, size-capped (CWE-59, CWE-400).
-fn read_source(dir: &Path, rel: &str, max: u64) -> Result<Vec<u8>, CommunityError> {
+pub(crate) fn read_source(dir: &Path, rel: &str, max: u64) -> Result<Vec<u8>, CommunityError> {
     let mut p = dir.to_path_buf();
     for part in rel.split('/') {
         p.push(part);

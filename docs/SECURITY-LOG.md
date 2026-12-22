@@ -2,6 +2,24 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-22 — Publishing from the workspace (plan CSH-23, rest)
+- **Type:** hardening (new feature with its own controls)
+- **CVE / CWE / advisory:** none (first-party). CWE-200/CWE-532/CWE-798 (cleaning by `nexus-share`, a second search that blocks, findings without text, uncleaned copy deleted), CWE-22/CWE-59/CWE-367 (sources confirmed inside the folder, links refused, checks repeated on confirm), CWE-78/CWE-88 (argument vector, allow-lists, no leading dash), CWE-426/CWE-427/CWE-732 (program from the OS dialog or absolute PATH entries, never from the open folder), CWE-400 (time, output, size caps), CWE-345/CWE-347 (own verifier on the result), CWE-377 (private temporary folder), CWE-209 (fixed messages). NIST SI-7, SI-10, AC-6, AU-2; OWASP LLM02, LLM06.
+- **Severity:** no CVSS (new feature, no known vulnerability).
+- **Affected:** `core/src/community_publish.rs`, `core/src/community.rs`, `core/src/lib.rs`, `app/src-tauri/src/community_publish.rs`, `app/src-tauri/src/main.rs`, `app/src/components/PublishPanel.tsx`, `app/src/components/CommunityPanel.tsx`, `app/src/ipc.ts`.
+- **What changed:** see `docs/features/community-panel.md`.
+- **Why it is secure now:** nothing is final before the person confirms a review of exactly that package, and nothing is sent before a separate click that names the gateway. Accepted risks: secret detection works on patterns and cannot be complete; a draft left by a forced exit is removed only after 24 hours; on Windows the program's file rights are not checked. Formal compliance needs an assessment.
+- **Verification:** Run folder: HistoryTest, area `community`, 2026-12-22.
+
+## 2026-12-22 — Secret redactor could panic on long multi-byte text
+- **Type:** patch
+- **CVE / CWE / advisory:** none (first-party); CWE-248, CWE-400
+- **Severity:** no CVSS assigned; local denial of service of one action (for example saving a chat holding such text), no data exposure. KEV: no.
+- **Affected:** `core/src/secret_redactor.rs` (transcript redactor, and now the publish check).
+- **What changed:** the 8 KiB span caps are moved back to a character boundary before the text is cut.
+- **Why it is secure now:** no byte offset that reaches a slice can lie inside a character; test `long_multibyte_text_never_panics`.
+- **Verification:** as above.
+
 ## 2026-12-22 — Community hub view and workspace installs (plan CSH-23, part)
 - **Type:** hardening (new feature with its own controls)
 - **CVE / CWE / advisory:** none (first-party). CWE-345/CWE-347 (CID recomputed over RFC 8785 bytes, Ed25519 signature checked, manifest re-fetched inside the install command), CWE-494 (per-file SHA-256 and size), CWE-22/CWE-59/CWE-73 (allow-listed paths, links refused, cap-std writes, folder from the OS dialog), CWE-79 (plain-text README), CWE-400/CWE-770 (answer, manifest, file caps; one install at a time), CWE-117/CWE-532 (fixed audit words). OWASP LLM06 / NIST AC-6 (nothing run, scripts need a tick, MCP servers never started).

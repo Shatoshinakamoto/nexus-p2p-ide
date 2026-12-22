@@ -4,7 +4,7 @@
  * Purpose: lists hub items on the active gateway (search, kind, category, verified-only, mature switch), shows one
  * item's checked manifest (summary, licence, publisher, files, README as plain text) and its install plan, and installs
  * workspace kinds (skill, prompt, workflow, quorum, router, mcp) as text files into .nexus/community/ of the open
- * folder. Other kinds (LoRA, models, packs) say "open in NEXUS". Docs: docs/features/community-panel.md.
+ * folder. Other kinds (LoRA, models, packs) say "open in NEXUS". The Publish tab is PublishPanel.tsx. Docs: docs/features/community-panel.md.
  *
  * Security:
  *   - Every value is React text, never HTML; the README is shown as plain preformatted text (CWE-79). No remote
@@ -15,6 +15,7 @@
  *   - Mature items stay hidden unless the person turns the switch on (owner rule D10).
  */
 import { useState } from "react";
+import { PublishPanel } from "./PublishPanel.tsx";
 import { communityInstall, communityItem, communitySearch, type CommunityItem, type HubItem } from "../ipc.ts";
 
 const btn = "rounded border border-ide-line px-2 py-0.5 text-[11px] hover:bg-ide-hover disabled:opacity-50";
@@ -29,6 +30,7 @@ function size(n: number): string {
 }
 
 export function CommunityPanel({ hasFolder, onNotice }: { hasFolder: boolean; onNotice: (m: string) => void }) {
+  const [tab, setTab] = useState<"browse" | "publish">("browse");
   const [text, setText] = useState("");
   const [kind, setKind] = useState("");
   const [category, setCategory] = useState("");
@@ -56,8 +58,23 @@ export function CommunityPanel({ hasFolder, onNotice }: { hasFolder: boolean; on
     if (r) onNotice(`Installed ${r.files.length} file(s) to ${r.target}${r.skipped_binary.length ? `, ${r.skipped_binary.length} binary file(s) left out` : ""}`);
   });
 
+  const tabs = (
+    <div role="group" aria-label="Community sections" className="flex gap-1">
+      <button type="button" aria-pressed={tab === "browse"} className={`${btn} ${tab === "browse" ? "bg-ide-hover" : ""}`} onClick={() => setTab("browse")}>Browse</button>
+      <button type="button" aria-pressed={tab === "publish"} className={`${btn} ${tab === "publish" ? "bg-ide-hover" : ""}`} onClick={() => setTab("publish")}>Publish</button>
+    </div>
+  );
+  if (tab === "publish") {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 pb-3 text-[12px]">
+        {tabs}
+        <PublishPanel hasFolder={hasFolder} onNotice={onNotice} />
+      </div>
+    );
+  }
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 pb-3 text-[12px]">
+      {tabs}
       <p className="text-ide-dim">Community items shared on the active gateway's hub. Signatures are checked before anything is shown.</p>
       <form className="flex flex-col gap-1" onSubmit={(e) => { e.preventDefault(); void search(); }}>
         <input aria-label="Search text" value={text} maxLength={200} onChange={(e) => setText(e.target.value)} placeholder="Search skills, quorums, LoRAs…" className="rounded border border-ide-line bg-ide-bg px-2 py-1" />

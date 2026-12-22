@@ -731,3 +731,30 @@ export const communitySearch = (args: CommunitySearch) => call<HubItem[]>("commu
 export const communityItem = (cid: string) => call<CommunityItem>("community_item", { cid });
 /** Installs a text package into the open folder from a folder picked in the OS dialog; null when cancelled. */
 export const communityInstall = (cid: string, scriptsOk: boolean) => call<Installed | null>("community_install", { cid, scriptsOk });
+
+/* Publishing from the workspace (CSH-23). Packing, cleaning and signing are done by nexus-share; Rust checks the result. */
+export interface PublishForm {
+  sources: string[]; kind: string; name: string; version: string; title: string; summary: string; licence: string;
+  categories: string[]; mature: boolean; pq: boolean;
+}
+export interface PublishedPackage { cid: string; kind: string; name: string; version: string; title: string; folder: string }
+export interface PublishStatus {
+  tool: { path: string; origin: "setting" | "path" } | null; problem: string | null; chosen: boolean;
+  gateway: { id: string; name: string } | null; published: PublishedPackage[];
+}
+/** One redaction finding: rule, file and line; the text itself never leaves Rust. */
+export interface PublishFinding { rule: string; path: string; line: number | null; count: number; state: "removed" | "check" | "blocked" }
+export interface PublishReview {
+  id: string; manifest: VerifiedManifest; findings: PublishFinding[]; removed: number; left_out: string[]; blocked: boolean; pq_checked: boolean;
+}
+export const publishStatus = () => call<PublishStatus>("community_publish_status");
+/** Choose nexus-share in the OS dialog, or (clear) look on PATH again. */
+export const publishTool = (clear: boolean) => call<PublishStatus>("community_publish_tool", { clear });
+/** Pick a folder or files of the open folder in the OS dialog; relative paths, empty when cancelled. */
+export const publishPick = (files: boolean) => call<string[]>("community_publish_pick", { files });
+/** Makes a signed draft in the app's data folder and returns what was cleaned. Publishes nothing. */
+export const publishReview = (form: PublishForm) => call<PublishReview>("community_publish_review", { form });
+export const publishConfirm = (id: string) => call<PublishedPackage>("community_publish_confirm", { id });
+export const publishDiscard = (id: string) => call<void>("community_publish_discard", { id });
+/** Outward-facing: sends the signed manifest to the hub of the gateway shown on the button. */
+export const publishList = (cid: string, gateway: string) => call<void>("community_publish_list", { cid, gateway });
