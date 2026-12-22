@@ -2,6 +2,16 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-22 — Public site: one validated list of sister sites, a public allow-list for repository links, fewer deployments
+- **Type:** hardening
+- **CVE / CWE / advisory:** none. CWE-200 (links to non-public repositories), CWE-601 and CWE-918 (hosts on a fixed allow-list; the live check follows no redirect), CWE-183 (allow-list instead of deny-list), CWE-20 (strict manifest validation), CWE-79 (values escaped on output), CWE-400 (deployment allowance, request caps).
+- **Severity:** not scored. No known exploit.
+- **Affected:** `site/tools/{ecosystem.mjs,ecosystem.json,check-ecosystem.mjs,check.mjs,build.mjs}`, `site/vercel.json`, `site/assets/site.css`, the generated pages. No new third-party dependencies, so no CVE lookup was needed.
+- **What changed:** every link between the NEXUS sites is written from `site/tools/ecosystem.json`, which is validated before use (https only, host on a fixed list, repository on a public allow-list, relative paths without `..`, unknown keys refused, 64 KB cap). `check.mjs` now fails on a link to a page a sister site does not promise and on a link to any repository of the project account that is not on the allow-list. `vercel.json` deploys only `main` and `site-preview/...` branches and skips deployments that change nothing under `site/`.
+- **Why it is secure now:** repository links are denied by default (NIST AC-3); the manifest is the single checked input for cross-site links (NIST SI-10); unfinished work branches no longer get a public preview copy and cannot use up the deployment allowance that a security fix would need (NIST SC-5). No control was removed: the Content-Security-Policy and the other headers are unchanged.
+- **Accepted risk:** the three shared files are copies in four repositories and can drift; the command page gives the checksum comparison. Whether a deployment skipped by `ignoreCommand` counts toward Vercel's daily limit is not documented; the branch rule does not depend on it.
+- **Verification:** `node site/tools/build.mjs` (8 pages), `node site/tools/check.mjs` (no problems), `node site/tools/check-ecosystem.mjs --site ide` (0 problems); the visuals page opened in headless Chromium at 1366 and 390 pixels wide (60 of 60 visuals draw and answer every stage button).
+
 ## 2026-12-22 — Repository memory: notes reach the chat model as labelled data; the model may only propose (plan SHP-5)
 - **Type:** hardening (new feature with its own controls) and accepted risk
 - **CVE / CWE / advisory:** none (first-party). CWE-22 / CWE-73 (note names allow-listed), CWE-59 / CWE-367 (no links followed; `O_NOFOLLOW` and a second check on the open handle on Unix), CWE-639 (no read without a repository scope), CWE-312 / CWE-532 (secret patterns refused on save and masked when sent), CWE-362 / CWE-377 (OS file lock, version check, unique temporary names), CWE-400 / CWE-770 (caps on notes, sizes, query, hits, proposals and both prompt budgets), CWE-209 / CWE-117 (fixed messages and audit words). OWASP LLM01, LLM06; NIST AC-3, AC-4, AU-3.

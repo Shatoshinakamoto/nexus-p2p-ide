@@ -2,11 +2,19 @@
 /**
  * File: site/tools/check.mjs
  * Purpose: Validates internal links, image paths, and strict CSP compliance (zero inline scripts/styles)
- *          across the generated NEXUS P2P IDE Vercel site.
+ *          across the generated NEXUS P2P IDE Vercel site. It also checks the links to the
+ *          other NEXUS sites against tools/ecosystem.json (this site keeps the pages it
+ *          promises, links only to pages the other sites promise, never links to a private
+ *          repository) and that vercel.json still sends the strict Content-Security-Policy.
+ * Inputs:  the built files under site/ (read only). Nothing is fetched from the network.
+ * Security: read only; the header assertions keep a later edit from quietly loosening the
+ *          policy the pages are written for (CWE-693, CWE-1021).
+ * Exit codes: 0 no problem; 1 at least one problem.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkEcosystem } from './ecosystem.mjs';
 
 const SITE_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const htmlFiles = [];
@@ -40,12 +48,40 @@ for (const file of htmlFiles) {
     if (/^(?:https?:|mailto:|#)/.test(target)) continue;
     const clean = target.split('#')[0].split('?')[0];
     if (!clean) continue;
-    const resolved = resolve(dirname(file), clean);
+    let resolved = resolve(dirname(file), clean);
     checkedLinks += 1;
+    // A link to a folder is served as that folder's index.html.
+    if (existsSync(resolved) && statSync(resolved).isDirectory()) resolved = join(resolved, 'index.html');
     if (!existsSync(resolved)) {
       console.error(`Broken link/asset in ${file}: ${target} -> ${resolved}`);
       errors += 1;
     }
+  }
+}
+
+// Links to the other NEXUS sites follow the shared manifest. SECURITY: a bad manifest throws and stops the check.
+const eco = checkEcosystem(SITE_DIR, 'ide');
+for (const p of eco.problems) {
+  console.error(`Ecosystem: ${p.file}: ${p.msg}`);
+  errors += 1;
+}
+
+// Response headers: the pages are written for `script-src 'self'; style-src 'self'` and loopback-only connections.
+{
+  const vercel = JSON.parse(readFileSync(join(SITE_DIR, 'vercel.json'), 'utf8'));
+  const base = (vercel.headers || []).find((h) => h.source === '/(.*)');
+  const csp = base && (base.headers.find((h) => h.key === 'Content-Security-Policy') || {}).value;
+  const fail = (msg) => { console.error(`Headers: vercel.json: ${msg}`); errors += 1; };
+  if (!csp) fail('no Content-Security-Policy for /(.*)');
+  else {
+    const dir = (name) => (csp.split(';').map((s) => s.trim()).find((s) => s.startsWith(`${name} `)) || '').slice(name.length + 1).split(/\s+/).filter(Boolean);
+    // SECURITY: these assertions keep a later edit from quietly loosening the policy.
+    if (dir('script-src').join(' ') !== "'self'") fail(`script-src must be 'self' only, found: ${dir('script-src').join(' ')}`);
+    if (dir('style-src').join(' ') !== "'self'") fail(`style-src must be 'self' only, found: ${dir('style-src').join(' ')}`);
+    for (const src of dir('connect-src')) {
+      if (src !== "'self'" && !/^http:\/\/(127\.0\.0\.1|localhost):\*$/.test(src)) fail(`connect-src allows a non-loopback target: ${src}`);
+    }
+    if (!dir('frame-ancestors').includes("'none'")) fail("frame-ancestors must be 'none' for pages");
   }
 }
 

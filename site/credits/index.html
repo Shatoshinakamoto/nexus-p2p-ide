@@ -26,6 +26,7 @@
     </div>
   </div>
 </header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../index.html">IDE</a></div></nav>
 <div class="shell">
 <main id="main" class="main">
 <article class="content prose">
@@ -34,7 +35,7 @@
 <p><strong>NEXUS P2P IDE</strong> is licensed under the <strong>Apache License, Version 2.0</strong> (see <a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/LICENSE">LICENSE</a>, <a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/NOTICE">NOTICE</a>, and <code>app/src-tauri/THIRD-PARTY-NOTICES.txt</code>). Unless a row explicitly notes a bundled library, only ideas, layouts, or workflows informed the design; no source code was copied.</p>
 
 <h2>Editor &amp; Extensions</h2>
-<table>
+<div class="table-wrap"><table>
   <thead><tr><th>Project</th><th>Licence</th><th>What Informed NEXUS P2P IDE</th><th>Link</th></tr></thead>
   <tbody>
     <tr><td><strong>Visual Studio Code</strong> (Microsoft)</td><td>MIT (source)</td><td>Workbench layout, extension contribution points, Dark/Light Modern themes; accessed via <code>@codingame/monaco-vscode-api</code> (bundled, MIT).</td><td><a rel="noopener noreferrer" href="https://github.com/microsoft/vscode">github.com/microsoft/vscode</a></td></tr>
@@ -42,10 +43,10 @@
     <tr><td><strong>Open VSX</strong> (Eclipse Foundation)</td><td>EPL-2.0 (server)</td><td>The sole extension registry contacted by the IDE, with SHA-256 and signature checks before install (<code>I6a–I6d</code>, <code>HX-5..HX-8</code>).</td><td><a rel="noopener noreferrer" href="https://open-vsx.org/">open-vsx.org</a></td></tr>
     <tr><td><strong>Monaco Editor / monaco-vscode-api</strong></td><td>MIT</td><td>Core code editor and side-by-side diff viewer (bundled).</td><td><a rel="noopener noreferrer" href="https://github.com/CodinGame/monaco-vscode-api">CodinGame/monaco-vscode-api</a></td></tr>
   </tbody>
-</table>
+</table></div>
 
 <h2>Agents, Sandboxes &amp; ADE Inspirations</h2>
-<table>
+<div class="table-wrap"><table>
   <thead><tr><th>Project</th><th>Licence</th><th>What Informed NEXUS P2P IDE</th><th>Link</th></tr></thead>
   <tbody>
     <tr><td><strong>Claude Code &amp; Claude Desktop</strong> (Anthropic)</td><td>Proprietary</td><td>Ask / Plan / Auto permission modes, per-run approval cards, plan-and-log views, and user-owned project instructions (ideas only).</td><td><a rel="noopener noreferrer" href="https://claude.com/claude-code">claude.com/claude-code</a></td></tr>
@@ -55,19 +56,16 @@
     <tr><td><strong>FocusQueue</strong>, <strong>OpenClaw</strong>, <strong>Google Antigravity</strong></td><td>Various / MIT</td><td>Ordered focus queue, chat-channel agent reachability, and agent manager concepts.</td><td><a rel="noopener noreferrer" href="https://github.com/haelyra/FocusQueue">FocusQueue</a> · <a rel="noopener noreferrer" href="https://github.com/openclaw/openclaw">OpenClaw</a> · <a rel="noopener noreferrer" href="https://antigravity.google/">Antigravity</a></td></tr>
     <tr><td><strong>TandemForge &amp; NEXUS P2P Network</strong> (same owner)</td><td>Apache-2.0</td><td>Local OS sandbox architecture (<code>I5c</code>), local engine pairing (<code>I7</code>), gateway discovery, missions, and licence routing protocols.</td><td><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">Shatoshinakamoto/nexus-p2p-network</a></td></tr>
   </tbody>
-</table>
+</table></div>
 
 <h2>NEXUS Ecosystem Credits &amp; Live Sites</h2>
-<table>
-  <thead><tr><th>Repository</th><th>Live Docs (Vercel)</th><th>Credits &amp; Source</th></tr></thead>
-  <tbody>
-    <tr><td><strong>NEXUS Engine</strong></td><td><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">nexus-engine-docs-sigma.vercel.app</a></td><td><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/learn/credits.html">Credits on Engine Docs</a> · <a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></td></tr>
-    <tr><td><strong>NEXUS P2P Network</strong></td><td><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">p2p-ai-docs.vercel.app</a></td><td><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/learn/credits.html">Credits on P2P Docs</a> · <a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></td></tr>
-    <tr><td><strong>NEXUS Database</strong></td><td><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">nexus-database-docs.vercel.app</a></td><td><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/learn/credits.html">Credits on Database Docs</a> · <a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></td></tr>
-    <tr><td><strong>NEXUS P2P IDE</strong></td><td><a href="../index.html">nexus-p2p-ide-docs.vercel.app</a></td><td><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/CREDITS.md">CREDITS.md on GitHub</a> · <a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></td></tr>
-    <tr><td><strong>NEXUS P2P Private</strong></td><td>Private repository</td><td><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">GitHub</a></td></tr>
-  </tbody>
-</table>
+<div class="table-wrap"><table class="eco-table"><thead><tr><th>Project</th><th>What it is</th><th>Documentation site</th><th>Credits and source</th><th>Licence</th></tr></thead>
+<tbody>
+<tr><td><strong>NEXUS Engine</strong></td><td>Local-first AI runtime in Rust: a native model runtime, an OpenAI- and Ollama-compatible proxy, the .nxm and .dbrt model formats, and a desktop app.</td><td><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">nexus-engine-docs-sigma.vercel.app</a></td><td><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/learn/credits.html">Credits on the Engine site</a> · <a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></td><td>MIT OR Apache-2.0</td></tr>
+<tr><td><strong>NEXUS Database</strong></td><td>The nxdb database in Rust: hash-checked partitions for knowledge and model data, per-drive write-wear budgets, safety guards, and the embodied-memory faculties.</td><td><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">nexus-database-docs.vercel.app</a></td><td><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/learn/credits.html">Credits on the Database site</a> · <a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></td><td>MIT OR Apache-2.0</td></tr>
+<tr><td><strong>NEXUS P2P Network</strong></td><td>Federated Go gateways and compute nodes in several languages: accounts, trust tiers, NAT traversal, sandboxes, and inference shared across peers.</td><td><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">p2p-ai-docs.vercel.app</a></td><td><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/learn/credits.html">Credits on the P2P Network site</a> · <a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></td><td>Apache-2.0</td></tr>
+<tr><td><strong>NEXUS P2P IDE</strong></td><td>Code editor built with Rust, Tauri and Monaco: built-in AI agents, review of every change before it is written, sandboxed test runs, and Open VSX extensions.</td><td><a href="../index.html">nexus-p2p-ide-docs.vercel.app</a> (this site)</td><td><a href="../credits/index.html">Credits on this site</a> · <a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a></td><td>Apache-2.0</td></tr>
+</tbody></table></div>
 
 </article>
 </main>
@@ -78,7 +76,7 @@
       <p>A local-first agentic code editor (Rust + Tauri + React + Monaco) powered by the NEXUS P2P Network and NEXUS Engine. Diff-before-write review, sandboxed test runs, and Open VSX extensions. Licensed Apache-2.0.</p>
       <p class="foot-meta">This site is static: no cookies, no third-party requests, and strict Content-Security-Policy.</p></div>
     <div class="foot-col"><p class="foot-h">IDE Docs</p><a href="../docs/index.html">Architecture &amp; Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Interactive Visuals</a><a href="../gallery/index.html">Real Screenshots</a><a href="../roadmap/index.html">Roadmap (1,652,200 goals)</a><a href="../credits/index.html">Credits &amp; licences</a></div>
-    <div class="foot-col"><p class="foot-h">NEXUS Ecosystem</p><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">NEXUS Database (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">NEXUS Database (GitHub)</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">NEXUS Engine (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">NEXUS Engine (GitHub)</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">NEXUS P2P Network (Docs)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">NEXUS P2P Network (GitHub)</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-private">NEXUS P2P Private (GitHub)</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
   </div>
 </footer>
 <script type="module" src="../assets/ide-visuals.js"></script>
