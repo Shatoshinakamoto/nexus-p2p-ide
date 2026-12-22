@@ -1,0 +1,44 @@
+{
+  "id": "cargo-test-parser",
+  "order": 30,
+  "title": "How Rust test results are read",
+  "summary": "Cargo, the build tool of Rust, prints its test results as text. The app reads the names and counts of the tests from that text. It does not turn compiler errors into a list, and it does not jump to the line of a failure.",
+  "cat": "sandbox",
+  "status": "on",
+  "statusNote": "No switch is needed. It works when you run the cargo tests in Run and test. Jumping from a failed test or a compiler error to its line is not built.",
+  "zones": ["Rust core, before the run", "Rust core, reading output", "App window"],
+  "stages": [
+    {
+      "node": "Fixed command",
+      "title": "The core starts a fixed cargo command",
+      "body": "For runs on this computer the command is cargo test with the option --offline, so cargo does not download packages. When you press Run, cargo names each test. A run the assistant asked for uses the quiet form. On a gateway, the gateway picks the command.",
+      "kind": "run",
+      "path": "core/src/testparse.rs",
+      "symbols": ["framework_command", "rail_command"]
+    },
+    {
+      "node": "Live list",
+      "title": "Tests you start appear one by one",
+      "body": "Lines such as \"test name ... ok\" are read while the run goes on and shown in a panel beside the editor. Lines over 16 KiB are skipped, and the list stops at 5000 tests. This is for runs on this computer. The gateway uses the quiet form of cargo, which prints no such lines, so there the list stays empty.",
+      "kind": "check",
+      "path": "core/src/test_rail.rs",
+      "symbols": ["cargo_line", "RailParser", "MAX_LINE", "MAX_TESTS"]
+    },
+    {
+      "node": "Counts",
+      "title": "The totals are read after the run",
+      "body": "The core adds up the lines that start with \"test result:\" in the output it kept. Long output is cut first, so the counts can be too low. For a run you start it also keeps up to 50 names of failed tests. If your code does not compile, you see no counts and read the errors in the output. For a gateway run, the gateway counts.",
+      "kind": "check",
+      "path": "core/src/testparse.rs",
+      "symbols": ["parse", "failure_line", "MAX_FAILURES"]
+    },
+    {
+      "node": "Verdict",
+      "title": "The exit code decides, not the text",
+      "body": "A program ends with a number, the exit code. Only 0 counts as passed. The test lines are printed by the program itself, so they can be wrong. If the list and the exit code do not agree, the panel says so. Names of failed tests are plain text, and a click does not open a file.",
+      "kind": "show",
+      "path": "app/src/lib/testRail.ts",
+      "symbols": ["verdictOf", "railNote"]
+    }
+  ]
+}

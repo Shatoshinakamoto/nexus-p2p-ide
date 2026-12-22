@@ -1,0 +1,44 @@
+{
+  "id": "agent",
+  "order": 1,
+  "title": "From your request to a changed file",
+  "summary": "In Agent chat the assistant can read your open folder, suggest edits and ask to run tests. The core checks every file it asks for. A run needs your Allow, and a suggested edit is written only when you accept it.",
+  "cat": "security",
+  "status": "on",
+  "statusNote": "Tools is on by default. You need an open folder, a saved gateway and a model that can use tools. Runs is off until you press Runs in Agent chat. To run on the gateway, the folder must also be linked to a project there.",
+  "zones": ["App window", "Rust core", "Your disk"],
+  "stages": [
+    {
+      "node": "Your message",
+      "title": "You write what you want",
+      "body": "The app hands your message and the chat so far to the Rust core. The core sends them to the gateway you chose, a server that gives access to AI models. The parts of your files that the assistant reads are sent there too, so choose a gateway you trust.",
+      "kind": "input",
+      "path": "app/src/components/ChatView.tsx",
+      "symbols": ["send", "agentSend", "useTools"]
+    },
+    {
+      "node": "File check",
+      "title": "The core checks what the model asks for",
+      "body": "The model can ask to list, read and search files, or suggest an edit. Paths must stay in the open folder. Files with names that often hold secrets, such as .env or key files, are refused. This goes by name, so a password in an ordinary file is not hidden. A suggested edit waits in memory.",
+      "kind": "check",
+      "path": "core/src/agent.rs",
+      "symbols": ["run_turn_seams", "run_tool", "denied"]
+    },
+    {
+      "node": "Run request",
+      "title": "A run waits for your answer",
+      "body": "With Runs on, the assistant may ask to run tests or one program. A card shows up to 400 characters of the command and where it runs. No answer in five minutes counts as no. The run uses a copy of the saved files, without the waiting edits. By default it runs on the gateway, so changed files are sent there first.",
+      "kind": "ask",
+      "path": "app/src-tauri/src/agent.rs",
+      "symbols": ["agent_send", "ask_person", "DECIDE_WAIT"]
+    },
+    {
+      "node": "Accept",
+      "title": "Accept writes the file",
+      "body": "You can compare the old and the new text of each file, then accept or reject it. Accept writes the whole file, but only if it did not change on disk since the assistant first suggested an edit to it. If another agent has claimed that file, the write is refused and the edit keeps waiting.",
+      "kind": "store",
+      "path": "core/src/agent_turn.rs",
+      "symbols": ["accept_change", "WriteClaim"]
+    }
+  ]
+}

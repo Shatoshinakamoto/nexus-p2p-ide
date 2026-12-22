@@ -1,0 +1,44 @@
+{
+  "id": "mission-budget-limiter",
+  "order": 51,
+  "title": "A step limit and a task budget for Agent chat",
+  "summary": "With Tools on, one answer in Agent chat takes at most 12 steps. You can also set a budget in turns, tokens or seconds for all such answers together. Without Tools neither limit applies. Missions, the longer tasks on a gateway, get their limits from the gateway.",
+  "cat": "editor",
+  "status": "opt-in",
+  "statusNote": "The budget is off until you press Set budget in Agent chat. With Tools on, the step limit is always on. The IDE does not look for a loop that makes no progress; for a mission it only shows the state the gateway reports.",
+  "zones": ["App window", "Rust core", "Rust core, after the turn"],
+  "stages": [
+    {
+      "node": "Budget form",
+      "title": "You set the budget",
+      "body": "Press Budget in Agent chat, fill in turns, tokens or seconds and press Set budget. A turn is one message from you and the work that follows. An empty field means no limit. Tokens, the small pieces of text a model counts in, are only estimated. The budget counts every chat in the window. Closing the app or opening another folder clears it.",
+      "kind": "input",
+      "path": "app/src/components/BudgetBar.tsx",
+      "symbols": ["BudgetBar", "budgetSet"]
+    },
+    {
+      "node": "Before sending",
+      "title": "A turn is booked before anything is sent",
+      "body": "If a limit is already reached or the budget is paused, your message is not sent and you see why. Otherwise the core books one turn. If the gateway refuses the message before any answer, the turn is given back. Without a budget, nothing is counted.",
+      "kind": "refuse",
+      "path": "core/src/agent_turn.rs",
+      "symbols": ["BudgetTurn", "reserve"]
+    },
+    {
+      "node": "Step limit",
+      "title": "One turn has at most 12 steps",
+      "body": "In a step the model answers or asks for tools, such as reading a file. After 12 steps the turn ends, even if the work is not done. Tool results are cut off at about 1 MiB per turn. The budget itself is not checked during a turn, so a turn that has started can go over it.",
+      "kind": "check",
+      "path": "core/src/agent.rs",
+      "symbols": ["run_turn_seams", "MAX_STEPS", "MAX_TURN_RESULT_BYTES"]
+    },
+    {
+      "node": "Count and pause",
+      "title": "The turn is counted, then the budget may pause",
+      "body": "The core adds the turn, its estimated tokens and its time. Time spent waiting for your answer on a card counts too. If a limit is now reached, the budget pauses and the next message is refused. You add to the budget and press Resume in the chat. The assistant has no tool to do that.",
+      "kind": "store",
+      "path": "core/src/budgets.rs",
+      "symbols": ["settle", "pause_for", "extend", "resume"]
+    }
+  ]
+}

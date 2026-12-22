@@ -1,0 +1,44 @@
+{
+  "id": "symlink-escape-blocker",
+  "order": 26,
+  "title": "File access stays inside the open folder",
+  "summary": "The editor and the chat assistant open files through the same checks in the Rust core. A path that leads out of your folder is refused, also when it goes through a link, which is an entry that points to another place.",
+  "cat": "security",
+  "status": "on",
+  "statusNote": "No switch is needed. Not covered: Node extensions, Git and the copy made for a test run on this computer, which open files in their own way. Hard links, a second name for the same file on disk, are not detected.",
+  "zones": ["The folder you open", "Rust core", "Your disk"],
+  "stages": [
+    {
+      "node": "Open folder",
+      "title": "The core takes hold of one folder",
+      "body": "You pick a folder in the window your system shows. The core finds its real location and refuses a whole drive. It then keeps a handle, a fixed connection to that folder. All paths in the next steps start from this handle.",
+      "kind": "input",
+      "path": "core/src/workspace.rs",
+      "symbols": ["open", "BadRoot", "Dir"]
+    },
+    {
+      "node": "Path text",
+      "title": "The path is checked as text",
+      "body": "Before the disk is touched, the core refuses a path with two dots that would step up a folder, an absolute path, a backslash, a colon or a control character. Paths over 1,024 bytes are refused too. For the assistant, a slash at the start is removed first, so the path begins in your folder.",
+      "kind": "refuse",
+      "path": "core/src/workspace.rs",
+      "symbols": ["join_checked", "BadPath", "MAX_REL_PATH_BYTES"]
+    },
+    {
+      "node": "Links",
+      "title": "A link that leads outside is refused",
+      "body": "The core opens the path from the folder's handle. A link that leads out of the folder is refused at that moment, so swapping a folder for a link after an earlier check does not help. A relative link that stays inside the folder can still be read. Search skips all links.",
+      "kind": "refuse",
+      "path": "core/src/workspace.rs",
+      "symbols": ["open_dir", "read_bytes_in", "OutsideWorkspace"]
+    },
+    {
+      "node": "Save",
+      "title": "A save never writes through a linked file",
+      "body": "If the file itself is a link, the save is refused, even when the link stays inside. Otherwise the core checks that the file is still the version you opened. It writes a temporary file in the same folder and then puts it in place of the old one. A file can be 5 MiB at most.",
+      "kind": "store",
+      "path": "core/src/workspace.rs",
+      "symbols": ["write_text", "temp_name", "MAX_FILE_BYTES"]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "gateway-remote-runner",
+  "order": 18,
+  "title": "Test runs on a computer behind your gateway",
+  "summary": "Run and test can send your folder to a project on your gateway. The tests then run on a node, a computer that works for the gateway, and the result comes back. The IDE checks no signature on the result, so you rely on the gateway to tell the truth.",
+  "cat": "sandbox",
+  "status": "opt-in",
+  "statusNote": "This is the first choice in Run and test, but it works only after you set up a gateway with a key or account and link the folder to a project in the Missions view. The gateway must offer its sandbox tools.",
+  "zones": ["Your computer", "IDE and gateway", "Back in the app"],
+  "stages": [
+    {
+      "node": "Request check",
+      "title": "The core checks what you want to run",
+      "body": "You pick one of six test frameworks or type a program with its arguments. The IDE does not pass the text through a shell, so signs such as ; and | stay plain text. More than 64 words, a folder outside the project or a time limit over 300 seconds is refused.",
+      "kind": "check",
+      "path": "core/src/runner.rs",
+      "symbols": ["RunInput", "check", "MAX_ARGS", "MAX_TIMEOUT_S"]
+    },
+    {
+      "node": "Send files",
+      "title": "Changed files go to the gateway",
+      "body": "The core compares the folder with the project and sends the changes, deletions too. Files that often hold secrets, such as .env, key files and .git, stay here. A password inside an ordinary file is sent. Files over 5 MiB are left out, and Run and test does not list them.",
+      "kind": "send",
+      "path": "core/src/projects.rs",
+      "symbols": ["push", "eligible", "plan_push", "MAX_PUSH_FILE"]
+    },
+    {
+      "node": "Remote run",
+      "title": "The gateway runs it on a node",
+      "body": "The core waits up to two minutes until a node has the new copy. Then it asks the gateway to run the tests or the command. The sandbox on the node is the job of the gateway and node software in the nexus-p2p-network repository. The IDE cannot check that sandbox.",
+      "kind": "run",
+      "path": "core/src/runner.rs",
+      "symbols": ["gateway_run", "COPY_WAIT", "api_slow"]
+    },
+    {
+      "node": "Result",
+      "title": "The answer is cleaned and shown",
+      "body": "You see the exit code, the test counts, the name of the node and the output. The core removes control characters and keeps at most 64 KiB of each output stream. The repository has code for signed records of runs, but nothing in the app uses it.",
+      "kind": "show",
+      "path": "core/src/runner.rs",
+      "symbols": ["parse_tool_result", "clean_out", "MAX_STREAM"]
+    }
+  ]
+}
