@@ -2,6 +2,23 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-22 - FocusQueue planning rows corrected; the owner's licence decision in the ideas plan (FQK)
+
+### Fixed
+- `docs/roadmap/universal-500k-wave2/E01.tsv`: the 2,500 generated FocusQueue rows said `verified_contract`, 250 of them
+  as `NativePort`. FocusQueue publishes no licence and nothing of it was ported. The rows now say
+  `ideas_only_no_licence`, as in nexus-engine since its pull request 530, and
+  [the index page](roadmap/UNIVERSAL-500K-WAVE2-ECOSYSTEM-INDEX.md) explains it.
+
+### Changed
+- [roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md](roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md), refreshed from the
+  nexus-engine master: the owner decided that every repository keeps its licence and that code derived from Kairos-IDE
+  goes only into a separate, unofficial AGPL-3.0 fork (new section 4.6). Nothing from that fork enters this repository.
+  The letter to the author is rewritten; it is ready and not sent, and only the owner sends it.
+- `CREDITS.md`: the Kairos-IDE row says the same.
+
+Documentation only. No code, `LICENSE` or `NOTICE` file changed.
+
 ## 2026-12-22 - Fixes from the third PC pass: window scroll bar, dark scroll bars, unsent text and forks
 
 ### Fixed
