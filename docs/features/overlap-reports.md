@@ -92,5 +92,6 @@ Shell commands: `overlap_list`, `overlap_announce(path, symbol?)`, `overlap_with
 `core/tests/agent_worktrees.rs`, 3 tests for this page: plans shared by the worktrees of one repository only, prefix and
 symbol rules; the staged check reports and the commit still goes through; hostile and damaged files, caps and ended plans.
 `core/tests/agent_turn.rs`: the proposed path is announced, one another agent has locked is not. ui-smoke: 5 checks. Full
-ci.yml replay: @RUN@
+ci.yml replay: [`HistoryTest/runs/2026-12-22_090521Z_ide-app_bdfc937`](../../HistoryTest/runs/2026-12-22_090521Z_ide-app_bdfc937/RUN.md)
+(core 521 passed, 0 failed, 6 ignored; webview unit 19 passed; ui-smoke 227 passed, 0 failed).
 Not tested: the Tauri command wrappers (compiled and clippy-clean only), Windows, macOS.

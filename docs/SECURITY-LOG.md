@@ -9,7 +9,7 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 - **Affected:** `core/src/scm.rs` (`Repo::open`), and with it source control, checkpoints and agent commits, in earlier versions.
 - **What changed:** git reads its settings from where `.git/commondir` points, but the check read `.git/config` only. A `.git` folder with a `commondir` file is now refused. A `.git` *file* (linked worktree) is accepted only when the link holds in both directions; then the common folder's `config` and any `config.worktree` are checked. `extensions.worktreeConfig` stays refused, submodule roots too.
 - **Why it is secure now:** the files checked are the files git reads, and a folder cannot attach itself to another repository. Accepted risk: check and use are separate steps, as before (CWE-367); formal compliance needs an assessment.
-- **Verification:** `core/tests/agent_worktrees.rs` (`the_settings_check_covers_…`, `a_folder_cannot_attach_itself_…`); redirect confirmed with git 2.43.0. `@RUNP@`.
+- **Verification:** `core/tests/agent_worktrees.rs` (`the_settings_check_covers_…`, `a_folder_cannot_attach_itself_…`); redirect confirmed with git 2.43.0. `HistoryTest/runs/2026-12-22_090521Z_ide-app_bdfc937/`.
 
 ## 2026-12-22 — Agent worktrees and overlap reports (plan SHP-3, SHP-4)
 - **Type:** hardening (new features with their own controls)
@@ -18,7 +18,7 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 - **Affected:** `core/src/{agent_worktrees,overlap,agent_turn,scm}.rs`, `app/src-tauri/src/{worktrees,overlap,agent,scm,main}.rs`, `app/src/components/{WorktreesSection,OverlapSection,SourceControlView,Editor}.tsx`, `app/src/App.tsx`, `app/src/ipc.ts`.
 - **What changed:** see `docs/features/agent-worktrees.md` and `docs/features/overlap-reports.md`.
 - **Why it is secure now:** the app removes only checkouts it recorded making, and only after the person saw what would be lost. Accepted risks: plans are hints that any program of the same user can change; edits hidden from `git status` and a worktree open in another window are not detected. Formal compliance needs an assessment.
-- **Verification:** `@RUNP@`; no dependency changed, so the supply-chain job was not run.
+- **Verification:** `HistoryTest/runs/2026-12-22_090521Z_ide-app_bdfc937/`: core 521 passed, 0 failed, 6 ignored; webview unit 19 passed; ui-smoke 227 passed, 0 failed; shell fmt/clippy clean. No dependency changed, so the supply-chain job was not run.
 
 ## 2026-12-22 — Likely secrets stay out of checkpoints; restore never loses an unsaved file (plan SHP-2)
 - **Type:** patch and hardening

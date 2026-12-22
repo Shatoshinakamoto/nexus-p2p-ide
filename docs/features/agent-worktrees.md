@@ -108,5 +108,6 @@ The person's own `git` (tested with 2.43.0), and `serde`, `serde_json`, `sha2`, 
 hooks; source control and checkpoints inside a worktree; settings check over the common folder and `config.worktree`;
 foreign, broken and one-way links; token rules; clean, merged, detached and missing cases; records that are missing,
 copied or hostile, and swapped folders; names and clean-up after a failure; the cap of 32. ui-smoke: 8 checks. Full ci.yml
-replay: @RUN@
+replay: [`HistoryTest/runs/2026-12-22_090521Z_ide-app_bdfc937`](../../HistoryTest/runs/2026-12-22_090521Z_ide-app_bdfc937/RUN.md)
+(core 521 passed, 0 failed, 6 ignored; webview unit 19 passed; ui-smoke 227 passed, 0 failed).
 Not tested: the Tauri command wrappers (compiled and clippy-clean only), Git LFS, Windows, macOS.

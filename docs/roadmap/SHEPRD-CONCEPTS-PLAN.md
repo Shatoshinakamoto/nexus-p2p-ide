@@ -197,7 +197,7 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
 * 2026-12-22: SHP-3 agent worktrees and SHP-4 overlap reports built in nexus-p2p-ide (`core/src/agent_worktrees.rs`,
   `core/src/overlap.rs`, Source Control). `scm::Repo::open` accepts linked worktrees with a two-way link check and now
   refuses a `.git` folder that sends git to settings elsewhere through `commondir`. Open: engine ports, Missions owning a
-  worktree and announcing, cross-machine reports. Evidence: nexus-p2p-ide `@RUNP@`.
+  worktree and announcing, cross-machine reports. Evidence: nexus-p2p-ide `HistoryTest/runs/2026-12-22_090521Z_ide-app_bdfc937/`.
 
 ## 7. PC checks
 
