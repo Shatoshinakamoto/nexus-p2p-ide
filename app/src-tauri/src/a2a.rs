@@ -17,6 +17,9 @@
 //!   * Off by default, off in Offline Mode (CISA Secure by Design, NIST CM-7, SC-7, CWE-1188).
 //!   * `a2a_add` fetches the card and checks its signature against the typed key before saving, so a typo cannot
 //!     pin an agent that will never verify; the key is pinned, never learned from the card (CWE-345, CWE-347).
+//!   * `a2a_directory` / `a2a_adopt` (A2A-4a): a hub's member list must be signed with the hub's pinned key and
+//!     current; adopting a member pins the key the signed list gives and saves it only after the member's own
+//!     card verifies with that key (CWE-294, CWE-347, CWE-613).
 //!   * Remote notes are written as `Actor::Model`: remote text can never approve a check, record a result or mark
 //!     work done (NIST AC-6, OWASP LLM01). Approving a remote write is a separate person click (`a2a_decide`) that
 //!     must quote the approval id and the arguments' SHA-256 the person saw (CWE-345, CWE-352-style confusion).
@@ -154,6 +157,87 @@ pub async fn a2a_add(
     .await
     .map_err(|_| "internal error".to_string())?;
     audit(if r.is_ok() { "a2a_add" } else { "a2a_add_refused" }, "agent");
+    r
+}
+
+/// Lists the members of an allow-listed NEXUS hub's signed agent directory (A2A-4a).
+/// @param hub the allow-listed hub's name. @returns `{hub, members: [{id, name, card_url, key}]}` with names cleaned
+/// and labelled untrusted, keys as 64 hex digits for the person to compare.
+/// Security: fail closed through `gate`; the list is verified with the hub's pinned key and the clock (CWE-347).
+#[tauri::command]
+pub async fn a2a_directory(app: AppHandle, hub: String) -> Result<Value, String> {
+    let dir = data_dir(&app)?;
+    let r = tauri::async_runtime::spawn_blocking(move || -> Result<Value, String> {
+        let net = Net::new();
+        gate(&net)?;
+        let hub = find(&dir, &hub)?;
+        let members: Vec<Value> = net
+            .directory(&hub)?
+            .into_iter()
+            .map(|e| {
+                json!({"id": e.id, "name": e.name, "card_url": a2a::clean_remote(&e.card_url, 300),
+                    "key": e.key.iter().map(|b| format!("{b:02x}")).collect::<String>()})
+            })
+            .collect();
+        Ok(json!({"hub": hub.name, "members": members, "untrusted": true}))
+    })
+    .await
+    .map_err(|_| "internal error".to_string())?;
+    audit(if r.is_ok() { "a2a_directory" } else { "a2a_directory_refused" }, "agent");
+    r
+}
+
+/// Adds one member of a hub's signed directory to the allow-list under a name the person picks (person only).
+/// @param hub allow-listed hub name. @param member_id the member id from `a2a_directory`. @param name the new
+/// allow-list name. @param token_env optional `NEXUS_A2A_TOKEN_*` variable for the member.
+/// Security: the directory is fetched and verified again here, so the webview cannot supply a card address or key
+/// of its own (CWE-345); the member's card must verify with the listed key before it is saved (CWE-347).
+#[tauri::command]
+pub async fn a2a_adopt(
+    app: AppHandle,
+    hub: String,
+    member_id: String,
+    name: String,
+    token_env: Option<String>,
+) -> Result<Value, String> {
+    let dir = data_dir(&app)?;
+    let r = tauri::async_runtime::spawn_blocking(move || -> Result<Value, String> {
+        let net = Net::new();
+        gate(&net)?;
+        if !a2a::valid_name(&name) {
+            return Err("the name must be 1-32 of a-z, 0-9 and -".into());
+        }
+        let token_env = token_env.filter(|t| !t.trim().is_empty());
+        if let Some(t) = &token_env {
+            if !a2a::valid_token_env(t) {
+                return Err("the token variable must start with NEXUS_A2A_TOKEN_".into());
+            }
+        }
+        let hub = find(&dir, &hub)?;
+        let entry = net
+            .directory(&hub)?
+            .into_iter()
+            .find(|e| e.id == member_id)
+            .ok_or_else(|| "that member is not in the hub's directory".to_string())?;
+        let agent = Agent { name: name.clone(), card_url: entry.card_url, key: entry.key, token_env };
+        // SECURITY: verify the member's own card with the listed key before pinning it (CWE-347).
+        let (card, cu) = net.card(&agent)?;
+        a2a::jsonrpc_url(&card, &cu)?;
+        let mut list = a2a::load_agents(&dir)?;
+        if list.iter().any(|a| a.name == name) {
+            return Err("an agent with that name is already on the list".into());
+        }
+        if list.len() >= a2a::MAX_AGENTS {
+            return Err("the A2A allow-list is full".into());
+        }
+        list.push(agent);
+        a2a::save_agents(&dir, &list)?;
+        Ok(json!({"agents": a2a::agents_view(&list),
+            "card_name": a2a::clean_remote(card.get("name").and_then(Value::as_str).unwrap_or(""), 120)}))
+    })
+    .await
+    .map_err(|_| "internal error".to_string())?;
+    audit(if r.is_ok() { "a2a_adopt" } else { "a2a_adopt_refused" }, "agent");
     r
 }
 

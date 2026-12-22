@@ -6,7 +6,8 @@
 //! Security checks covered: CWE-345/CWE-347 (pinned card signature, wrong key refused), CWE-918 (JSON-RPC only on
 //! the card host), CWE-319 (plain http only to this computer), CWE-598 (no credentials in addresses), CWE-522
 //! (token from NEXUS_A2A_TOKEN_* only), NIST SC-7 (Offline Mode fail closed), CWE-150 (remote control characters
-//! removed), CWE-20 (any bad allow-list entry refuses the file).
+//! removed), CWE-20 (any bad allow-list entry refuses the file), CWE-294/CWE-613 (hub directories: pinned key,
+//! expiry, at most two hours valid, every entry re-checked).
 //! Dependencies: ed25519-dalek (test signer, already a crate dependency), std::net (the mock agent); loopback only.
 
 use std::io::{Read, Write};
@@ -17,8 +18,8 @@ use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine;
 use ed25519_dalek::{Signer, SigningKey};
 use p2p_ide_core::a2a::{
-    canonical_json, check_url, decision_params, item_task, load_agents, parse_key, save_agents, send_params, task_view,
-    verify_card, Agent, Net,
+    canonical_json, check_url, decision_params, directory_url, item_task, load_agents, now_unix, parse_key,
+    save_agents, send_params, task_view, verify_card, verify_directory, Agent, Net,
 };
 use serde_json::{json, Value};
 
@@ -51,6 +52,15 @@ fn start(sk: SigningKey, offline: bool, rpc_host: Option<&str>, seen: Arc<Mutex<
         &json!({"name": "Mock agent", "description": "test", "version": "1.0.0",
             "supportedInterfaces": [{"url": rpc, "protocolBinding": "JSONRPC", "protocolVersion": "1.0"}],
             "capabilities": {"streaming": false}, "skills": [{"id": "s", "name": "s", "description": "d"}]}),
+        &sk,
+    );
+    // A signed hub directory (A2A-4a) that lists this agent itself as member "self-1", plus a bad entry when the
+    // card's JSON-RPC host is foreign (never reached in that case).
+    let now = now_unix();
+    let directory = sign(
+        &json!({"version": 1, "issuedAt": now, "expiresAt": now + 600, "agents": [
+            {"id": "self-1", "name": "Self\u{1b}[2J member", "cardUrl": format!("{base}/.well-known/agent-card.json"),
+             "key": sk.verifying_key().to_bytes().iter().map(|b| format!("{b:02x}")).collect::<String>()}]}),
         &sk,
     );
     std::thread::spawn(move || {
@@ -94,6 +104,8 @@ fn start(sk: SigningKey, offline: bool, rpc_host: Option<&str>, seen: Arc<Mutex<
                 json!({"offline_mode": offline})
             } else if line.starts_with("GET /.well-known/agent-card.json") {
                 card.clone()
+            } else if line.starts_with("GET /a2a/directory") {
+                directory.clone()
             } else if line.starts_with("POST /a2a/v1") {
                 let req: Value = serde_json::from_slice(&body).unwrap_or(Value::Null);
                 let mut sn = seen.lock().unwrap();
@@ -270,4 +282,60 @@ fn dispatch_end_to_end_and_fail_closed() {
     assert!(net.call(&agent(&foreign, &key(11), Some("NEXUS_A2A_TOKEN_MOCKIDE")), "GetTask", json!({})).is_err());
     assert!(foreign_seen.lock().unwrap().methods.is_empty());
     std::env::remove_var("NEXUS_A2A_TOKEN_MOCKIDE");
+}
+
+/// A2A-4a in the IDE: a hub's signed directory is fetched from the card's host, verified with the hub's key and the
+/// clock, and each bad form is refused.
+#[test]
+fn hub_directory_is_verified_before_adoption() {
+    let sk = key(21);
+    let base = start(sk.clone(), false, None, Arc::new(Mutex::new(Seen::default())));
+    let net = Net::new();
+    let hub = agent(&base, &sk, None);
+
+    // The directory address is derived from the verified card, on its own host.
+    let (card, cu) = net.card(&hub).unwrap();
+    assert_eq!(
+        directory_url(&card, &cu).unwrap().as_str(),
+        format!("http://127.0.0.1:{}/a2a/directory", cu.port_or_known_default().unwrap())
+    );
+
+    // The live directory verifies; its names are cleaned and its member card verifies with the listed key.
+    let list = net.directory(&hub).expect("signed directory verifies");
+    assert_eq!(list.len(), 1);
+    assert_eq!(list[0].id, "self-1");
+    assert!(!list[0].name.contains('\u{1b}'), "escape removed from the member name");
+    let member = Agent { name: "member".into(), card_url: list[0].card_url.clone(), key: list[0].key, token_env: None };
+    net.card(&member).expect("member card verifies with the listed key");
+
+    // A hub pinned with another key cannot vouch for anyone.
+    assert!(net.directory(&agent(&base, &key(22), None)).is_err());
+
+    // Offline checks of the verifier: expired, too long, future-dated, bad id, unknown version, wrong key.
+    let k = sk.verifying_key().to_bytes();
+    let hex: String = k.iter().map(|b| format!("{b:02x}")).collect();
+    let entry =
+        json!({"id": "a", "name": "A", "cardUrl": "https://a.example.test/.well-known/agent-card.json", "key": hex});
+    let doc = |v: i64, issued: i64, expires: i64, e: Value| {
+        serde_json::to_vec(&sign(&json!({"version": v, "issuedAt": issued, "expiresAt": expires, "agents": [e]}), &sk))
+            .unwrap()
+    };
+    let t = 1_800_000_000;
+    assert_eq!(verify_directory(&doc(1, t, t + 600, entry.clone()), &k, t).unwrap().len(), 1);
+    assert!(verify_directory(&doc(1, t, t + 600, entry.clone()), &k, t + 600).is_err(), "expired");
+    assert!(verify_directory(&doc(1, t, t + 7201, entry.clone()), &k, t).is_err(), "valid too long");
+    assert!(verify_directory(&doc(1, t + 301, t + 900, entry.clone()), &k, t).is_err(), "issued in the future");
+    assert!(verify_directory(&doc(2, t, t + 600, entry.clone()), &k, t).is_err(), "unknown version");
+    assert!(verify_directory(&doc(1, t, t + 600, entry.clone()), &key(23).verifying_key().to_bytes(), t).is_err());
+    let mut bad = entry.clone();
+    bad["id"] = json!("<script>");
+    assert!(verify_directory(&doc(1, t, t + 600, bad), &k, t).is_err(), "bad id");
+    let mut plain = entry.clone();
+    plain["cardUrl"] = json!("http://a.example.test/card");
+    assert!(verify_directory(&doc(1, t, t + 600, plain), &k, t).is_err(), "plain http off this computer");
+    let mut short = entry;
+    short["key"] = json!("abcd");
+    assert!(verify_directory(&doc(1, t, t + 600, short), &k, t).is_err(), "bad key");
+    // Unsigned lists are refused whatever they say.
+    assert!(verify_directory(br#"{"version":1,"issuedAt":1,"expiresAt":2,"agents":[]}"#, &k, 1).is_err());
 }

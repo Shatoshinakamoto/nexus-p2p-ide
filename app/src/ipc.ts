@@ -571,6 +571,13 @@ export const a2aAgents = () => call<A2AAgent[]>("a2a_agents");
 export const a2aAdd = (name: string, cardUrl: string, key: string, tokenEnv: string) =>
   call<{ agents: A2AAgent[]; card_name: string }>("a2a_add", { name, cardUrl, key, tokenEnv: tokenEnv || null });
 export const a2aRemove = (name: string) => call<A2AAgent[]>("a2a_remove", { name });
+/** A2A-4a: one member of a NEXUS hub's signed directory (name and address are untrusted text). */
+export interface A2AMember { id: string; name: string; card_url: string; key: string }
+/** Fetches the hub's signed member list; the shell verifies it with the hub's pinned key and the clock. */
+export const a2aDirectory = (hub: string) => call<{ hub: string; members: A2AMember[]; untrusted: true }>("a2a_directory", { hub });
+/** Adds one member under `name`; the shell re-reads the signed list and checks the member's card first. Person's click only. */
+export const a2aAdopt = (hub: string, memberId: string, name: string, tokenEnv: string) =>
+  call<{ agents: A2AAgent[]; card_name: string }>("a2a_adopt", { hub, memberId, name, tokenEnv: tokenEnv || null });
 export const a2aDispatch = (agent: string, itemId: string) => call<A2ATask>("a2a_dispatch", { agent, itemId });
 export const a2aTask = (agent: string, taskId: string) => call<A2ATask>("a2a_task", { agent, taskId });
 export const a2aDecide = (agent: string, taskId: string, approvalId: string, argumentsSha256: string, approve: boolean) =>

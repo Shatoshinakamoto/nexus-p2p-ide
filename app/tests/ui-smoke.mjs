@@ -467,6 +467,13 @@ exports.activate = async (ctx) => {
           a2aState.agents.push({ name: args.name, card_url: args.cardUrl, key: args.key.slice(0, 16), token_env: args.tokenEnv });
           return { agents: a2aState.agents, card_name: "Smoke <b>gateway</b>" };
         }
+        // A2A-4a: a hub's signed directory (the shell verifies it); adopt re-reads the list in the shell.
+        case "a2a_directory": return { hub: args.hub, untrusted: true, members: [{ id: "member-1", name: "<img src=x onerror=window.__xss11=1>Member", card_url: "https://m1.example.test/.well-known/agent-card.json", key: "cd".repeat(32) }] };
+        case "a2a_adopt": {
+          if (args.memberId !== "member-1") throw "that member is not in the hub's directory";
+          a2aState.agents.push({ name: args.name, card_url: "https://m1.example.test/.well-known/agent-card.json", key: "cd".repeat(8), token_env: args.tokenEnv });
+          return { agents: a2aState.agents, card_name: "Member" };
+        }
         case "a2a_remove": a2aState.agents = a2aState.agents.filter((a) => a.name !== args.name); return a2aState.agents;
         case "a2a_dispatch": case "a2a_task": case "a2a_decide": {
           const done = cmd === "a2a_decide" && args.approve;
@@ -1487,6 +1494,16 @@ try {
   await a2a.getByText(/TASK_STATE_COMPLETED/).first().waitFor();
   const decide = window_calls(await page.evaluate(() => window.__calls), "a2a_decide");
   check("approving a remote write quotes the approval id and arguments SHA-256 shown (A2A-3)", decide?.approvalId === "ap_1" && decide?.argumentsSha256 === "ab".repeat(32) && decide?.approve === true, JSON.stringify(decide ?? {}));
+  // A2A-4a: adopt a member from the hub's signed directory; the view sends only hub, member id and the new name.
+  await a2a.getByLabel("Hub", { exact: true }).selectOption("gw");
+  await a2a.getByRole("button", { name: "Show members" }).click();
+  await a2a.getByText("member-1", { exact: false }).first().waitFor();
+  check("hub member names render as text only (A2A-4a)", (await page.evaluate(() => window.__xss11)) === undefined);
+  await a2a.getByLabel("Name for the adopted agent").fill("m1");
+  await a2a.getByRole("button", { name: "Check card and add", exact: true }).click();
+  await a2a.getByRole("button", { name: "Remove agent m1" }).waitFor();
+  const adopt = window_calls(await page.evaluate(() => window.__calls), "a2a_adopt");
+  check("adopting sends only hub, member id, name and token variable (A2A-4a)", JSON.stringify(Object.keys(adopt ?? {}).sort()) === JSON.stringify(["hub", "memberId", "name", "tokenEnv"]) && adopt.memberId === "member-1", JSON.stringify(adopt ?? {}));
   check("reply blocks run as the model: approve refused, note applied", modelRes[0].ok === false && modelRes[1].ok === true, JSON.stringify(modelRes));
   await page.getByRole("button", { name: "Extensions", exact: true }).click();
   await page.getByLabel("Search Open VSX").fill("night");

@@ -11,10 +11,13 @@
  * the panel labels them (CWE-79, OWASP LLM01). Approve/Reject send the exact approval id and arguments SHA-256 the
  * person sees, so a remote agent cannot swap the write after the click (CWE-345).
  * Tokens are never typed here: only the name of a NEXUS_A2A_TOKEN_* environment variable (CWE-522).
+ * Adopt from directory (A2A-4a): lists the members of an allow-listed NEXUS hub's signed directory; adopting sends
+ * only the hub name, member id and the new name, so the shell (not this view) decides the card address and key from
+ * the verified list and checks the member's card before saving (CWE-345, CWE-347).
  * Dependencies: React.
  */
 import { useCallback, useEffect, useState } from "react";
-import { a2aAdd, a2aAgents, a2aDecide, a2aDispatch, a2aRemove, a2aStatus, a2aTask, type A2AAgent, type A2ATask, type AdeItem } from "../ipc.ts";
+import { a2aAdd, a2aAdopt, a2aAgents, a2aDirectory, a2aDecide, a2aDispatch, a2aRemove, a2aStatus, a2aTask, type A2AAgent, type A2AMember, type A2ATask, type AdeItem } from "../ipc.ts";
 
 interface Props {
   items: AdeItem[];
@@ -34,6 +37,11 @@ export function A2APanel({ items, onNotice, onChanged }: Props) {
   const [card, setCard] = useState("");
   const [key, setKey] = useState("");
   const [tok, setTok] = useState("");
+  const [hub, setHub] = useState("");
+  const [members, setMembers] = useState<A2AMember[] | null>(null);
+  const [member, setMember] = useState("");
+  const [adoptName, setAdoptName] = useState("");
+  const [adoptTok, setAdoptTok] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -100,6 +108,41 @@ export function A2APanel({ items, onNotice, onChanged }: Props) {
             </div>
           )}
           <button type="button" disabled={busy || !enabled} onClick={() => void run(() => a2aTask(task.agent, task.id))} className="mt-1 rounded border border-ide-line px-1.5 hover:bg-ide-hover disabled:opacity-50">Refresh</button>
+        </div>
+      )}
+
+      {agents.length > 0 && (
+        <div className="flex flex-col gap-1 rounded border border-ide-line p-2 text-xs">
+          <div className="text-ide-bright">Adopt from a NEXUS hub's directory</div>
+          <p className="text-ide-dim">A hub on your list can publish a signed list of its federation members. The list must be signed with the hub's pinned key; a member is added only after its own card checks out with the key the list gives.</p>
+          <div className="flex gap-1">
+            <label htmlFor="a2a-hub" className="sr-only">Hub</label>
+            <select id="a2a-hub" value={hub} onChange={(e) => { setHub(e.target.value); setMembers(null); setMember(""); }} className="rounded border border-ide-line bg-ide-bg px-1 text-ide-bright">
+              <option value="">Hub…</option>
+              {agents.map((a) => <option key={a.name} value={a.name}>{a.name}</option>)}
+            </select>
+            <button type="button" disabled={busy || !enabled || !hub} onClick={() => { setBusy(true); void a2aDirectory(hub).then((r) => { setMembers(r.members); setMember(r.members[0]?.id ?? ""); if (!r.members.length) onNotice("The hub's directory is empty"); }).catch((er: Error) => onNotice(er.message)).finally(() => setBusy(false)); }} className="rounded border border-ide-line px-1.5 hover:bg-ide-hover disabled:opacity-50">Show members</button>
+          </div>
+          {members && members.length > 0 && (
+            <>
+              <div className="text-[#cca700]">Member names and addresses come from the hub: untrusted text, shown as text only.</div>
+              <ul className="flex flex-col gap-0.5">
+                {members.map((m) => (
+                  <li key={m.id} className="flex gap-1">
+                    <input type="radio" name="a2a-member" id={`a2a-m-${m.id}`} checked={member === m.id} onChange={() => setMember(m.id)} />
+                    <label htmlFor={`a2a-m-${m.id}`} className="min-w-0 flex-1 truncate"><span className="text-ide-bright">{m.name || m.id}</span> <span className="text-ide-dim">{m.id} · {m.card_url} · key {m.key.slice(0, 16)}…</span></label>
+                  </li>
+                ))}
+              </ul>
+              <form className="flex gap-1" onSubmit={(e) => { e.preventDefault(); const n = adoptName.trim(); setBusy(true); void a2aAdopt(hub, member, n, adoptTok.trim()).then((r) => { setAgents(r.agents); setAdoptName(""); setAdoptTok(""); onNotice(`Added ${r.card_name || n} from ${hub}'s directory: its card signature checked out`); }).catch((er: Error) => onNotice(er.message)).finally(() => setBusy(false)); }}>
+                <label htmlFor="a2a-adopt-name" className="sr-only">Name for the adopted agent</label>
+                <input id="a2a-adopt-name" value={adoptName} maxLength={32} onChange={(e) => setAdoptName(e.target.value)} placeholder="add as (a-z, 0-9, -)" className="w-36 rounded border border-ide-line bg-ide-bg px-2 py-1 text-ide-bright" />
+                <label htmlFor="a2a-adopt-tok" className="sr-only">Token variable for the adopted agent</label>
+                <input id="a2a-adopt-tok" value={adoptTok} maxLength={56} onChange={(e) => setAdoptTok(e.target.value)} placeholder="NEXUS_A2A_TOKEN_… (optional)" className="min-w-0 flex-1 rounded border border-ide-line bg-ide-bg px-2 py-1 font-mono text-ide-bright" />
+                <button type="submit" disabled={busy || !enabled || !member || !adoptName.trim()} className="rounded border border-ide-line px-2 hover:bg-ide-hover disabled:opacity-50">Check card and add</button>
+              </form>
+            </>
+          )}
         </div>
       )}
 

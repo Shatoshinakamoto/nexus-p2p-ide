@@ -8,6 +8,11 @@
 //! (nexus-engine `claude-rust/core/src/a2a_client.rs`); design record: nexus-p2p-network
 //! `docs/features/a2a-protocol-support.md`.
 //!
+//! Adopt from directory (plan A2A-4a, IDE side, 2026-12-22): a NEXUS hub on the allow-list can publish a signed list
+//! of its federation members' cards and keys (`GATEWAY_A2A_DIRECTORY`). `Net::directory` fetches it from the hub's
+//! verified card host and checks it with the hub's pinned key and the clock; the person then picks a member, and
+//! the member joins the allow-list only after its own card verifies with the listed key.
+//!
 //! OPT-IN: off unless `NEXUS_A2A_CLIENT=1` and the local NEXUS runtime says Offline Mode is off (an unreachable
 //! runtime counts as on). Nothing else in the crate calls this module.
 //!
@@ -24,6 +29,8 @@
 //!     (CWE-522, CWE-532, CWE-798).
 //!   * Remote text cleaned of control, zero-width and bidi characters, capped, and labelled untrusted; it only
 //!     becomes a note, never an instruction or a check (CWE-74, CWE-150, OWASP LLM01).
+//!   * Hub directories: signed with the hub's pinned key, at most 2 h valid, expired lists refused, every entry
+//!     re-checked; adopting still verifies the member's own card first (CWE-294, CWE-347, CWE-613).
 //!   * Answers capped at 4 MiB with timeouts (CWE-400); the allow-list file is read capped, links refused, written
 //!     atomically and owner-only, and any bad entry refuses the whole file (CWE-20, CWE-59, CWE-732).
 //!
@@ -280,6 +287,71 @@ pub fn jsonrpc_url(card: &Value, card_url: &Addr) -> Result<Addr, String> {
         return Ok(u);
     }
     Err("the card offers no A2A 1.0 JSON-RPC interface".into())
+}
+
+/// Most entries a hub directory may list (same cap as the NEXUS CLI and the gateway).
+pub const MAX_DIR_ENTRIES: usize = 512;
+
+/// One member of a hub's signed directory (plan A2A-4a): its id, cleaned display name, card address and key.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DirEntry {
+    pub id: String,
+    pub name: String,
+    pub card_url: String,
+    pub key: [u8; 32],
+}
+
+/// The directory address of a NEXUS hub: its card's JSON-RPC address with `/a2a/v1` replaced by `/a2a/directory`.
+/// Security: derived from the verified card, so the request stays on the card's own host (CWE-918).
+pub fn directory_url(card: &Value, card_url: &Addr) -> Result<Addr, String> {
+    let rpc = jsonrpc_url(card, card_url)?;
+    let uri: ureq::http::Uri = rpc.as_str().parse().map_err(|_| "not a URL".to_string())?;
+    let base = uri.path().strip_suffix("/a2a/v1").ok_or("that agent is not a NEXUS gateway (no /a2a/v1 address)")?;
+    check_url(&rpc.with_path(&format!("{base}/a2a/directory")))
+}
+
+/// Checks a hub directory against the hub's pinned key and the clock, and returns its entries.
+/// Security: same JWS EdDSA check as a card (CWE-347); refused once `expiresAt` has passed, when it claims more
+/// than two hours of validity or an issue time more than five minutes ahead (CWE-294, CWE-613); every entry is
+/// re-checked (address rules of `check_url`, 64-hex key, plain id) and its name cleaned (CWE-20, CWE-150). Any bad
+/// entry refuses the whole directory, so a half-trusted list is never shown.
+pub fn verify_directory(raw: &[u8], hub_key: &[u8; 32], now_unix: i64) -> Result<Vec<DirEntry>, String> {
+    let doc =
+        verify_card(raw, hub_key).map_err(|_| "the directory is not signed with the hub's pinned key".to_string())?;
+    if doc.get("version").and_then(Value::as_i64) != Some(1) {
+        return Err("the directory has an unknown version".into());
+    }
+    let issued = doc.get("issuedAt").and_then(Value::as_i64).ok_or("the directory has no issuedAt")?;
+    let expires = doc.get("expiresAt").and_then(Value::as_i64).ok_or("the directory has no expiresAt")?;
+    if expires <= now_unix || issued > now_unix.saturating_add(300) || expires.saturating_sub(issued) > 7200 {
+        return Err("the directory is expired or not yet valid (check this computer's clock)".into());
+    }
+    let list = doc.get("agents").and_then(Value::as_array).ok_or("the directory has no agents list")?;
+    if list.len() > MAX_DIR_ENTRIES {
+        return Err("the directory is too long".into());
+    }
+    let mut out = Vec::with_capacity(list.len());
+    for e in list {
+        let s = |k: &str| e.get(k).and_then(Value::as_str).unwrap_or("");
+        let id = s("id");
+        // SECURITY: allow-listed id characters only, so an id can't carry markup or control text (CWE-20).
+        if id.is_empty() || id.len() > 128 || !id.bytes().all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b)) {
+            return Err("the directory has an entry with a bad id".into());
+        }
+        check_url(s("cardUrl"))?;
+        out.push(DirEntry {
+            id: id.to_string(),
+            name: clean_remote(s("name"), 80),
+            card_url: s("cardUrl").trim().to_string(),
+            key: parse_key(s("key"))?,
+        });
+    }
+    Ok(out)
+}
+
+/// Seconds since 1970 (0 if the clock is before it, which makes every directory look expired: fail closed).
+pub fn now_unix() -> i64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -661,6 +733,25 @@ impl Net {
             return Err(format!("the Agent Card answered HTTP {status}"));
         }
         Ok((verify_card(&body, &agent.key)?, u))
+    }
+
+    /// Fetches and verifies a NEXUS hub's signed agent directory (A2A-4a), with the hub's token if it has one.
+    /// Security: the address comes from the hub's verified card (CWE-918) and the list must verify with the hub's
+    /// pinned key (CWE-347); the token is read from the environment at call time (CWE-522).
+    pub fn directory(&self, hub: &Agent) -> Result<Vec<DirEntry>, String> {
+        let (card, card_url) = self.card(hub)?;
+        let u = directory_url(&card, &card_url)?;
+        let mut req = self.agent_for(&u).get(u.as_str()).header("Accept", "application/json");
+        if let Some(var) = &hub.token_env {
+            let tok = std::env::var(var).map_err(|_| format!("set {var} to the agent's token"))?;
+            req = req.header("Authorization", &format!("Bearer {tok}"));
+        }
+        let resp = req.call().map_err(|_| "the hub did not answer".to_string())?;
+        let (status, body) = Self::read(resp)?;
+        if status != 200 {
+            return Err(format!("the hub's directory answered HTTP {status} (is GATEWAY_A2A_DIRECTORY on?)"));
+        }
+        verify_directory(&body, &hub.key, now_unix())
     }
 
     /// One JSON-RPC call to a verified card's JSON-RPC address.

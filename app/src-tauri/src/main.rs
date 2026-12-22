@@ -310,6 +310,8 @@ fn main() {
             a2a::a2a_agents,
             a2a::a2a_add,
             a2a::a2a_remove,
+            a2a::a2a_directory,
+            a2a::a2a_adopt,
             a2a::a2a_dispatch,
             a2a::a2a_task,
             a2a::a2a_decide,
