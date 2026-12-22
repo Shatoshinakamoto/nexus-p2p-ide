@@ -147,3 +147,4 @@ The same versions as the P2P-AI desktop app were chosen where both use a package
 * [UI smoke with the prototype freeze applied when configured: 16/16 after the fix](../../HistoryTest/runs/2026-11-17_054404Z_ui-smoke_e30cb3e/RUN.md)
 * [Windows rebuild of the fix and manual click-through: 9/9](../../HistoryTest/runs/2026-11-17_054500Z_windows_e30cb3e/RUN.md)
 * [Type check, unit tests, build, UI smoke 17/17 with the tab-language check](../../HistoryTest/runs/2026-11-17_055129Z_ui-smoke_e428736/RUN.md)
+* [Window layout: no view lets the window scroll (13 views, two heights), dark scroll bars; ui-smoke 272 passed, 0 failed (Linux; the Windows window is PC check SHP-PC-6, recheck pending)](../../HistoryTest/runs/2026-12-22_133044Z_ide-app_8f42aef/RUN.md)

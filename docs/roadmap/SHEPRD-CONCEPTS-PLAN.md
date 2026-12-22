@@ -231,6 +231,12 @@ relay blind and stateless; never add a relay path that bypasses the existing nod
   gateway does not know (network path quality, free GPU memory now). Open items are in the row. No new PC check: the
   route has no Windows-specific code. Run `2026-12-22_110013Z_gateway_8f152d6` (60 of 60 Go packages, SAST
   gate 0 new).
+* 2026-12-22: third PC pass (nexus-p2p-ide 8e9cdf3, nexus-p2p-network 7a1f6fa22). SHP-PC-1 to SHP-PC-5 and the by-hand
+  part of SHP-PC-N15 passed. Five finds, all fixed the same day: the whole window could be scrolled in Agent workspace
+  (a new check that walks all 13 views found the same in Extensions and, in a low window, Routing pages), the scroll
+  bar track was white, unsent message text rode into a fork's chat, and two tests failed on Windows only (a `\\?\`
+  path handed to `git worktree add`; port numbers inside a block Windows reserves). New PC check SHP-PC-6. Runs
+  `2026-12-22_133044Z_ide-app_8f42aef` (IDE: core 572 passed, 0 failed, 6 ignored; ui-smoke 272 passed, 0 failed).
 
 ## 7. PC checks
 

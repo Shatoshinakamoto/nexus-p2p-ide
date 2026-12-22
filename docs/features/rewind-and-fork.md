@@ -180,3 +180,8 @@ leave nothing behind. `core/src/agent_turn.rs` has one more test for the link. u
 Full ci.yml replay on the tree as pushed (core 569 passed, 0 failed, 6 ignored; webview unit 23; ui-smoke 262 passed,
 0 failed; shell lint clean; Linux only): [`HistoryTest/runs/2026-12-22_100426Z_ide-app_c3bb91d`](../../HistoryTest/runs/2026-12-22_100426Z_ide-app_c3bb91d/RUN.md). The run before the
 rebase onto repository memory: [`HistoryTest/runs/2026-12-22_100056Z_ide-app_8fac7e8`](../../HistoryTest/runs/2026-12-22_100056Z_ide-app_8fac7e8/RUN.md).
+
+PC check SHP-PC-5 on Windows (2026-12-22, at 8e9cdf3) passed: files came back byte for byte, the fork was made on its
+own branch and nothing was sent. It found that unsent text rode into the fork's chat. The fix has three more ui-smoke
+checks (17 SHP-9 checks now; with the fix taken out the first of them fails): [`HistoryTest/runs/2026-12-22_133044Z_ide-app_8f42aef`](../../HistoryTest/runs/2026-12-22_133044Z_ide-app_8f42aef/RUN.md)
+(core 572 passed, 0 failed, 6 ignored; webview unit 23; ui-smoke 272 passed, 0 failed; Linux only, PC recheck pending).

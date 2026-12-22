@@ -28,6 +28,9 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
   not by a script) and the status bar must end at the window's edge, and a failure names the element that sticks out;
   the page must declare the dark colour scheme and a scroll bar colour; unsent text must stay out of a fork's chat,
   come back only on request and never be sent.
+- Run: [full ci.yml replay](../HistoryTest/runs/2026-12-22_133044Z_ide-app_8f42aef/RUN.md): core 572 passed, 0 failed, 6 ignored; shell
+  format and lint clean; webview unit 23 of 23; ui-smoke 272 passed, 0 failed. Linux only: the Windows window is PC
+  check SHP-PC-6 in [the plan](roadmap/SHEPRD-CONCEPTS-PLAN.md), recheck pending.
 
 ## 2026-12-22 - Public site: only real site changes are deployed
 
