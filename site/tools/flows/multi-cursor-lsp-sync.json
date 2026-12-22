@@ -35,7 +35,7 @@
     {
       "node": "Editor",
       "title": "The editor shows what extensions report",
-      "body": "The window reloads and connects to the server. Save first: unsaved text is lost without a question. A file you open now has an address on the server, so extensions can check it. The editor library, taken from VS Code, draws the marks. The IDE has no list of all problems. Alt+click adds a cursor, also without any of this.",
+      "body": "The window reloads and connects to the server. Save your files first. A file you open now has an address on the server, so extensions can check it. The editor library, taken from VS Code, draws the marks. The IDE has no list of all problems. Alt+click adds a cursor, also without any of this.",
       "kind": "show",
       "path": "app/src/components/Editor.tsx",
       "symbols": ["uriFor", "nodeHost", "multiCursorModifier"]

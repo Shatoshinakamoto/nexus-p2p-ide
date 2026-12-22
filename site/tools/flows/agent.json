@@ -27,7 +27,7 @@
     {
       "node": "Run request",
       "title": "A run waits for your answer",
-      "body": "With Runs on, the assistant may ask to run tests or one program. A card shows up to 400 characters of the command and where it runs. No answer in five minutes counts as no. The run uses a copy of the saved files, without the waiting edits. By default it runs on the gateway, so changed files are sent there first.",
+      "body": "With Runs on, the assistant may ask to run tests or one program. A card asks you, and nothing runs before you press Allow run. No answer in five minutes counts as no. The run uses a copy of the saved files, without the waiting edits. By default it runs on the gateway, so changed files are sent there first.",
       "kind": "ask",
       "path": "app/src-tauri/src/agent.rs",
       "symbols": ["agent_send", "ask_person", "DECIDE_WAIT"]

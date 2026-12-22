@@ -2,7 +2,7 @@
   "id": "tls-pin-verifier",
   "order": 42,
   "title": "Pin the certificate authority a gateway must use",
-  "summary": "Before your key goes to a gateway over https, the app checks the gateway's certificate. You can pin a certificate authority, so that only certificates it signed are accepted for that gateway. Fingerprints in the public gateway list are read but not compared with the real certificate yet.",
+  "summary": "Before your key goes to a gateway over https, the app checks the gateway's certificate. You can pin a certificate authority, so that only certificates it signed are accepted for that gateway.",
   "cat": "gateway",
   "status": "opt-in",
   "statusNote": "The certificate check is always on for https. Pinning starts when you press Pin CA in the Gateways view, when you add this computer's gateway from its setup folder, or when you import settings that hold a pin.",
