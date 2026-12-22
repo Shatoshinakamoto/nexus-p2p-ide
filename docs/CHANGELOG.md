@@ -2,6 +2,15 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-22 - Ideas plan refreshed: how NEXUS would open a Windows build of the Kairos fork (FQK-43)
+
+### Changed
+- [roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md](roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md): copied again from the
+  nexus-engine master, now 43 rows. New section 4.7 and row FQK-43: NEXUS Desktop would find and open a Windows build
+  of the owner's unofficial Kairos-IDE fork through a small published contract. The contract page is in nexus-engine
+  (`docs/files/external-ide-contract.md`, draft). This IDE does not use it. It stays the default tile and keeps its
+  own row FQK-41. The letter to the author is updated; it is ready and not sent. Docs only: no code change.
+
 ## 2026-12-22 - Public site: no more totals of generated idea lists, and no private repository names
 
 ### Changed
