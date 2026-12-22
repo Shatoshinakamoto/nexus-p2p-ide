@@ -10,10 +10,12 @@ All commands run from the root of the repository as an ordinary user. They need 
 | `node site/tools/build.mjs` | Builds every page, the search index and the site map, and draws new diagrams | `site/` |
 | `node site/tools/check-pages.mjs` | Checks the pages in `site/content/` without building | nothing |
 | `node site/tools/check.mjs` | Checks the built site: links, search, pages, diagrams, visuals, links to the other NEXUS sites, response headers | nothing |
+| `node site/tools/browse.mjs` | Opens every page in a real browser, desktop and phone, and reports what does not work or does not fit | nothing; with `--shots` pictures in the folder you name |
+| `node site/tools/serve.mjs` | Shows the built site on your own computer | nothing |
 | `node --test site/tools/*.test.mjs` | Runs the tests of the builder | a temporary folder that is removed |
 
-Two checks have pages of their own: [site-check-flows.md](site-check-flows.md) and
-[site-check-ecosystem.md](site-check-ecosystem.md). In `site/tools`, `npm run build`, `npm run check` and `npm test` are
+Three checks have pages of their own: [site-check-flows.md](site-check-flows.md),
+[site-check-ecosystem.md](site-check-ecosystem.md) and [site-browse.md](site-browse.md). In `site/tools`, `npm run build`, `npm run check` and `npm test` are
 short names for the first, third and fourth command.
 
 ## `build.mjs`
@@ -74,6 +76,23 @@ inline script or style, a dead link, a search entry that opens nothing, a diagra
 looks like a key, a private address or a personal path in a finished page, and a weaker Content-Security-Policy in
 [`site/vercel.json`](../configuration/site-vercel.md).
 
+## `serve.mjs`
+
+```text
+node site/tools/serve.mjs [--port 8080] [--host 127.0.0.1]
+```
+
+Shows the built site at `http://localhost:8080/` with the headers and redirects of `site/vercel.json`, so that a page that works
+here works on the public site.
+
+| Flag | Allowed | Default | Security note |
+|---|---|---|---|
+| `--port` | 1024 to 65535 | 8080 | None |
+| `--host` | `127.0.0.1`, `localhost` | `127.0.0.1` | Anything else is refused, so no other computer can reach it (NIST SC-7) |
+
+Only `GET` and `HEAD` are answered. Dot-files and everything in `site/.vercelignore` are never served (CWE-22). Exit codes: 0
+stopped with Ctrl-C, 1 the port is in use, 2 wrong usage.
+
 ## Examples
 
 ```sh
@@ -83,11 +102,8 @@ node site/tools/check.mjs
 # Common: write a page, look at it
 node site/tools/check-pages.mjs --only docs/missions
 node site/tools/build.mjs
-python3 -m http.server 8104 --bind 127.0.0.1 --directory site
+node site/tools/serve.mjs --port 8104
 
 # Advanced: a list of pages with problems, for a script
 node site/tools/check-pages.mjs --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log([...new Set(JSON.parse(s).problems.map(p=>p.file))].join("\n")))'
 ```
-
-`python3 -m http.server` is a preview for this computer only: `--bind 127.0.0.1` keeps it off the network, `--directory`
-chooses the folder. It sends none of the response headers of the public site.

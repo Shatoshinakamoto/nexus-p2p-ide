@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { esc, escAttr } from './lib/md.mjs';
 
 /**
- * The ten pictures. They show the real interface of the app in a browser, with a small sample project and prepared
+ * The pictures. They show the real interface of the app in a browser, with a small sample project and prepared
  * answers behind it (app/tests/docs-shots.mjs), and the captions say so.
  */
 export const SHOTS = Object.freeze([
@@ -23,7 +23,9 @@ export const SHOTS = Object.freeze([
   { file: 'editor.png', title: 'Editor', alt: 'File list on the left, a Python file open in a tab, status bar at the bottom', desc: 'Files on the left, tabs in the middle. A save checks first that the file did not change on disk.' },
   { file: 'search.png', title: 'Search', alt: 'Search view with results grouped by file', desc: 'Plain text search in the open folder. A click jumps to the line.' },
   { file: 'gateways.png', title: 'Gateways', alt: 'Gateways view with saved gateways and their status', desc: 'Where models come from: a gateway of the NEXUS P2P Network or an engine on your own computer.' },
+  { file: 'benchmark-scores.png', title: 'Benchmark scores', alt: 'Panel with two chosen files, the class of this computer and three minimum scores', desc: 'How well a model did in tests, read from files that you choose, and the least you accept for each kind of work.' },
   { file: 'agent-chat.png', title: 'Agent chat', alt: 'Chat view in which the assistant read a file, searched and proposes a change', desc: 'The assistant shows each file it reads and each search it makes.' },
+  { file: 'benchmark-minimum.png', title: 'A model below your minimum', alt: 'Chat that did not send a message because the score of the model is below the minimum', desc: 'The message was not sent, and the chat says which minimum the model misses.' },
   { file: 'review-change.png', title: 'Review of a change', alt: 'Two versions of a file side by side with the buttons to accept or reject', desc: 'A proposed edit, old and new side by side. Nothing is written before you accept it.' },
   { file: 'source-control.png', title: 'Source control', alt: 'The field for the commit message, staged and changed files, checkpoints and agent worktrees', desc: 'Changed files, checkpoints, worktrees for agents and a commit with your own Git.' },
   { file: 'run-and-test.png', title: 'Run and test', alt: 'Run view with the choice of the place to run and the output of a test run', desc: 'Choose where a command runs: on a gateway, in a sandbox on this computer or in a container.' },

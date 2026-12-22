@@ -141,7 +141,7 @@ export function documentResolvers(ctx, path, url) {
       const kind = statSync(join(ctx.repoDir, target)).isDirectory() ? 'tree' : 'blob';
       return { href: `${ctx.repoUrl}/${kind}/main/${target}${hash}`, external: true, source: true };
     },
-    /** Only the ten screenshots are on the site; the renderer prints the description of any other picture. */
+    /** Only the pictures of the list SHOTS (home.mjs) are on the site; the renderer prints the description of any other picture. */
     resolveImage(src) {
       const m = /(?:^|\/)images\/([a-z0-9-]+\.png)$/.exec(src);
       return m && ctx.screenshots.has(m[1]) ? rel(`screenshots/${m[1]}`) : null;
