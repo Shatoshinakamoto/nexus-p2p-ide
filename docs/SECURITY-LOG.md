@@ -2,6 +2,15 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-22 — Path locks, review notes and task budget wired into the app (plan SHP-1, SHP-6, SHP-14 UI)
+- **Type:** hardening (UI and shell wiring of existing core controls)
+- **CVE / CWE / advisory:** none (first-party). NIST AC-3/AC-6 (force unlock, budget extend and resume pass the person actor only from the person's own panel; no agent tool maps to these commands), CWE-400/CWE-770 (`agent_send` reserves a budget turn before dispatch and refuses over budget), CWE-20 (budget limits range-checked in the shell; paths, notes and ids re-checked in the core), CWE-362 (one lock-table read-modify-write per process), CWE-79 (holder ids, paths, reasons, notes, quotes and prompts rendered as React text), NIST AC-3 (a review batch is never typed into the chat while an approval card waits; it is only offered for Copy), CWE-117/CWE-532 (fixed audit words: `agent-lock`, `review-note`, `budget`).
+- **Severity:** no CVSS (new feature, no known vulnerability).
+- **Affected:** `app/src-tauri/src/{locks,review,budget}.rs`, `app/src-tauri/src/agent.rs` (budget hook), `app/src-tauri/src/main.rs`, `app/src/components/{PathLocksPanel,ReviewNotesPanel,BudgetBar,DiffReview,ChatView,AgentWorkspaceView}.tsx`, `app/src/ipc.ts`.
+- **What changed:** see the "In the app" parts of `docs/features/agent-path-locks.md`, `review-notes.md`, `task-budgets.md`.
+- **Why it is secure now:** the person, and only the person's UI, can break another agent's lock or raise a budget; budget checks happen before a prompt leaves the machine; review text from files cannot become markup in the app. Accepted risks: budget tokens are an estimate (no usage reports from gateways yet); the IDE's own chat agent does not claim locks yet. Formal compliance needs an assessment.
+- **Verification:** full ci.yml replay (core fmt/clippy/test 465 passed 0 failed; shell fmt/clippy clean; webview npm test 19/19, build ok, ui-smoke 194/194 incl. 16 new checks). `HistoryTest/runs/2026-12-22_073833Z_ide-app_87f9284/`.
+
 ## 2026-12-22 — Community hub view and workspace installs (plan CSH-23, part)
 - **Type:** hardening (new feature with its own controls)
 - **CVE / CWE / advisory:** none (first-party). CWE-345/CWE-347 (CID recomputed over RFC 8785 bytes, Ed25519 signature checked, manifest re-fetched inside the install command), CWE-494 (per-file SHA-256 and size), CWE-22/CWE-59/CWE-73 (allow-listed paths, links refused, cap-std writes, folder from the OS dialog), CWE-79 (plain-text README), CWE-400/CWE-770 (answer, manifest, file caps; one install at a time), CWE-117/CWE-532 (fixed audit words). OWASP LLM06 / NIST AC-6 (nothing run, scripts need a tick, MCP servers never started).

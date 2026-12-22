@@ -76,7 +76,15 @@ the person's approvals.
 4. At turn end call `release_turn(holder, now)`; call `expire(now)` on a timer; `save` after every change.
 5. The person can break a stuck lock with `force_unlock(Actor::Person, paths, now)`.
 
-UI wiring (a "Locks" list in the Agent workspace and the write-tool check) is the next step of SHP-1.
+**In the app (2026-12-22):** Agent workspace › **Path locks** (shown whether or not the board is on). Each held path
+lists its holder, the time since it was granted (hover: time since last use), whether it ends with the agent's turn,
+and the agent's reason; agents waiting for a path are listed under **Waiting** in queue order. The unlock button
+beside a path asks again (**Yes, force unlock**) before it breaks every lease on that path and below it. Shell
+commands `agent_locks_list` and `agent_lock_force_unlock` (`app/src-tauri/src/locks.rs`) load the open folder's table
+with `table_path` + `load` (expiring idle leases), and the force unlock passes `Actor::Person` because only the
+person's panel calls it; no agent tool maps to it. One read-modify-write at a time per process (`locks_io`). All
+holder ids, paths and reasons are rendered as React text (CWE-79). Still open: IDE agent tools claiming paths and
+calling `may_write` before each write (so today the panel shows locks taken by other agents sharing the table).
 
 ## 5. Dependencies
 
@@ -89,6 +97,8 @@ dependency.
 * One machine. Locks on another machine's checkout need the SHP-N rows (network) or a lock per host.
 * `save` is atomic per file but concurrent IDE *processes* must serialise through the workspace lease.
 * A path match is a hint, not proof two edits collide (two agents may edit different functions of one file).
+* The IDE's own chat agent does not claim paths yet; the panel shows and breaks locks other agents took in the same
+  table. The write-tool check is the remaining IDE step.
 
 ## 7. Troubleshooting
 
@@ -104,3 +114,7 @@ dependency.
 `core/src/agent_locks.rs` tests (9): path rules, atomic claims and renewal, FIFO grants, starvation barrier, two- and
 three-way deadlock refusal, idle expiry and turn scope, person-only force unlock, hostile inputs, persistence and
 tampered tables. Run: [2026-12-21_100002Z_ide-core_e87b7a9](../../HistoryTest/runs/2026-12-21_100002Z_ide-core_e87b7a9/RUN.md) (449 passed, 0 failed).
+
+UI (2026-12-22): 3 ui-smoke checks (holder, path, age and waiters as text with a hostile path; force unlock needs a
+second click; only that path is sent and the lease is gone); full ci.yml replay: [`HistoryTest/runs/2026-12-22_073833Z_ide-app_87f9284`](../../HistoryTest/runs/2026-12-22_073833Z_ide-app_87f9284/RUN.md) (core 465 passed, ui-smoke
+194 passed, 0 failed).

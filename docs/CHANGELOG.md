@@ -3,6 +3,23 @@
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
 
+## 2026-12-22 - Path locks, review notes and task budget in the app (SHP-1, SHP-6, SHP-14 UI)
+### Added
+- Agent workspace › Path locks (`app/src/components/PathLocksPanel.tsx`, shell `app/src-tauri/src/locks.rs`): holder,
+  path, age and waiters of the open folder's agent locks; person-only Force unlock after a second click.
+  [features/agent-path-locks.md](features/agent-path-locks.md).
+- Review notes beside every diff (`app/src/components/ReviewNotesPanel.tsx` in `DiffReview.tsx`, shell
+  `app/src-tauri/src/review.rs`): numbered line or file notes, click a line to pick it, send button labelled by the
+  core; the prompt goes into the Agent chat box (held while an answer runs, Copy only while an approval waits).
+  [features/review-notes.md](features/review-notes.md).
+- Agent chat › Budget (`app/src/components/BudgetBar.tsx`, shell `app/src-tauri/src/budget.rs`): turn, token and
+  second limits for Agent turns; `agent_send` reserves before dispatch, releases on a refused turn, settles after;
+  Pause, Extend and Resume. [features/task-budgets.md](features/task-budgets.md).
+- 15 shell commands and 16 ui-smoke checks.
+### Security
+- Force unlock, budget extend and resume pass the person actor only from the person's UI; review batches are never
+  typed while the agent waits on an approval; the budget refuses a turn before anything is sent.
+
 ## 2026-12-22 - Community hub view (CSH-23, part)
 ### Added
 - Community hub view (`app/src/components/CommunityPanel.tsx`; shell `app/src-tauri/src/community.rs`; core
