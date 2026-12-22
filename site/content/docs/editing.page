@@ -44,7 +44,7 @@ The text editor is Monaco, the same component that VS Code is built on. These th
 
 The status bar at the bottom shows the line, the column and the language.
 
-![The editor with two tabs, the file list at the left and the status bar at the bottom. The picture was made with an earlier build and sample files.](../screenshots/editor.png)
+![The editor with two tabs, the file list at the left and the status bar at the bottom. The picture shows sample files.](../screenshots/editor.png)
 
 ## Save, and what happens after an outside change
 

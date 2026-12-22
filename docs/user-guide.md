@@ -160,8 +160,8 @@ output and errors.
 
 ## 10. Let the agent run tests, with your approval
 
-In Agent chat, turn on **Runs** next to Tools. When the assistant wants to run something, a yellow card shows the
-exact command and where it will run. Nothing happens until you press **Allow run**; **Decline** tells the assistant no.
+In Agent chat, turn on **Runs** next to Tools. When the assistant wants to run something, a yellow card asks
+you first and names the place of the run. Nothing happens until you press **Allow run**; **Decline** tells the assistant no.
 
 ![The run approval card](images/run-approval.png)
 

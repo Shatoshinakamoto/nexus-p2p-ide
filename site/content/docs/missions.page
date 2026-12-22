@@ -50,7 +50,7 @@ Open [[Missions: Autopilot and Auto Improve]], the rocket in the left bar.
 
 [[Stop]] needs a second click on [[Stop for good]], because a stopped mission cannot go on. [[Plan and log]] shows the steps and the last test result.
 
-![The Missions view with the switches, the form for a new mission and one running mission. The picture was made with an earlier build and sample data.](../screenshots/missions.png)
+![The Missions view with the switches, the form for a new mission and one running mission. The picture shows sample data.](../screenshots/missions.png)
 
 ## Which files are sent
 

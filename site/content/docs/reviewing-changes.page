@@ -35,7 +35,7 @@ The comparison opens in place of the editor. Old lines are red, new lines are gr
 
 The old text is the one that the assistant started from. If you changed the file since then, the comparison does not show it. The check below catches this.
 
-![A proposed change to src/server.py with the old text at the left and the new text at the right. The picture was made with an earlier build and sample files.](../screenshots/review-change.png)
+![A proposed change to src/server.py with the old text at the left and the new text at the right. The picture shows sample files.](../screenshots/review-change.png)
 
 You can take over a change from the list without opening it. The app does not force you to look. Look anyway.
 

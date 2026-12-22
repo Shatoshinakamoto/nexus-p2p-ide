@@ -33,8 +33,7 @@ button [[Check again]].
 
 ![The view Source control with a sample project](../screenshots/source-control.png)
 
-The picture shows prepared data in an earlier version of the window. Today the bar on the left has more symbols, and
-plans, checkpoints and worktrees stand in this view, too.
+The picture shows prepared data. Plans, checkpoints and worktrees for agents stand in this view, too.
 
 ## From a change to a commit
 

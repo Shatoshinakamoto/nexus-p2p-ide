@@ -18,7 +18,7 @@
  *   - CWE-73: old pages are deleted only below the page folders of this site, and only .html files.
  * Dependencies: the pinned packages in site/tools/package.json, at build time only.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -63,7 +63,16 @@ for (const e of FLOWS_PAGE.entries) {
 }
 const FLOWS = new Map(FLOWS_PAGE.flows.map((f) => [f.id, f]));
 
-for (const s of SHOTS) if (!existsSync(join(SITE_DIR, 'screenshots', s.file))) throw new Error(`screenshot is missing: ${s.file}`);
+// The pictures have one source, docs/images/ (app/tests/docs-shots.mjs writes it). The site gets a copy, so the two can
+// not drift apart. SECURITY: the names come from the fixed list SHOTS; a link, a huge file or something that is not a
+// PNG stops the build (CWE-59, CWE-400, CWE-434).
+for (const s of SHOTS) {
+  const from = join(REPO_DIR, 'docs/images', s.file); const to = join(SITE_DIR, 'screenshots', s.file);
+  if (!existsSync(from)) throw new Error(`screenshot is missing: docs/images/${s.file}`);
+  const st = lstatSync(from); const png = st.isFile() && st.size <= 2 * 1024 * 1024 ? readFileSync(from) : null;
+  if (!png || png.subarray(0, 8).toString('latin1') !== '\x89PNG\r\n\x1a\n') throw new Error(`not a PNG file of at most 2 MiB: docs/images/${s.file}`);
+  if (!existsSync(to) || !readFileSync(to).equals(png)) writeFileSync(to, png);
+}
 
 /** Every page: address, texts, HTML and where it belongs. */
 const PAGES = [];

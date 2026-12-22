@@ -43,7 +43,7 @@ Plain `http://` is accepted only for this computer (`localhost`, `127.0.0.1` or 
 Each gateway that you add by address needs a key or an account before you can chat, also one on your own computer. If your local server does not ask for a key, type any text of 8 or more characters without spaces into the key field.
 :::
 
-![The Gateways view with one saved gateway, its delay and its number of models. The picture was made with an earlier build and sample data.](../screenshots/gateways.png)
+![The Gateways view with one saved gateway, its delay and its number of models. The picture shows sample data.](../screenshots/gateways.png)
 
 ## Where your key goes
 
