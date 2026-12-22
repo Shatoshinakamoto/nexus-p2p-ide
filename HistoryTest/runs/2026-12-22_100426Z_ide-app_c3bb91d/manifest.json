@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f2af4fc271d177c9173bb2250b1e93d6d44b5eacede13a34bb6682e17af0d8ca",
+   "size": 2287
+  },
+  "command.txt": {
+   "sha256": "96fbb927aad52938c5e815b826e19f8786f1056d512b4b6e255357b7c313e828",
+   "size": 812
+  },
+  "environment.md": {
+   "sha256": "f86c84b23ef0f6546a882ff1919d2a7f679c1f35272f3e582bd50aa1151cf367",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "6eb2ff5f5c34b25fa5cafa557aa9bf599ff56b2ea91456a60210b3980bbbf3e9",
+   "size": 89454
+  },
+  "results/summary.txt": {
+   "sha256": "4662247a0a946db89fed51efc39e0258d7727084ef2e3df46cb4ac7a3f42aa53",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3cf2b01e46d50a0f545617bb4dd52e15447798ef7ed5bd848fa1219b7a987930",
+  "run_id": "2026-12-22_100056Z_ide-app_8fac7e8"
+ },
+ "run": {
+  "area": "ide-app",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "c3bb91de81d5f6734cf952d37c3de181d7fd017f",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T10:04:26Z",
+  "dirty": true,
+  "duration_s": 159.5,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_100426Z_ide-app_c3bb91d",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 23,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 25
+   }
+  },
+  "requested_by": "coordinator task: Sheprd concepts plan row SHP-9 (worker ide-rewind-fork)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Full ci.yml replay after the rebase onto repository memory (SHP-5): rewind and fork (SHP-9, IDE half)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

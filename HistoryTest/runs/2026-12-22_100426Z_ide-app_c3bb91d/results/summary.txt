@@ -1,0 +1,11 @@
+id: 2026-12-22_100426Z_ide-app_c3bb91d
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 23
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 159.5
+commit: c3bb91de81d5f6734cf952d37c3de181d7fd017f
+machine: cloud

@@ -169,5 +169,6 @@ reasons of the files option; the turn link for a new, an unchanged and a cancell
 speaker lines that cannot be forged; caps on long conversations and on one huge message; oversized, empty and
 control-character excerpts; a fork that makes one worktree and one chat with only the reviewed text; refused forks that
 leave nothing behind. `core/src/agent_turn.rs` has one more test for the link. ui-smoke has 14 SHP-9 checks.
-Full ci.yml replay (core 550 passed, 0 failed, 6 ignored; webview unit 23; ui-smoke 250 passed, 0 failed; shell lint clean;
-Linux only): [`HistoryTest/runs/2026-12-22_100056Z_ide-app_8fac7e8`](../../HistoryTest/runs/2026-12-22_100056Z_ide-app_8fac7e8/RUN.md).
+Full ci.yml replay on the tree as pushed (core 569 passed, 0 failed, 6 ignored; webview unit 23; ui-smoke 262 passed,
+0 failed; shell lint clean; Linux only): [`HistoryTest/runs/2026-12-22_100426Z_ide-app_c3bb91d`](../../HistoryTest/runs/2026-12-22_100426Z_ide-app_c3bb91d/RUN.md). The run before the
+rebase onto repository memory: [`HistoryTest/runs/2026-12-22_100056Z_ide-app_8fac7e8`](../../HistoryTest/runs/2026-12-22_100056Z_ide-app_8fac7e8/RUN.md).
