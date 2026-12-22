@@ -342,5 +342,9 @@ fn a_damaged_lock_table_does_not_stop_the_work() {
     e.turn(&c, &Mutex::new(None), &mut |_| true).unwrap().unwrap();
     let locks = e.locks("ide-review:test");
     accept_change(&e.ws, &mut e.pending, "src/a.py", &locks, |_, _| {}).unwrap();
-    assert_eq!(std::fs::read(&e.table).unwrap(), b"{not json", "a table we cannot read is left alone");
+    // Since the SHP-PC-2 fix a table that cannot be read is set aside, byte for byte, and a fresh one takes its
+    // place, so nobody has to delete a file by hand. Nothing from the damaged file is used.
+    let bad = e.table.with_extension("json.bad");
+    assert_eq!(std::fs::read(&bad).unwrap(), b"{not json", "the damaged table is kept aside unchanged");
+    assert!(e.table().leases.is_empty(), "the new table is readable and the write's lock is released");
 }
