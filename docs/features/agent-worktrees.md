@@ -120,3 +120,5 @@ copied or hostile, and swapped folders; names and clean-up after a failure; the 
 replay: [`HistoryTest/runs/2026-12-22_090521Z_ide-app_bdfc937`](../../HistoryTest/runs/2026-12-22_090521Z_ide-app_bdfc937/RUN.md)
 (core 521 passed, 0 failed, 6 ignored; webview unit 19 passed; ui-smoke 227 passed, 0 failed).
 Not tested: the Tauri command wrappers (compiled and clippy-clean only), Git LFS, Windows, macOS.
+
+Windows fixes of 2026-12-22 (PC check SHP-PC-3), full ci.yml replay on Linux: [`HistoryTest/runs/2026-12-22_113124Z_ide-app_9f08eb7`](../../HistoryTest/runs/2026-12-22_113124Z_ide-app_9f08eb7/RUN.md). The Windows recheck on the PC is pending.
