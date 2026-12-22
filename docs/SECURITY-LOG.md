@@ -2,6 +2,17 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-22 — Public site: tighter response headers, a list of public documents, and pages that may only name what exists
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-693 (a policy wider than needed), CWE-1021 (framing), CWE-200 and CWE-532 (exposure through published documents), CWE-79 (document text in HTML), CWE-1104 and NIST SP 800-53 SA-5, SA-11 (statements about controls must match the system)
+- **Severity:** not scored. No exploit was found: the old policy allowed connections to addresses on the reader's own computer and framing below `/examples/apps/`, and no page used either
+- **Affected:** `site/vercel.json`, `site/tools/` (new builder and checks), `site/content/` (new), all pages under `site/`, `README.md`. No code of the IDE changed
+- **What changed:** `connect-src 'self'` and `frame-src 'none'`; the two rules for example apps are gone. `check.mjs` fails when a rule for a sub-folder is looser than the main one. Repository documents reach the site only through an allow-list, pass a scrubber for keys, private addresses, personal paths and e-mail addresses, and lose links to repositories that are not public. The finished pages are checked again. Guides name their gaps in a box that the check requires
+- **Dependencies:** `highlight.js` 11.12.0, `katex` 0.19.1, `markdown-it` 15.0.3, `markdown-it-container` 4.0.0 and `mermaid` 12.4.0 are new, only for the build, pinned with integrity hashes and installed without install scripts. `npm audit` on 2026-12-22: 0 known vulnerabilities ([configuration/site-tools-package.md](configuration/site-tools-package.md))
+- **Why it is secure now:** a page can load and reach files of its own site only (OWASP ASVS V14.4), and an internal document cannot become public because a new file appeared in another folder (NIST AC-22)
+- **Accepted risk:** the scrubber and the wording rules are pattern lists; a secret in a new form would pass them. gitleaks runs on the folder before each commit
+- **Verification:** `HistoryTest/runs/2026-12-22_175141Z_site_1ba38af`; `gitleaks dir site`: no leaks
+
 ## 2026-12-22 — Public site: security claims without code are gone, and the check that keeps them out is strict
 - **Type:** hardening (documentation accuracy)
 - **CVE / CWE / advisory:** none; CWE-1104, NIST SP 800-53 SA-5 and SA-11 (statements about controls must match the system)

@@ -13,7 +13,7 @@ This is **advisory, best-effort, single-machine** coordination between this app'
 ```mermaid
 sequenceDiagram
     participant W1 as Window 1
-    participant L as data_dir/locks/&lt;key&gt;.lease
+    participant L as data_dir/locks/<key>.lease
     participant W2 as Window 2
     W1->>L: acquire() create_new (O_EXCL) -> writes record
     Note over W1: renew() every < TTL

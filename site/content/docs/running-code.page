@@ -1,0 +1,125 @@
+---
+title: Run commands and tests
+description: The places where a command can run, the card that asks you first, and what each place protects.
+group: Running code
+order: 10
+status: tested
+status_note: The local sandbox ran real projects on Linux and Windows, containers ran with Docker on both, and the gateway sandbox ran against a live gateway; the Codex sandbox was never run with its real helper, and nothing was tried on macOS.
+ref: docs/features/run-and-test.md, docs/features/long-runs.md, docs/features/codex-local-sandbox.md
+flow: per-run-approval-card, terminal-pty-caps
+tutorial: run-tests-in-a-sandbox
+---
+# Run commands and tests
+
+The view [[Run and test]] runs the tests of the open folder, or one program with its arguments. You choose the place.
+In every place the program works on a copy of your files and without network, and changes to the copy are thrown away.
+
+:::plain A test kitchen
+Trying a new recipe in your own kitchen can leave a mess, or worse. So you use a test kitchen: you carry in copies of
+what you need, close the door, and look at the result. Afterwards the room is cleared. A run in NEXUS P2P IDE works like
+that. The program gets a copy of your folder and a clock on the wall. You get back what it printed and one number that
+says whether it worked.
+:::
+
+## What you can do with it
+
+- Run the tests of a project: `cargo`, `go`, `make`, `npm`, `pytest` or `unittest`.
+- Run one program with arguments, for example a style checker that is installed on your computer.
+- Let the assistant ask for a run. It waits for your answer each time.
+
+You find it behind the flask in the bar on the left. A folder must be open.
+
+![The view Run and test with a sample project and a prepared result](../screenshots/run-and-test.png)
+
+The files and the answers in the pictures on this page are samples.
+
+## The four places
+
+You choose under [[Where to run]]. When the app starts, the gateway sandbox is chosen, also if you have no gateway. Then
+open the list and take another place. A place that cannot be used shows the reason in brackets.
+
+| Place | What it protects | What it needs | Linux | Windows | macOS |
+|---|---|---|---|---|---|
+| [[Gateway sandbox (no network, changes not kept)]] | The program runs on a computer behind your gateway. The box there is the gateway's work | A gateway with sandbox tools, a key that may edit the project, the folder linked in Missions | tried live | not tried as a run | not tried |
+| [[Local sandbox on this computer (no network, changes not kept)]] | Your other files and your network. [What it does not stop](local-sandbox.html) | Linux with Landlock and user namespaces, or Windows 10 (1703) or newer | tried | tried | not built |
+| [[Local container, Docker or Podman]] | The same, with fixed versions of the tools | Docker or Podman, running, and an image | tried with Docker | tried with Docker | not tried |
+| [[Codex-style sandbox on this computer (opt-in, no network, changes not kept)]] | A second kind of local box | A switch, and on Linux a helper program from elsewhere | not tried with the real helper | not offered | never ran on a Mac |
+
+"Tried" means that the core of the app ran real projects there. Clicking through a run in the real window was done on
+Linux with the local sandbox.
+
+For most people the local sandbox is the first choice: it needs no gateway and no container program. Fixed versions of the
+tools are the reason to take a [container](containers.html). The switch for the Codex place is in the view
+[[Codex sandbox (opt-in)]].
+
+## How a run goes
+
+1. Choose [[Tests]] and a [[Test framework]], or choose [[Command]] and type a program with its arguments. There is no
+   shell in between, so signs such as `;`, `|`, `*` or `$HOME` are plain text. Double quotes keep spaces together.
+2. If the tests are in a sub-folder, write it under [[Folder (from the root)]].
+3. Set [[Time limit (s)]] if you need more or less than 120 seconds. The range is 10 to 300.
+4. Press the blue button. Because you press it yourself, there is no further question.
+5. The app copies the folder as it is **on disk**. Save your tabs first. Files whose names say that they hold secrets,
+   such as `.env` or key files, are left out.
+6. For tests, a [list of tests](test-results.html) fills while the run goes on. At the end you see the result line, for
+   example [[Passed (exit code 0)]], the counts, the output and the errors.
+
+The exit code is the number a program ends with. Only 0 counts as passed. At the time limit the program is ended and you
+see [[Stopped: the time limit was reached]].
+
+## When the assistant wants to run something
+
+This is off when the app starts. In Agent chat press [[Runs]]; the button [[Tools]] beside it has to be on, too. From
+then on the assistant may ask for a run in the place you chose in Run and test. A yellow card asks you first.
+
+- [[Allow run]] starts this one run. The next request brings a new card. There is no button that says yes for good.
+- [[Decline]] tells the assistant no. No answer within five minutes counts as no, and so does [[Stop]].
+- If you are not sure what a request does, decline it and ask the assistant to explain it.
+
+![The card that asks before a run, with prepared answers](../screenshots/run-approval.png)
+
+The run uses the files on disk. Changes that still wait for your review are not in it. Afterwards the assistant gets the
+exit code, the counts, up to 20 names of failed tests and the last 8 KiB of the output and of the errors. That text goes
+to the model through your gateway.
+
+## The limits
+
+```gen consts names=MAX_ARGS,MAX_ARG_BYTES,MAX_STREAM,DEFAULT_TIMEOUT_S,MIN_TIMEOUT_S,MAX_TIMEOUT_S,MAX_MODEL_RESULT file=core/src/runner.rs
+```
+
+If a program prints more than the app keeps, it goes on, but text is left out. For a run you start on this computer, the
+first 16 KiB and the end are kept. For a run the assistant asked for, only the first 64 KiB are kept.
+
+Five minutes is the longest run here. Longer work belongs in a [mission](missions.html) on a gateway.
+
+:::secure How it is kept safe
+- The program is started without a shell in between. It can still be a shell itself if somebody asks for one. Then the
+  box around it is what protects you.
+- The folder for the run must be inside the open folder and not on the list of secret places.
+- Output is shown as plain text, without control characters.
+- Only one run at a time. The switch [[Runs]] is off after each start of the app.
+:::
+
+:::honest What it does not do
+- There is no button that stops a run from this view. It ends by itself or at its time limit. [[Stop]] in the chat ends
+  the answer, not a program that already runs.
+- Nothing you change in a run comes back. A formatter or a code generator prints its text, but your files stay as they were.
+- Tests that need the internet fail. In the local sandbox, tests that start a small server on the same computer fail too.
+- There is no terminal, a window where you type commands into a shell.
+- After a restart of the app you make your choices in this view again.
+- A gateway run shows its output only when it is over.
+:::
+
+:::code Where it lives
+- [`core/src/runner.rs`](repo:core/src/runner.rs): the check of a request, the limits, the gateway run and the text for the model.
+- [`app/src-tauri/src/run.rs`](repo:app/src-tauri/src/run.rs): picks the place and allows one run at a time.
+- [`app/src-tauri/src/agent.rs`](repo:app/src-tauri/src/agent.rs): the card and the five minutes (`ask_person`, `DECIDE_WAIT`).
+- [`app/src/components/RunView.tsx`](repo:app/src/components/RunView.tsx): the view.
+- [`core/src/codexbox.rs`](repo:core/src/codexbox.rs): the Codex place.
+:::
+
+## Next
+
+- [Run tests in a sandbox](../tutorials/run-tests-in-a-sandbox.html): a small project from start to end.
+- [The sandbox on this computer](local-sandbox.html) and [runs in a container](containers.html).
+- [Test results while they run](test-results.html).

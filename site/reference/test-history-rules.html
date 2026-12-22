@@ -1,0 +1,2560 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HistoryTest: the record of every test run · NEXUS P2P IDE</title>
+<meta name="description" content="This folder is the test history of the P2P-AI IDE repository (the recorder and these rules are copied from the P2P-AI repository). Every test run made while working on the projec…">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="HistoryTest: the record of every test run">
+<meta property="og:description" content="This folder is the test history of the P2P-AI IDE repository (the recorder and these rules are copied from the P2P-AI repository). Every test run made while working on the projec…">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/ide-extra.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a><a href="../reference/index.html" aria-current="true">Reference</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../reference/index.html">All documents</a>
+<details class="side-group" open><summary>Project <span class="count">8</span></summary><ul><li><a href="../reference/readme.html">P2P-AI IDE</a></li><li><a href="../reference/credits.html">Credits and inspirations</a></li><li><a href="../reference/document-index.html">P2P-AI IDE documentation</a></li><li><a href="../reference/user-guide.html">P2P-AI IDE user guide: a screenshot tour</a></li><li><a href="../reference/roadmap-checklist.html">P2P-AI IDE roadmap and checklist</a></li><li><a href="../reference/changelog.html">Changelog</a></li><li><a href="../reference/security-log.html">Security log</a></li><li><a href="../reference/test-history-rules.html" aria-current="page">HistoryTest: the record of every test run</a></li></ul></details>
+<details class="side-group"><summary>Features <span class="count">61</span></summary><ul><li><a href="../reference/features/a2a-dispatch.html">A2A dispatch from the Agent workspace (plan A2A-3)</a></li><li><a href="../reference/features/account-sign-in.html">Sign in with a P2P-AI account (universal accounts, phase A3)</a></li><li><a href="../reference/features/activity-audit-chain.html">Activity audit hash chain (core::audit_chain)</a></li><li><a href="../reference/features/ade-board.html">ADE board and extension detail (hybrid IDE + ADE, batch 1)</a></li><li><a href="../reference/features/agent-commits.html">Agent commits: commit an agent's checkpoint in your own repository</a></li><li><a href="../reference/features/agent-loop-contract.html">Agent-loop contract shared with p2pai chat and the NEXUS CLI (roadmap I8f)</a></li><li><a href="../reference/features/agent-path-locks.html">Agent path locks (SHP-1)</a></li><li><a href="../reference/features/agent-tools.html">Chat tools on the open folder, with diff review (phase I3)</a></li><li><a href="../reference/features/agent-worktrees.html">Agent worktrees (SHP-3)</a></li><li><a href="../reference/features/codex-local-sandbox.html">Codex sandbox on this computer and the macOS Seatbelt sandbox (PRC-F-25: M8 and M12, ADR-039)</a></li><li><a href="../reference/features/command-risk-badges.html">Per-Command Risk Classification Badges</a></li><li><a href="../reference/features/community-panel.html">Community panel (CSH-23)</a></li><li><a href="../reference/features/container-runner.html">Local container runner: Docker or Podman (phase I5d)</a></li><li><a href="../reference/features/context-ring.html">Context ring and fit prediction in Chat (HX-13)</a></li><li><a href="../reference/features/develop-parity-contract.html">Develop parity contract: shared ids with NEXUS Develop (I8e, HX-2)</a></li><li><a href="../reference/features/distribution-profile.html">Distribution profiles (I9 / owner goal G-12)</a></li><li><a href="../reference/features/editor-shell.html">Editor shell (phase I1)</a></li><li><a href="../reference/features/embedding-contract.html">Embedding contract: the IDE inside the NEXUS desktop's IDE/ADE tab (roadmap I8h)</a></li><li><a href="../reference/features/engine-routing.html">Engine and route choice for P2P-AI gateways (roadmap I8a)</a></li><li><a href="../reference/features/explain-folder.html">Explain this folder (HX-19)</a></li><li><a href="../reference/features/extension-lockfile.html">Reproducible Extension Lockfiles</a></li><li><a href="../reference/features/extensions.html">Extensions from Open VSX (phases I6a and I6b)</a></li><li><a href="../reference/features/gateways-and-chat.html">Gateways and chat (phase I2a)</a></li><li><a href="../reference/features/gitignore-file-index.html">Gitignore-Aware Fast File Indexing</a></li><li><a href="../reference/features/ide-dev-orchestrator.html">IDE Dev-Orchestrator: sidecar, slot board, sandbox setup pages (PRC-F-23, ADR-039 M7)</a></li><li><a href="../reference/features/ide-routing-pages.html">IDE Routing pages: combos, picker, decision model, dry run (PRC-F-24, ADR-039 M9/M10 IDE side)</a></li><li><a href="../reference/features/installers.html">Installers and signed releases</a></li><li><a href="../reference/features/licence-awareness.html">Licence awareness: refusals and model-licence receipts (I8b, HX-9)</a></li><li><a href="../reference/features/local-sandbox.html">Local sandbox on this computer (phase I5c)</a></li><li><a href="../reference/features/long-runs.html">Tool lane before a mission and the long-run view (roadmap I8c, I8d)</a></li><li><a href="../reference/features/mcp-nx-tools.html">MCP tools in NEXUS Proxy (HX-17)</a></li><li><a href="../reference/features/mission-snapshot-rollback.html">One-click mission snapshot rollback (core::mission_snapshot)</a></li><li><a href="../reference/features/missions.html">Missions: Autopilot and Auto Improve from the IDE (phase I4)</a></li><li><a href="../reference/features/nexus-engine.html">NEXUS Engine on this computer</a></li><li><a href="../reference/features/nexus-node-status.html">NEXUS node status: "What this computer shares" (HX-14, HX-15)</a></li><li><a href="../reference/features/node-extensions-design.html">Node extensions (phase I6c): design</a></li><li><a href="../reference/features/overlap-reports.html">Overlap reports (SHP-4)</a></li><li><a href="../reference/features/per-hunk-accept-undo.html">Per-hunk edit acceptance &amp; undo-after-accept (core::edit_hunks)</a></li><li><a href="../reference/features/precommit-secret-scan.html">Pre-Commit Secret &amp; Key Redaction Check</a></li><li><a href="../reference/features/public-gateways.html">Public gateway list (phase I2b)</a></li><li><a href="../reference/features/repository-memory.html">Repository memory: notes shared by all worktrees (SHP-5)</a></li><li><a href="../reference/features/review-notes.html">Review notes into one prompt (SHP-6)</a></li><li><a href="../reference/features/rewind-and-fork.html">Rewind and fork (SHP-9)</a></li><li><a href="../reference/features/run-and-test.html">Run and test, and runs the assistant asks for (phase I5b)</a></li><li><a href="../reference/features/settings-export.html">Move settings: export, import and share codes (HX-16)</a></li><li><a href="../reference/features/signed-execution-receipts.html">Signed Execution Receipt Archival</a></li><li><a href="../reference/features/site-pages.html">Pages of the documentation site</a></li><li><a href="../reference/features/site-roadmap-page.html">Roadmap page of the documentation site</a></li><li><a href="../reference/features/site-visual-flows.html">Visuals page of the documentation site</a></li><li><a href="../reference/features/slsa-provenance-sbom.html">SLSA Provenance and SBOM</a></li><li><a href="../reference/features/source-control.html">Source Control view (phase I5a)</a></li><li><a href="../reference/features/startup-integrity-check.html">Zero-Trust Startup Integrity Self-Check</a></li><li><a href="../reference/features/supply-chain-cve-gate.html">Supply-chain &amp; CVE diff gate (core::supply_chain_gate)</a></li><li><a href="../reference/features/symbol-outline.html">Symbol Outline (lexical)</a></li><li><a href="../reference/features/tandemforge-engine.html">TandemForge on this computer as a model engine (phase I7)</a></li><li><a href="../reference/features/task-budgets.html">Task budgets with one root ledger (SHP-14)</a></li><li><a href="../reference/features/test-rail.html">Test rail (SHP-8)</a></li><li><a href="../reference/features/transcript-secret-redactor.html">Transcript secret &amp; API-key redactor (core::secret_redactor)</a></li><li><a href="../reference/features/turn-checkpoints.html">Turn checkpoints (SHP-2)</a></li><li><a href="../reference/features/vscode-extension.html">P2P-AI extension for VS Code and VSCodium (side track X)</a></li><li><a href="../reference/features/workspace-lease.html">Per-Workspace Lock &amp; Multi-Window Lease</a></li></ul></details>
+<details class="side-group"><summary>Commands <span class="count">19</span></summary><ul><li><a href="../reference/commands/app-scripts.html">App scripts (app/package.json)</a></li><li><a href="../reference/commands/build-node-host.html">scripts/build_node_host.py - build the Node extension host server</a></li><li><a href="../reference/commands/docs-screenshots.html">Documentation screenshots: app/tests/docs-shots.mjs</a></li><li><a href="../reference/commands/electron-host-e2e.html">app/tests/electron-host-e2e.sh</a></li><li><a href="../reference/commands/history-test.html">scripts/history_test.py - record and check test runs in HistoryTest/</a></li><li><a href="../reference/commands/live-accounts-e2e.html">scripts/live_accounts_e2e.mjs: live check of "Sign in with a P2P-AI account"</a></li><li><a href="../reference/commands/live-gateway-e2e.html">scripts/live_gateway_e2e.py: live check of missions and runs against a real gateway</a></li><li><a href="../reference/commands/live-nexus-e2e.html">scripts/live_nexus_e2e.py: live check against real NEXUS Proxy and NEXUS Runtime</a></li><li><a href="../reference/commands/local-containers.html">cargo run --example local_containers: live check of the container runner, and the engine commands it uses</a></li><li><a href="../reference/commands/local-toolchains.html">cargo run --example local_toolchains: live check of real toolchains in the local sandbox</a></li><li><a href="../reference/commands/mend-conflicts.html">scripts/mend_conflicts.py - mend merge conflicts in the project logs</a></li><li><a href="../reference/commands/nexus-sbom.html">nexus-sbom command</a></li><li><a href="../reference/commands/npm-audit-gate.html">scripts/npm_audit_gate.py and app/npm-audit-exceptions.json: the npm audit gate</a></li><li><a href="../reference/commands/settings-share-checks.html">Gateway, runtime and proxy check scripts (HX-16, HX-9, HX-13, HX-17)</a></li><li><a href="../reference/commands/site-check-ecosystem.html">site/tools/check-ecosystem.mjs: check the links between the NEXUS sites</a></li><li><a href="../reference/commands/site-check-flows.html">site/tools/check-flows.mjs</a></li><li><a href="../reference/commands/site-tools.html">Commands of the documentation site</a></li><li><a href="../reference/commands/universal-roadmap-inventory.html">scripts/universal_roadmap_inventory.py: universal roadmap census</a></li><li><a href="../reference/commands/vscode-extension.html">vscode-extension/ npm scripts</a></li></ul></details>
+<details class="side-group"><summary>Configuration <span class="count">6</span></summary><ul><li><a href="../reference/configuration/community-publish.html">community-publish.json - the program the Publish tab uses</a></li><li><a href="../reference/configuration/release-signing.html">Release signing configuration</a></li><li><a href="../reference/configuration/site-live-workflow.html">.github/workflows/site-live.yml: publish the site only when it changed</a></li><li><a href="../reference/configuration/site-tools-package.html">site/tools/package.json and package-lock.json: packages of the site builder</a></li><li><a href="../reference/configuration/site-vercel.html">site/vercel.json: how the public site is deployed and which headers it sends</a></li><li><a href="../reference/configuration/tauri-conf.html">app/src-tauri/tauri.conf.json and capabilities/default.json</a></li></ul></details>
+<details class="side-group"><summary>Files and formats <span class="count">13</span></summary><ul><li><a href="../reference/files/advisory-db.html">Advisory database (supply-chain CVE gate)</a></li><li><a href="../reference/files/app-data.html">The IDE's own data files (app data folder)</a></li><li><a href="../reference/files/app-icons.html">App icons (app/src-tauri/icons/)</a></li><li><a href="../reference/files/discovery-vectors.html">Shared advert vectors (core/tests/vectors/discovery-vectors.json)</a></li><li><a href="../reference/files/ide-profile-v1.html">Distribution profile format p2p-ide-profile/v1</a></li><li><a href="../reference/files/ide-settings-v1.html">IDE settings file p2p-ide-settings/v1</a></li><li><a href="../reference/files/jschardet-stub.html">app/stubs/jschardet/ — stand-in for an unused LGPL library</a></li><li><a href="../reference/files/npm-audit-exceptions.html">app/npm-audit-exceptions.json</a></li><li><a href="../reference/files/site-documents.html">Documents of this repository on the public site</a></li><li><a href="../reference/files/site-ecosystem.html">site/tools/ecosystem.json: the list of public NEXUS sites</a></li><li><a href="../reference/files/site-example-files.html">Files behind the examples of the documentation site</a></li><li><a href="../reference/files/site-visual-flows.html">Flow files of the Visuals page</a></li><li><a href="../reference/files/third-party-notices.html">app/src-tauri/THIRD-PARTY-NOTICES.txt</a></li></ul></details>
+<details class="side-group"><summary>Plans <span class="count">7</span></summary><ul><li><a href="../reference/roadmap/hybrid-ide-ade-plan.html">Hybrid IDE + ADE plan (HX ids)</a></li><li><a href="../reference/roadmap/sheprd-concepts-plan.html">Sheprd concepts for NEXUS, P2P-AI-IDE and TandemForge (SHP ids)</a></li><li><a href="../reference/roadmap/community-sharing-hub.html">Community sharing hub: IDE side (CSH rows)</a></li><li><a href="../reference/roadmap/network-benchmark-scoring.html">Network benchmark scoring: IDE side (NBS rows)</a></li><li><a href="../reference/roadmap/ltx-concepts-plan.html">LTX Desktop and Lightricks concepts for NEXUS, P2P-AI-IDE and TandemForge (LTX ids)</a></li><li><a href="../reference/roadmap/focusqueue-kairos-concepts-plan.html">FocusQueue and Kairos-IDE concepts for NEXUS, P2P-AI-IDE and TandemForge (FQK ids)</a></li><li><a href="../reference/roadmap/omasheet-concepts.html">Omasheet concepts: rows for nexus-p2p-ide (OMS plan)</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../reference/index.html">Reference</a><span class="sep">/</span><span>Project</span></p>
+<article class="content prose">
+<h1 id="historytest-the-record-of-every-test-run">HistoryTest: the record of every test run</h1>
+<p>This folder is the test history of the P2P-AI IDE repository (the recorder and these rules are copied from the P2P-AI repository). Every test run made while working on the project is kept
+here with its description, commands, environment, results, full logs, the test project it started from and the
+finished project it ended with, so that anyone can later go back, read it, check it and run it again.</p>
+<p>It covers <strong>all</strong> testing: unit, integration, end-to-end, evals and scorecards, smoke tests, security scans (SAST,
+SCA, secret, container), performance, PC/Windows batch runs, cloud runs and manual checks, whether they passed,
+failed, were aborted, were flaky or turned out invalid.</p>
+<p><strong>This is a development record, not a product feature.</strong> Nothing in the IDE app, its core or its installers reads
+this folder, and it is kept out of shipped code, packages, container images and installers (the app bundles only <code>app/dist</code> and the Rust binaries).
+<code>CLAUDE.md</code> Section 9 makes archiving part of every task; this page is the full rule set it points to.</p>
+<h2 id="how-to-read-it">How to read it</h2>
+<ul>
+<li>The table at the end of this page lists every run, newest first. <code>INDEX.csv</code> holds the same list for spreadsheets
+and scripts.</li>
+<li>Each run has one folder: <code>runs/&lt;date&gt;_&lt;time&gt;Z_&lt;area&gt;_&lt;commit&gt;/</code>. Open its <code>RUN.md</code> first.</li>
+<li>The commit in a run is the one the test ran on. Pull requests are squash-merged, so a run made on a work branch
+names a branch commit: find it through the branch or pull request named in <code>RUN.md</code>, not in the history of <code>main</code>.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>In a run folder</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RUN.md</code></td>
+<td>Plain-language description: what was tested and why, how it was run, results, failures and analysis, verdict, how to reproduce, and one line per file</td>
+</tr>
+<tr>
+<td><code>manifest.json</code></td>
+<td>The run facts in machine-readable form, the SHA-256 and size of every file in the folder, and the link to the run recorded before it</td>
+</tr>
+<tr>
+<td><code>command.txt</code></td>
+<td>The exact commands that were run (names of environment variables only, never their values)</td>
+</tr>
+<tr>
+<td><code>environment.md</code></td>
+<td>Machine type, OS, hardware, tool versions, model names, settings</td>
+</tr>
+<tr>
+<td><code>results/</code></td>
+<td>Machine-readable results; <code>summary.txt</code> always has the verdict, counts, exit code and duration</td>
+</tr>
+<tr>
+<td><code>logs/</code></td>
+<td>Full output and logs of the run (secrets and personal details blanked)</td>
+</tr>
+<tr>
+<td><code>projects/input/</code></td>
+<td>The test project exactly as it was given to the test</td>
+</tr>
+<tr>
+<td><code>projects/output/</code></td>
+<td>The finished project after the run</td>
+</tr>
+<tr>
+<td><code>projects/diff.patch</code></td>
+<td>Unified diff from input to output</td>
+</tr>
+<tr>
+<td><code>artifacts/</code></td>
+<td>Other evidence: screenshots, scan reports, SBOMs, timings</td>
+</tr>
+<tr>
+<td><code>NOTES.md</code></td>
+<td>Optional dated notes, follow-ups and corrections, added to and never rewritten</td>
+</tr>
+<tr>
+<td><code>INVALID.md</code></td>
+<td>Present only when the run was later found unreliable; says why. The run itself stays as recorded</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>&lt;area&gt;</code> in the folder name is a short tag such as <code>gateway</code>, <code>node-go</code>, <code>node-python</code>, <code>web</code>, <code>autopilot</code>,
+<code>toolkits</code>, <code>sandbox</code>, <code>discovery</code>, <code>release</code>, <code>security-scan</code>.</p>
+<p><code>INDEX.csv</code> columns: <code>run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,summary</code>.</p>
+<p>Verdicts: <code>pass</code>, <code>fail</code>, <code>partial</code> (some checks failed or part of the run is missing) and <code>invalid</code> (the result is
+kept but must not be relied on, for example a run against a stale image).</p>
+<p>Record types in <code>RUN.md</code>: <strong>captured</strong> (the recorder ran the command and saved its output), <strong>imported</strong> (raw logs of
+a run made on another machine were copied in), <strong>reported</strong> (only a written report is available; the raw logs are
+not in the folder, and <code>RUN.md</code> says so).</p>
+<h2 id="how-to-check-it">How to check it</h2>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">python3 scripts/history_test.py verify                    # every run, the index files and the chain
+python3 scripts/history_test.py verify &lt;run id&gt;           # one run
+python3 scripts/history_test.py verify --base origin/main # also: no earlier run was changed (append-only)</code></pre></div>
+<p><code>verify</code> recomputes the SHA-256 of every file and compares it with <code>manifest.json</code>, reports missing and added files,
+checks that <code>INDEX.csv</code> and the table below match the run folders, scans every stored file again for things that
+look like secrets, and runs <code>gitleaks</code> when it is installed. Each manifest also names the run recorded before it
+together with the checksum of that run's manifest, so rewriting an old run breaks the link kept by the next one. Two
+branches may continue from the same earlier run, as Git commits do.</p>
+<p>What this does and does not prove: the checksums and links show accidental or partial changes, and the Git history
+of the repository shows who changed what and when. The records are not signed, so someone with write access to the
+repository could rewrite a run together with every later manifest; compare against an older clone or a release tag
+when that matters. To reproduce a result, follow &quot;How to reproduce&quot; in the run's <code>RUN.md</code>.</p>
+<h2 id="how-to-add-a-run">How to add a run</h2>
+<p>Use the recorder; do not build folders by hand. Full reference: <code>docs/commands/history-test.md</code>.</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"># run a test and record it (output, exit code, counts, duration are captured)
+python3 scripts/history_test.py run --area gateway --kind unit --title "Go gateway unit tests" \
+    --what "..." --by "&lt;task or thread&gt;" --cwd P2P-AI-Gateways/Go -- go test ./...
+
+# record a run made on another machine from its logs
+python3 scripts/history_test.py add --area autopilot --kind e2e --machine pc --verdict pass --commit &lt;sha&gt; \
+    --when 2026-11-11T08:45:00Z --title "..." --log &lt;log file or folder&gt; --source-path "&lt;where the logs were&gt;" \
+    --input &lt;test project&gt; --output &lt;finished project&gt; --env model=&lt;name&gt;
+
+# later: a note, or mark a run as unreliable (the run is kept)
+python3 scripts/history_test.py note &lt;run id&gt; --text "..."
+python3 scripts/history_test.py invalidate &lt;run id&gt; --reason "..."</code></pre></div>
+<h2 id="runmd-template-required-in-every-run-folder"><code>RUN.md</code> template (required in every run folder)</h2>
+<p>The recorder writes it from the options you pass (<code>--title</code>, <code>--by</code>, <code>--what</code>, <code>--how</code>, <code>--results-text</code>,
+<code>--failures</code>, <code>--reason</code>, <code>--reproduce</code>); fill them in so the description stands on its own.</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"># &lt;run id&gt; — &lt;short title&gt;
+
+- **Date (UTC) / duration:**
+- **Requested by / task or thread:**
+- **Commit / branch / PR:**  (and the commit of the test harness if different)
+- **Area / components under test:**
+- **Machine:** cloud container | user PC (Windows) | CI runner | ...
+
+## What was tested and why
+## How it was run          (steps, commands, configuration, models, data)
+## Results                 (passed / failed / skipped counts, scores, timings, resource use)
+## Failures and analysis   (root cause; product fault vs. test-setup fault)
+## Verdict: pass | fail | partial | invalid   — and the reason
+## How to reproduce
+## Files in this snapshot  (one line per file: what it is)</code></pre></div>
+<h2 id="rules">Rules</h2>
+<ul>
+<li><strong>Capture everything possible</strong>, then redact. Full logs, inputs, outputs, configs, versions and timings are kept;
+nothing is summarized away.</li>
+<li><strong>Redact before committing</strong> (CWE-532, CWE-200, NIST AU-9, SI-11): no secrets, tokens, API keys, private keys,
+passwords, enrollment tokens, cookies, personal data, private IPs/hostnames, or usernames in paths. They are
+replaced with <code>[REDACTED:&lt;type&gt;]</code>. The recorder does this for private keys, tokens, <code>NAME=value</code> secrets, cookies,
+passwords in URLs, e-mail addresses, user names in home folder paths and private IP addresses; pass
+<code>--redact &lt;machine name&gt;</code> for host names. Redaction is best effort: read what you commit and run
+<code>gitleaks detect --no-git --source HistoryTest/runs/&lt;run&gt;</code> before every commit. A run that cannot be safely
+redacted is stored as <code>RUN.md</code> + results only, with a note saying why.</li>
+<li><strong>Append-only:</strong> never delete or rewrite past runs. Corrections go in <code>NOTES.md</code> (dated, <code>history_test.py note</code>)
+or a new run that links the old one.</li>
+<li><strong>Honesty:</strong> results that are copied, stale, from a mismatched build, or otherwise unreliable are kept but marked
+<code>invalid</code>, with the reason: record them with <code>--verdict invalid --reason ...</code>, or mark an existing run with
+<code>history_test.py invalidate &lt;run&gt; --reason ...</code>, which adds <code>INVALID.md</code> and leaves every recorded file untouched.
+A run known only from a written report is recorded as <strong>reported</strong> and says that its raw logs are missing.</li>
+<li><strong>Integrity</strong> (NIST AU-10): <code>manifest.json</code> lists the SHA-256 of every file recorded with the run; <code>NOTES.md</code> and
+<code>INVALID.md</code> are the two dated additions allowed afterwards. Each new manifest records the id and manifest SHA-256
+of the newest run present when it was packed, so the history forms a tamper-evident chain. Because many branches
+add runs at the same time, two runs may name the same earlier run, as Git commits do.</li>
+<li><strong>Index:</strong> every run appears in <code>INDEX.csv</code> and in the table below. Both are generated by the recorder and never
+edited by hand. When two branches both add runs Git reports a conflict in them: take either side and run
+<code>python3 scripts/history_test.py index</code>. <code>verify</code> fails when they do not match the run folders.</li>
+<li><strong>Size:</strong> never commit model weights, container images, <code>node_modules</code>, virtualenvs or build caches; record their
+name, version and digest instead (the recorder leaves such files out and lists their size and SHA-256 in
+<code>manifest.json</code>). Files over 50 MB go through Git LFS or external storage with their SHA-256 recorded; the
+recorder keeps the first and last part of a longer log and notes the checksum of the original. A run over 200 MB
+stops taking files.</li>
+<li><strong>Results from other machines</strong> (for example PC batch runs) are copied in by whoever ran or collected them,
+noting the source path (<code>--source-path</code>) and the time they were collected.</li>
+<li><strong>Every report of test results</strong> (PR description, chat reply, docs page) links its <code>HistoryTest/runs/...</code> folder.</li>
+<li>The archive uses the shared recorder <code>scripts/history_test.py</code>; do not build run folders by hand.</li>
+</ul>
+<h2 id="what-is-not-here-yet">What is not here yet</h2>
+<p>This repository started on 2026-11-17; every run since then is here.</p>
+<h2 id="runs">Runs</h2>
+<p>&lt;!-- index:start (generated by scripts/history_test.py index) --&gt;</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Date (UTC)</th>
+<th>Area</th>
+<th>Commit</th>
+<th>Verdict</th>
+<th>Run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-12-22 17:51:41</td>
+<td>site</td>
+<td><code>1ba38af</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_175141Z_site_1ba38af/RUN.md" rel="noopener noreferrer" class="src-link">Documentation site: page, link, flow and diagram checks after the guides were rewritten</a></td>
+</tr>
+<tr>
+<td>2026-12-22 17:40:35</td>
+<td>docs-shots</td>
+<td><code>562eb95</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_174035Z_docs-shots_562eb95/RUN.md" rel="noopener noreferrer" class="src-link">IDE documentation screenshots (10) from the built webview with the ui-smoke fake bridge</a></td>
+</tr>
+<tr>
+<td>2026-12-22 14:58:28</td>
+<td>site</td>
+<td><code>17f6b35</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_145828Z_site_17f6b35/RUN.md" rel="noopener noreferrer" class="src-link">Documentation site: checks after rewording nine visuals</a></td>
+</tr>
+<tr>
+<td>2026-12-22 14:57:35</td>
+<td>docs</td>
+<td><code>1df044c</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_145735Z_docs_1df044c/RUN.md" rel="noopener noreferrer" class="src-link">Docs checks after refreshing the FocusQueue and Kairos-IDE plan (FQK-43)</a></td>
+</tr>
+<tr>
+<td>2026-12-22 14:56:26</td>
+<td>site</td>
+<td><code>bc397e9</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_145626Z_site_bc397e9/RUN.md" rel="noopener noreferrer" class="src-link">Documentation site: every visual checked against the code, strict mode</a></td>
+</tr>
+<tr>
+<td>2026-12-22 14:10:51</td>
+<td>site</td>
+<td><code>362212e</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_141051Z_site_362212e/RUN.md" rel="noopener noreferrer" class="src-link">Site: roadmap page from the plan files, goal totals removed, private name rule (36 tests) plus site checks</a></td>
+</tr>
+<tr>
+<td>2026-12-22 14:03:59</td>
+<td>docs</td>
+<td><code>785480e</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_140359Z_docs_785480e/RUN.md" rel="noopener noreferrer" class="src-link">Docs checks after the FocusQueue row correction and the licence decision (FQK)</a></td>
+</tr>
+<tr>
+<td>2026-12-22 13:30:45</td>
+<td>site</td>
+<td><code>92d0f97</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_133045Z_site_92d0f97/RUN.md" rel="noopener noreferrer" class="src-link">Visuals page rules: flow files checked against the code (13 tests) plus site checks</a></td>
+</tr>
+<tr>
+<td>2026-12-22 13:30:44</td>
+<td>ide-app</td>
+<td><code>8f42aef</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_133044Z_ide-app_8f42aef/RUN.md" rel="noopener noreferrer" class="src-link">Third PC pass fixes: window scrolling, dark scroll bars, unsent text and forks, repo_memory test</a></td>
+</tr>
+<tr>
+<td>2026-12-22 13:05:54</td>
+<td>site</td>
+<td><code>79ee0b3</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_130554Z_site_79ee0b3/RUN.md" rel="noopener noreferrer" class="src-link">Site and docs checks after the FocusQueue credits row fix and the FQK plan refresh</a></td>
+</tr>
+<tr>
+<td>2026-12-22 12:12:01</td>
+<td>tools-mender</td>
+<td><code>3f9d90a</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_121201Z_tools-mender_3f9d90a/RUN.md" rel="noopener noreferrer" class="src-link">Conflict mender fix: an old entry that only gained a blank line is edited, not removed (28 tests, marker check, replay o</a></td>
+</tr>
+<tr>
+<td>2026-12-22 12:09:25</td>
+<td>site</td>
+<td><code>9a20216</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_120925Z_site_9a20216/RUN.md" rel="noopener noreferrer" class="src-link">site-live workflow script tests and site checks</a></td>
+</tr>
+<tr>
+<td>2026-12-22 12:05:10</td>
+<td>docs</td>
+<td><code>d6e022a</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_120510Z_docs_d6e022a/RUN.md" rel="noopener noreferrer" class="src-link">Docs checks after merging main into the FocusQueue and Kairos-IDE plan branch (FQK)</a></td>
+</tr>
+<tr>
+<td>2026-12-22 11:57:40</td>
+<td>docs</td>
+<td><code>c926435</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_115740Z_docs_c926435/RUN.md" rel="noopener noreferrer" class="src-link">Docs checks after adding the FocusQueue and Kairos-IDE concepts plan (FQK)</a></td>
+</tr>
+<tr>
+<td>2026-12-22 11:50:10</td>
+<td>site</td>
+<td><code>74ec0ce</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_115010Z_site_74ec0ce/RUN.md" rel="noopener noreferrer" class="src-link">Site checks after merging main into the site branch</a></td>
+</tr>
+<tr>
+<td>2026-12-22 11:41:28</td>
+<td>tools-mender</td>
+<td><code>00bab48</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_114128Z_tools-mender_00bab48/RUN.md" rel="noopener noreferrer" class="src-link">Conflict mender: first real use, merging origin/main (3 new commits) into the branch that adds the mender</a></td>
+</tr>
+<tr>
+<td>2026-12-22 11:39:59</td>
+<td>tools-mender</td>
+<td><code>dbbf92f</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_113959Z_tools-mender_dbbf92f/RUN.md" rel="noopener noreferrer" class="src-link">Conflict mender: the new CI step (25 tests, then the marker check)</a></td>
+</tr>
+<tr>
+<td>2026-12-22 11:31:24</td>
+<td>ide-app</td>
+<td><code>9f08eb7</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_113124Z_ide-app_9f08eb7/RUN.md" rel="noopener noreferrer" class="src-link">Full ci.yml replay: worktree removal safety, long paths, empty-commit checkpoint, A2A panel width</a></td>
+</tr>
+<tr>
+<td>2026-12-22 11:11:45</td>
+<td>site</td>
+<td><code>1113f5b</code></td>
+<td>partial</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_111145Z_site_1113f5b/RUN.md" rel="noopener noreferrer" class="src-link">Audit of the 60 visuals on the site: all draw, 31 named source files do not exist</a></td>
+</tr>
+<tr>
+<td>2026-12-22 11:11:25</td>
+<td>site</td>
+<td><code>1113f5b</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_111125Z_site_1113f5b/RUN.md" rel="noopener noreferrer" class="src-link">Site checks after linking the NEXUS sites from one list</a></td>
+</tr>
+<tr>
+<td>2026-12-22 10:04:26</td>
+<td>ide-app</td>
+<td><code>c3bb91d</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_100426Z_ide-app_c3bb91d/RUN.md" rel="noopener noreferrer" class="src-link">Full ci.yml replay after the rebase onto repository memory (SHP-5): rewind and fork (SHP-9, IDE half)</a></td>
+</tr>
+<tr>
+<td>2026-12-22 10:00:56</td>
+<td>ide-app</td>
+<td><code>8fac7e8</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_100056Z_ide-app_8fac7e8/RUN.md" rel="noopener noreferrer" class="src-link">Full ci.yml replay: rewind and fork in Agent chat (SHP-9, IDE half)</a></td>
+</tr>
+<tr>
+<td>2026-12-22 09:59:36</td>
+<td>ide-app</td>
+<td><code>d59a3d8</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_095936Z_ide-app_d59a3d8/RUN.md" rel="noopener noreferrer" class="src-link">Full ci.yml replay: repository memory shared by all worktrees (SHP-5)</a></td>
+</tr>
+<tr>
+<td>2026-12-22 09:35:39</td>
+<td>ide-app</td>
+<td><code>5dfdf32</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_093539Z_ide-app_5dfdf32/RUN.md" rel="noopener noreferrer" class="src-link">Full ci.yml replay after the fix of one outdated test: checkpoint and lock table fixes</a></td>
+</tr>
+<tr>
+<td>2026-12-22 09:33:27</td>
+<td>ide-app</td>
+<td><code>eba6e6d</code></td>
+<td>fail</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_093327Z_ide-app_eba6e6d/RUN.md" rel="noopener noreferrer" class="src-link">Full ci.yml replay: checkpoint line-ending/long-path fix and cross-process lock table fix</a></td>
+</tr>
+<tr>
+<td>2026-12-22 09:16:27</td>
+<td>ide-app</td>
+<td><code>8badb87</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_091627Z_ide-app_8badb87/RUN.md" rel="noopener noreferrer" class="src-link">Full ci.yml replay: test rail (SHP-8), final tree</a></td>
+</tr>
+<tr>
+<td>2026-12-22 09:13:03</td>
+<td>ide-app</td>
+<td><code>6dddb3a</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_091303Z_ide-app_6dddb3a/RUN.md" rel="noopener noreferrer" class="src-link">Full ci.yml replay: test rail (SHP-8)</a></td>
+</tr>
+<tr>
+<td>2026-12-22 09:05:21</td>
+<td>ide-app</td>
+<td><code>bdfc937</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_090521Z_ide-app_bdfc937/RUN.md" rel="noopener noreferrer" class="src-link">Full ci.yml replay of the merged tree: agent worktrees and overlap reports (SHP-3, SHP-4)</a></td>
+</tr>
+<tr>
+<td>2026-12-22 09:00:52</td>
+<td>ide-app</td>
+<td><code>129e6c6</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_090052Z_ide-app_129e6c6/RUN.md" rel="noopener noreferrer" class="src-link">Full ci.yml replay: agent worktrees and overlap reports (SHP-3, SHP-4)</a></td>
+</tr>
+<tr>
+<td>2026-12-22 08:59:55</td>
+<td>ide-app</td>
+<td><code>2d05cb1</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_085955Z_ide-app_2d05cb1/RUN.md" rel="noopener noreferrer" class="src-link">Full ci.yml replay: checkpoints leave likely secrets out, restore keeps unsaved files, budget and folder-switch tests (S</a></td>
+</tr>
+<tr>
+<td>2026-12-22 08:16:25</td>
+<td>ide-app</td>
+<td><code>6031d87</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_081625Z_ide-app_6031d87/RUN.md" rel="noopener noreferrer" class="src-link">Webview job after the checkpoint label fix</a></td>
+</tr>
+<tr>
+<td>2026-12-22 08:08:37</td>
+<td>ide-app</td>
+<td><code>f10731d</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_080837Z_ide-app_f10731d/RUN.md" rel="noopener noreferrer" class="src-link">Full ci.yml replay of the merged tree: chat-agent path locks, automatic checkpoints, budget hook tests (SHP-1/2/14) with</a></td>
+</tr>
+<tr>
+<td>2026-12-22 08:06:24</td>
+<td>ide-app</td>
+<td><code>9dafff9</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_080624Z_ide-app_9dafff9/RUN.md" rel="noopener noreferrer" class="src-link">Full ci.yml replay after chat-agent path locks, automatic checkpoints and budget hook tests (SHP-1/2/14)</a></td>
+</tr>
+<tr>
+<td>2026-12-22 08:04:50</td>
+<td>community</td>
+<td><code>9d5970f</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_080450Z_community_9d5970f/RUN.md" rel="noopener noreferrer" class="src-link">CSH-23 publish after merging the SHP app views: ci.yml replay, real nexus-share and Go hub</a></td>
+</tr>
+<tr>
+<td>2026-12-22 08:00:46</td>
+<td>community</td>
+<td><code>62e10d9</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_080046Z_community_62e10d9/RUN.md" rel="noopener noreferrer" class="src-link">CSH-23 publish from the workspace: ci.yml replay, real nexus-share and real Go hub</a></td>
+</tr>
+<tr>
+<td>2026-12-22 07:38:33</td>
+<td>ide-app</td>
+<td><code>87f9284</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_073833Z_ide-app_87f9284/RUN.md" rel="noopener noreferrer" class="src-link">Full ci.yml replay after SHP-1/6/14 UI (path locks, review notes, task budget)</a></td>
+</tr>
+<tr>
+<td>2026-12-22 05:59:50</td>
+<td>community</td>
+<td><code>ab12117</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_055950Z_community_ab12117/RUN.md" rel="noopener noreferrer" class="src-link">CSH-23 Community hub view: ci.yml replay (core, shell, webview, UI smoke)</a></td>
+</tr>
+<tr>
+<td>2026-12-22 04:18:14</td>
+<td>ide-app</td>
+<td><code>3da371a</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_041814Z_ide-app_3da371a/RUN.md" rel="noopener noreferrer" class="src-link">Shell + webview CI replay after SHP-2 checkpoints UI</a></td>
+</tr>
+<tr>
+<td>2026-12-22 04:08:52</td>
+<td>ide-ci</td>
+<td><code>a18e3f7</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_040852Z_ide-ci_a18e3f7/RUN.md" rel="noopener noreferrer" class="src-link">Full CI replay for A2A-4a adopt-from-directory in the IDE</a></td>
+</tr>
+<tr>
+<td>2026-12-22 03:56:40</td>
+<td>ide-core</td>
+<td><code>83f4d17</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_035640Z_ide-core_83f4d17/RUN.md" rel="noopener noreferrer" class="src-link">Core CI replay after SHP-6 review notes and SHP-14 task budgets</a></td>
+</tr>
+<tr>
+<td>2026-12-21 10:00:02</td>
+<td>ide-core</td>
+<td><code>e87b7a9</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-21_100002Z_ide-core_e87b7a9/RUN.md" rel="noopener noreferrer" class="src-link">Core CI replay after agent path locks and turn checkpoints</a></td>
+</tr>
+<tr>
+<td>2026-12-21 04:20:43</td>
+<td>ide-supply-chain</td>
+<td><code>ec45035</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-21_042043Z_ide-supply-chain_ec45035/RUN.md" rel="noopener noreferrer" class="src-link">A2A-3 supply-chain job: npm audit gate + cargo audit 0.22.1 on both lock files</a></td>
+</tr>
+<tr>
+<td>2026-12-21 04:18:55</td>
+<td>ide-webview</td>
+<td><code>ec45035</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-21_041855Z_ide-webview_ec45035/RUN.md" rel="noopener noreferrer" class="src-link">A2A-3 webview: npm test, build, ui-smoke (Playwright 1.63.0)</a></td>
+</tr>
+<tr>
+<td>2026-12-21 04:18:54</td>
+<td>ide-shell</td>
+<td><code>ec45035</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-21_041854Z_ide-shell_ec45035/RUN.md" rel="noopener noreferrer" class="src-link">A2A-3 shell: fmt + clippy -D warnings (Tauri, WebKitGTK installed)</a></td>
+</tr>
+<tr>
+<td>2026-12-21 04:18:33</td>
+<td>ide-core</td>
+<td><code>ec45035</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-21_041833Z_ide-core_ec45035/RUN.md" rel="noopener noreferrer" class="src-link">A2A-3 core: fmt, clippy -D warnings, full cargo test (incl. 5 A2A tests)</a></td>
+</tr>
+<tr>
+<td>2026-12-20 16:30:05</td>
+<td>sbom-cli</td>
+<td><code>6735625</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-20_163005Z_sbom-cli_6735625/RUN.md" rel="noopener noreferrer" class="src-link">nexus-sbom CLI unit tests + end-to-end attest/verify smoke</a></td>
+</tr>
+<tr>
+<td>2026-12-20 16:12:15</td>
+<td>symbol-outline</td>
+<td><code>1cf2683</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-20_161215Z_symbol-outline_1cf2683/RUN.md" rel="noopener noreferrer" class="src-link">Lexical symbol outline (core::symbol_outline)</a></td>
+</tr>
+<tr>
+<td>2026-12-20 16:00:32</td>
+<td>sbom</td>
+<td><code>b8d309f</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-20_160032Z_sbom_b8d309f/RUN.md" rel="noopener noreferrer" class="src-link">SLSA provenance + CycloneDX SBOM (core::sbom)</a></td>
+</tr>
+<tr>
+<td>2026-12-20 15:48:05</td>
+<td>startup-integrity</td>
+<td><code>a08c8bd</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-20_154805Z_startup-integrity_a08c8bd/RUN.md" rel="noopener noreferrer" class="src-link">core startup_integrity: zero-trust startup integrity self-check (D08, audit #15)</a></td>
+</tr>
+<tr>
+<td>2026-12-20 15:40:04</td>
+<td>ext-lockfile</td>
+<td><code>04f7760</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-20_154004Z_ext-lockfile_04f7760/RUN.md" rel="noopener noreferrer" class="src-link">core extension_lockfile: reproducible extension lockfiles (D08, audit #19)</a></td>
+</tr>
+<tr>
+<td>2026-12-20 15:28:55</td>
+<td>command-risk</td>
+<td><code>2f6703f</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-20_152855Z_command-risk_2f6703f/RUN.md" rel="noopener noreferrer" class="src-link">core command_risk: per-command risk classification badges (D04, audit #11)</a></td>
+</tr>
+<tr>
+<td>2026-12-20 15:22:06</td>
+<td>exec-receipt</td>
+<td><code>17a5a63</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-20_152206Z_exec-receipt_17a5a63/RUN.md" rel="noopener noreferrer" class="src-link">core exec_receipt: signed execution receipt archival (D04, audit #10)</a></td>
+</tr>
+<tr>
+<td>2026-12-20 15:10:29</td>
+<td>mission-snapshot</td>
+<td><code>5b21c2d</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-20_151029Z_mission-snapshot_5b21c2d/RUN.md" rel="noopener noreferrer" class="src-link">mission snapshot rollback unit tests</a></td>
+</tr>
+<tr>
+<td>2026-12-20 14:54:34</td>
+<td>perhunk</td>
+<td><code>1318ca5</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-20_145434Z_perhunk_1318ca5/RUN.md" rel="noopener noreferrer" class="src-link">per-hunk accept &amp; undo-after-accept unit tests</a></td>
+</tr>
+<tr>
+<td>2026-12-20 14:44:04</td>
+<td>supply-chain</td>
+<td><code>44db512</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-20_144404Z_supply-chain_44db512/RUN.md" rel="noopener noreferrer" class="src-link">supply-chain &amp; CVE diff gate unit tests</a></td>
+</tr>
+<tr>
+<td>2026-12-20 14:34:11</td>
+<td>precommit</td>
+<td><code>61b5968</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-20_143411Z_precommit_61b5968/RUN.md" rel="noopener noreferrer" class="src-link">pre-commit secret &amp; private-key gate unit + e2e tests</a></td>
+</tr>
+<tr>
+<td>2026-12-20 14:05:10</td>
+<td>workspace-lock</td>
+<td><code>f86f049</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-20_140510Z_workspace-lock_f86f049/RUN.md" rel="noopener noreferrer" class="src-link">core workspace_lock unit tests (cross-window lease)</a></td>
+</tr>
+<tr>
+<td>2026-12-20 13:57:40</td>
+<td>file-index</td>
+<td><code>736bf45</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-20_135740Z_file-index_736bf45/RUN.md" rel="noopener noreferrer" class="src-link">core file_index unit tests (gitignore matcher + confined walk)</a></td>
+</tr>
+<tr>
+<td>2026-12-20 13:44:11</td>
+<td>secret-redactor</td>
+<td><code>b5bea4f</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-20_134411Z_secret-redactor_b5bea4f/RUN.md" rel="noopener noreferrer" class="src-link">core::secret_redactor + chats save-redaction tests (D05 transcript redactor)</a></td>
+</tr>
+<tr>
+<td>2026-12-20 13:31:25</td>
+<td>audit-chain</td>
+<td><code>3fa4324</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-20_133125Z_audit-chain_3fa4324/RUN.md" rel="noopener noreferrer" class="src-link">core::audit_chain unit tests (SHA-256 activity audit hash chain, D02)</a></td>
+</tr>
+<tr>
+<td>2026-12-19 13:25:12</td>
+<td>collab-security</td>
+<td><code>e0a40b7</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-19_132512Z_collab-security_e0a40b7/RUN.md" rel="noopener noreferrer" class="src-link">collab-room security fixes: core lib tests</a></td>
+</tr>
+<tr>
+<td>2026-12-12 15:03:46</td>
+<td>tsc-check</td>
+<td><code>4906953</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-12_150346Z_tsc-check_4906953/RUN.md" rel="noopener noreferrer" class="src-link">app tsc --noEmit</a></td>
+</tr>
+<tr>
+<td>2026-12-12 15:03:46</td>
+<td>app-unit</td>
+<td><code>4906953</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-12_150346Z_app-unit_4906953/RUN.md" rel="noopener noreferrer" class="src-link">app npm test</a></td>
+</tr>
+<tr>
+<td>2026-12-12 15:03:44</td>
+<td>tauri-unit</td>
+<td><code>4906953</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-12_150344Z_tauri-unit_4906953/RUN.md" rel="noopener noreferrer" class="src-link">cargo test of app/src-tauri command checks</a></td>
+</tr>
+<tr>
+<td>2026-12-12 15:03:42</td>
+<td>tauri-check</td>
+<td><code>4906953</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-12_150342Z_tauri-check_4906953/RUN.md" rel="noopener noreferrer" class="src-link">cargo check of app/src-tauri (GTK/WebKit installed)</a></td>
+</tr>
+<tr>
+<td>2026-12-12 15:03:29</td>
+<td>core</td>
+<td><code>4906953</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-12_150329Z_core_4906953/RUN.md" rel="noopener noreferrer" class="src-link">core cargo test after app commands</a></td>
+</tr>
+<tr>
+<td>2026-12-12 14:45:28</td>
+<td>tsc-check</td>
+<td><code>82ce609</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-12_144528Z_tsc-check_82ce609/RUN.md" rel="noopener noreferrer" class="src-link">app TypeScript check</a></td>
+</tr>
+<tr>
+<td>2026-12-12 14:45:27</td>
+<td>vscode-extension</td>
+<td><code>82ce609</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-12_144527Z_vscode-extension_82ce609/RUN.md" rel="noopener noreferrer" class="src-link">VS Code extension tests (PRC-F-14 audit)</a></td>
+</tr>
+<tr>
+<td>2026-12-12 14:45:27</td>
+<td>app-unit</td>
+<td><code>82ce609</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-12_144527Z_app-unit_82ce609/RUN.md" rel="noopener noreferrer" class="src-link">app unit tests and type check (audit F-12..F-14)</a></td>
+</tr>
+<tr>
+<td>2026-12-12 14:45:07</td>
+<td>core</td>
+<td><code>82ce609</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-12_144507Z_core_82ce609/RUN.md" rel="noopener noreferrer" class="src-link">core unit tests with codexbox, dev_orch, routing_pages (PRC-F-23..F-25)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 11:13:25</td>
+<td>ui-smoke</td>
+<td><code>6e09e26</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_111325Z_ui-smoke_6e09e26/RUN.md" rel="noopener noreferrer" class="src-link">UI smoke with This build box (I9)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 11:13:25</td>
+<td>tauri-check</td>
+<td><code>6e09e26</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_111325Z_tauri-check_6e09e26/RUN.md" rel="noopener noreferrer" class="src-link">Tauri shell builds with profile_get</a></td>
+</tr>
+<tr>
+<td>2026-12-08 11:13:11</td>
+<td>core</td>
+<td><code>6e09e26</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_111311Z_core_6e09e26/RUN.md" rel="noopener noreferrer" class="src-link">core tests with distribution profiles (I9)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 11:05:52</td>
+<td>vscode-extension</td>
+<td><code>7c5657f</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_110552Z_vscode-extension_7c5657f/RUN.md" rel="noopener noreferrer" class="src-link">Extension tests with served engine (HX-12)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 11:05:23</td>
+<td>ui-smoke</td>
+<td><code>7c5657f</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_110523Z_ui-smoke_7c5657f/RUN.md" rel="noopener noreferrer" class="src-link">UI smoke with served-engine label (HX-12)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 11:04:59</td>
+<td>core</td>
+<td><code>7c5657f</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_110459Z_core_7c5657f/RUN.md" rel="noopener noreferrer" class="src-link">core tests with served engine (HX-12)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 09:40:44</td>
+<td>ui-smoke</td>
+<td><code>7309812</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_094044Z_ui-smoke_7309812/RUN.md" rel="noopener noreferrer" class="src-link">UI smoke with NEXUS tools approval card (HX-17)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 09:40:42</td>
+<td>mcp-nx-real</td>
+<td><code>7309812</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_094042Z_mcp-nx-real_7309812/RUN.md" rel="noopener noreferrer" class="src-link">HX-17 list + agent execute against a real nexus-proxy (nexus-engine e79c9bb3)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 09:40:40</td>
+<td>tauri-check</td>
+<td><code>7309812</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_094040Z_tauri-check_7309812/RUN.md" rel="noopener noreferrer" class="src-link">Tauri shell cargo check after NEXUS tools wiring (HX-17)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 09:40:22</td>
+<td>core</td>
+<td><code>7309812</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_094022Z_core_7309812/RUN.md" rel="noopener noreferrer" class="src-link">core tests with NEXUS tools for the agent (HX-17 part 2)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 09:33:31</td>
+<td>ui-smoke</td>
+<td><code>5a1c336</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_093331Z_ui-smoke_5a1c336/RUN.md" rel="noopener noreferrer" class="src-link">UI smoke with the MCP tools panel (HX-17)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 09:33:30</td>
+<td>mcp-nx-real</td>
+<td><code>5a1c336</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_093330Z_mcp-nx-real_5a1c336/RUN.md" rel="noopener noreferrer" class="src-link">HX-17 MCP-NX tool list against a real nexus-proxy (nexus-engine e79c9bb3)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 09:33:08</td>
+<td>core</td>
+<td><code>5a1c336</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_093308Z_core_5a1c336/RUN.md" rel="noopener noreferrer" class="src-link">core tests with the MCP-NX tool list (HX-17)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 09:26:15</td>
+<td>vscode-extension-view</td>
+<td><code>f9e9394</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_092615Z_vscode-extension-view_f9e9394/RUN.md" rel="noopener noreferrer" class="src-link">Chat view webview smoke with the licence label (I8b)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 09:26:14</td>
+<td>vscode-extension</td>
+<td><code>f9e9394</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_092614Z_vscode-extension_f9e9394/RUN.md" rel="noopener noreferrer" class="src-link">Extension unit tests after licence receipts (I8b)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 09:24:23</td>
+<td>ui-smoke</td>
+<td><code>cded9fb</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_092423Z_ui-smoke_cded9fb/RUN.md" rel="noopener noreferrer" class="src-link">UI smoke after agent-turn licence receipts (I8b), rebuilt dist</a></td>
+</tr>
+<tr>
+<td>2026-12-08 09:23:29</td>
+<td>ui-smoke</td>
+<td><code>cded9fb</code></td>
+<td>fail</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_092329Z_ui-smoke_cded9fb/RUN.md" rel="noopener noreferrer" class="src-link">UI smoke after agent-turn licence receipts (I8b)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 09:23:09</td>
+<td>core</td>
+<td><code>cded9fb</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_092309Z_core_cded9fb/RUN.md" rel="noopener noreferrer" class="src-link">core tests after turn-level licence receipts (I8b)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 09:20:43</td>
+<td>security-audit</td>
+<td><code>0c6ad12</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_092043Z_security-audit_0c6ad12/RUN.md" rel="noopener noreferrer" class="src-link">HX-18 batch dependency audit refresh (core, Tauri shell, webview, extension)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 08:56:47</td>
+<td>nexus-fit</td>
+<td><code>cacc3a1</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_085647Z_nexus-fit_cacc3a1/RUN.md" rel="noopener noreferrer" class="src-link">IDE fit display against a real nexus-runtime (cfc4d35e)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 08:52:01</td>
+<td>ui-smoke</td>
+<td><code>5b7ef6d</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_085201Z_ui-smoke_5b7ef6d/RUN.md" rel="noopener noreferrer" class="src-link">UI smoke incl. HX-13 fit verdict</a></td>
+</tr>
+<tr>
+<td>2026-12-08 08:51:43</td>
+<td>context-ring</td>
+<td><code>5b7ef6d</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_085143Z_context-ring_5b7ef6d/RUN.md" rel="noopener noreferrer" class="src-link">core lib tests incl. NEXUS fit parser + client (HX-13)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 08:21:36</td>
+<td>ui-smoke</td>
+<td><code>cb21eb9</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_082136Z_ui-smoke_cb21eb9/RUN.md" rel="noopener noreferrer" class="src-link">UI smoke incl. HX-9 Allowed model licences</a></td>
+</tr>
+<tr>
+<td>2026-12-08 08:21:30</td>
+<td>licence-gateway</td>
+<td><code>cb21eb9</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_082130Z_licence-gateway_cb21eb9/RUN.md" rel="noopener noreferrer" class="src-link">project licence view against a real P2P-AI gateway (58df9f76)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 08:21:29</td>
+<td>vscode-extension</td>
+<td><code>cb21eb9</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_082129Z_vscode-extension_cb21eb9/RUN.md" rel="noopener noreferrer" class="src-link">VS Code extension tests incl. licence_unresolved vector</a></td>
+</tr>
+<tr>
+<td>2026-12-08 08:21:18</td>
+<td>licence</td>
+<td><code>cb21eb9</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_082118Z_licence_cb21eb9/RUN.md" rel="noopener noreferrer" class="src-link">core lib tests incl. project licence view (HX-9)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 08:02:38</td>
+<td>security-sca</td>
+<td><code>3a0229b</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_080238Z_security-sca_3a0229b/RUN.md" rel="noopener noreferrer" class="src-link">cargo audit core + Tauri after adding ring as a direct dep</a></td>
+</tr>
+<tr>
+<td>2026-12-08 08:02:10</td>
+<td>ui-smoke</td>
+<td><code>3a0229b</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_080210Z_ui-smoke_3a0229b/RUN.md" rel="noopener noreferrer" class="src-link">UI smoke incl. HX-16 share codes</a></td>
+</tr>
+<tr>
+<td>2026-12-08 08:02:05</td>
+<td>settings-share-relay</td>
+<td><code>3a0229b</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_080205Z_settings-share-relay_3a0229b/RUN.md" rel="noopener noreferrer" class="src-link">IDE share codes through a real P2P-AI gateway relay (open + off)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 08:02:05</td>
+<td>settings-envelope-xcheck</td>
+<td><code>3a0229b</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_080205Z_settings-envelope-xcheck_3a0229b/RUN.md" rel="noopener noreferrer" class="src-link">independent Python check of the share envelope (HX-16)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 08:01:53</td>
+<td>settings-share</td>
+<td><code>3a0229b</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_080153Z_settings-share_3a0229b/RUN.md" rel="noopener noreferrer" class="src-link">core lib tests incl. settings_share + relay client (HX-16)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 07:55:45</td>
+<td>ui-smoke</td>
+<td><code>92179f9</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_075545Z_ui-smoke_92179f9/RUN.md" rel="noopener noreferrer" class="src-link">UI smoke incl. HX-16 Move settings</a></td>
+</tr>
+<tr>
+<td>2026-12-08 07:55:29</td>
+<td>settings-io</td>
+<td><code>92179f9</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_075529Z_settings-io_92179f9/RUN.md" rel="noopener noreferrer" class="src-link">core lib tests incl. settings_io (HX-16)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 07:51:41</td>
+<td>ui-smoke</td>
+<td><code>f510371</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_075141Z_ui-smoke_f510371/RUN.md" rel="noopener noreferrer" class="src-link">UI smoke incl. HX-19 Explain this folder</a></td>
+</tr>
+<tr>
+<td>2026-12-08 07:51:25</td>
+<td>folder-explain</td>
+<td><code>f510371</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_075125Z_folder-explain_f510371/RUN.md" rel="noopener noreferrer" class="src-link">core lib tests incl. folder_explain (HX-19)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 07:47:41</td>
+<td>ui-smoke</td>
+<td><code>3c76ad8</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_074741Z_ui-smoke_3c76ad8/RUN.md" rel="noopener noreferrer" class="src-link">UI smoke incl. HX-13 context ring</a></td>
+</tr>
+<tr>
+<td>2026-12-08 07:47:25</td>
+<td>context-ring</td>
+<td><code>3c76ad8</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_074725Z_context-ring_3c76ad8/RUN.md" rel="noopener noreferrer" class="src-link">core lib tests incl. context window parser (HX-13)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 07:43:32</td>
+<td>ui-smoke</td>
+<td><code>81a0456</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_074332Z_ui-smoke_81a0456/RUN.md" rel="noopener noreferrer" class="src-link">UI smoke incl. HX-14/15 panel</a></td>
+</tr>
+<tr>
+<td>2026-12-08 07:43:21</td>
+<td>nexus-node</td>
+<td><code>81a0456</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_074321Z_nexus-node_81a0456/RUN.md" rel="noopener noreferrer" class="src-link">core lib tests incl. nexus_node (HX-14/15)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 07:38:45</td>
+<td>ui-smoke</td>
+<td><code>61ec8bf</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_073845Z_ui-smoke_61ec8bf/RUN.md" rel="noopener noreferrer" class="src-link">UI smoke incl. credits ledger (HX-11)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 07:38:45</td>
+<td>ade-board</td>
+<td><code>61ec8bf</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_073845Z_ade-board_61ec8bf/RUN.md" rel="noopener noreferrer" class="src-link">ADE board incl. credits ledger (HX-11)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 07:34:58</td>
+<td>security-sca</td>
+<td><code>b0393a1</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_073458Z_security-sca_b0393a1/RUN.md" rel="noopener noreferrer" class="src-link">cargo audit Tauri shell after serde_json 1.0.157 and pin-project-lite 0.2.19</a></td>
+</tr>
+<tr>
+<td>2026-12-08 07:34:57</td>
+<td>security-sca</td>
+<td><code>b0393a1</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_073457Z_security-sca_b0393a1/RUN.md" rel="noopener noreferrer" class="src-link">cargo audit core after serde_json 1.0.157</a></td>
+</tr>
+<tr>
+<td>2026-12-08 07:30:07</td>
+<td>openvsx-live</td>
+<td><code>a055104</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_073007Z_openvsx-live_a055104/RUN.md" rel="noopener noreferrer" class="src-link">Live Open VSX API check: browse params and detail fields used by HX-5/HX-7</a></td>
+</tr>
+<tr>
+<td>2026-12-08 07:29:39</td>
+<td>ui-smoke</td>
+<td><code>a055104</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_072939Z_ui-smoke_a055104/RUN.md" rel="noopener noreferrer" class="src-link">UI smoke incl. browse, suggestions, install from file (HX-7, HX-8)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 07:29:24</td>
+<td>core</td>
+<td><code>a055104</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_072924Z_core_a055104/RUN.md" rel="noopener noreferrer" class="src-link">Core tests incl. Open VSX browse and local .vsix install (HX-7, HX-8)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 07:24:49</td>
+<td>ui-smoke</td>
+<td><code>523ae45</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_072449Z_ui-smoke_523ae45/RUN.md" rel="noopener noreferrer" class="src-link">UI smoke incl. Agent workspace check run (HX-10)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 07:24:48</td>
+<td>ade-board</td>
+<td><code>523ae45</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_072448Z_ade-board_523ae45/RUN.md" rel="noopener noreferrer" class="src-link">ADE board incl. stale-digest record refusal (HX-10)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 07:22:31</td>
+<td>ui-smoke</td>
+<td><code>79f804a</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_072231Z_ui-smoke_79f804a/RUN.md" rel="noopener noreferrer" class="src-link">UI smoke incl. Develop export (I8e)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 07:22:31</td>
+<td>ade-board</td>
+<td><code>79f804a</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_072231Z_ade-board_79f804a/RUN.md" rel="noopener noreferrer" class="src-link">ADE board incl. Develop export (I8e)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 07:19:23</td>
+<td>ui-smoke</td>
+<td><code>42eec38</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_071923Z_ui-smoke_42eec38/RUN.md" rel="noopener noreferrer" class="src-link">UI smoke incl. served-model licence label (I8b)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 07:19:22</td>
+<td>vscode-extension</td>
+<td><code>42eec38</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_071922Z_vscode-extension_42eec38/RUN.md" rel="noopener noreferrer" class="src-link">VS Code extension unit tests incl. shared licence vectors (I8b)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 07:19:08</td>
+<td>core</td>
+<td><code>42eec38</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_071908Z_core_42eec38/RUN.md" rel="noopener noreferrer" class="src-link">Core full test suite incl. licence refusals/receipts (I8b)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 07:13:51</td>
+<td>ui-smoke</td>
+<td><code>ea1b5fb</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_071351Z_ui-smoke_ea1b5fb/RUN.md" rel="noopener noreferrer" class="src-link">UI smoke incl. Agent workspace and extension detail (HX-3/4/6)</a></td>
+</tr>
+<tr>
+<td>2026-12-08 07:13:51</td>
+<td>ade-board</td>
+<td><code>ea1b5fb</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_071351Z_ade-board_ea1b5fb/RUN.md" rel="noopener noreferrer" class="src-link">ADE board, reply blocks, extension detail: core unit tests</a></td>
+</tr>
+<tr>
+<td>2026-12-08 06:12:02</td>
+<td>ade-board</td>
+<td><code>c5f8218</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_061202Z_ade-board_c5f8218/RUN.md" rel="noopener noreferrer" class="src-link">ADE board and Open VSX detail unit tests</a></td>
+</tr>
+<tr>
+<td>2026-12-07 04:37:53</td>
+<td>project-memory</td>
+<td><code>ec400da</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-07_043753Z_project-memory_ec400da/RUN.md" rel="noopener noreferrer" class="src-link">Project memory snapshot: sync tool security tests, check, gitleaks</a></td>
+</tr>
+<tr>
+<td>2026-12-05 15:18:46</td>
+<td>vscode-ext</td>
+<td><code>7b6b144</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-05_151846Z_vscode-ext_7b6b144/RUN.md" rel="noopener noreferrer" class="src-link">VS Code extension tests and build (I8c/I8d shared vectors)</a></td>
+</tr>
+<tr>
+<td>2026-12-05 15:18:35</td>
+<td>webview</td>
+<td><code>7b6b144</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-05_151835Z_webview_7b6b144/RUN.md" rel="noopener noreferrer" class="src-link">IDE app: type check, tests, build, Tauri shell check (I8c/I8d UI)</a></td>
+</tr>
+<tr>
+<td>2026-12-05 15:18:11</td>
+<td>core</td>
+<td><code>7b6b144</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-05_151811Z_core_7b6b144/RUN.md" rel="noopener noreferrer" class="src-link">IDE core tests incl. long_run (I8c tool lane, I8d run view)</a></td>
+</tr>
+<tr>
+<td>2026-12-05 15:01:15</td>
+<td>vscode-ext</td>
+<td><code>0efd22b</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-05_150115Z_vscode-ext_0efd22b/RUN.md" rel="noopener noreferrer" class="src-link">I8a routing: VS Code extension tests and build</a></td>
+</tr>
+<tr>
+<td>2026-12-05 15:01:08</td>
+<td>webview</td>
+<td><code>0efd22b</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-05_150108Z_webview_0efd22b/RUN.md" rel="noopener noreferrer" class="src-link">I8a routing: app type check, tests, build, Tauri shell build</a></td>
+</tr>
+<tr>
+<td>2026-12-05 15:00:48</td>
+<td>core</td>
+<td><code>0efd22b</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-05_150048Z_core_0efd22b/RUN.md" rel="noopener noreferrer" class="src-link">I8a routing: core tests (cargo test)</a></td>
+</tr>
+<tr>
+<td>2026-12-05 14:49:30</td>
+<td>roadmap</td>
+<td><code>0802254</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-05_144930Z_roadmap_0802254/RUN.md" rel="noopener noreferrer" class="src-link">Universal roadmap census tests</a></td>
+</tr>
+<tr>
+<td>2026-12-05 14:40:08</td>
+<td>security-scan</td>
+<td><code>69b1cb7</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-05_144008Z_security-scan_69b1cb7/RUN.md" rel="noopener noreferrer" class="src-link">Dependency, secret and hidden-character scan (security audit 2026-12-05)</a></td>
+</tr>
+<tr>
+<td>2026-12-05 14:39:46</td>
+<td>security-audit</td>
+<td><code>69b1cb7</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-05_143946Z_security-audit_69b1cb7/RUN.md" rel="noopener noreferrer" class="src-link">IDE app after the dompurify 3.5.1 bump (AUD-IDE-01)</a></td>
+</tr>
+<tr>
+<td>2026-12-01 07:06:35</td>
+<td>discovery</td>
+<td><code>119516b</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-01_070635Z_discovery_119516b/RUN.md" rel="noopener noreferrer" class="src-link">IDE discovery parser after P2P-AI ADR-039 M0 advert fields</a></td>
+</tr>
+<tr>
+<td>2026-12-01 06:33:54</td>
+<td>security-scan</td>
+<td><code>d1c9e43</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-01_063354Z_security-scan_d1c9e43/RUN.md" rel="noopener noreferrer" class="src-link">cargo audit of both lockfiles after RUSTSEC-2026-0620 fix</a></td>
+</tr>
+<tr>
+<td>2026-12-01 06:33:34</td>
+<td>core</td>
+<td><code>d1c9e43</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-01_063334Z_core_d1c9e43/RUN.md" rel="noopener noreferrer" class="src-link">Core tests + clippy after ed25519-dalek 3.0.0</a></td>
+</tr>
+<tr>
+<td>2026-12-01 05:32:31</td>
+<td>webview</td>
+<td><code>0bd17f0</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-01_053231Z_webview_0bd17f0/RUN.md" rel="noopener noreferrer" class="src-link">Webview type check and unit tests (PublicGateway fields)</a></td>
+</tr>
+<tr>
+<td>2026-12-01 05:32:19</td>
+<td>core</td>
+<td><code>0bd17f0</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-01_053219Z_core_0bd17f0/RUN.md" rel="noopener noreferrer" class="src-link">Core tests + clippy with offers/tls_pin_sha256 advert fields</a></td>
+</tr>
+<tr>
+<td>2026-11-23 15:01:16</td>
+<td>supply-chain</td>
+<td><code>f6a0000</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_150116Z_supply-chain_f6a0000/RUN.md" rel="noopener noreferrer" class="src-link">cargo audit of both IDE lockfiles after the cookie bump</a></td>
+</tr>
+<tr>
+<td>2026-11-23 13:48:03</td>
+<td>ui-click</td>
+<td><code>6f439af</code></td>
+<td>fail</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_134803Z_ui-click_6f439af/RUN.md" rel="noopener noreferrer" class="src-link">IDE main (6f439af) fresh clone: chat with a text-written tool call</a></td>
+</tr>
+<tr>
+<td>2026-11-23 13:41:00</td>
+<td>ide-pr30</td>
+<td><code>f4bfbc6</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_134100Z_ide-pr30_f4bfbc6/RUN.md" rel="noopener noreferrer" class="src-link">IDE PR #30 at f4bfbc6 on the PC: core, check, UI smoke, chat recheck of the JSON retract</a></td>
+</tr>
+<tr>
+<td>2026-11-23 12:54:01</td>
+<td>ide-pr30</td>
+<td><code>350aa68</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_125401Z_ide-pr30_350aa68/RUN.md" rel="noopener noreferrer" class="src-link">IDE PR #30 on the PC: core tests, shell check, app tests, UI smoke, release recheck</a></td>
+</tr>
+<tr>
+<td>2026-11-23 12:54:00</td>
+<td>ide-pr30</td>
+<td><code>350aa68</code></td>
+<td>invalid</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_125400Z_ide-pr30_350aa68/RUN.md" rel="noopener noreferrer" class="src-link">INVALID (Recorded from Windows files with CRLF line endings; .gitattributes (HistoryTest/** eol=lf) rewrote them on commit, so the manifest SHA-256 no longer match. The same evidence is re-recorded wi</a></td>
+</tr>
+<tr>
+<td>2026-11-23 12:36:56</td>
+<td>ui-click</td>
+<td><code>ec50694</code></td>
+<td>partial</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_123656Z_ui-click_ec50694/RUN.md" rel="noopener noreferrer" class="src-link">IDE desktop click-through on latest main (run 2, fresh clone)</a></td>
+</tr>
+<tr>
+<td>2026-11-23 12:36:55</td>
+<td>ui-click</td>
+<td><code>ec50694</code></td>
+<td>invalid</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_123655Z_ui-click_ec50694/RUN.md" rel="noopener noreferrer" class="src-link">INVALID (Recorded from Windows files with CRLF line endings; .gitattributes (HistoryTest/** eol=lf) rewrote them on commit, so the manifest SHA-256 no longer match. The same evidence is re-recorded wi</a></td>
+</tr>
+<tr>
+<td>2026-11-23 12:23:01</td>
+<td>ui-click</td>
+<td><code>dc07c54</code></td>
+<td>partial</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_122301Z_ui-click_dc07c54/RUN.md" rel="noopener noreferrer" class="src-link">IDE desktop click-through on main (run 1)</a></td>
+</tr>
+<tr>
+<td>2026-11-23 12:23:00</td>
+<td>ui-click</td>
+<td><code>dc07c54</code></td>
+<td>invalid</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_122300Z_ui-click_dc07c54/RUN.md" rel="noopener noreferrer" class="src-link">INVALID (Recorded from Windows files with CRLF line endings; .gitattributes (HistoryTest/** eol=lf) rewrote them on commit, so the manifest SHA-256 no longer match. The same evidence is re-recorded wi</a></td>
+</tr>
+<tr>
+<td>2026-11-23 11:44:28</td>
+<td>vscode-ext-audit</td>
+<td><code>dc07c54</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_114428Z_vscode-ext-audit_dc07c54/RUN.md" rel="noopener noreferrer" class="src-link">Supply-chain npm audit gate on vscode-extension</a></td>
+</tr>
+<tr>
+<td>2026-11-23 11:44:26</td>
+<td>security-scan</td>
+<td><code>dc07c54</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_114426Z_security-scan_dc07c54/RUN.md" rel="noopener noreferrer" class="src-link">Supply-chain npm audit gate on app and vscode-extension</a></td>
+</tr>
+<tr>
+<td>2026-11-23 11:44:25</td>
+<td>app-unit</td>
+<td><code>dc07c54</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_114425Z_app-unit_dc07c54/RUN.md" rel="noopener noreferrer" class="src-link">App unit tests and Vite webview build</a></td>
+</tr>
+<tr>
+<td>2026-11-23 11:43:56</td>
+<td>vscode-ext-unit</td>
+<td><code>dc07c54</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_114356Z_vscode-ext-unit_dc07c54/RUN.md" rel="noopener noreferrer" class="src-link">VS Code extension unit tests incl. NEXUS Engine discovery and keyless client</a></td>
+</tr>
+<tr>
+<td>2026-11-23 11:43:53</td>
+<td>shell</td>
+<td><code>dc07c54</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_114353Z_shell_dc07c54/RUN.md" rel="noopener noreferrer" class="src-link">Tauri shell clippy incl. nexus_status and nexus_connect commands</a></td>
+</tr>
+<tr>
+<td>2026-11-23 11:43:48</td>
+<td>live-nexus</td>
+<td><code>dc07c54</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_114348Z_live-nexus_dc07c54/RUN.md" rel="noopener noreferrer" class="src-link">Live NEXUS Engine E2E against real nexus-proxy and nexus-runtime</a></td>
+</tr>
+<tr>
+<td>2026-11-23 11:43:45</td>
+<td>core</td>
+<td><code>dc07c54</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_114345Z_core_dc07c54/RUN.md" rel="noopener noreferrer" class="src-link">Core tests incl. NEXUS Engine module, keyless Client, and Kind::Nexus</a></td>
+</tr>
+<tr>
+<td>2026-11-23 11:42:50</td>
+<td>ui</td>
+<td><code>dc07c54</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_114250Z_ui_dc07c54/RUN.md" rel="noopener noreferrer" class="src-link">UI smoke incl. NEXUS Engine and account-linked Chat/Missions</a></td>
+</tr>
+<tr>
+<td>2026-11-23 04:24:14</td>
+<td>ide-core</td>
+<td><code>f256ea5</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_042414Z_ide-core_f256ea5/RUN.md" rel="noopener noreferrer" class="src-link">PC IDE core checks for agent commits, run 3: pass (fmt, clippy, 122 tests)</a></td>
+</tr>
+<tr>
+<td>2026-11-23 04:23:44</td>
+<td>ide-core</td>
+<td><code>5d10b7b</code></td>
+<td>fail</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_042344Z_ide-core_5d10b7b/RUN.md" rel="noopener noreferrer" class="src-link">PC IDE checks for agent commits, run 2: 1 core failure (test hook ran in the test's own setup)</a></td>
+</tr>
+<tr>
+<td>2026-11-23 04:23:44</td>
+<td>ide-core</td>
+<td><code>4bc367d</code></td>
+<td>fail</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_042344Z_ide-core_4bc367d/RUN.md" rel="noopener noreferrer" class="src-link">PC IDE checks for agent commits, run 1: 1 core failure (Windows line endings in the test)</a></td>
+</tr>
+<tr>
+<td>2026-11-23 04:07:11</td>
+<td>ide-core</td>
+<td><code>d834367</code></td>
+<td>fail</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_040711Z_ide-core_d834367/RUN.md" rel="noopener noreferrer" class="src-link">IDE core scm tests for agent checkpoints (cloud, first try: 2 failures)</a></td>
+</tr>
+<tr>
+<td>2026-11-23 03:58:00</td>
+<td>vscode-ext-unit</td>
+<td><code>9243fa4</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_035800Z_vscode-ext-unit_9243fa4/RUN.md" rel="noopener noreferrer" class="src-link">VS Code extension unit tests with P2P-AI account sign-in (A3)</a></td>
+</tr>
+<tr>
+<td>2026-11-23 03:57:59</td>
+<td>vscode-ext-check</td>
+<td><code>9243fa4</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_035759Z_vscode-ext-check_9243fa4/RUN.md" rel="noopener noreferrer" class="src-link">VS Code extension type check with P2P-AI account sign-in (A3)</a></td>
+</tr>
+<tr>
+<td>2026-11-23 03:56:28</td>
+<td>vscode-ext-unit</td>
+<td><code>9243fa4</code></td>
+<td>invalid</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_035628Z_vscode-ext-unit_9243fa4/RUN.md" rel="noopener noreferrer" class="src-link">INVALID (The test result itself is correct, but the manifest chain link is wrong: this clone had core.autocrlf=true, so the previous run's manifest was hashed as its CRLF working copy (c91e8cdc...) in</a></td>
+</tr>
+<tr>
+<td>2026-11-23 03:56:21</td>
+<td>vscode-ext-check</td>
+<td><code>9243fa4</code></td>
+<td>invalid</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_035621Z_vscode-ext-check_9243fa4/RUN.md" rel="noopener noreferrer" class="src-link">INVALID (The test result itself is correct, but the manifest chain link is wrong: this clone had core.autocrlf=true, so the previous run's manifest was hashed as its CRLF working copy (c91e8cdc...) in</a></td>
+</tr>
+<tr>
+<td>2026-11-23 03:28:14</td>
+<td>security-scan</td>
+<td><code>ffb62c3</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_032814Z_security-scan_ffb62c3/RUN.md" rel="noopener noreferrer" class="src-link">Accounts (A3) security scan: RustSec, npm audit, token grep</a></td>
+</tr>
+<tr>
+<td>2026-11-23 03:19:03</td>
+<td>live-accounts</td>
+<td><code>ffb62c3</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_031903Z_live-accounts_ffb62c3/RUN.md" rel="noopener noreferrer" class="src-link">Account sign-in end to end: real p2p-accounts + Go gateway + Chromium</a></td>
+</tr>
+<tr>
+<td>2026-11-23 03:18:39</td>
+<td>ui</td>
+<td><code>ffb62c3</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_031839Z_ui_ffb62c3/RUN.md" rel="noopener noreferrer" class="src-link">UI smoke incl. P2P-AI accounts panel</a></td>
+</tr>
+<tr>
+<td>2026-11-23 03:18:26</td>
+<td>core</td>
+<td><code>ffb62c3</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_031826Z_core_ffb62c3/RUN.md" rel="noopener noreferrer" class="src-link">IDE core tests with the accounts module</a></td>
+</tr>
+<tr>
+<td>2026-11-22 20:06:19</td>
+<td>desktop-node-ext-electron</td>
+<td><code>cc16e75</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_200619Z_desktop-node-ext-electron_cc16e75/RUN.md" rel="noopener noreferrer" class="src-link">I6d Electron compatibility host in the Windows desktop app</a></td>
+</tr>
+<tr>
+<td>2026-11-22 12:19:51</td>
+<td>core</td>
+<td><code>cf2e079</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_121951Z_core_cf2e079/RUN.md" rel="noopener noreferrer" class="src-link">Core tests after the Windows temp-folder fix in agent_vectors.rs</a></td>
+</tr>
+<tr>
+<td>2026-11-22 12:17:45</td>
+<td>security-scan</td>
+<td><code>882c782</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_121745Z_security-scan_882c782/RUN.md" rel="noopener noreferrer" class="src-link">Phase I6d static checks after regenerating the notices</a></td>
+</tr>
+<tr>
+<td>2026-11-22 12:16:53</td>
+<td>security-scan</td>
+<td><code>01bc30e</code></td>
+<td>fail</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_121653Z_security-scan_01bc30e/RUN.md" rel="noopener noreferrer" class="src-link">Phase I6d static checks: tsc, rustfmt, clippy, cargo audit, npm audit gate, licence notices</a></td>
+</tr>
+<tr>
+<td>2026-11-22 12:16:24</td>
+<td>node-host-electron</td>
+<td><code>01bc30e</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_121624Z_node-host-electron_01bc30e/RUN.md" rel="noopener noreferrer" class="src-link">Phase I6d control: the same extension fails on the plain Node host (expected)</a></td>
+</tr>
+<tr>
+<td>2026-11-22 12:15:49</td>
+<td>node-host-electron</td>
+<td><code>01bc30e</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_121549Z_node-host-electron_01bc30e/RUN.md" rel="noopener noreferrer" class="src-link">Phase I6d: real server under Electron 43.8.3 runs an extension with an Electron-only native module</a></td>
+</tr>
+<tr>
+<td>2026-11-22 12:15:22</td>
+<td>ui</td>
+<td><code>01bc30e</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_121522Z_ui_01bc30e/RUN.md" rel="noopener noreferrer" class="src-link">Phase I6d: UI smoke test with the Electron compatibility switch</a></td>
+</tr>
+<tr>
+<td>2026-11-22 12:15:08</td>
+<td>electron-pin</td>
+<td><code>01bc30e</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_121508Z_electron-pin_01bc30e/RUN.md" rel="noopener noreferrer" class="src-link">Phase I6d: Electron 43.8.3 pins equal our own downloads and Electron's SHASUMS256.txt</a></td>
+</tr>
+<tr>
+<td>2026-11-22 12:15:08</td>
+<td>core</td>
+<td><code>01bc30e</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_121508Z_core_01bc30e/RUN.md" rel="noopener noreferrer" class="src-link">Phase I6d core: unit tests with the Electron compatibility host</a></td>
+</tr>
+<tr>
+<td>2026-11-22 12:11:12</td>
+<td>core</td>
+<td><code>cf2e079</code></td>
+<td>fail</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_121112Z_core_cf2e079/RUN.md" rel="noopener noreferrer" class="src-link">PC local CI core check on PR 24: 3 agent vector tests fail on Windows</a></td>
+</tr>
+<tr>
+<td>2026-11-22 11:57:18</td>
+<td>vscode-ext-package</td>
+<td><code>0c3ceb5</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_115718Z_vscode-ext-package_0c3ceb5/RUN.md" rel="noopener noreferrer" class="src-link">Extension .vsix package 0.3.0 (X3)</a></td>
+</tr>
+<tr>
+<td>2026-11-22 11:57:18</td>
+<td>vscode-ext-audit</td>
+<td><code>0c3ceb5</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_115718Z_vscode-ext-audit_0c3ceb5/RUN.md" rel="noopener noreferrer" class="src-link">npm audit of the extension (X3)</a></td>
+</tr>
+<tr>
+<td>2026-11-22 11:57:15</td>
+<td>vscode-ext-integration</td>
+<td><code>0c3ceb5</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_115715Z_vscode-ext-integration_0c3ceb5/RUN.md" rel="noopener noreferrer" class="src-link">Extension in VS Code 1.95.0 with missions (X3)</a></td>
+</tr>
+<tr>
+<td>2026-11-22 11:56:17</td>
+<td>vscode-ext-unit</td>
+<td><code>0c3ceb5</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_115617Z_vscode-ext-unit_0c3ceb5/RUN.md" rel="noopener noreferrer" class="src-link">Extension unit tests with the state file (X3)</a></td>
+</tr>
+<tr>
+<td>2026-11-22 11:56:17</td>
+<td>vscode-ext-integration</td>
+<td><code>0c3ceb5</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_115617Z_vscode-ext-integration_0c3ceb5/RUN.md" rel="noopener noreferrer" class="src-link">Extension in real VS Code (stable) x10 with missions (X3)</a></td>
+</tr>
+<tr>
+<td>2026-11-22 11:45:06</td>
+<td>vscode-ext-package</td>
+<td><code>ae1f4aa</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_114506Z_vscode-ext-package_ae1f4aa/RUN.md" rel="noopener noreferrer" class="src-link">Extension .vsix package 0.3.0 (X3)</a></td>
+</tr>
+<tr>
+<td>2026-11-22 11:45:06</td>
+<td>vscode-ext-audit</td>
+<td><code>ae1f4aa</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_114506Z_vscode-ext-audit_ae1f4aa/RUN.md" rel="noopener noreferrer" class="src-link">npm audit of the extension (X3)</a></td>
+</tr>
+<tr>
+<td>2026-11-22 11:45:05</td>
+<td>vscode-ext-ui</td>
+<td><code>ae1f4aa</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_114505Z_vscode-ext-ui_ae1f4aa/RUN.md" rel="noopener noreferrer" class="src-link">Missions view webview (X3)</a></td>
+</tr>
+<tr>
+<td>2026-11-22 11:45:02</td>
+<td>vscode-ext-integration</td>
+<td><code>ae1f4aa</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_114502Z_vscode-ext-integration_ae1f4aa/RUN.md" rel="noopener noreferrer" class="src-link">Extension in VS Code 1.95.0 with missions (X3)</a></td>
+</tr>
+<tr>
+<td>2026-11-22 11:44:56</td>
+<td>vscode-ext-unit</td>
+<td><code>ae1f4aa</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_114456Z_vscode-ext-unit_ae1f4aa/RUN.md" rel="noopener noreferrer" class="src-link">Extension unit tests with missions (X3)</a></td>
+</tr>
+<tr>
+<td>2026-11-22 11:44:56</td>
+<td>vscode-ext-integration</td>
+<td><code>ae1f4aa</code></td>
+<td>fail</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_114456Z_vscode-ext-integration_ae1f4aa/RUN.md" rel="noopener noreferrer" class="src-link">Extension in real VS Code (stable) with missions (X3)</a></td>
+</tr>
+<tr>
+<td>2026-11-22 11:44:42</td>
+<td>core</td>
+<td><code>ae1f4aa</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_114442Z_core_ae1f4aa/RUN.md" rel="noopener noreferrer" class="src-link">Core tests with the shared mission cases (X3)</a></td>
+</tr>
+<tr>
+<td>2026-11-22 11:34:29</td>
+<td>vscode-ext-ui</td>
+<td><code>739ab5c</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_113429Z_vscode-ext-ui_739ab5c/RUN.md" rel="noopener noreferrer" class="src-link">Chat view webview with tool steps and change list (X2)</a></td>
+</tr>
+<tr>
+<td>2026-11-22 11:34:05</td>
+<td>vscode-ext-package</td>
+<td><code>67b1744</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_113405Z_vscode-ext-package_67b1744/RUN.md" rel="noopener noreferrer" class="src-link">Extension .vsix package 0.2.0 (X2)</a></td>
+</tr>
+<tr>
+<td>2026-11-22 11:34:05</td>
+<td>vscode-ext-audit</td>
+<td><code>67b1744</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_113405Z_vscode-ext-audit_67b1744/RUN.md" rel="noopener noreferrer" class="src-link">npm audit of the extension (X2)</a></td>
+</tr>
+<tr>
+<td>2026-11-22 11:33:52</td>
+<td>vscode-ext-integration</td>
+<td><code>67b1744</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_113352Z_vscode-ext-integration_67b1744/RUN.md" rel="noopener noreferrer" class="src-link">Extension in VS Code 1.95.0 (oldest supported), with an agent turn (X2)</a></td>
+</tr>
+<tr>
+<td>2026-11-22 11:33:46</td>
+<td>vscode-ext-integration</td>
+<td><code>67b1744</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_113346Z_vscode-ext-integration_67b1744/RUN.md" rel="noopener noreferrer" class="src-link">Extension in real VS Code (stable), with an agent turn (X2)</a></td>
+</tr>
+<tr>
+<td>2026-11-22 11:33:34</td>
+<td>vscode-ext-unit</td>
+<td><code>67b1744</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_113334Z_vscode-ext-unit_67b1744/RUN.md" rel="noopener noreferrer" class="src-link">Extension unit tests with agent tools (X2)</a></td>
+</tr>
+<tr>
+<td>2026-11-22 11:33:21</td>
+<td>core</td>
+<td><code>67b1744</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_113321Z_core_67b1744/RUN.md" rel="noopener noreferrer" class="src-link">Core tests with the shared agent-tool cases (X2)</a></td>
+</tr>
+<tr>
+<td>2026-11-22 11:22:23</td>
+<td>vscode-ext-package</td>
+<td><code>a704618</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_112223Z_vscode-ext-package_a704618/RUN.md" rel="noopener noreferrer" class="src-link">Package the extension as a .vsix</a></td>
+</tr>
+<tr>
+<td>2026-11-22 11:22:22</td>
+<td>vscode-ext-audit</td>
+<td><code>a704618</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_112222Z_vscode-ext-audit_a704618/RUN.md" rel="noopener noreferrer" class="src-link">npm audit of the extension's dev dependencies</a></td>
+</tr>
+<tr>
+<td>2026-11-22 11:22:20</td>
+<td>vscode-ext-integration</td>
+<td><code>a704618</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_112220Z_vscode-ext-integration_a704618/RUN.md" rel="noopener noreferrer" class="src-link">Extension in real VS Code 1.95.0 (oldest supported) against a fake gateway</a></td>
+</tr>
+<tr>
+<td>2026-11-22 11:22:14</td>
+<td>vscode-ext-unit</td>
+<td><code>a704618</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_112214Z_vscode-ext-unit_a704618/RUN.md" rel="noopener noreferrer" class="src-link">VS Code extension unit tests: shared cases, client vs fake gateway, pinned-CA TLS, webview messages</a></td>
+</tr>
+<tr>
+<td>2026-11-22 11:22:14</td>
+<td>vscode-ext-integration</td>
+<td><code>a704618</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_112214Z_vscode-ext-integration_a704618/RUN.md" rel="noopener noreferrer" class="src-link">Extension in real VS Code 1.147.0 (stable) against a fake gateway</a></td>
+</tr>
+<tr>
+<td>2026-11-22 11:21:52</td>
+<td>core</td>
+<td><code>a704618</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_112152Z_core_a704618/RUN.md" rel="noopener noreferrer" class="src-link">Core tests with the shared gateway-client cases (X1)</a></td>
+</tr>
+<tr>
+<td>2026-11-22 10:12:42</td>
+<td>security-scan</td>
+<td><code>9ebb059</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_101242Z_security-scan_9ebb059/RUN.md" rel="noopener noreferrer" class="src-link">cargo audit of the desktop app after url 2.5.9</a></td>
+</tr>
+<tr>
+<td>2026-11-22 10:03:16</td>
+<td>desktop-node-ext</td>
+<td><code>311cb8d</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_100316Z_desktop-node-ext_311cb8d/RUN.md" rel="noopener noreferrer" class="src-link">Real Node extension (Code Spell Checker) in the Windows desktop app with our pinned 1.145.2 server</a></td>
+</tr>
+<tr>
+<td>2026-11-22 07:19:29</td>
+<td>node-host-real</td>
+<td><code>0c3d711</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_071929Z_node-host-real_0c3d711/RUN.md" rel="noopener noreferrer" class="src-link">Core downloads the pinned Windows Node host from the public pre-release, checks it, starts it, token enforced</a></td>
+</tr>
+<tr>
+<td>2026-11-22 07:19:04</td>
+<td>node-host-build</td>
+<td><code>87b8c86</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_071904Z_node-host-build_87b8c86/RUN.md" rel="noopener noreferrer" class="src-link">Windows x64 Node host server build from VS Code 1.145.2 on the PC</a></td>
+</tr>
+<tr>
+<td>2026-11-22 06:16:12</td>
+<td>ui</td>
+<td><code>dab272f</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_061612Z_ui_dab272f/RUN.md" rel="noopener noreferrer" class="src-link">UI smoke after pinning our own Node host build</a></td>
+</tr>
+<tr>
+<td>2026-11-22 06:15:50</td>
+<td>core</td>
+<td><code>dab272f</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_061550Z_core_dab272f/RUN.md" rel="noopener noreferrer" class="src-link">Core tests after pinning our own Node host build</a></td>
+</tr>
+<tr>
+<td>2026-11-22 06:15:44</td>
+<td>node-host-pin</td>
+<td><code>dab272f</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_061544Z_node-host-pin_dab272f/RUN.md" rel="noopener noreferrer" class="src-link">Pinned Linux x64 Node host downloads anonymously from the public pre-release with the pinned SHA-256</a></td>
+</tr>
+<tr>
+<td>2026-11-22 05:37:59</td>
+<td>node-host-build</td>
+<td><code>4096b2e</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_053759Z_node-host-build_4096b2e/RUN.md" rel="noopener noreferrer" class="src-link">Node extension host server built from VS Code 1.145.2, Linux x64</a></td>
+</tr>
+<tr>
+<td>2026-11-22 05:37:20</td>
+<td>ui-node-host-real</td>
+<td><code>832a0a7</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_053720Z_ui-node-host-real_832a0a7/RUN.md" rel="noopener noreferrer" class="src-link">Editor with a real Node host built from VS Code 1.145.2 (Linux x64), fresh logs only</a></td>
+</tr>
+<tr>
+<td>2026-11-22 05:36:24</td>
+<td>ui-node-host-real</td>
+<td><code>4096b2e</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_053624Z_ui-node-host-real_4096b2e/RUN.md" rel="noopener noreferrer" class="src-link">Editor with a real Node host built from VS Code 1.145.2 (Linux x64)</a></td>
+</tr>
+<tr>
+<td>2026-11-22 04:29:52</td>
+<td>node-host</td>
+<td><code>c727219</code></td>
+<td>partial</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_042952Z_node-host_c727219/RUN.md" rel="noopener noreferrer" class="src-link">Real Node extension in the desktop app on the PC: 3 bugs fixed, version mismatch found, version check verified</a></td>
+</tr>
+<tr>
+<td>2026-11-22 04:26:00</td>
+<td>ui</td>
+<td><code>c727219</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_042600Z_ui_c727219/RUN.md" rel="noopener noreferrer" class="src-link">UI smoke with a mismatched Node host</a></td>
+</tr>
+<tr>
+<td>2026-11-22 04:26:00</td>
+<td>app-unit</td>
+<td><code>c727219</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_042600Z_app-unit_c727219/RUN.md" rel="noopener noreferrer" class="src-link">App unit tests incl. the VS Code version match rule</a></td>
+</tr>
+<tr>
+<td>2026-11-22 04:25:49</td>
+<td>core</td>
+<td><code>c727219</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_042549Z_core_c727219/RUN.md" rel="noopener noreferrer" class="src-link">Core unit tests after the I6c-3 version check</a></td>
+</tr>
+<tr>
+<td>2026-11-22 01:59:16</td>
+<td>core</td>
+<td><code>506f165</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_015916Z_core_506f165/RUN.md" rel="noopener noreferrer" class="src-link">Phase I6c-3 core unit tests with the real pins (plus clippy on all targets)</a></td>
+</tr>
+<tr>
+<td>2026-11-22 01:59:08</td>
+<td>node-host</td>
+<td><code>506f165</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_015908Z_node-host_506f165/RUN.md" rel="noopener noreferrer" class="src-link">Phase I6c-3: the real pinned VSCodium 1.140.06880 server downloads, starts and needs its token (PC, Windows x64)</a></td>
+</tr>
+<tr>
+<td>2026-11-22 01:46:48</td>
+<td>security-scan</td>
+<td><code>10da8d4</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_014648Z_security-scan_10da8d4/RUN.md" rel="noopener noreferrer" class="src-link">Phase I6c-2 static checks: tsc, rustfmt, clippy, cargo audit, npm audit gate, licence notices</a></td>
+</tr>
+<tr>
+<td>2026-11-22 01:46:47</td>
+<td>app-unit</td>
+<td><code>10da8d4</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_014647Z_app-unit_10da8d4/RUN.md" rel="noopener noreferrer" class="src-link">Phase I6c-2 app unit tests</a></td>
+</tr>
+<tr>
+<td>2026-11-22 01:46:26</td>
+<td>ui</td>
+<td><code>10da8d4</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_014626Z_ui_10da8d4/RUN.md" rel="noopener noreferrer" class="src-link">Phase I6c-2 UI smoke test: Node extensions panel, trust, download, connection to the host (headless Chromium, shipped CS</a></td>
+</tr>
+<tr>
+<td>2026-11-22 01:46:15</td>
+<td>core</td>
+<td><code>10da8d4</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_014615Z_core_10da8d4/RUN.md" rel="noopener noreferrer" class="src-link">Phase I6c-2 core unit tests (Node extensions install, staged for the host, pinned commit)</a></td>
+</tr>
+<tr>
+<td>2026-11-22 00:42:43</td>
+<td>core</td>
+<td><code>48f004d</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-22_004243Z_core_48f004d/RUN.md" rel="noopener noreferrer" class="src-link">Phase I6c-1 core unit tests after the Windows trust-test fix</a></td>
+</tr>
+<tr>
+<td>2026-11-21 23:29:48</td>
+<td>security-scan</td>
+<td><code>f363048</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-21_232948Z_security-scan_f363048/RUN.md" rel="noopener noreferrer" class="src-link">Phase I6c-1 static checks (re-run after notices update)</a></td>
+</tr>
+<tr>
+<td>2026-11-21 23:29:14</td>
+<td>security-scan</td>
+<td><code>3e0d986</code></td>
+<td>fail</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-21_232914Z_security-scan_3e0d986/RUN.md" rel="noopener noreferrer" class="src-link">Phase I6c-1 static checks: tsc, rustfmt, clippy, cargo audit, npm audit gate, licence notices</a></td>
+</tr>
+<tr>
+<td>2026-11-21 23:28:57</td>
+<td>core</td>
+<td><code>3e0d986</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-21_232857Z_core_3e0d986/RUN.md" rel="noopener noreferrer" class="src-link">Phase I6c-1 Node extension host core: unit tests</a></td>
+</tr>
+<tr>
+<td>2026-11-21 23:18:29</td>
+<td>security-scan</td>
+<td><code>caf40d4</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-21_231829Z_security-scan_caf40d4/RUN.md" rel="noopener noreferrer" class="src-link">Phase I6b internet consent static checks: tsc, rustfmt, clippy, cargo audit, npm audit gate, licence notices</a></td>
+</tr>
+<tr>
+<td>2026-11-21 23:18:29</td>
+<td>app-unit</td>
+<td><code>caf40d4</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-21_231829Z_app-unit_caf40d4/RUN.md" rel="noopener noreferrer" class="src-link">Phase I6b internet consent: app unit tests</a></td>
+</tr>
+<tr>
+<td>2026-11-21 23:18:13</td>
+<td>ui</td>
+<td><code>caf40d4</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-21_231813Z_ui_caf40d4/RUN.md" rel="noopener noreferrer" class="src-link">Phase I6b UI smoke test: internet for web extensions asked once per extension (headless Chromium, shipped CSP)</a></td>
+</tr>
+<tr>
+<td>2026-11-21 23:18:02</td>
+<td>core</td>
+<td><code>caf40d4</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-21_231802Z_core_caf40d4/RUN.md" rel="noopener noreferrer" class="src-link">Phase I6b internet consent: core unit tests (ext_net request checks, network grant)</a></td>
+</tr>
+<tr>
+<td>2026-11-21 21:50:28</td>
+<td>security-scan</td>
+<td><code>fd65ba7</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-21_215028Z_security-scan_fd65ba7/RUN.md" rel="noopener noreferrer" class="src-link">Phase I6b static checks: tsc, rustfmt, clippy, cargo audit, npm audit gate, licence notices</a></td>
+</tr>
+<tr>
+<td>2026-11-21 21:50:28</td>
+<td>app-unit</td>
+<td><code>fd65ba7</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-21_215028Z_app-unit_fd65ba7/RUN.md" rel="noopener noreferrer" class="src-link">Phase I6b app unit tests</a></td>
+</tr>
+<tr>
+<td>2026-11-21 21:50:16</td>
+<td>ui</td>
+<td><code>fd65ba7</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-21_215016Z_ui_fd65ba7/RUN.md" rel="noopener noreferrer" class="src-link">Phase I6b UI smoke test with a web extension in the worker host (headless Chromium, shipped CSP)</a></td>
+</tr>
+<tr>
+<td>2026-11-21 21:50:05</td>
+<td>core</td>
+<td><code>fd65ba7</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-21_215005Z_core_fd65ba7/RUN.md" rel="noopener noreferrer" class="src-link">Phase I6b core unit tests (web extensions install, Node and proposed-API extensions refused)</a></td>
+</tr>
+<tr>
+<td>2026-11-21 20:56:39</td>
+<td>security-scan</td>
+<td><code>1e284ce</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-21_205639Z_security-scan_1e284ce/RUN.md" rel="noopener noreferrer" class="src-link">Phase I7 static checks: tsc, rustfmt, clippy, cargo audit, npm audit gate, licence notices</a></td>
+</tr>
+<tr>
+<td>2026-11-21 20:56:30</td>
+<td>tf-engine-e2e</td>
+<td><code>1e284ce</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-21_205630Z_tf-engine-e2e_1e284ce/RUN.md" rel="noopener noreferrer" class="src-link">Phase I7 end to end: IDE core against a real TandemForge backend (fake Ollama)</a></td>
+</tr>
+<tr>
+<td>2026-11-21 20:56:04</td>
+<td>app-unit</td>
+<td><code>1e284ce</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-21_205604Z_app-unit_1e284ce/RUN.md" rel="noopener noreferrer" class="src-link">Phase I7 app unit tests</a></td>
+</tr>
+<tr>
+<td>2026-11-21 20:55:57</td>
+<td>ui</td>
+<td><code>1e284ce</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-21_205557Z_ui_1e284ce/RUN.md" rel="noopener noreferrer" class="src-link">Phase I7 UI smoke test with TandemForge pairing (headless Chromium, shipped CSP)</a></td>
+</tr>
+<tr>
+<td>2026-11-21 20:55:45</td>
+<td>core</td>
+<td><code>1e284ce</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-21_205545Z_core_1e284ce/RUN.md" rel="noopener noreferrer" class="src-link">Phase I7 core unit tests (tandemforge module, TandemForge gateway kind)</a></td>
+</tr>
+<tr>
+<td>2026-11-21 17:35:22</td>
+<td>security-scan</td>
+<td><code>848b60e</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-21_173522Z_security-scan_848b60e/RUN.md" rel="noopener noreferrer" class="src-link">Phase I6a static checks: tsc, rustfmt, clippy, cargo audit, npm audit gate, licence notices</a></td>
+</tr>
+<tr>
+<td>2026-11-21 17:34:18</td>
+<td>app-unit</td>
+<td><code>848b60e</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-21_173418Z_app-unit_848b60e/RUN.md" rel="noopener noreferrer" class="src-link">App unit tests (paths, language ids)</a></td>
+</tr>
+<tr>
+<td>2026-11-21 17:34:12</td>
+<td>ui</td>
+<td><code>848b60e</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-21_173412Z_ui_848b60e/RUN.md" rel="noopener noreferrer" class="src-link">UI smoke test under the shipped CSP, with the new Extensions view checks</a></td>
+</tr>
+<tr>
+<td>2026-11-21 17:33:57</td>
+<td>ovsx-cached</td>
+<td><code>848b60e</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-21_173357Z_ovsx-cached_848b60e/RUN.md" rel="noopener noreferrer" class="src-link">Real install path on Open VSX files cached with curl</a></td>
+</tr>
+<tr>
+<td>2026-11-21 17:33:47</td>
+<td>core</td>
+<td><code>848b60e</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-21_173347Z_core_848b60e/RUN.md" rel="noopener noreferrer" class="src-link">Core unit tests incl. 9 new Open VSX extension tests</a></td>
+</tr>
+<tr>
+<td>2026-11-18 01:11:29</td>
+<td>security-scan</td>
+<td><code>aee787c</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-18_011129Z_security-scan_aee787c/RUN.md" rel="noopener noreferrer" class="src-link">npm audit gate on app/ and its unit tests before merging PR 15</a></td>
+</tr>
+<tr>
+<td>2026-11-17 23:52:09</td>
+<td>security-scan</td>
+<td><code>dc6d647</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_235209Z_security-scan_dc6d647/RUN.md" rel="noopener noreferrer" class="src-link">npm audit gate: unit tests and live gate on app/</a></td>
+</tr>
+<tr>
+<td>2026-11-17 23:29:34</td>
+<td>security-scan</td>
+<td><code>64acea3</code></td>
+<td>partial</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_232934Z_security-scan_64acea3/RUN.md" rel="noopener noreferrer" class="src-link">npm audit for GHSA-fc5q-39xc-vjpf (picomatch ReDoS)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 22:52:40</td>
+<td>ui</td>
+<td><code>64acea3</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_225240Z_ui_64acea3/RUN.md" rel="noopener noreferrer" class="src-link">UI smoke test after adding the docs screenshot script</a></td>
+</tr>
+<tr>
+<td>2026-11-17 22:52:31</td>
+<td>docs-shots</td>
+<td><code>64acea3</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_225231Z_docs-shots_64acea3/RUN.md" rel="noopener noreferrer" class="src-link">IDE documentation screenshots (10) from the built webview with the ui-smoke fake bridge</a></td>
+</tr>
+<tr>
+<td>2026-11-17 19:38:21</td>
+<td>installers</td>
+<td><code>377af6f</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_193821Z_installers_377af6f/RUN.md" rel="noopener noreferrer" class="src-link">Licence gate after regenerating THIRD-PARTY-NOTICES.txt (I5c/I5d crates)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 14:08:46</td>
+<td>windows-containers</td>
+<td><code>8bba2b4</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_140846Z_windows-containers_8bba2b4/RUN.md" rel="noopener noreferrer" class="src-link">Container runner on the PC with Docker Desktop 29.9.2 at 8bba2b4: core tests and real containers</a></td>
+</tr>
+<tr>
+<td>2026-11-17 14:07:53</td>
+<td>security-scan</td>
+<td><code>104f232</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_140753Z_security-scan_104f232/RUN.md" rel="noopener noreferrer" class="src-link">cargo audit and npm audit (I5d)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 14:07:43</td>
+<td>ui-smoke</td>
+<td><code>104f232</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_140743Z_ui-smoke_104f232/RUN.md" rel="noopener noreferrer" class="src-link">Webview tests, build and UI smoke with container runner (I5d)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 14:07:41</td>
+<td>windows-cross</td>
+<td><code>104f232</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_140741Z_windows-cross_104f232/RUN.md" rel="noopener noreferrer" class="src-link">Core clippy for the Windows target (I5d)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 14:07:39</td>
+<td>shell</td>
+<td><code>104f232</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_140739Z_shell_104f232/RUN.md" rel="noopener noreferrer" class="src-link">Tauri shell fmt and clippy (I5d)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 14:07:06</td>
+<td>local-containers</td>
+<td><code>104f232</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_140706Z_local-containers_104f232/RUN.md" rel="noopener noreferrer" class="src-link">Real Docker container runs (I5d)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 14:06:53</td>
+<td>core</td>
+<td><code>104f232</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_140653Z_core_104f232/RUN.md" rel="noopener noreferrer" class="src-link">Core fmt, clippy and tests (I5d)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 13:47:17</td>
+<td>security-scan</td>
+<td><code>dbbc5cd</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_134717Z_security-scan_dbbc5cd/RUN.md" rel="noopener noreferrer" class="src-link">cargo audit (core, shell) and npm audit</a></td>
+</tr>
+<tr>
+<td>2026-11-17 13:47:13</td>
+<td>shell</td>
+<td><code>dbbc5cd</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_134713Z_shell_dbbc5cd/RUN.md" rel="noopener noreferrer" class="src-link">Tauri shell fmt and clippy with the updated lockfile</a></td>
+</tr>
+<tr>
+<td>2026-11-17 13:47:12</td>
+<td>windows-cross</td>
+<td><code>dbbc5cd</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_134712Z_windows-cross_dbbc5cd/RUN.md" rel="noopener noreferrer" class="src-link">Cross clippy of the core for x86_64-pc-windows-msvc (Windows sandbox code)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 13:47:06</td>
+<td>local-toolchains</td>
+<td><code>dbbc5cd</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_134706Z_local-toolchains_dbbc5cd/RUN.md" rel="noopener noreferrer" class="src-link">Real toolchains in the Linux sandbox with the corrected cache check</a></td>
+</tr>
+<tr>
+<td>2026-11-17 13:46:51</td>
+<td>core</td>
+<td><code>dbbc5cd</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_134651Z_core_dbbc5cd/RUN.md" rel="noopener noreferrer" class="src-link">Core on Linux with the Windows sandbox added (Linux code unchanged in behaviour)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 13:46:40</td>
+<td>windows-sandbox</td>
+<td><code>dbbc5cd</code></td>
+<td>partial</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_134640Z_windows-sandbox_dbbc5cd/RUN.md" rel="noopener noreferrer" class="src-link">Windows local sandbox (AppContainer) on the PC at dbbc5cd: confinement test and real toolchains</a></td>
+</tr>
+<tr>
+<td>2026-11-17 13:42:23</td>
+<td>windows-sandbox</td>
+<td><code>8819a48</code></td>
+<td>fail</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_134223Z_windows-sandbox_8819a48/RUN.md" rel="noopener noreferrer" class="src-link">Second Windows sandbox run on the PC at 8819a48 (excerpt only)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 13:34:00</td>
+<td>windows-sandbox</td>
+<td><code>5b8a053</code></td>
+<td>fail</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_133400Z_windows-sandbox_5b8a053/RUN.md" rel="noopener noreferrer" class="src-link">First real run of the Windows local sandbox (AppContainer) on the PC at 5b8a053</a></td>
+</tr>
+<tr>
+<td>2026-11-17 13:23:00</td>
+<td>windows</td>
+<td><code>a8b439e</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_132300Z_windows_a8b439e/RUN.md" rel="noopener noreferrer" class="src-link">Windows build and tests of phase I5c (local sandbox, Linux code left out) at a8b439e</a></td>
+</tr>
+<tr>
+<td>2026-11-17 13:19:37</td>
+<td>security-scan</td>
+<td><code>e980a8c</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_131937Z_security-scan_e980a8c/RUN.md" rel="noopener noreferrer" class="src-link">cargo audit (core, shell) and npm audit</a></td>
+</tr>
+<tr>
+<td>2026-11-17 13:19:28</td>
+<td>ui-smoke</td>
+<td><code>e980a8c</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_131928Z_ui-smoke_e980a8c/RUN.md" rel="noopener noreferrer" class="src-link">Webview UI smoke with the runner picker and local sandbox card text</a></td>
+</tr>
+<tr>
+<td>2026-11-17 13:19:26</td>
+<td>shell</td>
+<td><code>e980a8c</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_131926Z_shell_e980a8c/RUN.md" rel="noopener noreferrer" class="src-link">Tauri shell: fmt and clippy with runners_list and run_on</a></td>
+</tr>
+<tr>
+<td>2026-11-17 13:19:00</td>
+<td>local-toolchains</td>
+<td><code>e980a8c</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_131900Z_local-toolchains_e980a8c/RUN.md" rel="noopener noreferrer" class="src-link">Real toolchains in the local sandbox (cargo x2, go, npm, make, unittest)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 13:18:47</td>
+<td>core</td>
+<td><code>e980a8c</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_131847Z_core_e980a8c/RUN.md" rel="noopener noreferrer" class="src-link">Core: fmt, clippy, tests incl. real-kernel local sandbox confinement</a></td>
+</tr>
+<tr>
+<td>2026-11-17 13:11:35</td>
+<td>live-gateway</td>
+<td><code>a6170be</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_131135Z_live-gateway_a6170be/RUN.md" rel="noopener noreferrer" class="src-link">Live run and test after merging main (cap-std workspace) into PR #9</a></td>
+</tr>
+<tr>
+<td>2026-11-17 13:03:06</td>
+<td>release</td>
+<td><code>a687f4e</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_130306Z_release_a687f4e/RUN.md" rel="noopener noreferrer" class="src-link">IDE PR 6 (installers) with main merged: config parses, merge has no conflict markers</a></td>
+</tr>
+<tr>
+<td>2026-11-17 13:01:13</td>
+<td>windows</td>
+<td><code>391278c</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_130113Z_windows_391278c/RUN.md" rel="noopener noreferrer" class="src-link">Windows build and tests of phase I5b (Run and test) at 391278c</a></td>
+</tr>
+<tr>
+<td>2026-11-17 12:59:53</td>
+<td>live-gateway</td>
+<td><code>618354d</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_125953Z_live-gateway_618354d/RUN.md" rel="noopener noreferrer" class="src-link">Live run and test against a real P2P-AI gateway, node and sandbox (live_runs)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 12:59:44</td>
+<td>security-scan</td>
+<td><code>618354d</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_125944Z_security-scan_618354d/RUN.md" rel="noopener noreferrer" class="src-link">cargo audit and npm audit for phase I5b</a></td>
+</tr>
+<tr>
+<td>2026-11-17 12:59:34</td>
+<td>ui-smoke</td>
+<td><code>618354d</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_125934Z_ui-smoke_618354d/RUN.md" rel="noopener noreferrer" class="src-link">Webview unit tests, build and UI smoke 75 checks incl. Run and test and the approval card</a></td>
+</tr>
+<tr>
+<td>2026-11-17 12:59:32</td>
+<td>shell</td>
+<td><code>618354d</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_125932Z_shell_618354d/RUN.md" rel="noopener noreferrer" class="src-link">Tauri shell fmt and clippy with run_start and agent_decide</a></td>
+</tr>
+<tr>
+<td>2026-11-17 12:59:30</td>
+<td>core</td>
+<td><code>618354d</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_125930Z_core_618354d/RUN.md" rel="noopener noreferrer" class="src-link">Core fmt, clippy and tests for phase I5b (runner, agent run tools)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 12:52:33</td>
+<td>security-scan</td>
+<td><code>6ebd731</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_125233Z_security-scan_6ebd731/RUN.md" rel="noopener noreferrer" class="src-link">OSV lookup of the crates cap-std adds</a></td>
+</tr>
+<tr>
+<td>2026-11-17 12:52:26</td>
+<td>shell</td>
+<td><code>6ebd731</code></td>
+<td>invalid</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_125226Z_shell_6ebd731/RUN.md" rel="noopener noreferrer" class="src-link">INVALID (The cloud container has no GTK/WebKit development libraries (gdk-sys build script failed), so the Tauri shell cannot build here. No public function of core changed, so the shell's calls are u</a></td>
+</tr>
+<tr>
+<td>2026-11-17 12:52:23</td>
+<td>core</td>
+<td><code>6ebd731</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_125223Z_core_6ebd731/RUN.md" rel="noopener noreferrer" class="src-link">Core tests, fmt and clippy after moving workspace file access to cap-std handles</a></td>
+</tr>
+<tr>
+<td>2026-11-17 09:15:18</td>
+<td>windows</td>
+<td><code>71c6f12</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_091518Z_windows_71c6f12/RUN.md" rel="noopener noreferrer" class="src-link">Windows core re-run after the real-git test fix (71c6f12)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 09:13:14</td>
+<td>core</td>
+<td><code>71c6f12</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_091314Z_core_71c6f12/RUN.md" rel="noopener noreferrer" class="src-link">Core fmt, clippy and tests after the Windows-safe real-git test fix</a></td>
+</tr>
+<tr>
+<td>2026-11-17 09:08:45</td>
+<td>windows</td>
+<td><code>3a1a8bd</code></td>
+<td>fail</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_090845Z_windows_3a1a8bd/RUN.md" rel="noopener noreferrer" class="src-link">Windows build and tests of phase I5a (Source Control) at 3a1a8bd</a></td>
+</tr>
+<tr>
+<td>2026-11-17 09:07:57</td>
+<td>security-scan</td>
+<td><code>86e1c4f</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_090757Z_security-scan_86e1c4f/RUN.md" rel="noopener noreferrer" class="src-link">cargo audit and npm audit for I5a</a></td>
+</tr>
+<tr>
+<td>2026-11-17 09:07:46</td>
+<td>ui-smoke</td>
+<td><code>86e1c4f</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_090746Z_ui-smoke_86e1c4f/RUN.md" rel="noopener noreferrer" class="src-link">Webview: UI smoke with the Source Control view</a></td>
+</tr>
+<tr>
+<td>2026-11-17 09:07:45</td>
+<td>shell</td>
+<td><code>86e1c4f</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_090745Z_shell_86e1c4f/RUN.md" rel="noopener noreferrer" class="src-link">Tauri shell: fmt and clippy with the source control commands</a></td>
+</tr>
+<tr>
+<td>2026-11-17 09:07:43</td>
+<td>core</td>
+<td><code>86e1c4f</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_090743Z_core_86e1c4f/RUN.md" rel="noopener noreferrer" class="src-link">Core: fmt, clippy and tests with I5a source control</a></td>
+</tr>
+<tr>
+<td>2026-11-17 08:59:43</td>
+<td>windows</td>
+<td><code>bfae51f</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_085943Z_windows_bfae51f/RUN.md" rel="noopener noreferrer" class="src-link">Windows build and tests of phase I4 (bfae51f)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 08:55:09</td>
+<td>installers</td>
+<td><code>1b95d91</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_085509Z_installers_1b95d91/RUN.md" rel="noopener noreferrer" class="src-link">Linux .deb/.rpm bundle of the IDE with the new bundle settings</a></td>
+</tr>
+<tr>
+<td>2026-11-17 08:55:07</td>
+<td>installers</td>
+<td><code>1b95d91</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_085507Z_installers_1b95d91/RUN.md" rel="noopener noreferrer" class="src-link">Licence gate: IDE</a></td>
+</tr>
+<tr>
+<td>2026-11-17 08:52:25</td>
+<td>live-gateway</td>
+<td><code>bfae51f</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_085225Z_live-gateway_bfae51f/RUN.md" rel="noopener noreferrer" class="src-link">Live: IDE core against a real Go gateway, node and sandbox (Autopilot mission)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 08:23:59</td>
+<td>security-scan</td>
+<td><code>7e32c2d</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_082359Z_security-scan_7e32c2d/RUN.md" rel="noopener noreferrer" class="src-link">cargo audit and npm audit for I4</a></td>
+</tr>
+<tr>
+<td>2026-11-17 08:23:40</td>
+<td>ui-smoke</td>
+<td><code>7e32c2d</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_082340Z_ui-smoke_7e32c2d/RUN.md" rel="noopener noreferrer" class="src-link">Webview: UI smoke with the Missions view</a></td>
+</tr>
+<tr>
+<td>2026-11-17 08:23:40</td>
+<td>shell</td>
+<td><code>7e32c2d</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_082340Z_shell_7e32c2d/RUN.md" rel="noopener noreferrer" class="src-link">Tauri shell: fmt and clippy with the missions commands</a></td>
+</tr>
+<tr>
+<td>2026-11-17 08:23:36</td>
+<td>core</td>
+<td><code>7e32c2d</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_082336Z_core_7e32c2d/RUN.md" rel="noopener noreferrer" class="src-link">Core: fmt, clippy and tests with I4 projects sync</a></td>
+</tr>
+<tr>
+<td>2026-11-17 07:46:10</td>
+<td>windows</td>
+<td><code>0a3a48f</code></td>
+<td>partial</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_074610Z_windows_0a3a48f/RUN.md" rel="noopener noreferrer" class="src-link">Windows click-through of I2 keychain and I3 chat tools against a local model</a></td>
+</tr>
+<tr>
+<td>2026-11-17 07:45:53</td>
+<td>windows</td>
+<td><code>0a3a48f</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_074553Z_windows_0a3a48f/RUN.md" rel="noopener noreferrer" class="src-link">Windows build and tests of phase I3 (f3cde42, then 0a3a48f with the CRLF fix)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 07:13:48</td>
+<td>core</td>
+<td><code>0a3a48f</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_071348Z_core_0a3a48f/RUN.md" rel="noopener noreferrer" class="src-link">Core fmt, clippy and tests with the CRLF edit fix</a></td>
+</tr>
+<tr>
+<td>2026-11-17 06:52:49</td>
+<td>security-scan</td>
+<td><code>e919fcd</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_065249Z_security-scan_e919fcd/RUN.md" rel="noopener noreferrer" class="src-link">cargo audit and npm audit after phase I3 (no new dependencies)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 06:52:40</td>
+<td>ui-smoke</td>
+<td><code>e919fcd</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_065240Z_ui-smoke_e919fcd/RUN.md" rel="noopener noreferrer" class="src-link">Webview: type check, unit tests, build, UI smoke with tool steps and diff review</a></td>
+</tr>
+<tr>
+<td>2026-11-17 06:52:39</td>
+<td>shell</td>
+<td><code>e919fcd</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_065239Z_shell_e919fcd/RUN.md" rel="noopener noreferrer" class="src-link">Tauri shell: fmt and clippy with the agent commands</a></td>
+</tr>
+<tr>
+<td>2026-11-17 06:52:36</td>
+<td>core</td>
+<td><code>e919fcd</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_065236Z_core_e919fcd/RUN.md" rel="noopener noreferrer" class="src-link">Core: fmt, clippy, tests incl. agent tools and pending changes (phase I3)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 06:38:32</td>
+<td>security-scan</td>
+<td><code>545bdf4</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_063832Z_security-scan_545bdf4/RUN.md" rel="noopener noreferrer" class="src-link">cargo audit of both lockfiles after adding ed25519-dalek, base64, getrandom</a></td>
+</tr>
+<tr>
+<td>2026-11-17 06:38:23</td>
+<td>ui-smoke</td>
+<td><code>545bdf4</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_063823Z_ui-smoke_545bdf4/RUN.md" rel="noopener noreferrer" class="src-link">Webview: type check, unit tests, build, UI smoke with the public gateway list</a></td>
+</tr>
+<tr>
+<td>2026-11-17 06:38:21</td>
+<td>shell</td>
+<td><code>545bdf4</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_063821Z_shell_545bdf4/RUN.md" rel="noopener noreferrer" class="src-link">Tauri shell: fmt and clippy with the public list commands</a></td>
+</tr>
+<tr>
+<td>2026-11-17 06:38:19</td>
+<td>core</td>
+<td><code>545bdf4</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_063819Z_core_545bdf4/RUN.md" rel="noopener noreferrer" class="src-link">Core: fmt, clippy, tests incl. shared advert vectors (phase I2b)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 06:20:58</td>
+<td>branding</td>
+<td><code>ea76006</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_062058Z_branding_ea76006/RUN.md" rel="noopener noreferrer" class="src-link">IDE icons verified (run in the P2P-AI repository)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 06:20:16</td>
+<td>security-scan</td>
+<td><code>bd2763f</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_062016Z_security-scan_bd2763f/RUN.md" rel="noopener noreferrer" class="src-link">cargo audit of both lockfiles after adding ureq, serde_json, keyring</a></td>
+</tr>
+<tr>
+<td>2026-11-17 06:20:08</td>
+<td>ui-smoke</td>
+<td><code>bd2763f</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_062008Z_ui-smoke_bd2763f/RUN.md" rel="noopener noreferrer" class="src-link">Webview type check, unit tests, build and UI smoke (30 checks incl. gateways and chat)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 06:20:07</td>
+<td>shell</td>
+<td><code>bd2763f</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_062007Z_shell_bd2763f/RUN.md" rel="noopener noreferrer" class="src-link">Tauri shell fmt and clippy with net.rs and keyring</a></td>
+</tr>
+<tr>
+<td>2026-11-17 06:20:06</td>
+<td>core</td>
+<td><code>bd2763f</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_062006Z_core_bd2763f/RUN.md" rel="noopener noreferrer" class="src-link">Core fmt, clippy, tests with gateways/client/chats (31 tests)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 06:18:00</td>
+<td>windows</td>
+<td><code>71a1e22</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_061800Z_windows_71a1e22/RUN.md" rel="noopener noreferrer" class="src-link">Windows build and tests of phase I2a (core 29 tests, webview, shell, release exe)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 05:51:29</td>
+<td>ui-smoke</td>
+<td><code>e428736</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_055129Z_ui-smoke_e428736/RUN.md" rel="noopener noreferrer" class="src-link">Type check, unit tests, build and UI smoke with the tab-language check</a></td>
+</tr>
+<tr>
+<td>2026-11-17 05:45:00</td>
+<td>windows</td>
+<td><code>e30cb3e</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_054500Z_windows_e30cb3e/RUN.md" rel="noopener noreferrer" class="src-link">Windows rebuild of the fix (e30cb3e) and manual click-through: 9/9</a></td>
+</tr>
+<tr>
+<td>2026-11-17 05:44:04</td>
+<td>ui-smoke</td>
+<td><code>e30cb3e</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_054404Z_ui-smoke_e30cb3e/RUN.md" rel="noopener noreferrer" class="src-link">UI smoke after the blank-window fix (freezePrototype off; test now applies the freeze when configured)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 05:40:00</td>
+<td>windows</td>
+<td><code>ba63e5c</code></td>
+<td>fail</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_054000Z_windows_ba63e5c/RUN.md" rel="noopener noreferrer" class="src-link">Windows real-window check of ba63e5c: blank window (invalidates the earlier launch-only pass)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 05:14:58</td>
+<td>windows</td>
+<td><code>ba63e5c</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_051458Z_windows_ba63e5c/RUN.md" rel="noopener noreferrer" class="src-link">Windows PC build and tests of phase I1 (core, webview, shell, release exe)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 05:00:05</td>
+<td>docs</td>
+<td><code>70537dc</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_050005Z_docs_70537dc/RUN.md" rel="noopener noreferrer" class="src-link">Link check of README and docs</a></td>
+</tr>
+<tr>
+<td>2026-11-17 04:59:33</td>
+<td>security-scan</td>
+<td><code>fe528ba</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_045933Z_security-scan_fe528ba/RUN.md" rel="noopener noreferrer" class="src-link">cargo audit of both Rust lockfiles (RustSec)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 04:58:08</td>
+<td>security-scan</td>
+<td><code>fe528ba</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_045808Z_security-scan_fe528ba/RUN.md" rel="noopener noreferrer" class="src-link">npm audit of the webview dependencies (after the DOMPurify override)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 04:58:06</td>
+<td>ui-smoke</td>
+<td><code>fe528ba</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_045806Z_ui-smoke_fe528ba/RUN.md" rel="noopener noreferrer" class="src-link">UI smoke: built webview in headless Chromium with a fake workspace, under the shipped CSP</a></td>
+</tr>
+<tr>
+<td>2026-11-17 04:57:46</td>
+<td>webview</td>
+<td><code>fe528ba</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_045746Z_webview_fe528ba/RUN.md" rel="noopener noreferrer" class="src-link">Webview: type check, unit tests, production build, patched DOMPurify in the bundle</a></td>
+</tr>
+<tr>
+<td>2026-11-17 04:57:41</td>
+<td>shell</td>
+<td><code>fe528ba</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_045741Z_shell_fe528ba/RUN.md" rel="noopener noreferrer" class="src-link">Tauri shell: fmt, clippy and debug build on Linux (WebKitGTK 2.52)</a></td>
+</tr>
+<tr>
+<td>2026-11-17 04:57:40</td>
+<td>core</td>
+<td><code>fe528ba</code></td>
+<td>pass</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_045740Z_core_fe528ba/RUN.md" rel="noopener noreferrer" class="src-link">Rust core: fmt, clippy and unit tests (path confinement, saves, search)</a></td>
+</tr>
+<tr>
+<td>&lt;!-- index:end --&gt;</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+
+</article>
+<p class="page-source">This is the document <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/README.md"><code>HistoryTest/README.md</code></a> of the repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../reference/security-log.html"><span>Previous</span>Security log</a><a class="pager-next" href="../reference/features/a2a-dispatch.html"><span>Next</span>A2A dispatch from the Agent workspace (plan A2A-3)</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#how-to-read-it">How to read it</a></li><li class="toc-l2"><a href="#how-to-check-it">How to check it</a></li><li class="toc-l2"><a href="#how-to-add-a-run">How to add a run</a></li><li class="toc-l2"><a href="#runmd-template-required-in-every-run-folder">RUN.md template (required in every run folder)</a></li><li class="toc-l2"><a href="#rules">Rules</a></li><li class="toc-l2"><a href="#what-is-not-here-yet">What is not here yet</a></li><li class="toc-l2"><a href="#runs">Runs</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>1ba38af</code> of 2026-12-22.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

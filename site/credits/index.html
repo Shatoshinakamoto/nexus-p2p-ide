@@ -3,10 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Credits, Licences & Ecosystem Attribution · NEXUS P2P IDE</title>
-<meta name="description" content="Full credits, inspirations, third-party notices, and NEXUS ecosystem attributions for NEXUS P2P IDE.">
+<title>Credits and licences · NEXUS P2P IDE</title>
+<meta name="description" content="The projects that shaped NEXUS P2P IDE, their licences, what was taken from each, and the NEXUS projects it works with.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Credits and licences">
+<meta property="og:description" content="The projects that shaped NEXUS P2P IDE, their licences, what was taken from each, and the NEXUS projects it works with.">
+<meta property="og:type" content="website">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="stylesheet" href="../assets/site.css">
@@ -19,8 +22,9 @@
   <div class="top-in">
     <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
     <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <nav class="primary" id="primary" aria-label="Primary"><a href="../index.html">Overview</a><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html" aria-current="true">Credits</a></nav>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html" aria-current="true">Credits</a></nav>
     <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
       <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
     </div>
@@ -28,38 +32,156 @@
 </header>
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../index.html">IDE</a></div></nav>
 <div class="shell">
+
 <main id="main" class="main">
+
+<p class="crumbs"><span>Credits</span></p>
 <article class="content prose">
+<h1 id="credits-and-licences">Credits and licences</h1>
 
-<h1>Credits, Licences &amp; Acknowledgments</h1>
-<p><strong>NEXUS P2P IDE</strong> is licensed under the <strong>Apache License, Version 2.0</strong> (see <a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/LICENSE">LICENSE</a>, <a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/NOTICE">NOTICE</a>, and <code>app/src-tauri/THIRD-PARTY-NOTICES.txt</code>). Unless a row explicitly notes a bundled library, only ideas, layouts, or workflows informed the design; no source code was copied.</p>
+<p>NEXUS P2P IDE is licensed under the <strong>Apache License, Version 2.0</strong>: see
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/LICENSE" rel="noopener noreferrer" class="src-link">LICENSE</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/NOTICE" rel="noopener noreferrer" class="src-link">NOTICE</a> and the
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/THIRD-PARTY-NOTICES.txt" rel="noopener noreferrer" class="src-link">licence texts of the bundled parts</a>. The lists below are the repository's
+own <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/CREDITS.md" rel="noopener noreferrer" class="src-link">CREDITS.md</a>, read when this page is built. Short names such as <code>HX-1</code> in them are rows of the plans.</p>
 
-<h2>Editor &amp; Extensions</h2>
+<p>P2P-AI IDE is a hybrid IDE and ADE (agent development environment). These projects shaped it. Unless a row says
+otherwise, <strong>only ideas, layouts or workflows were taken; no source code or assets were copied</strong>. Bundled third-party
+code keeps its own licence: see <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/NOTICE" rel="noopener noreferrer" class="src-link">NOTICE</a>, <code>app/src-tauri/THIRD-PARTY-NOTICES.txt</code> and the lockfiles.</p>
+<p>Licence column: as stated by the source. Rows marked † were checked for NEXUS Engine on 2026-12-05 (nexus-engine
+<code>CREDITS.md</code>); the rest were added 2026-12-08 from the projects' own pages and package metadata. Re-check a licence
+at the source before reusing any code, and add an <code>Attribution:</code> header and a NOTICE line when you do.</p>
+<h2 id="editor-and-extensions">Editor and extensions</h2>
 <div class="table-wrap"><table>
-  <thead><tr><th>Project</th><th>Licence</th><th>What Informed NEXUS P2P IDE</th><th>Link</th></tr></thead>
-  <tbody>
-    <tr><td><strong>Visual Studio Code</strong> (Microsoft)</td><td>MIT (source)</td><td>Workbench layout, extension contribution points, Dark/Light Modern themes; accessed via <code>@codingame/monaco-vscode-api</code> (bundled, MIT).</td><td><a rel="noopener noreferrer" href="https://github.com/microsoft/vscode">github.com/microsoft/vscode</a></td></tr>
-    <tr><td><strong>VSCodium</strong></td><td>MIT</td><td>Telemetry-free open build model and Eclipse Open VSX registry conventions; isolated Node extension host (<code>I6c</code>).</td><td><a rel="noopener noreferrer" href="https://vscodium.com/">vscodium.com</a></td></tr>
-    <tr><td><strong>Open VSX</strong> (Eclipse Foundation)</td><td>EPL-2.0 (server)</td><td>The sole extension registry contacted by the IDE, with SHA-256 and signature checks before install (<code>I6a–I6d</code>, <code>HX-5..HX-8</code>).</td><td><a rel="noopener noreferrer" href="https://open-vsx.org/">open-vsx.org</a></td></tr>
-    <tr><td><strong>Monaco Editor / monaco-vscode-api</strong></td><td>MIT</td><td>Core code editor and side-by-side diff viewer (bundled).</td><td><a rel="noopener noreferrer" href="https://github.com/CodinGame/monaco-vscode-api">CodinGame/monaco-vscode-api</a></td></tr>
-  </tbody>
+<thead>
+<tr>
+<th>Project</th>
+<th>Licence</th>
+<th>What informed the IDE</th>
+<th>Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Visual Studio Code</strong> (Microsoft)</td>
+<td>MIT (the <code>vscode</code> source); Microsoft's builds and the Visual Studio Marketplace have their own terms</td>
+<td>Workbench layout, extension API and contribution points, Dark Modern / Light Modern themes; the editor uses VS Code's services through <code>@codingame/monaco-vscode-api</code> (bundled, MIT)</td>
+<td><a href="https://github.com/microsoft/vscode" rel="noopener noreferrer" class="ext">https://github.com/microsoft/vscode</a></td>
+</tr>
+<tr>
+<td><strong>VSCodium</strong></td>
+<td>MIT</td>
+<td>Open-source VS Code build without Microsoft telemetry; Open VSX as the extension registry; the Node extension host is our own build of the open server (I6c)</td>
+<td><a href="https://vscodium.com/" rel="noopener noreferrer" class="ext">https://vscodium.com/</a></td>
+</tr>
+<tr>
+<td><strong>Open VSX</strong> (Eclipse Foundation)</td>
+<td>Server EPL-2.0; each extension has its own licence</td>
+<td>The only registry the IDE contacts; signature and hash checks before install; browse, categories and detail pages (I6a-I6d, HX-5..HX-8)</td>
+<td><a href="https://open-vsx.org/" rel="noopener noreferrer" class="ext">https://open-vsx.org/</a></td>
+</tr>
+<tr>
+<td><strong>Monaco Editor</strong> / <strong>monaco-vscode-api</strong> (Microsoft / CodinGame)</td>
+<td>MIT</td>
+<td>The editor itself (bundled)</td>
+<td><a href="https://github.com/CodinGame/monaco-vscode-api" rel="noopener noreferrer" class="ext">https://github.com/CodinGame/monaco-vscode-api</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>The IDE never contacts the Visual Studio Marketplace: its terms limit use of the Marketplace and its extensions to
+Microsoft's own products and services.</p>
+<h2 id="agents-and-the-ade">Agents and the ADE</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Project</th>
+<th>Licence</th>
+<th>What informed the IDE</th>
+<th>Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Claude Code</strong> and <strong>Claude desktop</strong> (Anthropic) †</td>
+<td>Proprietary</td>
+<td>Ask / Plan / Auto style permission modes, per-run approval, plan-and-log views, project instructions that only the person edits; ideas only</td>
+<td><a href="https://claude.com/claude-code" rel="noopener noreferrer" class="ext">https://claude.com/claude-code</a></td>
+</tr>
+<tr>
+<td><strong>NEXUS Engine Desktop, Develop tab</strong> (same owner)</td>
+<td>MIT OR Apache-2.0</td>
+<td>Agent workspace board, evidence-before-done rule, record shape and ids shared with Develop (HX-1..HX-4, I8e); no code copied, the IDE has its own implementation</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-engine" rel="noopener noreferrer" class="ext">https://github.com/Shatoshinakamoto/nexus-engine</a></td>
+</tr>
+<tr>
+<td><strong>NEXUS Engine settings export and share codes</strong> (same owner)</td>
+<td>MIT OR Apache-2.0</td>
+<td>IDE settings file and share codes (HX-16): the share-code envelope layout (NXE header, HKDF context, lookup id) is kept compatible on purpose; documenter idea for &quot;Explain this folder&quot; (HX-19); code written anew</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-engine" rel="noopener noreferrer" class="ext">https://github.com/Shatoshinakamoto/nexus-engine</a></td>
+</tr>
+<tr>
+<td><strong>Hermes Agent Kanban</strong> (Nous Research) †</td>
+<td>Hermes Agent is MIT</td>
+<td>A model may request review but not finish work; board tools a model calls</td>
+<td><a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/kanban" rel="noopener noreferrer" class="ext">https://hermes-agent.nousresearch.com/docs/user-guide/features/kanban</a></td>
+</tr>
+<tr>
+<td><strong>FocusQueue</strong> (haelyra) †</td>
+<td>No licence published: no licence file and no licence line in the README at commit <code>721cbe3</code>, read 2026-12-22 (so: ideas only)</td>
+<td>&quot;Today's focus&quot; plus one ordered queue (built, HX-1). Planned in the FQK plan (<a href="../reference/roadmap/focusqueue-kairos-concepts-plan.html"><code>docs/roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md</code></a>): one focus list across projects with a separate order file, task search with field words, one plan per task kept outside the repository, a review receipt bound to one commit, an archive-first finish. Ideas only. We read its public documents and some source files. No code was copied. The section name &quot;Today's focus&quot; matches FocusQueue</td>
+<td><a href="https://github.com/haelyra/FocusQueue" rel="noopener noreferrer" class="ext">https://github.com/haelyra/FocusQueue</a></td>
+</tr>
+<tr>
+<td><strong>Kairos-IDE</strong> (haelyra)</td>
+<td>AGPL-3.0-only (read 2026-12-22 at commit <code>70c2dd9</code>)</td>
+<td>Planned in the FQK plan: a start block that fits a token budget with a reserved part per scope and an honest &quot;N more not shown&quot; line, origin stamps and a quote check on proposed notes, one receipt per save attempt, honest agent status. Ideas only. We read its public documents and some source files. No code, prompts, word lists, schemas or test data were copied. Not bundled or linked; not affiliated with or endorsed by its author. Code derived from Kairos-IDE is never part of this repository: it goes only into a separate, unofficial AGPL-3.0 fork (owner decision 2026-12-22, plan section 4.6)</td>
+<td><a href="https://github.com/haelyra/Kairos-IDE" rel="noopener noreferrer" class="ext">https://github.com/haelyra/Kairos-IDE</a></td>
+</tr>
+<tr>
+<td><strong>OpenClaw</strong> (OpenClaw Foundation) †</td>
+<td>MIT</td>
+<td>Reaching agents from chat channels (planned)</td>
+<td><a href="https://github.com/openclaw/openclaw" rel="noopener noreferrer" class="ext">https://github.com/openclaw/openclaw</a></td>
+</tr>
+<tr>
+<td><strong>OpenAI Codex</strong> and <strong>OpenCode</strong> †</td>
+<td>Apache-2.0 / MIT</td>
+<td>Sandbox design and agent workflow; the Windows sandbox code vendored in P2P-AI carries its LICENSE and NOTICE</td>
+<td><a href="https://github.com/openai/codex" rel="noopener noreferrer" class="ext">https://github.com/openai/codex</a>, <a href="https://github.com/anomalyco/opencode" rel="noopener noreferrer" class="ext">https://github.com/anomalyco/opencode</a></td>
+</tr>
+<tr>
+<td><strong>Sheprd</strong> (Fabien Penso, sheprd-labs)</td>
+<td>Apache-2.0</td>
+<td>Agent path locks with deadlock refusal (SHP-1), turn checkpoints as hidden Git refs (SHP-2), the test rail (SHP-8), and the rest of the SHP plan (<code>docs/roadmap/SHEPRD-CONCEPTS-PLAN.md</code>); behaviour read from its public docs, ideas only, no code copied</td>
+<td><a href="https://github.com/sheprd-labs/sheprd" rel="noopener noreferrer" class="ext">https://github.com/sheprd-labs/sheprd</a></td>
+</tr>
+<tr>
+<td><strong>LTX Desktop</strong> and <strong>Kintsugi</strong> (Lightricks)</td>
+<td>LTX Desktop Apache-2.0; Kintsugi MIT</td>
+<td>The LTX plan (<code>docs/roadmap/LTX-CONCEPTS-PLAN.md</code>): the conflict mender <code>scripts/mend_conflicts.py</code> follows Kintsugi's rule &quot;resolve what is safe, flag the rest&quot; and LTX Desktop's habit that the repository checks itself; planned rows LTX-I2..I7 (proof frontier, staged time estimate, lanes, refusals with numbers). Read from their public repositories and docs; ideas only, no code copied. LTX model weights are under Lightricks' own licences and are not used here</td>
+<td><a href="https://github.com/Lightricks/LTX-Desktop" rel="noopener noreferrer" class="ext">https://github.com/Lightricks/LTX-Desktop</a>, <a href="https://github.com/Lightricks/Kintsugi" rel="noopener noreferrer" class="ext">https://github.com/Lightricks/Kintsugi</a></td>
+</tr>
+<tr>
+<td><strong>Google Antigravity</strong> †</td>
+<td>Proprietary</td>
+<td>Agent manager view (planned)</td>
+<td><a href="https://antigravity.google/" rel="noopener noreferrer" class="ext">https://antigravity.google/</a></td>
+</tr>
+<tr>
+<td><strong>TandemForge</strong> (same owner)</td>
+<td>see its repository</td>
+<td>Local OS sandbox ported from it (I5c), local engine pairing (I7)</td>
+<td>not a public repository</td>
+</tr>
+<tr>
+<td><strong>P2P-AI</strong> (same owner)</td>
+<td>Apache-2.0</td>
+<td>Gateway, discovery, missions, licence routing protocols</td>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-network" rel="noopener noreferrer" class="ext">https://github.com/Shatoshinakamoto/nexus-p2p-network</a></td>
+</tr>
+</tbody>
 </table></div>
 
-<h2>Agents, Sandboxes &amp; ADE Inspirations</h2>
-<div class="table-wrap"><table>
-  <thead><tr><th>Project</th><th>Licence</th><th>What Informed NEXUS P2P IDE</th><th>Link</th></tr></thead>
-  <tbody>
-    <tr><td><strong>Claude Code &amp; Claude Desktop</strong> (Anthropic)</td><td>Proprietary</td><td>Ask / Plan / Auto permission modes, per-run approval cards, plan-and-log views, and user-owned project instructions (ideas only).</td><td><a rel="noopener noreferrer" href="https://claude.com/claude-code">claude.com/claude-code</a></td></tr>
-    <tr><td><strong>NEXUS Engine Desktop</strong> (same owner)</td><td>MIT OR Apache-2.0</td><td>Agent workspace board (<code>HX-1..HX-4</code>, <code>G-20</code>), evidence-before-done rule, and compatible NXE share-code envelope layout (<code>HX-16</code>).</td><td><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">Shatoshinakamoto/nexus-engine</a></td></tr>
-    <tr><td><strong>Hermes Agent Kanban</strong> (Nous Research)</td><td>MIT</td><td>Model-driven review workflow where models request review rather than marking work done.</td><td><a rel="noopener noreferrer" href="https://hermes-agent.nousresearch.com/docs/user-guide/features/kanban">hermes-agent docs</a></td></tr>
-    <tr><td><strong>OpenAI Codex &amp; OpenCode</strong></td><td>Apache-2.0 / MIT</td><td>Sandbox design and agent plan-act-review workflow.</td><td><a rel="noopener noreferrer" href="https://github.com/openai/codex">openai/codex</a> · <a rel="noopener noreferrer" href="https://github.com/anomalyco/opencode">anomalyco/opencode</a></td></tr>
-    <tr><td><strong>FocusQueue</strong> (haelyra)</td><td>No licence published</td><td>Ordered focus queue (ideas only; we read its public documents and some source files, and no code was copied).</td><td><a rel="noopener noreferrer" href="https://github.com/haelyra/FocusQueue">FocusQueue</a></td></tr>
-    <tr><td><strong>OpenClaw</strong>, <strong>Google Antigravity</strong></td><td>Various / MIT</td><td>Chat-channel agent reachability and agent manager concepts.</td><td><a rel="noopener noreferrer" href="https://github.com/openclaw/openclaw">OpenClaw</a> · <a rel="noopener noreferrer" href="https://antigravity.google/">Antigravity</a></td></tr>
-    <tr><td><strong>TandemForge &amp; NEXUS P2P Network</strong> (same owner)</td><td>Apache-2.0</td><td>Local OS sandbox architecture (<code>I5c</code>), local engine pairing (<code>I7</code>), gateway discovery, missions, and licence routing protocols.</td><td><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">Shatoshinakamoto/nexus-p2p-network</a></td></tr>
-  </tbody>
-</table></div>
-
-<h2>NEXUS Ecosystem Credits &amp; Live Sites</h2>
+<h2 id="the-nexus-projects">The NEXUS projects</h2>
 <div class="table-wrap"><table class="eco-table"><thead><tr><th>Project</th><th>What it is</th><th>Documentation site</th><th>Credits and source</th><th>Licence</th></tr></thead>
 <tbody>
 <tr><td><strong>NEXUS Engine</strong></td><td>Local-first AI runtime in Rust: a native model runtime, an OpenAI- and Ollama-compatible proxy, the .nxm and .dbrt model formats, and a desktop app.</td><td><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">nexus-engine-docs-sigma.vercel.app</a></td><td><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/learn/credits.html">Credits on the Engine site</a> · <a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></td><td>MIT OR Apache-2.0</td></tr>
@@ -69,17 +191,26 @@
 </tbody></table></div>
 
 </article>
+<p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/credits/index.page"><code>site/content/credits/index.page</code></a>.</p>
+
 </main>
+
 </div>
 <footer class="foot">
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
-      <p>A local-first agentic code editor (Rust + Tauri + React + Monaco) powered by the NEXUS P2P Network and NEXUS Engine. Diff-before-write review, sandboxed test runs, and Open VSX extensions. Licensed Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, no third-party requests, and strict Content-Security-Policy.</p></div>
-    <div class="foot-col"><p class="foot-h">IDE Docs</p><a href="../docs/index.html">Architecture &amp; Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Interactive Visuals</a><a href="../gallery/index.html">Real Screenshots</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits &amp; licences</a></div>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>1ba38af</code> of 2026-12-22.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
   </div>
 </footer>
-<script type="module" src="../assets/ide-visuals.js"></script>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
 </body>
 </html>

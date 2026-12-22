@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gitignore-Aware Fast File Indexing · NEXUS P2P IDE</title>
+<meta name="description" content="Roadmap domain D02 . Audit (2026-12-19) item #13 , previously MISSING — the IDE had no file index and no .gitignore awareness anywhere in core/src (the string gitignore appeared …">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Gitignore-Aware Fast File Indexing">
+<meta property="og:description" content="Roadmap domain D02 . Audit (2026-12-19) item #13 , previously MISSING — the IDE had no file index and no .gitignore awareness anywhere in core/src (the string gitignore appeared …">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/ide-extra.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../../reference/index.html">All documents</a>
+<details class="side-group"><summary>Project <span class="count">8</span></summary><ul><li><a href="../../reference/readme.html">P2P-AI IDE</a></li><li><a href="../../reference/credits.html">Credits and inspirations</a></li><li><a href="../../reference/document-index.html">P2P-AI IDE documentation</a></li><li><a href="../../reference/user-guide.html">P2P-AI IDE user guide: a screenshot tour</a></li><li><a href="../../reference/roadmap-checklist.html">P2P-AI IDE roadmap and checklist</a></li><li><a href="../../reference/changelog.html">Changelog</a></li><li><a href="../../reference/security-log.html">Security log</a></li><li><a href="../../reference/test-history-rules.html">HistoryTest: the record of every test run</a></li></ul></details>
+<details class="side-group" open><summary>Features <span class="count">61</span></summary><ul><li><a href="../../reference/features/a2a-dispatch.html">A2A dispatch from the Agent workspace (plan A2A-3)</a></li><li><a href="../../reference/features/account-sign-in.html">Sign in with a P2P-AI account (universal accounts, phase A3)</a></li><li><a href="../../reference/features/activity-audit-chain.html">Activity audit hash chain (core::audit_chain)</a></li><li><a href="../../reference/features/ade-board.html">ADE board and extension detail (hybrid IDE + ADE, batch 1)</a></li><li><a href="../../reference/features/agent-commits.html">Agent commits: commit an agent's checkpoint in your own repository</a></li><li><a href="../../reference/features/agent-loop-contract.html">Agent-loop contract shared with p2pai chat and the NEXUS CLI (roadmap I8f)</a></li><li><a href="../../reference/features/agent-path-locks.html">Agent path locks (SHP-1)</a></li><li><a href="../../reference/features/agent-tools.html">Chat tools on the open folder, with diff review (phase I3)</a></li><li><a href="../../reference/features/agent-worktrees.html">Agent worktrees (SHP-3)</a></li><li><a href="../../reference/features/codex-local-sandbox.html">Codex sandbox on this computer and the macOS Seatbelt sandbox (PRC-F-25: M8 and M12, ADR-039)</a></li><li><a href="../../reference/features/command-risk-badges.html">Per-Command Risk Classification Badges</a></li><li><a href="../../reference/features/community-panel.html">Community panel (CSH-23)</a></li><li><a href="../../reference/features/container-runner.html">Local container runner: Docker or Podman (phase I5d)</a></li><li><a href="../../reference/features/context-ring.html">Context ring and fit prediction in Chat (HX-13)</a></li><li><a href="../../reference/features/develop-parity-contract.html">Develop parity contract: shared ids with NEXUS Develop (I8e, HX-2)</a></li><li><a href="../../reference/features/distribution-profile.html">Distribution profiles (I9 / owner goal G-12)</a></li><li><a href="../../reference/features/editor-shell.html">Editor shell (phase I1)</a></li><li><a href="../../reference/features/embedding-contract.html">Embedding contract: the IDE inside the NEXUS desktop's IDE/ADE tab (roadmap I8h)</a></li><li><a href="../../reference/features/engine-routing.html">Engine and route choice for P2P-AI gateways (roadmap I8a)</a></li><li><a href="../../reference/features/explain-folder.html">Explain this folder (HX-19)</a></li><li><a href="../../reference/features/extension-lockfile.html">Reproducible Extension Lockfiles</a></li><li><a href="../../reference/features/extensions.html">Extensions from Open VSX (phases I6a and I6b)</a></li><li><a href="../../reference/features/gateways-and-chat.html">Gateways and chat (phase I2a)</a></li><li><a href="../../reference/features/gitignore-file-index.html" aria-current="page">Gitignore-Aware Fast File Indexing</a></li><li><a href="../../reference/features/ide-dev-orchestrator.html">IDE Dev-Orchestrator: sidecar, slot board, sandbox setup pages (PRC-F-23, ADR-039 M7)</a></li><li><a href="../../reference/features/ide-routing-pages.html">IDE Routing pages: combos, picker, decision model, dry run (PRC-F-24, ADR-039 M9/M10 IDE side)</a></li><li><a href="../../reference/features/installers.html">Installers and signed releases</a></li><li><a href="../../reference/features/licence-awareness.html">Licence awareness: refusals and model-licence receipts (I8b, HX-9)</a></li><li><a href="../../reference/features/local-sandbox.html">Local sandbox on this computer (phase I5c)</a></li><li><a href="../../reference/features/long-runs.html">Tool lane before a mission and the long-run view (roadmap I8c, I8d)</a></li><li><a href="../../reference/features/mcp-nx-tools.html">MCP tools in NEXUS Proxy (HX-17)</a></li><li><a href="../../reference/features/mission-snapshot-rollback.html">One-click mission snapshot rollback (core::mission_snapshot)</a></li><li><a href="../../reference/features/missions.html">Missions: Autopilot and Auto Improve from the IDE (phase I4)</a></li><li><a href="../../reference/features/nexus-engine.html">NEXUS Engine on this computer</a></li><li><a href="../../reference/features/nexus-node-status.html">NEXUS node status: "What this computer shares" (HX-14, HX-15)</a></li><li><a href="../../reference/features/node-extensions-design.html">Node extensions (phase I6c): design</a></li><li><a href="../../reference/features/overlap-reports.html">Overlap reports (SHP-4)</a></li><li><a href="../../reference/features/per-hunk-accept-undo.html">Per-hunk edit acceptance &amp; undo-after-accept (core::edit_hunks)</a></li><li><a href="../../reference/features/precommit-secret-scan.html">Pre-Commit Secret &amp; Key Redaction Check</a></li><li><a href="../../reference/features/public-gateways.html">Public gateway list (phase I2b)</a></li><li><a href="../../reference/features/repository-memory.html">Repository memory: notes shared by all worktrees (SHP-5)</a></li><li><a href="../../reference/features/review-notes.html">Review notes into one prompt (SHP-6)</a></li><li><a href="../../reference/features/rewind-and-fork.html">Rewind and fork (SHP-9)</a></li><li><a href="../../reference/features/run-and-test.html">Run and test, and runs the assistant asks for (phase I5b)</a></li><li><a href="../../reference/features/settings-export.html">Move settings: export, import and share codes (HX-16)</a></li><li><a href="../../reference/features/signed-execution-receipts.html">Signed Execution Receipt Archival</a></li><li><a href="../../reference/features/site-pages.html">Pages of the documentation site</a></li><li><a href="../../reference/features/site-roadmap-page.html">Roadmap page of the documentation site</a></li><li><a href="../../reference/features/site-visual-flows.html">Visuals page of the documentation site</a></li><li><a href="../../reference/features/slsa-provenance-sbom.html">SLSA Provenance and SBOM</a></li><li><a href="../../reference/features/source-control.html">Source Control view (phase I5a)</a></li><li><a href="../../reference/features/startup-integrity-check.html">Zero-Trust Startup Integrity Self-Check</a></li><li><a href="../../reference/features/supply-chain-cve-gate.html">Supply-chain &amp; CVE diff gate (core::supply_chain_gate)</a></li><li><a href="../../reference/features/symbol-outline.html">Symbol Outline (lexical)</a></li><li><a href="../../reference/features/tandemforge-engine.html">TandemForge on this computer as a model engine (phase I7)</a></li><li><a href="../../reference/features/task-budgets.html">Task budgets with one root ledger (SHP-14)</a></li><li><a href="../../reference/features/test-rail.html">Test rail (SHP-8)</a></li><li><a href="../../reference/features/transcript-secret-redactor.html">Transcript secret &amp; API-key redactor (core::secret_redactor)</a></li><li><a href="../../reference/features/turn-checkpoints.html">Turn checkpoints (SHP-2)</a></li><li><a href="../../reference/features/vscode-extension.html">P2P-AI extension for VS Code and VSCodium (side track X)</a></li><li><a href="../../reference/features/workspace-lease.html">Per-Workspace Lock &amp; Multi-Window Lease</a></li></ul></details>
+<details class="side-group"><summary>Commands <span class="count">19</span></summary><ul><li><a href="../../reference/commands/app-scripts.html">App scripts (app/package.json)</a></li><li><a href="../../reference/commands/build-node-host.html">scripts/build_node_host.py - build the Node extension host server</a></li><li><a href="../../reference/commands/docs-screenshots.html">Documentation screenshots: app/tests/docs-shots.mjs</a></li><li><a href="../../reference/commands/electron-host-e2e.html">app/tests/electron-host-e2e.sh</a></li><li><a href="../../reference/commands/history-test.html">scripts/history_test.py - record and check test runs in HistoryTest/</a></li><li><a href="../../reference/commands/live-accounts-e2e.html">scripts/live_accounts_e2e.mjs: live check of "Sign in with a P2P-AI account"</a></li><li><a href="../../reference/commands/live-gateway-e2e.html">scripts/live_gateway_e2e.py: live check of missions and runs against a real gateway</a></li><li><a href="../../reference/commands/live-nexus-e2e.html">scripts/live_nexus_e2e.py: live check against real NEXUS Proxy and NEXUS Runtime</a></li><li><a href="../../reference/commands/local-containers.html">cargo run --example local_containers: live check of the container runner, and the engine commands it uses</a></li><li><a href="../../reference/commands/local-toolchains.html">cargo run --example local_toolchains: live check of real toolchains in the local sandbox</a></li><li><a href="../../reference/commands/mend-conflicts.html">scripts/mend_conflicts.py - mend merge conflicts in the project logs</a></li><li><a href="../../reference/commands/nexus-sbom.html">nexus-sbom command</a></li><li><a href="../../reference/commands/npm-audit-gate.html">scripts/npm_audit_gate.py and app/npm-audit-exceptions.json: the npm audit gate</a></li><li><a href="../../reference/commands/settings-share-checks.html">Gateway, runtime and proxy check scripts (HX-16, HX-9, HX-13, HX-17)</a></li><li><a href="../../reference/commands/site-check-ecosystem.html">site/tools/check-ecosystem.mjs: check the links between the NEXUS sites</a></li><li><a href="../../reference/commands/site-check-flows.html">site/tools/check-flows.mjs</a></li><li><a href="../../reference/commands/site-tools.html">Commands of the documentation site</a></li><li><a href="../../reference/commands/universal-roadmap-inventory.html">scripts/universal_roadmap_inventory.py: universal roadmap census</a></li><li><a href="../../reference/commands/vscode-extension.html">vscode-extension/ npm scripts</a></li></ul></details>
+<details class="side-group"><summary>Configuration <span class="count">6</span></summary><ul><li><a href="../../reference/configuration/community-publish.html">community-publish.json - the program the Publish tab uses</a></li><li><a href="../../reference/configuration/release-signing.html">Release signing configuration</a></li><li><a href="../../reference/configuration/site-live-workflow.html">.github/workflows/site-live.yml: publish the site only when it changed</a></li><li><a href="../../reference/configuration/site-tools-package.html">site/tools/package.json and package-lock.json: packages of the site builder</a></li><li><a href="../../reference/configuration/site-vercel.html">site/vercel.json: how the public site is deployed and which headers it sends</a></li><li><a href="../../reference/configuration/tauri-conf.html">app/src-tauri/tauri.conf.json and capabilities/default.json</a></li></ul></details>
+<details class="side-group"><summary>Files and formats <span class="count">13</span></summary><ul><li><a href="../../reference/files/advisory-db.html">Advisory database (supply-chain CVE gate)</a></li><li><a href="../../reference/files/app-data.html">The IDE's own data files (app data folder)</a></li><li><a href="../../reference/files/app-icons.html">App icons (app/src-tauri/icons/)</a></li><li><a href="../../reference/files/discovery-vectors.html">Shared advert vectors (core/tests/vectors/discovery-vectors.json)</a></li><li><a href="../../reference/files/ide-profile-v1.html">Distribution profile format p2p-ide-profile/v1</a></li><li><a href="../../reference/files/ide-settings-v1.html">IDE settings file p2p-ide-settings/v1</a></li><li><a href="../../reference/files/jschardet-stub.html">app/stubs/jschardet/ — stand-in for an unused LGPL library</a></li><li><a href="../../reference/files/npm-audit-exceptions.html">app/npm-audit-exceptions.json</a></li><li><a href="../../reference/files/site-documents.html">Documents of this repository on the public site</a></li><li><a href="../../reference/files/site-ecosystem.html">site/tools/ecosystem.json: the list of public NEXUS sites</a></li><li><a href="../../reference/files/site-example-files.html">Files behind the examples of the documentation site</a></li><li><a href="../../reference/files/site-visual-flows.html">Flow files of the Visuals page</a></li><li><a href="../../reference/files/third-party-notices.html">app/src-tauri/THIRD-PARTY-NOTICES.txt</a></li></ul></details>
+<details class="side-group"><summary>Plans <span class="count">7</span></summary><ul><li><a href="../../reference/roadmap/hybrid-ide-ade-plan.html">Hybrid IDE + ADE plan (HX ids)</a></li><li><a href="../../reference/roadmap/sheprd-concepts-plan.html">Sheprd concepts for NEXUS, P2P-AI-IDE and TandemForge (SHP ids)</a></li><li><a href="../../reference/roadmap/community-sharing-hub.html">Community sharing hub: IDE side (CSH rows)</a></li><li><a href="../../reference/roadmap/network-benchmark-scoring.html">Network benchmark scoring: IDE side (NBS rows)</a></li><li><a href="../../reference/roadmap/ltx-concepts-plan.html">LTX Desktop and Lightricks concepts for NEXUS, P2P-AI-IDE and TandemForge (LTX ids)</a></li><li><a href="../../reference/roadmap/focusqueue-kairos-concepts-plan.html">FocusQueue and Kairos-IDE concepts for NEXUS, P2P-AI-IDE and TandemForge (FQK ids)</a></li><li><a href="../../reference/roadmap/omasheet-concepts.html">Omasheet concepts: rows for nexus-p2p-ide (OMS plan)</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><span>Features</span></p>
+<article class="content prose">
+<h1 id="gitignore-aware-fast-file-indexing">Gitignore-Aware Fast File Indexing</h1>
+<p>Roadmap domain <strong>D02</strong>. Audit (2026-12-19) item <strong>#13</strong>, previously <strong>MISSING</strong> — the IDE had no file index and no <code>.gitignore</code> awareness anywhere in <code>core/src</code> (the string <code>gitignore</code> appeared only in <code>docs/</code> and <code>site/</code>).</p>
+<h2 id="1-overview">1. Overview</h2>
+<p>The editor's &quot;open file&quot; picker, workspace-wide search scoping and agent context selection all need the list of files a person actually works on — the files they would see in a clean checkout — and <strong>not</strong> the build output, dependency trees and caches that <code>.gitignore</code> already excludes. Offering <code>target/</code>, <code>node_modules/</code> or a developer's local <code>*.env</code> in those surfaces is slow, noisy, and a privacy and secret-exposure risk.</p>
+<p><code>core/src/file_index.rs</code> walks an open workspace once, honours every <code>.gitignore</code> it finds (the root file and nested ones), and returns a bounded, sorted index of the non-ignored files.</p>
+<h2 id="2-how-it-works">2. How it works</h2>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/c740c9fc22952702-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/c740c9fc22952702-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/c740c9fc22952702-light.svg" title="Open the diagram at full size"><img src="../../diagrams/c740c9fc22952702-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<p>Two independently testable parts:</p>
+<ul>
+<li><strong><code>Gitignore</code></strong> — an ordered set of compiled patterns. <code>add_file(base_dir_rel, contents)</code> compiles one <code>.gitignore</code>'s lines; <code>is_ignored(rel_path, is_dir)</code> answers whether a path matches, applying git's <strong>last-match-wins</strong> rule so a later or deeper pattern overrides an earlier one. It touches no filesystem, so it is unit-tested directly.</li>
+<li><strong><code>build(ws, max_files)</code></strong> — the walk. It reuses <code>Workspace</code> (<code>workspace.rs</code>) for every directory and file read, so it inherits that module's cap-std confinement. It clones the rule set only when a directory brings its own <code>.gitignore</code>, so sibling subtrees never see each other's rules. It prunes <code>.git</code> and any ignored directory (never descending), so ignored subtrees are never read.</li>
+</ul>
+<h3 id="supported-gitignore-syntax">Supported gitignore syntax</h3>
+<p>Comments (<code>#</code>), blank lines, <code>!</code> negation, trailing <code>/</code> (directory-only), leading or internal <code>/</code> (anchored to the <code>.gitignore</code>'s directory), basename patterns (match at any depth), <code>*</code> / <code>?</code> / <code>[...]</code> globs (with <code>a-z</code> ranges and <code>[!..]</code>/<code>[^..]</code> negation), <code>**</code> (leading, trailing and middle), and <code>\</code> escaping (<code>\#</code>, <code>\!</code>, <code>\ </code>).</p>
+<h2 id="3-how-it-is-secure">3. How it is secure</h2>
+<p>Trust boundary: <code>.gitignore</code> contents are untrusted text written by whoever created the repository, and the tree itself may be large or hostile.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Control</th>
+<th>Standard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ReDoS / catastrophic backtracking from a crafted pattern</td>
+<td>No regular-expression engine. Glob matching is a linear two-pointer scan per component with a single <code>*</code> backtrack pointer (classic O(n+m) wildcard match). <code>**</code> recursion is bounded by <code>MAX_DOUBLESTAR</code> tokens per pattern, enforced at compile time.</td>
+<td>CWE-1333</td>
+</tr>
+<tr>
+<td>Memory / time exhaustion from a huge or deep tree</td>
+<td>Hard caps: <code>MAX_INDEX_FILES</code> (50k), <code>MAX_PATTERNS</code> (10k), <code>MAX_GITIGNORE_BYTES</code> (256 KiB per file), <code>MAX_PATTERN_BYTES</code>, <code>MAX_SEGMENTS</code>, <code>MAX_COMPONENT_BYTES</code>. The walk is iterative (no recursion depth to overflow) and stops at the file cap.</td>
+<td>CWE-400, CWE-770</td>
+</tr>
+<tr>
+<td>Path traversal / reading outside the opened folder</td>
+<td>All reads go through <code>Workspace</code> (cap-std root handle, openat2 <code>RESOLVE_BENEATH</code>); no path is built or opened here directly.</td>
+<td>CWE-22, CWE-59, CWE-367</td>
+</tr>
+<tr>
+<td>Index inflated or redirected via a symlink</td>
+<td>Symlinked directories are listed but never descended; symlinks are not indexed as files.</td>
+<td>CWE-59</td>
+</tr>
+<tr>
+<td>An ignored secret resurfacing</td>
+<td>An ignored directory's whole subtree is pruned, so a <code>!</code> re-include inside it cannot bring a file back — matching git's own &quot;cannot re-include if a parent directory is excluded&quot; rule. <code>.git</code> is always pruned regardless of <code>.gitignore</code>.</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>No new third-party dependency is added (the needed gitignore subset is small and owned in-tree rather than pulled from a glob/ignore crate — supply-chain minimisation, CLAUDE.md §2). Pure <code>std</code> plus the crate's own <code>workspace</code> module.</p>
+<h2 id="4-how-to-use-it">4. How to use it</h2>
+<div class="code" data-lang="rust" data-title="rust"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-keyword">use</span> p2p_ide_core::workspace::Workspace;
+<span class="hljs-keyword">use</span> p2p_ide_core::file_index;
+
+<span class="hljs-keyword">let</span> <span class="hljs-variable">ws</span> = Workspace::<span class="hljs-title function_ invoke__">open</span>(folder_the_person_picked)?;
+<span class="hljs-keyword">let</span> <span class="hljs-variable">index</span> = file_index::<span class="hljs-title function_ invoke__">build</span>(&amp;ws, <span class="hljs-number">50_000</span>);
+
+<span class="hljs-keyword">for</span> <span class="hljs-variable">f</span> <span class="hljs-keyword">in</span> &amp;index.files {
+    <span class="hljs-comment">// f.rel is &quot;/&quot;-separated and relative to the workspace root; f.size is in bytes.</span>
+    <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;{} ({} bytes)&quot;</span>, f.rel, f.size);
+}
+<span class="hljs-keyword">if</span> index.truncated {
+    <span class="hljs-comment">// more than max_files matched; show a &quot;showing first N&quot; hint.</span>
+}</code></pre></div>
+<p>To test a single path without walking (e.g. &quot;should this new file be offered?&quot;):</p>
+<div class="code" data-lang="rust" data-title="rust"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">g</span> = file_index::Gitignore::<span class="hljs-title function_ invoke__">new</span>();
+g.<span class="hljs-title function_ invoke__">add_file</span>(<span class="hljs-string">&quot;&quot;</span>, &amp;std::fs::<span class="hljs-title function_ invoke__">read_to_string</span>(<span class="hljs-string">&quot;.gitignore&quot;</span>)?); <span class="hljs-comment">// or ws.read_text(&quot;.gitignore&quot;)</span>
+<span class="hljs-keyword">let</span> <span class="hljs-variable">hidden</span> = g.<span class="hljs-title function_ invoke__">is_ignored</span>(<span class="hljs-string">&quot;target/debug/app&quot;</span>, <span class="hljs-literal">true</span>);</code></pre></div>
+<h2 id="5-dependencies">5. Dependencies</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Version</th>
+<th>Purpose</th>
+<th>CVE check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>std</code></td>
+<td>—</td>
+<td>walk, strings, path components</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td><code>p2p-ide-core::workspace</code></td>
+<td>in-tree</td>
+<td>cap-std-confined directory/file reads</td>
+<td>n/a (first-party)</td>
+</tr>
+</tbody>
+</table></div>
+<p>No crate added to <code>Cargo.toml</code> for this feature. <code>cap-std</code> (already a dependency of <code>workspace.rs</code>) was checked earlier for this repo; re-verify all deps with <code>cargo audit</code> (see §7 of CLAUDE.md).</p>
+<h2 id="6-limitations--known-risks">6. Limitations &amp; known risks</h2>
+<ul>
+<li><strong>Config-level excludes are out of scope.</strong> This indexes the working tree only; it does not read <code>.git/info/exclude</code>, the user's global excludes file, or <code>core.excludesFile</code>. Those are git configuration, not part of the tree, and a working-tree picker should not be surprised by invisible rules. Mitigation: if a future need arises, they can be fed through <code>Gitignore::add_file</code> with <code>base_dir_rel = &quot;&quot;</code>.</li>
+<li><strong>Not a <code>git check-ignore</code> oracle.</strong> The common, documented subset is implemented; the most exotic corners of gitignore(5) (e.g. some interactions of overlapping <code>**</code> with negation across files) may differ from git. The index is an editor convenience, not an authority on what git tracks; never use it to decide what to commit.</li>
+<li><strong>Snapshot, not live.</strong> <code>build</code> is a point-in-time walk. Re-run it (or watch the tree) to pick up new files.</li>
+<li><strong>Rule-set clones per ignore-bearing directory</strong> cost memory proportional to depth × patterns; bounded by <code>MAX_PATTERNS</code>.</li>
+</ul>
+<h2 id="7-troubleshooting">7. Troubleshooting</h2>
+<ul>
+<li><em>A file I expect is missing from the index.</em> Check whether a <code>.gitignore</code> (root or a parent directory's) matches it, or whether it sits under an ignored or symlinked directory. <code>Gitignore::is_ignored</code> can be called directly to confirm.</li>
+<li><em>The index is <code>truncated</code>.</em> The tree has more than <code>max_files</code> non-ignored files; raise the cap up to <code>MAX_INDEX_FILES</code> or scope the walk to a subfolder.</li>
+<li><em>A pattern seems not to apply.</em> Over-long lines (&gt; <code>MAX_PATTERN_BYTES</code>), patterns with too many segments (&gt; <code>MAX_SEGMENTS</code>) or too many <code>**</code> (&gt; <code>MAX_DOUBLESTAR</code>) are skipped by design; split or simplify them.</li>
+</ul>
+<h2 id="8-test-evidence">8. Test evidence</h2>
+<ul>
+<li><code>core/src/file_index.rs</code> unit tests (16): compile rules (comments/blank, basename, anchored, directory-only, negation, leading/trailing/middle <code>**</code>, char classes + ranges + negation, escaped <code>#</code>, trailing-space trimming), a hostile all-<code>*</code> pattern that must not hang (ReDoS guard), the <code>**</code> compile cap, and the walk (prunes <code>.git</code> + ignored dirs, honours a nested <code>.gitignore</code>, respects the file cap, and does not leak a nested rule to a sibling).</li>
+<li>Run: see <a href="../test-history-rules.html">HistoryTest</a> for the archived run linked from <code>docs/CHANGELOG.md</code>.</li>
+</ul>
+
+</article>
+<p class="page-source">This is the document <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/docs/features/gitignore-file-index.md"><code>docs/features/gitignore-file-index.md</code></a> of the repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/features/gateways-and-chat.html"><span>Previous</span>Gateways and chat (phase I2a)</a><a class="pager-next" href="../../reference/features/ide-dev-orchestrator.html"><span>Next</span>IDE Dev-Orchestrator: sidecar, slot board, sandbox setup pages (PRC-F-23, ADR-039 M7)</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-overview">1. Overview</a></li><li class="toc-l2"><a href="#2-how-it-works">2. How it works</a></li><li class="toc-l3"><a href="#supported-gitignore-syntax">Supported gitignore syntax</a></li><li class="toc-l2"><a href="#3-how-it-is-secure">3. How it is secure</a></li><li class="toc-l2"><a href="#4-how-to-use-it">4. How to use it</a></li><li class="toc-l2"><a href="#5-dependencies">5. Dependencies</a></li><li class="toc-l2"><a href="#6-limitations--known-risks">6. Limitations &amp; known risks</a></li><li class="toc-l2"><a href="#7-troubleshooting">7. Troubleshooting</a></li><li class="toc-l2"><a href="#8-test-evidence">8. Test evidence</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>1ba38af</code> of 2026-12-22.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../reference/index.html">Repository documents</a><a href="../../reference/changelog.html">Changelog</a><a href="../../reference/security-log.html">Security log</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

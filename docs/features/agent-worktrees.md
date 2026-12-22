@@ -97,7 +97,7 @@ The person's own `git` (tested with 2.43.0), and `serde`, `serde_json`, `sha2`, 
 * If Git is stopped half way (a file open in another program on Windows), the entry can show "changed outside the app".
 * Checkpoints taken on a detached HEAD share one list between worktrees.
 * The settings are checked before Git runs, not at the same instant (as before).
-* Submodule folders are still not supported. Not tested on Windows or macOS (long paths: SHP-PC-3).
+* Submodule folders are still not supported. Not tested on macOS. Windows: checked on a PC at 8e9cdf3, passed (SHP-PC-3).
 
 ## 7. Troubleshooting
 
@@ -119,6 +119,6 @@ foreign, broken and one-way links; token rules; clean, merged, detached and miss
 copied or hostile, and swapped folders; names and clean-up after a failure; the cap of 32. ui-smoke: 8 checks. Full ci.yml
 replay: [`HistoryTest/runs/2026-12-22_090521Z_ide-app_bdfc937`](../../HistoryTest/runs/2026-12-22_090521Z_ide-app_bdfc937/RUN.md)
 (core 521 passed, 0 failed, 6 ignored; webview unit 19 passed; ui-smoke 227 passed, 0 failed).
-Not tested: the Tauri command wrappers (compiled and clippy-clean only), Git LFS, Windows, macOS.
+Not tested: the Tauri command wrappers (compiled and clippy-clean only), Git LFS, macOS.
 
-Windows fixes of 2026-12-22 (PC check SHP-PC-3), full ci.yml replay on Linux: [`HistoryTest/runs/2026-12-22_113124Z_ide-app_9f08eb7`](../../HistoryTest/runs/2026-12-22_113124Z_ide-app_9f08eb7/RUN.md). The Windows recheck on the PC is pending.
+Windows fixes of 2026-12-22 (PC check SHP-PC-3), full ci.yml replay on Linux: [`HistoryTest/runs/2026-12-22_113124Z_ide-app_9f08eb7`](../../HistoryTest/runs/2026-12-22_113124Z_ide-app_9f08eb7/RUN.md). The recheck on a Windows PC at 8e9cdf3 (2026-12-22) passed, with `core.autocrlf` off and on and with a 332-character path: [SHEPRD-CONCEPTS-PLAN.md](../roadmap/SHEPRD-CONCEPTS-PLAN.md), section 7.

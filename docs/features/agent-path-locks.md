@@ -150,6 +150,6 @@ second click; only that path is sent and the lease is gone); full ci.yml replay:
 Chat agent (2026-12-22): `core/tests/agent_turn.rs` (10) runs whole turns with the real client against an HTTP fake
 gateway: refusal text the model sees, parent-folder locks, release on success, error and Stop, no claims for refused
 paths, Accept refused and then allowed after an unlock, damaged table. Full ci.yml replay: [`HistoryTest/runs/2026-12-22_080837Z_ide-app_f10731d`](../../HistoryTest/runs/2026-12-22_080837Z_ide-app_f10731d/RUN.md)
-(core 492 passed, 0 failed, 6 ignored; webview unit 19 passed; ui-smoke 206 passed, 0 failed). Not tested: the Tauri command wrappers themselves (compiled and clippy-clean only), Windows.
+(core 492 passed, 0 failed, 6 ignored; webview unit 19 passed; ui-smoke 206 passed, 0 failed). Not tested: the Tauri command wrappers themselves (compiled and clippy-clean only).
 
-Windows fixes of 2026-12-22 (PC checks SHP-PC-1 and SHP-PC-2), full ci.yml replay on Linux: [`HistoryTest/runs/2026-12-22_093539Z_ide-app_5dfdf32`](../../HistoryTest/runs/2026-12-22_093539Z_ide-app_5dfdf32/RUN.md). The Windows recheck on the PC is pending.
+Windows fixes of 2026-12-22 (PC checks SHP-PC-1 and SHP-PC-2), full ci.yml replay on Linux: [`HistoryTest/runs/2026-12-22_093539Z_ide-app_5dfdf32`](../../HistoryTest/runs/2026-12-22_093539Z_ide-app_5dfdf32/RUN.md). The second recheck on a Windows PC at 8e9cdf3 (2026-12-22) passed: [SHEPRD-CONCEPTS-PLAN.md](../roadmap/SHEPRD-CONCEPTS-PLAN.md), section 7.

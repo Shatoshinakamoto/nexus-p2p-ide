@@ -151,7 +151,7 @@ needed (2026-12-22).
 * Chats saved with this version carry `checkpoint` on some messages; an older build of the IDE does not open such a chat.
 * The file lock covers rewinds and undos. A plain save of the same chat from a second window at the same instant can
   still win over a rewind (as two windows saving one chat always could).
-* Not tested on Windows or macOS (PC check SHP-PC-5). The engine half of SHP-9 is open.
+* Not tested on macOS. Windows: PC check SHP-PC-5 passed at 8e9cdf3 (section 8). The engine half of SHP-9 is open.
 
 ## 7. Troubleshooting
 

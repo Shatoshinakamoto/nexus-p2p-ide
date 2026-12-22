@@ -1,0 +1,2 @@
+# run in repository folder `app`, as an argument list (no shell)
+bash -c npm run build && node tests/docs-shots.mjs "$(mktemp -d)"

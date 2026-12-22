@@ -1,0 +1,174 @@
+---
+title: Check the editor against a real engine
+description: The script that starts real NEXUS Engine programs and tests the editor's core against them.
+group: Programs
+order: 20
+status: tested
+status_note: The engine script and the toolchain check ran again on Linux in December 2026. The gateway script last ran in November 2026 and was not repeated for this page.
+ref: docs/commands/live-nexus-e2e.md, docs/commands/live-gateway-e2e.md, docs/commands/local-toolchains.md
+---
+# Check the editor against a real engine
+
+:::plain A test drive instead of a drawing
+You can check a car on a drawing: do the wheels fit, is the door wide enough? That finds many mistakes. But whether it
+drives you learn on the road.
+
+Most tests of the editor work with stand-ins, small programs that answer like a real engine. They are fast and run
+everywhere. The scripts on this page are the test drive. They start the real programs, let the core of the editor talk to
+them, and stop them again.
+:::
+
+An engine is a program that runs AI models. NEXUS Engine has two parts that the editor can use: NEXUS Runtime runs a
+model itself, and NEXUS Proxy passes requests on to another program that runs one. These scripts are for people who
+change the editor. They are not a part of the app.
+
+## The three checks
+
+| Part | What it starts | What you need |
+|---|---|---|
+| [scripts/live_nexus_e2e.py](repo:scripts/live_nexus_e2e.py) | NEXUS Proxy and NEXUS Runtime | Rust, Python 3, the source code of NEXUS Engine |
+| [scripts/live_gateway_e2e.py](repo:scripts/live_gateway_e2e.py) | A gateway, a node and a sandbox in a container | Linux, Docker, Go, Node.js, Python 3, Rust, the source code of the NEXUS P2P Network, and a container image that you build first |
+| [core/examples/local_toolchains.rs](repo:core/examples/local_toolchains.rs) | The real programs cargo, go, npm, make and Python, in the local sandbox | Linux, Rust, and the tools you want to check |
+
+A node is a computer that does the work for a gateway. A sandbox is a closed-off space for a program.
+
+## The engine check, step by step
+
+This is what the script does:
+
+1. It builds both programs from the source code that you name.
+2. It starts NEXUS Runtime with an empty folder for models, and NEXUS Proxy with built-in test answers.
+3. It runs a test of the core: find both programs, save them without a key, list the models, and receive a chat answer
+   piece by piece.
+4. It starts a second NEXUS Proxy. Behind it is a small model server with fixed answers, which is a part of the script.
+   This server first asks to read a file and then to change it.
+5. It runs the test again. Now the core does a whole turn with tools. The test checks that the edit waits in the list
+   and that the file on disk is still the old one.
+6. The test folder also has a file `.env` with a made-up secret. If this secret reaches the model server, the script
+   fails.
+7. It stops all programs and deletes its folder.
+
+This is the part of the test that checks the edit and the file on disk:
+
+```rust
+let edit = pending.files.get("app.py").expect("pending edit for app.py");
+assert!(edit.after.contains("fixed"), "expected fixed content in pending edit: {:?}", edit.after);
+// Workspace on disk must still be untouched before Accept.
+assert_eq!(std::fs::read_to_string(ws_dir.0.join("app.py")).unwrap(), "def greeting():\n    return \"old\"\n");
+```
+
+## Run it
+
+The script takes the engine from a folder on your computer. The engine itself needs the folder `nexus-database` beside
+it, so fetch both. Start in the folder that holds `nexus-p2p-ide`:
+
+```bash
+git clone https://github.com/Shatoshinakamoto/nexus-engine.git
+git clone https://github.com/Shatoshinakamoto/nexus-database.git
+cd nexus-p2p-ide
+python3 scripts/live_nexus_e2e.py --nexus-engine ../nexus-engine
+```
+
+With the option `--keep` the folder with the logs stays for you to read.
+
+The first build of the engine is long. It took 19 minutes on four processor cores that had other work too, one step used
+5 GB of memory, and the result took about 13 GB on the disk. After that the test itself takes seconds.
+
+This is the result of a run on 22 December 2026. Lines of the build are left out:
+
+```text
+nexus-runtime ready at http://127.0.0.1:49961
+nexus-proxy (mock mode) ready at http://127.0.0.1:42525
+PASS runtime health & /v1/models (models=[], simd=Some("avx2"))
+PASS proxy health & /v1/models (5 ms, models=["llama3.2:latest", "nomic-embed-text:latest"])
+PASS proxy SSE chat_stream (26 chars)
+nexus-proxy (live upstream tool forwarding) ready at http://127.0.0.1:41605
+PASS runtime health & /v1/models (models=[], simd=Some("avx2"))
+PASS proxy health & /v1/models (12 ms, models=["nexus-e2e-coder"])
+PASS proxy SSE chat_stream (28 chars)
+PASS proxy agent tool turn (steps=3, tool_calls=2, pending=1)
+```
+
+The exit code is 0 when everything passed. The two model names in the third line come from the test answers of the proxy.
+No such model was loaded.
+
+The repository keeps an earlier run of the same script:
+[23 November 2026, passed](repo:HistoryTest/runs/2026-11-23_114348Z_live-nexus_dc07c54/RUN.md). The folder `HistoryTest`
+is the archive of test runs. Each run has a description, the command and the full output.
+
+## The gateway check
+
+The second script does the same with a gateway. It makes a project, sends a folder, starts a mission and approves its
+steps. A mission is a longer task that runs on the gateway. Then it brings the changed file back and accepts it. The
+model behind the gateway is again a part of the script with fixed answers.
+
+The gateway runs the tests of the project in a container. You have to build the image for it once, before the first
+start. The [description of the command](doc:docs/commands/live-gateway-e2e.md) has the line for that.
+
+```bash
+python3 scripts/live_gateway_e2e.py --p2p-ai PATH-TO-THE-NETWORK-SOURCE
+```
+
+It was not repeated for this page. The archived run of
+[17 November 2026](repo:HistoryTest/runs/2026-11-17_085225Z_live-gateway_bfae51f/RUN.md) ended with
+`SUMMARY: 19 passed, 0 failed`.
+
+## The toolchain check
+
+This one needs no other source code. For each tool it makes a tiny project with one test that passes and one that fails,
+and runs it in the local sandbox:
+
+```bash
+cd core
+cargo run --example local_toolchains
+```
+
+The result on Linux, in December 2026:
+
+```text
+PASS cargo tests run in the local sandbox and the failing test is found
+INFO cargo run times: first 672 ms, second 610 ms
+PASS cargo's build output is kept in the per-folder cache, outside the copy
+PASS go tests run in the local sandbox and the failing test is found
+PASS npm tests run in the local sandbox and the failing test is found
+PASS make tests run in the local sandbox and the failing test is found
+PASS unittest tests run in the local sandbox and the failing test is found
+{"failed":0,"passed":6,"skipped":0}
+```
+
+A tool that is not installed gives a line with `SKIP`. On a Windows PC the same check passed for cargo, go and Python in
+November 2026. There npm could not run in the sandbox, and make was not installed.
+
+:::secure How this is kept safe
+- All programs of the engine check listen on 127.0.0.1 only, that is your own computer (CWE-918).
+- Programs are started with fixed lists of arguments and without a shell (CWE-78).
+- Both Python scripts keep their logs in a new folder that only your account can read on Linux. They delete it at the
+  end, unless you use `--keep`.
+- No real key is needed. The secrets in these checks are made up or made at random for one run.
+:::
+
+:::warn Do not copy the settings of the gateway check
+It switches on running programs and Autopilot for everyone who can reach its gateway. That is fine for a gateway that
+lives for a minute on your own computer. Never use these settings on a gateway that others can reach.
+:::
+
+:::honest What these checks do not show
+- No real AI model answers. The answers are fixed, so the checks say nothing about how good a model is.
+- They test the core. Nobody clicks in the window of the app.
+- They run by hand. The automatic checks of the repository do not start them.
+- They were run on Linux. The engine script has code for Windows, but there is no record of a run there.
+:::
+
+:::code Where it is in the code
+- The test: [core/tests/nexus_engine.rs](repo:core/tests/nexus_engine.rs)
+- The part that finds and saves the engines: [core/src/nexus.rs](repo:core/src/nexus.rs)
+- The example for missions: [core/examples/live_missions.rs](repo:core/examples/live_missions.rs)
+- The descriptions of the commands: [engine](doc:docs/commands/live-nexus-e2e.md),
+  [gateway](doc:docs/commands/live-gateway-e2e.md), [toolchains](doc:docs/commands/local-toolchains.md)
+:::
+
+## Next
+
+- [NEXUS Engine on this computer](../docs/nexus-engine.html)
+- [The sandbox on this computer](../docs/local-sandbox.html)
+- [Use the Rust core in a program](rust-core.html)

@@ -1,0 +1,103 @@
+---
+title: Missions: a goal that a gateway works on
+description: Send a copy of the folder to a gateway, let it plan, edit and test, and review what comes back.
+group: Working with an assistant
+order: 60
+status: untested
+status_note: Experimental on the gateway side. The core has one recorded run against a real gateway. Nobody has clicked through a mission on a real desktop.
+ref: docs/features/missions.md, docs/features/long-runs.md, docs/features/mission-snapshot-rollback.md
+flow: missions-autopilot-dag
+---
+# Missions: a goal that a gateway works on
+
+:::plain A workshop that gets a copy
+In the chat a helper sits beside you, and you answer his questions one by one. A mission is different. You send a copy of your work to a workshop, say what you want and how you will check it, and do something else. The workshop calls when it needs a yes. In the end it sends its version back.
+
+Your own work stays on your desk the whole time. You look at each page before you take it over.
+:::
+
+## Two kinds
+
+| Kind | What it does | Does it change files? |
+|---|---|---|
+| [[Autopilot]] | works on a goal until the checks you chose pass | only in the gateway's copy. You review what comes back. |
+| [[Auto Improve]] | looks at the project and lists ideas | no |
+
+The work happens on the gateway, a server that also gives access to AI models. The editor starts the mission, shows its state, asks you and brings the result back.
+
+## What you need
+
+- An open folder.
+- A P2P-AI gateway that has projects and offers missions, and a key or an account there. Ollama, NEXUS Engine and TandemForge cannot do it.
+- The switch for the kind of mission. It is off until the owner of the project turns it on, and the gateway's administrator can turn all missions off.
+- For Autopilot: a gateway that can run commands. If its tool list shows none, the start is refused.
+
+:::warn The folder leaves your computer
+A mission works on a copy on the gateway and on a computer that the gateway uses. Send only folders that these people may see. For a gateway from the public list you tick a box for each Autopilot mission, because someone else's computer does the work.
+:::
+
+## Step by step
+
+Open [[Missions: Autopilot and Auto Improve]], the rocket in the left bar.
+
+1. **Link the folder.** Type a name into [[New project name]] and press [[Create project and link]]. For a project that exists, press [[Link an existing project…]] and then [[Link]] beside its name.
+2. **Send the copy.** Press [[Send folder to the project]]. A line such as "1 kept on this computer" unfolds and says which files were left out and why. Wait until "copy on a node: ready" stands under the project's name. [[Refresh missions]], the round arrow, reads it again.
+3. **Switch it on** under [[Switches for this project]].
+4. **Describe the goal** under [[Start a mission]]: 3 to 1,000 characters, and a model. For Autopilot, choose 1 to 8 checks. A check is a test run (pytest, unittest, npm, cargo, go or make) or one command, cut into words at each space. The gateway runs them, not the model.
+5. **Start it** with the button at the end of the form. While a mission runs, its state is refreshed every 10 seconds.
+6. **Answer.** If the mission wants to do something that needs a yes, for example write a file in its copy, press [[Review approval]]. You see the tool and its arguments, and choose [[Approve]] or [[Reject]].
+7. **Bring the work back.** Press [[Collect changes]] and refresh until the line "Last collect" no longer says "pending". Then press [[Review changes]]. The changed files wait under [[Changes to review]] in the chat. Nothing is written until you accept a file, see [Review a proposed change](reviewing-changes.html).
+
+[[Stop]] needs a second click on [[Stop for good]], because a stopped mission cannot go on. [[Plan and log]] shows the steps and the last test result.
+
+![The Missions view with the switches, the form for a new mission and one running mission. The picture shows sample data.](../screenshots/missions.png)
+
+## Which files are sent
+
+The first time all allowed files go out, later only those that changed. After that the project looks like your folder: a file that is in the project but not in your folder is removed from the project. So bring back the result of a mission before you send the folder again.
+
+| Left out | Why |
+|---|---|
+| Names that often hold secrets, such as `.env`, `*.pem`, `id_rsa` | the same list as for the [assistant](assistant-tools.html) |
+| The folders `.git`, `node_modules`, `target`, `dist`, `.venv`, `__pycache__` | not part of your own text |
+| Links | never followed |
+| Files over 5 MiB, and all beyond 2,000 files or 100 MiB | size |
+| Names with other signs than plain letters, digits, spaces and a few marks | the gateway does not take them |
+
+:::note Look for secrets first
+The rule looks at names. A password inside an ordinary file is sent.
+:::
+
+## What comes back
+
+At most 50 files at a time. Each one is compared with the SHA-256 value, a code made from its content, that the gateway listed. Files that are not text are left out. The message gives the number of files left out and names the first one. A file that the mission deleted stays on your computer.
+
+If a new file belongs in a folder that you do not have, Accept fails with "file or folder not found". Create the folder and accept again.
+
+:::secure How it is kept safe
+- Your folder is only read when you send it. It is written only by your Accept, one file at a time.
+- With an approval the editor sends back the SHA-256 value that came with the request. So the gateway can refuse a request that has changed since you read it.
+- The new version names the version it was made from. If someone else changes the project while you are sending, the gateway can refuse yours.
+- Checks are a list of words and never a line for a shell (CWE-78).
+:::
+
+:::honest What does not work, and what was not tried
+- Missions are experimental. The gateway decides what it offers.
+- There is no undo for a whole mission. Code for it exists (`mission_snapshot.rs`), but nothing in the app uses it. Commit your work in Git before you accept files.
+- The budget from the chat does not count here. A mission has the limits of the gateway.
+- The recorded run used the core, a real gateway and a scripted model on one computer. The views were tested with a stand-in for the gateway. Nobody has clicked through a mission on Windows or macOS.
+:::
+
+:::code Where it is in the code
+- What is sent and brought back: [core/src/projects.rs](repo:core/src/projects.rs)
+- Calls to the gateway: [core/src/gwapi.rs](repo:core/src/gwapi.rs), check before the start: [long_run.rs](repo:core/src/long_run.rs)
+- The view: [MissionsView.tsx](repo:app/src/components/MissionsView.tsx)
+- Built, not connected: [core/src/mission_snapshot.rs](repo:core/src/mission_snapshot.rs)
+- Record of the run with a real gateway: [HistoryTest](repo:HistoryTest/runs/2026-11-17_085225Z_live-gateway_bfae51f/RUN.md)
+:::
+
+## Next
+
+- [Review a proposed change](reviewing-changes.html)
+- [Pages for the owner of a gateway](gateway-owner-pages.html)
+- [A mission as a picture](../visuals/index.html#flow-missions-autopilot-dag)

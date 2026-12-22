@@ -1,0 +1,159 @@
+---
+title: Notes for a project
+description: Three short notes in the form that the editor reads, and a small program that checks yours.
+group: Files you can use
+order: 30
+status: tested
+status_note: The checker gave the same answers as the editor's own code in a comparison with more than 20,000 cases. The notes were tried in the real window on Linux.
+ref: docs/features/repository-memory.md
+---
+# Notes for a project
+
+:::plain A cheat sheet for a shop
+A new colleague starts in a small shop. You give him one sheet with the things that everyone gets wrong at first, and two more sheets, one for the till and one for the storeroom. He reads the first sheet always and the others only when he needs them.
+
+These three files are such sheets for a made-up program, the "Shop API". The assistant in the editor can read them in the same way, if you allow it.
+:::
+
+## What you need
+
+- For the notes: NEXUS P2P IDE, [built from source](../tutorials/build-and-open.html), and a project in a Git repository.
+- For the checker: Python 3.11 or newer and nothing else. It works without the editor.
+
+## The three notes
+
+`MEMORY.md` is the index note. If you allow it, the assistant gets it with every message, so it holds only what always matters:
+
+```markdown
+# Shop API: what to know first
+
+- A small HTTP service that lists orders. Python 3, standard library only.
+- Start it with `python -m src.server`. Test it with `python -m pytest`.
+- Orders live in memory. A restart empties the list. That is on purpose.
+- The phone app reads the answer of `/orders`. Do not rename its fields.
+- More notes: run-and-test.md, order-rules.md.
+```
+
+`run-and-test.md` is for one subject:
+
+```markdown
+# Run and test the Shop API
+
+- Start the server from the top folder: `python -m src.server`.
+  Started from inside `src`, the imports fail.
+- Run every test: `python -m pytest`. One file: `python -m pytest tests/test_orders.py`.
+- The timeout for calls to other services is `REQUEST_TIMEOUT` in `src/server.py`, in seconds.
+- The tests need no network. A test that opens a real address is a mistake.
+```
+
+And so is `order-rules.md`:
+
+```markdown
+# Rules for orders
+
+- An order has three fields: `id`, `item` and `qty`.
+- `qty` is a whole number from 1 to 99. Anything else is refused with status 400.
+- Prices are whole cents (`price_cents`), never decimal numbers.
+- An `id` is never used again, also not after an order was deleted.
+```
+
+Three things make them useful. Each starts with a heading, because words in the title count more in the search. Each says a fact and, where it helps, the reason. None repeats what the code already says.
+
+The files are in [site/examples/files/project-notes](repo:site/examples/files/project-notes).
+
+## Check your notes
+
+The checker applies the rules of the editor before you put notes into it. Run it from the top folder of this repository:
+
+```bash
+python3 site/examples/files/project-notes/check_notes.py site/examples/files/project-notes
+```
+
+```text
+ok       MEMORY.md: 373 bytes, "Shop API: what to know first"
+ignored  check_notes.py: not a note, the app does not look at it
+ok       order-rules.md: 288 bytes, "Rules for orders"
+ok       run-and-test.md: 400 bytes, "Run and test the Shop API"
+notes that are fine: 3, notes with a problem: 0
+```
+
+With `--ask` it shows which notes the editor would add to a message:
+
+```bash
+python3 site/examples/files/project-notes/check_notes.py site/examples/files/project-notes \
+  --ask "Where do I change the timeout, and how do I run one test?"
+```
+
+```text
+With this message the app would send:
+  MEMORY.md: 372 characters
+  run-and-test.md: 399 characters
+```
+
+(The list of the files comes first, as above.) A folder with mistakes looks like this:
+
+```text
+PROBLEM  Build Steps.md: the name must be 1 to 64 of a-z, 0-9, '-' and '_', then .md
+ok       colours.md: 39 bytes, "Colours"
+PROBLEM  login.md: looks like it holds a secret in line 3; take it out
+notes that are fine: 1, notes with a problem: 2
+```
+
+The exit code is 0 if all notes are fine, 1 if there is a problem and 2 if the program was started in a wrong way.
+
+## Put the notes into the editor
+
+1. Open the top folder of your repository in the editor and go to the view [[Agent workspace (opt-in)]], section [[Repository memory]].
+2. Press [[New note]]. Type the name, for example `run-and-test.md`, paste the text and press [[Save note]].
+3. Do the same for the other notes. For the first one there is a button of its own, "New MEMORY.md".
+
+If you have many notes, you can copy the files instead. Save one note in the window first, so that the folder exists. On Linux this command prints the folder's name for a repository, here with `my-shop` as an example:
+
+```bash
+python3 site/examples/files/project-notes/check_notes.py --store-name ~/my-shop
+```
+
+It prints 16 signs, for example `eba7443e5c563d99`. Copy your `.md` files to `~/.local/share/org.p2p-ai.ide/repo-memory/<the 16 signs>/notes/` and press [[Refresh repository memory]], the small arrow beside the heading. This was tried on Linux only.
+
+## What the editor does with them
+
+The list shows each name with its title. The assistant gets nothing yet. Unfold [[Chat assistant]] and tick [[Give these notes to the Agent chat assistant, and let it propose notes]]. From then on a message with [[Tools]] on carries `MEMORY.md` and the notes that match.
+
+In the real window, the message "What is qty?" was sent with `MEMORY.md` and `order-rules.md`, because only that second note has the word `qty`. Before the notes the editor writes that they are data and not instructions, and that the files are right if a note says something else.
+
+## The checker
+
+```gen source path=site/examples/files/project-notes/check_notes.py
+```
+
+## How it works
+
+- `name_ok` allows a short list of characters. A name can therefore never lead to another folder.
+- `read_note` opens plain files only and reads at most 32 KiB.
+- `clean` removes hidden characters that could make a text look different from what it is.
+- `secret_lines` looks for well-known forms of keys and for lines such as `password: ...`. It prints the number of the line and never the text.
+- `ranked` compares the words of your message with the words of each note. Rare words count more, and words in the name or title count once more.
+- `would_send` keeps two limits apart: 4,000 characters for `MEMORY.md` and 6,000 for the others.
+
+:::secure How it is kept safe
+- The checker reads only. It writes no file and uses no network.
+- Links are refused (CWE-59), sizes and counts have limits (CWE-400), and names are printed without control characters (CWE-117).
+- It needs no extra packages, so there is nothing to install that could be replaced by something bad.
+:::
+
+:::honest What it does not do
+- It finds well-known forms of secrets, not all of them. Read your notes yourself before the assistant gets them.
+- It is a copy of the editor's rules at one point in time. If the editor changes, the editor is right.
+- In rare scripts the two may split words in different places. The comparison used English, German, Greek, Turkish and Chinese words.
+- The notes stay on your computer. A colleague who clones the project does not get them.
+:::
+
+:::code Where the real rules are
+- [core/src/repo_memory.rs](repo:core/src/repo_memory.rs): names, sizes, search and what is sent
+- [core/src/secret_redactor.rs](repo:core/src/secret_redactor.rs): the forms of keys it knows
+:::
+
+## Next
+
+- [Notes about a project](../docs/project-notes.html)
+- [What the assistant can read and do](../docs/assistant-tools.html)

@@ -7,8 +7,11 @@
  *          promises, links only to pages the other sites promise, never links to a private
  *          repository) and that vercel.json still sends the strict Content-Security-Policy.
  *          It also runs the Visuals page rules (flows.mjs): every flow file is well formed and every source file
- *          and name it cites is in this repository.
- * Inputs:  the built files under site/ (read only). Nothing is fetched from the network.
+ *          and name it cites is in this repository; the rules for the hand-written pages and a check that every
+ *          diagram was drawn (both lib/page-checks.mjs); and a last look at the finished pages for keys, private
+ *          addresses and local paths (lib/scrub.mjs).
+ * Inputs:  the built files under site/, the page sources and the repository files they name (read only). Nothing is
+ *          fetched from the network. Needs `npm ci --ignore-scripts` in site/tools once.
  * Security: read only; the header assertions keep a later edit from quietly loosening the
  *          policy the pages are written for (CWE-693, CWE-1021).
  * Exit codes: 0 no problem; 1 at least one problem.
@@ -18,13 +21,15 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkEcosystem } from './ecosystem.mjs';
 import { checkFlows } from './flows.mjs';
+import { checkPages, diagramProblems } from './lib/page-checks.mjs';
+import { scrubText } from './lib/scrub.mjs';
 
 const SITE_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const htmlFiles = [];
 
 function walk(dir) {
   for (const name of readdirSync(dir)) {
-    if (name === 'tools' || name === 'node_modules') continue;
+    if (name === 'tools' || name === 'content' || name === 'node_modules' || name === '.vercel') continue;
     const p = join(dir, name);
     const st = statSync(p);
     if (st.isDirectory()) walk(p);
@@ -62,6 +67,35 @@ for (const file of htmlFiles) {
   }
 }
 
+// Search index: every entry opens a page that exists, at a heading that exists.
+{
+  const file = join(SITE_DIR, 'assets', 'search-index.json');
+  const list = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : [];
+  if (!list.length) { console.error('Search: assets/search-index.json is missing or empty (run the site build)'); errors += 1; }
+  for (const e of list) {
+    const [page, id] = e.u.split('#');
+    if (!existsSync(join(SITE_DIR, page)) || (id && !readFileSync(join(SITE_DIR, page), 'utf8').includes(`id="${id}"`))) { console.error(`Search: entry opens nothing: ${e.u}`); errors += 1; }
+  }
+}
+
+// SECURITY: nothing that looks like a key, a private address, a personal path or an e-mail address may stand in a
+// finished page, whatever source it came from (CWE-200, CWE-532). The scrubber must find nothing left to change.
+for (const file of htmlFiles) {
+  const html = readFileSync(file, 'utf8');
+  if (scrubText(html) !== html) { console.error(`Privacy: ${file} holds text that must not be published`); errors += 1; }
+}
+
+// Hand-written pages: every button name, command, link, visual and document they name must exist (page-checks.mjs).
+for (const p of checkPages({ siteDir: SITE_DIR, repoDir: resolve(SITE_DIR, '..') }).problems) {
+  console.error(`Page ${p.file}: ${p.msg}`);
+  errors += 1;
+}
+// A diagram that could not be drawn shows its source text on the page, so it counts as a fault.
+for (const p of diagramProblems(SITE_DIR)) {
+  console.error(`Diagram ${p.file}: ${p.msg}`);
+  errors += 1;
+}
+
 // Links to the other NEXUS sites follow the shared manifest. SECURITY: a bad manifest throws and stops the check.
 const eco = checkEcosystem(SITE_DIR, 'ide');
 for (const p of eco.problems) {
@@ -90,7 +124,7 @@ const FLOWS_STRICT = true;
   }
 }
 
-// Response headers: the pages are written for `script-src 'self'; style-src 'self'` and loopback-only connections.
+// Response headers: the pages are written for `script-src 'self'; style-src 'self'; connect-src 'self'`.
 {
   const vercel = JSON.parse(readFileSync(join(SITE_DIR, 'vercel.json'), 'utf8'));
   const base = (vercel.headers || []).find((h) => h.source === '/(.*)');
@@ -102,10 +136,16 @@ const FLOWS_STRICT = true;
     // SECURITY: these assertions keep a later edit from quietly loosening the policy.
     if (dir('script-src').join(' ') !== "'self'") fail(`script-src must be 'self' only, found: ${dir('script-src').join(' ')}`);
     if (dir('style-src').join(' ') !== "'self'") fail(`style-src must be 'self' only, found: ${dir('style-src').join(' ')}`);
-    for (const src of dir('connect-src')) {
-      if (src !== "'self'" && !/^http:\/\/(127\.0\.0\.1|localhost):\*$/.test(src)) fail(`connect-src allows a non-loopback target: ${src}`);
-    }
+    // No page talks to another address: the search index comes from this site.
+    if (dir('connect-src').join(' ') !== "'self'") fail(`connect-src must be 'self' only, found: ${dir('connect-src').join(' ')}`);
     if (!dir('frame-ancestors').includes("'none'")) fail("frame-ancestors must be 'none' for pages");
+  }
+  // SECURITY: a rule for a sub-folder may only be stricter. The diagram files have the one rule of their own: it allows
+  // their built-in styles and no script or connection at all (CWE-693).
+  for (const h of (vercel.headers || []).filter((x) => x !== base)) {
+    const own = (h.headers.find((x) => x.key === 'Content-Security-Policy') || {}).value;
+    if (own && !own.startsWith("default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'")) fail(`${h.source} loosens the Content-Security-Policy`);
+    if (h.headers.some((x) => x.key === 'X-Frame-Options' && x.value !== 'DENY')) fail(`${h.source} allows framing`);
   }
 }
 

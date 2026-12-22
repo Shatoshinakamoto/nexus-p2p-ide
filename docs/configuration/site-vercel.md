@@ -57,7 +57,7 @@ Branch Tracking). While it is still `main`, a deployment of `site-live` is a pre
 | `/visualizers(\.html)?` | `/visuals/` | `false` | An address of an earlier version of the site. |
 | `/lab(\.html)?` | `/visuals/` | `false` | An address of an earlier version of the site. |
 | `/architecture(\.html)?` | `/docs/` | `false` | An address of an earlier version of the site. |
-| `/(docs|tutorials|examples|visuals|gallery|credits)\.html` | `/$1/` | `false` | An address of an earlier version of the site. |
+| `/(docs|tutorials|examples|visuals|gallery|credits|reference|roadmap)\.html` | `/$1/` | `false` | An address of an earlier version of the site. |
 
 `permanent: false` answers 307, so a redirect can be changed later without browsers remembering the old one.
 
@@ -66,18 +66,31 @@ Branch Tracking). While it is still `main`, a deployment of `site-live` is a pre
 | Paths (`source`) | Header | Value | What it does | Secure value | Reference |
 |---|---|---|---|---|---|
 | `/(.*)` | `X-Content-Type-Options` | `nosniff` | Browsers must not guess a file type, so a text file cannot be run as script. | `nosniff` | CWE-430, ASVS V14.4 |
-| `/(.*)` | `X-Frame-Options` | `DENY` | The page cannot be shown inside a frame on another site (clickjacking). | `DENY` (`SAMEORIGIN` only where the site frames its own example apps) | CWE-1021, ASVS V14.4 |
+| `/(.*)` | `X-Frame-Options` | `DENY` | The page cannot be shown inside a frame on another site (clickjacking). | `DENY` | CWE-1021, ASVS V14.4 |
 | `/(.*)` | `Referrer-Policy` | `strict-origin-when-cross-origin` | Other sites learn only the origin a visitor came from, not the page. | `strict-origin-when-cross-origin` or stricter | CWE-200, ASVS V14.4 |
 | `/(.*)` | `Cross-Origin-Opener-Policy` | `same-origin` | A window opened from another origin gets no handle on this page. | `same-origin` | CWE-1021 |
 | `/(.*)` | `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()` | Camera, microphone, location, payment, USB and interest cohorts are off for the page and its frames. | every unused feature set to `()` | NIST CM-7 (least functionality) |
 | `/(.*)` | `Strict-Transport-Security` | `max-age=63072000; includeSubDomains` | Browsers use HTTPS only for two years. | `max-age` of at least one year | CWE-319, NIST SC-8, ASVS V14.4 |
-| `/(.*)` | `Content-Security-Policy` | `default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self' http://127.0.0.1:* http://localhost:*; frame-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'` | Only files from this site may load as script or style; no inline script or style runs. `connect-src` adds loopback so a page served from localhost can reach the reader's own engine. | `script-src 'self'; style-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'` | CWE-79, OWASP A03, ASVS V14.4 |
+| `/(.*)` | `Content-Security-Policy` | `default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'` | Only files from this site may load as script or style; no inline script or style runs. A page may read files of this site only (`connect-src 'self'`, used by the search) and shows no frames. Until 2026-12-22 the rule also allowed addresses on the reader's own computer; no page uses them. | `script-src 'self'; style-src 'self'; connect-src 'self'`, `frame-src 'none'`, `object-src 'none'`, `frame-ancestors 'none'` | CWE-79, OWASP A03, ASVS V14.4 |
 | `/diagrams/(.*)` | `Content-Security-Policy` | `default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'` | Generated diagram files are plain SVG pictures with a style block inside. This rule lets that style apply and allows nothing else: no script, no network, no framing. | `script-src 'self'; style-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'` | CWE-79, OWASP A03, ASVS V14.4 |
-| `/examples/apps/(.*)` | `X-Frame-Options` | `SAMEORIGIN` | The example apps are shown in a frame on this site's own tutorial pages, so same-origin framing is allowed there and nowhere else. | `DENY` (`SAMEORIGIN` only where the site frames its own example apps) | CWE-1021, ASVS V14.4 |
-| `/examples/apps/(.*)` | `Content-Security-Policy` | `default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'self' http://127.0.0.1:* http://localhost:*; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'none'` | The example apps may show pictures the reader's own engine returns (`blob:`), and may be framed by this site only. | `script-src 'self'; style-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'` | CWE-79, OWASP A03, ASVS V14.4 |
-| `/(assets|vendor|diagrams|screenshots)/(.*)` | `Cache-Control` | `public, max-age=3600, must-revalidate` | Static files are cached for an hour and then checked again, so a fix reaches readers within the hour. | short `max-age` with `must-revalidate` | none (availability) |
+| `/(assets|diagrams|screenshots)/(.*)` | `Cache-Control` | `public, max-age=3600, must-revalidate` | Static files are cached for an hour and then checked again, so a fix reaches readers within the hour. | short `max-age` with `must-revalidate` | none (availability) |
 
-A later rule adds to or replaces the header of an earlier rule for the paths it matches.
+A later rule adds to or replaces the header of an earlier rule for the paths it matches. The rules for `/examples/apps/`
+were removed on 2026-12-22: this site has no example apps, and the rules allowed framing there.
+
+## What is not published: `site/.vercelignore`
+
+Vercel publishes every file in `site/` unless `site/.vercelignore` names it. One pattern per line, like `.gitignore`.
+Vercel reads the file for each deployment.
+
+| Entry | Why | Added |
+|---|---|---|
+| `tools`, `content` | The builder and the sources of the pages. A site should publish only what a reader needs (CWE-538) | 2026-12-22, site review |
+| `.generated.json`, `README.md` | Build aids; not written at present | 2026-12-22, site review |
+| `diagrams/*.failed`, `diagrams/.style-version` | Marks for diagrams that could not be drawn, and a build aid | 2026-12-22, site review |
+
+A pattern that is too wide hides a page, so open the site after a change. The file is no place for secrets: they must
+never be in `site/` in the first place.
 
 ## Annotated example
 
@@ -99,7 +112,7 @@ The comments are for this page only; remove them in a real file.
 ## How to change it safely
 
 1. Edit `site/vercel.json` on a branch.
-2. Run `node site/tools/check.mjs`. It fails if the Content-Security-Policy allows inline or remote script or style.
+2. Run `node site/tools/check.mjs`. It fails if the Content-Security-Policy allows inline or remote script or style, a connection to another address, or a looser rule for a sub-folder.
 3. To see a preview before merging, push the branch under the name `site-preview/<topic>`.
 4. Merge to `main`, wait for the `site-live` workflow and the deployment, then open the site and run `node site/tools/check-ecosystem.mjs --site ide --live`
    ([command page](../commands/site-check-ecosystem.md)).

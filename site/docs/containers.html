@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Runs in a container · NEXUS P2P IDE</title>
+<meta name="description" content="Use Docker or Podman for a run: which image, which limits, and why there is no network.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Runs in a container">
+<meta property="og:description" content="Use Docker or Podman for a run: which image, which limits, and why there is no network.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/ide-extra.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../docs/index.html" aria-current="true">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../docs/index.html">Overview</a>
+<details class="side-group" open><summary>Start here <span class="count">3</span></summary><ul><li><a href="../docs/architecture.html">How the editor is built</a></li><li><a href="../docs/editing.html">Open a folder, edit, search and save</a></li><li><a href="../docs/settings-and-profiles.html">Move settings, or build your own edition</a></li></ul></details>
+<details class="side-group" open><summary>Working with an assistant <span class="count">6</span></summary><ul><li><a href="../docs/gateways-and-chat.html">Gateways and chat</a></li><li><a href="../docs/assistant-tools.html">What the assistant can read and do</a></li><li><a href="../docs/reviewing-changes.html">Review a proposed change</a></li><li><a href="../docs/project-notes.html">Notes about a project</a></li><li><a href="../docs/limits-and-budgets.html">Limits on what an assistant may use</a></li><li><a href="../docs/missions.html">Missions: a goal that a gateway works on</a></li></ul></details>
+<details class="side-group" open><summary>Running code <span class="count">4</span></summary><ul><li><a href="../docs/running-code.html">Run commands and tests</a></li><li><a href="../docs/local-sandbox.html">The sandbox on this computer</a></li><li><a href="../docs/containers.html" aria-current="page">Runs in a container</a></li><li><a href="../docs/test-results.html">Test results while they run</a></li></ul></details>
+<details class="side-group" open><summary>Several agents <span class="count">4</span></summary><ul><li><a href="../docs/agents-side-by-side.html">Several agents in one project</a></li><li><a href="../docs/agent-workspace.html">The agent workspace board</a></li><li><a href="../docs/checkpoints-and-rewind.html">Checkpoints, rewind and fork</a></li><li><a href="../docs/source-control.html">Source control</a></li></ul></details>
+<details class="side-group" open><summary>Engines and gateways <span class="count">5</span></summary><ul><li><a href="../docs/nexus-engine.html">NEXUS Engine on this computer</a></li><li><a href="../docs/tandemforge.html">TandemForge on this computer</a></li><li><a href="../docs/public-gateways-and-accounts.html">Public gateways and accounts</a></li><li><a href="../docs/community.html">The community view</a></li><li><a href="../docs/gateway-owner-pages.html">Pages for the owner of a gateway</a></li></ul></details>
+<details class="side-group" open><summary>Extensions <span class="count">3</span></summary><ul><li><a href="../docs/extensions.html">Extensions from Open VSX</a></li><li><a href="../docs/node-extensions.html">Extensions that need Node</a></li><li><a href="../docs/vscode-extension.html">The extension for VS Code</a></li></ul></details>
+<details class="side-group" open><summary>Safety <span class="count">3</span></summary><ul><li><a href="../docs/safety.html">What protects you, and what does not</a></li><li><a href="../docs/keys-and-privacy.html">Your keys and what leaves your computer</a></li><li><a href="../docs/built-not-connected.html">Parts that are built but not used yet</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Running code</span></p>
+<article class="content prose">
+<h1 id="runs-in-a-container">Runs in a container</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="The code is on the main branch and tests or recorded runs cover the main parts.">built and tested</span> <span class="meta-note">Real runs were made with Docker on Linux and with Docker Desktop on one Windows PC in November 2026; Podman and macOS were never tried.</span></p><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-docker-zero-egress-runner">See it step by step: Test runs in a Docker or Podman container without network</a><a class="pill" href="../tutorials/run-tests-in-a-sandbox.html">Follow along: Run tests in a sandbox</a><a class="pill" href="../reference/features/container-runner.html">Full document: Local container runner: Docker or Podman</a><a class="pill" href="../reference/commands/local-containers.html">Full document: cargo run --example local_containers: live check of the container runner, and the engine commands it uses</a></p></div>
+
+<p>If Docker or Podman is on your computer, a run can take place in a container. The tools then come from a fixed image and
+not from your computer. You can test a Go project without having Go installed.</p>
+<aside class="callout plain"><p class="callout-title">A rented workshop</p><div class="callout-body">
+<p>An image is like the floor plan and the full tool cupboard of a workshop. A container is one workshop built from that
+plan. You bring a copy of your parts, work there, and take home a report. Then the workshop is torn down. Each run gets
+a new one, always from the same plan. The workshop has no telephone and no door to the street: that is the missing
+network.</p>
+</div></aside>
+<h2 id="switch-it-on">Switch it on</h2>
+<ol>
+<li>Install Docker or Podman yourself and start it. The app does not install them. If both are installed, the app takes
+Podman, also when only Docker is running.</li>
+<li>Open <b class="ui-label">Run and test</b> and choose <b class="ui-label">Local container, Docker or Podman</b> under <b class="ui-label">Where to run</b>. If the entry is grey,
+the reason stands beside it, for example that Docker is installed but not running.</li>
+<li>If the image is not on your computer yet, the button for the run stays off. Press <b class="ui-label">Get image</b>. It may take several
+minutes and needs the internet. The app stops waiting after 30 minutes. The Rust image
+can take twice as long, because the app tries a second way if the first one fails.</li>
+<li>Run your tests or your command as in the other places.</li>
+</ol>
+<p>The choice also holds for runs the assistant asks for. After a restart of the app you choose again.</p>
+<h2 id="the-images">The images</h2>
+<p>There are four, and you cannot add your own. They are built on UBI 9, a freely usable base system from Red Hat.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Image</th>
+<th>Used for</th>
+<th>Where it comes from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b class="ui-label">Python 3.12 (UBI 9)</b></td>
+<td><code>unittest</code>, and <code>pytest</code> (see below)</td>
+<td>downloaded</td>
+</tr>
+<tr>
+<td><b class="ui-label">Node.js 22 (UBI 9)</b></td>
+<td><code>npm</code></td>
+<td>downloaded</td>
+</tr>
+<tr>
+<td><b class="ui-label">Go toolset, with make and gcc (UBI 9)</b></td>
+<td><code>go</code>, <code>make</code></td>
+<td>downloaded</td>
+</tr>
+<tr>
+<td><b class="ui-label">Rust toolset (built here from UBI 9)</b></td>
+<td><code>cargo</code></td>
+<td>built on your computer</td>
+</tr>
+</tbody>
+</table></div>
+<p>For tests the app picks the image itself. For a <b class="ui-label">Command</b> you pick it under <b class="ui-label">Image</b>.</p>
+<p>The three downloads are named by their digest, a long number made from the content. A changed image has another number and
+does not match. The base of the Rust image is fixed in the same way, but the packages added to it are not: two builds on
+different days can differ.</p>
+<p><code>pytest</code> is <strong>not</strong> in the Python image. Use <code>unittest</code>, which belongs to Python, or run <code>pytest</code> in the
+<a href="local-sandbox.html">local sandbox</a>, which uses the <code>.venv</code> folder of your project.</p>
+<h2 id="what-the-container-gets">What the container gets</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Setting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Files</td>
+<td>A copy of the open folder, without <code>.env</code>, key files, links, <code>.git</code> and build folders. A build cache for this folder. Nothing else of your computer</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>None. Only the inside of the container itself</td>
+</tr>
+<tr>
+<td>User</td>
+<td>Your own user on Linux, user 1000 elsewhere</td>
+</tr>
+<tr>
+<td>Rights</td>
+<td>All special system rights are taken away, and none can be gained later</td>
+</tr>
+<tr>
+<td>System files</td>
+<td>Read only</td>
+</tr>
+<tr>
+<td>Space for temporary files</td>
+<td>512 MiB</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>8 GiB</td>
+</tr>
+<tr>
+<td>Processes</td>
+<td>1024</td>
+</tr>
+<tr>
+<td>Open files</td>
+<td>4096</td>
+</tr>
+<tr>
+<td>Time</td>
+<td>10 to 300 seconds, 120 if you change nothing</td>
+</tr>
+</tbody>
+</table></div>
+<p>These settings are fixed in the code. The app has no field for extra options, other folders or a network.</p>
+<p>At the time limit the app stops the container itself. The container and the copy are deleted after the run, so changed
+files are lost. The build cache stays.</p>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li>A run never downloads anything. Images come only through <b class="ui-label">Get image</b>, which you press yourself (CWE-494).</li>
+<li>The container has no network, so a test cannot send your code away.</li>
+<li>The socket of Docker or Podman, through which one could control other containers, is never passed in.</li>
+<li>The names of your environment variables and their values are not passed in. The container gets a short fixed list.</li>
+<li>The search for <code>docker</code> or <code>podman</code> looks only at absolute folders of your search path (CWE-426).</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
+<ul>
+<li><strong>A container is not a second computer.</strong> On Linux it shares the kernel, the core of the system, with your other
+programs. A flaw there, or in Docker itself, can open it.</li>
+<li><strong>On Linux, who may use Docker has nearly full power over the computer.</strong> That comes from Docker, not from this app.
+Podman without administrator rights is the more careful choice, but nobody has tried this app with Podman yet.</li>
+<li>Tests with <code>pytest</code> need a package that the Python image does not have.</li>
+<li>Without network, <code>cargo</code> cannot fetch packages, and it does not see the ones on your computer. A Rust project with
+dependencies has to carry them along (<code>cargo vendor</code>).</li>
+<li>Tests that need a database or a service outside the container fail.</li>
+<li>The folder must not be larger than 20,000 files or 512 MiB, without the folders that are left out. <code>node_modules</code> and
+<code>.venv</code> are copied and count. A single file over 100 MiB, and what comes after the first 5,000 entries of one folder,
+is left out of the copy without a message.</li>
+<li>Nothing was tried on macOS.</li>
+</ul>
+</div></aside>
+<h2 id="what-was-tried">What was tried</h2>
+<p>In November 2026 small projects for <code>cargo</code>, <code>go</code>, <code>npm</code>, <code>make</code> and <code>unittest</code>, each with one good and one bad test, ran
+in real containers. The runs also checked that <code>.env</code> was missing, that the network was closed, that the real folder did
+not change and that the time limit worked.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>System</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows PC with Docker Desktop</td>
+<td>12 of 12 checks passed, with all four images</td>
+</tr>
+<tr>
+<td>Linux with Docker</td>
+<td>11 checks passed; the Rust image was left out, because it could not be built without a network</td>
+</tr>
+</tbody>
+</table></div>
+<p>You can repeat it with Docker or Podman running, from a copy of the source:</p>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">cd</span> core
+cargo run --example local_containers -- --prepare</code></pre></div>
+<p><code>--prepare</code> downloads the images and builds the one for Rust. If no engine answers, the program says so. This is the
+answer on a computer where Docker is installed but not started:</p>
+<div class="code" data-lang="text" data-title="answer without --prepare, the build lines left out"><div class="code-title">answer without --prepare, the build lines left out</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">SKIP the container runner is not available here: Docker is installed but not running; start Docker Desktop or the Docker service
+{"failed":0,"passed":0,"skipped":1}</code></pre></div>
+<aside class="callout source"><p class="callout-title">Where it lives</p><div class="callout-body">
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/container.rs" rel="noopener noreferrer" class="src-link"><code>core/src/container.rs</code></a>: the images (<code>IMAGES</code>), the fixed options (<code>run_args</code>), the user
+(<code>user_flags</code>) and the download (<code>prepare</code>).</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/examples/local_containers.rs" rel="noopener noreferrer" class="src-link"><code>core/examples/local_containers.rs</code></a>: the check above.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/RunView.tsx" rel="noopener noreferrer" class="src-link"><code>app/src/components/RunView.tsx</code></a>: the choice and the button for the image.</li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="local-sandbox.html">The sandbox on this computer</a>: the same idea without Docker.</li>
+<li><a href="running-code.html">Run commands and tests</a>: all four places.</li>
+<li><a href="../reference/commands/local-containers.html">The commands and options</a> the app gives to Docker or Podman.</li>
+</ul>
+
+</article>
+<p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/containers.page"><code>site/content/docs/containers.page</code></a>.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/local-sandbox.html"><span>Previous</span>The sandbox on this computer</a><a class="pager-next" href="../docs/test-results.html"><span>Next</span>Test results while they run</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#switch-it-on">Switch it on</a></li><li class="toc-l2"><a href="#the-images">The images</a></li><li class="toc-l2"><a href="#what-the-container-gets">What the container gets</a></li><li class="toc-l2"><a href="#what-was-tried">What was tried</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>1ba38af</code> of 2026-12-22.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

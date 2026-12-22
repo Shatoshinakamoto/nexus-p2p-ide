@@ -160,8 +160,8 @@ output and errors.
 
 ## 10. Let the agent run tests, with your approval
 
-In Agent chat, turn on **Runs** next to Tools. When the assistant wants to run something, a yellow card shows the
-exact command and where it will run. Nothing happens until you press **Allow run**; **Decline** tells the assistant no.
+In Agent chat, turn on **Runs** next to Tools. When the assistant wants to run something, a yellow card asks
+you first and names the place of the run. Nothing happens until you press **Allow run**; **Decline** tells the assistant no.
 
 ![The run approval card](images/run-approval.png)
 
@@ -185,4 +185,4 @@ node tests/docs-shots.mjs            # writes docs/images/*.png
 ```
 
 Details: [commands/docs-screenshots.md](commands/docs-screenshots.md). Test evidence for the current pictures:
-[HistoryTest run](../HistoryTest/runs/2026-11-17_225231Z_docs-shots_64acea3/RUN.md).
+[HistoryTest run](../HistoryTest/runs/2026-12-22_174035Z_docs-shots_562eb95/RUN.md).

@@ -1,0 +1,28 @@
+{
+  "schema": "p2p-ide-profile/v1",
+  "name": "Example School Edition",
+  "settings": {
+    "schema": "p2p-ide-settings/v1",
+    "exported_at": 0,
+    "gateways": [
+      {
+        "name": "Example School gateway",
+        "url": "https://gateway.example.org",
+        "kind": "manual"
+      }
+    ],
+    "extensions": [
+      "redhat.java"
+    ]
+  },
+  "links": [
+    {
+      "label": "Course pages",
+      "url": "https://school.example.org/courses/first-program"
+    },
+    {
+      "label": "Help desk",
+      "url": "https://help.example.org"
+    }
+  ]
+}
