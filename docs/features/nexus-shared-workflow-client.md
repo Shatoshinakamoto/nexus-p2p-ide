@@ -34,3 +34,10 @@ Reuse authenticated connections, stream state transitions, debounce telemetry, a
 ## Acceptance
 
 Contract tests cover malformed schemas, cross-tenant access, expired leases, stale attempts, oversized artifacts, path traversal, prompt injection, cancellation, and approval invalidation. Live gateway/node integration is required before claiming remote workflow support.
+
+
+## Current integration gate — 2026-12-23
+
+NEXUS WFR-3 now exposes an operator-only workflow-v1 submission/status/event API. It requires the cluster-wide `NEXUS_MANAGEMENT_TOKEN`; that credential is not a user or tenant credential.
+
+**The IDE must not send, read, persist, or expose that token**, including through the renderer, environment passthrough, logs, extension hosts or model context. The current API is not an IDE integration target. WFR-4 must first add verified principal-to-tenant binding and scoped credentials. After that, begin with read-only discovery/status and bounded artifact retrieval. Remote execution remains blocked on signed leases, worker-local enforcement and adversarial end-to-end tests.
