@@ -67,3 +67,8 @@ change the shipped I0-I7/X baseline above; they are follow-on work.
 ## Not planned now
 
 - Signed installers and releases: paused until everything is implemented and tested (Pheonix, 2026-11-21).
+
+
+## NEXUS shared workflow client integration (proposed)
+
+The client-side adoption plan is documented in [NEXUS Shared Workflow Client Integration](features/nexus-shared-workflow-client.md). Begin with read-only discovery/status and artifact retrieval. Preserve existing path confinement, diff review, and run approval. Remote execution is gated on worker-side authorization and adversarial contract tests.
