@@ -41,3 +41,11 @@ Contract tests cover malformed schemas, cross-tenant access, expired leases, sta
 NEXUS WFR-3 now exposes an operator-only workflow-v1 submission/status/event API. It requires the cluster-wide `NEXUS_MANAGEMENT_TOKEN`; that credential is not a user or tenant credential.
 
 **The IDE must not send, read, persist, or expose that token**, including through the renderer, environment passthrough, logs, extension hosts or model context. The current API is not an IDE integration target. WFR-4 must first add verified principal-to-tenant binding and scoped credentials. After that, begin with read-only discovery/status and bounded artifact retrieval. Remote execution remains blocked on signed leases, worker-local enforcement and adversarial end-to-end tests.
+
+## Shared contract implementation status — 2026-12-23
+
+- The canonical JSON Schema and positive/negative workflow-v1 fixtures are maintained in `nexus-engine/registry/schemas/workflow-v1.schema.json` and `nexus-engine/registry/examples/workflow-v1/`.
+- Rust strict parsing now rejects duplicate JSON keys (including escaped aliases), excessive nesting, and forbidden nulls before typed validation.
+- The P2P Go validator is shared from `nexus-p2p-network/P2P-AI-Nodes/Go/workflowcontract`; the gateway's internal package delegates to that same implementation. Rust and Go consume mirrored positive/negative fixtures for duplicate keys, unknown fields, nulls, invalid timestamps/digests, and cyclic DAGs.
+- Schema/fixture validation is now a required NEXUS Engine CI gate; the first run is pending. The IDE does not need a second validator implementation and must not bypass the canonical contract.
+- This closes contract-library groundwork only. It does not implement authenticated tenant identity, scoped IDE credentials, leases, task dispatch, artifact transfer, or remote execution.
