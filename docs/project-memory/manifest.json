@@ -2,8 +2,8 @@
   "schema": "nexus-project-memory/v1",
   "project": "NexusEngine",
   "repository": "P2P-AI-IDE",
-  "snapshot_utc": "2026-12-23T00:00:00Z",
-  "source": "Claude project memory (/channel_private/) and project settings; cross-project architecture and decisions through 2026-12-23",
+  "snapshot_utc": "2026-12-23T09:45:00Z",
+  "source": "Claude project memory (/channel_private/) and project settings; cross-project architecture, implementation progress and test evidence through 2026-12-23",
   "privacy": "public",
   "redaction_rules": [
     {
@@ -56,8 +56,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "1ae7d2d4989b3c2546980f137de947660ebc7c61b29ae07aff1a1298e1e204b4",
-      "bytes": 3321
+      "sha256": "d2d6c77490b6e24f915cee850f0ceb9449e639900af3eef378ea6a1bb136f301",
+      "bytes": 3588
     },
     {
       "path": "STANDING-RULES.md",
@@ -271,8 +271,8 @@
     },
     {
       "path": "memory/universal-roadmaps.md",
-      "sha256": "c28667a2ca23adea36feaaa019231f34581aa575f44414d71e9156245415d051",
-      "bytes": 2403
+      "sha256": "aa272b7519a3d9569cc8b8ff3a3113b2e1b188bede2fd05d2f5f1f0709e7771e",
+      "bytes": 3021
     },
     {
       "path": "memory/unx-implementation.md",
@@ -291,8 +291,8 @@
     },
     {
       "path": "memory/cross-project-agent-workflows.md",
-      "sha256": "295ba8e680c523092976776032a29c908857c8214803592be2ab22c57aff19b3",
-      "bytes": 8231
+      "sha256": "7a9d643f1ca389a2e3639463f61d1ef81e34b84cd9d0c5592fec1d6e2cb39fcf",
+      "bytes": 9534
     }
   ]
 }
