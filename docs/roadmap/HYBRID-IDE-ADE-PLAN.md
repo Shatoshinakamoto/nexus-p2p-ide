@@ -127,7 +127,7 @@ Status: Done / Batch 1 (this commit) / Planned. Order is the recommended build o
 | HX-15 | Peer swarm status (read-only) | Done (81a0456; features/nexus-node-status.md) |
 | HX-16 | Settings export/import with share codes | Done: file (92179f9) + share codes via the P2P-AI relay (3a0229b), real relay e2e; features/settings-export.md |
 | HX-17 | MCP-NX tool listing as an optional agent tool source | Done 2026-12-08: read-only list (5a1c336) on nexus-engine e79c9bb3, and agent use of READ-ONLY tools with per-call approval via NEXUS `/nexus/tools/execute` (7309812). Write/destructive tools are not offered by design |
-| HX-18 | Dependency and audit refresh per batch; AUD-IDE-02 | Refreshed 2026-12-24: bumped yanked `serde`/`serde_core`/`serde_derive` `1.0.229 -> 1.0.230` (`cargo audit --file core/Cargo.lock`: 0 warnings/0 CVEs; `cargo audit --file app/src-tauri/Cargo.lock`: 0 CVEs, 6 upstream GTK3-stack warnings `AUD-IDE-02a`); `npm_audit_gate.py app` & `mend_conflicts.py --check` pass (recurring per batch). |
+| HX-18 | Dependency and audit refresh per batch; AUD-IDE-02 | Open: recurring each batch. Refreshed 2026-12-24: bumped yanked `serde`/`serde_core`/`serde_derive` `1.0.229 -> 1.0.230` (`cargo audit --file core/Cargo.lock`: 0 warnings/0 CVEs; `cargo audit --file app/src-tauri/Cargo.lock`: 0 CVEs, 6 upstream GTK3-stack warnings `AUD-IDE-02a`); `npm_audit_gate.py app` & `mend_conflicts.py --check` pass. |
 | HX-19 | Native documenter "explain this folder" action | Done (f510371; features/explain-folder.md) |
 | HX-20 | Embed in NEXUS Desktop's IDE/ADE tab (G-22) following the embedding contract | Planned, needs PC |
 
