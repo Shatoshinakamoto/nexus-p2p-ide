@@ -242,6 +242,7 @@ fn only_a_plain_file_at_an_absolute_path_is_accepted() {
     let d = Dir::new();
     let s = ready(&d);
     let before = s.settings().unwrap();
+    #[cfg_attr(not(unix), allow(unused_mut))]
     let mut bad = vec![d.0.clone(), d.0.join("missing.json"), PathBuf::from("scores.json")];
     #[cfg(unix)]
     {
