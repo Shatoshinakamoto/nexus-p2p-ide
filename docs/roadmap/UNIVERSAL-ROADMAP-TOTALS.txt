@@ -3,13 +3,13 @@ Index: docs/roadmap/UNIVERSAL-ROADMAP.md; generator: scripts/universal_roadmap_i
 Source documents: 4; problems: 0
 
 ENTRIES_TOTAL = 73
-DONE = 65
+DONE = 66
 PARTIAL = 3
-OPEN = 5
+OPEN = 4
 DEFERRED = 0
 UNMARKED = 0
-NOT_DONE = 8
-DONE_PERCENT_OF_ENTRIES = 89.0
+NOT_DONE = 7
+DONE_PERCENT_OF_ENTRIES = 90.4
 CHECKBOX_ENTRIES = 39
 TABLE_STATUS_ROWS = 34
 
@@ -20,11 +20,11 @@ Regenerate with: python3 scripts/universal_roadmap_inventory.py
 
 BY CATEGORY
 Owner goals 2026-12-05: total=11; done=11; partial=0; open=0; deferred=0; unmarked=0
-Repository roadmap: total=55; done=48; partial=3; open=4; deferred=0; unmarked=0
+Repository roadmap: total=55; done=49; partial=3; open=3; deferred=0; unmarked=0
 Security: total=7; done=6; partial=0; open=1; deferred=0; unmarked=0
 
 BY SOURCE DOCUMENT
-docs/ROADMAP.md: total=35; done=30; partial=3; open=2; deferred=0; unmarked=0
+docs/ROADMAP.md: total=35; done=31; partial=3; open=1; deferred=0; unmarked=0
 docs/roadmap/HYBRID-IDE-ADE-PLAN.md: total=20; done=18; partial=0; open=2; deferred=0; unmarked=0
 docs/roadmap/OWNER-GOALS-2026-12-05.md: total=11; done=11; partial=0; open=0; deferred=0; unmarked=0
 docs/security-audit-2026-12-05.md: total=7; done=6; partial=0; open=1; deferred=0; unmarked=0
