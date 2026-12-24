@@ -121,6 +121,74 @@ pub fn plan_ignore_aware_watchers(
     Ok(plan)
 }
 
+/// Measured startup run sample for FreshClone vs DirtyMonorepo (Cold vs Warm) regressions.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StartupSample {
+    pub milestones: StartupMilestones,
+    pub peak_ram_mb: u64,
+    pub peak_cpu_pct: u32,
+}
+
+/// Aggregated p50 / p95 benchmark summary with regression budget status.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StartupBenchmarkSummary {
+    pub profile: WorkspaceProfileKind,
+    pub cold_start: bool,
+    pub sample_count: usize,
+    pub p50_first_usable_ms: u64,
+    pub p95_first_usable_ms: u64,
+    pub p95_background_settled_ms: u64,
+    pub peak_ram_mb: u64,
+    pub peak_cpu_pct: u32,
+    pub within_budget: bool,
+}
+
+fn percentile_u64(sorted: &[u64], p: f64) -> u64 {
+    if sorted.is_empty() {
+        return 0;
+    }
+    let idx = ((sorted.len() - 1) as f64 * p).round() as usize;
+    sorted[idx.min(sorted.len() - 1)]
+}
+
+/// Summarizes cold or warm IDE startup samples against RSCode-inspired responsiveness budgets.
+pub fn summarize_startup_benchmarks(
+    profile: WorkspaceProfileKind,
+    cold_start: bool,
+    samples: &[StartupSample],
+    max_p95_first_usable_ms: u64,
+    max_peak_ram_mb: u64,
+) -> Result<StartupBenchmarkSummary, String> {
+    if samples.is_empty() {
+        return Err("at least one startup sample is required".into());
+    }
+    let mut usable: Vec<u64> = samples.iter().map(|s| s.milestones.first_usable_editor_ms).collect();
+    let mut settled: Vec<u64> = samples.iter().map(|s| s.milestones.background_cpu_settled_ms).collect();
+    usable.sort_unstable();
+    settled.sort_unstable();
+
+    let p50_first_usable_ms = percentile_u64(&usable, 0.50);
+    let p95_first_usable_ms = percentile_u64(&usable, 0.95);
+    let p95_background_settled_ms = percentile_u64(&settled, 0.95);
+    let peak_ram_mb = samples.iter().map(|s| s.peak_ram_mb).max().unwrap_or(0);
+    let peak_cpu_pct = samples.iter().map(|s| s.peak_cpu_pct).max().unwrap_or(0);
+    let all_nonblocking = samples.iter().all(|s| s.milestones.ui_painted_before_indexing());
+    let within_budget =
+        all_nonblocking && p95_first_usable_ms <= max_p95_first_usable_ms && peak_ram_mb <= max_peak_ram_mb;
+
+    Ok(StartupBenchmarkSummary {
+        profile,
+        cold_start,
+        sample_count: samples.len(),
+        p50_first_usable_ms,
+        p95_first_usable_ms,
+        p95_background_settled_ms,
+        peak_ram_mb,
+        peak_cpu_pct,
+        within_budget,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -155,6 +223,26 @@ mod tests {
             background_cpu_settled_ms: 520,
         };
         assert!(ms.ui_painted_before_indexing());
+
+        let summary = summarize_startup_benchmarks(
+            WorkspaceProfileKind::DirtyMonorepo,
+            true,
+            &[
+                StartupSample { milestones: ms.clone(), peak_ram_mb: 310, peak_cpu_pct: 42 },
+                StartupSample {
+                    milestones: StartupMilestones { first_usable_editor_ms: 110, background_cpu_settled_ms: 680, ..ms },
+                    peak_ram_mb: 340,
+                    peak_cpu_pct: 55,
+                },
+            ],
+            150,
+            512,
+        )
+        .expect("benchmark summary");
+        assert!(summary.within_budget);
+        assert_eq!(summary.p95_first_usable_ms, 110);
+        assert_eq!(summary.peak_ram_mb, 340);
+
         let _ = std::fs::remove_dir_all(&root);
     }
 }
