@@ -72,6 +72,7 @@ pub mod mcp_tools;
 pub mod mission_snapshot;
 pub mod nexus;
 pub mod nexus_node;
+pub mod nexus_workflow;
 pub mod node_host;
 /// SHP-4: announced plans (path, optional symbol) of agents and the person, shared by a repository's worktrees; hints.
 pub mod overlap;
