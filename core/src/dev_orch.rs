@@ -162,7 +162,7 @@ pub fn check_settings(s: &Settings) -> Result<Settings, DoError> {
     check_slots(&out.slots)?;
     out.program_sha256 = out.program_sha256.trim().to_ascii_lowercase();
     if (!out.program_path.is_empty() || !out.program_sha256.is_empty())
-        && (!codexbox::clean_abs(Path::new(&out.program_path)) || !codexbox::sha256_ok(&out.program_sha256))
+        && (!codexbox::clean_program_abs(Path::new(&out.program_path)) || !codexbox::sha256_ok(&out.program_sha256))
     {
         return Err(DoError::Program(CbError::BadHelperPath));
     }
@@ -208,7 +208,7 @@ pub fn sidecar_env(
     if admin_key.len() < 16 || !admin_key.bytes().all(|b| b.is_ascii_hexdigit()) {
         return Err(DoError::CouldNotStart);
     }
-    if !codexbox::clean_abs(routing_file) || !codexbox::clean_abs(state_dir) {
+    if !codexbox::clean_program_abs(routing_file) || !codexbox::clean_program_abs(state_dir) {
         return Err(DoError::Program(CbError::BadPath));
     }
     let mut e: Vec<(String, String)> = vec![];
@@ -255,42 +255,105 @@ pub fn sidecar_gateway(port: u16) -> crate::gateways::Gateway {
 // Running the sidecar
 // ---------------------------------------------------------------------------------------------------------------
 
+#[cfg(windows)]
+struct JobHandle(windows_sys::Win32::Foundation::HANDLE);
+
+#[cfg(windows)]
+// SAFETY: Handle owns an unnamed kernel Job Object guarded by Sidecar mutexes and closed on Drop.
+unsafe impl Send for JobHandle {}
+
+#[cfg(windows)]
+// SAFETY: Kernel job handle is never mutated concurrently across threads without synchronization.
+unsafe impl Sync for JobHandle {}
+
+#[cfg(windows)]
+impl Drop for JobHandle {
+    fn drop(&mut self) {
+        if !self.0.is_null() {
+            // SAFETY: Valid handle created with CreateJobObjectW and closed once here.
+            unsafe { windows_sys::Win32::Foundation::CloseHandle(self.0) };
+        }
+    }
+}
+
 /// A running sidecar. Dropping it stops it.
-#[cfg(unix)]
 pub struct Sidecar {
     child: std::process::Child,
     admin_key: String,
     port: u16,
+    #[cfg(windows)]
+    job: JobHandle,
 }
 
-#[cfg(unix)]
 impl Sidecar {
     /// Starts the pinned program with the sidecar environment.
     ///
     /// Preconditions: the person turned it on (`enabled`). Security: the program is verified (path, hash, owner
     /// rights, not in `ws_root`) right before the start; the data folder is owner-only; environment cleared.
     pub fn start(dir: &Path, ws_root: Option<&Path>) -> Result<Sidecar, DoError> {
-        use std::os::unix::process::CommandExt;
         use std::process::{Command, Stdio};
         let s = load(dir);
         if !s.enabled {
             return Err(DoError::Off);
         }
-        let program = codexbox::verify_pinned(
-            &s.program_path,
-            &s.program_sha256,
-            ws_root.unwrap_or(Path::new("/nonexistent-root")),
-        )
-        .map_err(DoError::Program)?;
+        let fallback_root =
+            if cfg!(windows) { Path::new(r"C:\__p2p_ide_no_ws__") } else { Path::new("/nonexistent-root") };
+        let program = codexbox::verify_pinned(&s.program_path, &s.program_sha256, ws_root.unwrap_or(fallback_root))
+            .map_err(DoError::Program)?;
         let state = dir.join("dev-orchestrator");
         store::ensure_dir(&state).map_err(DoError::Store)?;
         let key = new_admin_key()?;
         let env = sidecar_env(&s, &key, &state.join("routing.json"), &state)?;
         let mut cmd = Command::new(program);
         cmd.env_clear().envs(env).current_dir(&state).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
-        cmd.process_group(0);
-        let child = cmd.spawn().map_err(|_| DoError::CouldNotStart)?;
-        Ok(Sidecar { child, admin_key: key, port: s.port })
+
+        #[cfg(unix)]
+        {
+            use std::os::unix::process::CommandExt;
+            cmd.process_group(0);
+            let child = cmd.spawn().map_err(|_| DoError::CouldNotStart)?;
+            Ok(Sidecar { child, admin_key: key, port: s.port })
+        }
+
+        #[cfg(windows)]
+        {
+            use std::os::windows::io::AsRawHandle;
+            use std::os::windows::process::CommandExt;
+            use windows_sys::Win32::System::JobObjects::{
+                AssignProcessToJobObject, CreateJobObjectW, JobObjectExtendedLimitInformation, SetInformationJobObject,
+                JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+            };
+            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+            const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
+
+            // SECURITY: bind the child into a kill-on-close Job Object with no visible window (CWE-404).
+            let job = JobHandle(unsafe { CreateJobObjectW(std::ptr::null(), std::ptr::null()) });
+            if job.0.is_null() {
+                return Err(DoError::CouldNotStart);
+            }
+            // SAFETY: JOBOBJECT_EXTENDED_LIMIT_INFORMATION is plain data; zeroed initialization is valid.
+            let mut info: JOBOBJECT_EXTENDED_LIMIT_INFORMATION = unsafe { std::mem::zeroed() };
+            info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+            let set_ok = unsafe {
+                SetInformationJobObject(
+                    job.0,
+                    JobObjectExtendedLimitInformation,
+                    &info as *const _ as _,
+                    std::mem::size_of_val(&info) as u32,
+                )
+            };
+            if set_ok == 0 {
+                return Err(DoError::CouldNotStart);
+            }
+            cmd.creation_flags(CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP);
+            let mut child = cmd.spawn().map_err(|_| DoError::CouldNotStart)?;
+            if unsafe { AssignProcessToJobObject(job.0, child.as_raw_handle() as _) } == 0 {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(DoError::CouldNotStart);
+            }
+            Ok(Sidecar { child, admin_key: key, port: s.port, job })
+        }
     }
 
     /// True while the child runs.
@@ -325,21 +388,28 @@ impl Sidecar {
 
     /// Stops the sidecar and everything it started.
     pub fn stop(&mut self) {
-        let pid = self.child.id() as i32;
-        // SAFETY: kill(2) on the process group created in `start`.
-        unsafe {
-            libc::kill(-pid, libc::SIGTERM);
+        #[cfg(unix)]
+        {
+            let pid = self.child.id() as i32;
+            // SAFETY: kill(2) on the process group created in `start`.
+            unsafe {
+                libc::kill(-pid, libc::SIGTERM);
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+            unsafe {
+                libc::kill(-pid, libc::SIGKILL);
+            }
         }
-        std::thread::sleep(std::time::Duration::from_millis(100));
-        unsafe {
-            libc::kill(-pid, libc::SIGKILL);
+        #[cfg(windows)]
+        if !self.job.0.is_null() {
+            // SAFETY: Terminates every process assigned to this owned job handle.
+            unsafe { windows_sys::Win32::System::JobObjects::TerminateJobObject(self.job.0, 1) };
         }
         let _ = self.child.kill();
         let _ = self.child.wait();
     }
 }
 
-#[cfg(unix)]
 impl Drop for Sidecar {
     fn drop(&mut self) {
         self.stop();
@@ -582,16 +652,20 @@ pub fn setup_steps(public_host: &str, slots: &BTreeMap<String, u32>) -> Result<V
     ])
 }
 
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod tests {
     use super::*;
-    use std::os::unix::fs::PermissionsExt;
     use std::path::PathBuf;
 
     fn tmp(tag: &str) -> PathBuf {
         let d = std::env::temp_dir().join(format!("p2pide-do-{tag}-{}", store::new_id()));
         std::fs::create_dir_all(&d).unwrap();
-        d.canonicalize().unwrap()
+        let c = d.canonicalize().unwrap();
+        #[cfg(windows)]
+        if let Some(stripped) = c.to_str().and_then(|s| s.strip_prefix(r"\\?\")) {
+            return PathBuf::from(stripped);
+        }
+        c
     }
 
     fn sha(p: &Path) -> String {
@@ -629,8 +703,10 @@ mod tests {
         let key = new_admin_key().unwrap();
         assert_eq!(key.len(), 64);
         assert_ne!(key, new_admin_key().unwrap());
-        let env: BTreeMap<String, String> =
-            sidecar_env(&s, &key, Path::new("/d/routing.json"), Path::new("/d")).unwrap().into_iter().collect();
+        let r_path = if cfg!(windows) { Path::new(r"C:\d\routing.json") } else { Path::new("/d/routing.json") };
+        let s_dir = if cfg!(windows) { Path::new(r"C:\d") } else { Path::new("/d") };
+        let expected_blocks = s_dir.join("blocks.json").to_string_lossy().into_owned();
+        let env: BTreeMap<String, String> = sidecar_env(&s, &key, r_path, s_dir).unwrap().into_iter().collect();
         assert_eq!(env["GATEWAY_ROLE"], "dev-orchestrator");
         assert_eq!(env["GATEWAY_LISTEN"], "127.0.0.1:18080");
         assert_eq!(env["GATEWAY_NODE_LISTEN"], "127.0.0.1:18090");
@@ -647,20 +723,47 @@ mod tests {
         }
         assert_eq!(env["GATEWAY_ORCH_SLOTS_TOOLS"], "4");
         assert!(!env.contains_key("GATEWAY_ORCH_SLOTS_BIG_NEXUS"), "unlowered pools keep the gateway default");
-        assert_eq!(env["GATEWAY_ORCH_BLOCKS_FILE"], "/d/blocks.json");
-        // Bad key / path.
-        assert!(sidecar_env(&s, "short", Path::new("/d/r"), Path::new("/d")).is_err());
-        assert!(sidecar_env(&s, &key, Path::new("rel"), Path::new("/d")).is_err());
+        assert_eq!(env["GATEWAY_ORCH_BLOCKS_FILE"], expected_blocks);
+        // Bad key / path (plus Windows UNC / script checks).
+        assert!(sidecar_env(&s, "short", r_path, s_dir).is_err());
+        assert!(sidecar_env(&s, &key, Path::new("rel"), s_dir).is_err());
+        #[cfg(windows)]
+        {
+            assert!(check_settings(&Settings {
+                program_path: r"\\server\share\p2p-gateway.exe".into(),
+                program_sha256: "a".repeat(64),
+                ..Default::default()
+            })
+            .is_err());
+            assert!(sidecar_env(&s, &key, Path::new(r"\\server\share\r.json"), s_dir).is_err());
+        }
         assert_eq!(sidecar_gateway(18080).url, "http://127.0.0.1:18080");
         crate::gateways::check_url(&sidecar_gateway(18080).url).unwrap();
     }
 
     /// A stand-in for the Go gateway: dumps its environment to a file and sleeps.
     fn fake_gateway(dir: &Path, out: &Path) -> PathBuf {
-        let p = dir.join("p2p-gateway");
-        std::fs::write(&p, format!("#!/bin/sh\nenv > '{}'\nexec sleep 300\n", out.display())).unwrap();
-        std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
-        p
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let p = dir.join("p2p-gateway");
+            std::fs::write(&p, format!("#!/bin/sh\nenv > '{}'\nexec sleep 300\n", out.display())).unwrap();
+            std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
+            p
+        }
+        #[cfg(windows)]
+        {
+            let src = dir.join("fake_gateway.rs");
+            let exe = dir.join("p2p-gateway.exe");
+            let out_escaped = out.to_string_lossy().escape_default().to_string();
+            let code = format!(
+                "use std::io::Write;\nfn main() {{\n  let mut f = std::fs::File::create(\"{out_escaped}\").unwrap();\n  for (k, v) in std::env::vars() {{ let _ = writeln!(f, \"{{k}}={{v}}\"); }}\n  drop(f);\n  std::thread::sleep(std::time::Duration::from_secs(300));\n}}\n"
+            );
+            std::fs::write(&src, code).unwrap();
+            let st = std::process::Command::new("rustc").arg(&src).arg("-o").arg(&exe).status().unwrap();
+            assert!(st.success(), "rustc failed compiling fake_gateway.exe");
+            exe
+        }
     }
 
     #[test]
@@ -690,22 +793,40 @@ mod tests {
             std::thread::sleep(std::time::Duration::from_millis(100));
         }
         assert!(sc.running());
-        let env = std::fs::read_to_string(&out).unwrap();
-        assert!(env.contains("GATEWAY_ROLE=dev-orchestrator\n"));
+        let env = std::fs::read_to_string(&out).unwrap().replace("\r\n", "\n");
+        assert!(env.contains("GATEWAY_ROLE=dev-orchestrator\n"), "{env}");
         assert!(env.contains("GATEWAY_ADMIN_KEY="));
         assert!(!env.contains("P2PIDE_TEST_LEAK"), "the IDE's own environment must not reach the child");
         assert!(sc.client().is_ok());
+        #[cfg(unix)]
         let pid = sc.child.id();
         sc.stop();
         assert!(!sc.running());
+        #[cfg(unix)]
         assert!(
             !Path::new(&format!("/proc/{pid}")).exists()
                 || std::fs::read_to_string(format!("/proc/{pid}/stat")).map(|s| s.contains(") Z")).unwrap_or(true)
         );
         drop(sc);
-        // A changed program is refused.
+        // A changed program is refused (and a .bat/.cmd script on Windows is refused).
         std::fs::write(&prog, "#!/bin/sh\nexit 0\n").unwrap();
         assert!(matches!(Sidecar::start(&data, None), Err(DoError::Program(CbError::HelperChanged))));
+        #[cfg(windows)]
+        {
+            let bat = pd.join("gw.bat");
+            std::fs::write(&bat, "@echo off\n").unwrap();
+            save(
+                &data,
+                &Settings {
+                    enabled: true,
+                    program_path: bat.to_string_lossy().into(),
+                    program_sha256: sha(&bat),
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+            assert!(matches!(Sidecar::start(&data, None), Err(DoError::Program(CbError::BadHelperPath))));
+        }
     }
 
     #[test]

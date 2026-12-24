@@ -114,15 +114,52 @@ pub fn sha256_ok(s: &str) -> bool {
     s.len() == 64 && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
-/// A clean absolute path: no NUL or control characters, no `.`/`..`/empty segments, not the root, at most 4096 bytes.
+/// A clean absolute path (POSIX): no NUL or control characters, no `.`/`..`/empty segments, not the root, at most 4096 bytes.
 /// Security: keeps odd paths out of argv and profile parameters (CWE-22, CWE-88, CWE-158).
 pub fn clean_abs(p: &Path) -> bool {
     let Some(s) = p.to_str() else { return false };
     if !p.is_absolute() || s.len() > 4096 || s == "/" || s.chars().any(char::is_control) {
         return false;
     }
-    // Segments after the root (Windows prefixes are not used by this runner).
+    // Segments after the root (Windows prefixes are not used by the Unix runner).
     s.trim_start_matches('/').split('/').all(|seg| !seg.is_empty() && seg != "." && seg != "..")
+}
+
+/// A clean absolute path for host executables and sidecar data folders (`/` on Unix; local drive paths on Windows).
+/// Rejects UNC shares (`\\server\share`), verbatim/device prefixes (`\\?\`, `\\.\`), doubled separators, `.`/`..`,
+/// control characters, and bare drive roots (`C:\`).
+pub fn clean_program_abs(p: &Path) -> bool {
+    #[cfg(not(windows))]
+    {
+        clean_abs(p)
+    }
+    #[cfg(windows)]
+    {
+        use std::path::{Component, Prefix};
+        let Some(s) = p.to_str() else { return false };
+        if !p.is_absolute() || s.is_empty() || s.len() > 4096 || s.chars().any(char::is_control) {
+            return false;
+        }
+        if s.contains("\\\\") || s.contains("//") {
+            return false;
+        }
+        let mut comps = p.components();
+        let Some(Component::Prefix(pre)) = comps.next() else { return false };
+        if !matches!(pre.kind(), Prefix::Disk(_)) {
+            return false;
+        }
+        if !matches!(comps.next(), Some(Component::RootDir)) {
+            return false;
+        }
+        let mut has_normal = false;
+        for c in comps {
+            match c {
+                Component::Normal(_) => has_normal = true,
+                _ => return false,
+            }
+        }
+        has_normal
+    }
 }
 
 /// Checks and normalises settings before they are stored.
@@ -194,12 +231,22 @@ pub fn verify_pinned(path: &str, sha256: &str, ws_root: &Path) -> Result<PathBuf
     if path.is_empty() {
         return Err(CbError::NoHelper);
     }
-    if !clean_abs(&p) || !sha256_ok(sha256) {
+    if !clean_program_abs(&p) || !sha256_ok(sha256) {
+        return Err(CbError::BadHelperPath);
+    }
+    #[cfg(windows)]
+    if !p.extension().is_some_and(|e| e.eq_ignore_ascii_case("exe")) {
+        // SECURITY: refuse batch/script extensions on Windows to avoid cmd.exe argument parsing bugs (CWE-78).
         return Err(CbError::BadHelperPath);
     }
     let meta = std::fs::symlink_metadata(&p).map_err(|_| CbError::HelperUnsafe)?;
     if !meta.is_file() || p.starts_with(ws_root) {
         return Err(CbError::HelperUnsafe);
+    }
+    if let (Ok(pc), Ok(wc)) = (std::fs::canonicalize(&p), std::fs::canonicalize(ws_root)) {
+        if pc.starts_with(&wc) {
+            return Err(CbError::HelperUnsafe);
+        }
     }
     #[cfg(unix)]
     {
@@ -945,5 +992,38 @@ mod tests {
         assert_eq!(flow_backends_body(&["codex-macos".into()], &[]), Err(CbError::BadBackend));
         let adv = json!({"backends": ["codex-linux", "evil\u{0}", "vm", "codex-macos", "codex-linux"]});
         assert_eq!(offered_backends(&adv), vec!["codex-linux", "vm", "codex-macos"]);
+    }
+}
+
+#[cfg(test)]
+mod program_path_tests {
+    use super::clean_program_abs;
+    use std::path::Path;
+
+    #[test]
+    fn clean_program_abs_enforces_host_rules() {
+        #[cfg(unix)]
+        {
+            assert!(clean_program_abs(Path::new("/usr/local/bin/p2p-gateway")));
+            for bad in ["", "/", "rel/gw", "/a/../gw", "/a//gw"] {
+                assert!(!clean_program_abs(Path::new(bad)), "{bad}");
+            }
+        }
+        #[cfg(windows)]
+        {
+            assert!(clean_program_abs(Path::new(r"C:\Program Files\P2P-AI\p2p-gateway.exe")));
+            for bad in [
+                "",
+                r"C:\",
+                r"\\server\share\p2p-gateway.exe",
+                r"\\?\C:\p2p-gateway.exe",
+                r"\\.\pipe\gw",
+                r"C:\a\..\p2p-gateway.exe",
+                r"C:\a\\p2p-gateway.exe",
+                r"rel\p2p-gateway.exe",
+            ] {
+                assert!(!clean_program_abs(Path::new(bad)), "{bad}");
+            }
+        }
     }
 }

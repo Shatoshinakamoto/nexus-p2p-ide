@@ -25,24 +25,19 @@
 use crate::net::data_dir;
 use crate::{audit, AppState};
 use p2p_ide_core::codexbox;
-use p2p_ide_core::dev_orch;
-#[cfg(unix)]
-use p2p_ide_core::dev_orch::DoError;
+use p2p_ide_core::dev_orch::{self, DoError};
 use p2p_ide_core::routing_pages::{self, Setup};
 use serde::Serialize;
 use serde_json::Value;
 use std::collections::BTreeMap;
-#[cfg(unix)]
 use std::sync::Mutex;
 use tauri::{AppHandle, State};
 
-/// The running sidecar, if any (one per app). Unix only: the Windows launch is a later item.
-#[cfg(unix)]
+/// The running sidecar, if any (one per app; Unix and Windows).
 static SIDECAR: Mutex<Option<dev_orch::Sidecar>> = Mutex::new(None);
 
 /// Stops the sidecar if one runs. Called on exit and before a restart.
 pub fn stop_all() {
-    #[cfg(unix)]
     if let Ok(mut g) = SIDECAR.lock() {
         if let Some(mut s) = g.take() {
             s.stop();
@@ -51,7 +46,6 @@ pub fn stop_all() {
     }
 }
 
-#[cfg(unix)]
 fn busy() -> String {
     "internal error".to_string()
 }
@@ -77,14 +71,11 @@ pub struct DevOrchView {
 
 fn view(app: &AppHandle) -> Result<DevOrchView, String> {
     let settings = dev_orch::load(&data_dir(app)?);
-    #[cfg(unix)]
     let running = SIDECAR.lock().map_err(|_| busy())?.as_mut().is_some_and(|s| s.running());
-    #[cfg(not(unix))]
-    let running = false;
     Ok(DevOrchView {
         settings,
         running,
-        supported: cfg!(unix),
+        supported: cfg!(any(unix, windows)),
         pools: dev_orch::POOLS.iter().map(|(_, k, m)| (*k, *m)).collect(),
     })
 }
@@ -114,33 +105,25 @@ pub fn devorch_set(app: AppHandle, settings: dev_orch::Settings) -> Result<DevOr
 /// Routing pages.
 #[tauri::command]
 pub async fn devorch_start(app: AppHandle, state: State<'_, AppState>) -> Result<DevOrchView, String> {
-    #[cfg(unix)]
-    {
-        let dir = data_dir(&app)?;
-        let root = ws_root(&state);
-        audit("dev_orch", "start");
-        tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
-            let mut g = SIDECAR.lock().map_err(|_| busy())?;
-            if g.as_mut().is_some_and(|s| s.running()) {
-                return Ok(());
-            }
-            let mut s = dev_orch::Sidecar::start(&dir, root.as_deref()).map_err(|e| e.message().to_string())?;
-            if !s.wait_ready(10) {
-                s.stop();
-                return Err(DoError::CouldNotStart.message().to_string());
-            }
-            *g = Some(s);
-            Ok(())
-        })
-        .await
-        .map_err(|_| busy())??;
-        view(&app)
-    }
-    #[cfg(not(unix))]
-    {
-        let _ = (&app, &state);
-        Err("the Dev-Orchestrator launch is not built for this system yet".into())
-    }
+    let dir = data_dir(&app)?;
+    let root = ws_root(&state);
+    audit("dev_orch", "start");
+    tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
+        let mut g = SIDECAR.lock().map_err(|_| busy())?;
+        if g.as_mut().is_some_and(|s| s.running()) {
+            return Ok(());
+        }
+        let mut s = dev_orch::Sidecar::start(&dir, root.as_deref()).map_err(|e| e.message().to_string())?;
+        if !s.wait_ready(10) {
+            s.stop();
+            return Err(DoError::CouldNotStart.message().to_string());
+        }
+        *g = Some(s);
+        Ok(())
+    })
+    .await
+    .map_err(|_| busy())??;
+    view(&app)
 }
 
 /// Stops the sidecar.
@@ -151,7 +134,6 @@ pub fn devorch_stop(app: AppHandle) -> Result<DevOrchView, String> {
 }
 
 /// Runs `f` with a client for the running sidecar on the blocking pool.
-#[cfg(unix)]
 async fn with_client<T: Send + 'static>(
     f: impl FnOnce(&p2p_ide_core::client::Client) -> Result<T, p2p_ide_core::client::NetError> + Send + 'static,
 ) -> Result<T, String> {
@@ -169,13 +151,6 @@ async fn with_client<T: Send + 'static>(
     })
     .await
     .map_err(|_| busy())?
-}
-
-#[cfg(not(unix))]
-async fn with_client<T: Send + 'static>(
-    _f: impl FnOnce(&p2p_ide_core::client::Client) -> Result<T, p2p_ide_core::client::NetError> + Send + 'static,
-) -> Result<T, String> {
-    Err("the Dev-Orchestrator launch is not built for this system yet".into())
 }
 
 /// The slot board and "My sandboxes".

@@ -4,7 +4,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanAbs, codexProblem, devorchProblem, hostOk, peerOk, poolLine, portsOk, sha256Ok, shellLine, slotsProblem } from "../src/lib/devorch.ts";
+import { cleanAbs, cleanProgramAbs, codexProblem, devorchProblem, hostOk, peerOk, poolLine, portsOk, sha256Ok, shellLine, slotsProblem } from "../src/lib/devorch.ts";
 import { addCombo, comboNames, comboProblem, dryModel, modelOk, nameOk, removeCombo, splitModels, summary } from "../src/lib/routingPages.ts";
 import type { RoutingSetup } from "../src/ipc.ts";
 
@@ -53,6 +53,19 @@ test("settings and codex pin problems", () => {
   assert.equal(devorchProblem(ok, POOLS), "");
   assert.notEqual(devorchProblem({ ...ok, program_path: "/opt/x" }, POOLS), "");
   assert.equal(devorchProblem({ ...ok, program_path: "/opt/x", program_sha256: SHA }, POOLS), "");
+  assert.ok(cleanProgramAbs("C:\\Program Files\\P2P-AI\\p2p-gateway.exe"));
+  assert.equal(devorchProblem({ ...ok, program_path: "C:\\Program Files\\P2P-AI\\p2p-gateway.exe", program_sha256: SHA }, POOLS), "");
+  for (const badWin of [
+    "\\\\server\\share\\p2p-gateway.exe",
+    "\\\\?\\C:\\p2p-gateway.exe",
+    "C:\\",
+    "C:\\a\\..\\p2p-gateway.exe",
+    "C:\\a\\\\p2p-gateway.exe",
+    "C:\\a\\p2p-gateway.bat",
+  ]) {
+    assert.ok(!cleanProgramAbs(badWin), badWin);
+    assert.notEqual(devorchProblem({ ...ok, program_path: badWin, program_sha256: SHA }, POOLS), "");
+  }
   assert.equal(codexProblem({ helper_path: "", helper_sha256: "" }), "");
   assert.notEqual(codexProblem({ helper_path: "/opt/../x", helper_sha256: SHA }), "");
 });

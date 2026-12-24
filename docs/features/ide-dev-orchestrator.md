@@ -58,7 +58,7 @@ No new crates (serde, getrandom, libc, sha2 already locked). No live CVE lookup 
   "Dev-Orchestrator (opt-in)"): off switch, pinned program path and SHA-256, ports, lower-only slot caps, Start/Stop, slot
   board, My sandboxes, release/unblock, setup command lines (display only). Checks mirrored in `app/src/lib/devorch.ts`; the core stays the authority.
   Commands reach only the loopback sidecar (CWE-918), take no path or URL from the webview, and stop the sidecar at app exit.
-* **BUILD:** Windows sidecar launch (the sidecar runner is Unix-only; the commands say so), listing the Dev-Orchestrator publicly (advert), attaching helpers from other computers (needs the gateway's TLS or relay setup).
+* **BUILD:** listing the Dev-Orchestrator publicly (advert), attaching helpers from other computers (needs the gateway's TLS or relay setup). (Windows sidecar launch implemented and verified 2026-12-24 using `CreateJobObjectW` + `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`, `CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP`, and `.exe` + non-UNC disk-path enforcement.)
 * The slot board shape is read from the gateway's Go source of 2026-12-07; a changed shape shows an empty board, never a crash.
 
 ## 7. Troubleshooting
