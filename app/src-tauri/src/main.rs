@@ -104,6 +104,9 @@ struct AppState {
     /// SHP-5: notes the assistant proposed for a repository, waiting for the person (memory only; each is bound to
     /// its repository and shown only there). Shared (Arc) with the turn's worker thread.
     note_proposals: Arc<Mutex<p2p_ide_core::repo_memory::Proposals>>,
+    /// ADR-056 P3: opt-in canonical SPDX project licence id sent via `X-P2P-Project-License` (never raw file text;
+    /// cleared whenever another folder opens).
+    project_licence_spdx: Mutex<Option<String>>,
 }
 
 /// What the webview learns about the open workspace: its name only.
@@ -149,9 +152,10 @@ fn open_workspace(state: &State<AppState>, path: &std::path::Path) -> Result<Wor
     let info = WorkspaceInfo { name: ws.name() };
     // SECURITY: pending agent changes belong to the folder they were proposed in; never carry them over.
     p2p_ide_core::agent_turn::switch_folder(&state.workspace, &state.pending, ws)?;
-    // SECURITY: review notes and the task budget belong to the folder they were made for (SHP-6, SHP-14).
+    // SECURITY: review notes, task budget, and opt-in workspace SPDX header belong to the folder they were made for.
     *state.review.lock().map_err(|_| "internal error".to_string())? = p2p_ide_core::review_notes::Review::new();
     *state.budget.lock().map_err(|_| "internal error".to_string())? = None;
+    *state.project_licence_spdx.lock().map_err(|_| "internal error".to_string())? = None;
     audit("workspace", "opened");
     Ok(info)
 }
@@ -241,6 +245,7 @@ fn main() {
             locks_io: Arc::new(Mutex::new(())),
             window_id: p2p_ide_core::store::new_id(),
             note_proposals: Arc::new(Mutex::new(Default::default())),
+            project_licence_spdx: Mutex::new(None),
         })
         .invoke_handler(tauri::generate_handler![
             pick_folder,
@@ -393,6 +398,9 @@ fn main() {
             missions::mission_control,
             missions::mission_tool_plan,
             missions::project_licence,
+            missions::workspace_detect_licence,
+            missions::workspace_project_licence_header_get,
+            missions::workspace_project_licence_header_set,
             missions::mission_plan,
             missions::mission_events,
             missions::approvals_list,

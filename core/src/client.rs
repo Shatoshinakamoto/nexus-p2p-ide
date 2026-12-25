@@ -255,6 +255,8 @@ pub struct Client {
     pub(crate) long: ureq::Agent,
     /// Optional engine policy / route headers for chat calls (I8a, routing.rs). Default: none sent.
     routing: crate::routing::RoutePrefs,
+    /// Optional validated canonical SPDX project licence id for `X-P2P-Project-License` (ADR-056 P3). Default: none.
+    project_license: Option<String>,
     /// A minimum benchmark score the gateway must check for each chat call (NBS-51, bench_scores.rs). Default: none.
     min_score: Option<Value>,
 }
@@ -323,6 +325,7 @@ impl Client {
             short: make(Duration::from_secs(15)),
             long: make(Duration::from_secs(600)),
             routing: crate::routing::RoutePrefs::default(),
+            project_license: None,
             min_score: None,
         })
     }
@@ -331,6 +334,13 @@ impl Client {
     /// [`crate::routing::headers`] are ever sent.
     pub fn with_routing(mut self, prefs: crate::routing::RoutePrefs) -> Client {
         self.routing = prefs;
+        self
+    }
+
+    /// ADR-056 P3: opt-in canonical SPDX id sent via `X-P2P-Project-License` (only the SPDX id leaves the client).
+    /// Non-canonical or invalid strings are dropped fail-closed.
+    pub fn with_project_license(mut self, spdx: Option<&str>) -> Client {
+        self.project_license = crate::licence::check_project_license(spdx).ok().flatten();
         self
     }
 
@@ -386,6 +396,9 @@ impl Client {
     /// and can hold no CR/LF (CWE-113).
     fn route<B>(&self, mut req: ureq::RequestBuilder<B>) -> ureq::RequestBuilder<B> {
         for (name, value) in crate::routing::headers(&self.routing) {
+            req = req.header(name, value);
+        }
+        for (name, value) in crate::licence::project_license_headers(self.project_license.as_deref()) {
             req = req.header(name, value);
         }
         req
@@ -1145,6 +1158,27 @@ mod tests {
         let req = h.join().unwrap().to_ascii_lowercase();
         assert!(req.contains("x-p2p-engine-policy: nexus\r\n"), "{req}");
         assert!(req.contains("x-p2p-route: custom:edge/ollama,*/nexus\r\n"), "{req}");
+    }
+
+    #[test]
+    fn project_license_header_is_sent_only_when_valid_spdx_chosen() {
+        let body = "data: [DONE]\n\n".to_string();
+        let (url, h) = fake("200 OK", body.clone());
+        let c = Client::new(&gw(&url), Some("p2p_test_key_123".into()))
+            .unwrap()
+            .with_project_license(Some("MIT\r\nX-Evil: 1"));
+        c.chat_stream("tiny", &msgs(), &mut |_| true).unwrap();
+        let req = h.join().unwrap().to_ascii_lowercase();
+        assert!(!req.contains("x-p2p-project-license"), "{req}");
+
+        let (url, h) = fake("200 OK", body);
+        let c = Client::new(&gw(&url), Some("p2p_test_key_123".into())).unwrap().with_project_license(Some("mit"));
+        c.chat_stream("tiny", &msgs(), &mut |_| true).unwrap();
+        let req = h.join().unwrap();
+        assert!(
+            req.contains("x-p2p-project-license: MIT\r\n") || req.contains("X-P2P-Project-License: MIT\r\n"),
+            "{req}"
+        );
     }
 
     #[test]
