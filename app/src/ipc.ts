@@ -428,6 +428,14 @@ export interface ProjectLicence {
   allow_unknown: boolean; redistribute: boolean; registry: { id: string; spdx: string; flags: string[] }[];
 }
 export const projectLicence = () => call<ProjectLicence>("project_licence");
+/** ADR-056 P3: local workspace detection result (no file contents or paths leave Rust). */
+export interface WorkspaceDetection {
+  id: string; spdx: string | null; preset: string; summary: string; sources: string[]; conflict: boolean;
+}
+export const workspaceDetectLicence = () => call<WorkspaceDetection>("workspace_detect_licence");
+export const workspaceProjectLicenceHeaderGet = () => call<string | null>("workspace_project_licence_header_get");
+export const workspaceProjectLicenceHeaderSet = (spdx: string | null) =>
+  call<string | null>("workspace_project_licence_header_set", { spdx });
 export const missionPlan = (id: string) => call<RunPlan>("mission_plan", { id });
 export const missionEvents = (id: string, fromStart: boolean) => call<EventPage>("mission_events", { id, fromStart });
 export const missionControl = (id: string, action: "pause" | "resume" | "stop") => call<void>("mission_control", { id, action });

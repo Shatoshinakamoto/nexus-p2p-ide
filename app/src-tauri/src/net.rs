@@ -225,9 +225,13 @@ fn client_for(app: &AppHandle, id: &str) -> Result<(Client, String), String> {
         (_, None) => Keychain.get(id).map_err(gw_err)?,
     };
     let name = gw.name.clone();
-    // I8a: the person's optional engine policy / route for this gateway (default: none; routing.rs re-checks it).
+    // I8a / ADR-056 P3: optional engine policy, route, and validated SPDX id for this open folder.
     let routing = RoutingStore::new(&data_dir(app)?).get(id);
-    Ok((Client::new(&gw, key).map_err(|e| e.message())?.with_routing(routing), name))
+    let spdx = app.try_state::<AppState>().and_then(|s| s.project_licence_spdx.lock().ok().and_then(|g| g.clone()));
+    Ok((
+        Client::new(&gw, key).map_err(|e| e.message())?.with_routing(routing).with_project_license(spdx.as_deref()),
+        name,
+    ))
 }
 
 /// A client for the active gateway (used by chat and by the agent turn in agent.rs).

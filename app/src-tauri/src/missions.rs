@@ -409,6 +409,31 @@ pub async fn project_licence(
     .await
 }
 
+/// ADR-056 P3: local workspace licence detection (client-side only; only the canonical SPDX id can leave).
+#[tauri::command]
+pub fn workspace_detect_licence(state: State<AppState>) -> Result<p2p_ide_core::licence::WorkspaceDetection, String> {
+    let ws = workspace(&state)?;
+    Ok(p2p_ide_core::licence::detect_workspace(&ws))
+}
+
+/// ADR-056 P3: returns the currently opted-in canonical SPDX id sent via `X-P2P-Project-License`, if any.
+#[tauri::command]
+pub fn workspace_project_licence_header_get(state: State<AppState>) -> Result<Option<String>, String> {
+    let guard = state.project_licence_spdx.lock().map_err(|_| "internal error".to_string())?;
+    Ok(guard.clone())
+}
+
+/// ADR-056 P3: enables or clears the opt-in `X-P2P-Project-License` header for chat requests (SPDX id only).
+#[tauri::command]
+pub fn workspace_project_licence_header_set(
+    state: State<AppState>,
+    spdx: Option<String>,
+) -> Result<Option<String>, String> {
+    let checked = p2p_ide_core::licence::check_project_license(spdx.as_deref()).map_err(str::to_string)?;
+    *state.project_licence_spdx.lock().map_err(|_| "internal error".to_string())? = checked.clone();
+    Ok(checked)
+}
+
 /// The long-run view of one mission (I8d): goal, steps, last test result and next action.
 #[tauri::command]
 pub async fn mission_plan(app: AppHandle, id: String) -> Result<RunPlan, String> {
