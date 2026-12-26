@@ -136,4 +136,4 @@ python3 scripts/history_test.py index
 
 ## Tests
 
-`python3 -I scripts/test_history_test.py` (30 tests): redaction and what must stay readable, key-like values in both forms of the scanner rule, long lines, the gitleaks gate and each way it can end, copy rules (symlinks, names, secret-looking files, weights, limits), checksum and chain checks, index generation and formula guard, notes and the invalid mark, the wrapped command. Evidence: see the `history-test` runs in [HistoryTest/README.md](../../HistoryTest/README.md).
+`python3 -I scripts/test_history_test.py` (30 tests, also in the CI job `supply-chain`): redaction and what must stay readable, key-like values in both forms of the scanner rule, long lines, the gitleaks gate and each way it can end, copy rules (symlinks, names, secret-looking files, weights, limits), checksum and chain checks, index generation and formula guard, notes and the invalid mark, the wrapped command. Evidence: see the `history-test` runs in [HistoryTest/README.md](../../HistoryTest/README.md).
