@@ -85,7 +85,7 @@ CWE-640), envelope capped at 256 KiB (CWE-400), codes and tokens never logged (C
 
 | Message | Meaning |
 |---|---|
-| this is not a P2P-AI IDE settings file (or it has a bad entry) | Wrong schema, unknown field, or a value that fails the normal checks. |
+| this is not a settings file of the IDE (or it has a bad entry) | Wrong schema, unknown field, a name that stands twice, or a value that fails the normal checks. |
 | the settings file lists too many gateways or extensions | Over 32 gateways or 200 ids. |
 | "Will add: nothing new" | Every gateway URL is already saved. |
 | this gateway does not keep settings shares | The gateway's owner has `GATEWAY_SETTINGS_SHARES=off` (default). |

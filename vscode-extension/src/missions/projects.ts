@@ -20,15 +20,19 @@
  *  - Only names the gateway's path grammar accepts are sent (ASCII subset, no Windows device names, no case
  *    collisions); others are listed as skipped (CWE-22, CWE-178).
  *  - Caps: 2000 files, 5 MiB per file, 100 MiB per push; 50 files per pull (CWE-400, CWE-770).
+ *  - A file that only the project has is removed there only when the person named it, and only when it is really gone
+ *    here, not merely missing from the scan (CWE-451, CWE-636).
+ *  - Files that steer the project's later runs (P2P-AI.md, AGENTS.md, .p2p-ai/) change only with the person's yes; the
+ *    gateway asks for it and checks the owner on its own (CWE-862, OWASP LLM06).
  *  - Each file is re-read and re-hashed just before upload; commits carry `base_version` (CWE-362, CWE-367).
  *  - Downloads must match the listed SHA-256 (NIST SI-7, CWE-345) and be UTF-8 text; pulled files only become
  *    pending changes the person accepts per file (OWASP LLM06).
  * Dependencies: ../agent/{tools,workspace}.ts, ../gateway/{checks,client}.ts.
  */
-import { NetError } from "../gateway/checks.ts";
+import { FLOW_ASK, NetError, codeMessage } from "../gateway/checks.ts";
 import { encodePath } from "../gateway/client.ts";
 import { denied, proposeExternal, type Pending } from "../agent/tools.ts";
-import { versionOf, type Workspace } from "../agent/workspace.ts";
+import { WsError, versionOf, type Workspace } from "../agent/workspace.ts";
 
 export const MAX_PUSH_FILES = 2000;
 export const MAX_PUSH_FILE = 5 << 20;
@@ -219,6 +223,12 @@ export interface PushReport {
   skipped: Skipped[];
   version: number;
   copy: string;
+  /** Files that only the project has. After a call with `remove` null, a list here means that nothing was sent yet. */
+  kept: string[];
+  /** The gateway wants the person's yes first. Nothing was committed; push again with `confirmFlow`. */
+  asksFlow: boolean;
+  /** Those of the changed files that are known by name (`steersRuns`); empty when it is a file that a flow names. */
+  flowFiles: string[];
 }
 export interface PullReport {
   proposed: number;
@@ -236,6 +246,29 @@ function fatal(e: unknown): boolean {
 }
 const fileReason = (e: unknown): string => (e instanceof NetError && (e.kind === "gateway" || e.kind === "bad_request") ? e.message : "the gateway refused this file");
 
+/** Whether a project file decides by its name what later runs do (the gateway's list; same as the IDE's `steers_runs`). */
+export function steersRuns(rel: string): boolean {
+  const l = rel.toLowerCase();
+  return l === "p2p-ai.md" || l === "agents.md" || l.startsWith(".p2p-ai/");
+}
+
+/** Whether the gateway refused because steering files would change and the person has not agreed yet. */
+export const asksFlow = (e: unknown): boolean => e instanceof NetError && e.kind === "gateway" && e.message === FLOW_ASK;
+
+/**
+ * Posts a change to a project; with `confirmFlow` it says that the person agreed to change the steering files.
+ * SECURITY: the field is sent only after the gateway asked for it, so the yes covers a request that really changes such
+ * files, and an older gateway, which refuses unknown fields, never sees it (CWE-862, CWE-15, OWASP LLM06).
+ */
+async function commitConfirmed(api: ProjectApi, path: string, body: Obj, confirmFlow: boolean): Promise<unknown> {
+  try {
+    return await api.api("POST", path, body);
+  } catch (e) {
+    if (!confirmFlow || !asksFlow(e)) throw e;
+    return api.api("POST", path, { ...body, confirm_flow_change: true });
+  }
+}
+
 /** Waits (up to 60 s) until uploaded files leave quarantine, when the gateway scans uploads. */
 async function waitScanned(api: ProjectApi, ids: string[], sleep: (ms: number) => Promise<void>): Promise<void> {
   const t0 = Date.now();
@@ -251,16 +284,20 @@ async function waitScanned(api: ProjectApi, ids: string[], sleep: (ms: number) =
 }
 
 /**
- * Sends the open folder to the gateway project: uploads new and changed files, deletes files that are gone, commits
- * them as the next version, then asks the gateway to copy the project to a node.
+ * Sends the open folder to the gateway project: uploads new and changed files, deletes files that the person agreed
+ * to, commits them as the next version, then asks the gateway to copy the project to a node.
+ *
+ * `remove`: the files the person agreed to remove from the project; others that are missing here stay there and are
+ * reported in `kept`. Null: ask first, so with such files nothing is sent. `confirmFlow`: the person agreed that files
+ * which steer the project's later runs change.
  */
-export async function push(api: ProjectApi, ws: Workspace, pid: string, sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))): Promise<PushReport> {
+export async function push(api: ProjectApi, ws: Workspace, pid: string, remove: string[] | null, confirmFlow = false, sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))): Promise<PushReport> {
   if (!idOk(pid)) throw new NetError("bad_request", "pick a gateway project first");
   let version = num(await api.api("GET", `/v1/projects/${pid}/workspace`), "version");
   const remote = parseRemoteFiles(await api.api("GET", filesPath(pid)));
   const all = ws.allFiles(MAX_PUSH_FILES * 4);
   const { ok, skipped } = eligible(all.files);
-  if (all.truncated) skipped.push({ rel: "(rest of the folder)", reason: "the folder has too many files; only the first are sent" });
+  if (all.truncated) skipped.push({ rel: "(rest of the folder)", reason: "too many files, or a folder that cannot be read; not everything was looked at" });
   const local: [string, string][] = [];
   for (const rel of ok) {
     try {
@@ -270,6 +307,19 @@ export async function push(api: ProjectApi, ws: Workspace, pid: string, sleep = 
     }
   }
   const plan = planPush(local, remote, skipped);
+  // SECURITY: "not found by the scan" is not "deleted": the scan has limits and leaves build folders out. Only a file
+  // that is really not on the disk may be offered for removal (CWE-636).
+  plan.delete = plan.delete.filter((d) => {
+    const gone = ws.isGone(d);
+    if (!gone) skipped.push({ rel: d, reason: "is in this folder but was not sent; the project keeps its copy" });
+    return gone;
+  });
+  // SECURITY: a file that a mission made would be lost for good here, so only named files are removed (CWE-451).
+  const agreed = new Set(remove ?? []);
+  const kept = plan.delete.filter((d) => !agreed.has(d));
+  const stopped: PushReport = { uploaded: 0, deleted: 0, unchanged: 0, skipped: [], version, copy: "", kept, asksFlow: false, flowFiles: [] };
+  if (remove === null && kept.length > 0) return stopped;
+  plan.delete = plan.delete.filter((d) => agreed.has(d));
   const changes: unknown[] = [];
   const quarantined: string[] = [];
   for (const [rel, sha] of plan.upload) {
@@ -301,8 +351,14 @@ export async function push(api: ProjectApi, ws: Workspace, pid: string, sleep = 
   await waitScanned(api, quarantined, sleep);
   for (let i = 0; i < changes.length; i += MAX_COMMIT_CHANGES) {
     // SECURITY: base_version, so a concurrent change on the gateway is refused, never overwritten (CWE-362).
-    const r = await api.api("POST", `/v1/projects/${pid}/workspace/commit`, { base_version: version, changes: changes.slice(i, i + MAX_COMMIT_CHANGES) });
-    version = num(r, "version");
+    const body = { base_version: version, changes: changes.slice(i, i + MAX_COMMIT_CHANGES) };
+    try {
+      version = num(await commitConfirmed(api, `/v1/projects/${pid}/workspace/commit`, body, confirmFlow), "version");
+    } catch (e) {
+      if (!asksFlow(e)) throw e;
+      const flowFiles = [...plan.upload.map(([rel]) => rel), ...plan.delete].filter(steersRuns);
+      return { ...stopped, version, asksFlow: true, flowFiles };
+    }
   }
   let copy: string;
   try {
@@ -313,7 +369,7 @@ export async function push(api: ProjectApi, ws: Workspace, pid: string, sleep = 
     else if (e.kind === "gateway") copy = e.message;
     else throw e;
   }
-  return { uploaded, deleted: plan.delete.length, unchanged: plan.unchanged, skipped, version, copy };
+  return { uploaded, deleted: plan.delete.length, unchanged: plan.unchanged, skipped, version, copy, kept, asksFlow: false, flowFiles: [] };
 }
 
 /**
@@ -325,14 +381,27 @@ export async function pull(api: ProjectApi, ws: Workspace, pending: Pending, pid
   if (!idOk(pid)) throw new NetError("bad_request", "pick a gateway project first");
   const remote = parseRemoteFiles(await api.api("GET", filesPath(pid)));
   const local: [string, string][] = [];
+  const unreadable: Skipped[] = [];
   for (const r of remote) {
     try {
       local.push([r.path, ws.readBytes(r.path, MAX_PUSH_FILE).version]);
-    } catch {
-      /* not here, or not readable: treated as new */
+    } catch (e) {
+      // A file that is here but cannot be read is not a new file: say why instead of offering a change that must fail.
+      // `planPull` names the reason for a private name.
+      if (denied(r.path) || ws.isGone(r.path)) continue;
+      const kind = e instanceof WsError ? e.kind : "io";
+      const reason =
+        kind === "second_name"
+          ? "the file here has a second name (a hard link); not brought back"
+          : kind === "too_large"
+            ? "the file here is larger than 5 MiB; not brought back"
+            : "the file here cannot be read; not brought back";
+      unreadable.push({ rel: r.path, reason });
     }
   }
-  const plan = planPull(local, remote);
+  const blocked = new Set(unreadable.map((s) => s.rel));
+  const plan = planPull(local, remote.filter((r) => !blocked.has(r.path)));
+  plan.skipped.push(...unreadable);
   const remoteSet = new Set(remote.map((r) => r.path));
   plan.onlyLocal = eligible(ws.allFiles(MAX_PUSH_FILES * 4).files).ok.filter((r) => !remoteSet.has(r)).length;
   const report: PullReport = { proposed: 0, same: plan.same, onlyLocal: plan.onlyLocal, skipped: plan.skipped };
@@ -403,6 +472,10 @@ export interface SyncView {
   delta_modified: number;
   delta_deleted: number;
   delta_conflicts: string[];
+  /** Why the last collection failed, in fixed words, or "". */
+  delta_error: string;
+  /** The last collection stopped because it would change files that steer later runs; repeat it with the person's yes. */
+  delta_asks_flow: boolean;
 }
 export function syncView(v: unknown): SyncView {
   const d = get(v, "delta") ?? null;
@@ -417,6 +490,9 @@ export function syncView(v: unknown): SyncView {
     delta_conflicts: arr(d, "conflicts")
       .slice(0, 20)
       .filter((p): p is string => typeof p === "string" && gatewayPathOk(p)),
+    // Only the fixed table's words are shown, never the gateway's text (CWE-79, CWE-209).
+    delta_error: codeMessage(clean(d, "error", 64)) ?? "",
+    delta_asks_flow: clean(d, "error", 64) === "flow_change_needs_confirmation",
   };
 }
 

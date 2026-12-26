@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ea2468e7c7911188e2a85f842f4ad3ee1ca72a2824efc69d7ff95476a78fa0a4",
+   "size": 1752
+  },
+  "command.txt": {
+   "sha256": "7b6656ee670c6c9e3fd74aad43bf04e0410501a02e60026beffc42b387d209c4",
+   "size": 1121
+  },
+  "environment.md": {
+   "sha256": "d5e05d81c806b7eecb8780beb96874d5e865dabcf77231ee58c3ec93bb043e3e",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "7480a5ce64e1817a235e7629d13fafb2b6045a41786a0d6b70863e0cccb2e278",
+   "size": 114990
+  },
+  "results/summary.txt": {
+   "sha256": "ab60944d6888120dd3d718ab3ca10355ba59a9dd14bfbcd3e97ad67d797721ca",
+   "size": 254
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b5a6963309a1ad298de184b879f6fe23b892fecf7822e6b1dc1c9b435a070b33",
+  "run_id": "2026-12-26_142640Z_site_b11f188"
+ },
+ "run": {
+  "area": "ide-app",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "5cf025aff2d4ea995dd96778c37cd1bd7b59913e",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T15:13:51Z",
+  "dirty": true,
+  "duration_s": 181.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_151351Z_ide-app_5cf025a",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 103,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 32
+   }
+  },
+  "requested_by": "Claude (Sheprd thread)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Full replay: second fault list and the question before steering files change",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

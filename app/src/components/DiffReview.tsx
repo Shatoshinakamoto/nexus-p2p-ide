@@ -2,8 +2,9 @@
  * DiffReview.tsx -- side-by-side review of one change the assistant proposed (phase I3, docs/features/agent-tools.md).
  *
  * Purpose: shows the file as it is on disk (left) and as the assistant proposes it (right) in Monaco's diff editor,
- * over the editor area, with Accept and Reject. Accept writes the file through the core with the version check;
- * nothing is written before the person presses it. Phase I5 reuses it read-only (no Accept or Reject) for the Source
+ * over the editor area, with Accept and Reject. Accept writes the whole change, or only the chosen
+ * parts of it (the others are dropped), through the core with the version check; nothing is written before the person
+ * presses it. Phase I5 reuses it read-only (no Accept or Reject) for the Source
  * Control view's diff of a changed file against the last commit, with its own labels.
  * Trust boundary: both texts are untrusted (file content and model output). Monaco renders them as text in
  * read-only models; links are off; nothing in them is run (CWE-79, OWASP LLM01/LLM06).

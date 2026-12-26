@@ -364,7 +364,15 @@ pub fn gateway_run(
     }
     stage("sending");
     // A run never removes files of the project; the person hears which ones are only there.
-    let kept = projects::push(client, ws, pid, Some(&[]))?.kept;
+    let sent = projects::push(client, ws, pid, Some(&[]), false)?;
+    if sent.asks_flow {
+        // SECURITY: a run may be the assistant's idea, so it never answers that question itself (OWASP LLM06).
+        return Err(NetError::BadRequest(
+            "this folder changes files that steer the project's later runs (P2P-AI.md, AGENTS.md or .p2p-ai/); send the \
+             folder in the Missions view first and answer the question there",
+        ));
+    }
+    let kept = sent.kept;
     stage("copying");
     let base = format!("/v1/projects/{pid}/workspace/sync");
     let t = Instant::now();

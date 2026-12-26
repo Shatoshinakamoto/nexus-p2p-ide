@@ -17,7 +17,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Check, Download, Link2, Pause, Play, RefreshCw, Rocket, Send, Sparkles, Square, Unlink, X } from "lucide-react";
 import {
   approvalDecide, approvalsList, gatewayCheck, missionControl, missionProject, missionPutBack, missionStart, missionsList, missionToolPlan, missionWritten, projectCollect,
-  projectCreate, projectLink, projectPull, projectPush, projectsList, proposalAct, proposalsList, switchesSet,
+  gatewayUsable, projectCreate, projectLink, projectPull, projectPush, projectsList, proposalAct, proposalsList, switchesSet,
   type ApprovalView, type CheckInput, type GatewayView, type MissionView, type ProjectState, type ProjectView,
   type ProposalView, type PushReport, type Skipped, type Switches, type ToolPlanView,
 } from "../ipc.ts";
@@ -33,7 +33,8 @@ interface Props {
   onNotice: (m: string) => void;
   onOpenGateways: () => void;
   /** Files were added to "Changes to review"; the parent refreshes the list and may open Agent chat. */
-  onPulled: (count: number) => void;
+  /** Files wait in "Changes to review". `stay`: do not switch to the chat, this view has a list to show. */
+  onPulled: (count: number, stay: boolean) => void;
   /** Told for each file that was written outside the editor. */
   onFileWritten: (rel: string) => void;
   /** The linked project's switches (or null), for the status bar. */
@@ -75,11 +76,15 @@ export function MissionsView({ gateway, folderName, onNotice, onOpenGateways, on
 
   const fail = useCallback((e: unknown) => onNotice((e as Error).message), [onNotice]);
 
-  const hasCreds = Boolean(gateway && (gateway.has_key || gateway.account !== null));
+  const hasCreds = gatewayUsable(gateway);
   const supportsMissions = Boolean(gateway && hasCreds && gateway.kind !== "tandemforge" && gateway.kind !== "nexus");
   // Files only the project has, while the person decides about them; and what the last "Review changes" left out.
   const [onlyThere, setOnlyThere] = useState<string[] | null>(null);
   const [left, setLeft] = useState<Skipped[]>([]);
+  // Files wait for review in the chat, while this view stays open because of the list above.
+  const [waiting, setWaiting] = useState(0);
+  // The gateway asked for the person's yes: these steering files would change (with the answer about removals).
+  const [flowAsk, setFlowAsk] = useState<{ files: string[]; remove: string[] | null } | null>(null);
   // Files accepted from the last "Review changes", which can be put back in one step.
   const [written, setWritten] = useState<string[]>([]);
   const refresh = useCallback(async () => {
@@ -102,6 +107,10 @@ export function MissionsView({ gateway, folderName, onNotice, onOpenGateways, on
     setSt(null);
     setProjects(null);
     setPush(null);
+    setOnlyThere(null);
+    setFlowAsk(null);
+    setLeft([]);
+    setWaiting(0);
     setMissions([]);
     setProposals([]);
     setNewName(folderName ?? "");
@@ -218,10 +227,12 @@ export function MissionsView({ gateway, folderName, onNotice, onOpenGateways, on
   });
 
   /** Sends the folder. `remove` null asks first when the project has files that this folder does not have. */
-  const sendFolder = (remove: string[] | null) => void run("push", async () => {
-    const r = await projectPush(remove);
-    if (remove === null && r.kept?.length) { setOnlyThere(r.kept); return; }
+  const sendFolder = (remove: string[] | null, confirmFlow = false) => void run("push", async () => {
+    const r = await projectPush(remove, confirmFlow);
+    if (remove === null && r.kept?.length) { setFlowAsk(null); setOnlyThere(r.kept); return; }
     setOnlyThere(null);
+    setFlowAsk(r.asks_flow ? { files: r.flow_files ?? [], remove } : null);
+    if (r.asks_flow) return;
     setPush(r);
     onNotice(`Sent ${r.uploaded} files, removed ${r.deleted}, ${r.unchanged} unchanged${r.kept?.length ? `, ${r.kept.length} kept in the project only` : ""}`);
     await refresh();
@@ -244,7 +255,7 @@ export function MissionsView({ gateway, folderName, onNotice, onOpenGateways, on
         </div>
         <span className="text-xs text-ide-dim">on {st.gateway_name} · copy on a node: {st.sync?.state || "none"}</span>
         {st.note ? <span className="text-xs text-[#f48771]">{st.note}</span> : null}
-        <button type="button" className={primary} disabled={!!busy || onlyThere !== null} onClick={() => sendFolder(null)}><Send size={14} aria-hidden />{busy === "push" ? "Sending…" : "Send folder to the project"}</button>
+        <button type="button" className={primary} disabled={!!busy || onlyThere !== null || flowAsk !== null} onClick={() => sendFolder(null)}><Send size={14} aria-hidden />{busy === "push" ? "Sending…" : "Send folder to the project"}</button>
         {onlyThere ? (
           <div role="alertdialog" aria-label="Files only in the project" className="flex flex-col gap-1 rounded border border-[#cca700] bg-[#3a3000] p-2 text-xs text-ide-bright">
             <span>Nothing was sent yet. {onlyThere.length === 1 ? "One file is" : `${onlyThere.length} files are`} in the project but not in this folder. A mission may have made {onlyThere.length === 1 ? "it" : "them"}: then use "Bring the work back" first.</span>
@@ -254,6 +265,16 @@ export function MissionsView({ gateway, folderName, onNotice, onOpenGateways, on
               <button type="button" className={primary} disabled={!!busy} onClick={() => sendFolder([])}>Send and keep them</button>
               <button type="button" className={btn} disabled={!!busy} onClick={() => sendFolder(onlyThere)}>Send and remove them</button>
               <button type="button" className={btn} disabled={!!busy} onClick={() => setOnlyThere(null)}>Cancel</button>
+            </div>
+          </div>
+        ) : null}
+        {flowAsk ? (
+          <div role="alertdialog" aria-label="Files that steer later runs" className="flex flex-col gap-1 rounded border border-[#cca700] bg-[#3a3000] p-2 text-xs text-ide-bright">
+            <span>Nothing was sent yet. This would change files that tell the project's later missions and flows what to do. Send them only if you know what is in them.</span>
+            {flowAsk.files.length ? <ul className="max-h-32 overflow-auto font-mono">{flowAsk.files.slice(0, 200).map((f) => <li key={f} className="break-all">{f}</li>)}</ul> : null}
+            <div className="flex flex-wrap gap-1">
+              <button type="button" className={btn} disabled={!!busy} onClick={() => sendFolder(flowAsk.remove, true)}>Change them</button>
+              <button type="button" className={primary} disabled={!!busy} onClick={() => setFlowAsk(null)}>Cancel</button>
             </div>
           </div>
         ) : null}
@@ -414,8 +435,18 @@ export function MissionsView({ gateway, folderName, onNotice, onOpenGateways, on
           <span aria-label="Last collect" className="text-xs">
             Last collect: {st.sync.delta_state}
             {st.sync.delta_state === "committed" ? ` (version ${st.sync.delta_version}: ${st.sync.delta_added} added, ${st.sync.delta_modified} changed, ${st.sync.delta_deleted} deleted)` : ""}
+            {st.sync.delta_error ? `: ${st.sync.delta_error}` : ""}
             {st.sync.delta_conflicts.length ? `; changed on both sides: ${st.sync.delta_conflicts.join(", ")}` : ""}
           </span>
+        ) : null}
+        {st.sync?.delta_asks_flow ? (
+          <div role="group" aria-label="Collected files that steer later runs" className="flex flex-col gap-1 rounded border border-[#cca700] bg-[#3a3000] p-2 text-xs text-ide-bright">
+            <span>The node copy changed files that tell the project's later missions and flows what to do, so nothing was collected. A mission wrote them: read them in the project before you agree.</span>
+            <button type="button" className={btn} disabled={!!busy || !copyReady} onClick={() => void run("collect", async () => {
+              const s = await projectCollect(true);
+              setSt({ ...st, sync: s });
+            })}>Collect them too</button>
+          </div>
         ) : null}
         <div className="flex gap-1">
           <button type="button" className={btn} disabled={!!busy || !copyReady} onClick={() => void run("collect", async () => {
@@ -427,14 +458,17 @@ export function MissionsView({ gateway, folderName, onNotice, onOpenGateways, on
             setLeft(r.skipped);
             onNotice(r.proposed ? `${r.proposed} files wait in Changes to review` : "No changed files to review");
             if (r.skipped.length) onNotice(`${r.proposed} files to review; ${r.skipped.length} left out (${r.skipped[0].rel}: ${r.skipped[0].reason})`);
-            onPulled(r.proposed);
+            setWaiting(r.skipped.length ? r.proposed : 0);
+            // With a list of files that were not brought back, this view stays, so that the list can be read.
+            onPulled(r.proposed, r.skipped.length > 0);
           })}><Download size={14} aria-hidden />Review changes</button>
         </div>
         {left.length ? (
-          <details className="text-xs text-ide-dim"><summary>{left.length} files were not brought back</summary>
+          <details open className="text-xs text-ide-dim"><summary>{left.length} files were not brought back</summary>
             <ul className="max-h-32 overflow-auto">{left.slice(0, 200).map((s) => <li key={s.rel} className="break-all">{s.rel}: {s.reason}</li>)}</ul>
           </details>
         ) : null}
+        {waiting ? <button type="button" className={btn} onClick={() => { setWaiting(0); onPulled(waiting, false); }}>Go to the {waiting} {waiting === 1 ? "file" : "files"} to review</button> : null}
         {written.length ? (
           <div role="group" aria-label="Put files back" className="flex flex-col gap-1 rounded bg-ide-bg p-1 text-xs">
             <span>You accepted {written.length} {written.length === 1 ? "file" : "files"} from the project: {written.slice(0, 5).join(", ")}{written.length > 5 ? ` and ${written.length - 5} more` : ""}</span>
@@ -443,7 +477,7 @@ export function MissionsView({ gateway, folderName, onNotice, onOpenGateways, on
               const back = [...r.restored, ...r.recreated];
               back.forEach(onFileWritten);
               const stay = [
-                r.conflicts.length ? `changed since, left as they are: ${r.conflicts.join(", ")}` : "",
+                r.conflicts.length ? `changed or deleted since, left as they are: ${r.conflicts.join(", ")}` : "",
                 r.created_since.length ? `new files, delete them yourself if you do not want them: ${r.created_since.join(", ")}` : "",
                 r.errors.length ? `could not be written: ${r.errors.join(", ")}` : "",
               ].filter(Boolean);
