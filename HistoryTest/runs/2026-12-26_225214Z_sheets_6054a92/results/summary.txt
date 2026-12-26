@@ -1,0 +1,11 @@
+id: 2026-12-26_225214Z_sheets_6054a92
+verdict: pass
+verdict_reason: not recorded
+passed: 1133
+failed: 0
+skipped: 8
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 6054a92ac9debe42bab06f0b24e0da2b8949a05d
+machine: cloud

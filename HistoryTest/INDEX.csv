@@ -394,3 +394,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_205327Z_app_8ba7f87,2026-12-26T20:53:27Z,app,8ba7f87,claude/project-thread-1v2ag8,cloud container,pass,72,0,0,"Window: lint, tests, build and browser check after the merge with #73, #77, #78"
 2026-12-26_222216Z_core_48b0660,2026-12-26T22:22:16Z,core,48b0660,,cloud container,pass,,,,Core and desktop shell: lineage of a community adapter
 2026-12-26_222426Z_app_48b0660,2026-12-26T22:24:26Z,app,48b0660,,cloud container,pass,30,0,0,Window: lineage of a community adapter
+2026-12-26_225214Z_sheets_6054a92,2026-12-26T22:52:14Z,sheets,6054a92,76,cloud container,pass,1133,0,8,PR 76 with main through 79: the workflow's commands
