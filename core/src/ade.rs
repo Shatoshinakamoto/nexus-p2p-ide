@@ -1474,6 +1474,7 @@ mod tests {
         }
         assert!(apply(&mut b, Actor::Person, "fileWritten", &json!({"path": "s.nxs"}), 3).unwrap()["linked"].is_null());
         assert!(validate(&b).is_ok());
+        drop(ws); // Windows removes no folder that is still open.
         std::fs::remove_dir_all(dir).unwrap();
     }
 

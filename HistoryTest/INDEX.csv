@@ -377,3 +377,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_170815Z_sheets_79e5c6c,2026-12-26T17:08:15Z,sheets,79e5c6c,,cloud container,pass,1044,0,8,"Sheets, checkers and spec cards after merging main"
 2026-12-26_184113Z_ide-app_f3862e6,2026-12-26T18:41:13Z,ide-app,f3862e6,,cloud container,fail,114,0,0,IDE findings joined with main (#71): local replay of the GitHub jobs
 2026-12-26_190912Z_ide-core_f3862e6,2026-12-26T19:09:12Z,ide-core,f3862e6,,cloud container,pass,,,,IDE core tests again after one speed test ran out of time on a busy machine (joined with main #71)
+2026-12-26_201442Z_ide-app_68246a4,2026-12-26T20:14:42Z,ide-app,68246a4,,cloud container,fail,114,0,0,"Board, hand-off, missions and NEXUS checkpoints: full local replay"

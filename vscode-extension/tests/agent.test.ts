@@ -163,7 +163,7 @@ test("edits stay pending until accepted; secrets stay hidden", () => {
   rm(dir);
 });
 
-test("a second name does not open a hidden file", { skip: process.platform === "win32" }, () => {
+test("a second name does not open a hidden file", () => {
   const { ws, dir } = tmp("plain\n");
   fs.writeFileSync(path.join(dir, ".env"), "HIDDEN_WORD=1\n");
   fs.linkSync(path.join(dir, ".env"), path.join(dir, "notes.txt"));

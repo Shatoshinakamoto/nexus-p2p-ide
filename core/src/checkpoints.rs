@@ -866,7 +866,7 @@ pub fn set_auto(data_dir: &Path, root: &Path, on: bool) -> Result<(), Checkpoint
 pub enum AutoOutcome {
     /// The person has not switched automatic checkpoints on for this folder.
     Off,
-    Taken(Checkpoint),
+    Taken(Box<Checkpoint>),
     /// The newest checkpoint already holds these files, or the caller stopped waiting.
     Unchanged,
     /// Not possible now (no git repository, no commit yet, a merge under way, too many files, git failed). Never an
@@ -903,7 +903,7 @@ pub fn auto_held(ws: &Workspace, data_dir: &Path, label: &str, cancel: &AtomicBo
     match Checkpoints::open(ws, data_dir).and_then(|c| c.create_or_same(label, cancel)) {
         Ok(Held::New(c)) => {
             let id = c.id.clone();
-            (AutoOutcome::Taken(c), Some(id))
+            (AutoOutcome::Taken(Box::new(c)), Some(id))
         }
         Ok(Held::Same(id)) => (AutoOutcome::Unchanged, Some(id)),
         Ok(Held::Cancelled) => (AutoOutcome::Unchanged, None),
