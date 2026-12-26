@@ -6,7 +6,8 @@
 //! list a folder, read a file, save a file and search (here), plus the gateway and chat commands in `net.rs`, the
 //! chat tools in `agent.rs` and the Missions view in `missions.rs`; agent path locks (`locks.rs`, SHP-1), review
 //! notes (`review.rs`, SHP-6), the chat task budget (`budget.rs`, SHP-14), agent worktrees (`worktrees.rs`, SHP-3) and
-//! overlap reports (`overlap.rs`, SHP-4), repository notes (`memory.rs`, SHP-5).
+//! overlap reports (`overlap.rs`, SHP-4), repository notes (`memory.rs`, SHP-5), the command line and the single
+//! instance (`instance.rs`, FQK-41), and hand-off folders to and from NEXUS (`exchange.rs`, FQK-6/8/42).
 //! All file and network work is done by p2p-ide-core.
 //!
 //! Trust boundaries: the webview is untrusted input to every command (it renders file contents and, later, model
@@ -37,7 +38,9 @@ mod checkpoints;
 mod community;
 mod community_publish;
 mod devorch;
+mod exchange;
 mod ext;
+mod instance;
 mod lease;
 mod locks;
 mod memory;
@@ -112,13 +115,15 @@ struct AppState {
     /// This window's id in the lock table: `ide-chat:<id>` for a turn, `ide-review:<id>` while an accepted change is
     /// written. Unique, not secret.
     window_id: String,
-    /// SHP-5: notes the assistant proposed for a repository, waiting for the person (memory only; each is bound to
-    /// its repository and shown only there). Shared (Arc) with the turn's worker thread.
     /// What accepted changes replaced, so the person can take a write back (edit_hunks.rs). In memory only.
     undo: Mutex<p2p_ide_core::edit_hunks::SnapshotStore>,
     /// The files a mission's changes would touch, as they were when the changes arrived for review.
     before_mission: Mutex<Option<p2p_ide_core::mission_snapshot::MissionSnapshot>>,
+    /// SHP-5: notes the assistant proposed for a repository, waiting for the person (memory only; each is bound to
+    /// its repository and shown only there). Shared (Arc) with the turn's worker thread.
     note_proposals: Arc<Mutex<p2p_ide_core::repo_memory::Proposals>>,
+    /// FQK-6/8: the hand-off the person is looking at, and the file they opened to import. Memory only.
+    exchange: Mutex<exchange::Waiting>,
     /// ADR-056 P3: opt-in canonical SPDX project licence id sent via `X-P2P-Project-License` (never raw file text;
     /// cleared whenever another folder opens).
     project_licence_spdx: Mutex<Option<String>>,
@@ -179,6 +184,7 @@ fn open_workspace(
     *state.review.lock().map_err(|_| "internal error".to_string())? = p2p_ide_core::review_notes::Review::new();
     *state.budget.lock().map_err(|_| "internal error".to_string())? = None;
     *state.project_licence_spdx.lock().map_err(|_| "internal error".to_string())? = None;
+    *state.exchange.lock().map_err(|_| "internal error".to_string())? = Default::default();
     state.undo.lock().map_err(|_| "internal error".to_string())?.clear();
     *state.before_mission.lock().map_err(|_| "internal error".to_string())? = None;
     audit("workspace", "opened");
@@ -296,7 +302,12 @@ fn symbol_outline(rel: String, text: String) -> Option<p2p_ide_core::symbol_outl
 }
 
 fn main() {
-    tauri::Builder::default()
+    // FQK-41: the command line is read before anything else starts.
+    let new_window = match instance::command_line() {
+        Ok(new_window) => new_window,
+        Err(code) => std::process::exit(code),
+    };
+    let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(AppState {
             workspace: Mutex::new(None),
@@ -320,6 +331,7 @@ fn main() {
             undo: Mutex::new(Default::default()),
             before_mission: Mutex::new(None),
             note_proposals: Arc::new(Mutex::new(Default::default())),
+            exchange: Mutex::new(Default::default()),
             project_licence_spdx: Mutex::new(None),
         })
         .setup(|app| {
@@ -531,12 +543,15 @@ fn main() {
             ade::ade_apply_reply,
             ade::ext_detail,
             ade::ade_export_develop,
-            ade::ade_import_develop,
             sheets::sheet_book,
             sheets::sheet_edit,
             sheets::page_preview,
             sheets::file_check,
             sheets::files_check,
+            exchange::ade_handoff_preview,
+            exchange::ade_handoff_write,
+            exchange::ade_import_open,
+            exchange::ade_import_apply,
             ade::ade_check_run,
             ade::ext_browse,
             ade::ext_recommend,
@@ -564,13 +579,18 @@ fn main() {
             uacl_jarvis::bandwidth_fit_advise
         ])
         .build(tauri::generate_context!())
-        .expect("the IDE window could not start")
-        .run(|_, event| {
-            // SECURITY: the Node extension host never outlives the app (phase I6c).
-            if let tauri::RunEvent::Exit = event {
-                nodehost::stop_all();
-                // SECURITY: the Dev-Orchestrator sidecar never outlives the app.
-                devorch::stop_all();
+        .expect("the IDE window could not start");
+    // The window is made when the app runs, so a second start ends here without ever showing one (FQK-41).
+    let Ok(mut watch) = instance::first(app.handle(), new_window) else { return };
+    app.run(move |_, event| {
+        // SECURITY: the Node extension host never outlives the app (phase I6c).
+        if let tauri::RunEvent::Exit = event {
+            nodehost::stop_all();
+            // SECURITY: the Dev-Orchestrator sidecar never outlives the app.
+            devorch::stop_all();
+            if let Some(watch) = watch.take() {
+                watch.end();
             }
-        });
+        }
+    });
 }

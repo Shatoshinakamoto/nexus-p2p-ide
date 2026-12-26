@@ -13,11 +13,138 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
   ([sheets-and-checkers](features/sheets-and-checkers.md)).
 - **Spec-change cards** on the board: proposal, change to the specification, tasks and numbered decisions, archived as built or as superseded
   ([ade-board](features/ade-board.md)).
-- The board takes in a Develop export ([develop-parity-contract](features/develop-parity-contract.md)).
+- Spec-change cards and linked files travel in hand-off folders and export files ([develop-parity-contract](features/develop-parity-contract.md)).
 - `scripts/sync_nexus_sheet.py` keeps the copy of nexus-engine's sheet reader current ([sync-nexus-sheet](commands/sync-nexus-sheet.md)).
 
 ### Changed
 - An accepted sheet or JSON file joins the card in Today's focus when there is exactly one and the Agent workspace is on.
+
+## 2026-12-26 - Public site: a guide for the hand-off folder and the stricter secret check
+
+### Added
+- Guide [Pass a board to NEXUS Desktop and back](../site/content/docs/hand-off-folder.page), written from the code and the labels of the
+  card (FQK-6, 8, 42). It says that no person has yet carried a folder between the two windows and that Windows is not tested.
+
+### Changed
+- [Keys and privacy](../site/content/docs/keys-and-privacy.page): the new key forms (Hugging Face, npm, PyPI, Docker, Stripe, Slack addresses,
+  `Basic`), and that the board and the project notes refuse a text with a password or key.
+- [Agent workspace](../site/content/docs/agent-workspace.page) and the step picture of the board name both ways out of the board.
+- The example checker for project notes (`check_notes.py`) finds the new key forms too. Its page says where it is now
+  stricter or less exact than the app.
+- A second reader compared these texts with the code of both programs. 14 sentences were corrected, for example which of the
+  three files the preview shows, that NEXUS does not compare the project, and that a password made of plain letters in the middle
+  of a sentence is still saved on the board.
+- Built pages and the search follow the documents of this day.
+
+Runs: [2026-12-26_162549Z_site_3969239](../HistoryTest/runs/2026-12-26_162549Z_site_3969239/RUN.md) and, after the corrections, [2026-12-26_163454Z_site_3cf1f65](../HistoryTest/runs/2026-12-26_163454Z_site_3cf1f65/RUN.md)
+
+## 2026-12-26 - Hand the board to NEXUS and take it back, secrets stay out of boards and notes, one window per start (FQK-6, 8, 13, 41, 42)
+
+Drafted on 2026-12-23, then read line by line, corrected and fitted to today's code. Checked on
+Linux only; the Windows check is still to do.
+
+### Added
+- **Agent workspace > Hand-off folder:** writes the board as a folder of plain files (`<name>.nexus-handoff`) after showing
+  every file and what was masked, and opens a folder or export file from NEXUS after showing what is new, different or
+  deleted. For a record that differs you pick a version; deletions need a tick
+  ([features/project-handoff.md](features/project-handoff.md)). No server, no network. Not yet tried with a real NEXUS
+  Desktop.
+- **Board record `ade/v2`** and **`develop-export/v2`:** a revision per record, a list of deleted records, and the NEXUS
+  fields this board has no column for, which are kept and sent back unchanged. The card shows a state it cannot use, for
+  example "in NEXUS: blocked" ([features/develop-parity-contract.md](features/develop-parity-contract.md)).
+- **`p2p-ide --version`** and **`p2p-ide --new-window`** ([commands/p2p-ide.md](commands/p2p-ide.md)), and a small file that
+  lets NEXUS see whether the IDE runs ([features/single-instance.md](features/single-instance.md)). NEXUS does not read it
+  yet.
+- `scripts/single_instance_e2e.py`: starts and kills the real program ([page](commands/single-instance-e2e.md)).
+
+### Changed
+- **A second start shows the window that is open** instead of opening another. For two windows start the second with
+  `--new-window`. Any other option on the command line is refused.
+- **A text or command that looks like it holds a password or key is not saved** on the board, and not sent to an outside
+  agent; the message says so. In a file from NEXUS it is masked, and the preview names the record. Repository notes refused
+  every match already; now a placeholder (`<your-token>`), code (`self.password`) and a plain word such as
+  `token: invalid-token` pass. Short passwords, passphrases in quotes and passwords such as `Password123!` are still refused
+  ([exact rules](features/transcript-secret-redactor.md#2-how-it-works)).
+- "Share with NEXUS Develop" masks known secrets, personal paths, addresses and this computer's names.
+- Saved chats, notes and exports recognise more key formats
+  ([list](features/transcript-secret-redactor.md#2-how-it-works)).
+- Room for boards from NEXUS: 500 checks and 2,000 notes (before 100 and 1,000), longer notes and commands, 16 MiB per board.
+  An older version of the IDE refuses a board that this one has saved.
+
+### Fixed
+- Two windows that changed one board at the same moment could lose a change; now one waits for the other.
+- A board that had grown too large was saved and could not be opened again; now the change is refused.
+- The secret scan could take minutes on a very large text made of repeated key beginnings; it is linear now.
+- A key that was cut off before its end line, and a key directly behind another match, are masked completely.
+- Names such as `task-board-and-agent-workspace` are no longer taken for keys.
+- A password typed into a checkpoint label is masked before Git stores it.
+- A value of more than 8,192 characters after `password=` was masked only up to that length; now to its end.
+- A check that you remove leaves a mark, so an old hand-off cannot bring it back. The titles and standing instructions that
+  go to the assistant are masked when a board from before this change holds a key.
+
+- What NEXUS would refuse no longer leaves: hidden direction marks and Unicode line ends go out of the text, and a work folder
+  such as `a//b` is refused on the board and corrected in the export. An import checks links, ids, checklists and the other
+  fields as strictly as NEXUS does, and a hand-off folder with a file that is not UTF-8 text is refused.
+- Two public guides said to start the app a second time for a second window. They now name `--new-window`
+  ([two agents](../site/content/tutorials/two-agents-two-worktrees.page), [side by side](../site/content/docs/agents-side-by-side.page)).
+
+### Not built
+- The public site has no guide for the hand-off folder yet, and its copies of these documents and its search follow with
+  the next full build of the site.
+- Memory and plan files in a hand-off from NEXUS are checked and counted, not imported.
+- NEXUS and this IDE do not share one file of secret test cases yet; each has its own.
+
+### Tests
+Final code, with #70 of main:
+- Core: format, clippy, 679 tests passed, 8 more need a real server, node or model: [2026-12-26_151404Z_core_6d81d5c](../HistoryTest/runs/2026-12-26_151404Z_core_6d81d5c/RUN.md)
+- The names of the runs end with commits of the working branch, which became one commit on main.
+
+Before the last small change, with #67 of main:
+- Core: format, clippy, 678 tests passed, 8 more need a real server, node or model: [2026-12-26_150617Z_core_5a3fa31](../HistoryTest/runs/2026-12-26_150617Z_core_5a3fa31/RUN.md)
+  (its RUN.md says 683, a typing error; see its note). The same before one
+  test sentence was replaced: [2026-12-26_145724Z_core_1bdfcfe](../HistoryTest/runs/2026-12-26_145724Z_core_1bdfcfe/RUN.md)
+- Desktop shell: format, clippy and 5 tests: [2026-12-26_145924Z_shell_1bdfcfe](../HistoryTest/runs/2026-12-26_145924Z_shell_1bdfcfe/RUN.md)
+- The real program on a virtual screen, 20 second starts and 20 kills, 16 checks: [2026-12-26_150120Z_shell_1bdfcfe](../HistoryTest/runs/2026-12-26_150120Z_shell_1bdfcfe/RUN.md)
+- Window: 32 unit tests, type check, build, 329 checks in the built window: [2026-12-26_150125Z_ui_1bdfcfe](../HistoryTest/runs/2026-12-26_150125Z_ui_1bdfcfe/RUN.md)
+- npm audit gate, cargo audit (no known vulnerability; six known warnings about unmaintained or unsound packages below
+  Tauri and the keyring), census, website check and its tests, gitleaks over the added lines: [2026-12-26_150839Z_security-scan_5a3fa31](../HistoryTest/runs/2026-12-26_150839Z_security-scan_5a3fa31/RUN.md).
+  Two tries before it are marked invalid: cargo-audit was not found ([2026-12-26_150337Z_security-scan_1bdfcfe](../HistoryTest/runs/2026-12-26_150337Z_security-scan_1bdfcfe/RUN.md)), and
+  gitleaks stopped on an ordinary test sentence ([2026-12-26_150532Z_security-scan_d596c4c](../HistoryTest/runs/2026-12-26_150532Z_security-scan_d596c4c/RUN.md))
+
+Before the second review:
+- Core: format, clippy, 671 tests passed, 8 more need a real server, node or model: [2026-12-26_142524Z_core_957f38e](../HistoryTest/runs/2026-12-26_142524Z_core_957f38e/RUN.md). The run
+  before the last rules for hand-off files: [2026-12-26_141625Z_core_22106e7](../HistoryTest/runs/2026-12-26_141625Z_core_22106e7/RUN.md), 670 tests
+- Desktop shell: format, clippy and 5 tests: [2026-12-26_141802Z_shell_22106e7](../HistoryTest/runs/2026-12-26_141802Z_shell_22106e7/RUN.md)
+- The real program on a virtual screen, 20 second starts and 20 kills, 16 checks: [2026-12-26_141803Z_shell_22106e7](../HistoryTest/runs/2026-12-26_141803Z_shell_22106e7/RUN.md)
+- Window: 32 unit tests, type check, build, 328 checks in the built window: [2026-12-26_141823Z_ui_22106e7](../HistoryTest/runs/2026-12-26_141823Z_ui_22106e7/RUN.md)
+- npm audit gate, cargo audit (no known vulnerability; six known warnings about unmaintained or unsound packages below
+  Tauri and the keyring), census, website check, gitleaks over the added lines: [2026-12-26_142044Z_security-scan_22106e7](../HistoryTest/runs/2026-12-26_142044Z_security-scan_22106e7/RUN.md).
+  In the try before it gitleaks was not found; that run is marked invalid: [2026-12-26_142006Z_security-scan_22106e7](../HistoryTest/runs/2026-12-26_142006Z_security-scan_22106e7/RUN.md)
+
+Before that, on this change alone:
+- Core, 642 tests: [2026-12-26_134835Z_core_24f10e1](../HistoryTest/runs/2026-12-26_134835Z_core_24f10e1/RUN.md) and
+  [2026-12-26_135918Z_core_8f41244](../HistoryTest/runs/2026-12-26_135918Z_core_8f41244/RUN.md); shell: [2026-12-26_135211Z_shell_24f10e1](../HistoryTest/runs/2026-12-26_135211Z_shell_24f10e1/RUN.md)
+- The real program: in the first try the script failed while cleaning up, [2026-12-26_135226Z_shell_24f10e1](../HistoryTest/runs/2026-12-26_135226Z_shell_24f10e1/RUN.md);
+  then it passed, [2026-12-26_135458Z_shell_9e979ad](../HistoryTest/runs/2026-12-26_135458Z_shell_9e979ad/RUN.md)
+- Window: [2026-12-26_135524Z_ui_9e979ad](../HistoryTest/runs/2026-12-26_135524Z_ui_9e979ad/RUN.md); supply chain: [2026-12-26_140417Z_security-scan_36eab10](../HistoryTest/runs/2026-12-26_140417Z_security-scan_36eab10/RUN.md)
+
+## 2026-12-26 - Releases get their files, and test records cannot store a key-like value
+
+### Added
+- The test recorder asks `gitleaks`, when it is installed, before it stores a run, and refuses a run with a finding
+  ([history-test](commands/history-test.md)).
+- [Manual of the release workflow](configuration/release-workflow.md). One PC run of 2026-12-22 is archived.
+
+### Changed
+- `release.yml`: one source archive of the core with licence texts, lock file and tests, in place of four equal ones that were
+  named after systems. Only the job that attaches files may write; actions are pinned to commits.
+- `regenerate-roadmap-once.yml` starts by hand only, with pinned actions.
+- `minimatch` 11.0.13 in the packager of the VS Code companion ([SECURITY-LOG.md](SECURITY-LOG.md)).
+
+### Fixed
+- A release waited for macOS machines that never started, so `v0.1.0-alpha.3` to `alpha.5` got no files. macOS no longer holds
+  a release back.
+- The test recorder blanks key-like values, and one very long line can no longer keep it busy for hours.
 
 ## 2026-12-26 - Browser check of the public site is gentle with the host
 

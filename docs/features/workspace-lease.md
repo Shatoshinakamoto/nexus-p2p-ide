@@ -4,7 +4,8 @@ Roadmap domain **D01**. Audit (2026-12-19) item **#12**, previously **MISSING** 
 
 > **In the app since 2026-12-26:** a window takes the lease when a folder opens and renews it every 10 seconds
 > (`app/src-tauri/src/lease.rs`). A second window on the same folder gets a yellow line that says so. Nothing is blocked, and
-> each save still checks that the file on disk did not change.
+> each save still checks that the file on disk did not change. A second window comes only from a start with `--new-window`
+> ([single-instance.md](single-instance.md)).
 
 ## 1. Overview
 

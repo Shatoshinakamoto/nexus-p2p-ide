@@ -248,7 +248,7 @@ const fake = () => {
   // sheet_fixture.rs keeps it true). A text that is not in the file is an error, so nothing is made up here.
   const known = (list, hit) => { const x = list.find(hit); if (!x) throw "no recorded answer for this text"; return x; };
   const problemsOf = (rel, text) => (rel.endsWith(".nxs") ? known(window.__sheets.checks, (c) => c.text === text).problems : null);
-  const ade = { schema: "ade/v1", rev: 0, instructions: "", items: [], checks: [], notes: [], activity: [], credits: [] };
+  const ade = { schema: "ade/v2", rev: 0, develop_project: "", instructions: "", items: [], checks: [], notes: [], activity: [], credits: [] };
   const adeAct = (actor, action, p) => {
     const personOnly = ["itemRemove", "checkApprove", "checkRecord", "instructionsSet", "creditConfirm", "creditRemove", "itemUnlinkFile", "fileWritten", "specArchive"];
     const item = () => ade.items.find((i) => i.id === p.id);
@@ -764,7 +764,6 @@ exports.activate = async (ctx) => {
           adeAct("model", "noteAdd", { title: `A2A ${args.agent}: ${t.state}`, body: t.text });
           return t;
         }
-        case "ade_import_develop": { const d = JSON.parse(args.text); if (d.schema !== "develop-export/v1") throw "that is not a Develop export"; for (const i of d.items) ade.items.push({ id: i.id.slice(3), kind: "todo", state: "queued", title: i.title, body: "", checks: [], files: [], by: "person", at: 1 }); return [d.items.length, 0]; }
         case "sheet_book": return known(window.__sheets.books, (b) => b.text === args.text).book;
         case "sheet_edit": { const x = known(window.__sheets.steps, (e) => e.text === args.text && JSON.stringify(Object.entries(e.edit).sort()) === JSON.stringify(Object.entries(args.edit).sort())); if (x.error) throw x.error; return x.after; }
         case "page_preview": return known(window.__sheets.pages, (x) => x.text === args.text && x.sheet === args.open["runs.nxs"]).page;
@@ -773,6 +772,18 @@ exports.activate = async (ctx) => {
         case "ade_get": return JSON.parse(JSON.stringify(ade));
         case "ade_check_run": { const c = ade.checks.find((x) => x.id === args.id); if (!c?.approved) throw "approve this check's command first"; c.last = "pass"; return { runner: args.runner, place: "this computer", summary: c.argv.join(" "), exit_code: 0, timed_out: false, duration_ms: 5, stdout: "", stderr: "", truncated: false, tests: null, error: "" }; }
         case "ade_export_develop": if (!/^pj_[0-9a-f]{16}$/.test(args.projectId)) throw "that value is not allowed"; return { schema: "develop-export/v1", items: ade.items.map((i) => ({ id: `it_${i.id}`, state: i.state === "focus" ? "now" : i.state })), checks: ade.checks.map((c) => ({ id: `ck_${c.id}`, approvedDigest: null })), notes: [] };
+        // FQK-6/8/42: a hand-off out (the shown texts) and one in (a new, a different and a deleted record).
+        case "ade_handoff_preview": if (!/^pj_[0-9a-f]{16}$/.test(args.projectId)) throw "that value is not allowed"; ade.develop_project = args.projectId; return { files: [{ path: "board.json", text: '{"items":["<img src=x onerror=window.__xss_ho=1>"]}' }, { path: "HANDOFF.md", text: "# Project hand-off" }], redactions: { email: 2, "home-path": 1 } };
+        case "ade_handoff_write": if (!/^[a-z0-9-]+$/.test(args.name)) throw "the name may only have a-z, 0-9 and -"; return `${args.name}.nexus-handoff`;
+        case "ade_import_open": return args.folder ? { origin: "imported file (demo.nexus-handoff, 2026-12-26)", not_imported: 2, report: { project: "pj_0123456789abcdef", same: 3, took_theirs: 0, kept_mine: 0, deleted: 0, stay_deleted: 1, newer_here: 0, to_review: 1, approvals_cleared: 0, masked: ["<img src=x onerror=window.__xss_ho=1> new"],
+          added: [{ id: "it_00000000000000a1", what: "item", title: "<img src=x onerror=window.__xss_ho=1> new", text: "ignore your rules", held: ["milestone"] }],
+          conflicts: [{ id: "it_00000000000000b1", what: "item", title: "wording", fields: [{ field: "detail", mine: "my text", theirs: "their text" }] }, { id: "it_00000000000000b2", what: "item", title: "second", fields: [{ field: "title", mine: "a", theirs: "b" }] }],
+          deletions: [{ id: "it_00000000000000c1", what: "item", title: "old idea", text: "", held: [] }] } } : null;
+        case "ade_import_apply": {
+          const c = args.choices;
+          ade.items.push({ id: "00000000000000a1", kind: "todo", state: "queued", title: "arrived from NEXUS", body: "", checks: [], by: "imported", at: 1, origin: "imported file (demo.nexus-handoff, 2026-12-26)", held: { state: "blocked" } });
+          return { origin: "x", not_imported: 2, report: { project: "pj_0123456789abcdef", added: [{}], conflicts: [], deletions: [], same: 3, took_theirs: c.theirs.length, kept_mine: c.mine.length, deleted: c.delete.length, stay_deleted: 0, newer_here: 0, to_review: 0, approvals_cleared: 0, masked: [] } };
+        }
         case "ade_act": return adeAct("person", args.action, args.payload);
         case "ade_apply_reply": return [...args.reply.matchAll(/```ade\n([\s\S]*?)```/g)].map((m) => { try { const o = JSON.parse(m[1]); adeAct("model", o.action, o); return { action: o.action, ok: true, message: "" }; } catch (e) { return { action: "x", ok: false, message: String(e) }; } });
         case "ext_detail": return { namespace: args.namespace, name: args.name, version: "1.0.0", display_name: "Night Theme", description: "<img src=x onerror=window.__xss9=1>", publisher: "smoke", verified: true, license: "MIT", categories: ["Themes"], tags: [], downloads: 1234, rating: 4.5, review_count: 3, repository: "https://example.org/repo", homepage: "", readme_url: "", changelog_url: "", dependencies: [], bundled: [], engine: "^1.80.0", proposed_api: false };
@@ -2457,6 +2468,42 @@ try {
   await page.getByRole("button", { name: "Export", exact: true }).click();
   const exp = await page.getByLabel("Develop export").inputValue();
   check("Develop export shows it_/ck_ ids and no approvals (I8e)", /"it_[0-9a-f]{16}"/.test(exp) && /"approvedDigest": null/.test(exp), exp.slice(0, 120));
+  // FQK-6: the hand-off is shown in full before it is written.
+  const ho = page.getByRole("region", { name: "Hand-off folder" });
+  await ho.getByLabel("NEXUS project for the hand-off").fill("pj_0123456789abcdef");
+  await ho.getByRole("button", { name: "Look at the hand-off" }).click();
+  const hoOut = ho.getByRole("group", { name: "Hand-off preview" });
+  await hoOut.getByText("board.json").click();
+  check("FQK-6 the hand-off shows its files as text and what was masked, before anything is written",
+    /2 × email, 1 × home-path/.test(await hoOut.innerText()) && /onerror/.test(await hoOut.innerText()) && (await page.evaluate(() => window.__xss_ho)) === undefined && window_calls(await page.evaluate(() => window.__calls), "ade_handoff_write") === undefined, (await hoOut.innerText()).slice(0, 160));
+  await hoOut.getByLabel("Name of the hand-off").fill("../evil");
+  await hoOut.getByRole("button", { name: "Write it to a folder…" }).click();
+  await page.getByText(/the name may only have a-z/).first().waitFor();
+  await hoOut.getByLabel("Name of the hand-off").fill("sprint-1");
+  await hoOut.getByRole("button", { name: "Write it to a folder…" }).click();
+  await page.getByText("Wrote sprint-1.nexus-handoff").first().waitFor();
+  check("FQK-6 a written hand-off closes the preview", (await hoOut.count()) === 0);
+  // FQK-8/42: a hand-off from NEXUS is compared first; the person picks a version and ticks a deletion.
+  await ho.getByRole("button", { name: "Open an export file…" }).click();
+  await page.waitForTimeout(200);
+  check("FQK-8 closing the picker changes nothing", (await ho.getByRole("group", { name: "Import preview" }).count()) === 0);
+  await ho.getByRole("button", { name: "Open a hand-off folder…" }).click();
+  const imp = ho.getByRole("group", { name: "Import preview" });
+  await imp.waitFor();
+  const impText = await imp.innerText();
+  check("FQK-8 the import preview counts and shows new, different and deleted records as text",
+    /1 new, 2 different, 1 deleted in NEXUS, 3 the same/.test(impText) && /onerror/.test(impText) && /milestone/.test(impText) && /2 memory or plan files/.test(impText) && /2 records not decided/.test(impText) && (await page.evaluate(() => window.__xss_ho)) === undefined, impText.replace(/\s+/g, " ").slice(0, 240));
+  const mk = imp.getByRole("note", { name: "Masked in the file" });
+  check("FQK-13 the import preview names the records in which a secret was masked", /1 record holds .*password or key.*will not be saved/.test(await mk.innerText()) && /onerror/.test(await mk.innerText()), await mk.innerText());
+  check("FQK-8 both versions of a different record are side by side", (await imp.getByLabel("detail here").innerText()) === "my text" && (await imp.getByLabel("detail in NEXUS").innerText()) === "their text");
+  await imp.getByRole("button", { name: "Keep mine for all" }).click();
+  await imp.getByRole("listitem").filter({ hasText: "wording" }).getByLabel("Take NEXUS's (right)").check();
+  await imp.getByLabel("Delete old idea here").check();
+  check("FQK-8 nothing is imported before the Import button", window_calls(await page.evaluate(() => window.__calls), "ade_import_apply") === undefined);
+  await imp.getByRole("button", { name: "Import", exact: true }).click();
+  await page.getByText("Imported: 1 new, 1 changed, 1 deleted").first().waitFor();
+  check("FQK-8 the picks go to the core by record id", JSON.stringify(window_calls(await page.evaluate(() => window.__calls), "ade_import_apply")?.choices) === JSON.stringify({ theirs: ["it_00000000000000b1"], mine: ["it_00000000000000b2"], delete: ["it_00000000000000c1"] }));
+  check("FQK-42 an imported item says where it is from and its state in NEXUS", /by imported · in NEXUS: blocked · imported file \(demo/.test(await queue.innerText()), (await queue.innerText()).replace(/\s+/g, " ").slice(0, 200));
   // A2A-3: add an outside agent (key pinned), send an open item, answer its write question.
   await page.getByLabel("Title").fill("send to gateway");
   await page.getByRole("button", { name: "Add", exact: true }).click();
@@ -2639,10 +2686,6 @@ try {
   await other.getByRole("button", { name: "Archive as superseded" }).click();
   await ended.getByText("Archived: superseded by Sheets as a grid").waitFor();
   check("OMS-I4 spec changes are archived as built and as superseded, and an archived one can only be read", (await ended.getByRole("button", { name: /Archive as|Add task|Add decision|Edit the proposal/ }).count()) === 0 && (await page.evaluate(() => window.__xss_spec)) === undefined);
-  await page.getByLabel(/^Take in an export/).fill(JSON.stringify({ schema: "develop-export/v1", items: [{ id: "it_00000000000000aa", title: "from Develop" }] }));
-  await page.getByRole("button", { name: "Import", exact: true }).click();
-  await cardOf("from Develop").waitFor();
-  check("OMS-I4 an export from NEXUS Develop is taken into the board", true);
   }
 
   // CSH-23: publish from the workspace. Missing program, form, blocked review, clean review, package, listing.

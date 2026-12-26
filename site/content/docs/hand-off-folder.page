@@ -1,0 +1,120 @@
+---
+title: Pass a board to NEXUS Desktop and back
+description: Write the agent workspace board as a folder of plain files that NEXUS Desktop reads, take such a folder back, and decide yourself what changes.
+group: Several agents
+order: 25
+status: partial
+status_note: Built on 26 December 2026. Automated tests on Linux check the part of this app with made-up boards. The exchange with the program code of NEXUS was tested once, without a stored record. Nobody has yet carried a folder between the two windows by hand, and it was not tried on Windows or macOS.
+ref: docs/features/project-handoff.md, docs/features/develop-parity-contract.md
+---
+# Pass a board to NEXUS Desktop and back
+
+The [agent workspace](agent-workspace.html) keeps a board of tasks for one folder. NEXUS Desktop, a separate program, has a
+board of the same kind in its view **Develop**. A **hand-off folder** carries the tasks, checks and notes from one to the other.
+
+:::plain A folder that you carry over
+Two workshops work on the same job. You put copies of all cards into a folder and carry it across. There somebody lays the
+cards beside their own. New cards are hung up. Where two versions differ, a person decides which one counts. Nothing is
+sent by itself, and no card is replaced behind your back.
+:::
+
+## Overview
+
+| Part | State | How to use it |
+|---|---|---|
+| Write a hand-off folder | Built, off at first | Turn on the [agent workspace](agent-workspace.html), then use the card `Hand-off folder` |
+| Open a folder from NEXUS | Built | [[Open a hand-off folder…]] |
+| Open a single export file | Built | [[Open an export file…]] |
+| Memory notes and plan files from NEXUS | Checked and counted, not taken over | |
+| Automatic exchange | Missing | There is no server and no network in this |
+
+## Give the board to NEXUS
+
+::::step Name the project
+Open [[Agent workspace (opt-in)]] and find `Hand-off folder` at the end of the view. Type the id of the project. It begins with `pj_`.
+NEXUS Desktop shows it on the page of the project. The board remembers it.
+::::
+
+::::step Read what would leave
+Press [[Look at the hand-off]]. The line `Masked:` says what was hidden, for example a mail address. Below it are the two files
+with your content, `board.json` and `HANDOFF.md`. Click a name to open its text and **read it**, because only known kinds of
+secrets are found. The list of files, `manifest.json`, is added when the folder is written.
+::::
+
+::::step Write the folder
+Type a name with small letters, numbers and `-`, for example `sprint-12`. Press [[Write it to a folder…]] and choose a place. The
+result is `sprint-12.nexus-handoff`.
+::::
+
+::::step Open it in NEXUS Desktop
+There, open **IDE / ADE** and go to the card **Share this project**. Choose the same project in the field **Project**, because the
+first one of the list is already selected and NEXUS does not compare it with the folder. Then press **Take a folder in**.
+[The NEXUS guide](https://nexus-engine-docs-sigma.vercel.app/learn/develop-and-coordinator.html) says more about that view.
+::::
+
+## Take a board from NEXUS
+
+1. Press [[Open a hand-off folder…]] and pick the folder itself. Nothing changes yet.
+2. Read the list. It shows what is new, what differs and what was deleted in NEXUS.
+3. For each difference choose [[Keep mine]] or [[Take NEXUS's]]. Both versions stand side by side.
+4. Tick a deletion only if you want it here too.
+5. Press [[Import]]. What you did not decide stays as it is and is asked again next time.
+
+| In the folder | What happens here |
+|---|---|
+| A new task | It is added and marked as `imported` |
+| A task marked as done | It waits in [[Needs your review]] |
+| A check | It is added without its approval. You approve the command again before it can run |
+| A task that you deleted here | It stays deleted. If it was changed in NEXUS after that, it is listed as new and comes back with the import |
+| A state that this board does not have, such as "blocked" | The task goes into the Queue and its card shows the state. The state goes back to NEXUS unchanged as long as nobody moves the card here |
+
+## What is in the folder
+
+```text
+sprint-12.nexus-handoff/
+  manifest.json   the list of files, each with size and fingerprint
+  board.json      tasks, checks and notes
+  HANDOFF.md      one page for people
+```
+
+Not in it: approvals, results of checks, your instructions for agents, project notes, chats, keys and settings.
+
+The program refuses a folder with more than 250 files, more than 256 KiB in one file, or more than 4 MiB together. In the
+code:
+
+```gen consts names=MAX_FILES,MAX_FILE_BYTES,MAX_TOTAL_BYTES file=core/src/handoff.rs
+```
+
+:::secure How it is kept safe
+- **Looking comes first.** No folder is written and no task is changed before you have seen it. Only the project id is saved
+  on the board when you look.
+- **Known secrets are hidden** on the way out and on the way in, and the preview counts them (CWE-200).
+- **A file from outside proves nothing.** It cannot say that a task is done, that a command is approved or that you wrote a
+  text (CWE-345).
+- **The folder is read strictly.** Links, unknown files and wrong fingerprints refuse the whole folder (CWE-22, CWE-59).
+- **Assistants cannot use it.** Only your click writes or opens a folder.
+:::
+
+:::honest What it does not do
+- The folder is not signed and not encrypted. The fingerprints find damage, not a person who changed the files on purpose.
+- A password in the middle of a sentence is not recognised. An ordinary word can be hidden by mistake.
+- A large board, above 256 KiB as a file, cannot be written as a folder. Use [[Export]] under [[Share with NEXUS Develop]] then.
+- On Windows the new folder has the access rules of the folder you pick. On Linux and macOS only you can open it, as
+  long as the disk keeps such rules. A USB stick often does not, and then anyone who has the stick can read the folder.
+- An older version of this app cannot open a board that this version has saved.
+:::
+
+:::code Where it lives
+- [`core/src/handoff.rs`](repo:core/src/handoff.rs): the folder. [`core/src/develop_exchange.rs`](repo:core/src/develop_exchange.rs):
+  comparing and merging.
+- [`app/src/components/HandoffPanel.tsx`](repo:app/src/components/HandoffPanel.tsx): the card.
+- Tests: [`develop_exchange_tests.rs`](repo:core/src/develop_exchange_tests.rs) and
+  [`handoff_tests.rs`](repo:core/src/handoff_tests.rs). Runs of 26 December:
+  [the program parts](repo:HistoryTest/runs/2026-12-26_151404Z_core_6d81d5c/RUN.md) and
+  [the window](repo:HistoryTest/runs/2026-12-26_150125Z_ui_1bdfcfe/RUN.md).
+:::
+
+## Next
+
+- [The agent workspace board](agent-workspace.html)
+- [Several agents in one project](agents-side-by-side.html)

@@ -69,7 +69,10 @@ Click on the line `Plans in this repository` to unfold it. Write `welcome.txt` i
 ::::
 
 ::::step See the warning in a second window
-One window shows one folder. So start the app a second time. In the new window open `guestbook`, press
+One window shows one folder. So start the app a second time from a terminal, as [when you built it](build-and-open.html), with
+`--new-window` at the end: `./src-tauri/target/release/p2p-ide --new-window`, on Windows
+`src-tauri\target\release\p2p-ide.exe --new-window`. Without `--new-window` a second start only shows the window that is
+already open. In the new window open `guestbook`, press
 [[Source control]], and press [[Open]] in the row of `timekeeper`.
 
 The topmost symbol in the bar shows the files. Open `welcome.txt` in this second window. Add the line

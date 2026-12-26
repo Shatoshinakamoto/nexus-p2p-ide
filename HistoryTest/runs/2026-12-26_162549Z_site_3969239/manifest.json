@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2c03501bf0d1962074bebf37ca9967d77238638ba97081e2feaa1d0a950944cf",
+   "size": 1604
+  },
+  "command.txt": {
+   "sha256": "b1bb6276feec245bd6ec43371629e09d8b19e3a55950a94007375bdb6b08a609",
+   "size": 408
+  },
+  "environment.md": {
+   "sha256": "8090ddfe25b4345fa7ef0e8a3258ba405d89b8fa0516e64f658c244923bbe64e",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "68a3cd2e6d2a3cc9d8ef5c933de2e54dcafc6f657b55a360ac90ee819206206d",
+   "size": 12581
+  },
+  "results/summary.txt": {
+   "sha256": "4248cc76609332d98418cb459065e8f14ef3ab7a7a59a42c6bb729c1aaf62ce4",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "4b2afaf53c6e9fb15ebf9ab58422a3103e6e5710b72104f4dc8e12b812bc2b04",
+  "run_id": "2026-12-26_151404Z_core_6d81d5c"
+ },
+ "run": {
+  "area": "site",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "3969239ba9301b2842ed0d226077d963d02fbd9b",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T16:25:49Z",
+  "dirty": false,
+  "duration_s": 61.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_162549Z_site_3969239",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 60,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Update all project sites and visual labs",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "IDE site with the hand-off guide, desktop and phone",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

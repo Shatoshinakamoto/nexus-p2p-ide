@@ -23,6 +23,10 @@ pub const MAX_TASKS: usize = 100;
 pub const MAX_DECISIONS: usize = 100;
 /// Longest decision, in characters.
 pub const MAX_DECISION: usize = 2_000;
+/// Who a decision can be by. `imported` came in a file: never the person, whatever the file says (CWE-345).
+const AUTHORS: [&str; 3] = ["person", "model", "imported"];
+/// Schema tag of a card inside a Develop export.
+pub const WIRE_SCHEMA: &str = "ade-spec/v1";
 /// The ends of a card.
 pub const OUTCOMES: [&str; 2] = ["built", "superseded"];
 
@@ -67,7 +71,7 @@ pub fn validate(s: &Spec) -> R<()> {
         || s.decisions.len() > MAX_DECISIONS
         || !(s.outcome.is_empty() || OUTCOMES.contains(&s.outcome.as_str()))
         || s.superseded_by.as_ref().is_some_and(|i| !crate::store::id_ok(i) || s.outcome != "superseded")
-        || s.decisions.iter().enumerate().any(|(i, d)| d.n as usize != i + 1 || !["person", "model"].contains(&&*d.by))
+        || s.decisions.iter().enumerate().any(|(i, d)| d.n as usize != i + 1 || !AUTHORS.contains(&&*d.by))
     {
         return Err(AdeError::BadInput);
     }
@@ -155,6 +159,35 @@ pub fn apply(b: &mut Board, actor: Actor, action: &str, p: &Value, now: i64, evi
         _ => return Err(AdeError::BadInput),
     }
     Ok(json!({"id": id}))
+}
+
+impl Spec {
+    /// An ended card is a record and never changes again, also not by an import.
+    pub fn archived(&self) -> bool {
+        !self.outcome.is_empty()
+    }
+}
+
+/// The card inside a Develop export, next to the text that Develop shows. `body` is the board item's own text.
+pub fn to_wire(s: &Spec, body: &str) -> Value {
+    json!({"schema": WIRE_SCHEMA, "body": body, "record": s})
+}
+
+/// Reads what [`to_wire`] wrote: the card and the item's own text.
+///
+/// Security: the same limits as a typed card (CWE-20, CWE-770). A decision that the file calls the person's becomes
+/// `imported`: a file cannot speak for the person (CWE-345, OWASP LLM01).
+pub fn from_wire(v: &Value) -> R<(Spec, String)> {
+    let mut s: Spec = serde_json::from_value(v["record"].clone()).map_err(|_| AdeError::BadInput)?;
+    validate(&s)?;
+    for d in s.decisions.iter_mut().filter(|d| d.by == "person") {
+        d.by = "imported".into();
+    }
+    let body = v["body"].as_str().unwrap_or_default();
+    if body.chars().count() > MAX_BODY {
+        return Err(AdeError::BadInput);
+    }
+    Ok((s, body.into()))
 }
 
 /// The card as readable text, for programs that know no spec cards (NEXUS Develop shows it as the item's detail).

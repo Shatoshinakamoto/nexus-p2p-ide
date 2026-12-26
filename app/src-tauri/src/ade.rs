@@ -23,13 +23,13 @@
 use crate::{audit, AppState};
 use p2p_ide_core::ade::{self, Actor, AdeStore, Board};
 use p2p_ide_core::ext_detail::{self, Detail};
-use p2p_ide_core::extensions;
 use p2p_ide_core::workspace::Workspace;
+use p2p_ide_core::{extensions, secret_redactor};
 use serde::Serialize;
 use serde_json::Value;
 use tauri::{AppHandle, State};
 
-const ACTIONS: [&str; 21] = [
+const ACTIONS: [&str; 22] = [
     "itemAdd",
     "itemMove",
     "itemLinkCheck",
@@ -52,9 +52,11 @@ const ACTIONS: [&str; 21] = [
     "specTaskSet",
     "specDecide",
     "specArchive",
+    "developLink",
 ];
 
-fn store_and_key(app: &AppHandle, state: &State<AppState>) -> Result<(AdeStore, String), String> {
+/// The open folder's board store and key (exchange.rs uses the same).
+pub(crate) fn store_and_key(app: &AppHandle, state: &State<AppState>) -> Result<(AdeStore, String), String> {
     let key = {
         let guard = state.workspace.lock().map_err(|_| "internal error".to_string())?;
         guard.as_ref().ok_or_else(|| "open a folder first".to_string())?.key()
@@ -175,7 +177,8 @@ pub async fn ext_detail(namespace: String, name: String) -> Result<Detail, Strin
 }
 
 /// The open folder's board in NEXUS Develop's record shape for Develop project `project_id` (roadmap I8e). Read-only;
-/// approvals are never exported (see `p2p_ide_core::ade::export_develop`).
+/// approvals are never exported (see `p2p_ide_core::ade::export_develop`). The older text form; exchange.rs has the
+/// hand-off folder.
 #[tauri::command]
 pub async fn ade_export_develop(
     app: AppHandle,
@@ -184,28 +187,12 @@ pub async fn ade_export_develop(
 ) -> Result<Value, String> {
     let (store, key) = store_and_key(&app, &state)?;
     let r = tauri::async_runtime::spawn_blocking(move || {
-        store.load(&key).and_then(|b| ade::export_develop(&b, &project_id))
+        // SECURITY: secrets, personal paths and this computer's names are masked (FQK-13, CWE-200).
+        store.load(&key).and_then(|b| ade::export_develop(&b, &project_id, &secret_redactor::local_names()))
     })
     .await
     .map_err(|_| "internal error".to_string())?;
     audit("ade_export", if r.is_ok() { "develop" } else { "refused" });
-    r.map_err(|e| e.message().to_string())
-}
-
-/// Takes a Develop export (`develop-export/v1`) into the open folder's board, by the person's click (roadmap OMS-I4).
-/// Returns how many records were added and how many were already here. The core checks everything and takes all or
-/// nothing; approvals never come in (see `p2p_ide_core::ade::import_develop`).
-#[tauri::command]
-pub async fn ade_import_develop(
-    app: AppHandle,
-    state: State<'_, AppState>,
-    text: String,
-) -> Result<(usize, usize), String> {
-    let (store, key) = store_and_key(&app, &state)?;
-    let r = tauri::async_runtime::spawn_blocking(move || store.import_develop(&key, &text))
-        .await
-        .map_err(|_| "internal error".to_string())?;
-    audit("ade_import", if r.is_ok() { "develop" } else { "refused" });
     r.map_err(|e| e.message().to_string())
 }
 

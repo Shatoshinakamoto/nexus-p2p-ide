@@ -1,0 +1,11 @@
+id: 2026-12-26_140417Z_security-scan_36eab10
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 42
+failed: 0
+skipped: 0
+count_unit: not recorded
+exit_code: 0
+duration_s: 10.2
+commit: 36eab10a607277c6f98475042e15a8d43d5e6065
+machine: cloud

@@ -1,0 +1,74 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "a576cf22ede66adeca5956ae731145f7ab3b2043ecfdfb45b2f67d3bab0ead81",
+   "size": 2239
+  },
+  "command.txt": {
+   "sha256": "931c33b647fdd1a35058c461189636dab0f9ffbaf39b20a73b6daab51b13fb86",
+   "size": 108
+  },
+  "environment.md": {
+   "sha256": "7bb1e9407695aae73cb875ea89dc90109921e103989e1600bbff74362c8b7316",
+   "size": 132
+  },
+  "logs/companion-tests.log": {
+   "sha256": "ee4e3b3aa2465892beb4bfc9bfc3f425621c16f0160864689d3b06c81c57b820",
+   "size": 10571
+  },
+  "logs/ide-release.log": {
+   "sha256": "39934c14f48e83bfa25f6ce290b3ac556a4290dc3bd4262f82da1114295be67b",
+   "size": 1147
+  },
+  "logs/npm-audit.log": {
+   "sha256": "6d8c5c8f3d7684adb070417bd608d01ae90aa3dc26a65af03ffda4955f38d9a3",
+   "size": 24
+  },
+  "logs/recorder-tests.log": {
+   "sha256": "815cafd914a31548df575296e3de0f37ffc9a69ba6dc8780f682610eca80b37a",
+   "size": 130
+  },
+  "results/summary.txt": {
+   "sha256": "a57f54429c223adb7b0c60eae101ba4cc338d5b884c4835cd2dda75f14a0c9b1",
+   "size": 273
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1c129871261586de0f89d10cefcee3a1e6a680f3ac3076d424180f03882979e1",
+  "run_id": "2026-12-26_132042Z_ide-app_644e31b"
+ },
+ "run": {
+  "area": "release-tools",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T14:41:52Z",
+  "commit": "01a036650e1623a9ffb69cd252a0941516c31826",
+  "count_unit": "",
+  "date_utc": "2026-12-26T14:41:52Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_144152Z_release-tools_01a0366",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 94,
+  "record": "imported",
+  "redactions": {
+   "logs/ide-release.log": {
+    "keylike": 1
+   }
+  },
+  "requested_by": "Audit and finish all roadmaps",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Release steps, test recorder and VS Code companion",
+  "verdict": "pass",
+  "verdict_reason": "Every step and test passed."
+ },
+ "schema": 1
+}

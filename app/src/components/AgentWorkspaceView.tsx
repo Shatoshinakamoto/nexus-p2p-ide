@@ -12,6 +12,7 @@
  * SHP-5 (docs/features/repository-memory.md): a Repository memory panel (RepoMemoryPanel.tsx), also shown either way.
  * OMS-I3 and OMS-I4 (docs/features/sheets-and-checkers.md): a card can list structured files, which must have no
  * problems before it can be done, and a "Spec change" card carries a proposal, tasks and decisions (SpecCard.tsx).
+ * FQK-6/8/42 (docs/features/project-handoff.md): hand-off folders to and from NEXUS Develop (HandoffPanel.tsx).
  * OPT-IN: off by default; nothing is read or written until the person turns it on here.
  * Trust boundary: titles, bodies and commands may come from a model; React renders them as text only (CWE-79).
  * A check's command is shown in full with its approval state before the person approves it (no hidden argv).
@@ -20,11 +21,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { Check, CircleDot, ListTodo, Trash2, X } from "lucide-react";
 import { A2APanel } from "./A2APanel.tsx";
+import { HandoffPanel } from "./HandoffPanel.tsx";
 import { PathLocksPanel } from "./PathLocksPanel.tsx";
 import { ProblemList } from "./ProblemList.tsx";
 import { SpecCard } from "./SpecCard.tsx";
 import { RepoMemoryPanel } from "./RepoMemoryPanel.tsx";
-import { adeAct, adeCheckRun, adeEnabled, adeExportDevelop, adeGet, adeImportDevelop, filesCheck, setAdeEnabled, type FileProblem, type AdeBoard, type AdeItem, type AdeKind, type AdeState } from "../ipc.ts";
+import { adeAct, adeCheckRun, adeEnabled, adeExportDevelop, adeGet, filesCheck, setAdeEnabled, type FileProblem, type AdeBoard, type AdeExchange, type AdeItem, type AdeKind, type AdeState } from "../ipc.ts";
 
 interface Props {
   hasFolder: boolean;
@@ -33,6 +35,9 @@ interface Props {
   image: string;
   onNotice: (m: string) => void;
 }
+
+/** Where an imported record came from and what NEXUS says about it that this board has no column for. */
+const cameFrom = (r: AdeExchange) => [typeof r.held?.state === "string" && `in NEXUS: ${r.held.state}`, r.origin].filter(Boolean).map((t) => ` · ${t}`).join("");
 
 const COLUMNS: { state: AdeState; label: string }[] = [
   { state: "focus", label: "Today's focus" },
@@ -56,7 +61,6 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
   const [pj, setPj] = useState("");
   const [exported, setExported] = useState("");
   // OMS-I4: a Develop export pasted by the person.
-  const [incoming, setIncoming] = useState("");
   // OMS-I3: problems of the files on the cards, by path, as they are on disk. A file that is missing here can't be read.
   const [problems, setProblems] = useState<Record<string, FileProblem[]>>({});
   // HX-11: the credits ledger (what this work borrowed and under which licence).
@@ -150,7 +154,7 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
                   <ListTodo size={13} className="mt-0.5 shrink-0 text-ide-dim" aria-hidden />
                   <div className="min-w-0 flex-1">
                     <div className="break-words text-ide-bright">{it.title}</div>
-                    <div className="text-xs text-ide-dim">{it.kind === "spec" ? "spec change" : it.kind} · by {it.by}{it.checks.length ? ` · checks: ${it.checks.map((c) => checkById(c)?.last || "not run").join(", ")}` : ""}</div>
+                    <div className="text-xs text-ide-dim">{it.kind === "spec" ? "spec change" : it.kind} · by {it.by}{cameFrom(it)}{it.checks.length ? ` · checks: ${it.checks.map((c) => checkById(c)?.last || "not run").join(", ")}` : ""}</div>
                   </div>
                   <button type="button" aria-label={armed === it.id ? `Confirm remove ${it.title}` : `Remove ${it.title}`} title={armed === it.id ? "Press again to remove it" : "Remove"} onClick={() => remove("itemRemove", it.id, it.title)} className={`rounded p-1 hover:bg-ide-hover ${armed === it.id ? "text-[#f48771]" : ""}`}><Trash2 size={12} aria-hidden /></button>
                 </div>
@@ -198,7 +202,7 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
             </div>
             <pre className="mt-1 whitespace-pre-wrap break-all rounded bg-ide-bg p-1 font-mono text-xs">{c.argv.join(" ")}{c.workdir ? `   (in ${c.workdir})` : ""}</pre>
             <div className="mt-1 flex flex-wrap gap-1 text-xs">
-              <span className="text-ide-dim">{c.approved ? "approved" : "not approved"}</span>
+              <span className="text-ide-dim">{c.approved ? "approved" : "not approved"}{cameFrom(c)}</span>
               {!c.approved && <button type="button" onClick={() => void act("checkApprove", { id: c.id }, `Approved ${c.title}`)} className="rounded border border-ide-line px-1.5 hover:bg-ide-hover">Approve this command</button>}
               {c.approved && (
                 <button type="button" disabled={running !== null} onClick={() => { setRunning(c.id); void adeCheckRun(c.id, runner, image).then((r) => onNotice(`${c.title}: ${r.exit_code === 0 && !r.error && !r.timed_out ? "passed" : "failed"} (exit ${r.exit_code ?? "none"})`)).catch((e: Error) => onNotice(e.message)).finally(() => { setRunning(null); void load(); }); }} className="rounded bg-ide-accent px-1.5 text-white disabled:opacity-50">
@@ -222,7 +226,7 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
       <section aria-label="Notes" className="flex flex-col gap-1">
         <h2 className="text-xs uppercase tracking-wide text-ide-dim">Notes ({board.notes.length})</h2>
         {board.notes.slice(-20).reverse().map((n) => (
-          <div key={n.id} className="rounded border border-ide-line p-2"><div className="text-ide-bright">{n.title}</div>{n.body && <p className="whitespace-pre-wrap text-xs">{n.body}</p>}<div className="text-xs text-ide-dim">by {n.by}</div></div>
+          <div key={n.id} className="rounded border border-ide-line p-2"><div className="text-ide-bright">{n.title}</div>{n.body && <p className="whitespace-pre-wrap text-xs">{n.body}</p>}<div className="text-xs text-ide-dim">by {n.by}{cameFrom(n)}</div></div>
         ))}
       </section>
 
@@ -271,13 +275,9 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
           <button type="submit" disabled={!pj.trim()} className="rounded border border-ide-line px-2 hover:bg-ide-hover disabled:opacity-50">Export</button>
         </form>
         {exported && <textarea aria-label="Develop export" readOnly rows={6} value={exported} className="rounded border border-ide-line bg-ide-bg p-1 font-mono text-xs" />}
-        <p className="text-xs text-ide-dim">Ids keep their 16-hex core, so the same item is the same item in both apps. Check approvals are not exported: approve again where the command runs.</p>
-        <form className="flex flex-col gap-1" onSubmit={(e) => { e.preventDefault(); void adeImportDevelop(incoming).then(([added, here]) => { setIncoming(""); onNotice(`Added ${added} from the export; ${here} were already here`); return load(); }).catch((er: Error) => onNotice(er.message)); }}>
-          <label htmlFor="ade-import" className="text-xs text-ide-dim">Take in an export (paste its JSON). What is already on this board stays as it is.</label>
-          <textarea id="ade-import" rows={3} value={incoming} onChange={(e) => setIncoming(e.target.value)} className="rounded border border-ide-line bg-ide-bg p-1 font-mono text-xs text-ide-bright" />
-          <button type="submit" disabled={!incoming.trim()} className="self-start rounded border border-ide-line px-2 hover:bg-ide-hover disabled:opacity-50">Import</button>
-        </form>
+        <p className="text-xs text-ide-dim">Ids keep their 16-hex core, so the same item is the same item in both apps. Check approvals are not exported: approve again where the command runs. For a NEXUS that knows hand-off folders, use the folder below: it also carries deletions and the fields only NEXUS shows.</p>
       </section>
+      <HandoffPanel project={board.develop_project ?? ""} onNotice={onNotice} onChanged={() => void load()} />
 
       <button type="button" onClick={() => { setAdeEnabled(false); setOn(false); }} className="self-start text-xs text-ide-dim underline">Turn off Agent workspace</button>
     </div>
