@@ -139,6 +139,19 @@
 </table></div>
 <p>The app repeats what the gateway reports. It cannot check it.</p>
 <p>If a gateway refuses a model because of its licence, the chat says so. With a folder linked to a gateway project, <b class="ui-label">Allowed model licences</b> in the <b class="ui-label">Missions</b> view shows which licences the project accepts.</p>
+<h2 id="tell-the-gateway-the-licence-of-your-own-project">Tell the gateway the licence of your own project</h2>
+<p>A licence says what others may do with a piece of work. Your project has one too, and a gateway can use it to leave out models
+whose terms do not fit. This is off until you switch it on:</p>
+<ol>
+<li>Open the folder and go to the <b class="ui-label">Missions</b> view. Under <b class="ui-label">Allowed model licences</b> press <b class="ui-label">Detect folder</b>.</li>
+<li>The editor reads the licence file (<code>LICENSE</code>, <code>LICENCE</code> or <code>COPYING</code>) and the files <code>package.json</code>, <code>Cargo.toml</code> and
+<code>pyproject.toml</code> at the top of the folder. This happens on your computer. You see the short name it found, for example <code>MIT</code>,
+and the names of the files it read.</li>
+<li>If the name is right, tick <b class="ui-label">Send only SPDX id (X-P2P-Project-License) with chat</b>. From then on each chat request carries that
+short name. No text of a file and no path is sent.</li>
+</ol>
+<p>If two files name different licences, or a licence file is not one the editor knows, the result is &quot;unknown&quot; and there is nothing
+to send. The tick is taken away when you open another folder or close the editor.</p>
 <h2 id="ask-for-a-certain-engine">Ask for a certain engine</h2>
 <p>Some gateways have several engines, the programs that run a model. Press <b class="ui-label">Routing</b> on a card to ask for one, for example <b class="ui-label">Ollama lanes only</b> or <b class="ui-label">any NEXUS lane</b>, and then <b class="ui-label">Save routing</b>. The normal choice is <b class="ui-label">gateway decides (send nothing)</b>.</p>
 <p>This is a wish. It works only if the gateway's owner has switched engine routing on (<code>GATEWAY_ENGINE_ROUTING=auto</code>).</p>
@@ -155,6 +168,8 @@
 <li>The editor brings no model and no gateway with it.</li>
 <li>It cannot know what a gateway does with your text. A gateway can keep what you send.</li>
 <li>The names of engine and licence come from the gateway and may be wrong.</li>
+<li>Finding the licence of a folder is a comparison with well-known texts. It is a help, not legal advice, and it does not look
+into the packages your project uses.</li>
 <li>On macOS nothing of this was tried.</li>
 </ul>
 </div></aside>
@@ -180,13 +195,13 @@
 <p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/gateways-and-chat.page"><code>site/content/docs/gateways-and-chat.page</code></a>.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/settings-and-profiles.html"><span>Previous</span>Move settings, or build your own edition</a><a class="pager-next" href="../docs/benchmark-scores.html"><span>Next</span>Benchmark scores and minimum scores</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-can-connect">What you can connect</a></li><li class="toc-l2"><a href="#add-a-gateway">Add a gateway</a></li><li class="toc-l2"><a href="#where-your-key-goes">Where your key goes</a></li><li class="toc-l2"><a href="#chat">Chat</a></li><li class="toc-l2"><a href="#what-the-chat-tells-you-about-an-answer">What the chat tells you about an answer</a></li><li class="toc-l2"><a href="#ask-for-a-certain-engine">Ask for a certain engine</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-can-connect">What you can connect</a></li><li class="toc-l2"><a href="#add-a-gateway">Add a gateway</a></li><li class="toc-l2"><a href="#where-your-key-goes">Where your key goes</a></li><li class="toc-l2"><a href="#chat">Chat</a></li><li class="toc-l2"><a href="#what-the-chat-tells-you-about-an-answer">What the chat tells you about an answer</a></li><li class="toc-l2"><a href="#tell-the-gateway-the-licence-of-your-own-project">Tell the gateway the licence of your own project</a></li><li class="toc-l2"><a href="#ask-for-a-certain-engine">Ask for a certain engine</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>790e228</code> of 2026-12-22.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>7b22c43</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

@@ -4,7 +4,7 @@ description: Pieces of the Rust core that have tests but that the app does not c
 group: Safety
 order: 30
 status: planned
-status_note: The code and its tests exist, and all 145 tests of these parts passed on Linux. No part of the app calls it, so nothing here protects or helps you today.
+status_note: The code and its tests exist, and all 151 tests of these parts passed on Linux. No part of the app calls it, so nothing here protects or helps you today.
 ref: docs/ROADMAP.md, docs/features/activity-audit-chain.md, docs/features/startup-integrity-check.md, docs/features/command-risk-badges.md
 flow: audit-hash-chain, zero-trust-startup-check
 ---
@@ -20,7 +20,7 @@ automatic step of the editor uses it yet.
 
 ## Why this page exists
 
-The editor has a part without a window, called the **Rust core**. It is made of more than seventy files, called **modules**.
+The editor has a part without a window, called the **Rust core**. It is made of about eighty files, called **modules**.
 New pieces are written and tested there first. Joining them to the window is a separate step, and for the pieces below
 that step has not been done.
 
@@ -50,6 +50,7 @@ app uses it.
 | [`file_index`](repo:core/src/file_index.rs) | List the files of a project and leave out what Git ignores | The file tree and the search |
 | [`symbol_outline`](repo:core/src/symbol_outline.rs) | List functions and classes of a file, for Rust, JavaScript, TypeScript, Python and Go | No outline from the core |
 | [`swarm_arena`](repo:core/src/swarm_arena.rs) | Put several proposed changes in an order: tests passed, few risky patterns, small change | You compare them yourself |
+| [`startup_perf`](repo:core/src/startup_perf.rs) | Plan which folders the editor watches for changes, leave out folders such as `node_modules`, and note how long the start takes | The file tree as described under [Edit files](editing.html) |
 | [`time_travel_bisector`](repo:core/src/time_travel_bisector.rs) | Find the first failing run in a row of saved runs. The same file also has a list of rights for an extension | Nothing for runs. For extensions, see [Extensions](extensions.html) |
 
 ## Pieces for working together, and lists
@@ -60,6 +61,7 @@ app uses it.
 | [`stun_collab`](repo:core/src/stun_collab.rs) | Find the internet address of a computer from outside, and describe a shared room in a list |
 | [`polyglot_lan_and_autopilot`](repo:core/src/polyglot_lan_and_autopilot.rs) | A list of names of network methods, and a rule for work without a person. It does not connect to anything |
 | [`ecosystem_and_discovery`](repo:core/src/ecosystem_and_discovery.rs) | A fixed list of tools by others, and an order for finding gateways |
+| [`nexus_workflow`](repo:core/src/nexus_workflow.rs) | Ask a NEXUS engine on this computer how a longer job is going, and fetch its results with a check of their fingerprint. It cannot start work |
 | [`universal_matrix`](repo:core/src/universal_matrix.rs) | A self-test that calls three other pieces of this page and then counts to a fixed number. That number is not a number of tests |
 
 Some pieces of this page use each other: `universal_matrix` calls `supply_chain_gate`, `swarm_arena` and `stun_collab`,
