@@ -389,3 +389,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_201442Z_ide-app_68246a4,2026-12-26T20:14:42Z,ide-app,68246a4,,cloud container,fail,114,0,0,"Board, hand-off, missions and NEXUS checkpoints: full local replay"
 2026-12-26_202336Z_ide-app_85597e0,2026-12-26T20:23:36Z,ide-app,85597e0,,cloud container,pass,71,0,0,"IDE batch: core, desktop shell lint and extension tests after the repair"
 2026-12-26_202801Z_site_c80653b,2026-12-26T20:28:01Z,site,c80653b,,cloud container,pass,58,0,0,"Whole IDE site after the comparison with main of 26 December, 20:30 UTC"
+2026-12-26_205326Z_core_8ba7f87,2026-12-26T20:53:26Z,core,8ba7f87,claude/project-thread-1v2ag8,cloud container,pass,,,,"Core: format, lint and all tests after the merge with #73, #77, #78"
+2026-12-26_205327Z_app_8ba7f87,2026-12-26T20:53:27Z,app,8ba7f87,claude/project-thread-1v2ag8,cloud container,pass,72,0,0,"Window: lint, tests, build and browser check after the merge with #73, #77, #78"
