@@ -3,7 +3,9 @@
 * **Status:** HX-1 and HX-5 (core) built 2026-12-08; HX-3, HX-4 and HX-6 (window) built the same day. The Agent
   workspace is **off by default**: the person turns it on in its own view (activity bar, "Agent workspace (opt-in)").
   Requested by Pheonix 2026-12-08. Plan: [roadmap/HYBRID-IDE-ADE-PLAN.md](../roadmap/HYBRID-IDE-ADE-PLAN.md).
-* **Code:** `core/src/ade.rs` (board, ```ade reply blocks), `core/src/ext_detail.rs` (Open VSX detail record),
+* **Added 2026-12-26:** files on cards that must be clean (OMS-I3, [sheets-and-checkers.md](sheets-and-checkers.md)) and
+  spec-change cards (OMS-I4, section 4a).
+* **Code:** `core/src/ade_spec.rs` and `app/src/components/SpecCard.tsx` (spec cards), `core/src/ade.rs` (board, ```ade reply blocks), `core/src/ext_detail.rs` (Open VSX detail record),
   `core/src/workspace.rs` (`Workspace::key`), `app/src-tauri/src/ade.rs` (commands), `app/src/components/AgentWorkspaceView.tsx`,
   `app/src/components/ExtDetailPanel.tsx`, the "Apply to Agent workspace" button in `ChatView.tsx`, `ipc.ts`. Both are separate files; remove
   the two `pub mod` lines in `core/src/lib.rs` to remove the features.
@@ -27,12 +29,16 @@ flowchart LR
   E -- no --> R[review]
 ```
 Actions: `itemAdd`, `itemMove`, `itemLinkCheck`, `itemRemove` (person), `checkRemove` (person), `noteAdd`, `checkAdd`, `checkApprove`
-(person), `checkRecord` (person), `instructionsSet` (person). Each action bumps `rev` and appends to a 200-entry log.
+(person), `checkRecord` (person), `instructionsSet` (person), `itemLinkFile`, `itemUnlinkFile` (person), `fileWritten`
+(person; puts a file on the one card in focus), `specSet`, `specTaskAdd`, `specTaskSet`, `specDecide`, `specArchive` (person). Each action bumps `rev` and appends to a 200-entry log.
 
 ## 3. How it is secure
 | Threat | Control | Standard |
 |---|---|---|
 | A model marks unverified work done | `done` needs every linked check to have passed with the digest the person approved; else `review` | NIST SA-11 |
+| A model marks a broken file as finished work | an item with linked files is `done` only when the saved files have no problems; the core reads them itself | NIST SA-11 |
+| The record of a decision is rewritten later | decisions are numbered and only added; an archived card refuses every change, and "built" needs all tasks, checks and files | NIST AU-10, CWE-345 |
+| An import brings approvals or hidden records | only the person imports; approvals and results never come in; the whole board is validated or nothing is taken | NIST AC-3, CWE-20, CWE-345 |
 | A model swaps an approved command | Approval and result are bound to SHA-256 of argv (length-prefixed) + workdir; any change no longer matches | CWE-284, CWE-345 |
 | A model vouches for a licence it guessed | model credits are unconfirmed until the person confirms; links https-only, shown as text | NIST SA-4, CWE-601 |
 | A model plants standing instructions | `instructionsSet`, approve, record, remove (items and checks) are person-only; model summaries print titles only | CWE-862, OWASP LLM01 |
@@ -62,8 +68,20 @@ Formal compliance with any framework needs an assessment; these are the controls
 6. Extensions: click the (i) button on a search result to see its licence, publisher, rating, dependencies and links
    before installing. Links are shown as text to copy, never opened by the view.
 
+### 4a. Spec-change cards
+Pick **Spec change** as the kind when you add a card. It holds the proposal (why), the change to the specification, tasks
+and numbered decisions (D1, D2, ...). The assistant can propose such a card; you fill it in on the board. It ends in one of two ways,
+and then it can only be read:
+- **Archive as built:** needs every task ticked, every linked check passed and every linked file clean.
+- **Archive as superseded:** always possible, with the card that replaces it if there is one.
+
+Limits: 100 tasks and 100 decisions per card, 16 KiB each for proposal and change, 2,000 characters per decision.
+
+**Import:** under **Share with NEXUS Develop**, paste an export and press **Import**. What is already on the board stays as it
+is ([develop-parity-contract.md](develop-parity-contract.md)).
+
 Tauri commands: `ade_get()`, `ade_act(action, payload)` (person), `ade_apply_reply(reply)` (model, reply ≤ 256 KiB),
-`ade_check_run(id, runner, image)` (person; refuses an unapproved command), `ade_export_develop(project_id)`,
+`ade_check_run(id, runner, image)` (person; refuses an unapproved command), `ade_export_develop(project_id)`, `ade_import_develop(text)` (person; returns added and left out),
 `ext_detail(namespace, name)`. Board file: `<app data>/ade/<16-hex folder key>.json`. Setting: browser storage key
 `p2pide.agentWorkspace` = `on` (absent = off).
 
@@ -85,6 +103,7 @@ of the folder path, so moving a folder starts a new board. Review is only as goo
 person's review. Extension licences are shown, not interpreted.
 ## 7. Troubleshooting
 `that value is not allowed`: a field failed validation (length, control character, bad id). `only the person can do that`:
-the action is person-only. `a saved file is damaged`: the board file failed validation; move it aside to start fresh.
+the action is person-only. `this card has open tasks`: tick them, or archive the card as superseded. `this card is archived`: start a new one.
+`a saved file is damaged`: the board file failed validation; move it aside to start fresh.
 ## 8. Test evidence
 See the changelog entry of 2026-12-08 for the `HistoryTest/runs/...ade...` folder.

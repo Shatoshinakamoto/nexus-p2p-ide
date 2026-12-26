@@ -37,7 +37,7 @@ const BY_EXT: Record<string, string> = {
   sh: "shellscript", bash: "shellscript", ps1: "powershell", psm1: "powershell", bat: "bat", cmd: "bat",
   yml: "yaml", yaml: "yaml", toml: "ini", ini: "ini", cfg: "ini", xml: "xml", svg: "xml",
   html: "html", htm: "html", css: "css", scss: "scss", less: "less", sql: "sql", lua: "lua",
-  dockerfile: "dockerfile",
+  dockerfile: "dockerfile", nxs: "nxs",
 };
 const BY_NAME: Record<string, string> = { Dockerfile: "dockerfile", Makefile: "plaintext", ".gitignore": "plaintext" };
 

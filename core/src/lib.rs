@@ -14,6 +14,8 @@
 pub mod a2a;
 pub mod accounts;
 pub mod ade;
+/// OMS-I4: spec-change cards of the board (proposal, tasks, change to the specification, numbered decisions).
+pub mod ade_spec;
 pub mod agent;
 /// SHP-1: path-scoped advisory locks between agents in one checkout (FIFO waiters, deadlock refusal).
 pub mod agent_locks;
@@ -31,6 +33,8 @@ pub mod bench_scores;
 pub mod budgets;
 pub mod chats;
 /// SHP-2: turn checkpoints of the open repository as hidden Git refs (capture, list, diff, restore).
+/// OMS-I3: the checkers of structured files (`.nxs`, JSON, model files) for proposals, missions and board cards.
+pub mod checkers;
 pub mod checkpoints;
 pub mod client;
 pub mod codexbox;
@@ -102,6 +106,8 @@ pub mod scm;
 pub mod secret_redactor;
 pub mod settings_io;
 pub mod settings_share;
+/// OMS-I1, OMS-I2: `.nxs` sheets: what the editor and the Sheet panel show, grid edits and page previews.
+pub mod sheets;
 /// D08: zero-trust startup integrity self-check (signed baseline of critical files, fail-closed verify).
 pub mod startup_integrity;
 /// RSCode-inspired startup milestones & ignore-aware bounded file watcher planner (IDE-PERF-01..04).

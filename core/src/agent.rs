@@ -196,6 +196,9 @@ pub struct ChangeView {
     pub created: bool,
     pub added: usize,
     pub removed: usize,
+    /// What the file's checker says about the proposed text (OMS-I3): `None` when no checker covers it, empty when it
+    /// is clean. For the assistant's proposals and for changes that a mission sends back alike.
+    pub problems: Option<Vec<crate::checkers::Problem>>,
 }
 
 /// A rough line count of added and removed lines (multiset difference, enough for a summary).
@@ -218,7 +221,8 @@ impl Pending {
             .iter()
             .map(|(rel, f)| {
                 let (added, removed) = line_delta(&f.before, &f.after);
-                ChangeView { rel: rel.clone(), created: f.base_version.is_none(), added, removed }
+                let problems = crate::checkers::check_text(rel, &f.after);
+                ChangeView { rel: rel.clone(), created: f.base_version.is_none(), added, removed, problems }
             })
             .collect()
     }
@@ -517,7 +521,8 @@ pub fn run_tool(ws: &Workspace, pending: &mut Pending, call: &ToolCall) -> (Stri
             }
             let after = text.replacen(old.as_str(), &new, 1);
             propose(ws, pending, &p, base, after).map_err(|e| (p.clone(), e))?;
-            Ok((p, "edit proposed; the user will review it (not written yet)".into()))
+            let out = with_problems(pending, &p, "edit proposed; the user will review it (not written yet)");
+            Ok((p, out))
         }
         "create_file" => {
             let m = args(&call.arguments, &["path", "content"]).map_err(|e| (String::new(), e))?;
@@ -539,13 +544,29 @@ pub fn run_tool(ws: &Workspace, pending: &mut Pending, call: &ToolCall) -> (Stri
                 return Err((p, "that file exists; use edit_file".into()));
             }
             propose(ws, pending, &p, None, content).map_err(|e| (p.clone(), e))?;
-            Ok((p, "new file proposed; the user will review it (not written yet)".into()))
+            let out = with_problems(pending, &p, "new file proposed; the user will review it (not written yet)");
+            Ok((p, out))
         }
         _ => Err((String::new(), "unknown tool; use list_dir, read_file, search, edit_file or create_file".into())),
     })();
     match r {
         Ok((t, out)) => (t, out, true),
         Err((t, e)) => (t, format!("error: {e}"), false),
+    }
+}
+
+/// The tool's answer with what the file's checker found in the proposed text (OMS-I3), so that the model can repair a
+/// broken sheet or JSON file in the same turn instead of leaving it to the person.
+///
+/// Security: checker messages are cleaned and shortened (`checkers.rs`); at most 10 problems go to the model (CWE-400).
+fn with_problems(pending: &Pending, rel: &str, done: &str) -> String {
+    let after = pending.files.get(rel).map_or("", |f| f.after.as_str());
+    match crate::checkers::check_text(rel, after) {
+        Some(p) if !p.is_empty() => format!(
+            "{done}\nBut the file is not valid yet. Fix these problems with edit_file before you finish:\n{}",
+            cap(crate::checkers::as_text(&p, 10), MAX_RESULT_BYTES)
+        ),
+        _ => done.into(),
     }
 }
 
@@ -1000,7 +1021,10 @@ mod tests {
         assert!(!ok);
         let views = p.views();
         assert_eq!(views.len(), 2);
-        assert_eq!(views[0], ChangeView { rel: "src/app.py".into(), created: false, added: 2, removed: 2 });
+        assert_eq!(
+            views[0],
+            ChangeView { rel: "src/app.py".into(), created: false, added: 2, removed: 2, problems: None }
+        );
         assert!(views[1].created);
         p.accept(&w, "src/app.py").unwrap();
         assert_eq!(fs::read_to_string(d.join("src/app.py")).unwrap(), "def plus(a, b):\n    return a + b\n");
@@ -1012,6 +1036,26 @@ mod tests {
         p.accept(&w, "src/new.py").unwrap();
         assert_eq!(fs::read_to_string(d.join("src/new.py")).unwrap(), "x = 1\n");
         let _ = fs::remove_dir_all(d);
+    }
+
+    /// OMS-I3: a step that writes a structured file gets its problems back at once, and the review shows them too.
+    #[test]
+    fn a_broken_structured_file_is_reported_in_the_same_step() {
+        let (ws, dir) = ws();
+        let mut p = Pending::default();
+        let bad = "const A = 5ms + 1GB\n";
+        let (_, out, ok) =
+            run_tool(&ws, &mut p, &call("create_file", serde_json::json!({"path": "r.nxs", "content": bad})));
+        assert!(ok && out.contains("not valid yet") && out.contains("1:"), "{out}");
+        assert_eq!(p.views()[0].problems.as_ref().map(Vec::len), Some(1));
+        let fix = serde_json::json!({"path": "r.nxs", "old_text": "1GB", "new_text": "1s"});
+        let (_, out, ok) = run_tool(&ws, &mut p, &call("edit_file", fix));
+        assert!(ok && !out.contains("not valid"), "{out}");
+        assert_eq!(p.views()[0].problems, Some(vec![]));
+        // A mission's file that comes back goes through the same review list.
+        propose_external(&ws, &mut p, "m.json", None, "{,}".into()).unwrap();
+        assert_eq!(p.views().iter().find(|v| v.rel == "m.json").unwrap().problems.as_ref().map(Vec::len), Some(1));
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

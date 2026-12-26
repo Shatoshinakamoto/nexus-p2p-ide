@@ -21,6 +21,8 @@ artifact that names an item in one app names the same item in the other. The IDE
 | item id `0123…cdef` (16 hex) | `it_0123…cdef` | prefix only; the 16 hex are the shared identity |
 | check id | `ck_` + same hex | |
 | note id / item of kind `note` | `nt_` + same hex, Develop note kind `brainstorm` | |
+| kind `spec` | `plan`, `detail` = the card as text, plus `spec` = `{schema: "ade-spec/v1", body, record}` | Develop ignores `spec`; an IDE that imports gets the card back |
+| linked files | `files` (relative paths) | Develop ignores it |
 | kind `goal`/`plan`/`todo` | same | Develop's `roadmap` has no IDE twin yet |
 | state `queued`/`review`/`done` | same | |
 | state `focus` | `now` | |
@@ -44,16 +46,21 @@ artifact that names an item in one app names the same item in the other. The IDE
 Agent workspace → **Share with NEXUS Develop** → type the Develop project id → **Export** → copy the JSON. On the NEXUS
 side, add the records with the Develop actions (or, once built, its import action).
 
+**Import (since 2026-12-26):** paste an export under **Take in an export** and press **Import** (`import_develop`). Records whose id
+is already on the board are left as they are, so importing twice changes nothing. Approvals and results never come in. An item
+that was done elsewhere comes in for review; an archived spec card stays archived, because it is a record.
+
 ## 5. Dependencies
 None new.
 
 ## 6. Limitations
-One-way and manual for now; no merge of concurrent edits. Develop's `triage`, `blocked` and `cancelled` states and
+Manual, in both directions; no merge of concurrent edits: a record that is already here wins. Develop's `triage`, `blocked` and `cancelled` states and
 priorities have no IDE twin and are not produced.
 
 ## 7. Troubleshooting
 `that value is not allowed`: the project id is not `pj_` + 16 lowercase hex.
 
 ## 8. Test evidence
-Core test `develop_export_maps_and_drops_approvals`; UI smoke check "Develop export shows it_/ck_ ids and no approvals".
+Core test `develop_export_maps_and_drops_approvals`; UI smoke checks "Develop export shows it_/ck_ ids and no approvals"
+and "an export from NEXUS Develop is taken into the board".
 See the changelog entry for the HistoryTest runs.

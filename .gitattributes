@@ -50,3 +50,5 @@ HistoryTest/**/*.gz binary
 /HistoryTest/runs/2026-11-22_200619Z_desktop-node-ext-electron_cc16e75/results/i6d-procs.txt -text
 # CSH-23: signed nexus-share manifest vectors are hashed byte for byte (CID check); keep their exact bytes.
 core/tests/vectors/community-manifest-*.json -text
+# OMS-I1: the sheet reader copied from nexus-engine is compared by SHA-256 (core/nexus-sheet/SOURCE.sha256): same bytes on every OS.
+core/nexus-sheet/** text eol=lf

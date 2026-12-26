@@ -10,6 +10,8 @@
  * SHP-1 (docs/features/agent-path-locks.md): a Path locks panel lists which agent holds which paths of the folder and
  * who waits, with a person-only Force unlock behind two clicks; shown whether or not the board is on.
  * SHP-5 (docs/features/repository-memory.md): a Repository memory panel (RepoMemoryPanel.tsx), also shown either way.
+ * OMS-I3 and OMS-I4 (docs/features/sheets-and-checkers.md): a card can list structured files, which must have no
+ * problems before it can be done, and a "Spec change" card carries a proposal, tasks and decisions (SpecCard.tsx).
  * OPT-IN: off by default; nothing is read or written until the person turns it on here.
  * Trust boundary: titles, bodies and commands may come from a model; React renders them as text only (CWE-79).
  * A check's command is shown in full with its approval state before the person approves it (no hidden argv).
@@ -19,8 +21,10 @@ import { useCallback, useEffect, useState } from "react";
 import { Check, CircleDot, ListTodo, Trash2, X } from "lucide-react";
 import { A2APanel } from "./A2APanel.tsx";
 import { PathLocksPanel } from "./PathLocksPanel.tsx";
+import { ProblemList } from "./ProblemList.tsx";
+import { SpecCard } from "./SpecCard.tsx";
 import { RepoMemoryPanel } from "./RepoMemoryPanel.tsx";
-import { adeAct, adeCheckRun, adeEnabled, adeExportDevelop, adeGet, setAdeEnabled, type AdeBoard, type AdeItem, type AdeKind, type AdeState } from "../ipc.ts";
+import { adeAct, adeCheckRun, adeEnabled, adeExportDevelop, adeGet, adeImportDevelop, filesCheck, setAdeEnabled, type FileProblem, type AdeBoard, type AdeItem, type AdeKind, type AdeState } from "../ipc.ts";
 
 interface Props {
   hasFolder: boolean;
@@ -51,6 +55,10 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
   // I8e: export to NEXUS Develop. The JSON is shown as text for the person to copy; nothing is sent anywhere.
   const [pj, setPj] = useState("");
   const [exported, setExported] = useState("");
+  // OMS-I4: a Develop export pasted by the person.
+  const [incoming, setIncoming] = useState("");
+  // OMS-I3: problems of the files on the cards, by path, as they are on disk. A file that is missing here can't be read.
+  const [problems, setProblems] = useState<Record<string, FileProblem[]>>({});
   // HX-11: the credits ledger (what this work borrowed and under which licence).
   const [cWhat, setCWhat] = useState("");
   const [cLic, setCLic] = useState("");
@@ -58,7 +66,15 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
 
   const load = useCallback(async () => {
     if (!on || !hasFolder) return;
-    try { setBoard(await adeGet()); } catch (e) { onNotice((e as Error).message); }
+    try {
+      const b = await adeGet();
+      setBoard(b);
+      // The shell checks 64 files at a time; done cards need no check.
+      const files = [...new Set(b.items.filter((i) => i.state !== "done").flatMap((i) => i.files ?? []))];
+      const found: Record<string, FileProblem[]> = {};
+      for (let i = 0; i < files.length; i += 64) Object.assign(found, await filesCheck(files.slice(i, i + 64)));
+      setProblems(found);
+    } catch (e) { onNotice((e as Error).message); }
   }, [on, hasFolder, onNotice]);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
@@ -67,13 +83,15 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
     return () => window.removeEventListener("ide-ade-changed", f);
   }, [load]);
 
-  const act = async (action: string, payload: Record<string, unknown>, done?: string) => {
+  const act = async (action: string, payload: Record<string, unknown>, done?: string): Promise<boolean> => {
     try {
       await adeAct(action, payload);
       if (done) onNotice(done);
       await load();
+      return true;
     } catch (e) {
       onNotice((e as Error).message);
+      return false; // the caller keeps what was typed
     }
   };
 
@@ -111,10 +129,10 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
       <form className="flex gap-1" onSubmit={(e) => { e.preventDefault(); if (title.trim()) void act("itemAdd", { kind, title: title.trim() }).then(() => setTitle("")); }}>
         <label htmlFor="ade-kind" className="sr-only">Kind</label>
         <select id="ade-kind" value={kind} onChange={(e) => setKind(e.target.value as AdeKind)} className="rounded border border-ide-line bg-ide-bg px-1 text-ide-bright">
-          <option value="goal">Goal</option><option value="plan">Plan</option><option value="todo">Todo</option>
+          <option value="goal">Goal</option><option value="plan">Plan</option><option value="todo">Todo</option><option value="spec">Spec change</option>
         </select>
         <label htmlFor="ade-title" className="sr-only">Title</label>
-        <input id="ade-title" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} placeholder="Add a goal, plan or todo" className="min-w-0 flex-1 rounded border border-ide-line bg-ide-bg px-2 py-1 text-ide-bright" />
+        <input id="ade-title" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} placeholder="Add a goal, plan, todo or spec change" className="min-w-0 flex-1 rounded border border-ide-line bg-ide-bg px-2 py-1 text-ide-bright" />
         <button type="submit" disabled={!title.trim()} className="rounded bg-ide-accent px-2 text-white disabled:opacity-50">Add</button>
       </form>
 
@@ -132,20 +150,35 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
                   <ListTodo size={13} className="mt-0.5 shrink-0 text-ide-dim" aria-hidden />
                   <div className="min-w-0 flex-1">
                     <div className="break-words text-ide-bright">{it.title}</div>
-                    <div className="text-xs text-ide-dim">{it.kind} · by {it.by}{it.checks.length ? ` · checks: ${it.checks.map((c) => checkById(c)?.last || "not run").join(", ")}` : ""}</div>
+                    <div className="text-xs text-ide-dim">{it.kind === "spec" ? "spec change" : it.kind} · by {it.by}{it.checks.length ? ` · checks: ${it.checks.map((c) => checkById(c)?.last || "not run").join(", ")}` : ""}</div>
                   </div>
                   <button type="button" aria-label={armed === it.id ? `Confirm remove ${it.title}` : `Remove ${it.title}`} title={armed === it.id ? "Press again to remove it" : "Remove"} onClick={() => remove("itemRemove", it.id, it.title)} className={`rounded p-1 hover:bg-ide-hover ${armed === it.id ? "text-[#f48771]" : ""}`}><Trash2 size={12} aria-hidden /></button>
                 </div>
+                {(it.files ?? []).map((f) => (
+                  <div key={f} className="mt-1 flex flex-wrap items-center gap-1 text-xs">
+                    <span className="min-w-0 flex-1 break-all text-ide-dim">{f}</span>
+                    {col.state === "done" ? null : (
+                      <>
+                        {!problems[f] ? <span className="text-[#f48771]">can't be read</span> : problems[f].length === 0 ? <span className="text-[#89d185]">no problems</span> : null}
+                        <button type="button" aria-label={`Take ${f} off ${it.title}`} title="Take this file off the card" onClick={() => void act("itemUnlinkFile", { id: it.id, path: f })} className="rounded p-0.5 hover:bg-ide-hover"><X size={11} aria-hidden /></button>
+                        {problems[f]?.length ? <ProblemList name={f} problems={problems[f]} /> : null}
+                      </>
+                    )}
+                  </div>
+                ))}
+                {it.spec ? <SpecCard id={it.id} title={it.title} spec={it.spec} others={board.items.filter((o) => o.spec && o.id !== it.id)} act={act} /> : null}
                 <div className="mt-1 flex flex-wrap gap-1 text-xs">
                   {col.state !== "focus" && col.state !== "done" && <button type="button" onClick={() => move(it, "focus")} className="rounded border border-ide-line px-1.5 hover:bg-ide-hover">Focus</button>}
                   {col.state !== "queued" && col.state !== "done" && <button type="button" onClick={() => move(it, "queued")} className="rounded border border-ide-line px-1.5 hover:bg-ide-hover">Back to queue</button>}
-                  {col.state !== "done" && <button type="button" onClick={() => move(it, "done")} className="rounded border border-ide-line px-1.5 hover:bg-ide-hover">Done</button>}
+                  {/* A spec change ends with its own buttons, which say how it ended. */}
+                  {col.state !== "done" && !it.spec && <button type="button" onClick={() => move(it, "done")} className="rounded border border-ide-line px-1.5 hover:bg-ide-hover">Done</button>}
                   {board.checks.length > 0 && col.state !== "done" && (
                     <select aria-label={`Link a check to ${it.title}`} value="" onChange={(e) => e.target.value && void act("itemLinkCheck", { id: it.id, check: e.target.value })} className="rounded border border-ide-line bg-ide-bg px-1">
                       <option value="">Link check…</option>
                       {board.checks.filter((c) => !it.checks.includes(c.id)).map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
                     </select>
                   )}
+                  {col.state !== "done" && <LinkFile title={it.title} link={(path) => act("itemLinkFile", { id: it.id, path })} />}
                 </div>
               </div>
             ))}
@@ -239,9 +272,27 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
         </form>
         {exported && <textarea aria-label="Develop export" readOnly rows={6} value={exported} className="rounded border border-ide-line bg-ide-bg p-1 font-mono text-xs" />}
         <p className="text-xs text-ide-dim">Ids keep their 16-hex core, so the same item is the same item in both apps. Check approvals are not exported: approve again where the command runs.</p>
+        <form className="flex flex-col gap-1" onSubmit={(e) => { e.preventDefault(); void adeImportDevelop(incoming).then(([added, here]) => { setIncoming(""); onNotice(`Added ${added} from the export; ${here} were already here`); return load(); }).catch((er: Error) => onNotice(er.message)); }}>
+          <label htmlFor="ade-import" className="text-xs text-ide-dim">Take in an export (paste its JSON). What is already on this board stays as it is.</label>
+          <textarea id="ade-import" rows={3} value={incoming} onChange={(e) => setIncoming(e.target.value)} className="rounded border border-ide-line bg-ide-bg p-1 font-mono text-xs text-ide-bright" />
+          <button type="submit" disabled={!incoming.trim()} className="self-start rounded border border-ide-line px-2 hover:bg-ide-hover disabled:opacity-50">Import</button>
+        </form>
       </section>
 
       <button type="button" onClick={() => { setAdeEnabled(false); setOn(false); }} className="self-start text-xs text-ide-dim underline">Turn off Agent workspace</button>
     </div>
+  );
+}
+
+/** OMS-I3: puts a structured file (sheet, model file, JSON) on a card. The core checks the path and the kind. */
+function LinkFile({ title, link }: { title: string; link: (path: string) => Promise<boolean> }) {
+  const [path, setPath] = useState<string | null>(null);
+  if (path === null) return <button type="button" aria-label={`Link a file to ${title}`} onClick={() => setPath("")} className="rounded border border-ide-line px-1.5 hover:bg-ide-hover">Link file…</button>;
+  return (
+    <form className="flex gap-1" onSubmit={(e) => { e.preventDefault(); if (path.trim()) void link(path.trim()).then((ok) => { if (ok) setPath(null); }); }}>
+      <input aria-label={`File for ${title}`} autoFocus value={path} maxLength={1024} onChange={(e) => setPath(e.target.value)} placeholder="bench/runs.nxs" className="w-40 rounded border border-ide-line bg-ide-bg px-1 font-mono text-ide-bright" />
+      <button type="submit" disabled={!path.trim()} className="rounded border border-ide-line px-1.5 hover:bg-ide-hover disabled:opacity-50">Link</button>
+      <button type="button" onClick={() => setPath(null)} className="rounded border border-ide-line px-1.5 hover:bg-ide-hover">Cancel</button>
+    </form>
   );
 }

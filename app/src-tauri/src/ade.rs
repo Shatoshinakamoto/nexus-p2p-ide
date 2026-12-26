@@ -24,11 +24,12 @@ use crate::{audit, AppState};
 use p2p_ide_core::ade::{self, Actor, AdeStore, Board};
 use p2p_ide_core::ext_detail::{self, Detail};
 use p2p_ide_core::extensions;
+use p2p_ide_core::workspace::Workspace;
 use serde::Serialize;
 use serde_json::Value;
 use tauri::{AppHandle, State};
 
-const ACTIONS: [&str; 13] = [
+const ACTIONS: [&str; 21] = [
     "itemAdd",
     "itemMove",
     "itemLinkCheck",
@@ -42,6 +43,15 @@ const ACTIONS: [&str; 13] = [
     "creditAdd",
     "creditConfirm",
     "creditRemove",
+    // OMS-I3: structured files of an item; OMS-I4: spec-change cards.
+    "itemLinkFile",
+    "itemUnlinkFile",
+    "fileWritten",
+    "specSet",
+    "specTaskAdd",
+    "specTaskSet",
+    "specDecide",
+    "specArchive",
 ];
 
 fn store_and_key(app: &AppHandle, state: &State<AppState>) -> Result<(AdeStore, String), String> {
@@ -50,6 +60,16 @@ fn store_and_key(app: &AppHandle, state: &State<AppState>) -> Result<(AdeStore, 
         guard.as_ref().ok_or_else(|| "open a folder first".to_string())?.key()
     };
     Ok((AdeStore::new(crate::net::data_dir(app)?.join("ade")), key))
+}
+
+/// The open folder, to look at an item's linked files on disk when it is to be closed (OMS-I3).
+fn folder(state: &State<AppState>) -> Result<Workspace, String> {
+    state
+        .workspace
+        .lock()
+        .map_err(|_| "internal error".to_string())?
+        .clone()
+        .ok_or_else(|| "open a folder first".into())
 }
 
 /// The open folder's board, for the assistant's turn.
@@ -83,9 +103,12 @@ pub async fn ade_act(
 ) -> Result<Value, String> {
     let (store, key) = store_and_key(&app, &state)?;
     let word = audit_word(&action);
-    let r = tauri::async_runtime::spawn_blocking(move || store.act(&key, Actor::Person, &action, &payload))
-        .await
-        .map_err(|_| "internal error".to_string())?;
+    let ws = folder(&state)?;
+    let clean = move |f: &str| ade::clean_on_disk(&ws, f);
+    let r =
+        tauri::async_runtime::spawn_blocking(move || store.act_with(&key, Actor::Person, &action, &payload, &clean))
+            .await
+            .map_err(|_| "internal error".to_string())?;
     match r {
         Ok((v, _rev)) => {
             audit("ade_person", word);
@@ -117,13 +140,15 @@ pub async fn ade_apply_reply(
         return Err("that reply is too long".into());
     }
     let (store, key) = store_and_key(&app, &state)?;
+    let ws = folder(&state)?;
+    let clean = move |f: &str| ade::clean_on_disk(&ws, f);
     tauri::async_runtime::spawn_blocking(move || {
         ade::model_blocks(&reply)
             .into_iter()
             .map(|(action, p)| {
                 let word = audit_word(&action);
                 // SECURITY: the actor is fixed here, never taken from the reply or the webview.
-                match store.act(&key, Actor::Model, &action, &p) {
+                match store.act_with(&key, Actor::Model, &action, &p, &clean) {
                     Ok(_) => {
                         audit("ade_model", word);
                         BlockResult { action: word.into(), ok: true, message: String::new() }
@@ -164,6 +189,23 @@ pub async fn ade_export_develop(
     .await
     .map_err(|_| "internal error".to_string())?;
     audit("ade_export", if r.is_ok() { "develop" } else { "refused" });
+    r.map_err(|e| e.message().to_string())
+}
+
+/// Takes a Develop export (`develop-export/v1`) into the open folder's board, by the person's click (roadmap OMS-I4).
+/// Returns how many records were added and how many were already here. The core checks everything and takes all or
+/// nothing; approvals never come in (see `p2p_ide_core::ade::import_develop`).
+#[tauri::command]
+pub async fn ade_import_develop(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    text: String,
+) -> Result<(usize, usize), String> {
+    let (store, key) = store_and_key(&app, &state)?;
+    let r = tauri::async_runtime::spawn_blocking(move || store.import_develop(&key, &text))
+        .await
+        .map_err(|_| "internal error".to_string())?;
+    audit("ade_import", if r.is_ok() { "develop" } else { "refused" });
     r.map_err(|e| e.message().to_string())
 }
 
