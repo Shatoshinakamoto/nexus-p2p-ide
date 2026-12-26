@@ -87,7 +87,8 @@ The person's own `git` (tested with 2.43.0), and `serde`, `serde_json`, `sha2`, 
 
 * **Not wired to Missions.** A mission does not get its own worktree yet; the person makes one and opens it. Agents cannot
   make one themselves.
-* Each window works in one folder. Use a second IDE window to have two agents at work at the same time. Finishing a
+* Each window works in one folder. Use a second IDE window to have two agents at work at the same time: start it with
+  `--new-window` ([single-instance.md](single-instance.md)). Finishing a
   worktree that is open in another window is not detected.
 * The app does not merge. Finishing keeps the branch, so the same agent name needs another branch name next time.
 * Edits hidden with `git update-index --assume-unchanged` or `--skip-worktree` are not in the report. Neither are commits

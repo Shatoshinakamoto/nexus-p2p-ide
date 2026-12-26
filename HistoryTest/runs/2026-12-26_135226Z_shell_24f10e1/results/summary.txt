@@ -1,0 +1,11 @@
+id: 2026-12-26_135226Z_shell_24f10e1
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 1
+duration_s: 19.1
+commit: 24f10e15fa2532567b25fce3aa7e67c0ee94b2d3
+machine: cloud

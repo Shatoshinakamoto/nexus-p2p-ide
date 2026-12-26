@@ -1,0 +1,11 @@
+id: 2026-12-26_135458Z_shell_9e979ad
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 16
+failed: 0
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 20.4
+commit: 9e979ad16055aa5b407652c205e50fc0dbab804a
+machine: cloud

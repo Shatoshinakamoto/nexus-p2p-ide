@@ -23,6 +23,8 @@
 //!   * Remote notes are written as `Actor::Model`: remote text can never approve a check, record a result or mark
 //!     work done (NIST AC-6, OWASP LLM01). Approving a remote write is a separate person click (`a2a_decide`) that
 //!     must quote the approval id and the arguments' SHA-256 the person saw (CWE-345, CWE-352-style confusion).
+//!   * An item that holds a secret is not sent, and secrets in a remote answer are masked before it is noted
+//!     (FQK-13, CWE-201, CWE-532).
 //!   * Tokens come only from `NEXUS_A2A_TOKEN_*` environment variables in the core; this file never sees, stores
 //!     or returns them (CWE-522, CWE-532).
 //!   * Audit lines carry fixed words only, never agent names, task text or ids (NIST AU-3, CWE-117, CWE-532).
@@ -33,7 +35,7 @@
 use crate::{audit, AppState};
 use p2p_ide_core::a2a::{self, Agent, Net};
 use p2p_ide_core::ade::{Actor, AdeStore, MAX_BODY};
-use p2p_ide_core::nexus;
+use p2p_ide_core::{nexus, secret_redactor};
 use serde_json::{json, Value};
 use std::path::PathBuf;
 use tauri::{AppHandle, State};
@@ -84,7 +86,9 @@ fn note(store: &AdeStore, key: &str, agent: &str, task: &Value) -> Value {
         .filter(|c| c.is_ascii_alphanumeric() || *c == '_')
         .take(40)
         .collect();
-    let mut body: String = view["text"].as_str().unwrap_or("").to_string();
+    // SECURITY (FQK-13, CWE-532): the board refuses text with a secret. A remote answer is masked instead, so the
+    // person still gets the answer and the secret is not stored.
+    let mut body: String = secret_redactor::redact(view["text"].as_str().unwrap_or("")).text;
     if body.len() > MAX_BODY {
         let mut cut = MAX_BODY - 16;
         while !body.is_char_boundary(cut) {

@@ -87,6 +87,7 @@ could not be undone.
 | Capturing changes the person's staging area | Private temporary index in the app data folder, deleted after use | CWE-367 |
 | Repository settings that run programs | `scm::Repo::open` refuses risky `.git/config`; hooks, fsmonitor, protocols, auto-gc off; no ext diff / textconv | CWE-829, CWE-78 |
 | Injected label or branch text | Sent on stdin, cleaned to one line, capped at 200 chars | CWE-88, CWE-117 |
+| A password typed into a label | Known secret shapes are masked before the label is written into git | CWE-312 |
 | Bad or traversal ids from the webview | `id_ok` allow-list | CWE-20 |
 | Git reporting hostile paths during restore | `Workspace::check_rel` then removal through the cap-std root handle; links removed, never followed | CWE-22, CWE-59 |
 | Huge untracked trees | 20,000 files, 50 MiB per file, 512 MiB total checked before hashing | CWE-400 |
