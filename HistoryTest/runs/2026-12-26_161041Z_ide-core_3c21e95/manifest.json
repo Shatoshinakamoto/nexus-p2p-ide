@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b310facf60ff8ff6ecbe9b013f79fd253972d967fe31c8060811816331c4cffd",
+   "size": 1659
+  },
+  "command.txt": {
+   "sha256": "543e0863575f093ac47af503d882e584bc1b5f21c613603f6c01aa8907376ecb",
+   "size": 89
+  },
+  "environment.md": {
+   "sha256": "dbb6613bb7dfa1624916765a516380b83fa16f7164a136b24f8f22cbddd7509d",
+   "size": 129
+  },
+  "logs/ide-core-3c21e95.txt": {
+   "sha256": "695ad8b870d753397c9c778522543e7c8bbd64c73bd318a099384b3f79a97c4c",
+   "size": 50741
+  },
+  "results/summary.txt": {
+   "sha256": "2d203ac1de11cf184ae2eb1c4c1e34b9d4c85d7de71f94da89abae63a6d24244",
+   "size": 332
+  }
+ },
+ "previous": {
+  "manifest_sha256": "4b2afaf53c6e9fb15ebf9ab58422a3103e6e5710b72104f4dc8e12b812bc2b04",
+  "run_id": "2026-12-26_151404Z_core_6d81d5c"
+ },
+ "run": {
+  "area": "ide-core",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T16:26:55Z",
+  "commit": "3c21e9517f86491dbbeb4a7e5298ff35053616c4",
+  "count_unit": "",
+  "date_utc": "2026-12-26T16:10:41Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 1,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_161041Z_ide-core_3c21e95",
+  "kind": "other",
+  "machine": "pc",
+  "passed": 532,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "PC test pass",
+  "shortened_logs": [],
+  "skipped": 3,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "IDE core tests on Windows",
+  "verdict": "partial",
+  "verdict_reason": "The failure (container.rs:529) needs a colon in a file name, which Windows does not allow."
+ },
+ "schema": 1
+}

@@ -1,0 +1,11 @@
+id: 2026-12-26_161041Z_ide-core_3c21e95
+verdict: partial
+verdict_reason: The failure (container.rs:529) needs a colon in a file name, which Windows does not allow.
+passed: 532
+failed: 1
+skipped: 3
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 3c21e9517f86491dbbeb4a7e5298ff35053616c4
+machine: pc
