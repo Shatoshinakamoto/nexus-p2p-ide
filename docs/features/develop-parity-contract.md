@@ -24,6 +24,8 @@ artifact that names an item in one app names the same item in the other. The IDE
 | item id `0123…cdef` (16 hex) | `it_0123…cdef` | prefix only; the 16 hex are the shared identity |
 | check id | `ck_` + same hex | |
 | note id / item of kind `note` | `nt_` + same hex, Develop note kind `brainstorm` | |
+| kind `spec` | `plan`, `detail` = the card as text, plus `spec` = `{schema: "ade-spec/v1", body, record}` | an IDE that imports gets the card back; a decision by the person there arrives as `imported`; a card over 63 KiB goes as text only; an edit of `detail` in Develop does not change the card |
+| linked files | `files` (relative paths) | an import refuses a path outside the folder or of a private file |
 | kind `goal`/`plan`/`todo` | same | v2: Develop's `roadmap` shows here as `plan` and goes back as `roadmap` |
 | state `queued`/`review`/`done` | same | an imported `done` waits here as `review`; untouched it goes back as `done` |
 | state `queued`, card says "in NEXUS: ..." | `triage`, `blocked`, `cancelled` | v2: kept; moving the card here ends it |
@@ -68,5 +70,5 @@ deletions and none of the held fields. This board shows held fields only by name
 [project-handoff.md](project-handoff.md#7-troubleshooting).
 
 ## 8. Test evidence
-Core tests `develop_export_maps_and_drops_approvals` and `develop_exchange_tests.rs`; UI smoke check "Develop export shows
+Core tests `develop_export_maps_and_drops_approvals` and `develop_exchange_tests.rs` (cards and files: `spec_cards_and_files_travel`); UI smoke check "Develop export shows
 it_/ck_ ids and no approvals". See the changelog entries for the HistoryTest runs.

@@ -54,6 +54,7 @@ mod rewind;
 mod run;
 mod scm;
 mod settings_io;
+mod sheets;
 mod uacl_jarvis;
 mod worktrees;
 
@@ -542,6 +543,11 @@ fn main() {
             ade::ade_apply_reply,
             ade::ext_detail,
             ade::ade_export_develop,
+            sheets::sheet_book,
+            sheets::sheet_edit,
+            sheets::page_preview,
+            sheets::file_check,
+            sheets::files_check,
             exchange::ade_handoff_preview,
             exchange::ade_handoff_write,
             exchange::ade_import_open,

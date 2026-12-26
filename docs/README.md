@@ -37,6 +37,10 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [commands/p2p-ide.md](commands/p2p-ide.md) | The IDE's own command line: `--version`, `--new-window` |
 | [commands/single-instance-e2e.md](commands/single-instance-e2e.md) | `scripts/single_instance_e2e.py`: second starts, kills and options with the real program on Linux |
 | [features/a2a-dispatch.md](features/a2a-dispatch.md) | A2A-3: send an Agent workspace item to an allow-listed, signature-pinned A2A 1.0 agent (opt-in, off in Offline Mode); threat model and controls |
+| [features/sheets-and-checkers.md](features/sheets-and-checkers.md) | OMS-I1 to I3: `.nxs` sheets in the editor (colours, problems, values, grid), page previews with numbers from sheets, and file checkers for the assistant and the board |
+| [files/nxs-book-json.md](files/nxs-book-json.md) | `nxs-book-v1`: a calculated sheet as JSON, the grid edits, and the recorded answers of the window test |
+| [commands/sync-nexus-sheet.md](commands/sync-nexus-sheet.md) | `scripts/sync_nexus_sheet.py`: copies the sheet reader from nexus-engine, or compares the two |
+| [roadmap/OMASHEET-CONCEPTS.md](roadmap/OMASHEET-CONCEPTS.md) | OMS ids: this repository's rows of the omasheet concepts plan; built 2026-12-26 |
 | [features/ade-board.md](features/ade-board.md) | HX-1/HX-5: the agent-workspace board and the Open VSX extension detail record; threat model and controls |
 | [features/mcp-nx-tools.md](features/mcp-nx-tools.md) | HX-17: read-only list of the MCP tools NEXUS Proxy's MCP-NX layer knows; threat model and controls |
 | [features/community-panel.md](features/community-panel.md) | CSH-23: Community hub view: search, signed item view, hash-checked text installs into the workspace, and publishing from it with a redaction review |
