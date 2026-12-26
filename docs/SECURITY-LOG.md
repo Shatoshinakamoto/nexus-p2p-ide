@@ -15,7 +15,7 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
   pinned by SHA-256 (NIST SI-7, SR-4)
 - **Dependencies:** num-bigint 0.4.8, num-rational 0.4.2, num-traits 0.2.19, num-integer 0.1.47 are new. `cargo audit` 0.23.0 on 2026-12-26: no
   vulnerability in either lock file; the shell keeps the six warnings about other packages (chrono, glib, proc-macro-error, zbus_names, zvariant, zvariant_derive) that it had before
-- **Verification:** `@RUN@`
+- **Verification:** `HistoryTest/runs/2026-12-26_151429Z_ide-app_5e1be66`
 
 ## 2026-12-26 — Protections that existed only as code now work in the window
 - **Type:** hardening, with patches

@@ -343,3 +343,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_132042Z_ide-app_644e31b,2026-12-26T13:20:42Z,ide-app,644e31b,,cloud container,pass,32,0,0,"Finished protections connected to the window, and smaller faults: core, shell and webview jobs"
 2026-12-26_142437Z_ide-app_b11f188,2026-12-26T14:24:37Z,ide-app,b11f188,,cloud container,pass,42,0,0,Webview and supply chain jobs after the label change and the new pictures
 2026-12-26_142640Z_site_b11f188,2026-12-26T14:26:40Z,site,b11f188,,cloud container,pass,60,0,0,"Public site after the changes of 26 December: tools, pages, step pictures and a browser check of every page"
+2026-12-26_151429Z_ide-app_5e1be66,2026-12-26T15:14:29Z,ide-app,5e1be66,,cloud container,pass,1028,0,8,"OMS-I1..I4: sheets, file checkers and specification cards"
