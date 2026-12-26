@@ -17,6 +17,12 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 ### Added
 - The [user guide](user-guide.md) names sheets, the grid, the preview, file checks and spec changes.
 
+## 2026-12-26 - The check list is named among the files that steer later runs
+
+### Fixed
+- When a push or a collect would change `.p2p/checks.json`, the question before it names that file too (the gateway
+  guards it like `AGENTS.md`; IDE and VS Code extension).
+
 ## 2026-12-26 - Community view shows who taught an adapter (DST-11)
 
 ### Added

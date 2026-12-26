@@ -368,7 +368,7 @@ pub fn gateway_run(
     if sent.asks_flow {
         // SECURITY: a run may be the assistant's idea, so it never answers that question itself (OWASP LLM06).
         return Err(NetError::BadRequest(
-            "this folder changes files that steer the project's later runs (P2P-AI.md, AGENTS.md or .p2p-ai/); send the \
+            "this folder changes files that steer the project's later runs (P2P-AI.md, AGENTS.md, .p2p-ai/ or .p2p/checks.json); send the \
              folder in the Missions view first and answer the question there",
         ));
     }

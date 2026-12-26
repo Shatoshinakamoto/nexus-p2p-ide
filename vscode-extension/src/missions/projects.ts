@@ -22,7 +22,7 @@
  *  - Caps: 2000 files, 5 MiB per file, 100 MiB per push; 50 files per pull (CWE-400, CWE-770).
  *  - A file that only the project has is removed there only when the person named it, and only when it is really gone
  *    here, not merely missing from the scan (CWE-451, CWE-636).
- *  - Files that steer the project's later runs (P2P-AI.md, AGENTS.md, .p2p-ai/) change only with the person's yes; the
+ *  - Files that steer the project's later runs (P2P-AI.md, AGENTS.md, .p2p-ai/, .p2p/checks.json) change only with the person's yes; the
  *    gateway asks for it and checks the owner on its own (CWE-862, OWASP LLM06).
  *  - Each file is re-read and re-hashed just before upload; commits carry `base_version` (CWE-362, CWE-367).
  *  - Downloads must match the listed SHA-256 (NIST SI-7, CWE-345) and be UTF-8 text; pulled files only become
@@ -249,7 +249,7 @@ const fileReason = (e: unknown): string => (e instanceof NetError && (e.kind ===
 /** Whether a project file decides by its name what later runs do (the gateway's list; same as the IDE's `steers_runs`). */
 export function steersRuns(rel: string): boolean {
   const l = rel.toLowerCase();
-  return l === "p2p-ai.md" || l === "agents.md" || l.startsWith(".p2p-ai/");
+  return l === "p2p-ai.md" || l === "agents.md" || l.startsWith(".p2p-ai/") || l === ".p2p/checks.json";
 }
 
 /** Whether the gateway refused because steering files would change and the person has not agreed yet. */

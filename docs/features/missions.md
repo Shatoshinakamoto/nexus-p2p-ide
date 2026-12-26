@@ -70,7 +70,7 @@ sequenceDiagram
   hashed again just before upload, so a file changed meanwhile is skipped ("changed while sending; push again").
   Quarantined uploads (malware scan) are waited on for up to 60 seconds. Then the copy to a node is requested; when the
   gateway has that off, the report says the copy is "off".
-* **Files that steer later runs:** `P2P-AI.md`, `AGENTS.md`, everything under `.p2p-ai/` and files that a flow names tell the
+* **Files that steer later runs:** `P2P-AI.md`, `AGENTS.md`, everything under `.p2p-ai/`, the check list `.p2p/checks.json` and files that a flow names tell the
   project's later missions and flows what to do. A gateway that knows this rule refuses such a change
   (`flow_change_needs_confirmation`); the view then says so and names the files it knows by name. Only after **Change them**
   (or **Collect them too**, for a mission's own changes) is the request repeated with `confirm_flow_change: true`. The field is
