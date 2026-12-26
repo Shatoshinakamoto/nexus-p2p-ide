@@ -42,7 +42,7 @@ the core gives to the window: [files/nxs-book-json.md](../files/nxs-book-json.md
 | Text typed in the grid becomes a formula or a second line | the core refuses it; formulas are written in the file itself | CWE-94, CWE-116 |
 | Markup in a sheet, message or page runs in the window | everything is React text; the preview makes no HTML and links can't be followed | CWE-79, CWE-601, ASVS V5.3 |
 | A page reads a private file or one outside the folder | sheets are read only from the page's folder and below, through the guarded workspace | CWE-22, CWE-59, CWE-200 |
-| A huge or hostile file stops the program | 4 MiB per file, 50 problems, the reader's own limits, 200 grid rows and 2,000 page blocks at a time, one check at a time | CWE-400, CWE-674 |
+| A huge or hostile file stops the program | 4 MiB per file, 50 problems (also for an open sheet), the reader's own limits, 200 grid rows and 2,000 page blocks at a time, one check at a time | CWE-400, CWE-674 |
 | A late answer changes newer text | an answer for older text is dropped, and an edit is refused while the sheet is read again | CWE-362 |
 | A model closes a card over a broken file | the file on disk is checked by the core when a card is to be done; only the person takes a file off | NIST SA-11, CWE-862 |
 | The copied reader is changed quietly | SHA-256 of every copied file, compared by a test | NIST SI-7, SR-4 |
@@ -72,18 +72,21 @@ nexus-engine). serde_json was there already. CVE check: `cargo audit` on both lo
 - The preview knows headings, paragraphs, lists, quotes, code, tables, rules, bold, italic, code and links. Images, HTML and
   footnotes stay as they are written.
 - Columns and constants are changed in the text, not in the grid.
-- A file that was deleted no longer holds its card open: there is nothing left to be wrong. The person still decides.
+- A file that was deleted no longer holds its card open: there is nothing left to be wrong. The card says so, and the person
+  still decides.
+- Of an open sheet only the first 50 problems are marked. Correct some to see the next ones.
 - The hint in the quick-fix menu is advice only; choosing it does nothing.
 
 ## 7. Troubleshooting
 | Message | Meaning |
 |---|---|
-| `not checked: ...` on line 1 | The checker did not run, for example because the file is over 4 MiB |
+| `not checked: ...` on line 1 | The checker did not run, for example because the file is over 4 MiB. Files without a checker never get this mark |
 | "The sheet is being read again. Try once more." | You edited the grid within a moment of typing in the text |
 | "write formulas in the file itself, not in a cell of the grid" | Cell text can't start a formula |
+| "can't be read" on a card | The file is there but is no text, is private or has no checker. The card can't be done until this is solved or the file is taken off |
 | "a file of this item has problems or could not be read" | Open the file on the card, fix what is marked, save it |
 
 ## 8. Test evidence
 Core tests `sheets`, `checkers`, `ade`, `agent`; `core/tests/{nexus_sheet_copy,sheet_fixture}.rs`; unit tests
 `app/tests/{sheetText,markdown}.test.ts`; window checks "OMS-I1" to "OMS-I4" in `app/tests/ui-smoke.mjs`, which play back
-answers recorded from the core. Run: `HistoryTest/runs/2026-12-26_151429Z_ide-app_5e1be66`.
+answers recorded from the core. Runs: `HistoryTest/runs/2026-12-26_151429Z_ide-app_5e1be66`, `HistoryTest/runs/2026-12-26_201705Z_sheets_a0d53d4`.

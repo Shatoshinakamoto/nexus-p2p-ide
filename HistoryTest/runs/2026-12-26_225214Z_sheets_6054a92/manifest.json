@@ -1,0 +1,70 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b33d946d88585cebbc8d17aed11357ce5d8c143eab04cf7486fff0247981a9c8",
+   "size": 1757
+  },
+  "command.txt": {
+   "sha256": "ec412073d0328bdca6e527843bf12a838e137539892041eb927971fb1894999c",
+   "size": 41
+  },
+  "environment.md": {
+   "sha256": "ecb7751767e1e208d622b277d195815e9b3340f59bf41bb616b0bc3842fd81a7",
+   "size": 125
+  },
+  "logs/ide-core.log": {
+   "sha256": "723d7e1000e575fe83c54eaa7019bcaffa8def1dc4c766efd09c0065feba94be",
+   "size": 56788
+  },
+  "logs/ide-smoke.log": {
+   "sha256": "e0694e423aec748a9c8eb1d2be35fabd037d0ed3d6ffc4edc672909772991dce",
+   "size": 35752
+  },
+  "results/summary.txt": {
+   "sha256": "ade0e720846033e6995327c3490d4886cb5dfe157d781668fabc08c528947956",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1cee27fe4392a566f8fdbbf45cba2a4c7eaf5a5af0eb8835ffc5db165af0f285",
+  "run_id": "2026-12-26_222426Z_app_48b0660"
+ },
+ "run": {
+  "area": "sheets",
+  "branch_or_pr": "76",
+  "collected_utc": "2026-12-26T22:52:14Z",
+  "commit": "6054a92ac9debe42bab06f0b24e0da2b8949a05d",
+  "count_unit": "",
+  "date_utc": "2026-12-26T22:52:14Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_225214Z_sheets_6054a92",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 1133,
+  "record": "imported",
+  "redactions": {
+   "logs/ide-core.log": {
+    "secret": 38
+   },
+   "logs/ide-smoke.log": {
+    "keylike": 1,
+    "secret": 3
+   }
+  },
+  "requested_by": "Finish the spreadsheet feature rows",
+  "shortened_logs": [],
+  "skipped": 8,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "PR 76 with main through 79: the workflow's commands",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

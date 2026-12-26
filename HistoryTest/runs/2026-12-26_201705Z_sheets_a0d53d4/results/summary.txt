@@ -1,0 +1,11 @@
+id: 2026-12-26_201705Z_sheets_a0d53d4
+verdict: pass
+verdict_reason: not recorded
+passed: 1107
+failed: 0
+skipped: 8
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: a0d53d4204b58d9e57b3626ca08044cd84f8f7c0
+machine: cloud

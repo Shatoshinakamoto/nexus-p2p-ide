@@ -20,9 +20,14 @@ use serde_json::Value;
 use std::collections::HashMap;
 
 /// Everything in the sheets of `text`: constants, columns, rows with written and calculated cells, what each formula
-/// reads, and all problems.
+/// reads, and the first [`MAX_PROBLEMS`] problems.
 pub fn book(text: &str) -> Value {
-    inspect::book_json(text)
+    let mut b = inspect::book_json(text);
+    // SECURITY: every problem becomes a mark in the window, and a sheet can have 100,000 bad rows (CWE-400).
+    if let Some(d) = b["diagnostics"].as_array_mut() {
+        d.truncate(MAX_PROBLEMS);
+    }
+    b
 }
 
 /// One change made in the grid. Rows count from 0.
@@ -83,8 +88,10 @@ pub struct PageProblem {
 /// through the workspace with the deny list, so a page can't show a key file or leave the folder.
 pub fn page(ws: &Workspace, rel: &str, text: &str, open: &HashMap<String, String>, today: &str) -> Page {
     let folder = rel.rsplit_once('/').map_or("", |(d, _)| d);
+    // A page names its sheets from its own folder; everything outside the reader needs the path from the open folder.
+    let from_top = |file: &str| if folder.is_empty() { file.to_string() } else { format!("{folder}/{file}") };
     let mut load = |file: &str| {
-        let path = if folder.is_empty() { file.to_string() } else { format!("{folder}/{file}") };
+        let path = from_top(file);
         if denied(&path) {
             return Err("that name is kept private".into());
         }
@@ -101,7 +108,8 @@ pub fn page(ws: &Workspace, rel: &str, text: &str, open: &HashMap<String, String
                 .into_iter()
                 .take(MAX_PROBLEMS)
                 .map(|(file, d)| PageProblem {
-                    file,
+                    // The person opens the file with a click, so a sheet needs its full path, or another file opens.
+                    file: if file == rel { file } else { from_top(&file) },
                     problem: Problem { line: d.line, column: d.col, message: d.msg, help: d.help },
                 })
                 .collect(),
@@ -173,7 +181,29 @@ mod tests {
         assert!(page(&ws, "docs/a.md", md, &open, "2026-12-26").text.unwrap().contains("12 s"));
         let p = page(&ws, "docs/a.md", "x {{ Nope }}\n", &open, "2026-12-26");
         assert_eq!((p.text, p.problems[0].problem.line), (None, 1));
+        drop(ws); // Windows does not remove a folder that is still open.
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    /// A problem in a sheet beside a page in a subfolder names that sheet, not one of the same name at the top.
+    #[test]
+    fn a_problem_names_the_file_from_the_open_folder() {
+        let bad = "sheet Runs\n\n| T |\n| - |\n| 1 zz |\n";
+        let (ws, dir) = folder("places", &[("bad.nxs", RUNS), ("sub/bad.nxs", bad)]);
+        let md = "<!-- nxs: bad.nxs -->\n{{ Runs.T.sum() }}\n";
+        let p = page(&ws, "sub/a.md", md, &HashMap::new(), "2026-12-26");
+        assert!(p.problems.iter().any(|x| x.file == "sub/bad.nxs"), "{p:?}");
+        assert!(p.problems.iter().all(|x| x.file != "bad.nxs"), "{p:?}");
+        drop(ws); // Windows does not remove a folder that is still open.
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    /// CWE-400: the window makes one mark for each problem.
+    #[test]
+    fn an_open_sheet_lists_at_most_fifty_problems() {
+        let text = format!("sheet Runs\n\nT : Number s\n\n| T |\n| - |\n{}", "| x y |\n".repeat(300));
+        assert_eq!(book(&text)["diagnostics"].as_array().unwrap().len(), MAX_PROBLEMS);
+        assert_eq!(book(&text)["sheets"][0]["rows"].as_array().unwrap().len(), 300);
     }
 
     /// CWE-22, CWE-59, CWE-200: a page can't pull in a file outside its folder or a secret one.
@@ -184,6 +214,7 @@ mod tests {
             let p = page(&ws, "docs/a.md", &format!("<!-- nxs: {file} -->\n"), &HashMap::new(), "2026-12-26");
             assert!(p.text.is_none() && !p.problems.is_empty(), "{file}");
         }
+        drop(ws); // Windows does not remove a folder that is still open.
         std::fs::remove_dir_all(dir).unwrap();
     }
 
