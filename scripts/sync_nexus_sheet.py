@@ -9,8 +9,9 @@ local edit is noticed without a checkout of the engine. Manual: docs/commands/sy
 Usage:
     python3 -I scripts/sync_nexus_sheet.py --engine ../nexus-engine           # copy
     python3 -I scripts/sync_nexus_sheet.py --engine ../nexus-engine --check   # compare only
+    python3 -I scripts/sync_nexus_sheet.py --engine ../nexus-engine --remove  # copy, and remove files the engine dropped
 
-Exit codes: 0 done or equal, 1 different (``--check``), 2 wrong options or folder.
+Exit codes: 0 done or equal, 1 different (``--check``), 2 wrong options or folder, or files would have to be removed.
 
 Security: reads only regular files of a fixed list below the folder the person names, refuses links (CWE-59), and
 writes only inside core/nexus-sheet (CWE-22). It starts no program and uses no network. Review the diff before a commit:
@@ -54,6 +55,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("--engine", type=Path, required=True, help="folder of a nexus-engine checkout")
     ap.add_argument("--check", action="store_true", help="compare only, change nothing")
+    ap.add_argument("--remove", action="store_true", help="also remove files that the engine no longer has")
     a = ap.parse_args(argv)
     crate = a.engine / "crates" / "nexus-sheet"
     try:
@@ -66,6 +68,13 @@ def main(argv: list[str] | None = None) -> int:
         print("error: no crates/nexus-sheet in that folder", file=sys.stderr)
         return 2
     changed = sorted(n for n in want.keys() | have.keys() if want.get(n) != have.get(n))
+    # An older engine checkout lacks newer files. Copying from it must not quietly take them out of the IDE, so the
+    # program stops before the first write unless the person says that they are meant to go.
+    gone = sorted(have.keys() - want.keys())
+    if gone and not (a.check or a.remove):
+        print(f"error: that engine checkout does not have {', '.join(gone)}; nothing was changed. Is it older than the "
+              "copy? Use --remove only when the engine dropped these files", file=sys.stderr)
+        return 2
     for n in changed:
         print(("differs: " if a.check else "updated: ") + n)
     if a.check:
