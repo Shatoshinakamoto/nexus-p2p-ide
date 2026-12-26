@@ -98,6 +98,9 @@ could not be undone.
 | A file name with line breaks forges a field of the record | Names are stored as one line of JSON | CWE-117 |
 | Temp file planting | Random 64-bit name from the OS CSPRNG | CWE-377 |
 
+Checkpoints that NEXUS took (`refs/nexus/checkpoints/`, the same record) are untrusted text like the IDE's own: ids and object names are
+checked, a restore goes through the same steps, and the IDE never writes or removes one.
+
 Checkpoint refs are local: `git push` does not send `refs/p2p-ide/*` unless pushed by name.
 
 ## 4. How to use it

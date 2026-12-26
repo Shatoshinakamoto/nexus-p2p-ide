@@ -12,6 +12,8 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
   ([ade-board](features/ade-board.md)).
 
 ### Added
+- **Checkpoints of NEXUS** (Desktop and `nexus checkpoint`) of the same repository are listed, compared and restored in Source Control,
+  marked "from NEXUS". The IDE never removes one ([turn-checkpoints](features/turn-checkpoints.md)).
 - **Missions:** when the project's files come back for review, agents in the repository's other worktrees see which files are about to
   change, and with automatic checkpoints on, the state before is kept first ([overlap-reports](features/overlap-reports.md),
   [turn-checkpoints](features/turn-checkpoints.md)).

@@ -554,7 +554,7 @@ export const chatFork = (chatId: string, index: number, agent: string, excerpt: 
 // ---- Turn checkpoints (SHP-2): src-tauri/src/checkpoints.rs, docs/features/turn-checkpoints.md
 
 /** One checkpoint of the whole working tree, kept as a hidden Git ref. */
-export interface Checkpoint { id: string; commit: string; head: string; branch: string; label: string; created_ms: number; skipped: Names; included: Names; skip_recorded: boolean }
+export interface Checkpoint { id: string; commit: string; head: string; branch: string; label: string; created_ms: number; skipped: Names; included: Names; skip_recorded: boolean; by?: "ide" | "nexus" }
 /** A capped list of file names (untrusted text) and how many there really are. */
 export interface Names { names: string[]; total: number }
 /** What a restore did: the checkpoint of the state before it, and the files it left as they are. */
