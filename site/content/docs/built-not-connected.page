@@ -20,7 +20,7 @@ automatic step of the editor uses it yet.
 
 ## Why this page exists
 
-The editor has a part without a window, called the **Rust core**. It is made of about eighty files, called **modules**.
+The editor has a part without a window, called the **Rust core**. It is made of about ninety files, called **modules**.
 New pieces are written and tested there first. Joining them to the window is a separate step, and for the pieces below
 that step has not been done.
 
@@ -92,7 +92,9 @@ cargo test --lib file_index::
 
 :::honest Limits of this list
 - It is true for the code on the day this page was checked. A later version may join a piece to the app.
-- It lists whole modules only. A module that is in use can still have single functions that nobody calls.
+- It lists whole modules only. A module that is in use can still have single functions that nobody calls. The reader for
+  [sheets](sheets-and-checkers.html) is one example. It is copied from NEXUS Engine, and the editor does not use the part that
+  reads settings such as `10GiB`, [`quantity.rs`](repo:core/nexus-sheet/src/quantity.rs).
 - It does not list commands that the app knows but that have no button. One example is a list of permissions. Giving a
   permission there needs your yes in a dialog of your system, but no view shows the list, and nothing obeys it yet.
 - Tests that pass do not show that a piece is ready for daily use.
