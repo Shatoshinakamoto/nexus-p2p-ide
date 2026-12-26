@@ -24,8 +24,8 @@ flowchart LR
 - **`capture_tree(ws, mission_id, label, now)`** — a bounded whole-workspace scan, for a mission that may
   touch files outside its declared plan.
 - **`restore(ws, &snap) -> RestoreReport`** — for each snapshotted file: identical now → `unchanged`;
-  different → written back to the snapshot content against the **current** on-disk version (rollback
-  intent) → `restored`; present in snapshot but gone now → `recreated`; a race during the restore →
+  still as the mission left it (see `seal`) → the snapshot content is written back → `restored`; changed after the
+  mission → left alone → `conflicts`; present in snapshot but gone now → `recreated`; a race during the restore →
   `conflicts` (left as-is, **not** overwritten).
 - **`created_files` / `restore_with_created`** — lists files that exist now but weren't in the snapshot
   (mission-created). Core has no delete API, so these are **reported** (`created_since`) for the person to

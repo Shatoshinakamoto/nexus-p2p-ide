@@ -54,17 +54,24 @@ TOKEN, UPPER = rb"[A-Za-z0-9_-]", rb"[A-Z0-9]"
 PREFIXES = [
     (rb"ghp_|gho_|ghu_|ghs_|ghr_|github_pat_|sk-ant-|sk-|dop_v1_", TOKEN, 20),
     (rb"xoxb-|xoxp-|xoxa-|xoxr-|xoxs-", TOKEN, 10),
-    (rb"glpat-", TOKEN, 18), (rb"AIza", TOKEN, 30), (rb"Bearer ", TOKEN, 16), (rb"AKIA|ASIA", UPPER, 16),
+    (rb"glpat-", TOKEN, 18), (rb"AIza", TOKEN, 30), (rb"Bearer ", rb"[A-Za-z0-9_.+/~=-]", 16),
+    (rb"AKIA|ASIA", UPPER, 16),
 ]
 # SECURITY: the part after the beginning is only looked at, for a fixed length, so the search time grows in step with
 # the text (CWE-1333).
 KEYS = [re.compile(rb"(?:%s)(?=%s{%d})" % row) for row in PREFIXES]
-# "password = value", "token: value" and similar, with a value of at least 8 bytes.
-ASSIGNED = re.compile(
-    rb"(?<![A-Za-z0-9_])(?:api_key|apikey|api-key|secret|client_secret|access_token|refresh_token|token|password|passwd"
-    rb"|authorization)(?![A-Za-z0-9_])[ \t]*[=:][ \t]*[\"']?([^ \t\n\r\"',;]{8,})",
-    re.IGNORECASE,
-)
+# Names that say "a secret follows". The rules of core/src/secret_redactor.rs, under the same names.
+SECRET_WORDS = set("password passwd passphrase passcode pwd pass secret token apikey credential credentials".split())
+SECRET_WORDS.add("authorization")
+KEY_WORDS = set("api access secret private auth encryption signing account master service client license".split())
+TRAILING_WORDS = set("base prod production dev development staging test old new value string".split())
+# Values that are code or a placeholder, not a secret.
+NOT_SECRET = set("none null nil undefined true false string str string? bool boolean number int any option<string> &str "
+                 "required optional removed redacted hidden placeholder".split())
+LOOKUPS = ("os.environ", "os.getenv(", "process.env.", "env::var(", "std::env::", "env.")
+NAME = re.compile(rb"[A-Za-z0-9_.-]+")
+LONG_VALUE = 8
+MAX_SPAN = 8192
 JWT = re.compile(rb"(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_.-]*")
 
 
@@ -112,6 +119,110 @@ def title_of(name: str, text: str) -> str:
     return name[:-3]
 
 
+def name_words(name: str) -> list:
+    """The words of a name in small letters: cut at "_", "-", "." and before a capital letter that follows a small one.
+
+    Numbers at the end of a word are dropped, so api-key-2 gives "api" and "key".
+    """
+    parts = re.split(r"[_.-]|(?<=[a-z])(?=[A-Z])", name)
+    return [w for w in (part.lower().rstrip("0123456789") for part in parts) if w]
+
+
+def is_secret_name(name: str) -> bool:
+    """True when a name such as DB_PASSWORD, secretAccessKey or api-key-2 says that its value is a secret.
+
+    The word must stand at the end, so max_tokens and password_hint are left alone.
+    """
+    words = name_words(name)
+    while len(words) > 1 and words[-1] in TRAILING_WORDS:
+        words.pop()
+    if not words:
+        return False
+    return words[-1] in SECRET_WORDS or (words[-1] == "key" and len(words) > 1 and words[-2] in KEY_WORDS)
+
+
+def is_not_a_secret(value: str) -> bool:
+    """True for a value that is code or a placeholder: an empty word, a type, a variable, or a mask such as ****."""
+    low = value.lower()
+    return (
+        low.rstrip(")}]|") in NOT_SECRET
+        or value.startswith("[REDACTED:")
+        or not value.strip("*")
+        or re.fullmatch(r"\$\{[A-Za-z0-9_]+\}|\$[A-Z0-9_]+", value) is not None
+        or low.startswith(LOOKUPS)
+    )
+
+
+def assigned_values(data: bytes) -> list:
+    """The places of values that follow a secret name: DB_PASSWORD=x, "password": "x", api_key: x, --token x.
+
+    A value of 8 bytes or more always counts. A shorter one counts when it is quoted, follows "=" directly, or has a
+    digit, so that sentences and type names stay out.
+    Security: one pass over the names, and a value is read for at most 8,192 bytes (CWE-400, CWE-1333).
+    """
+    def at(i: int) -> int:
+        return data[i] if i < len(data) else 0
+
+    def after_quote(i: int) -> tuple:
+        """Steps over a quote, also one written as \\" inside JSON. Returns (next place, quote), or (i, 0) without one."""
+        j = i
+        while at(j) == 0x5C:  # a backslash
+            j += 1
+        return (j + 1, at(j)) if at(j) in b"\"'`" else (i, 0)
+
+    out, pos = [], 0
+    while m := NAME.search(data, pos):
+        pos, name = m.end(), m.group().decode("ascii")
+        if len(name) > 256 or not is_secret_name(name):
+            continue
+        v = named = after_quote(pos)[0]
+        while at(v) in (0x20, 0x09):
+            v += 1
+        spaced, option = v > named, name.startswith("--")
+        if at(v) in (0x3D, 0x3A):  # "=" or ":", also ":=", "==" and "=>"
+            direct = at(v) == 0x3D and not spaced
+            v += 1
+            while at(v) in (0x3D, 0x3E):
+                v, direct = v + 1, False
+        elif option and spaced:
+            direct = True  # an option of a command takes its value after a space
+        else:
+            continue
+        while at(v) in (0x20, 0x09):
+            v, direct = v + 1, direct and option
+        start, quote = after_quote(v)
+        # The value of an Authorization line has two words ("Basic x"), so it goes on to the end of the line.
+        whole = name_words(name)[-1] == "authorization"
+        ends = b"\r\n" + (bytes([quote]) if quote else b"\"'`,;" if whole else b"\"'`,; \t")
+        end = start
+        while end < min(start + MAX_SPAN, len(data)) and data[end] not in ends:
+            end += 1
+        # The backslash of an escaped closing quote is not part of the value.
+        while quote and end > start and at(end) in b"\"'`" and data[end - 1] == 0x5C:
+            end -= 1
+        while end < len(data) and end > start and data[end] & 0xC0 == 0x80:
+            end -= 1  # do not cut a letter of several bytes in two
+        value = data[start:end].decode("utf-8")
+        assigned = quote or direct or any(c in "0123456789" for c in value)
+        if value.strip() and not is_not_a_secret(value.strip()) and (end - start >= LONG_VALUE or assigned):
+            out.append(start)
+            pos = max(pos, end)
+    return out
+
+
+def address_passwords(data: bytes) -> list:
+    """The places of passwords in addresses: scheme://user:password@host. At most 512 bytes of each are looked at."""
+    out, pos = [], data.find(b"://")
+    while pos != -1:
+        start = pos + 3
+        part = re.match(rb"[^ \t\n\r\f/\"'<>`?#]*", data[start:start + 512]).group()
+        user, colon, rest = part.rpartition(b"@")[0].partition(b":")
+        if colon and rest and not is_not_a_secret(rest.decode("utf-8", "replace")):
+            out.append(start + len(user) + 1)
+        pos = data.find(b"://", pos + 1)
+    return out
+
+
 def secret_lines(text: str) -> list:
     """The numbers of the lines that look like a key, token or password (sorted, each once).
 
@@ -122,7 +233,8 @@ def secret_lines(text: str) -> list:
     starts = set()
     for pattern in KEYS:
         starts.update(m.start() for m in pattern.finditer(data))
-    starts.update(m.start(1) for m in ASSIGNED.finditer(data))
+    starts.update(assigned_values(data))
+    starts.update(address_passwords(data))
     starts.update(m.start() for m in JWT.finditer(data) if m.group().count(b".") >= 2 and len(m.group()) >= 20)
     # A block "BEGIN ... PRIVATE KEY ... END". The dashes are put together here, so this file holds no key header.
     dashes = b"-" * 5
