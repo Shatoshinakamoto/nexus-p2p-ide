@@ -378,3 +378,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_174637Z_community_6ca8f6e,2026-12-26T17:46:37Z,community,6ca8f6e,claude/project-thread-1v2ag8,cloud container,pass,,,,"Publish, list, vote and read scores with the real nexus-share and a real gateway hub"
 2026-12-26_174647Z_core_6ca8f6e,2026-12-26T17:46:47Z,core,6ca8f6e,claude/project-thread-1v2ag8,cloud container,pass,,,,"Core: format, clippy, all tests"
 2026-12-26_174805Z_app_6ca8f6e,2026-12-26T17:48:05Z,app,6ca8f6e,claude/project-thread-1v2ag8,cloud container,pass,72,0,0,"Shell, window, real browser and script checks"
+2026-12-26_192702Z_core_09216d4,2026-12-26T19:27:02Z,core,09216d4,claude/project-thread-1v2ag8,cloud container,pass,,,,"Core: format, lint and all tests after the merge with #71"
+2026-12-26_192703Z_app_09216d4,2026-12-26T19:27:03Z,app,09216d4,claude/project-thread-1v2ag8,cloud container,pass,72,0,0,"Window: lint, tests, build and browser check after the merge with #71"

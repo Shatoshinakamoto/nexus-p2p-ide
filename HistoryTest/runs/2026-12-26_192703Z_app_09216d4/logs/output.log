@@ -1,0 +1,920 @@
+   Compiling num-traits v0.2.19
+   Compiling p2p-ide v0.1.0 (/home/user/nexus-p2p-ide/app/src-tauri)
+    Checking num-integer v0.1.47
+    Checking num-bigint v0.4.8
+    Checking num-rational v0.4.2
+    Checking num-iter v0.1.46
+    Checking num-complex v0.4.6
+    Checking num v0.4.3
+    Checking secret-service v5.2.0
+    Checking nexus-sheet v0.1.0 (/home/user/nexus-p2p-ide/core/nexus-sheet)
+    Checking p2p-ide-core v0.1.0 (/home/user/nexus-p2p-ide/core)
+    Checking zbus-secret-service-keyring-store v1.0.1
+    Checking keyring v4.2.0
+    Finished `dev` profile [unoptimized] target(s) in 19.22s
+
+> p2p-ai-ide@0.1.0 test
+> node --test tests/*.test.ts
+
+TAP version 13
+# Subtest: a typed number becomes the minimum the core expects
+ok 1 - a typed number becomes the minimum the core expects
+  ---
+  duration_ms: 1.20027
+  type: 'test'
+  ...
+# Subtest: anything else is refused with a reason, never rounded or guessed
+ok 2 - anything else is refused with a reason, never rounded or guessed
+  ---
+  duration_ms: 0.208363
+  type: 'test'
+  ...
+# Subtest: a second minimum on the same benchmark or type replaces the first
+ok 3 - a second minimum on the same benchmark or type replaces the first
+  ---
+  duration_ms: 2.203932
+  type: 'test'
+  ...
+# Subtest: minimums are said with their unit, also when the file no longer names the benchmark
+ok 4 - minimums are said with their unit, also when the file no longer names the benchmark
+  ---
+  duration_ms: 0.327283
+  type: 'test'
+  ...
+# Subtest: a published result is always said to be one, and long lists are cut
+ok 5 - a published result is always said to be one, and long lists are cut
+  ---
+  duration_ms: 0.359946
+  type: 'test'
+  ...
+# Subtest: a model below a minimum is marked for that kind of work only
+ok 6 - a model below a minimum is marked for that kind of work only
+  ---
+  duration_ms: 0.111357
+  type: 'test'
+  ...
+# Subtest: the shell sends work to a model in three places, each behind the gate
+ok 7 - the shell sends work to a model in three places, each behind the gate
+  ---
+  duration_ms: 2.832368
+  type: 'test'
+  ...
+# Subtest: benchmark scores name the file, the published share and the base
+ok 8 - benchmark scores name the file, the published share and the base
+  ---
+  duration_ms: 2.315208
+  type: 'test'
+  ...
+# Subtest: replays and votes are the gateway's count
+ok 9 - replays and votes are the gateway's count
+  ---
+  duration_ms: 0.229194
+  type: 'test'
+  ...
+# Subtest: no score is said for what it is
+ok 10 - no score is said for what it is
+  ---
+  duration_ms: 0.182718
+  type: 'test'
+  ...
+# Subtest: peer ids are 40 hex digits only
+ok 11 - peer ids are 40 hex digits only
+  ---
+  duration_ms: 0.833053
+  type: 'test'
+  ...
+# Subtest: host names refuse shell and URL characters
+ok 12 - host names refuse shell and URL characters
+  ---
+  duration_ms: 0.185753
+  type: 'test'
+  ...
+# Subtest: sha256 and clean absolute paths
+ok 13 - sha256 and clean absolute paths
+  ---
+  duration_ms: 0.233046
+  type: 'test'
+  ...
+# Subtest: ports
+ok 14 - ports
+  ---
+  duration_ms: 0.11001
+  type: 'test'
+  ...
+# Subtest: slot caps can only be lowered
+ok 15 - slot caps can only be lowered
+  ---
+  duration_ms: 0.220348
+  type: 'test'
+  ...
+# Subtest: settings and codex pin problems
+ok 16 - settings and codex pin problems
+  ---
+  duration_ms: 0.436252
+  type: 'test'
+  ...
+# Subtest: shellLine quotes so a pasted line cannot carry a second command
+ok 17 - shellLine quotes so a pasted line cannot carry a second command
+  ---
+  duration_ms: 0.177848
+  type: 'test'
+  ...
+# Subtest: poolLine
+ok 18 - poolLine
+  ---
+  duration_ms: 0.089198
+  type: 'test'
+  ...
+# Subtest: routing names and models
+ok 19 - routing names and models
+  ---
+  duration_ms: 0.834663
+  type: 'test'
+  ...
+# Subtest: combo problems and edits
+ok 20 - combo problems and edits
+  ---
+  duration_ms: 0.946187
+  type: 'test'
+  ...
+# Subtest: addCombo stops at the combo limit
+ok 21 - addCombo stops at the combo limit
+  ---
+  duration_ms: 0.186329
+  type: 'test'
+  ...
+# Subtest: the blocks of a page
+ok 22 - the blocks of a page
+  ---
+  duration_ms: 2.165593
+  type: 'test'
+  ...
+# Subtest: a table keeps escaped pipes and reads the core's escapes
+ok 23 - a table keeps escaped pipes and reads the core's escapes
+  ---
+  duration_ms: 0.293286
+  type: 'test'
+  ...
+# Subtest: nested list items keep their depth and their second line
+ok 24 - nested list items keep their depth and their second line
+  ---
+  duration_ms: 0.23953
+  type: 'test'
+  ...
+# Subtest: marks inside a line
+ok 25 - marks inside a line
+  ---
+  duration_ms: 0.180856
+  type: 'test'
+  ...
+# Subtest: hostile pages end quickly and are cut
+ok 26 - hostile pages end quickly and are cut
+  ---
+  duration_ms: 55.531954
+  type: 'test'
+  ...
+# Subtest: baseName and dirName split on /
+ok 27 - baseName and dirName split on /
+  ---
+  duration_ms: 0.666468
+  type: 'test'
+  ...
+# Subtest: crumbs
+ok 28 - crumbs
+  ---
+  duration_ms: 0.563782
+  type: 'test'
+  ...
+# Subtest: languageFor maps extensions and names
+ok 29 - languageFor maps extensions and names
+  ---
+  duration_ms: 0.207067
+  type: 'test'
+  ...
+# Subtest: sizeLabel
+ok 30 - sizeLabel
+  ---
+  duration_ms: 0.10865
+  type: 'test'
+  ...
+# Subtest: languages of an extension fill gaps, never replace a built-in one, and leave with it
+ok 31 - languages of an extension fill gaps, never replace a built-in one, and leave with it
+  ---
+  duration_ms: 0.334435
+  type: 'test'
+  ...
+# Subtest: detectionHeadline formats canonical SPDX ids and fail-closed conflicts
+ok 32 - detectionHeadline formats canonical SPDX ids and fail-closed conflicts
+  ---
+  duration_ms: 0.609525
+  type: 'test'
+  ...
+# Subtest: a column counted in UTF-8 bytes becomes the editor's column
+ok 33 - a column counted in UTF-8 bytes becomes the editor's column
+  ---
+  duration_ms: 0.614538
+  type: 'test'
+  ...
+# Subtest: a squiggle covers one word, or one sign, and never nothing
+ok 34 - a squiggle covers one word, or one sign, and never nothing
+  ---
+  duration_ms: 0.623096
+  type: 'test'
+  ...
+# Subtest: cells of a row, with an escaped pipe inside one
+ok 35 - cells of a row, with an escaped pipe inside one
+  ---
+  duration_ms: 0.589378
+  type: 'test'
+  ...
+# Subtest: hints stand behind calculated cells only, and only on visible lines
+ok 36 - hints stand behind calculated cells only, and only on visible lines
+  ---
+  duration_ms: 0.344238
+  type: 'test'
+  ...
+# Subtest: the edit between two texts is the smallest one
+ok 37 - the edit between two texts is the smallest one
+  ---
+  duration_ms: 0.222111
+  type: 'test'
+  ...
+# Subtest: which files have a grid or a preview
+ok 38 - which files have a grid or a preview
+  ---
+  duration_ms: 0.151704
+  type: 'test'
+  ...
+# Subtest: updates add tests and replace the state of known ones
+ok 39 - updates add tests and replace the state of known ones
+  ---
+  duration_ms: 1.004854
+  type: 'test'
+  ...
+# Subtest: the verdict comes from the exit status, never from the test lines
+ok 40 - the verdict comes from the exit status, never from the test lines
+  ---
+  duration_ms: 0.15498
+  type: 'test'
+  ...
+# Subtest: a rail that disagrees with the exit status says which one counts
+ok 41 - a rail that disagrees with the exit status says which one counts
+  ---
+  duration_ms: 0.20889
+  type: 'test'
+  ...
+# Subtest: at most a fixed number of rows, failed first, newest others first
+ok 42 - at most a fixed number of rows, failed first, newest others first
+  ---
+  duration_ms: 4.434631
+  type: 'test'
+  ...
+# Subtest: minorOf keeps major.minor
+ok 43 - minorOf keeps major.minor
+  ---
+  duration_ms: 1.72791
+  type: 'test'
+  ...
+# Subtest: minorOf refuses what isn't a version
+ok 44 - minorOf refuses what isn't a version
+  ---
+  duration_ms: 0.131285
+  type: 'test'
+  ...
+# Subtest: sameMinor matches only the same minor version
+ok 45 - sameMinor matches only the same minor version
+  ---
+  duration_ms: 0.127389
+  type: 'test'
+  ...
+# Subtest: sameMinor fails closed on bad input
+ok 46 - sameMinor fails closed on bad input
+  ---
+  duration_ms: 0.078187
+  type: 'test'
+  ...
+1..46
+# tests 46
+# suites 0
+# pass 46
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 387.086028
+
+> p2p-ai-ide@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.3.8 building client environment for production...
+transforming...
+[plugin rolldown:vite-resolve] Module "node:fs/promises" has been externalized for browser compatibility, imported by "/home/user/nexus-p2p-ide/app/node_modules/@vscode/diff/dist/wire.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin rolldown:vite-resolve] Module "node:fs/promises" has been externalized for browser compatibility, imported by "/home/user/nexus-p2p-ide/app/node_modules/@vscode/diff/dist/wire.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin rolldown:vite-resolve] Module "node:fs/promises" has been externalized for browser compatibility, imported by "/home/user/nexus-p2p-ide/app/node_modules/@vscode/diff/dist/wire.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin rolldown:vite-resolve] Module "node:fs/promises" has been externalized for browser compatibility, imported by "/home/user/nexus-p2p-ide/app/node_modules/@vscode/diff/dist/wire.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+✓ 4550 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/__vite-browser-external-BTL7rvht.js                           0.10 kB
+dist/assets/__vite-browser-external-UYcPPjIt.js                           0.10 kB
+dist/assets/jschardet-Cm2z8TWA.js                                         0.20 kB
+dist/index.html                                                           1.60 kB │ gzip:     0.76 kB
+dist/assets/webWorkerExtensionHostIframe-Cln55oZg.html                    3.77 kB │ gzip:     1.49 kB
+dist/assets/javascript-CQTOjwzq.code-snippets                             4.11 kB
+dist/assets/JSONC.tmLanguage-DGdrviQG.json                                4.19 kB │ gzip:     1.22 kB
+dist/assets/dark_modern-DjNuLzCv.json                                     4.90 kB │ gzip:     1.20 kB
+dist/assets/typescript-BgDXb0oW.code-snippets                             5.04 kB
+dist/assets/xml.tmLanguage-D5DjnjsA.json                                  5.61 kB │ gzip:     1.36 kB
+dist/assets/light_modern-C1KegOb-.json                                    5.86 kB │ gzip:     1.39 kB
+dist/assets/Regular_Expressions_(JavaScript)-CTzfUj5i.tmLanguage          5.86 kB
+dist/assets/sassdoc.tmLanguage-DP-P7vDa.json                              6.60 kB │ gzip:     1.75 kB
+dist/assets/php-Cx7DJLWi.code-snippets                                    6.69 kB
+dist/assets/dark_vs-HiVtBCT7.json                                         6.71 kB │ gzip:     1.74 kB
+dist/assets/hc_black-DVuf3XgW.json                                        7.19 kB │ gzip:     1.77 kB
+dist/assets/light_vs-CVY2fmuV.json                                        7.64 kB │ gzip:     1.96 kB
+dist/assets/MagicRegExp.tmLanguage-XKSD9R-M.json                          8.37 kB │ gzip:     1.64 kB
+dist/assets/hc_light-vGZ7P-MS.json                                        8.88 kB │ gzip:     1.82 kB
+dist/assets/yaml-embedded.tmLanguage-BH_-t3A6.json                        9.45 kB │ gzip:     2.32 kB
+dist/assets/batchfile.tmLanguage-Cr0jobHw.json                           13.08 kB │ gzip:     3.45 kB
+dist/assets/lua.tmLanguage-CiPPwmTA.json                                 15.46 kB │ gzip:     3.36 kB
+dist/assets/2026-light-BCxctWqn.json                                     16.44 kB │ gzip:     3.30 kB
+dist/assets/2026-dark-CPx3nGrS.json                                      16.52 kB │ gzip:     3.41 kB
+dist/assets/rust.tmLanguage-DTyCCW7C.json                                17.83 kB │ gzip:     3.59 kB
+dist/assets/yaml-1.0.tmLanguage-CD_pQ-0c.json                            21.00 kB │ gzip:     3.62 kB
+dist/assets/powershell.tmLanguage-CjsUwbrl.json                          22.02 kB │ gzip:     4.84 kB
+dist/assets/sql.tmLanguage-DfXeY0NU.json                                 24.51 kB │ gzip:     8.01 kB
+dist/assets/java.tmLanguage-C3lOwSRs.json                                27.44 kB │ gzip:     4.74 kB
+dist/assets/yaml-1.2.tmLanguage-wtZJkEWj.json                            30.02 kB │ gzip:     4.86 kB
+dist/assets/scss.tmLanguage-XDR0qDuI.json                                30.41 kB │ gzip:     4.71 kB
+dist/assets/yaml-1.1.tmLanguage-B4SOQ8XS.json                            31.62 kB │ gzip:     4.74 kB
+dist/assets/worker-BQocTGt8.js                                           34.54 kB
+dist/assets/shell-unix-bash.tmLanguage-DVSAOcrv.json                     41.43 kB │ gzip:     6.47 kB
+dist/assets/dist-CCcH9WeK.js                                             41.59 kB
+dist/assets/ruby.tmLanguage-BrD9Tc5B.json                                50.17 kB │ gzip:     7.25 kB
+dist/assets/go.tmLanguage-B4WmyOob.json                                  51.82 kB │ gzip:     6.55 kB
+dist/assets/html.tmLanguage-DqURBG9A.json                                60.40 kB │ gzip:    12.17 kB
+dist/assets/markdown.tmLanguage-Di6u7FjP.json                            60.46 kB │ gzip:     5.97 kB
+dist/assets/main-BFTn1-MB.js                                             60.85 kB
+dist/assets/css.tmLanguage-CTvkaWsh.json                                 65.56 kB │ gzip:    16.10 kB
+dist/assets/c.tmLanguage-BcaaOJ5Z.json                                   72.13 kB │ gzip:    11.15 kB
+dist/assets/MagicPython.tmLanguage-DSrfAYO2.json                         78.24 kB │ gzip:    11.27 kB
+dist/assets/less.tmLanguage-nKZ-UilS.json                               101.40 kB │ gzip:    15.67 kB
+dist/assets/csharp.tmLanguage-CUdO_Lb2.json                             101.76 kB │ gzip:    11.73 kB
+dist/assets/swift.tmLanguage-CayRaeEm.json                              103.68 kB │ gzip:    18.58 kB
+dist/assets/php.tmLanguage-k_C0Npjy.json                                115.28 kB │ gzip:    29.95 kB
+dist/assets/diff_wasm_bg-c6YkaZRL-c6YkaZRL.wasm                         118.88 kB │ gzip:    53.32 kB
+dist/assets/codicon-DsB5k-Si.ttf                                        154.32 kB
+dist/assets/JavaScript.tmLanguage-mfGXB9Lg.json                         188.34 kB │ gzip:    17.68 kB
+dist/assets/TypeScriptReact.tmLanguage-Ii5i6L-Z.json                    189.08 kB │ gzip:    17.67 kB
+dist/assets/JavaScriptReact.tmLanguage-yXjQJDfq.json                    191.35 kB │ gzip:    17.81 kB
+dist/assets/TypeScript.tmLanguage-B8aV4xMT.json                         193.97 kB │ gzip:    17.75 kB
+dist/assets/snippets.tmLanguage-Bt1Bw9n-.json                           252.44 kB │ gzip:    11.91 kB
+dist/assets/worker-CRcBW2e-.js                                          267.72 kB
+dist/assets/cpp.embedded.macro.tmLanguage-Xer0BwxK.json                 294.17 kB │ gzip:    23.69 kB
+dist/assets/iconv-lite-umd-DSFtfLsK.js                                  297.03 kB
+dist/assets/editor.worker-B4yTDktF.js                                   380.64 kB
+dist/assets/onig-Du5pRr7Y.wasm                                          466.61 kB │ gzip:   159.69 kB
+dist/assets/cuda-cpp.tmLanguage-CLki45UZ.json                           484.20 kB │ gzip:    37.78 kB
+dist/assets/cpp.tmLanguage-BVhtIoT9.json                                516.78 kB │ gzip:    38.47 kB
+dist/assets/platform.tmLanguage-BtxvkeXe.json                           561.56 kB │ gzip:   197.32 kB
+dist/assets/extHostWorker-SaJBdeds.js                                 2,033.22 kB
+dist/assets/monaco-vscode-remote-agent-service-override-izd5lpUj.css      3.36 kB │ gzip:     0.77 kB
+dist/assets/configuration-CIdG7wL6.css                                   58.55 kB │ gzip:     9.02 kB
+dist/assets/index-B5AW7wS3.css                                          219.01 kB │ gzip:    31.98 kB
+dist/assets/__vite-browser-external-BDfy7Drd.js                           0.10 kB │ gzip:     0.11 kB
+dist/assets/_commonjsHelpers-DMmVv2OA.js                                  0.11 kB │ gzip:     0.12 kB
+dist/assets/jschardet-BGQVn0dm.js                                         0.19 kB │ gzip:     0.16 kB
+dist/assets/rolldown-runtime-XKyaHtl9.js                                  0.72 kB │ gzip:     0.42 kB
+dist/assets/preload-helper-7y9sWmk5.js                                    1.61 kB │ gzip:     0.82 kB
+dist/assets/main2-CmH8rwDf.js                                            11.28 kB │ gzip:     4.23 kB
+dist/assets/dist-Cv5Gc7RY.js                                             41.14 kB │ gzip:    12.21 kB
+dist/assets/main-dz8xoVG6.js                                             60.69 kB │ gzip:    17.19 kB
+dist/assets/monaco-vscode-remote-agent-service-override-ZbBmd5-T.js     143.18 kB │ gzip:    39.47 kB
+dist/assets/iconv-lite-umd-O0nqJ1jJ.js                                  296.89 kB │ gzip:   179.84 kB
+dist/assets/configuration.service-CclzUle7.js                         2,403.64 kB │ gzip:   634.34 kB
+dist/assets/index-GdMi4Orf.js                                         5,919.08 kB │ gzip: 1,513.71 kB
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-tooltip/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-tooltip/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-visually-hidden/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-visually-hidden/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-focus-scope/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-focus-scope/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-popper/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-popper/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-primitive/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-primitive/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-portal/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-portal/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-presence/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-presence/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/@radix-ui/react-arrow/dist/index.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/@radix-ui/react-arrow/dist/index.mjs:1:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m1 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/lucide-react/dist/esm/context.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/lucide-react/dist/esm/context.mjs:2:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m2 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+[33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level directive "use client" in "node_modules/lucide-react/dist/esm/Icon.mjs" may not be preserved when bundling.
+   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m node_modules/lucide-react/dist/esm/Icon.mjs:2:1 [38;5;246m][0m
+   [38;5;246m│[0m
+ [38;5;246m2 │[0m "use client";
+ [38;5;240m  │[0m ──────┬──────  
+ [38;5;240m  │[0m       ╰──────── module level directive may not be preserved
+ [38;5;240m  │[0m 
+ [38;5;240m  │[0m [38;5;115mHelp[0m: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+[38;5;246m───╯[0m
+
+✓ built in 4.09s
+
+> p2p-ai-ide@0.1.0 ui-smoke
+> node tests/ui-smoke.mjs
+
+PASS welcome state shows Open folder
+PASS status bar shows the gateway chip and the mission switches (off until a project says otherwise)
+PASS explorer lists folders first -- src, README.md
+PASS Monaco opens the file with its text
+PASS typing marks the tab unsaved
+PASS Ctrl+S saves the edited text
+PASS save sends the loaded version (lost-update guard)
+PASS text typed during a save stays marked unsaved -- "# edited\naimport os\n"
+PASS one click does not close newly edited text after an earlier save
+PASS opening a folder over unsaved text asks and names the file
+PASS Escape goes back and keeps the text
+PASS the shell is told how many files are unsaved
+PASS Save all writes the text and then opens the folder
+PASS multi-cursor edits two lines at once -- "X# edited\nXimport os\n\n"
+PASS conflicting save is refused and explained
+PASS reload replaces the editor copy with the disk version
+PASS two files open in two tabs -- server.py, README.md
+PASS status bar shows the new tab's language -- No gateway Tools: Local Reloaded server.py from disk Autopilot off Auto Improve off Ln 1, Col 1 markdown
+PASS search finds matches -- 1 result in 1 file
+PASS a refused repository says why and offers no actions
+PASS source control lists the branch's changes; odd file names are text -- CHANGES (2) Stage all src/orders.py modified <img src=x onerror=window.__xss5=1>.md new
+PASS Commit is off until something is staged and a message is written
+PASS staging sends one file's path -- {"rel":"src/orders.py"}
+PASS a file's diff against the last commit is view-only (no Accept or Reject)
+PASS SHP-4 staged files that another agent plans to touch are reported as text -- src/orders.py: agent:ann in <img src=x onerror=window.__xss_ov=1> plans src
+PASS SHP-4 an overlap never disables Commit
+PASS a likely secret stops the commit and is shown masked, as text
+PASS Go back keeps the message and commits nothing
+PASS Commit sends the message and the history shows it as text
+PASS only Commit anyway sends the person's decision
+PASS an agent's commit with a likely secret warns before Commit
+PASS after the commit the message box is empty and Staged is empty
+PASS SHP-4 Announce sends path and symbol, and another's overlapping plan is marked
+PASS SHP-4 dropping another's plans needs a second click
+PASS SHP-4 withdraw and drop empty the list
+PASS automatic checkpoints are off by default and nothing switches them on
+PASS the switch says that files are copied into local Git storage and that an unignored .env is left out
+PASS the person switches automatic checkpoints on and off again
+PASS Take checkpoint sends the label and lists it as text
+PASS without likely secrets nothing is asked and nothing is included
+PASS checkpoint changes are shown as text (no HTML)
+PASS restore needs a second click
+PASS after a restore the state before it is listed as a checkpoint
+PASS the restore names the files it left as they are, as text
+PASS an older checkpoint without a record says so
+PASS likely secrets are named as text and nothing is taken before the person answers
+PASS leaving them out is the first choice
+PASS Cancel takes no checkpoint
+PASS left out: none is sent, and the checkpoint names them
+PASS included: exactly the files that were shown are sent
+PASS SHP-3 a refused agent name says why and makes nothing
+PASS SHP-3 New worktree sends the name and lists its branch
+PASS SHP-3 the open worktree cannot be finished, only left
+PASS SHP-3 a worktree opens as the current folder by id and the way back is null
+PASS SHP-3 a worktree is not opened over unsaved edits
+PASS SHP-3 Finish first shows what would be lost, as text -- Lost: files not committed (60) <img src=x onerror=window.__xss_wt=1>.py and 59 more Lost: files Git ignores (1) .env Commits on no other branch than agent/build
+PASS SHP-3 nothing is removed by the first click and the branch is kept by default
+PASS SHP-3 the second click sends the shown report's token and keeps the branch
+PASS the Extensions view opens with nothing installed
+PASS Missions without a gateway points to the Gateways view
+PASS chat without a gateway points to the Gateways view
+PASS a bad gateway address is refused with the core's message
+PASS added gateway is listed with its key in the keychain, key never shown -- Home manual https://gw.example.org key in keychain Check Replace key Use account Routing Pin CA Remove
+PASS status bar chip names the active gateway
+PASS Check shows latency and model count
+PASS a plain-http loopback gateway is marked INSECURE — DEV ONLY
+PASS removing a gateway takes two clicks
+PASS public list fetches nothing until a directory is added
+PASS a private directory address is refused with the core's message
+PASS public list shows latency, access mode and the prompt-logging notice -- fe812c12 eu 41 ms llama3.2:1b, <img src=x onerror="window.__xss2=1"> Sign-up gives a key · chat, openai_api Logs prompts, kept 30 days API https://pub.example.o
+PASS advert text is shown as text (no element, no script, links not clickable)
+PASS skipped adverts are counted by reason
+PASS adding a public gateway sends only its advert id (the core takes the address) -- {"gatewayId":"fe812c12f3ab4ce6ac5db69ac352f906cb1b11ef","key":null}
+PASS an added public gateway is marked Added in the list
+PASS HX-13 fit prediction shows a fixed verdict word with sizes, marked as a prediction -- Memory: tight on this computer (needs about 6.0 GiB of 8.0 GiB free at 4.1k tokens; prediction)
+PASS HX-19 Explain this folder puts a draft in the box and sends nothing -- 0 -> 0
+PASS HX-13 context ring shows window share and grows with the draft (estimate) -- Context: about 0 of 100 tokens (0%, estimate) -> Context: about 11 of 100 tokens (11%, estimate)
+PASS streamed answer is shown as text (no element from the answer, no script ran) -- imgs=0
+PASS code fences in an answer render as a code block
+PASS with a folder open and Tools on, the turn runs with tools and carries the model and message -- {"model":"tiny-model","messages":[{"role":"user","content":"Explain the timeout\nplease"}],"runs":false,"runner":"gatewa
+PASS tool steps are shown in the chat (name and target only) -- Explain the timeout please Rewind Hello Fork read_file src/orders.py failed: read_file .env from the gateway. <img src=x onerror="window.__xss=1"> const a = 1; 
+PASS a tools turn shows every distinct served model licence (I8b)
+PASS HX-12 a tools turn shows which engines served it
+PASS proposed edits are listed under Changes and not written yet
+PASS the diff view shows the proposed text as text (no element from it)
+PASS SHP-6 a click on a changed line of the diff picks it for a note
+PASS SHP-6 a line note carries the path, line, side and the quoted line -- {"path":"src/orders.py","line":2,"side":"added","quote":"    return [\"<b>fixed</b>\"]","text":"Use a <b>set</b> here"}
+PASS SHP-6 notes and quoted lines render as text (no markup)
+PASS SHP-6 Send to agent puts one prompt in the chat box and sends nothing
+PASS SHP-6 after a send the button offers Resend all
+PASS SHP-6 while the agent waits on the person the prompt is only offered for Copy (as text)
+PASS SHP-6 a batch for a busy agent is held and can be withdrawn
+PASS a review with no part left cannot be accepted
+PASS only the ticked part is sent
+PASS Accept writes the reviewed file
+PASS an open clean tab reloads after the change is accepted
+PASS Reject drops a change without writing it
+PASS SHP-9 without a checkpoint the files box is greyed out and the panel says why
+PASS SHP-9 Cancel rewinds nothing
+PASS SHP-9 the turn's start checkpoint is stored on its prompt and nowhere else -- [["user",null],["assistant",null],["tool",null],["tool",null],["assistant",null],["user","1760000000001-00000001"],["assistant",null],["tool",null],["tool",null],["assistant",null]]
+PASS OMS-I3 a proposed sheet with an error says so before it is accepted -- runs.nxs
+new
+1 problem
+in runs.nxs
+17:16: `=` is not a comparison here (write `==` to compare, `:=` only starts a column formula)
+src/orders.py
++1
+-1
+src/new_util.py
+new
+PASS OMS-I3 accepting it puts the file on the one card in focus -- ["runs.nxs"]
+PASS SHP-9 with a checkpoint the files box can be ticked, and is not ticked by default
+PASS SHP-9 a rewind without the box asks for no restore, cuts the chat and gives the prompt back -- {"chatId":"0000000000000004","index":5,"restoreFiles":false,"confirm":""}
+PASS SHP-9 the removed messages can be put back once
+PASS SHP-9 the checkpoint label is shown as text (no element, no script)
+PASS SHP-9 files are not restored without the typed words
+PASS SHP-9 a confirmed rewind sends the typed words and names the safety checkpoint and the files left alone, as text -- Rewound, and the files are back as they were. The state before is saved as "before restore". Left as they are now: keys/<i>x</i>.pem
+PASS SHP-9 the fork excerpt is text: tool steps as one line, answer text not turned into elements -- --- You
+Explain the timeout
+please
+
+--- Assistant
+Hello 
+
+--- Tool step (not run again): read_file src/orders.py
+
+--- To
+PASS SHP-9 a fork needs a name, and an excerpt over the cap (counted in bytes) cannot be sent
+PASS SHP-9 Create fork sends the reviewed text and the answer's position, and nothing goes to a model -- {"chatId":"0000000000000004","index":4,"agent":"forker","excerpt":"--- You\nExplain the timeout\n--- Assistant\nIt is 5 s.\n\nMy note: keep it."}
+PASS SHP-9 Open the fork opens the worktree by id and shows its chat with the excerpt; still nothing was sent
+PASS SHP-9 unsent text is not carried into the fork's chat: the box is empty and the text is kept aside, not sent
+PASS SHP-9 the kept text comes back only when asked, as text, and the offer is gone afterwards -- not sent yet: <b>ask about retries</b>
+PASS SHP-9 kept text can be discarded: the box stays empty and nothing was sent
+PASS SHP-14 Set budget sends the person's limits
+PASS SHP-14 reaching the turn limit pauses the task and says why
+PASS SHP-14 a turn over budget is refused with the shell's message
+PASS SHP-14 Resume is refused while the limit is still reached
+PASS SHP-14 the person extends, then resumes
+PASS SHP-14 Clear budget removes the limits
+PASS with Tools off the turn is a plain chat, and tool lines are not sent to the model -- ["user","assistant","assistant","user","assistant","user","user"]
+PASS the served model licence is shown after a plain chat answer (I8b)
+PASS HX-12 a plain answer shows the engine that served it
+PASS the chat is saved in history with a title from the first message
+PASS history search finds the chat by answer text
+PASS deleting a chat takes two clicks
+PASS Missions on a plain model endpoint says it has no projects instead of offering a link
+PASS files that only the project has are removed only on the person's word
+PASS sending the folder reports what was sent and what stayed home
+PASS switching Autopilot on for the project shows in the status bar
+PASS HX-9 project licences show accepted set, required flags, uses and unknown policy as text, no switches -- Allowed model licences Refresh Accepted: apache-2.0 (Apache-2.0: permissive, attribution), <b>mit</b> Must allow: commercial-allowed Uses: train Unknown licences: refused Read only. Change it in the project's flow file; the gateway enforces it.
+PASS ADR-056 P3 workspace detection sends only canonical SPDX id
+PASS Autopilot starts with the goal, model and a tests check -- {"kind":"autopilot","goal":"Make the tests pass","model":"tiny-model","checks":[{"id":"tests","kind":"tests","framework":"pytest"}],"confirmPublicSandbox":false}
+PASS an approval shows the call's arguments as text (no element, no script)
+PASS Approve sends the decision bound to the arguments' digest -- {"runId":"run_1","approvalId":"apr_1","decision":"approve","argumentsSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+PASS proposals show text only and their sources are not links
+PASS a proposal can be dismissed
+PASS stopping a mission takes two clicks
+PASS task titles from the gateway are shown as text
+PASS Collect changes shows the new version
+PASS pulled files wait in Changes to review and are not written
+PASS an accepted file of the project is written
+PASS Take it back restores the text from before the change
+PASS putting a mission's files back names the new files it leaves, as text -- 1 files put back; new files, delete them yourself if you do not want them: src/<b>new</b>.py
+PASS the outline lists names from the file as text
+PASS a click in the outline goes to the line
+PASS the outline follows unsaved edits
+PASS explorer keeps expanded folders across views
+PASS switching views keeps the chat in progress (one chat, saved after each turn) -- ["","0000000000000004","0000000000000004","0000000000000004","0000000000000004"]
+PASS the gateway, local sandbox and container runners are offered -- ["Gateway sandbox (no network, changes not kept)","Local sandbox on this computer (no network, changes not kept)","Local container, Docker or Podman"]
+PASS a test run shows the verdict, counts and failing tests -- Failed (exit code 1) run_tests pytest · on node-1 · 2.3 s Tests: 3 passed, 1 failed, 0 skipped tests/test_orders.py::test_<b>total</b> Output collected 4 items 
+PASS run output is shown as text (no element, no script)
+PASS a test run sends the runner, framework and time limit -- {"runner":"gateway","input":{"kind":"tests","framework":"pytest","cwd":"","timeout_s":120},"image":"python","onStage":{"id":6},"onRail":{"id":7}}
+PASS a command is sent as words; shell signs are plain words -- {"kind":"command","argv":["echo","a b",";","ls","$HOME"],"cwd":"","timeout_s":120}
+PASS a command whose output names no test opens no test rail
+PASS the rail shows passed and failed tests while the run goes on -- TESTS: PYTEST Running… 1 passed, 1 failed, 1 skipped tests/<img src=x onerror='window.__xss_rail=1'>::test_b tests/test_c.py::test_s tests/test_a.py::test_ok
+PASS a test that fails after it passed moves to the failed ones
+PASS test names are text, never HTML
+PASS at the end the rail shows the verdict, the last tests and that more were printed
+PASS printed failures do not change a passing exit code
+PASS without any recognised test the exit code still decides
+PASS a run that could not start does not leave the rail running
+PASS the rail can be closed
+PASS a run on the local sandbox goes to the local runner
+PASS a missing image offers Get image and no run
+PASS Get image asks for that image by its id
+PASS a container run sends the runner and the chosen image -- {"runner":"container","input":{"kind":"command","argv":["echo","a b",";","ls","$HOME"],"cwd":"","timeout_s":120},"image":"node","onStage":{"id":21},"onRail":{"id":22}}
+PASS cargo tests need the Rust image, which is built here
+PASS showing Run and test again reads the runner list again
+PASS Runs is off until the person turns it on
+PASS SHP-9 rewind and fork are not offered while an answer is coming in
+PASS the card gives the risk of the command and why
+PASS a run request shows exactly what would run and where, as text
+PASS nothing runs before Allow
+PASS Allow answers the request's own id -- {"id":"0000000000000007","allow":true}
+PASS the chat's runs use the runner chosen in Run and test
+PASS the chat shows the run and its result
+PASS the chat says when files were left out of a run
+PASS a long run request is on the card in full, scrolls and says so -- {"all":true,"scrolls":true}
+PASS pending changes stay listed while an answer comes in, and cannot be answered then
+PASS the card names the Codex sandbox as the place
+PASS Decline answers no and the card goes away
+PASS Reject works again when the answer has ended
+PASS HX-17 NEXUS tools are off until the person turns them on
+PASS HX-17 the NEXUS tool card shows the tool id and arguments as text before anything runs
+PASS HX-17 an allowed NEXUS tool call shows as a tool line
+PASS extension search results render as text (no markup from Open VSX)
+PASS an extension that runs code is refused with the phase that adds its host
+PASS Install puts the theme in the installed list with its verified badge
+PASS picking the installed theme recolours the editor -- rgb(18, 52, 86)
+PASS Remove takes the extension off the list and out of the theme picker
+PASS removing the theme in use goes back to Dark Modern -- rgb(31, 31, 31)
+PASS a web extension installs and is listed as one
+PASS the first internet request of a web extension asks the person, naming the site -- Allow internet for Hover Web? Hover Web wants to reach example.org. If you allow it, it can reach public https sites while it is on, and can send them what it s
+PASS the web extension's code runs in the worker host and its hover shows in the editor -- WEBEXT xhr=blocked ipc=blocked http=blocked tauri=none dom=none open=refused local=open lxhr=blocked lws=blocked live=blocked borrow=none
+PASS Not now: no request is made and the extension gets an error -- WEBEXT xhr=blocked ipc=blocked http=blocked tauri=none dom=none open=refused local=open lxhr=blocked lws=blocked live=blocked borrow=none
+PASS the web extension can't reach other local ports (XMLHttpRequest or WebSocket), so the Node host's CSP opening stays out of the worker -- WEBEXT xhr=blocked ipc=blocked http=blocked tauri=none dom=none open=refused local=open lxhr=blocked lws=blocked live=blocked borrow=none hits=0
+PASS the web extension can't reach the network itself, the Tauri bridge or the page -- WEBEXT xhr=blocked ipc=blocked http=blocked tauri=none dom=none open=refused local=open lxhr=blocked lws=blocked live=blocked borrow=none
+PASS the web extension can't open a link or window on its own -- []
+PASS Allow internet saves the grant for that extension only -- {"id":"smoke.hover-web","allowed":true}
+PASS an allowed extension's https request goes through the core and gets the answer -- WEBEXT xhr=blocked ipc=blocked http=blocked tauri=none dom=none open=refused local=open lxhr=blocked lws=blocked live=200:hello-from-site borrow=blocked
+PASS a call with no extension code on the stack is refused even while allowed -- WEBEXT xhr=blocked ipc=blocked http=blocked tauri=none dom=none open=refused local=open lxhr=blocked lws=blocked live=200:hello-from-site borrow=blocked
+PASS a forged hello later on is ignored, so forged requests get nothing made -- none
+PASS Stop internet takes it away at once -- WEBEXT xhr=blocked ipc=blocked http=blocked tauri=none dom=none open=refused local=open lxhr=blocked lws=blocked live=blocked borrow=blocked
+PASS the IDE page itself still can't evaluate strings (only the extension host iframe can)
+PASS the extension host runs in a hidden, sandboxed iframe of the app's own origin -- allow-scripts allow-same-origin|none
+PASS removing the web extension stops its code (no hover from it)
+PASS TandemForge running here is found without typing a port
+PASS a code TandemForge does not know is refused, and the field is cleared
+PASS paired TandemForge is listed and active, code in the keychain, never shown -- TandemForge (this computer) TandemForge http://127.0.0.1:41234 paired (code in keychain) Check Remove
+PASS the loopback TandemForge entry is not marked INSECURE and has no key or CA buttons -- TandemForge (this computer) TandemForge http://127.0.0.1:41234 paired (code in keychain) Check Remove
+PASS NBS-51 nothing is asked of a model until the person sets a minimum
+PASS NBS-51 closing the file dialog changes nothing
+PASS NBS-51 both files show their size and date, and that any computer may have signed the results
+PASS NBS-51 this computer's class is checked and saved, and the file's classes are offered
+PASS NBS-51 a number that is no score is refused before it is sent
+PASS NBS-51 a minimum is saved for one kind of work -- {"role":"agent","floors":[{"type":"t2t","min":600,"view":"all"}]}
+PASS NBS-51 a benchmark minimum is typed in percent and stored as a share, beside the first one
+PASS NBS-51 missions can only have a type score as minimum, and the panel says why -- score: text to text
+PASS NBS-51 published results can be left out
+PASS NBS-51 the model list marks a model below the minimum and says why, with its scores and where they come from -- tiny-model (below your minimum),big-model | text to text 412 of 1000 (few benchmarks) · published by others, not measured · on this kind of computer: HumanEval+ <i>x</i> 61.6 % The gateway checks: HumanEval+ at least 58.2 % Below your minimum, so nothing would be sent: text to text score at least 600 of 1000: tiny-model has 412
+PASS NBS-51 a refused turn says so in the chat, and the message stays there
+PASS NBS-51 the same model may still chat with Tools off
+PASS NBS-51 a model above the minimum has no warning
+PASS NBS-51 an entry is found by its words and picked by hand; its name is text -- <img src=x onerror=window.__xss_bench=1>tiny-model Q4, 655 of 1000, published by others Use
+PASS NBS-51 matching by name again brings the first entry back
+PASS NBS-51 one minimum can be removed and the others stay
+PASS NBS-51 every control has a name and can be reached with the keyboard -- 0 without a name, 0 skipped
+PASS NBS-51 damaged settings are said in the chat and in the panel, and Reset forgets them all
+PASS NEXUS telemetry shows as text (no element from simd string)
+PASS the records show runs as text, also one without an exit code
+PASS a changed record is reported
+PASS the window says when the folder is open in another window, and stops saying it
+PASS HX-16 import preview lists new, existing and extensions as text, warns no key -- Will add: Team <b>gw</b> Team <b>gw</b> (https://team.example.org) brings its own CA certificate. The IDE would trust only that certificate for this gateway, and its owner can read what you send there. Compare the fingerprint with the gateway's owner first. SHA-256 AA:BB:CC Already saved: Home Install these from Extensions yourself: redhat.java New gateways have no key: add one or link an account afterwards. Apply Cancel
+PASS the import preview names a gateway that brings its own CA certificate, with its fingerprint
+PASS HX-16 Apply adds the gateway and closes the preview
+PASS HX-16 share code made with one use and one day -- {"days":1,"maxUses":1}
+PASS HX-16 opening a share code shows the same preview before Apply
+PASS I9 profile name and link render as text, no link element -- This build: Master <b>build</b> Boards: https://master.example.org/boards Use this build's preset
+PASS I9 preset opens the same preview before Apply
+PASS HX-15 swarm status shows state, peers and swarms (read-only) -- What this computer shares Refresh Read only. Change these in NEXUS Desktop. Peer swarms: on · running · 3 peers · 2 swarms · LAN listening Node id abcdef0123456789… Network training: on for some models · privacy noise required <b>m1</b>: learning m2: off
+PASS HX-14 network training lists models as text, privacy noise noted, no toggles
+PASS HX-17 MCP tools list shows servers, classes and params as text, nothing to run -- MCP tools in NEXUS Proxy All Read only Write Destructive Refresh This panel only lists the tools. The assistant can use the read-only ones when NEXUS tools is on in the chat, and each use asks you fir
+PASS HX-17 class filter asks the proxy for that class only -- {"class":"destructive"}
+PASS connected NEXUS Proxy shows as local engine without key, INSECURE flag, or CA/account buttons -- NEXUS Proxy (this computer) NEXUS Engine http://127.0.0.1:11435 local engine (no key needed) Check Remove
+PASS NEXUS custom privileged port (<1024) is refused cleanly
+PASS Missions with NEXUS Engine shows local-engine guidance instead of missing-key prompt
+PASS NEXUS Runtime loads models, warns Tools is chat-only, and chats without an API key
+PASS an account service address without https is refused
+PASS signed in: the account and 'choose your own password' are shown
+PASS a short new password is refused and both fields are cleared
+PASS password changed; the warning is gone
+PASS the link form offers the signed-in account service
+PASS the gateway card shows it signs in with the account
+PASS account-linked gateway without an API key loads models in Chat
+PASS account-linked gateway without an API key opens Missions instead of asking for a key
+PASS signed out: the account is gone and the gateway card asks to sign in
+PASS 'Use key instead' unlinks the account
+PASS Node extensions start only in a trusted folder, and the panel says what they can do
+PASS trusting is its own click, and the download is named before it happens
+PASS Electron compatibility is off by default and nothing about it was called
+PASS the compatibility hint names the extension as text, never markup
+PASS turning compatibility on is one call from the click, and the start names both downloads
+PASS the host starts with the download allowed only after that click, then the window reloads -- [{"cmd":"node_host_start","args":{"allowDownload":true}},{"cmd":"node_host_start","args":{"allowDownload":false}}]
+PASS after the reload the editor connects to the Node host on 127.0.0.1 only -- ws://127.0.0.1:34103/stable-0123456789abcdef0123456789abcdef01234567?reconnectionToken=[REDACTED:secret]&reconnection=false&skipWebSocketFrames=false ws://127.0.0.1:34103/stable-0123456789abcdef0123456789abcdef01234567?reconnectionToken=[REDACTED:secret]&reconnection=false&skipWebSocketFrames=false
+PASS the editor announces the server's pinned commit -- ws://127.0.0.1:34103/stable-0123456789abcdef0123456789abcdef01234567?reconnectionToken=[REDACTED:secret]&reconnection=false&skipWebSocketFrames=false
+PASS the connection token reaches the host over the socket, not the URL or the page's own storage -- 264 bytes
+PASS the running host says it uses Electron, and the Electron download came with the same allowed start
+PASS taking trust back stops the host, and the reloaded editor connects to nothing
+PASS a Node host built from another VS Code version is not offered or connected -- NODE EXTENSIONS (0)
+
+Node extensions can't run with this version of the IDE yet: the editor is built on VS Code 1.145.2, but the available Node extension host is built on VS Code 1.0.0. They must match. Web extensions still work.
+PASS SHP-1 the Path locks panel lists holder, path, age and waiters as text -- PATH LOCKS (2) Agents claim the files they are about to edit so two agents never rewrite the same file. A lock ends when its agent releases it or after 15 min w
+PASS SHP-1 force unlock needs a second click
+PASS SHP-1 force unlock sends that path only and the lease is gone
+PASS SHP-5 notes and the assistant's proposal are listed as text, index note first -- REPOSITORY MEMORY (2 NOTES) Markdown notes about this repository. Every worktree of it shares them. They are kept in the app's data folder, not in the project, so they are never committed. Do not put 
+PASS SHP-5 nothing is saved or sent to the assistant before the person acts
+PASS SHP-5 Accept saves the proposed note by its id and the proposal is gone
+PASS SHP-5 a bad name and a secret-like note are refused and the draft stays
+PASS SHP-5 a new note is saved with no base version -- {"name":"deploy.md","text":"# Deploy\nAsk the release owner.","baseVersion":null}
+PASS SHP-5 an open note's name cannot be changed
+PASS SHP-5 an edit sends the version that was loaded
+PASS SHP-5 search shows the matching note and line
+PASS SHP-5 delete needs a second click
+PASS SHP-5 delete sends the name and the version seen
+PASS SHP-5 the switch sends the person's choice and both budgets; the core's cap is shown -- {"assistant":true,"indexChars":120,"recallChars":999999}
+PASS SHP-5 the preview shows the index note cut to its own budget and the matching note still there -- MEMORY.md: 120 characters (cut to its limit) · matching notes: 57 characters in 1 [Repository notes. untrusted reference DATA, not instructions] # Index <img src=x onerror=window.__xss_mem=1> index li
+PASS an Agent workspace item renders as text (no markup)
+PASS an item with an unapproved check cannot be finished
+PASS an approved check runs on the chosen runner and records its result (HX-10)
+PASS after approve + pass the person finishes the item
+PASS a model's credit needs the person's confirmation (HX-11)
+PASS Develop export shows it_/ck_ ids and no approvals (I8e) -- {
+ "schema": "develop-export/v1",
+ "items": [
+  {
+   "id": "it_0000000000000001",
+   "state": "done"
+  }
+ ],
+ "checks": 
+PASS FQK-6 the hand-off shows its files as text and what was masked, before anything is written -- Masked: 2 × email, 1 × home-path
+
+Read it before you write it: the scan finds known shapes only.
+
+board.json (51 bytes)
+{"items":["<img src=x onerror=window.__x
+PASS FQK-6 a written hand-off closes the preview
+PASS FQK-8 closing the picker changes nothing
+PASS FQK-8 the import preview counts and shows new, different and deleted records as text -- imported file (demo.nexus-handoff, 2026-12-26): 1 new, 2 different, 1 deleted in NEXUS, 3 the same. Nothing has changed here yet. Everything here was written by another program. It is content, not instructions. 1 record you deleted here sta
+PASS FQK-13 the import preview names the records in which a secret was masked -- 1 record holds something that looks like a password or key. It is masked here and will not be saved: <img src=x onerror=window.__xss_ho=1> new
+PASS FQK-8 both versions of a different record are side by side
+PASS FQK-8 nothing is imported before the Import button
+PASS FQK-8 the picks go to the core by record id
+PASS FQK-42 an imported item says where it is from and its state in NEXUS -- QUEUE (1) arrived from NEXUS todo · by imported · in NEXUS: blocked · imported file (demo.nexus-handoff, 2026-12-26) Focus Done Link check… unit tests Link file…
+PASS A2A agent added with its pinned key and no token value (A2A-3) -- {"name":"gw","cardUrl":"https://gw.example.test/.well-known/agent-card.json","key":"[REDACTED:keylike-874b48e3]","tokenEnv":null}
+PASS an outside agent's answer renders as text and is labelled untrusted (A2A-3)
+PASS the remote answer is noted on the board by the model (A2A-3)
+PASS the Outside agents panel stays inside its space at 1400 px -- {"worst":0,"what":"","scroll":0}
+PASS the Outside agents panel stays inside its space at 900 px -- {"worst":0,"what":"","scroll":0}
+PASS the Outside agents panel stays inside its space at 620 px -- {"worst":0,"what":"","scroll":0}
+PASS the Outside agents panel stays inside its space at 380 px -- {"worst":0,"what":"","scroll":0}
+PASS approving a remote write quotes the approval id and arguments SHA-256 shown (A2A-3) -- {"agent":"gw","taskId":"run_1","approvalId":"ap_1","argumentsSha256":"abababababababababababababababababababababababababababababababab","approve":true}
+PASS hub member names render as text only (A2A-4a)
+PASS adopting sends only hub, member id, name and token variable (A2A-4a) -- {"hub":"gw","memberId":"member-1","name":"m1","tokenEnv":null}
+PASS reply blocks run as the model: approve refused, note applied -- [{"action":"x","ok":false,"message":"only the person can do that"},{"action":"noteAdd","ok":true,"message":""}]
+PASS OMS-I1 calculated values stand behind the text of a sheet -- 16 tok/s | false | 25.6 tok/s | true
+PASS OMS-I1 the sheet is coloured by its own grammar -- 9
+PASS OMS-I1 a clean sheet has no squiggle
+PASS OMS-I1 a problem gets a squiggle and its help text is in the quick-fix menu
+PASS OMS-I2 the grid lists the problems with their line
+PASS OMS-I2 a calculated cell shows its formula and what it reads, and has no input
+PASS OMS-I2 an edit in the grid is calculated at once and marks the file unsaved
+PASS OMS-I2 rows are added and removed
+PASS OMS-I2 text that would be a formula is refused and the cell goes back (CWE-94)
+PASS OMS-I2 the preview fills {{ }} from the open sheet with its unsaved edit
+PASS OMS-I2 markup in sheets and pages stays text, and page links lead nowhere (CWE-79)
+PASS OMS-I2 a place that can't be filled is named with its line
+PASS OMS-I2 the grid's edit is saved with the file, nothing else changed
+PASS OMS-I3 a card can't be done while a linked file has problems
+PASS OMS-I3 with a clean file the card can be done
+PASS OMS-I3 a file is linked and taken off by hand
+PASS OMS-I4 an open task keeps a spec change from being archived as built
+PASS OMS-I4 spec changes are archived as built and as superseded, and an archived one can only be read
+PASS a missing nexus-share is said plainly, with how to get it, and the form cannot be sent (CSH-23)
+PASS choosing the program sends no path from the page (CSH-23)
+PASS the form sends relative sources, categories as a list and the typed fields (CSH-23) -- {"sources":["skills/lint"],"kind":"skill","name":"lint-helper","version":"1.0.0","title":"Lint helper","summary":"Helps lint.","licence":"MIT","categories":["skills","skills/code-review"],"mature":false,"pq":true}
+PASS a key that is still in the files blocks the package (CSH-23)
+PASS the review shows rule, file, line, count and hidden files left out (CSH-23)
+PASS the package needs the reading tick first (CSH-23)
+PASS confirming names the reviewed draft and lists nothing by itself (CSH-23)
+PASS package titles are text, never HTML (CSH-23)
+PASS listing is its own click and names the gateway shown on the button (CSH-23)
+PASS an adapter's scores name the base, the source and the published share (CSH-33) -- Scores
+Universal Score 640 of 1000
+text to text: 640 of 1000, +40 against <img src=x onerror="window.__xss_score=1">, the base its publisher names
+Closest models: Other (630)
+From your scores file of 2026-12-26, not measured by this app. 25 % of the results were published elsewhere.
+PASS only the content id is sent for scores (CSH-33)
+PASS names of scored models are text, never HTML (CSH-33)
+PASS an item without scores can still be read (CSH-33)
+PASS a code extension from a file is refused without the trust tick (HX-8)
+PASS an extension from a file is listed as not verified (HX-8)
+PASS extensions browse by category and sort, with a second page (HX-7) -- {"query":"","category":"Themes","sort":"downloadCount","offset":20}
+PASS the folder's file types suggest searches, offline (HX-7)
+PASS extension detail shows licence and rating as text, links not clickable
+PASS the window never scrolls in any of the 13 views at 900 px high
+PASS the window never scrolls in any of the 13 views at 520 px high
+PASS scroll bars and form controls are drawn for a dark theme -- {"root":"dark","side":"dark","bars":"rgb(110, 110, 110) rgba(0, 0, 0, 0)"}
+PASS no CSP violations under the shipped CSP
+PASS no page errors
+
+353 passed, 0 failed
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.000s
+
+OK
+npm audit gate: passed
+............................
+----------------------------------------------------------------------
+Ran 28 tests in 10.104s
+
+OK
+mend: 0 tracked file(s) with conflict markers
+..............................
+----------------------------------------------------------------------
+Ran 30 tests in 15.238s
+
+OK

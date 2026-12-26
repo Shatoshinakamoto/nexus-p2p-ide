@@ -7,7 +7,8 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 ### Added
 - Community hub: an opened item shows how good it is: benchmark scores from your scores file for models and adapters (with the
   difference to the base model and the closest models), the replay score for packs, and votes for everything else. Each line says
-  whose number it is ([features/community-panel.md](features/community-panel.md)). Runs: [2026-12-26_174647Z_core_6ca8f6e](../HistoryTest/runs/2026-12-26_174647Z_core_6ca8f6e/RUN.md) (core, 685 tests); [2026-12-26_174805Z_app_6ca8f6e](../HistoryTest/runs/2026-12-26_174805Z_app_6ca8f6e/RUN.md) (shell, 35 window tests, 333 browser checks, scripts); [2026-12-26_174637Z_community_6ca8f6e](../HistoryTest/runs/2026-12-26_174637Z_community_6ca8f6e/RUN.md) (real `nexus-share` and a real hub: list, vote, read the count).
+  whose number it is ([features/community-panel.md](features/community-panel.md)). Runs: [2026-12-26_174647Z_core_6ca8f6e](../HistoryTest/runs/2026-12-26_174647Z_core_6ca8f6e/RUN.md) (core, 685 tests); again after the merge with #71:
+  [core](../HistoryTest/runs/2026-12-26_192702Z_core_09216d4/RUN.md), [window](../HistoryTest/runs/2026-12-26_192703Z_app_09216d4/RUN.md); [2026-12-26_174805Z_app_6ca8f6e](../HistoryTest/runs/2026-12-26_174805Z_app_6ca8f6e/RUN.md) (shell, 35 window tests, 333 browser checks, scripts); [2026-12-26_174637Z_community_6ca8f6e](../HistoryTest/runs/2026-12-26_174637Z_community_6ca8f6e/RUN.md) (real `nexus-share` and a real hub: list, vote, read the count).
 
 ### Fixed
 - Community hub, Publish: since the stricter secret check, a line that was already cleaned (`export DB_PASSWORD=[REDACTED]`) was
