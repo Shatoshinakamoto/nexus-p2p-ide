@@ -1,0 +1,17 @@
+PASS --version says the version of this build -- p2p-ide 0.1.0
+PASS an option that is not on the list is refused -- p2p-ide: the only options are --version and --new-window
+PASS an option that is not on the list is refused -- p2p-ide: the only options are --version and --new-window
+PASS an option that is not on the list is refused -- p2p-ide: the only options are --version and --new-window
+PASS the first start opens one window and reads running -- running
+PASS the marker holds a version and a time only
+PASS lock and marker are for the owner only -- {'ide.running.json': '0o600', 'ide.lock': '0o600'}
+PASS a second start ends by itself -- 20 of 20
+PASS a second start never opens a window -- at most 1 window(s)
+PASS the first window took every request -- 20 of 20
+PASS the first window was brought to the front -- 20 times
+PASS --new-window opens a second window
+PASS the extra window leaves the first one's marker alone
+PASS closing the window removes the marker -- 0 not running
+PASS after a kill the marker reads unknown, and the next start takes over -- 20 of 20
+PASS nothing is left behind
+16 passed, 0 failed

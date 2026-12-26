@@ -770,10 +770,14 @@ export const nodeHostElectron = (enabled: boolean) => call<null>("node_host_elec
 
 export type AdeKind = "goal" | "plan" | "todo" | "note";
 export type AdeState = "queued" | "focus" | "review" | "done";
-export interface AdeItem { id: string; kind: AdeKind; state: AdeState; title: string; body: string; checks: string[]; by: "person" | "model"; at: number }
-export interface AdeCheck { id: string; title: string; argv: string[]; workdir: string; approved: string; last: "" | "pass" | "fail"; last_digest: string }
-export interface AdeNote { id: string; title: string; body: string; by: "person" | "model"; at: number }
-export interface AdeBoard { schema: string; rev: number; instructions: string; items: AdeItem[]; checks: AdeCheck[]; notes: AdeNote[]; activity: { at: number; by: string; what: string }[]; credits?: AdeCredit[] }
+/** Who wrote a record. "imported": it came in a file, and that file does not say more. "" on checks made before ade/v2. */
+export type AdeAuthor = "person" | "model" | "imported" | "";
+/** FQK-42 (ade/v2): `origin` names the file a record came from; `held` keeps NEXUS's fields this board does not show. */
+export interface AdeExchange { origin?: string; held?: { [field: string]: unknown } }
+export interface AdeItem extends AdeExchange { id: string; kind: AdeKind; state: AdeState; title: string; body: string; checks: string[]; by: AdeAuthor; at: number }
+export interface AdeCheck extends AdeExchange { id: string; title: string; argv: string[]; workdir: string; approved: string; last: "" | "pass" | "fail"; last_digest: string }
+export interface AdeNote extends AdeExchange { id: string; title: string; body: string; by: AdeAuthor; at: number }
+export interface AdeBoard { schema: string; rev: number; instructions: string; items: AdeItem[]; checks: AdeCheck[]; notes: AdeNote[]; activity: { at: number; by: string; what: string }[]; credits?: AdeCredit[]; develop_project?: string }
 export interface AdeCredit { id: string; what: string; source: string; licence: string; by: "person" | "model"; confirmed: boolean }
 export interface AdeBlockResult { action: string; ok: boolean; message: string }
 
@@ -826,6 +830,29 @@ export const setAdeEnabled = (on: boolean) => {
 };
 /** I8e: the board in NEXUS Develop's record shape for a Develop project id (`pj_` + 16 hex). Approvals never travel. */
 export const adeExportDevelop = (projectId: string) => call<unknown>("ade_export_develop", { projectId });
+
+// ---- FQK-6/8/42: hand-off folders (src-tauri/src/exchange.rs, docs/features/project-handoff.md). All imported text is
+// untrusted: render it as text only (CWE-79). Only call these from the person's click.
+export interface Handoff { files: { path: string; text: string }[]; redactions: { [rule: string]: number } }
+export interface AdeShown { id: string; what: "item" | "check" | "note"; title: string; text: string; held: string[] }
+export interface AdeConflict { id: string; what: AdeShown["what"]; title: string; fields: { field: string; mine: string; theirs: string }[] }
+export interface AdeImportReport {
+  project: string; added: AdeShown[]; conflicts: AdeConflict[]; deletions: AdeShown[];
+  same: number; took_theirs: number; kept_mine: number; deleted: number; stay_deleted: number; newer_here: number; to_review: number; approvals_cleared: number;
+  /** Titles of the records in which something that looks like a password or key was masked. */
+  masked: string[];
+}
+export interface AdeImportView { report: AdeImportReport; origin: string; not_imported: number }
+/** The person's picks by record id. A record that is not named stays as it is. */
+export interface AdeChoices { theirs: string[]; mine: string[]; delete: string[] }
+/** The exact files of a hand-off for `projectId`, already masked. Writes nothing. */
+export const adeHandoffPreview = (projectId: string) => call<Handoff>("ade_handoff_preview", { projectId });
+/** Writes the files that were shown last into a folder the person picks; null when they close the picker. */
+export const adeHandoffWrite = (name: string) => call<string | null>("ade_handoff_write", { name });
+/** Opens a hand-off folder or an export file and says what an import would do; null when the picker is closed. */
+export const adeImportOpen = (folder: boolean) => call<AdeImportView | null>("ade_import_open", { folder });
+/** Imports what was shown last, all or nothing. */
+export const adeImportApply = (choices: AdeChoices) => call<AdeImportView>("ade_import_apply", { choices });
 /** HX-10: runs an approved check on `runner` and records pass or fail. Only call on the person's click. */
 export const adeCheckRun = (id: string, runner: string, image: string) => call<RunResult>("ade_check_run", { id, runner, image });
 /** HX-7: Open VSX browse (text and/or category, sort, page offset in steps of 20). */

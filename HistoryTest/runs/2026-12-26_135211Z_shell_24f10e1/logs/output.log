@@ -1,0 +1,14 @@
+    Finished `dev` profile [unoptimized] target(s) in 0.52s
+   Compiling p2p-ide v0.1.0 (/home/user/nexus-p2p-ide/app/src-tauri)
+    Finished `test` profile [unoptimized] target(s) in 8.04s
+     Running unittests src/main.rs (target/debug/build/p2p-ide/760641a7dd803a72/out/p2p_ide-760641a7dd803a72)
+
+running 5 tests
+test devorch::tests::presets_pass_the_shell_check ... ok
+test devorch::tests::setup_steps_refuse_hostile_hosts_and_raised_caps ... ok
+test devorch::tests::unknown_preset_and_bad_backends_are_refused ... ok
+test devorch::tests::a_setup_with_an_unknown_field_or_bad_model_is_refused ... ok
+test devorch::tests::a_setup_over_the_size_cap_is_refused ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

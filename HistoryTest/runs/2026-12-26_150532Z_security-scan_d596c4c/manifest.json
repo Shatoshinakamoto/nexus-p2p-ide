@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "bbd104d283408b938d0f85aaa7bc33bced24b387e5f0194ab8f4a041883a0366",
+   "size": 1791
+  },
+  "command.txt": {
+   "sha256": "b357d6b42d8c8b60b38e6d9decd1b0e4fac417429268f3577f2afbe506220149",
+   "size": 620
+  },
+  "environment.md": {
+   "sha256": "d001a26313c08a30ba13f4cdb3c7eb335302beca47425e338aba1a278faf09d7",
+   "size": 203
+  },
+  "logs/output.log": {
+   "sha256": "a2cb8601daa2eb331c7e562819bccef8618669940c0814ac1a92d3afbdd384b3",
+   "size": 21675
+  },
+  "results/summary.txt": {
+   "sha256": "52e4a41da3b3e4d796f7619073068333a03bc72f60cc2cbb250ed0385c653c1a",
+   "size": 255
+  }
+ },
+ "previous": {
+  "manifest_sha256": "291c0acdc5635b372c12babf612f634841f57e58f8a0875d163d12a74457d730",
+  "run_id": "2026-12-26_150337Z_security-scan_1bdfcfe"
+ },
+ "run": {
+  "area": "security-scan",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "d596c4c6ceaac1d0df5291b10a7167ca1d05ab4d",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T15:05:32Z",
+  "dirty": false,
+  "duration_s": 24.0,
+  "exit_code": 1,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_150532Z_security-scan_d596c4c",
+  "kind": "scan",
+  "machine": "cloud",
+  "passed": 42,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "thread: FocusQueue and Kairos-IDE concepts plan (FQK)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Supply chain, secret scan and website check after the second review (FQK-6/8/13/41/42)",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

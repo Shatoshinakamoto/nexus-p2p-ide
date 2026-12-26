@@ -341,5 +341,28 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_125239Z_core_496a72b,2026-12-26T12:52:39Z,core,496a72b,,cloud container,pass,528,0,2,"Rust core library tests, for the guide pages on licences, the orchestrator and the parts that are not connected yet"
 2026-12-26_125240Z_site_496a72b,2026-12-26T12:52:40Z,site,496a72b,,cloud container,pass,56,0,0,"Documentation site: every page opened in a real browser, page checks, site tools"
 2026-12-26_132042Z_ide-app_644e31b,2026-12-26T13:20:42Z,ide-app,644e31b,,cloud container,pass,32,0,0,"Finished protections connected to the window, and smaller faults: core, shell and webview jobs"
+2026-12-26_134835Z_core_24f10e1,2026-12-26T13:48:35Z,core,24f10e1,,cloud container,pass,,,,"IDE core: format, lint, all tests with hand-off folders, secret check and one window per start (FQK-6/8/13/41/42)"
+2026-12-26_135211Z_shell_24f10e1,2026-12-26T13:52:11Z,shell,24f10e1,,cloud container,pass,,,,"Desktop shell: format, lint, unit tests with the hand-off commands and the command line (FQK-6/8/41/42)"
+2026-12-26_135226Z_shell_24f10e1,2026-12-26T13:52:26Z,shell,24f10e1,,cloud container,fail,,,,One window per start: the real program with 20 second starts and 20 kills (FQK-41)
+2026-12-26_135458Z_shell_9e979ad,2026-12-26T13:54:58Z,shell,9e979ad,,cloud container,pass,16,0,,One window per start: the real program with 20 second starts and 20 kills (FQK-41)
+2026-12-26_135524Z_ui_9e979ad,2026-12-26T13:55:24Z,ui,9e979ad,,cloud container,pass,31,0,0,"IDE window: type check, unit tests, build and browser smoke test with the hand-off panel (FQK-6/8/42)"
+2026-12-26_135918Z_core_8f41244,2026-12-26T13:59:18Z,core,8f41244,,cloud container,pass,642,0,7,"IDE core on the final code: format, lint, all tests (FQK-6/8/13/41/42)"
+2026-12-26_140417Z_security-scan_36eab10,2026-12-26T14:04:17Z,security-scan,36eab10,,cloud container,pass,42,0,0,"Supply chain and secret scan of the hand-off, secret check and one-window change (FQK-6/8/13/41/42)"
+2026-12-26_141625Z_core_22106e7,2026-12-26T14:16:25Z,core,22106e7,,cloud container,pass,,,,"IDE core after joining today's main: format, lint, all tests (FQK-6/8/13/41/42)"
+2026-12-26_141802Z_shell_22106e7,2026-12-26T14:18:02Z,shell,22106e7,,cloud container,pass,5,0,0,"Desktop shell after joining today's main: format, lint, unit tests (FQK-6/8/41/42)"
+2026-12-26_141803Z_shell_22106e7,2026-12-26T14:18:03Z,shell,22106e7,,cloud container,pass,16,0,,One window per start on today's main: 20 second starts and 20 kills of the real program (FQK-41)
+2026-12-26_141823Z_ui_22106e7,2026-12-26T14:18:23Z,ui,22106e7,,cloud container,pass,360,0,0,"IDE window after joining today's main: type check, unit tests, build and browser smoke test (FQK-6/8/42)"
+2026-12-26_142006Z_security-scan_22106e7,2026-12-26T14:20:06Z,security-scan,22106e7,,cloud container,invalid,42,0,0,"INVALID (gitleaks was not on the search path, so the last step did not run and the sentence about gitleaks in the results is not true. The steps before it passed. The run after this one repeats all of"
+2026-12-26_142044Z_security-scan_22106e7,2026-12-26T14:20:44Z,security-scan,22106e7,,cloud container,pass,42,0,0,Supply chain and secret scan after joining today's main (FQK-6/8/13/41/42)
 2026-12-26_142437Z_ide-app_b11f188,2026-12-26T14:24:37Z,ide-app,b11f188,,cloud container,pass,42,0,0,Webview and supply chain jobs after the label change and the new pictures
+2026-12-26_142524Z_core_957f38e,2026-12-26T14:25:24Z,core,957f38e,,cloud container,pass,671,0,8,"IDE core, final code: format, lint, all tests (FQK-6/8/13/41/42)"
 2026-12-26_142640Z_site_b11f188,2026-12-26T14:26:40Z,site,b11f188,,cloud container,pass,60,0,0,"Public site after the changes of 26 December: tools, pages, step pictures and a browser check of every page"
+2026-12-26_145724Z_core_1bdfcfe,2026-12-26T14:57:24Z,core,1bdfcfe,,cloud container,pass,,,,"IDE core after the second review: format, lint, all tests (FQK-6/8/13/42)"
+2026-12-26_145924Z_shell_1bdfcfe,2026-12-26T14:59:24Z,shell,1bdfcfe,,cloud container,pass,,,,"Desktop shell after the second review: format, lint, unit tests"
+2026-12-26_150120Z_shell_1bdfcfe,2026-12-26T15:01:20Z,shell,1bdfcfe,,cloud container,pass,,,,One window per start on the final code: 20 second starts and 20 kills of the real program (FQK-41)
+2026-12-26_150125Z_ui_1bdfcfe,2026-12-26T15:01:25Z,ui,1bdfcfe,,cloud container,pass,32,0,0,"IDE window after the second review: type check, unit tests, build and browser smoke test"
+2026-12-26_150337Z_security-scan_1bdfcfe,2026-12-26T15:03:37Z,security-scan,1bdfcfe,,cloud container,invalid,42,0,0,"INVALID (cargo-audit was not on the search path, so the run stopped before cargo audit, the census, the website check and gitleaks. Repeated in a later run of the same day.): Supply chain, secret scan"
+2026-12-26_150532Z_security-scan_d596c4c,2026-12-26T15:05:32Z,security-scan,d596c4c,,cloud container,invalid,42,0,0,INVALID (gitleaks stopped on an ordinary sentence in a new test (the words after 'token:' looked random to it; no secret). The sentence was changed; repeated in a later run of the same day.): Supply c
+2026-12-26_150617Z_core_5a3fa31,2026-12-26T15:06:17Z,core,5a3fa31,,cloud container,pass,683,0,8,"IDE core, final code: format, lint, all tests (FQK-6/8/13/42)"
+2026-12-26_150839Z_security-scan_5a3fa31,2026-12-26T15:08:39Z,security-scan,5a3fa31,,cloud container,pass,42,0,0,"Supply chain, secret scan and website check, final code (FQK-6/8/13/41/42)"
+2026-12-26_151404Z_core_6d81d5c,2026-12-26T15:14:04Z,core,6d81d5c,,cloud container,pass,,,,"Core: format, clippy and all tests of the hand-off branch"

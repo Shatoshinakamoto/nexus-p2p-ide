@@ -88,7 +88,10 @@ Press <b class="ui-label">Source control</b> again.</p>
 <b class="ui-label">Announce</b>. The plan stands in the list with the word &quot;you&quot; below it.</p>
 </div></section>
 <section class="step" id="step-4" data-step="4"><h3 class="step-title"><span class="step-num">4</span>See the warning in a second window<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
-<p>One window shows one folder. So start the app a second time. In the new window open <code>guestbook</code>, press
+<p>One window shows one folder. So start the app a second time from a terminal, as <a href="build-and-open.html">when you built it</a>, with
+<code>--new-window</code> at the end: <code>./src-tauri/target/release/p2p-ide --new-window</code>, on Windows
+<code>src-tauri\target\release\p2p-ide.exe --new-window</code>. Without <code>--new-window</code> a second start only shows the window that is
+already open. In the new window open <code>guestbook</code>, press
 <b class="ui-label">Source control</b>, and press <b class="ui-label">Open</b> in the row of <code>timekeeper</code>.</p>
 <p>The topmost symbol in the bar shows the files. Open <code>welcome.txt</code> in this second window. Add the line
 <code>Our hours are in hours.txt.</code> and save with Ctrl+S. Back in <b class="ui-label">Source control</b>, press the plus sign beside the file. That

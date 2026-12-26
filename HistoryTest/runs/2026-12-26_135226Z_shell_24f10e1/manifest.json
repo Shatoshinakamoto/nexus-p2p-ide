@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "fc84cdaccbed47d22e6129c8a47cff91e24f94c50593b0b190e24fe16692a4e5",
+   "size": 1859
+  },
+  "command.txt": {
+   "sha256": "64edd72e75f6b4fc6ecfdabbb85151fa90aab06e1049024b7ce7c7e7a3b1149d",
+   "size": 129
+  },
+  "environment.md": {
+   "sha256": "67aa6fd9e4a0a8f3bfa78a9ccb2044f9f7964d3f85e9ff21240b44f1c58aae25",
+   "size": 212
+  },
+  "logs/output.log": {
+   "sha256": "b64d125cf5bb6ce5a7bd9d7f446c0d37866b652383490ce63057a3204222f7fe",
+   "size": 2544
+  },
+  "results/summary.txt": {
+   "sha256": "eb8cb150b65eaa35cc4e54e5bc122caa71b9b7d39e5ec5cf9493a718b8a683fc",
+   "size": 286
+  }
+ },
+ "previous": {
+  "manifest_sha256": "301980159acfaed2b0ffd10f4e17798590da5edfa9fef38871b2705c714a13eb",
+  "run_id": "2026-12-26_135211Z_shell_24f10e1"
+ },
+ "run": {
+  "area": "shell",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "24f10e15fa2532567b25fce3aa7e67c0ee94b2d3",
+  "count_unit": "",
+  "date_utc": "2026-12-26T13:52:26Z",
+  "dirty": false,
+  "duration_s": 19.1,
+  "exit_code": 1,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_135226Z_shell_24f10e1",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "thread: FocusQueue and Kairos-IDE concepts plan (FQK)",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "One window per start: the real program with 20 second starts and 20 kills (FQK-41)",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}

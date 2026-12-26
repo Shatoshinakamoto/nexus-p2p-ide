@@ -99,8 +99,9 @@ committed stay where they are.</li>
 <li>Press <b class="ui-label">Open</b> in the row of the worktree. The window now works in that folder: the editor, the chat and the runs.
 Save your files first, or the app refuses to switch. In the same row <b class="ui-label">Back to main folder</b> takes you back.</li>
 </ol>
-<p>One window shows one folder. For two agents at the same time, start the app a second time and open the other worktree
-there.</p>
+<p>One window shows one folder. For two agents at the same time, start the app a second time from a terminal with
+<code>--new-window</code> behind the name of the program (<code>p2p-ide --new-window</code>) and open the other worktree there. Without <code>--new-window</code> a second start only shows the window that
+is already open.</p>
 <p>The app does not bring branches together. When the work is good, commit it in the worktree and merge the branch with your
 own Git, for example <code>git merge agent/greeter</code>.</p>
 <h2 id="locks-on-files">Locks on files</h2>

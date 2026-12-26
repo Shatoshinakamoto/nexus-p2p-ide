@@ -111,7 +111,7 @@ Status: Done / Batch 1 (this commit) / Planned. Order is the recommended build o
 | Id | Task | Status |
 |---|---|---|
 | HX-1 | `ade.rs` board: items, notes, checks, actors, evidence rule, tests | Done 2026-12-08 |
-| HX-2 | Share ids and schema with the Develop board (I8e contract page) | Done 2026-12-08: export + contract page; NEXUS Develop boardImport on nexus main 70935931 |
+| HX-2 | Share ids and schema with the Develop board (I8e contract page) | Done 2026-12-08: export + contract page; NEXUS Develop boardImport on nexus main 70935931. 2026-12-26 (FQK-42): `ade/v2`, `develop-export/v2` in both directions, hand-off folder |
 | HX-3 | Tauri commands `ade_get` / `ade_act` + "Agent workspace" view behind a setting | Done 2026-12-08 |
 | HX-4 | Model blocks: a chat reply with a fenced `ade` JSON block is applied as the **model** actor after the same limits | Done 2026-12-08 (applied on the person's click) |
 | HX-5 | `ext_detail.rs`: Open VSX detail record (readme, licence, rating, categories, publisher verified flag, links) with caps and text-only output | Done 2026-12-08 |

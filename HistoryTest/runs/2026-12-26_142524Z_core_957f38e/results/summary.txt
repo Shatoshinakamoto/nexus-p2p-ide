@@ -1,0 +1,11 @@
+id: 2026-12-26_142524Z_core_957f38e
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 671
+failed: 0
+skipped: 8
+count_unit: not recorded
+exit_code: 0
+duration_s: 67.4
+commit: 957f38e147648d00d591d32a97d2d6352ab70783
+machine: cloud
