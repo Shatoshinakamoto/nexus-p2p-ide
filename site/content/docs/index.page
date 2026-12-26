@@ -8,10 +8,10 @@ Each guide explains one part: first in plain words, then how you use it, what is
 yet, and which source files it follows.
 
 :::plain What is NEXUS P2P IDE?
-It is a code editor for your own computer. You open a folder and edit files in tabs, as in other editors. Beside the
-code sits a chat with an AI assistant. The assistant can read your files, search them and suggest changes. It does not
-write by itself: a suggested change waits until you have seen it and accepted it, and a command waits until you allow
-it. The models come from a gateway that you choose, or from an engine that runs on the same computer.
+It is a code editor for your own computer. You open a folder and edit files in tabs, as in other editors. A table in a
+text file can calculate, and mistakes in it are marked while you type. Beside the code sits a chat with an AI assistant.
+The assistant can read your files, search them and suggest changes. It does not write by itself: a suggested change waits
+until you have seen it and accepted it, and a command waits until you allow it. The models come from a gateway that you choose, or from an engine that runs on the same computer.
 :::
 
 ## Start here

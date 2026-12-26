@@ -20,7 +20,9 @@ kitchen only inside your own computer.
 :::
 
 [NEXUS Engine](https://nexus-engine-docs-sigma.vercel.app/) is a separate, open source project. The editor does not
-bring it along and does not start it. You start it, and the editor finds it.
+bring it along and does not start it. You start it, and the editor finds it. One small part is copied into the editor: the
+reader for [sheets that calculate](sheets-and-checkers.html). Sheets work without the engine, and nothing on this page is
+needed for them.
 
 ## Two programs, two jobs
 

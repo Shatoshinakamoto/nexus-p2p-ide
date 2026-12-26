@@ -64,6 +64,7 @@
   <url><loc>https://nexus-p2p-ide-docs.vercel.app/reference/features/rewind-and-fork.html</loc></url>
   <url><loc>https://nexus-p2p-ide-docs.vercel.app/reference/features/run-and-test.html</loc></url>
   <url><loc>https://nexus-p2p-ide-docs.vercel.app/reference/features/settings-export.html</loc></url>
+  <url><loc>https://nexus-p2p-ide-docs.vercel.app/reference/features/sheets-and-checkers.html</loc></url>
   <url><loc>https://nexus-p2p-ide-docs.vercel.app/reference/features/signed-execution-receipts.html</loc></url>
   <url><loc>https://nexus-p2p-ide-docs.vercel.app/reference/features/single-instance.html</loc></url>
   <url><loc>https://nexus-p2p-ide-docs.vercel.app/reference/features/site-pages.html</loc></url>
@@ -101,6 +102,7 @@
   <url><loc>https://nexus-p2p-ide-docs.vercel.app/reference/commands/site-check-ecosystem.html</loc></url>
   <url><loc>https://nexus-p2p-ide-docs.vercel.app/reference/commands/site-check-flows.html</loc></url>
   <url><loc>https://nexus-p2p-ide-docs.vercel.app/reference/commands/site-tools.html</loc></url>
+  <url><loc>https://nexus-p2p-ide-docs.vercel.app/reference/commands/sync-nexus-sheet.html</loc></url>
   <url><loc>https://nexus-p2p-ide-docs.vercel.app/reference/commands/universal-roadmap-inventory.html</loc></url>
   <url><loc>https://nexus-p2p-ide-docs.vercel.app/reference/commands/vscode-extension.html</loc></url>
   <url><loc>https://nexus-p2p-ide-docs.vercel.app/reference/configuration/bench-scores.html</loc></url>
@@ -119,6 +121,7 @@
   <url><loc>https://nexus-p2p-ide-docs.vercel.app/reference/files/ide-settings-v1.html</loc></url>
   <url><loc>https://nexus-p2p-ide-docs.vercel.app/reference/files/jschardet-stub.html</loc></url>
   <url><loc>https://nexus-p2p-ide-docs.vercel.app/reference/files/npm-audit-exceptions.html</loc></url>
+  <url><loc>https://nexus-p2p-ide-docs.vercel.app/reference/files/nxs-book-json.html</loc></url>
   <url><loc>https://nexus-p2p-ide-docs.vercel.app/reference/files/site-documents.html</loc></url>
   <url><loc>https://nexus-p2p-ide-docs.vercel.app/reference/files/site-ecosystem.html</loc></url>
   <url><loc>https://nexus-p2p-ide-docs.vercel.app/reference/files/site-example-files.html</loc></url>
@@ -127,6 +130,7 @@
   <url><loc>https://nexus-p2p-ide-docs.vercel.app/docs/</loc></url>
   <url><loc>https://nexus-p2p-ide-docs.vercel.app/docs/architecture.html</loc></url>
   <url><loc>https://nexus-p2p-ide-docs.vercel.app/docs/editing.html</loc></url>
+  <url><loc>https://nexus-p2p-ide-docs.vercel.app/docs/sheets-and-checkers.html</loc></url>
   <url><loc>https://nexus-p2p-ide-docs.vercel.app/docs/settings-and-profiles.html</loc></url>
   <url><loc>https://nexus-p2p-ide-docs.vercel.app/docs/gateways-and-chat.html</loc></url>
   <url><loc>https://nexus-p2p-ide-docs.vercel.app/docs/benchmark-scores.html</loc></url>

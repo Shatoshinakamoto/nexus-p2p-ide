@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c node --test site/tools/*.test.mjs && node site/tools/check.mjs && node site/tools/check-pages.mjs && node site/tools/check-flows.mjs && node site/tools/check-ecosystem.mjs --site ide && python3 -I -m unittest discover -s scripts -p test_mend_conflicts.py && python3 -I scripts/mend_conflicts.py --check && python3 -I scripts/test_history_test.py && { node site/tools/browse.mjs --size desktop & p1=$!; node site/tools/browse.mjs --size phone & p2=$!; wait $p1; a=$?; wait $p2; b=$?; exit $((a|b)); }
