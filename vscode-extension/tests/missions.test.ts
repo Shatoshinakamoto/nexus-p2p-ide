@@ -200,7 +200,7 @@ test("push: files that steer later runs need the person's yes", async () => {
   assert.deepEqual([yes.asksFlow, yes.uploaded, yes.version], [false, 2, 2]);
   assert.deepEqual(gw.confirmed, [undefined, undefined, true], "the field is sent only after the gateway asked");
   assert.equal(gw.files["AGENTS.md"], "new rules\n");
-  for (const [p, want] of [["p2p-ai.MD", true], [".P2P-AI/x/y.json", true], ["docs/AGENTS.md", false], [".p2p-ai", false]] as const) assert.equal(steersRuns(p), want, p);
+  for (const [p, want] of [["p2p-ai.MD", true], [".P2P-AI/x/y.json", true], ["docs/AGENTS.md", false], [".p2p-ai", false], [".P2P/Checks.json", true], [".p2p/other.json", false]] as const) assert.equal(steersRuns(p), want, p);
   fs.rmSync(dir, { recursive: true, force: true });
 });
 

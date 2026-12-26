@@ -295,10 +295,11 @@ pub struct PushReport {
     pub flow_files: Vec<String>,
 }
 
-/// Whether a project file decides by its name what later runs do (the gateway's list, `flow_guard.go`).
+/// Whether a project file decides by its name what later runs do (the gateway's list, `flow_guard.go`); the check list
+/// `.p2p/checks.json` names commands that run without a person, so it is on it.
 pub fn steers_runs(rel: &str) -> bool {
     let l = rel.to_ascii_lowercase();
-    l == "p2p-ai.md" || l == "agents.md" || l.starts_with(".p2p-ai/")
+    l == "p2p-ai.md" || l == "agents.md" || l.starts_with(".p2p-ai/") || l == ".p2p/checks.json"
 }
 
 /// What a pull did.
@@ -328,8 +329,8 @@ fn file_reason(e: &NetError) -> &'static str {
     }
 }
 
-/// Whether the gateway refused because files that steer the project's later runs (P2P-AI.md, AGENTS.md, .p2p-ai/, or a
-/// file they name) would change and the person has not agreed yet.
+/// Whether the gateway refused because files that steer the project's later runs (P2P-AI.md, AGENTS.md, .p2p-ai/,
+/// .p2p/checks.json or a file a flow names) would change and the person has not agreed yet.
 pub fn asks_flow(e: &NetError) -> bool {
     matches!(e, NetError::Gateway(m) if *m == crate::gwapi::FLOW_ASK)
 }
