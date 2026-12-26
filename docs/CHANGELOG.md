@@ -2,6 +2,12 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-26 - Third-party notices follow the package locks
+
+### Fixed
+- `app/src-tauri/THIRD-PARTY-NOTICES.txt` is generated again (524 packages, all licences allowed). It still listed older versions
+  of DOMPurify, serde, serde_json, cookie and others, and packages that are no longer used ([files/third-party-notices.md](files/third-party-notices.md)).
+
 ## 2026-12-26 - Hand the board to NEXUS and take it back, secrets stay out of boards and notes, one window per start (FQK-6, 8, 13, 41, 42)
 
 Drafted on 2026-12-23, then read line by line, corrected and fitted to today's code. Checked on
