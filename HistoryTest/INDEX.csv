@@ -372,3 +372,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_163454Z_site_3cf1f65,2026-12-26T16:34:54Z,site,3cf1f65,,cloud container,pass,63,0,0,"IDE site after a second reading of the new texts, desktop and phone"
 2026-12-26_173018Z_app_7394e05,2026-12-26T17:30:18Z,app,7394e05,claude/project-thread-1v2ag8,cloud container,pass,32,0,0,IDE window: unit tests and type check
 2026-12-26_173018Z_core_7394e05,2026-12-26T17:30:18Z,core,7394e05,claude/project-thread-1v2ag8,cloud container,pass,,,,Community hub reader accepts collections
+2026-12-26_174302Z_core_1689b5b,2026-12-26T17:43:02Z,core,1689b5b,claude/project-thread-1v2ag8,cloud container,pass,,,,"Core: format, clippy, all tests"

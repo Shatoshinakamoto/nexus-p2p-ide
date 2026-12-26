@@ -8,6 +8,10 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 - Community hub: an opened item shows how good it is: benchmark scores from your scores file for models and adapters (with the
   difference to the base model and the closest models), the replay score for packs, and votes for everything else. Each line says
   whose number it is ([features/community-panel.md](features/community-panel.md)). Runs: IDE-RUNS
+
+### Fixed
+- Community hub, Publish: since the stricter secret check, a line that was already cleaned (`export DB_PASSWORD=[REDACTED]`) was
+  listed once more as "read this yourself". Text right behind a cleaned value is still named.
 - Community hub: the kind `collection` (a signed list of community items) can be searched and opened. Like adapters and models it
   opens in NEXUS, which shows what is in it ([features/community-panel.md](features/community-panel.md)).
 
