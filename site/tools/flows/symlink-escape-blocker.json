@@ -5,7 +5,7 @@
   "summary": "The editor and the chat assistant open files through the same checks in the Rust core. A path that leads out of your folder is refused, also when it goes through a link, which is an entry that points to another place.",
   "cat": "security",
   "status": "on",
-  "statusNote": "No switch is needed. Not covered: Node extensions, Git and the copy made for a test run on this computer, which open files in their own way. Hard links, a second name for the same file on disk, are not detected.",
+  "statusNote": "No switch is needed. Not covered: Node extensions and Git, which open files in their own way. A hard link, a second name for the same file on disk, is refused for the assistant, but not noticed when you open the file yourself.",
   "zones": ["The folder you open", "Rust core", "Your disk"],
   "stages": [
     {
@@ -27,7 +27,7 @@
     {
       "node": "Links",
       "title": "A link that leads outside is refused",
-      "body": "The core opens the path from the folder's handle. A link that leads out of the folder is refused at that moment, so swapping a folder for a link after an earlier check does not help. A relative link that stays inside the folder can still be read. Search skips all links.",
+      "body": "The core opens the path from the folder's handle. A link that leads out of the folder is refused at that moment, so swapping a folder for a link after an earlier check does not help. A relative link that stays inside can still be read, but the assistant is refused if it leads to a file such as .env. Search skips all links.",
       "kind": "refuse",
       "path": "core/src/workspace.rs",
       "symbols": ["open_dir", "read_bytes_in", "OutsideWorkspace"]

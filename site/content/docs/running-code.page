@@ -60,7 +60,9 @@ tools are the reason to take a [container](containers.html). The switch for the 
 3. Set [[Time limit (s)]] if you need more or less than 120 seconds. The range is 10 to 300.
 4. Press the blue button. Because you press it yourself, there is no further question.
 5. The app copies the folder as it is **on disk**. Save your tabs first. Files whose names say that they hold secrets,
-   such as `.env` or key files, are left out.
+   such as `.env` or key files, are left out. On your own computer, a run is refused if the folder is too large. If only a
+   single file is too large or cannot be read, it is left out and the result names it. See
+   [the sandbox on this computer](local-sandbox.html).
 6. For tests, a [list of tests](test-results.html) fills while the run goes on. At the end you see the result line, for
    example [[Passed (exit code 0)]], the counts, the output and the errors.
 
@@ -70,7 +72,17 @@ see [[Stopped: the time limit was reached]].
 ## When the assistant wants to run something
 
 This is off when the app starts. In Agent chat press [[Runs]]; the button [[Tools]] beside it has to be on, too. From
-then on the assistant may ask for a run in the place you chose in Run and test. A yellow card asks you first.
+then on the assistant may ask for a run in the place you chose in Run and test. A yellow card asks you first. It names
+the place and shows the whole request:
+
+- For a command, the program and each of its words stand on a line of their own, with a number. So you see where one word
+  ends and the next begins.
+- For tests, it shows the test framework.
+- Then come the folder and the time limit.
+
+Signs that you normally cannot see are written out, for example as `\u{200B}`. A long request stands in a box that
+scrolls, and the card tells you to go through all of it first. The line in the chat above is short and marks what it left
+out. Decide by the card, not by that line.
 
 - [[Allow run]] starts this one run. The next request brings a new card. There is no button that says yes for good.
 - [[Decline]] tells the assistant no. No answer within five minutes counts as no, and so does [[Stop]].
@@ -96,6 +108,7 @@ Five minutes is the longest run here. Longer work belongs in a [mission](mission
 - The program is started without a shell in between. It can still be a shell itself if somebody asks for one. Then the
   box around it is what protects you.
 - The folder for the run must be inside the open folder and not on the list of secret places.
+- The card shows the request without cutting it, so nothing can hide behind the end of a line (CWE-451).
 - Output is shown as plain text, without control characters.
 - Only one run at a time. The switch [[Runs]] is off after each start of the app.
 :::
@@ -111,7 +124,7 @@ Five minutes is the longest run here. Longer work belongs in a [mission](mission
 :::
 
 :::code Where it lives
-- [`core/src/runner.rs`](repo:core/src/runner.rs): the check of a request, the limits, the gateway run and the text for the model.
+- [`core/src/runner.rs`](repo:core/src/runner.rs): the check of a request, the text on the card, the limits, the gateway run and the text for the model.
 - [`app/src-tauri/src/run.rs`](repo:app/src-tauri/src/run.rs): picks the place and allows one run at a time.
 - [`app/src-tauri/src/agent.rs`](repo:app/src-tauri/src/agent.rs): the card and the five minutes (`ask_person`, `DECIDE_WAIT`).
 - [`app/src/components/RunView.tsx`](repo:app/src/components/RunView.tsx): the view.

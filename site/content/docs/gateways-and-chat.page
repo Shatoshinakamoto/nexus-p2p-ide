@@ -57,7 +57,7 @@ Open [[Agent chat]], pick a model and write. [[Send]] or Ctrl+Enter sends the me
 
 - [[Stop]] ends the answer, sometimes with a delay. The text so far stays, and the line "Stopped." appears.
 - [[New chat]] starts again. [[Chat history]] lists the chats of this folder. You can search and delete them.
-- Chats are saved as files on this computer, up to 500 for each folder. Some well-known forms of keys are blanked out in them. This does not catch every secret, so do not paste keys or passwords into a chat.
+- Chats are saved as files on this computer, up to 500 for each folder. Some well-known forms of keys and passwords are blanked out in them. This does not catch every secret, so do not paste keys or passwords into a chat. Chats from before 26 December 2026 can hold more, see [what a saved chat contains](keys-and-privacy.html#what-is-masked-before-saving).
 - With a folder open, the switch [[Tools]] is on and the model can look at your files. [What the assistant can read and do](assistant-tools.html) explains it. NEXUS Runtime can only chat, without tools.
 
 At most 200 messages go to the model, 256 KiB in one message and 2 MiB in total. A saved chat holds 400 lines, the lines about tools included. After that, start a new chat. An answer may take 10 minutes.

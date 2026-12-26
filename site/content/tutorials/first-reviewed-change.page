@@ -81,8 +81,9 @@ edit_file basket.py
 It listed the folder, read the file and proposed an edit. Then came the answer in words. The words are only a
 description. What counts is the proposal below them.
 
-The list [[Changes to review]] now has one entry, `basket.py`, with `+1 -1`: one line added and one removed. Run
-`python3 basket.py` again if you like. It still prints `5`, because nothing has been written yet.
+The list [[Changes to review]] now has one entry, `basket.py`, with `+1 -1`: one line added and one removed. Its
+three small buttons work as soon as the answer has ended. Run `python3 basket.py` again if you like. It still prints `5`,
+because nothing has been written yet.
 ::::
 
 ::::step Compare the two versions

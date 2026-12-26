@@ -11,7 +11,7 @@
     {
       "node": "Pin CA button",
       "title": "You choose a certificate file",
-      "body": "In the Gateways view you press Pin CA for one gateway and pick a file. A certificate authority (CA) signs certificates, so the file says whose signature you accept. If you add the gateway on this computer from its setup folder, the CA file in that folder is pinned for you.",
+      "body": "In the Gateways view you press Pin CA for one gateway and pick a file. A certificate authority (CA) signs certificates, so the file says whose signature you accept. If you add the gateway on this computer from its setup folder, the CA file in that folder is pinned for you. If settings you import hold a pin, the preview shows its fingerprint.",
       "kind": "input",
       "path": "app/src/components/NetworkView.tsx",
       "symbols": ["gatewayPickCa", "gatewayAddLocal", "gatewayClearCa"]

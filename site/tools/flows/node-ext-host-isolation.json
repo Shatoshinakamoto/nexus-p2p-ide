@@ -35,7 +35,7 @@
     {
       "node": "Editor connects",
       "title": "The window reloads and connects",
-      "body": "The editor connects only if the server is running, the folder is trusted and both were built from the same VS Code minor version. If one of these is not true, the editor starts without Node extensions. While it is connected, web extensions can reach files through the server too, also outside the folder.",
+      "body": "If a file has unsaved text, the app asks before it reloads. The editor connects only if the server is running, the folder is trusted and both were built from the same VS Code minor version. If not, the editor starts without Node extensions. While it is connected, web extensions can reach files through the server too, also outside the folder.",
       "kind": "check",
       "path": "app/src/nodeHost.ts",
       "symbols": ["resolveNodeHost", "hostMatchesEditor", "reloadForNodeHost"]

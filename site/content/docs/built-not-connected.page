@@ -4,7 +4,7 @@ description: Pieces of the Rust core that have tests but that the app does not c
 group: Safety
 order: 30
 status: planned
-status_note: The code and its tests exist, and all 151 tests of these parts passed on Linux. No part of the app calls it, so nothing here protects or helps you today.
+status_note: The code and its tests exist, and all 152 tests of these parts passed on Linux. No part of the app calls it, so nothing here protects or helps you today.
 ref: docs/ROADMAP.md, docs/features/activity-audit-chain.md, docs/features/startup-integrity-check.md, docs/features/command-risk-badges.md
 flow: audit-hash-chain, zero-trust-startup-check
 ---
@@ -46,7 +46,7 @@ app uses it.
 | Piece | What it would do | What you have today |
 |---|---|---|
 | [`edit_hunks`](repo:core/src/edit_hunks.rs) | Accept only some parts of a proposed file, and take back an accepted one | Accept or reject a whole file |
-| [`mission_snapshot`](repo:core/src/mission_snapshot.rs) | Copy files before a mission and put them back with one step | [Checkpoints](checkpoints-and-rewind.html) in a Git repository |
+| [`mission_snapshot`](repo:core/src/mission_snapshot.rs) | Copy files before a mission and put them back with one step. Files that somebody changed after the mission are left alone and listed | [Checkpoints](checkpoints-and-rewind.html) in a Git repository |
 | [`file_index`](repo:core/src/file_index.rs) | List the files of a project and leave out what Git ignores | The file tree and the search |
 | [`symbol_outline`](repo:core/src/symbol_outline.rs) | List functions and classes of a file, for Rust, JavaScript, TypeScript, Python and Go | No outline from the core |
 | [`swarm_arena`](repo:core/src/swarm_arena.rs) | Put several proposed changes in an order: tests passed, few risky patterns, small change | You compare them yourself |
@@ -101,7 +101,8 @@ cargo test --lib file_index::
 :::honest Limits of this list
 - It is true for the code on the day this page was checked. A later version may join a piece to the app.
 - It lists whole modules only. A module that is in use can still have single functions that nobody calls.
-- It does not list commands that the app knows but that have no button.
+- It does not list commands that the app knows but that have no button. One example is a list of permissions. Giving a
+  permission there needs your yes in a dialog of your system, but no view shows the list, and nothing obeys it yet.
 - Tests that pass do not show that a piece is ready for daily use.
 :::
 

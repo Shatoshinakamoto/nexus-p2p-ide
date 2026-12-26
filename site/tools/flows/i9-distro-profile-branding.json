@@ -35,7 +35,7 @@
     {
       "node": "This build",
       "title": "You decide whether to use the preset",
-      "body": "Move settings shows the build's name and its links as text to copy. If there is a preset, the button Use this build's preset opens a preview that lists new gateways by name. Only Apply adds them, with their routing choices and without keys. Extensions are only listed, for you to install yourself.",
+      "body": "Move settings shows the build's name and its links as text to copy. If there is a preset, the button Use this build's preset opens a preview that lists new gateways by name and marks one with its own certificate. Only Apply adds them, with their routing choices and without keys. Extensions are only listed, for you to install yourself.",
       "kind": "ask",
       "path": "app/src/components/SettingsMove.tsx",
       "symbols": ["SettingsMove", "profile", "settingsImportApply"]

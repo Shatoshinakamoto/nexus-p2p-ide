@@ -41,7 +41,7 @@ This one was written by the same part of the program. The names and addresses ar
 | `name` | The name in the list | 1 to 64 characters on one line |
 | `url` | The address | `https://` with a host and, if needed, a port. `http://` only for your own computer |
 | `kind` | How it was added | `manual` (typed in) or `public` (from the public list) |
-| `ca_pem` | A certificate that you pinned for this gateway. Not in this file | certificates only, up to 64 KiB |
+| `ca_pem` | A certificate that you pinned for this gateway. Not in this file. If it is there, the preview in the editor shows its fingerprint, so that you can compare it with the owner of the gateway | certificates only, up to 64 KiB |
 | `engine_policy`, `route` | Your wish which engine answers, and in which order machines are tried | a fixed list of words, or left out |
 | `extensions` | Extensions from the public site Open VSX | at most 200, in small letters |
 

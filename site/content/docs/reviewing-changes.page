@@ -41,7 +41,7 @@ You can take over a change from the list without opening it. The app does not fo
 
 ## Accept or reject
 
-Wait until the answer is finished. Then:
+While an answer comes in, the three buttons are off, because the assistant may still change its proposal. The list says "You can review these when the answer has ended, or press Stop." After that:
 
 - [[Accept and save]] writes the whole file. The message is, for example, "Saved the change to src/server.py". If the file is open in a tab without unsaved text, the tab shows the new text.
 - [[Reject]] drops the proposal.
@@ -85,16 +85,16 @@ Note: Refuse a value below 1.
 While the assistant is still answering, the notes are held. When it has finished, press [[Put in chat]]. Or press [[Withdraw]] to change them first. While a card waits for your yes or no, the app puts the notes nowhere and offers [[Copy]] instead. There can be 200 notes, each up to 4,000 characters.
 
 :::secure What Accept checks
-- The path must be inside the open folder (CWE-22), and names that often hold secrets are refused.
+- The path must be inside the open folder (CWE-22), and names that often hold secrets are refused, also when a link leads to such a file.
 - The file on disk must have the same SHA-256 value, a code made from its content, as the version the assistant started from.
-- The new text is written to a temporary file and then swapped in, so a failure does not leave half a file.
+- The new text is written to a temporary file and then swapped in, so a failure does not leave half a file. On Linux the file keeps its permissions, so a script stays a program that can be started.
 - A quoted line in a review note stands in a block that the line itself cannot close.
 :::
 
 :::honest What the review does not do
 - You accept whole files. Code for accepting single parts of a file, and for undoing them, exists in the core (`edit_hunks.rs`), but nothing in the app uses it.
 - There is no undo button for an accepted change. Use Git, or a [checkpoint](checkpoints-and-rewind.html) if you made one.
-- The draft and the review notes are only in memory. They are gone when you open another folder or close the app.
+- The draft and the review notes are only in memory. They are gone when you open another folder or close the app. The app asks about text in the editor that you have not saved, but not about this list.
 - The editor does not tell you whether a change is good. Tests and your own eyes do.
 :::
 

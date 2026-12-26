@@ -11,7 +11,7 @@
     {
       "node": "Runs button",
       "title": "You let the assistant ask",
-      "body": "Runs is off when the app starts. Until you press it, the assistant is not offered the tools for running anything. You choose the place for runs in the Run and test view: your gateway, a local sandbox or a local container.",
+      "body": "Runs is off when the app starts. Until you press it, the assistant is not offered the tools for running anything. You choose the place for runs in the Run and test view: your gateway, or a sandbox or a container on this computer.",
       "kind": "input",
       "path": "app/src/components/ChatView.tsx",
       "symbols": ["setRuns", "useRuns", "agentSend"]
@@ -27,10 +27,10 @@
     {
       "node": "Approval card",
       "title": "The card waits for your answer",
-      "body": "A yellow card asks you first and names the folder. Decline, Stop or no answer within five minutes all count as no. If you are not sure what a request does, decline it and ask the assistant to explain it. The place of the run is the one you chose in the Run and test view.",
+      "body": "A yellow card names the place and shows the whole request: each word of a command on its own line, the folder and the time limit. Signs that you cannot see are written out. Decline, Stop or no answer within five minutes all count as no. If you are not sure what a request does, decline it and ask the assistant to explain it.",
       "kind": "ask",
       "path": "app/src-tauri/src/agent.rs",
-      "symbols": ["ask_person", "DECIDE_WAIT", "agent_decide", "runner_word"]
+      "symbols": ["ask_person", "DECIDE_WAIT", "agent_decide", "detail"]
     },
     {
       "node": "Approved run",

@@ -61,6 +61,7 @@ The first time all allowed files go out, later only those that changed. After th
 | Names that often hold secrets, such as `.env`, `*.pem`, `id_rsa` | the same list as for the [assistant](assistant-tools.html) |
 | The folders `.git`, `node_modules`, `target`, `dist`, `.venv`, `__pycache__` | not part of your own text |
 | Links | never followed |
+| Files with a second name on the disk (a hard link) | the other name may be a hidden one. The list says "could not be read" |
 | Files over 5 MiB, and all beyond 2,000 files or 100 MiB | size |
 | Names with other signs than plain letters, digits, spaces and a few marks | the gateway does not take them |
 
@@ -83,7 +84,7 @@ If a new file belongs in a folder that you do not have, Accept fails with "file 
 
 :::honest What does not work, and what was not tried
 - Missions are experimental. The gateway decides what it offers.
-- There is no undo for a whole mission. Code for it exists (`mission_snapshot.rs`), but nothing in the app uses it. Commit your work in Git before you accept files.
+- There is no undo for a whole mission. Code for it exists (`mission_snapshot.rs`). It would put back only the files that nobody changed after the mission. But nothing in the app uses it yet. Commit your work in Git before you accept files.
 - The budget from the chat does not count here. A mission has the limits of the gateway.
 - The recorded run used the core, a real gateway and a scripted model on one computer. The views were tested with a stand-in for the gateway. Nobody has clicked through a mission on Windows or macOS.
 :::

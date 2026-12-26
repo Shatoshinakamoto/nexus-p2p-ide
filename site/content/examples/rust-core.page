@@ -256,7 +256,9 @@ folder `shop`.
 
 :::secure How this is kept safe
 - A path cannot leave the folder, also not through a link (CWE-22, CWE-59).
-- Names that often hold secrets are left out with the rule that the chat uses, the function `denied` (CWE-200).
+- Names that often hold secrets are left out with the list of names that the chat uses, the function `denied` (CWE-200).
+- For a proposed edit, the core also looks which file is really opened. A link to a hidden file is refused, and so is a
+  file with a second name on the disk (CWE-59).
 - A file that changed meanwhile is not overwritten (CWE-367).
 - Only `y` or `yes` counts as a yes. Closed input is a no.
 - Characters that could steer the terminal, or turn the reading direction, are removed before a line is printed

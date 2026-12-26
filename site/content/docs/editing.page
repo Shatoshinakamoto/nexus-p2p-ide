@@ -27,13 +27,19 @@ Everything on this page works without a gateway, a key or an internet connection
 
 A click on a folder unfolds it. A click on a file opens it. If another program adds files, press [[Refresh explorer]], because the editor does not watch the disk.
 
-:::warn Save first
-Save your files before you open another folder or close the app. The editor does not save by itself.
+:::warn Save before you leave
+The editor does not save by itself. If a file has text you have not saved, [[Open folder]] asks you first and lists the files:
+
+- [[Go back]] changes nothing. The Escape key does the same.
+- [[Discard changes]] goes on. The unsaved text is gone as soon as the other folder opens.
+- [[Save all]] saves the files and then goes on. If one cannot be saved, the app stays where it is and shows that file.
+
+When you close the window, a dialog of your system asks. Its buttons are "Close without saving" and "Go back".
 :::
 
 ## Edit in tabs
 
-Each file has a tab. A dot on the tab means that it has text you have not saved. Save before you close such a tab. The app asks you once, with the message "Click close again to discard them." After another click the tab is closed and the unsaved text is gone.
+Each file has a tab. A dot on the tab means that it has text you have not saved. Save before you close such a tab. The app asks you once, with the message "Click close again to discard them." After another click the tab is closed and the unsaved text is gone. If you save in between and then go on typing, the app asks again.
 
 The text editor is Monaco, the same component that VS Code is built on. These things work in it:
 
@@ -48,7 +54,7 @@ The status bar at the bottom shows the line, the column and the language.
 
 ## Save, and what happens after an outside change
 
-Ctrl+S saves the open tab (Cmd+S on a Mac). The core reads the file on disk again and compares it with the one you opened. If it is the same, your text replaces it. If it is not, nothing is written and a bar appears:
+Ctrl+S saves the open tab (Cmd+S on a Mac). What you type while a save is still running stays marked as not saved. The core reads the file on disk again and compares it with the one you opened. If it is the same, your text replaces it. If it is not, nothing is written and a bar appears:
 
 > server.py changed on disk since you opened it. Your save was not written.
 
@@ -76,7 +82,7 @@ A file such as `.env` opens for you like any other text file, and your search lo
 | Limit | Value |
 |---|---|
 | Largest file that opens | 5 MiB (about 5 million characters) |
-| Kind of file | text in UTF-8, the usual form today. Pictures, programs and old encodings do not open. |
+| Kind of file | text in UTF-8, the usual form today. Pictures, programs and old encodings do not open. Neither do things that only look like a file, such as a pipe or a device. |
 | Links | a link that leads out of the folder does not open. A link to a file inside opens, but saving through it is refused. A link to a folder does not unfold. |
 | Entries shown of one folder | 5,000 |
 | Search text | up to 256 plain letters (fewer if it has accents or other scripts) |
@@ -93,10 +99,14 @@ At the bottom of the [[Extensions]] view is a list named [[Colour theme]]. Two t
 - The folder is chosen in the dialog of your system. The page of the app cannot hand in a path of its own.
 - Each path is checked and must stay inside the folder (CWE-22). A file that is itself a link is never written to (CWE-59).
 - The new text is written to a temporary file and then swapped in, so a failed save does not leave half a file.
+- On Linux a saved file keeps its permissions: a script can still be started, and a private file stays private (CWE-732).
 :::
 
 :::honest What the editor does not do
 - It cannot create, rename or delete files in the file list. Use your system for that.
+- On Windows a saved file gets the permissions of its folder. If you gave this one file special permissions, set them again after a save.
+- It keeps no spare copy of unsaved text. If the window crashes, that text is lost.
+- The question when you close the window has no automatic test, and we have no record of it in a real window. So save before you close.
 - It does not notice an outside change before you save.
 - Between the check and the swap there is a very short moment. A program that writes in exactly that moment loses its text.
 - Newer parts of the window were tried on Linux only. Nobody has started the app on macOS.
@@ -104,6 +114,7 @@ At the bottom of the [[Extensions]] view is a list named [[Colour theme]]. Two t
 
 :::code Where it is in the code
 - Tabs, saving and the bar: [app/src/components/Editor.tsx](repo:app/src/components/Editor.tsx)
+- The question about unsaved text: [UnsavedDialog.tsx](repo:app/src/components/UnsavedDialog.tsx), and for closing the window [main.rs](repo:app/src-tauri/src/main.rs) (`ask_before_close`)
 - Files, limits and search: [core/src/workspace.rs](repo:core/src/workspace.rs)
 - Search view: [app/src/components/SearchView.tsx](repo:app/src/components/SearchView.tsx)
 - Record of the Windows run: [HistoryTest](repo:HistoryTest/runs/2026-11-17_054500Z_windows_e30cb3e/RUN.md)

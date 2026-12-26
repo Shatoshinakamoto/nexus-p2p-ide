@@ -98,6 +98,9 @@ The message for a mistake does not say where it is. These texts are possible:
    name and the links as text to copy.
 5. The button [[Use this build's preset]] opens a preview. [[Apply]] adds the gateways without keys.
 
+If a gateway in your file has a certificate of its own (`ca_pem`), the preview says so and shows the fingerprint. Tell the
+people who use your build which fingerprint is the right one, in another way than through the build itself.
+
 The file in the repository is empty. A normal build therefore shows no such part:
 
 ```gen source path=app/src-tauri/profile/profile.json

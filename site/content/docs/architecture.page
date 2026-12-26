@@ -71,7 +71,7 @@ Your project stays where it is. The editor keeps its own files in one folder for
 Keys for gateways are not in these files. They are in the key store of your system: Windows Credential Manager, the macOS Keychain or the Secret Service on Linux. See [Keys and privacy](keys-and-privacy.html).
 
 :::secure What keeps the parts apart
-- All commands stand in one list in the source code. A name that is not on it cannot run. The list does not ask you: the page may use every command on it.
+- All commands stand in one list in the source code. A name that is not on it cannot run. The list does not ask you: the page may use every command on it. Some commands then open a dialog of your system, for example to choose a folder. The page cannot answer such a dialog for you.
 - The page has only the basic set of Tauri's own functions. Dialogs for files and folders are opened by the shell.
 - The page's rules allow connections only to the app itself and to programs on this computer (127.0.0.1).
 - The core treats each path from the window as untrusted (CWE-22) and does not write to a file that is itself a link (CWE-59).

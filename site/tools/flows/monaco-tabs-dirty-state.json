@@ -11,7 +11,7 @@
     {
       "node": "Editor tab",
       "title": "Each tab knows what you have not saved",
-      "body": "A tab keeps the version code the file had when it was opened or last saved. As you type, a dot marks the tab as unsaved. Closing an unsaved tab needs a second click. Save your files before you open another folder or close the app.",
+      "body": "A tab keeps the version code the file had when it was opened or last saved. As you type, a dot marks the tab as unsaved. Closing an unsaved tab needs a second click. The app also asks before you open another folder or close the window with unsaved text.",
       "kind": "input",
       "path": "app/src/components/Editor.tsx",
       "symbols": ["trackDirty", "savedAlt", "close", "reset"]
@@ -27,7 +27,7 @@
     {
       "node": "File swap",
       "title": "The new text goes in as a whole file",
-      "body": "The core writes your text to a new temporary file in the same folder and then renames it over the old file. A failed write does not leave half a file. The check and the rename are two steps, so a write by another program in that short moment would still be lost.",
+      "body": "The core writes your text to a new temporary file in the same folder and then renames it over the old file. A failed write does not leave half a file. On Linux the file keeps its permissions. The check and the rename are two steps, so a write by another program in that short moment would still be lost.",
       "kind": "store",
       "path": "core/src/workspace.rs",
       "symbols": ["temp_name", "create_new", "sync_all", "rename"]

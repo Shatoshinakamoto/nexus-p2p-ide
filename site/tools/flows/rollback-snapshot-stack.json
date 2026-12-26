@@ -19,10 +19,10 @@
     {
       "node": "Put files back",
       "title": "One call would put the text back",
-      "body": "Each copied file is compared with the file on disk. The same text is left alone, a different text is replaced by the copy, and a missing file is made again if its folder still exists. A change that happens during the restore is noticed and left as it is.",
+      "body": "Each copied file is compared with the file on disk. The same text is left alone. A file that is still as the mission left it gets the old text back. A file that was changed after the mission is left alone and listed. A missing file is made again if its folder still exists.",
       "kind": "store",
       "path": "core/src/mission_snapshot.rs",
-      "symbols": ["restore", "RestoreReport"]
+      "symbols": ["seal", "restore", "RestoreReport"]
     },
     {
       "node": "New files",
