@@ -1,0 +1,11 @@
+id: 2026-12-26_231318Z_ci_60b7c78
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 72
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 359.9
+commit: 60b7c788a169cf2afddc41469dd54e13963f147b
+machine: cloud
