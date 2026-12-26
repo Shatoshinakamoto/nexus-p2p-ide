@@ -351,7 +351,7 @@ exports.activate = async (ctx) => {
         case "bench_search": return benchEntries.filter((e) => args.text.toLowerCase().split(/\s+/).filter(Boolean).every((w) => e.name.toLowerCase().includes(w))).map((e) => ({ entry: e.entry, name: e.name, text_score: e.score, imported: e.imported > 0 }));
         case "bench_reset": Object.assign(bench, { files: { scores: false, hardware: false }, cls: null, floors: {}, picks: {}, damaged: false }); return benchStatus();
         case "settings_export": return true;
-        case "settings_import_preview": return { bundle: "{}", preview: { add: ["Team <b>gw</b>"], already_saved: ["Home"], extensions_to_install: ["redhat.java"] } };
+        case "settings_import_preview": return { bundle: "{}", preview: { add: ["Team <b>gw</b>"], already_saved: ["Home"], extensions_to_install: ["redhat.java"], own_ca: [{ name: "Team <b>gw</b>", url: "https://team.example.org", sha256: ["AA:BB:CC"] }] } };
         case "settings_import_apply": {
           if (args.bundle !== "{}") throw "bad bundle";
           gws.push({ id: hex(), name: "Team <b>gw</b>", url: "https://team.example.org", kind: "manual" });
@@ -400,7 +400,7 @@ exports.activate = async (ctx) => {
           if (args.nexusTools && !args.runs) {
             // HX-17: a read-only NEXUS tool call; nothing runs until agent_decide answers this id.
             const id = hex();
-            cb({ index: 0, message: { kind: "approval", id, summary: "fs:read_file {\"path\":\"<b>README.md</b>\"}", runner: "nexus" } });
+            cb({ index: 0, message: { kind: "approval", id, summary: "fs:read_file {\"path\":\"<b>README.md</b>\"}", detail: "fs:read_file\n{\"path\":\"<b>README.md</b>\"}", runner: "nexus" } });
             const allow = await new Promise((res) => { window.__decide = { id, res }; });
             cb({ index: 1, message: { kind: "tool", name: "nexus__fs__read_file", target: "fs:read_file", ok: !!allow } });
             cb({ index: 2, message: { kind: "delta", text: allow ? "The README says hello." : "OK, not using it." } });
@@ -410,10 +410,15 @@ exports.activate = async (ctx) => {
           if (args.runs) {
             // Phase I5b: the assistant asks to run; nothing runs until agent_decide answers this id.
             const id = hex();
-            cb({ index: 0, message: { kind: "approval", id, summary: "run_tests pytest <i>now</i>", runner: args.runner } });
+            const detail = window.__longRequest ? `run_code (python)\n${"x = 1\n".repeat(400)}print("the end")` : "run_tests pytest <i>now</i>";
+            cb({ index: 0, message: { kind: "approval", id, summary: "run_tests pytest <i>now</i>", detail, runner: window.__runnerWord ?? args.runner } });
+            // As in the shell: the pending changes are with the running turn until it ends.
+            window.__changesAway = true;
             const allow = await new Promise((res) => { window.__decide = { id, res }; });
+            if (window.__addPending) pending.set("src/later.py", { created: true, text: "x = 1\n" });
+            window.__changesAway = false;
             if (allow) {
-              cb({ index: 1, message: { kind: "run", id, result: { ...runResult, summary: "run_tests pytest", exit_code: 0, tests: { passed: 4, failed: 0, skipped: 0, total: 4, failures: [] } } } });
+              cb({ index: 1, message: { kind: "run", id, result: { ...runResult, left_out: "2 files were left out of the copy", summary: "run_tests pytest", exit_code: 0, tests: { passed: 4, failed: 0, skipped: 0, total: 4, failures: [] } } } });
               cb({ index: 2, message: { kind: "tool", name: "run_tests", target: "run_tests pytest", ok: true } });
             } else {
               cb({ index: 1, message: { kind: "tool", name: "run_tests", target: "run_tests pytest", ok: false } });
@@ -439,10 +444,11 @@ exports.activate = async (ctx) => {
           // I8b: a tools turn reports every distinct licence its steps were served under.
           return { steps: 2, tool_calls: 2, pending: pending.size, finish_reason: "stop", licences: [{ spdx: "Apache-2.0", obligations: ["attribution"] }, { spdx: "MIT", obligations: [] }], served_engines: ["nexus-proxy", "ollama"] };
         }
-        case "changes_list": return [...pending].map(([rel, c]) => ({ rel, created: c.created, added: 1, removed: c.created ? 0 : 1 }));
+        case "unsaved_set": return null;
+        case "changes_list": if (window.__changesAway) throw "the assistant is still working on these changes"; return [...pending].map(([rel, c]) => ({ rel, created: c.created, added: 1, removed: c.created ? 0 : 1 }));
         case "change_get": { const c = pending.get(args.rel); if (!c) throw "that change is no longer pending"; return { rel: args.rel, ...c }; }
         case "change_accept": { const c = pending.get(args.rel); files.set(args.rel, c.after); pending.delete(args.rel); return sha(c.after); }
-        case "change_reject": pending.delete(args.rel); return null;
+        case "change_reject": if (window.__changesAway || !pending.delete(args.rel)) throw "that change is no longer pending"; return null;
         // ---- Phase I4: a gateway project with missions, held in memory like the Go gateway would.
         case "mission_project": return mp.linked
           ? { gateway_name: "Home", project_id: "prj_1", project_name: mp.name, switches: mp.sw, sync: mp.sync, note: "", no_projects: false }
@@ -668,6 +674,7 @@ exports.activate = async (ctx) => {
         case "list_dir": return list(args.rel);
         case "read_file": { const t = files.get(args.rel); if (t === undefined) throw "file or folder not found"; return { text: t, version: await sha(t) }; }
         case "write_file": {
+          if (window.__slowWrite) await new Promise((r) => setTimeout(r, window.__slowWrite));
           const cur = files.get(args.rel);
           if (cur !== undefined && args.baseVersion !== (await sha(cur))) throw "the file changed on disk since you opened it; reload it before saving";
           files.set(args.rel, args.text); return sha(args.text);
@@ -930,8 +937,50 @@ try {
   await page.getByText("Saved server.py").waitFor();
   const saved = await page.evaluate(() => window.__file("src/server.py"));
   const writeCall = await page.evaluate(() => window.__calls.find((c) => c.cmd === "write_file"));
+  await page.evaluate((t) => { window.__firstSaved = t; }, saved);
   check("Ctrl+S saves the edited text", saved.startsWith("# edited\nimport os"));
   check("save sends the loaded version (lost-update guard)", typeof writeCall.args.baseVersion === "string" && writeCall.args.baseVersion.length === 64);
+
+  // Text typed while a save is on its way is not in that save: the tab must stay unsaved.
+  await page.evaluate(() => { window.__slowWrite = 400; });
+  await page.keyboard.type("a");
+  await page.keyboard.press("Control+s");
+  await page.waitForTimeout(100);
+  await page.keyboard.type("b");
+  await page.waitForTimeout(600);
+  await page.evaluate(() => { window.__slowWrite = 0; });
+  check("text typed during a save stays marked unsaved", (await page.getByRole("button", { name: "Close server.py (unsaved)" }).count()) === 1 && /^# edited\naimport/.test(await page.evaluate(() => window.__file("src/server.py"))), JSON.stringify((await page.evaluate(() => window.__file("src/server.py"))).slice(0, 20)));
+  // A close that was asked for before a save must be asked again after new edits.
+  await page.getByRole("button", { name: "Close server.py (unsaved)" }).click();
+  await page.locator(".monaco-editor .view-lines").first().click();
+  await page.keyboard.press("Control+s");
+  await page.getByRole("button", { name: "Close server.py", exact: true }).waitFor();
+  await page.keyboard.type("c");
+  await page.getByRole("button", { name: "Close server.py (unsaved)" }).click();
+  await page.waitForTimeout(100);
+  check("one click does not close newly edited text after an earlier save", (await page.getByRole("button", { name: "Close server.py (unsaved)" }).count()) === 1);
+  // Opening another folder asks first. Go back keeps the text, Save all writes it and goes on.
+  const unsavedDlg = page.getByRole("alertdialog", { name: /unsaved changes/ });
+  const picks = async () => (await page.evaluate(() => window.__calls)).filter((c) => c.cmd === "pick_folder").length;
+  const picksBefore = await picks();
+  await page.locator("header").getByRole("button", { name: "Open folder" }).click();
+  await unsavedDlg.waitFor();
+  check("opening a folder over unsaved text asks and names the file", /src\/server\.py/.test(await unsavedDlg.innerText()) && (await picks()) === picksBefore);
+  await page.keyboard.press("Escape");
+  await unsavedDlg.waitFor({ state: "detached" });
+  check("Escape goes back and keeps the text", (await picks()) === picksBefore && (await page.getByRole("button", { name: "Close server.py (unsaved)" }).count()) === 1);
+  check("the shell is told how many files are unsaved", window_calls(await page.evaluate(() => window.__calls), "unsaved_set")?.count === 1);
+  await page.locator("header").getByRole("button", { name: "Open folder" }).click();
+  await unsavedDlg.getByRole("button", { name: "Save all" }).click();
+  await unsavedDlg.waitFor({ state: "detached" });
+  await page.waitForTimeout(300);
+  check("Save all writes the text and then opens the folder", (await picks()) === picksBefore + 1 && (await page.evaluate(() => window.__file("src/server.py"))).includes("c") && window_calls(await page.evaluate(() => window.__calls), "unsaved_set")?.count === 0);
+  // Start again from the text that the next checks expect.
+  await page.evaluate(() => window.__outsideEdit("src/server.py", window.__firstSaved));
+  if ((await page.getByRole("navigation", { name: "Files" }).getByText("server.py").count()) === 0) await page.getByRole("navigation", { name: "Files" }).getByText("src").click();
+  await page.getByRole("navigation", { name: "Files" }).getByText("server.py").click();
+  await page.locator(".monaco-editor .view-lines").getByText("REQUEST_TIMEOUT").waitFor({ timeout: 10000 });
+  await page.locator(".monaco-editor .view-lines").click();
 
   // Multi-cursor: add a cursor on the next line (VS Code's "Add Cursor Below": Shift+Alt+Down on Linux,
   // Ctrl+Alt+Down on Windows) and type on both lines at once.
@@ -1620,18 +1669,31 @@ try {
   check("SHP-9 rewind and fork are not offered while an answer is coming in", (await page.getByRole("button", { name: /^(Rewind to before prompt|Fork from answer)/ }).count()) === 0);
   check("a run request shows exactly what would run and where, as text", (await card.locator("pre").innerText()) === "run_tests pytest <i>now</i>" && (await card.locator("i").count()) === 0 && /local sandbox on this computer/.test(await card.innerText()));
   check("nothing runs before Allow", window_calls(await page.evaluate(() => window.__calls), "agent_send")?.runs === true && !(await page.evaluate(() => window.__calls)).some((c) => c.cmd === "agent_decide"));
+  await page.evaluate(() => { window.__addPending = true; });
   await card.getByRole("button", { name: "Allow run" }).click();
   await page.getByRole("log", { name: "Messages" }).getByText("All 4 tests pass.").waitFor();
   const dec1 = window_calls(await page.evaluate(() => window.__calls), "agent_decide");
   check("Allow answers the request's own id", dec1?.allow === true && typeof dec1.id === "string" && dec1.id.length > 8, JSON.stringify(dec1));
   check("the chat's runs use the runner chosen in Run and test", window_calls(await page.evaluate(() => window.__calls), "agent_send")?.runner === "local-os");
   check("the chat shows the run and its result", /ran run_tests pytest: exit code 0, tests 4 passed, 0 failed/.test(await page.getByRole("log", { name: "Messages" }).innerText()));
+  check("the chat says when files were left out of a run", /2 files were left out of the copy/.test(await page.getByRole("log", { name: "Messages" }).innerText()));
+  await page.evaluate(() => { window.__longRequest = true; window.__runnerWord = "codex-local"; });
   await page.getByLabel("Message", { exact: true }).fill("again");
   await page.keyboard.press("Control+Enter");
   await card.waitFor();
+  const longPre = await card.locator("pre").evaluate((e) => ({ all: e.textContent.endsWith('print("the end")'), scrolls: e.scrollHeight > e.clientHeight && getComputedStyle(e).overflowY === "auto" }));
+  check("a long run request is on the card in full, scrolls and says so", longPre.all && longPre.scrolls && /Scroll through all of it/.test(await card.innerText()), JSON.stringify(longPre));
+  const later = (n) => page.getByRole("button", { name: `${n} src/later.py` });
+  check("pending changes stay listed while an answer comes in, and cannot be answered then", (await later("Reject").isDisabled()) && (await later("Accept").isDisabled()) && (await later("Review").isDisabled()) && /when the answer has ended/.test(await page.getByRole("region", { name: "Changes", exact: true }).innerText()));
+  check("the card names the Codex sandbox as the place", /Codex sandbox on this computer/.test(await card.innerText()));
+  await page.evaluate(() => { window.__longRequest = false; window.__runnerWord = undefined; });
   await card.getByRole("button", { name: "Decline" }).click();
   await page.getByRole("log", { name: "Messages" }).getByText("OK, not running it.").waitFor();
   check("Decline answers no and the card goes away", window_calls(await page.evaluate(() => window.__calls), "agent_decide")?.allow === false && (await card.count()) === 0);
+  await page.evaluate(() => { window.__addPending = false; });
+  await later("Reject").click();
+  await later("Reject").waitFor({ state: "detached" });
+  check("Reject works again when the answer has ended", true);
   await page.screenshot({ path: process.env.SHOT_RUN ?? join(here, "..", "ui-smoke-run.png") });
   // HX-17: NEXUS tools are off by default; with them on, each read-only NEXUS tool call needs Allow first.
   await runsBtn.click();
@@ -1643,7 +1705,7 @@ try {
   const nxCard = page.getByRole("alertdialog", { name: "NEXUS tool request" });
   await nxCard.waitFor();
   check("HX-17 the NEXUS tool card shows the tool id and arguments as text before anything runs",
-    (await nxCard.locator("pre").innerText()) === 'fs:read_file {"path":"<b>README.md</b>"}' && (await nxCard.locator("b").count()) === 0 &&
+    (await nxCard.locator("pre").innerText()) === 'fs:read_file\n{"path":"<b>README.md</b>"}' && (await nxCard.locator("b").count()) === 0 &&
     /read-only NEXUS Proxy tool/.test(await nxCard.innerText()) && window_calls(await page.evaluate(() => window.__calls), "agent_send")?.nexusTools === true);
   await nxCard.getByRole("button", { name: "Allow tool" }).click();
   await page.getByRole("log", { name: "Messages" }).getByText("The README says hello.").waitFor();
@@ -1918,6 +1980,7 @@ try {
   const pvText = await pvw.innerText();
   check("HX-16 import preview lists new, existing and extensions as text, warns no key",
     /Will add: Team <b>gw<\/b>/.test(pvText) && /Already saved: Home/.test(pvText) && /redhat\.java/.test(pvText) && /no key/.test(pvText) && (await pvw.locator("b").count()) === 0, pvText.replace(/\s+/g, " "));
+  check("the import preview names a gateway that brings its own CA certificate, with its fingerprint", /brings its own CA certificate/.test(await pvw.getByRole("alert").innerText()) && /AA:BB:CC/.test(pvText));
   await pvw.getByRole("button", { name: "Apply" }).click();
   await page.getByText("Added 1 gateway.").waitFor();
   check("HX-16 Apply adds the gateway and closes the preview", (await mv.getByLabel("Import preview").count()) === 0);

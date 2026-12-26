@@ -18,6 +18,7 @@
 import { useEffect, useState } from "react";
 import { nodeHostElectron, nodeHostStart, nodeHostStatus, nodeHostStop, nodeHostTrust, type NodeHostStatus } from "../ipc.ts";
 import { editorVsCode, hostMatchesEditor, nodeHost, reloadForNodeHost } from "../nodeHost.ts";
+import { mayLeave } from "../lib/unsaved.ts";
 
 interface Props {
   /** How many enabled Node extensions are installed. */
@@ -39,6 +40,8 @@ export function NodeHostPanel({ nodeCount, onNotice }: Props) {
   useEffect(() => { void refresh(); }, [nodeCount]);
 
   const run = async (fn: () => Promise<unknown>, reload: boolean) => {
+    // The reload drops every open file: ask before anything is started or stopped.
+    if (reload && !(await mayLeave())) return;
     setBusy(true);
     try {
       await fn();

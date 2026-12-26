@@ -71,6 +71,9 @@ untrusted input to every command. Assets: the user's files and, later, gateway k
 | Too-broad scope | a drive or filesystem root cannot be opened as a workspace | NIST AC-6 |
 | Lost update or half-written file | saves carry the loaded SHA-256 version and are refused on mismatch; writes go to a `create_new` temp file in the same folder, are flushed, then renamed | CWE-367, CWE-362 |
 | Resource exhaustion | 5 MiB per file, 5000 entries per folder, search 200 matches / 20,000 files / 1 MiB per file / 256-byte query | CWE-400, CWE-770 |
+| Saving changes who may read a file | the new file gets the Unix mode of the old one before it takes its name; until then only the owner can read it | CWE-732, CWE-281 |
+| A named pipe, device or socket in the folder makes a call wait for ever | files are opened without waiting, and only regular files are read | CWE-400, CWE-834 |
+| Unsaved text is lost without a question | Open folder, a worktree and the Node extensions reload ask first (Save all, Discard, Go back); closing the window asks in a dialog of the operating system, so a hanging page cannot keep the window open. Text typed during a save stays marked unsaved | data loss, no security control |
 | ReDoS | search is a plain substring, not a regular expression | CWE-1333 |
 | XSS in the webview | React and Monaco render text, never HTML; strict CSP (`script-src 'self'`, no remote sources); Monaco's vendored DOMPurify replaced by the patched 3.4.18 | CWE-79, ASVS V14.4 |
 | Webview reaching OS APIs | no plugin permissions for the webview (`core:default` only); the dialog plugin is called from Rust | CWE-284, NIST AC-6 |
@@ -120,6 +123,8 @@ The same versions as the P2P-AI desktop app were chosen where both use a package
 
 * No network, chat, gateways, missions or extensions yet (phases I2 to I6).
 * Files over 5 MiB and non-UTF-8 files are not opened.
+* On Windows a saved file takes the permissions of its folder: special rights set on the single file are lost.
+* If the page crashes, unsaved text is lost; there is no recovery copy.
 * No file create, rename or delete from the explorer yet; no file watcher (use the refresh button).
 * Windows: built, tested and clicked through on a Windows 11 PC after the blank-window fix; macOS not checked yet.
 

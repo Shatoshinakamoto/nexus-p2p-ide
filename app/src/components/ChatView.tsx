@@ -65,6 +65,16 @@ const now = () => Math.floor(Date.now() / 1000);
 /** Most characters of unsent text kept when the folder changes (the newest part is kept beyond that). */
 const HELD_MAX = 100_000;
 
+/** Where an approved run goes, by the shell's runner word. */
+const RUN_PLACE: Record<string, string> = {
+  "local-os": "in the local sandbox on this computer",
+  "codex-local": "in the Codex sandbox on this computer",
+  container: "in a local container on this computer",
+  gateway: "in the gateway sandbox",
+};
+/** Requests longer than this do not fit the card's box, so the card says to scroll. */
+const LONG_REQUEST = 700;
+
 /** Renders untrusted answer text: plain text, with ``` fenced blocks shown as code. React escapes everything. */
 function Text({ text }: { text: string }) {
   const parts = text.split("```");
@@ -87,7 +97,7 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
   const [runs, setRuns] = useState(false);
   // HX-17: offer the local NEXUS Proxy's read-only MCP-NX tools to the agent (off by default; each call approved).
   const [nexusTools, setNexusTools] = useState(false);
-  const [ask, setAsk] = useState<{ id: string; summary: string; runner: string } | null>(null);
+  const [ask, setAsk] = useState<{ id: string; summary: string; detail: string; runner: string } | null>(null);
   const [changes, setChanges] = useState<ChangeView[]>([]);
   const [models, setModels] = useState<string[]>([]);
   const [model, setModel] = useState("");
@@ -158,7 +168,8 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
   }, [gateway?.id, canUse, onNotice]);
 
   const refreshChanges = useCallback(async () => {
-    try { setChanges(await changesList()); } catch { setChanges([]); }
+    // While an answer comes in, the changes are with it and the core says so: keep showing what was there.
+    try { setChanges(await changesList()); } catch { /* the list on screen stays */ }
   }, []);
 
   // A different folder has a different history and no pending changes: start fresh.
@@ -275,13 +286,13 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
               turn[turn.length - 1] = { ...last, content: cps.slice(0, Math.max(0, cps.length - e.chars)).join(""), at: now() };
             }
           } else if (e.kind === "approval") {
-            setAsk({ id: e.id, summary: e.summary, runner: e.runner });
+            setAsk({ id: e.id, summary: e.summary, detail: e.detail, runner: e.runner });
             turn.push({ role: "tool", content: `${e.runner === "nexus" ? "asks to use NEXUS tool" : "asks to run"}: ${e.summary}`, at: now() });
           } else if (e.kind === "run") {
             setAsk(null);
             const r = e.result;
             const t = r.tests ? `, tests ${r.tests.passed} passed, ${r.tests.failed} failed` : "";
-            turn.push({ role: "tool", content: `ran ${r.summary}: ${r.error ? r.error : r.timed_out ? "time limit reached" : `exit code ${r.exit_code ?? "none"}`}${t}`, at: now() });
+            turn.push({ role: "tool", content: `ran ${r.summary}: ${r.error ? r.error : r.timed_out ? "time limit reached" : `exit code ${r.exit_code ?? "none"}`}${t}${r.left_out ? `; ${r.left_out}` : ""}`, at: now() });
           } else {
             // SECURITY: only the tool name and target are shown, as text. A run's target already names its tool.
             const isRun = e.name === "run_tests" || e.name === "run_command";
@@ -428,7 +439,7 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
           aria-label="Runs"
           aria-pressed={runs && tools && hasFolder}
           disabled={!hasFolder || !tools}
-          title={runs ? `Runs on: the assistant may ask to run tests or a program (${runner === "local-os" ? "local sandbox" : runner === "container" ? "local container" : "gateway sandbox"}, chosen in Run and test); you allow or decline each one` : "Runs off: the assistant cannot ask to run anything"}
+          title={runs ? `Runs on: the assistant may ask to run tests or a program (${runner === "local-os" ? "local sandbox" : runner === "codex-local" ? "Codex sandbox" : runner === "container" ? "local container" : "gateway sandbox"}, chosen in Run and test); you allow or decline each one` : "Runs off: the assistant cannot ask to run anything"}
           onClick={() => setRuns(!runs)}
           className={`flex items-center gap-1 rounded px-1.5 py-1 text-xs disabled:opacity-40 ${runs && tools && hasFolder ? "bg-[#264f78] text-white" : "hover:bg-ide-hover"}`}
         ><FlaskConical size={13} aria-hidden />Runs</button>
@@ -508,9 +519,10 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
       )}
       {ask ? (
         <section role="alertdialog" aria-label={ask.runner === "nexus" ? "NEXUS tool request" : "Run request"} className="flex shrink-0 flex-col gap-1 border-t border-[#cca700] bg-[#3a3000] px-3 py-2">
-          <div className="text-xs font-semibold text-ide-bright">{ask.runner === "nexus" ? "The assistant asks to use this read-only NEXUS Proxy tool (tool id, then its arguments):" : `The assistant asks to run this ${ask.runner === "local-os" ? "in the local sandbox on this computer" : ask.runner === "container" ? "in a local container on this computer" : "in the gateway sandbox"}:`}</div>
+          <div className="text-xs font-semibold text-ide-bright">{ask.runner === "nexus" ? "The assistant asks to use this read-only NEXUS Proxy tool (tool id, then its arguments):" : `The assistant asks to run this ${RUN_PLACE[ask.runner] ?? "in a place the IDE does not know; decline it"}:`}</div>
           {/* SECURITY: the request is model output; shown as text, exactly as it would run. */}
-          <pre className="whitespace-pre-wrap break-all rounded bg-ide-bg p-1 font-mono text-xs text-ide-bright">{ask.summary}</pre>
+          <pre tabIndex={0} aria-label="Full request" className="max-h-60 overflow-auto whitespace-pre-wrap break-all rounded bg-ide-bg p-1 font-mono text-xs text-ide-bright">{ask.detail}</pre>
+          {ask.detail.length > LONG_REQUEST ? <div className="text-xs font-semibold text-[#cca700]">This request is long ({ask.detail.length.toLocaleString("en-US")} characters). Scroll through all of it before you allow it.</div> : null}
           <div className="text-xs text-ide-dim">{ask.runner === "nexus" ? "NEXUS lists it as reads only and applies its own policy; the result goes to the model." : "It runs on a copy of the files on disk (not the pending changes), with no network; its changes are not kept."}</div>
           <div className="flex gap-2">
             <button type="button" onClick={() => void decide(true)} className="rounded bg-ide-accent px-2 py-1 text-xs text-white">{ask.runner === "nexus" ? "Allow tool" : "Allow run"}</button>
@@ -529,15 +541,16 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
       {changes.length > 0 ? (
         <section aria-label="Changes" className="flex max-h-48 shrink-0 flex-col gap-1 overflow-y-auto border-t border-ide-line px-3 py-2">
           <h3 className="flex items-center gap-1 text-xs font-semibold uppercase text-ide-dim"><FileDiff size={12} aria-hidden />Changes to review ({changes.length})</h3>
+          {busy ? <p className="text-xs text-ide-dim">You can review these when the answer has ended, or press Stop.</p> : null}
           <ul aria-label="Pending changes" className="flex flex-col">
             {changes.map((c) => (
               <li key={c.rel} className="flex items-center gap-1 text-xs">
                 <span className="min-w-0 flex-1 truncate text-ide-bright" title={c.rel}>{c.rel}</span>
                 <span className="text-[#89d185]">{c.created ? "new" : `+${c.added}`}</span>
                 {c.created ? null : <span className="text-[#f48771]">-{c.removed}</span>}
-                <button type="button" aria-label={`Review ${c.rel}`} title="Review the diff" onClick={() => void review(c.rel)} className="rounded p-1 hover:bg-ide-hover"><Eye size={13} aria-hidden /></button>
-                <button type="button" aria-label={`Accept ${c.rel}`} title="Accept and save" onClick={() => void accept(c.rel)} className="rounded p-1 text-[#89d185] hover:bg-ide-hover"><Check size={13} aria-hidden /></button>
-                <button type="button" aria-label={`Reject ${c.rel}`} title="Reject" onClick={() => void reject(c.rel)} className="rounded p-1 text-[#f48771] hover:bg-ide-hover"><X size={13} aria-hidden /></button>
+                <button type="button" disabled={busy} aria-label={`Review ${c.rel}`} title="Review the diff" onClick={() => void review(c.rel)} className="rounded p-1 hover:bg-ide-hover disabled:opacity-40"><Eye size={13} aria-hidden /></button>
+                <button type="button" disabled={busy} aria-label={`Accept ${c.rel}`} title="Accept and save" onClick={() => void accept(c.rel)} className="rounded p-1 text-[#89d185] hover:bg-ide-hover disabled:opacity-40"><Check size={13} aria-hidden /></button>
+                <button type="button" disabled={busy} aria-label={`Reject ${c.rel}`} title="Reject" onClick={() => void reject(c.rel)} className="rounded p-1 text-[#f48771] hover:bg-ide-hover disabled:opacity-40"><X size={13} aria-hidden /></button>
               </li>
             ))}
           </ul>

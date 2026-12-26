@@ -89,14 +89,21 @@ impl UaclOptInPolicy {
         self.fine_grained.remove(&scope);
     }
 
-    pub fn grant_resource(&mut self, scope: UaclScope, service: &str, metric_or_feature: &str) {
-        let svc = service.trim();
-        let feat = metric_or_feature.trim();
-        if svc.is_empty() || feat.is_empty() || svc.len() > 64 || feat.len() > 64 {
-            return;
+    /// Limits a grant to one service and feature. False when a word is not allowed: then nothing was granted.
+    ///
+    /// Security: only letters, digits and `-_.*/`, because the words are shown in the confirmation (CWE-20, CWE-451).
+    #[must_use]
+    pub fn grant_resource(&mut self, scope: UaclScope, service: &str, metric_or_feature: &str) -> bool {
+        let (svc, feat) = (service.trim(), metric_or_feature.trim());
+        let ok = |s: &str| {
+            (1..=64).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b"-_.*/".contains(&b))
+        };
+        if !ok(svc) || !ok(feat) {
+            return false;
         }
         self.granted.insert(scope);
         self.fine_grained.entry(scope).or_default().insert(format!("{svc}:{feat}"));
+        true
     }
 
     pub fn is_allowed(&self, scope: UaclScope) -> bool {
@@ -154,7 +161,9 @@ mod tests {
 
         let mut p = UaclOptInPolicy::load_or_default(&dir).unwrap();
         assert!(!p.is_allowed(UaclScope::MasterAdminApply));
-        p.grant_resource(UaclScope::McpToolkitRead, "nexus-p2p-ide", "read_file");
+        assert!(p.grant_resource(UaclScope::McpToolkitRead, "nexus-p2p-ide", "read_file"));
+        assert!(!p.grant_resource(UaclScope::MasterAdminApply, "a\nb", "x"));
+        assert!(!p.is_allowed(UaclScope::MasterAdminApply), "a refused word grants nothing");
         p.save_atomic(&dir).unwrap();
 
         let mut reloaded = UaclOptInPolicy::load_or_default(&dir).unwrap();

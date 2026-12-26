@@ -61,6 +61,7 @@ pub mod extensions;
 pub mod file_index;
 pub mod folder_explain;
 pub mod gateways;
+pub mod guarded;
 pub mod gwapi;
 /// Local JARVIS/OpenSky voice + live captions + Air-Touch & OpenBot/NuboBot staff slots.
 pub mod jarvis_and_openbot_ide;
@@ -81,6 +82,7 @@ pub mod polyglot_lan_and_autopilot;
 pub mod precommit_secret_scan;
 pub mod profile;
 pub mod projects;
+pub mod real_path;
 /// SHP-5: Markdown notes of a repository, shared by its worktrees; given to the chat assistant as labelled data within
 /// two separate budgets (index note, per-turn recall); the assistant may only propose a note.
 pub mod repo_memory;

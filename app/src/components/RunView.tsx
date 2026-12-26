@@ -214,6 +214,7 @@ export function RunView({ runner, onRunner: setRunner, image, onImage: setImage,
               {result.tests.failures.map((f) => <li key={f} className="truncate font-mono" title={f}>{f}</li>)}
             </ul>
           ) : null}
+          {result.left_out ? <p className="break-words text-xs text-[#cca700]">{result.left_out}</p> : null}
           {result.truncated ? <p className="text-xs text-ide-dim">The output was cut to its limit.</p> : null}
           <div className="text-xs text-ide-dim">Output</div>
           <pre aria-label="Standard output" className="max-h-72 overflow-auto whitespace-pre-wrap break-words rounded bg-ide-bg p-2 font-mono text-xs">{result.stdout || "(nothing)"}</pre>

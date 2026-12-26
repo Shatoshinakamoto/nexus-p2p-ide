@@ -2,6 +2,31 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-26 - Safety faults in the IDE core and window
+
+### Fixed
+- The rule that hides secret files from the assistant looked only at the name that was asked for. It now also looks at the
+  file that was opened, in every tool, in uploads, in "Explain this folder" and in the copy for a local run.
+- Saving a file kept its text but dropped its Unix permissions. They stay now.
+- A named pipe in the open folder made search and opening wait for ever. Only regular files are read now.
+- Saved chats: passwords under prefixed names, in JSON, in options and in addresses, and short passwords, are masked. Chats
+  saved before are not rewritten.
+- The request card cut long commands and long tool arguments without saying so. It shows all of it in a box that scrolls,
+  writes hidden characters out, and names the Codex sandbox correctly.
+- Open folder and the reload for Node extensions ask before they drop unsaved text; closing the window asks in a dialog of
+  the operating system. Text typed during a save stays marked unsaved, and one click no longer closes newly edited text
+  after an earlier save.
+- Reject, Accept and Review are off while an answer comes in. Before, Reject could say it was done and the change came back.
+- A permission of the permission list is given only after the person allows it in a dialog of the operating system.
+- The import preview names a gateway that brings its own CA certificate, with the certificate's fingerprint.
+- A local run on a folder past the size limits is refused, and files that were left out of the copy are named in the result.
+- Putting a mission's files back leaves files alone that were changed after the mission, and lists them.
+
+### Changed
+- Documents that said more than the program does: symbol outline and workspace lease are not connected to the window yet;
+  Node extensions can be installed and run only in the local Node host; the list of MCP-NX tools. The roadmap rows "Blind
+  Keychain Env-Var Injection" are open again, because no code does it.
+
 ## 2026-12-26 - Public site: the pages follow the changes of 23 and 24 December
 
 ### Changed

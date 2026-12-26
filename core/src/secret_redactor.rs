@@ -79,6 +79,12 @@ fn is_token_char(b: u8) -> bool {
     b.is_ascii_alphanumeric() || b == b'_' || b == b'-'
 }
 
+/// True for the characters of a bearer token (RFC 6750 `b64token`), which may hold `.`, `+`, `/`, `~` and `=`.
+#[inline]
+fn is_bearer_char(b: u8) -> bool {
+    is_token_char(b) || matches!(b, b'.' | b'+' | b'/' | b'~' | b'=')
+}
+
 /// True for an uppercase-or-digit byte (AWS key bodies).
 #[inline]
 fn is_upper_alnum(b: u8) -> bool {
@@ -154,75 +160,236 @@ fn scan_jwt(input: &str, out: &mut Vec<Hit>) {
     }
 }
 
-/// Finds `key = value` / `key: value` secrets for a fixed set of sensitive key names. The value is
-/// a bare or quoted run of non-space, non-quote bytes of at least `MIN_ASSIGN_VALUE` length.
-fn scan_assignments(input: &str, out: &mut Vec<Hit>) {
-    const KEYS: &[&str] = &[
-        "api_key",
-        "apikey",
-        "api-key",
-        "secret",
-        "client_secret",
-        "access_token",
-        "refresh_token",
-        "token",
-        "password",
-        "passwd",
-        "authorization",
+/// One word of a name that says "a secret follows" when it is the name's last word.
+const SECRET_WORDS: &[&str] = &[
+    "password",
+    "passwd",
+    "passphrase",
+    "passcode",
+    "pwd",
+    "pass",
+    "secret",
+    "token",
+    "apikey",
+    "credential",
+    "credentials",
+    "authorization",
+];
+/// Words that say it together with a last word `key` (`API_KEY`, `secretAccessKey`).
+const KEY_WORDS: &[&str] = &[
+    "api",
+    "access",
+    "secret",
+    "private",
+    "auth",
+    "encryption",
+    "signing",
+    "account",
+    "master",
+    "service",
+    "client",
+    "license",
+];
+/// Words that may follow (`SECRET_KEY_BASE`, `DB_PASSWORD_PROD`, `API_KEY_2`).
+const TRAILING_WORDS: &[&str] =
+    &["base", "prod", "production", "dev", "development", "staging", "test", "old", "new", "value", "string"];
+/// Values of at least this length are masked whatever the notation; shorter ones only when they look assigned.
+const LONG_VALUE: usize = 8;
+
+/// True for the characters of a name (`DB_PASSWORD`, `api-key`, `spring.datasource.password`).
+#[inline]
+fn is_name_char(b: u8) -> bool {
+    b.is_ascii_alphanumeric() || b == b'_' || b == b'-' || b == b'.'
+}
+
+/// Splits a name into lowercase words at `_`, `-`, `.` and camelCase borders; a number at the end of a word is dropped.
+fn name_words(name: &str) -> Vec<String> {
+    let mut words = vec![String::new()];
+    let mut before_lower = false;
+    for c in name.chars() {
+        if matches!(c, '_' | '-' | '.') || (c.is_ascii_uppercase() && before_lower) {
+            words.push(String::new());
+        }
+        if c.is_ascii_alphanumeric() {
+            if let Some(w) = words.last_mut() {
+                w.push(c.to_ascii_lowercase());
+            }
+        }
+        before_lower = c.is_ascii_lowercase();
+    }
+    words
+        .iter()
+        .map(|w| w.trim_end_matches(|c: char| c.is_ascii_digit()).to_string())
+        .filter(|w| !w.is_empty())
+        .collect()
+}
+
+/// True when a name says that its value is a secret. The word must stand at the end, so `max_tokens`, `token_count`
+/// and `password_hint` are left alone.
+fn is_secret_name(name: &str) -> bool {
+    let words = name_words(name);
+    let mut w = &words[..];
+    while let Some((last, rest)) = w.split_last() {
+        if rest.is_empty() || !TRAILING_WORDS.contains(&last.as_str()) {
+            break;
+        }
+        w = rest;
+    }
+    match w {
+        [.., last] if SECRET_WORDS.contains(&last.as_str()) => true,
+        [.., before, last] => last == "key" && KEY_WORDS.contains(&before.as_str()),
+        _ => false,
+    }
+}
+
+/// True for a value that is code or a placeholder, not a secret: a type or empty word, a reference to a variable, or a
+/// mask this module wrote (so masking twice changes nothing).
+fn is_not_a_secret(v: &str) -> bool {
+    const WORDS: &[&str] = &[
+        "none",
+        "null",
+        "nil",
+        "undefined",
+        "true",
+        "false",
+        "string",
+        "str",
+        "string?",
+        "bool",
+        "boolean",
+        "number",
+        "int",
+        "any",
+        "option<string>",
+        "&str",
+        "required",
+        "optional",
+        // What people write in place of a secret that they took out.
+        "removed",
+        "redacted",
+        "hidden",
+        "placeholder",
     ];
-    const MIN_ASSIGN_VALUE: usize = 8;
+    let l = v.to_ascii_lowercase();
+    let is_name = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_');
+    let variable = |s: &str| is_name(s) && !s.bytes().any(|b| b.is_ascii_lowercase());
+    WORDS.contains(&l.trim_end_matches([')', '}', ']', '|']))
+        || v.starts_with("[REDACTED:")
+        || v.bytes().all(|b| b == b'*')
+        || v.strip_prefix("${").and_then(|r| r.strip_suffix('}')).is_some_and(is_name)
+        || v.strip_prefix('$').is_some_and(variable)
+        || ["os.environ", "os.getenv(", "process.env.", "env::var(", "std::env::", "env."]
+            .iter()
+            .any(|p| l.starts_with(p))
+}
+
+/// Finds the value after a name that says "secret": `DB_PASSWORD=x`, `"password": "x"`, `api_key: x`, `--token x`,
+/// `Authorization: Basic x`, also inside escaped JSON (`\"password\": \"x\"`).
+///
+/// A value of [`LONG_VALUE`] bytes or more is always masked. A shorter one is masked when it is quoted, follows `=`
+/// directly, or has a digit, so prose and type annotations (`password: string`) stay readable.
+///
+/// Security: one pass over the names, each followed by a bounded walk over its value (CWE-1333, CWE-400).
+fn scan_assignments(input: &str, out: &mut Vec<Hit>) {
     let bytes = input.as_bytes();
-    let lower = input.to_ascii_lowercase();
-    for key in KEYS {
-        for (kstart, _) in lower.match_indices(key) {
-            // Left boundary: the key name must not be part of a larger identifier.
-            if kstart > 0 {
-                let p = bytes[kstart - 1];
-                if p.is_ascii_alphanumeric() || p == b'_' {
-                    continue;
-                }
-            }
-            let mut i = kstart + key.len();
-            // Right boundary of the key name.
-            if i < bytes.len() && (bytes[i].is_ascii_alphanumeric() || bytes[i] == b'_') {
-                continue;
-            }
-            // Skip spaces, then require a single '=' or ':' separator.
-            while i < bytes.len() && (bytes[i] == b' ' || bytes[i] == b'\t') {
-                i += 1;
-            }
-            if i >= bytes.len() || (bytes[i] != b'=' && bytes[i] != b':') {
-                continue;
-            }
+    let at = |i: usize| bytes.get(i).copied().unwrap_or(0);
+    let quote = |b: u8| matches!(b, b'"' | b'\'' | b'`');
+    let blank = |b: u8| b == b' ' || b == b'\t';
+    // Steps over a quote, written plainly or escaped; gives the position after it and the quote character.
+    let skip_quote = |i: usize| {
+        let j = (i..).find(|j| at(*j) != b'\\').unwrap_or(i);
+        if quote(at(j)) {
+            Some((j + 1, at(j)))
+        } else {
+            None
+        }
+    };
+    let mut i = 0;
+    while i < bytes.len() {
+        if !is_name_char(bytes[i]) {
             i += 1;
-            while i < bytes.len() && (bytes[i] == b' ' || bytes[i] == b'\t') {
-                i += 1;
-            }
-            // Optional opening quote.
-            if i < bytes.len() && (bytes[i] == b'"' || bytes[i] == b'\'') {
-                i += 1;
-            }
-            let vstart = i;
-            let limit = (vstart + MAX_SPAN).min(bytes.len());
-            while i < limit {
-                let b = bytes[i];
-                if b == b' '
-                    || b == b'\t'
-                    || b == b'\n'
-                    || b == b'\r'
-                    || b == b'"'
-                    || b == b'\''
-                    || b == b','
-                    || b == b';'
-                {
-                    break;
+            continue;
+        }
+        let nstart = i;
+        while i < bytes.len() && is_name_char(bytes[i]) {
+            i += 1;
+        }
+        let name = &input[nstart..i];
+        if name.len() > 256 || !is_secret_name(name) {
+            continue;
+        }
+        let mut v = skip_quote(i).map_or(i, |(j, _)| j);
+        let after_name = v;
+        while blank(at(v)) {
+            v += 1;
+        }
+        let spaced = v > after_name;
+        let mut direct;
+        match at(v) {
+            // `=`, `:=`, `==` and `=>`.
+            b'=' | b':' => {
+                direct = at(v) == b'=' && !spaced;
+                v += 1;
+                while matches!(at(v), b'=' | b'>') {
+                    v += 1;
+                    direct = false;
                 }
-                i += 1;
             }
-            let i = floor(input, i); // the span cap may cut a multi-byte character
-            if i > vstart && i - vstart >= MIN_ASSIGN_VALUE {
-                out.push(Hit { start: vstart, end: i, kind: "assigned-secret" });
+            // A command-line option takes its value after a space.
+            _ if name.starts_with("--") && spaced => direct = true,
+            _ => continue,
+        }
+        while blank(at(v)) {
+            v += 1;
+            direct = direct && name.starts_with("--");
+        }
+        let opened = skip_quote(v);
+        let vstart = opened.map_or(v, |(j, _)| j);
+        // An Authorization value has two words (`Basic x`).
+        let whole_line = name_words(name).last().is_some_and(|w| w == "authorization");
+        let limit = (vstart + MAX_SPAN).min(bytes.len());
+        let mut end = vstart;
+        while end < limit {
+            let b = bytes[end];
+            let stop = match opened {
+                Some((_, q)) => b == q,
+                None => (blank(b) && !whole_line) || quote(b) || b == b',' || b == b';',
+            };
+            if stop || b == b'\n' || b == b'\r' {
+                break;
             }
+            end += 1;
+        }
+        // The backslash of an escaped closing quote is not part of the value.
+        while opened.is_some() && end > vstart && quote(at(end)) && bytes[end - 1] == b'\\' {
+            end -= 1;
+        }
+        let end = floor(input, end); // the span cap may cut a multi-byte character
+        let value = &input[vstart..end];
+        let assigned = opened.is_some() || direct || value.bytes().any(|b| b.is_ascii_digit());
+        if !value.trim().is_empty() && !is_not_a_secret(value.trim()) && (value.len() >= LONG_VALUE || assigned) {
+            out.push(Hit { start: vstart, end, kind: "assigned-secret" });
+            i = end.max(i);
+        }
+    }
+}
+
+/// Finds the password in an address: `scheme://user:password@host`.
+///
+/// Security: at most 512 bytes are looked at per address (CWE-400).
+fn scan_url_passwords(input: &str, out: &mut Vec<Hit>) {
+    let bytes = input.as_bytes();
+    for (at, _) in input.match_indices("://") {
+        let start = at + 3;
+        let limit = (start + 512).min(bytes.len());
+        let stop =
+            |b: u8| b.is_ascii_whitespace() || matches!(b, b'/' | b'"' | b'\'' | b'<' | b'>' | b'`' | b'?' | b'#');
+        let end = (start..limit).find(|i| stop(bytes[*i])).unwrap_or(limit);
+        let Some(host) = bytes[start..end].iter().rposition(|b| *b == b'@') else { continue };
+        let Some(colon) = bytes[start..start + host].iter().position(|b| *b == b':') else { continue };
+        let (from, to) = (start + colon + 1, start + host);
+        if from < to && !is_not_a_secret(&input[from..to]) {
+            out.push(Hit { start: from, end: to, kind: "url-password" });
         }
     }
 }
@@ -232,7 +399,7 @@ fn scan_assignments(input: &str, out: &mut Vec<Hit>) {
 /// Returns the redacted text and a per-kind count of what was masked. Pure (no I/O), total (never
 /// panics), and linear in the input length (ReDoS-free, CWE-1333). Masked kinds: PEM private keys,
 /// GitHub / GitLab / Slack / Google / AWS / OpenAI-style tokens, JWTs, `Bearer` tokens, and
-/// `key=value` assignments to sensitive key names.
+/// values assigned to sensitive names (`.env`, JSON, YAML, options) and passwords inside addresses.
 ///
 /// SECURITY: this is a defence-in-depth masker for data at rest (CWE-312/CWE-532). It is a
 /// best-effort filter over *known* shapes, not a guarantee that every secret is caught — never rely
@@ -260,11 +427,12 @@ pub fn redact(input: &str) -> Redaction {
     scan_prefixed(input, "AKIA", 16, is_upper_alnum, "aws-access-key-id", &mut hits);
     scan_prefixed(input, "ASIA", 16, is_upper_alnum, "aws-access-key-id", &mut hits);
     scan_prefixed(input, "dop_v1_", 20, is_token_char, "digitalocean-token", &mut hits);
-    scan_prefixed(input, "Bearer ", 16, is_token_char, "bearer-token", &mut hits);
+    scan_prefixed(input, "Bearer ", 16, is_bearer_char, "bearer-token", &mut hits);
 
     scan_pem(input, &mut hits);
     scan_jwt(input, &mut hits);
     scan_assignments(input, &mut hits);
+    scan_url_passwords(input, &mut hits);
 
     rebuild(input, hits)
 }
@@ -380,6 +548,69 @@ mod tests {
         assert!(r.text.contains("[REDACTED:assigned-secret]"), "{}", r.text);
         assert!(!r.text.contains("hunter2hunter2"));
         assert!(!r.text.contains("abcdefgh12345678"));
+    }
+
+    /// Regression (2026-12-22): names with a prefix, short values and JSON were stored unmasked.
+    #[test]
+    fn masks_names_with_a_prefix_short_values_and_json() {
+        let v = "hunter2";
+        for (before, after) in [
+            ("DB_PASSWORD=", ""),
+            ("export AWS_SECRET_ACCESS_KEY=", "\nNEXT=1"),
+            ("OPENAI_API_KEY=", ""),
+            ("OPENAI_API_KEY_2=", ""),
+            ("DATABASE_PASSWORD_PROD=\"", "\""),
+            ("{\"password\": \"", "\", \"user\": \"a\"}"),
+            ("{\"dbPassword\":\"", "\"}"),
+            ("{\\\"password\\\": \\\"", "\\\"}"),
+            ("{'clientSecret': '", "'}"),
+            ("spring.datasource.password=", ""),
+            ("password: ", ""),
+            ("password := \"", "\""),
+            ("mysql --password ", " -h db"),
+            ("Authorization: Basic ", ""),
+            ("postgres://app:", "@db/main"),
+        ] {
+            let text = format!("{before}{v}{after}");
+            let got = red(&text);
+            assert!(!got.contains(v), "{text} -> {got}");
+            assert!(got.ends_with(after), "the text after the value stays: {got}");
+            assert_eq!(red(&got), got, "stable: {got}");
+        }
+        assert!(!red("password = \"two words\"").contains("words"));
+        let bearer = cat("Bearer ", "abcdef0123456789.ghijkl+mno/pq==");
+        assert!(!red(&bearer).contains("ghijkl"));
+    }
+
+    #[test]
+    fn code_and_counts_stay_readable() {
+        for s in [
+            "max_tokens=4096",
+            "token_count: 12345678",
+            "tokens: 123456789",
+            "password_hint = \"my dog\"",
+            "interface A { password: string; token: string }",
+            "fn f(token: &str, password: Option<String>)",
+            "password=None",
+            "DB_PASSWORD=${DB_PASSWORD}",
+            "token = $GITHUB_TOKEN",
+            "api_key=os.environ[\"API_KEY\"]",
+            "const token = process.env.MY_TOKEN",
+            "primary_key=12",
+            "see https://example.org/a:b@c and http://host:8080/x",
+            "The password: ask your admin.",
+        ] {
+            assert_eq!(red(s), s);
+        }
+    }
+
+    #[test]
+    fn a_long_hostile_text_is_quick() {
+        let t = std::time::Instant::now();
+        for part in ["password=", "password=\\", "\"password\":\"", "a://b:c", "token: ", "\\\\\\"] {
+            let _ = redact(&part.repeat(200_000 / part.len()));
+        }
+        assert!(t.elapsed().as_secs() < 20, "{:?}", t.elapsed());
     }
 
     #[test]

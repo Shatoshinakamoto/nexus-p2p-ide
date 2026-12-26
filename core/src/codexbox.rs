@@ -561,7 +561,7 @@ pub fn run_rail(
     std::fs::create_dir(&job.path).map_err(|_| "could not prepare the run folder")?;
     crate::localbox::restrict(&job.path);
     // Dependencies are copied (not linked): a link would point outside the one writable/readable job folder.
-    let _snap = crate::localbox::snapshot(ws, &job.path, false)?;
+    let left_out = crate::localbox::snapshot(ws, &job.path, false)?.left_out();
     let home = job.path.join(".p2pide-home");
     let tmp = job.path.join(".p2pide-tmp");
     let cache = job.path.join(".p2pide-cache");
@@ -677,6 +677,7 @@ pub fn run_rail(
     let stderr = crate::localbox::clean(&se);
     let tests = if req.tool == "run_tests" { crate::testparse::parse(&req.framework, &stdout, &stderr) } else { None };
     Ok(RunResult {
+        left_out,
         runner: RUNNER.into(),
         place: "this computer".into(),
         summary: req.summary(),

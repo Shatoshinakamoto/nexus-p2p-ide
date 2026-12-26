@@ -157,7 +157,8 @@ pub fn denied(rel: &str) -> bool {
     const NAMES: [&str; 8] =
         [".npmrc", ".pypirc", ".netrc", ".git-credentials", "id_rsa", "id_ed25519", "id_ecdsa", "credentials.json"];
     const EXTS: [&str; 7] = [".pem", ".key", ".p12", ".pfx", ".jks", ".keystore", ".kdbx"];
-    let parts: Vec<String> = rel.split('/').map(str::to_ascii_lowercase).collect();
+    // SECURITY: Windows drops trailing dots and spaces, so `.env.` and `.env ` open `.env` there (CWE-178).
+    let parts: Vec<String> = rel.split('/').map(|p| p.trim_end_matches(['.', ' ']).to_ascii_lowercase()).collect();
     let Some(last) = parts.last() else { return false };
     if parts.iter().any(|p| DIRS.contains(&p.as_str())) {
         return true;
@@ -230,7 +231,7 @@ impl Pending {
         if denied(rel) {
             return Err(WsError::BadPath);
         }
-        let v = ws.write_text(rel, &f.after, f.base_version.as_deref())?;
+        let v = ws.guarded(denied).write_text(rel, &f.after, f.base_version.as_deref())?;
         self.files.remove(rel);
         Ok(v)
     }
@@ -252,7 +253,8 @@ pub enum AgentEvent {
     /// A tool ran: its name, a short target (path or query) and whether it worked.
     Tool { name: String, target: String, ok: bool },
     /// The model asks to run something (phase I5b); the shell waits for the person's decision on `id`.
-    Approval { id: String, summary: String, runner: String },
+    /// `summary` is one line (its end says when it was shortened); `detail` is everything the person approves.
+    Approval { id: String, summary: String, detail: String, runner: String },
     /// A run the person allowed has ended; the full output, for the chat's run card.
     Run { id: String, result: crate::runner::RunResult },
 }
@@ -372,7 +374,8 @@ fn current_text(ws: &Workspace, pending: &Pending, rel: &str) -> Result<(String,
     if let Some(f) = pending.files.get(rel) {
         return Ok((f.after.clone(), f.base_version.clone()));
     }
-    let f = ws.read_text(rel)?;
+    // SECURITY: the hidden-file rule is applied to the file really opened, not only to its name (CWE-59, CWE-200).
+    let f = ws.guarded(denied).read_text(rel)?;
     Ok((f.text, Some(f.version)))
 }
 
@@ -399,9 +402,9 @@ pub fn run_tool(ws: &Workspace, pending: &mut Pending, call: &ToolCall) -> (Stri
         "list_dir" => {
             let m = args(&call.arguments, &["path"]).map_err(|e| (String::new(), e))?;
             let p = path_arg(&m).map_err(|e| (String::new(), e))?;
-            let l = ws.list_dir(&p).map_err(|e| (p.clone(), e.message().to_string()))?;
+            let l = ws.guarded(denied).list_dir(&p).map_err(|e| (p.clone(), e.message().to_string()))?;
             let mut out = String::new();
-            for e in l.entries.iter().filter(|e| !denied(&e.rel)).take(MAX_LIST) {
+            for e in l.entries.iter().take(MAX_LIST) {
                 out.push_str(&e.name);
                 out.push_str(match e.kind {
                     EntryKind::Dir => "/\n",
@@ -439,9 +442,9 @@ pub fn run_tool(ws: &Workspace, pending: &mut Pending, call: &ToolCall) -> (Stri
             let m = args(&call.arguments, &["query"]).map_err(|e| (String::new(), e))?;
             let q = s_arg(&m, "query").map_err(|e| (String::new(), e))?;
             let target: String = q.chars().take(60).collect();
-            let r = ws.search(&q).map_err(|e| (target.clone(), e.message().to_string()))?;
+            let r = ws.guarded(denied).search(&q).map_err(|e| (target.clone(), e.message().to_string()))?;
             let mut out = String::new();
-            for x in r.matches.iter().filter(|x| !denied(&x.rel)).take(MAX_MATCHES) {
+            for x in r.matches.iter().take(MAX_MATCHES) {
                 out.push_str(&format!("{}:{}: {}\n", x.rel, x.line, x.preview));
             }
             if out.is_empty() {
@@ -476,9 +479,12 @@ pub fn run_tool(ws: &Workspace, pending: &mut Pending, call: &ToolCall) -> (Stri
                 return Err((p, "give a file path".into()));
             }
             let exists_pending = pending.files.get(&p).is_some_and(|f| f.base_version.is_some());
-            match ws.read_text(&p) {
+            match ws.guarded(denied).read_text(&p) {
                 Ok(_) => return Err((p, "that file exists; use edit_file".into())),
-                Err(WsError::NotFound) => {}
+                // SECURITY: the folder it would go into must not be a link to a hidden one either.
+                Err(WsError::NotFound) => {
+                    ws.guarded(denied).check_new(&p).map_err(|e| (p.clone(), e.message().to_string()))?
+                }
                 Err(e) => return Err((p, e.message().to_string())),
             }
             if exists_pending {
@@ -514,7 +520,7 @@ pub fn propose_external(
         return Err("that name is kept private".into());
     }
     if let Some(v) = &local_version {
-        let now = ws.read_text(rel).map_err(|e| e.message().to_string())?;
+        let now = ws.guarded(denied).read_text(rel).map_err(|e| e.message().to_string())?;
         if &now.version != v {
             return Err("the local file changed meanwhile; pull again".into());
         }
@@ -545,7 +551,7 @@ fn propose(
         return Err("too many files are waiting for review; ask the user to review them first".into());
     }
     let before = match &base {
-        Some(_) => ws.read_text(rel).map(|f| f.text).map_err(|e| e.message().to_string())?,
+        Some(_) => ws.guarded(denied).read_text(rel).map(|f| f.text).map_err(|e| e.message().to_string())?,
         None => String::new(),
     };
     pending.files.insert(rel.to_string(), PendingFile { base_version: base, before, after });
@@ -836,12 +842,48 @@ mod tests {
             ".ssh/known_hosts",
             "secrets/x",
             "my.key",
+            ".env.",
+            ".env ",
+            "secrets./x",
         ] {
             assert!(denied(p), "{p}");
         }
         for p in [".env.example", "src/app.py", "environment.md", "keyboard.rs", "README.md"] {
             assert!(!denied(p), "{p}");
         }
+    }
+
+    /// The five tools and the final write, with links to hidden files (the first find of the 2026-12-22 review).
+    #[cfg(unix)]
+    #[test]
+    fn links_to_secrets_stay_hidden_in_every_tool() {
+        let (w, d) = ws();
+        fs::create_dir(d.join("secrets")).unwrap();
+        fs::write(d.join("secrets/a.txt"), "API_KEY=2\n").unwrap();
+        std::os::unix::fs::symlink(".env", d.join("notes.txt")).unwrap();
+        std::os::unix::fs::symlink("secrets", d.join("d")).unwrap();
+        let mut p = Pending::default();
+        for c in [
+            call("read_file", json!({"path": "notes.txt"})),
+            call("read_file", json!({"path": "d/a.txt"})),
+            call("list_dir", json!({"path": "d"})),
+            call("edit_file", json!({"path": "notes.txt", "old_text": "API_KEY", "new_text": "x"})),
+            call("edit_file", json!({"path": "d/a.txt", "old_text": "API_KEY", "new_text": "x"})),
+            call("create_file", json!({"path": "d/new.txt", "content": "x"})),
+        ] {
+            let (_, out, ok) = run_tool(&w, &mut p, &c);
+            assert!(!ok && out.contains("hidden") && !out.contains("API_KEY="), "{} {out}", c.name);
+        }
+        assert!(p.files.is_empty());
+        // A folder swapped for a link after the proposal: Accept refuses.
+        fs::create_dir(d.join("sub")).unwrap();
+        let (_, out, ok) = run_tool(&w, &mut p, &call("create_file", json!({"path": "sub/n.txt", "content": "x"})));
+        assert!(ok, "{out}");
+        fs::remove_dir(d.join("sub")).unwrap();
+        std::os::unix::fs::symlink("secrets", d.join("sub")).unwrap();
+        assert_eq!(p.accept(&w, "sub/n.txt"), Err(WsError::Hidden));
+        assert!(!d.join("secrets/n.txt").exists());
+        let _ = fs::remove_dir_all(d);
     }
 
     #[test]

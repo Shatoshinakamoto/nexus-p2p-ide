@@ -397,7 +397,7 @@ pub fn run_rail(
     let job = JobDir { path: jobs.join(&id) };
     // SECURITY: a new folder (create_dir fails if it exists) (CWE-377).
     std::fs::create_dir(&job.path).map_err(|_| "could not prepare the run folder")?;
-    snapshot(ws, &job.path, false)?;
+    let left_out = snapshot(ws, &job.path, false)?.left_out();
     for d in [".p2pide-home", ".p2pide-tmp"] {
         std::fs::create_dir(job.path.join(d)).map_err(|_| "could not prepare the run folder")?;
     }
@@ -475,6 +475,7 @@ pub fn run_rail(
         _ => String::new(),
     };
     Ok(RunResult {
+        left_out,
         runner: RUNNER.into(),
         place: "a container on this computer".into(),
         summary: format!("{} · {}", req.summary(), image.label),

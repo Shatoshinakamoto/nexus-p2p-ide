@@ -54,11 +54,12 @@ mod worktrees;
 
 use p2p_ide_core::{FileText, Listing, SearchResult, Workspace, WsError};
 use serde::Serialize;
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
+use tauri::Manager;
 use tauri::State;
-use tauri_plugin_dialog::DialogExt;
+use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 
 /// A run request waiting for the person: its random id and where the Allow (true) or Decline (false) goes.
 type WaitingRun = (String, std::sync::mpsc::Sender<bool>);
@@ -76,6 +77,13 @@ struct AppState {
     /// Changes the agent proposed in this workspace, waiting for the person's review (phase I3). Never written
     /// without an accept; cleared when another folder opens.
     pending: Mutex<p2p_ide_core::agent::Pending>,
+    /// True while a running agent turn holds the pending changes (the list above is empty then). The review commands
+    /// say so instead of answering from the empty list.
+    pending_away: AtomicBool,
+    /// How many open files have unsaved edits, as the webview last said. Closing the window asks when it is not 0.
+    unsaved: AtomicU32,
+    /// True while that question is on screen.
+    close_asked: AtomicBool,
     /// True while a push, collect or pull with the gateway project runs (phase I4; one at a time).
     /// Shared with the run commands (phase I5b), which push the folder first; an Arc so a run the assistant asked
     /// for can hold it from its worker thread.
@@ -176,6 +184,43 @@ async fn pick_folder(app: tauri::AppHandle, state: State<'_, AppState>) -> Resul
     Ok(Some(open_workspace(&state, &path)?))
 }
 
+/// The webview tells how many open files have unsaved edits, so that closing the window can ask first.
+#[tauri::command]
+fn unsaved_set(state: State<AppState>, count: u32) {
+    state.unsaved.store(count, Ordering::SeqCst);
+}
+
+/// Closing the window with unsaved edits: keeps it open and asks in a native dialog. "Close without saving" closes it.
+///
+/// The question is asked here and not in the webview, so it also works when the page hangs: the person can always close.
+fn ask_before_close(window: &tauri::Window, api: &tauri::CloseRequestApi) {
+    let state = window.state::<AppState>();
+    let n = state.unsaved.load(Ordering::SeqCst);
+    if n == 0 {
+        return;
+    }
+    api.prevent_close();
+    if state.close_asked.swap(true, Ordering::SeqCst) {
+        return; // already on screen
+    }
+    let files = if n == 1 { "1 file has".to_string() } else { format!("{n} files have") };
+    let w = window.clone();
+    window
+        .dialog()
+        .message(format!("{files} unsaved changes. If you close now, they are lost."))
+        .title("Unsaved changes")
+        .kind(MessageDialogKind::Warning)
+        // Escape and the dialog's own close button count as the second answer, which keeps the window open.
+        .buttons(MessageDialogButtons::OkCancelCustom("Close without saving".into(), "Go back".into()))
+        .parent(window)
+        .show(move |close| {
+            w.state::<AppState>().close_asked.store(false, Ordering::SeqCst);
+            if close {
+                let _ = w.destroy();
+            }
+        });
+}
+
 /// The open workspace's name, or `None`.
 #[tauri::command]
 fn workspace_info(state: State<AppState>) -> Result<Option<WorkspaceInfo>, String> {
@@ -234,6 +279,9 @@ fn main() {
             chat_stop: Arc::new(AtomicBool::new(false)),
             public: Mutex::new(Vec::new()),
             pending: Mutex::new(Default::default()),
+            pending_away: AtomicBool::new(false),
+            unsaved: AtomicU32::new(0),
+            close_asked: AtomicBool::new(false),
             sync_busy: Arc::new(AtomicBool::new(false)),
             run_decision: Arc::new(Mutex::new(None)),
             scm_busy: AtomicBool::new(false),
@@ -247,8 +295,14 @@ fn main() {
             note_proposals: Arc::new(Mutex::new(Default::default())),
             project_licence_spdx: Mutex::new(None),
         })
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                ask_before_close(window, api);
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             pick_folder,
+            unsaved_set,
             community::community_search,
             community::community_item,
             community::community_install,

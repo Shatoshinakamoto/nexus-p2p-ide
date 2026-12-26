@@ -73,6 +73,13 @@ export function SettingsMove({ onDone, onNotice }: { onDone: () => void; onNotic
       {pick ? (
         <div className="mt-1.5 space-y-1 rounded border border-ide-line/60 p-1.5" aria-label="Import preview">
           <p>Will add: {pick.preview.add.length ? pick.preview.add.join(", ") : "nothing new"}</p>
+          {/* SECURITY: whoever holds this CA's key can read the gateway's traffic and key, so it is named before Apply (CWE-295). */}
+          {(pick.preview.own_ca ?? []).map((c) => (
+            <div key={c.url} role="alert" className="rounded border border-[#cca700] bg-[#3a3000] p-1 text-ide-bright">
+              <p>{c.name} ({c.url}) brings its own CA certificate. The IDE would trust only that certificate for this gateway, and its owner can read what you send there. Compare the fingerprint with the gateway's owner first.</p>
+              {c.sha256.map((f) => <p key={f} className="select-all break-all font-mono text-[11px]">SHA-256 {f}</p>)}
+            </div>
+          ))}
           {pick.preview.already_saved.length ? <p className="text-ide-dim">Already saved: {pick.preview.already_saved.join(", ")}</p> : null}
           {pick.preview.extensions_to_install.length ? (
             <p>Install these from Extensions yourself: {pick.preview.extensions_to_install.join(", ")}</p>
