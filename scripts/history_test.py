@@ -121,10 +121,10 @@ RULES = [
     # rules read a long run of letters, dots and dashes again from every word start in it, so one line of a few
     # hundred thousand such characters took minutes to hours (ReDoS, CWE-1333, CWE-400). 40 characters cover the
     # URL schemes that carry a password; 64 is the longest part before the @ that an address may have (RFC 5321,
-    # section 4.5.3.1.1). A longer one is still blanked from its last 64 characters on.
-    ("password", re.compile(r"(?i)\b([a-z][a-z0-9+.-]{0,40}://[^\s:/@]+):(?!\[REDACTED)([^\s@/]{3,})@"),
+    # section 4.5.3.1.1). They may start inside a word, so a longer one is still blanked from its last characters on.
+    ("password", re.compile(r"(?i)([a-z][a-z0-9+.-]{0,40}://[^\s:/@]+):(?!\[REDACTED)([^\s@/]{3,})@"),
      r"\1:[REDACTED:password]@"),
-    ("email", re.compile(r"\b[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b"),
+    ("email", re.compile(r"[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b"),
      "[REDACTED:email]"),
     ("username", re.compile(r"(?i)\b([a-z]:[\\/]+Users[\\/]+)(?!\[REDACTED)[^\\/\s\"'<>|:]+"), r"\1[REDACTED:username]"),
     ("username", re.compile(r"(/Users/|/home/)(?!user\b|\[REDACTED)[A-Za-z0-9._-]+"), r"\1[REDACTED:username]"),

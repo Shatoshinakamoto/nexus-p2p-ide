@@ -2,6 +2,24 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-26 - Releases get their files, and test records cannot store a key-like value
+
+### Added
+- The test recorder asks `gitleaks`, when it is installed, before it stores a run, and refuses a run with a finding
+  ([history-test](commands/history-test.md)).
+- [Manual of the release workflow](configuration/release-workflow.md). One PC run of 2026-12-22 is archived.
+
+### Changed
+- `release.yml`: one source archive of the core with licence texts, lock file and tests, in place of four equal ones that were
+  named after systems. Only the job that attaches files may write; actions are pinned to commits.
+- `regenerate-roadmap-once.yml` starts by hand only, with pinned actions.
+- `minimatch` 11.0.13 in the packager of the VS Code companion ([SECURITY-LOG.md](SECURITY-LOG.md)).
+
+### Fixed
+- A release waited for macOS machines that never started, so `v0.1.0-alpha.3` to `alpha.5` got no files. macOS no longer holds
+  a release back.
+- The test recorder blanks key-like values, and one very long line can no longer keep it busy for hours.
+
 ## 2026-12-26 - Finished protections are connected to the window, and smaller faults
 
 ### Added

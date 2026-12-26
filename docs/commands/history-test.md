@@ -69,8 +69,21 @@ Only `add`: `--verdict pass|fail|partial|invalid` (required; `invalid` needs `--
 ## Environment, exit codes, output
 
 - Environment variables read: none. `PATH` is used to find `git` and `gitleaks`.
-- Exit codes: `0` done (for `run`: the run was recorded, whatever its result); `1` `verify` found a problem, or `run --strict` and the command failed; `2` bad usage, or the command could not be started.
+- Exit codes: `0` done (for `run`: the run was recorded, whatever its result); `1` `verify` found a problem, or `run --strict` and the command failed; `2` bad usage, or the command could not be started; `3` gitleaks is installed and would flag the run, or gave no usable answer: the run was **not** recorded.
 - Output: `run` and `add` print the new folder. `verify` prints `ok` or `FAIL` per run with the reasons, a line about gitleaks, and a summary.
+
+## What happens before a run is stored
+
+1. The rules below blank secrets, personal details and key-like values.
+2. When `gitleaks` is on `PATH`, it scans the packed folder, with the repository's `.gitleaks.toml` if there is one.
+   A finding, a time-out (30 minutes) or an unclear answer refuses the run with exit code 3. The message names file, line and
+   rule, never the value. Nothing is left behind.
+3. Without `gitleaks` the run is stored and a line on the error output says that only the built-in rules checked it.
+
+**Key-like values** are what the gitleaks rule `generic-api-key` reports: a name that holds `key`, `token`, `secret`, `auth` or a
+similar word, then a value of 10 or more characters that looks random (at least 3.5 bits per character). They become
+`[REDACTED:keylike-1a2b3c4d]`. The eight digits come from the SHA-256 of the value, so two lines with the same key can still be
+matched. This also blanks harmless values such as the hash of a public key, because a stored run cannot be changed later.
 
 ## Examples
 
@@ -105,9 +118,9 @@ python3 scripts/history_test.py index
 ## Security
 
 - **Threats considered.** A secret or personal detail in a log reaching the repository (CWE-532, CWE-200); a crafted project folder making the packer read or write outside the run folder (CWE-22, CWE-59); a huge file filling the repository (CWE-400); a later edit of a recorded result going unnoticed (CWE-345); a run title that acts as a spreadsheet formula when `INDEX.csv` is opened (CWE-1236); command injection through the wrapped command (CWE-78).
-- **Controls.** The wrapped command is an argument list, never a shell string. Copied material is data: never executed or imported. Only regular files are copied, symlinks are never followed, every path segment is checked against an allow-list, run ids are checked before they are used as folder names. Files named like secrets (`.env`, `*.key`, `*.pem`, key stores, `credentials`, `.npmrc`, `.netrc`), model weights and disk images, and `.git`, `node_modules`, virtual environments and caches are never copied; each left-out file is listed with size and SHA-256. Text is redacted before it is stored: private key blocks, bearer and basic tokens, cookies, well-known token prefixes, `NAME=value` secrets, passwords in URLs, e-mail addresses, user names in home folder paths, private IPv4 addresses. No host name, user name or address of the recording machine is written. A run is packed in a private temporary folder and moved into place when complete. `manifest.json` holds SHA-256 (FIPS 180-4) of every file and the manifest checksum of the run before (NIST SP 800-53 AU-9, AU-10). `verify` scans stored files again and fails on a secret pattern. `INDEX.csv` cells that start with `=`, `+`, `-` or `@` get a leading apostrophe.
+- **Controls.** The wrapped command is an argument list, never a shell string. Copied material is data: never executed or imported. Only regular files are copied, symlinks are never followed, every path segment is checked against an allow-list, run ids are checked before they are used as folder names. Files named like secrets (`.env`, `*.key`, `*.pem`, key stores, `credentials`, `.npmrc`, `.netrc`), model weights and disk images, and `.git`, `node_modules`, virtual environments and caches are never copied; each left-out file is listed with size and SHA-256. Text is redacted before it is stored: private key blocks, bearer and basic tokens, cookies, well-known token prefixes, `NAME=value` secrets, passwords in URLs, e-mail addresses, user names in home folder paths, private IPv4 addresses, key-like values. Every rule is bounded, so one very long line cannot stop the recorder (CWE-1333). A run that gitleaks would flag is refused before it exists, and a scanner that fails counts as a finding (CWE-636). No host name, user name or address of the recording machine is written. A run is packed in a private temporary folder and moved into place when complete. `manifest.json` holds SHA-256 (FIPS 180-4) of every file and the manifest checksum of the run before (NIST SP 800-53 AU-9, AU-10). `verify` scans stored files again and fails on a secret pattern. `INDEX.csv` cells that start with `=`, `+`, `-` or `@` get a leading apostrophe.
 - **Limits.** Redaction works on patterns and cannot recognise every secret, for example a bare random string with no name next to it, or a host name it was not told about. Read what you commit and run gitleaks. The records are not signed: checksums and links detect accidental and partial changes, and the Git history shows who changed what; someone who can rewrite the repository can rewrite the archive. Over-redaction happens: a test named like a secret setting followed by a colon can lose the text after it.
-- **Dependencies.** Python standard library only; nothing to check for CVEs. Optional: `gitleaks` (install with `scripts/ci-install-scanners.sh`, pinned and hash-verified).
+- **Dependencies.** Python standard library only; nothing to check for CVEs. Optional: [`gitleaks`](https://github.com/gitleaks/gitleaks) 8.30.1 on `PATH`. This repository has no installer script for it: take the release file of that project and check its published checksum.
 
 ## Troubleshooting
 
@@ -117,8 +130,10 @@ python3 scripts/history_test.py index
 | `chain: the run before this one is missing` | A run folder was deleted or the branch was cut before the earlier run was merged. Restore the folder from Git; runs are never deleted. |
 | `changed: <file>` | A recorded file differs from its checksum. Restore it with `git checkout <commit> -- <path>`; put corrections in a note. On Windows make sure Git does not convert line ends in `HistoryTest/` (the folder has a `.gitattributes` with `-text`). |
 | `looks like a secret (...)` | A stored file matches a secret pattern. Rotate the secret if it was real, then record the run again with `--redact` or without that file, and mark the old run invalid. |
+| `gitleaks would flag this run, so it was NOT recorded` | Look at the named lines. Revoke a real secret. Blank anything else with `--redact WORD` or fix the test's output, then record again. |
+| `gitleaks is installed but gave no usable answer` | Run `gitleaks detect --no-git --source <folder>` by hand and repair it, or take it off `PATH`. |
 | `name not allowed` in `manifest.json` | The file name has characters outside the allow-list or the path is longer than 170 characters. Rename the file before recording if it matters. |
 
 ## Tests
 
-`python3 -I scripts/test_history_test.py` (17 tests): redaction and what must stay readable, copy rules (symlinks, names, secret-looking files, weights, limits), checksum and chain checks, index generation and formula guard, notes and the invalid mark, the wrapped command. Evidence: see the `history-test` runs in [HistoryTest/README.md](../../HistoryTest/README.md).
+`python3 -I scripts/test_history_test.py` (30 tests): redaction and what must stay readable, key-like values in both forms of the scanner rule, long lines, the gitleaks gate and each way it can end, copy rules (symlinks, names, secret-looking files, weights, limits), checksum and chain checks, index generation and formula guard, notes and the invalid mark, the wrapped command. Evidence: see the `history-test` runs in [HistoryTest/README.md](../../HistoryTest/README.md).

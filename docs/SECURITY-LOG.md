@@ -2,6 +2,16 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-26 — Release workflow, test recorder and minimatch
+- **Type:** hardening; CVE remediation (development tool)
+- **CVE / CWE / advisory:** GHSA-3924-r96c-gp9w (minimatch 11.0.6 to 11.0.9); CWE-829 and CWE-250 (release workflow), CWE-532, CWE-636 and CWE-1333 (recorder)
+- **Severity:** not scored by us. minimatch is used only by the packager of the VS Code companion, on our own files. No report of use
+- **Affected:** `.github/workflows/{release,regenerate-roadmap-once}.yml`, `scripts/history_test.py`, `vscode-extension/package-lock.json`
+- **What changed:** every job of the release workflow could write to the repository and used actions by a movable tag; now one job may write and every action has a commit id. The recorder blanks key-like values, bounds two rules that were slow on long lines, and refuses a run that gitleaks would flag. minimatch is 11.0.13, two weeks old on this day; the newest version was a few hours old and was left out on purpose
+- **Why it is secure now:** least privilege (NIST SP 800-53 AC-6), fixed inputs (SR-3, SLSA), a record that cannot be changed later is checked before it exists (AU-9), and a scanner that gives no answer counts as a finding
+- **Accepted risk:** without gitleaks on the machine only the built-in rules check a run, and the recorder says so
+- **Verification:** 30 recorder tests, 64 tests of the companion, `npm audit` 0 and osv-scanner without findings, release steps tried with a stand-in for the upload: @RUN@
+
 ## 2026-12-26 — Protections that existed only as code now work in the window
 - **Type:** hardening, with patches
 - **CVE / CWE / advisory:** no CVE. CWE-798 and CWE-312 (keys in commits), CWE-778 and NIST AU-9, AU-10 (records), CWE-451 (risk mark, address in the preview, files that would be removed), CWE-400 (Stop), CWE-20 (settings file), CWE-276 (claims table), CWE-532 (rest of a key block in masked text)

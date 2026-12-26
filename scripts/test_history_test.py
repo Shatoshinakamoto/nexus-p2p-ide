@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Unit tests for scripts/history_test.py (TEST TOOLING, no network, no Docker).
 
-Covers the security rules of the HistoryTest packer: redaction of secrets and personal details (CWE-532), the copy
+Covers the security rules of the HistoryTest packer: redaction of secrets and personal details (CWE-532), rules that
+stay fast on long lines (CWE-1333), the gitleaks gate that refuses a run before it is stored (CWE-636), the copy
 rules (symlinks CWE-59, names CWE-22, secret-looking files CWE-312, size limits CWE-400), the checksum check that
 finds changed, missing and added files, the chain link between runs, the generated INDEX.csv (CWE-1236), the
 invalid mark and notes (append-only), and the wrapped command (argument list, exit code recorded).
@@ -148,6 +149,30 @@ class Redaction(unittest.TestCase):
         H.redact("key, key: key=" * 20000)
         # Well under a second on a slow cloud core. A pattern that backtracks without bound would not end in minutes.
         self.assertLess(time.monotonic() - started, 60)
+
+    def test_password_and_email_rules_are_linear_and_still_blank(self) -> None:
+        """SECURITY: the two bounded rules (password in a URL, e-mail) stay fast on one long line and still blank.
+
+        Without a bound, a line of a few hundred thousand letters, dots and dashes took minutes to hours, because
+        both rules read it again from every word start (ReDoS, CWE-1333, CWE-400).
+        """
+        import time
+        started = time.monotonic()
+        for piece in ("a.", "a-", "a+", "ab.c-"):
+            H.redact(piece * 100000)
+            H.redact(piece * 100000 + "://x")
+        # Linear matching needs a few seconds at most on a slow cloud core; the unbounded rules do not end in minutes.
+        self.assertLess(time.monotonic() - started, 60)
+        # Bounded does not mean weaker: ordinary and over-long forms are still blanked.
+        host = "@mail." + "example"
+        clean, counts = H.redact("to jo.doe+x" + host + " and " + "b" * 90 + host)
+        self.assertNotIn("jo.doe", clean)
+        self.assertNotIn("b" * 60 + "@", clean)
+        self.assertEqual(counts, {"email": 2})
+        clean, _ = H.redact("s" * 60 + "://app:" + "pw" * 4 + "@db/x")
+        self.assertNotIn("pwpw", clean)
+        clean, counts = H.redact("postgresql+psycopg://app:" + "pw" * 4 + "@db/x")
+        self.assertEqual((clean, counts), ("postgresql+psycopg://app:[REDACTED:password]@db/x", {"password": 1}))
 
     def test_entropy(self) -> None:
         self.assertEqual(H.entropy(""), 0.0)
