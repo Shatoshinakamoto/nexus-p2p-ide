@@ -73,6 +73,36 @@ pub struct Preview {
     pub already_saved: Vec<String>,
     /// Extension ids not installed here, for the person to install from Open VSX.
     pub extensions_to_install: Vec<String>,
+    /// Gateways to add that bring their own CA certificate: the IDE would trust that certificate, and no other, for
+    /// this gateway, so the person sees it before Apply.
+    pub own_ca: Vec<OwnCa>,
+}
+
+/// A gateway of a bundle with its own trust root.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct OwnCa {
+    pub name: String,
+    pub url: String,
+    /// SHA-256 of each certificate (DER) as upper-case hex pairs, the form `openssl x509 -fingerprint -sha256` prints.
+    pub sha256: Vec<String>,
+}
+
+/// The SHA-256 fingerprints of the certificates in a checked PEM text.
+fn fingerprints(pem: &str) -> Vec<String> {
+    use base64::Engine;
+    use sha2::{Digest, Sha256};
+    pem.split("-----BEGIN CERTIFICATE-----")
+        .skip(1)
+        .filter_map(|p| p.split("-----END CERTIFICATE-----").next())
+        .map(|body| {
+            let b64: String = body.chars().filter(|c| !c.is_whitespace()).collect();
+            // A body that is not base64 cannot be used later either; say so rather than leave it out.
+            match base64::engine::general_purpose::STANDARD.decode(b64) {
+                Ok(der) => Sha256::digest(der).iter().map(|b| format!("{b:02X}")).collect::<Vec<_>>().join(":"),
+                Err(_) => "not readable".into(),
+            }
+        })
+        .collect()
 }
 
 /// Import errors (fixed messages; file content is never echoed, CWE-209).
@@ -175,6 +205,10 @@ pub fn preview(b: &Bundle, current: &GatewayList, installed: &[String]) -> Previ
             p.already_saved.push(g.name.clone());
         } else {
             p.add.push(g.name.clone());
+            // SECURITY: whoever holds that CA's key can read this gateway's traffic, so it is shown (CWE-295, CWE-451).
+            if let Some(ca) = &g.ca_pem {
+                p.own_ca.push(OwnCa { name: g.name.clone(), url: g.url.clone(), sha256: fingerprints(ca) });
+            }
         }
     }
     p.extensions_to_install = b.extensions.iter().filter(|e| !installed.contains(e)).cloned().collect();
@@ -249,6 +283,22 @@ mod tests {
         // Applying again changes nothing.
         assert_eq!(apply(&parsed, &gws2, &sec2, &routes2).unwrap(), 0);
         assert_eq!(preview(&parsed, &gws2.load().unwrap(), &["redhat.java".into()]).already_saved, vec!["Team"]);
+    }
+
+    /// Regression (2026-12-22): a preset or file could bring its own CA and the preview did not say so.
+    #[test]
+    fn the_preview_names_a_gateway_with_its_own_ca() {
+        // "abc" has the well-known SHA-256 of FIPS 180-4; the fingerprint is taken over the decoded bytes.
+        let pem = "-----BEGIN CERTIFICATE-----\nYWJj\n-----END CERTIFICATE-----\n";
+        let text = json!({"schema": SCHEMA, "exported_at": 0, "gateways": [
+            {"name": "Own", "url": "https://own.example.org", "kind": "manual", "ca_pem": pem},
+            {"name": "Plain", "url": "https://plain.example.org", "kind": "manual"}]})
+        .to_string();
+        let p = preview(&parse(text.as_bytes()).unwrap(), &GatewayList::default(), &[]);
+        assert_eq!(p.add, vec!["Own", "Plain"]);
+        assert_eq!(p.own_ca.len(), 1);
+        assert_eq!((p.own_ca[0].name.as_str(), p.own_ca[0].url.as_str()), ("Own", "https://own.example.org"));
+        assert!(p.own_ca[0].sha256[0].starts_with("BA:78:16:BF:8F:01:CF:EA"), "{:?}", p.own_ca);
     }
 
     #[test]

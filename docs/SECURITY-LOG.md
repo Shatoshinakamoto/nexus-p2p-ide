@@ -2,6 +2,16 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-26 — Twelve safety faults in the core and the window
+- **Type:** patch
+- **CVE / CWE / advisory:** no CVE. CWE-59 and CWE-706 (another name for a file), CWE-200, CWE-732 and CWE-281 (permissions after a save), CWE-834 and CWE-400 (waiting for a pipe), CWE-312 and CWE-532 (passwords in saved chats), CWE-451 (the card did not show everything), CWE-269 and CWE-285 (a permission given without a question), CWE-295 (a CA from a file, not shown)
+- **Severity:** not scored. Found by our own review on 2026-12-22; no report of use. The first one matters most: a link inside the folder with an ordinary name let the assistant read a hidden file such as `.env` and send its text to the chosen gateway
+- **Affected:** `core/src/{real_path,guarded}.rs` (new), `core/src/{workspace,agent,projects,folder_explain,secret_redactor,runner,localbox,container,codexbox,mission_snapshot,settings_io,uacl_opt_in}.rs`, `app/src-tauri/src/{main,agent,uacl_jarvis}.rs`, `app/src/` (chat, editor, run view, settings import, unsaved dialog). No dependency was added or changed
+- **What changed:** see the [changelog](CHANGELOG.md) of the same day, one line per fault
+- **Why it is secure now:** the rule is checked on the handle of the opened file, not only on its name, so the name cannot be changed between check and use (CWE-367, NIST AC-3, AC-6). The person sees all of what they allow (OWASP LLM06). Rights are raised only in a dialog that the page cannot draw or answer (NIST AC-6). Every new check refuses when it cannot decide
+- **Accepted risk:** chats saved before this day can hold passwords that the older rules missed; they are not rewritten without the person's word. On Windows a saved file takes the permissions of its folder. `tls_pin_sha256` of a public gateway entry is read and not compared ([public-gateways](features/public-gateways.md)). The Windows part of the file check has a test that must still run on a PC; the macOS part has not been compiled on a Mac
+- **Verification:** a test for each fault; run EVIDENCE
+
 ## 2026-12-22 — A minimum benchmark score is enforced before anything is sent (NBS-51)
 - **Type:** hardening (new feature with a security decision in it)
 - **CVE / CWE / advisory:** none. CWE-636 (not failing securely), CWE-602 (check on the wrong side), CWE-367 (check and use), CWE-345 (claims taken for measurements), CWE-20, CWE-400 and CWE-770 (files from outside), CWE-59, CWE-79, CWE-117, CWE-209, CWE-532

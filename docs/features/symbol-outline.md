@@ -2,9 +2,12 @@
 
 Roadmap shards **D01** ("AST / Symbol-Outline") and **D09** ("Interactive AST Symbol Outline Navigator"). Audit (2026-12-19) item **#14**, previously **MISSING**. Module: `core/src/symbol_outline.rs` (`p2p-ide-core`). This also backs the `outline.rs` source the site's visualizer already advertised.
 
+> **Status (2026-12-26):** library code with tests. No panel or search of the IDE calls it yet, so there is no outline in
+> the window. The connection is an open task.
+
 ## 1. Overview
 
-Code intelligence existed only through the optional Node extension host; with no extensions installed there was no document outline and no jump-to-symbol. This feature produces a **symbol outline tree** for a file — functions, classes, structs, methods and so on, with their line spans and nesting — directly in the GUI-free core crate, so the outline panel and symbol search work without any extension.
+Code intelligence existed only through the optional Node extension host; with no extensions installed there was no document outline and no jump-to-symbol. This feature produces a **symbol outline tree** for a file — functions, classes, structs, methods and so on, with their line spans and nesting — directly in the GUI-free core crate, so that an outline panel and a symbol search can work without any extension.
 
 **Honest scope (CLAUDE.md "accurate over impressive"):** this is a **lexical, heuristic** outline, **not** a semantic AST. It blanks comments and string literals, then recognises declaration keywords and nests by brace depth (C-family) or indentation (Python). It does **not** resolve types, macros, conditional compilation, re-exports or generated code, and can miss or over-report in unusual formatting. A full semantic AST needs a per-language parser (the Node extension host), which is out of scope for this crate.
 

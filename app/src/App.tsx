@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { Blocks, Boxes, Share2, FlaskConical, KanbanSquare, Files, FolderOpen, GitBranch, MessageSquare, Network, Rocket, Search, ServerCog, Waypoints } from "lucide-react";
-import { agentWorktreeOpen, gatewaysList, pickFolder, workspaceInfo, type GatewayList, type ScmDiff, type Switches, type WorkspaceInfo } from "./ipc.ts";
+import { agentWorktreeOpen, gatewaysList, pickFolder, unsavedSet, workspaceInfo, type GatewayList, type ScmDiff, type Switches, type WorkspaceInfo } from "./ipc.ts";
 import { SourceControlView } from "./components/SourceControlView.tsx";
 import { RunView } from "./components/RunView.tsx";
 import { TestRail } from "./components/TestRail.tsx";
@@ -33,6 +33,8 @@ import { CodexboxPanel } from "./components/CodexboxPanel.tsx";
 import { CommunityPanel } from "./components/CommunityPanel.tsx";
 import { ChatView, type Review } from "./components/ChatView.tsx";
 import { DiffReview } from "./components/DiffReview.tsx";
+import { UnsavedDialog, type LeaveAnswer } from "./components/UnsavedDialog.tsx";
+import { mayLeave, setLeaveGuard } from "./lib/unsaved.ts";
 import { Tip } from "./components/Tip.tsx";
 
 type View = "explorer" | "search" | "scm" | "run" | "chat" | "missions" | "network" | "extensions" | "ade" | "devorch" | "routing" | "codexbox" | "community";
@@ -113,7 +115,24 @@ export function App() {
     folderOpened(await agentWorktreeOpen(id));
   };
 
+  // Unsaved text: every step that drops the open files asks here first (lib/unsaved.ts); closing the window is asked by
+  // the shell, which is told the number of files.
+  const [leaving, setLeaving] = useState<{ files: string[]; answer: (a: LeaveAnswer) => void } | null>(null);
+  const onUnsaved = useCallback((n: number) => { void unsavedSet(n).catch(() => undefined); }, []);
+  useEffect(() => {
+    setLeaveGuard(async () => {
+      const files = editor.current?.unsaved() ?? [];
+      if (files.length === 0) return true;
+      const a = await new Promise<LeaveAnswer>((answer) => setLeaving({ files, answer }));
+      setLeaving(null);
+      if (a === "save") return (await editor.current?.saveAll()) ?? false;
+      return a === "discard";
+    });
+    return () => setLeaveGuard(() => Promise.resolve(true));
+  }, []);
+
   const openFolder = async () => {
+    if (!(await mayLeave())) return;
     try {
       const info = await pickFolder();
       if (info) folderOpened(info);
@@ -210,7 +229,7 @@ export function App() {
             {sideView ? <div className="flex min-h-0 flex-1 flex-col overflow-auto">{sideView}</div> : null}
           </aside>
           <div className="relative flex min-h-0 min-w-0 flex-1">
-            <Editor ref={editor} onActiveChange={onActive} onCursor={onCursor} onNotice={onNotice} />
+            <Editor ref={editor} onActiveChange={onActive} onCursor={onCursor} onNotice={onNotice} onUnsaved={onUnsaved} />
             {review ? <DiffReview change={review.change} onAccept={review.accept} onReject={review.reject} onClose={() => setReview(null)} onNotice={onNotice} /> : null}
             {scmDiffView ? (
               <DiffReview
@@ -225,6 +244,7 @@ export function App() {
           {/* A command shows the rail only once its output names a test. */}
           {rail && (rail.tests || rail.list.length > 0) ? <TestRail run={rail} onClose={() => setRail(null)} /> : null}
         </div>
+        {leaving ? <UnsavedDialog files={leaving.files} onAnswer={leaving.answer} /> : null}
         <ExtNetConsent />
         <StatusBar line={cursor.line} col={cursor.col} language={cursor.language} notice={notice} gateway={activeGateway} onGateway={() => setView("network")} switches={switches} onMissions={() => setView("missions")} />
       </div>

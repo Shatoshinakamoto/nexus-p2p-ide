@@ -52,7 +52,9 @@ sequenceDiagram
 * **Snapshot.** The open folder is copied into `<data>/run-jobs/<random>/`, which is owner-only. The agent deny list
   applies, so `.env`, keys, `.git`, `.ssh`, `secrets/` and the like are not copied. Symlinks are not copied.
   Build folders (`target`, `dist`, `__pycache__`, caches) are skipped. `node_modules`, `.venv` and `venv` are
-  linked read-only instead of copied. Limits: 20 000 files, 512 MiB, and files over 100 MiB are left out.
+  linked read-only instead of copied. Limits: 20 000 files and 512 MiB; a folder past them is
+  not run at all, with a message. Files over 100 MiB and files with a second hard link are left out, and the
+  result names the first ten of them, for the person and for the model. Hidden files and links are never copied.
 * **Per-folder cache.** `<data>/run-cache/<folder key>/` holds `target` (`CARGO_TARGET_DIR`), `go-build`
   (`GOCACHE`), `gopath`, `npm` and `xdg` caches, plus a `cargo-home` whose `registry` and `git` link to
   `~/.cargo` (read only). Built dependencies are reused by the next run (verified: the build output lands in the

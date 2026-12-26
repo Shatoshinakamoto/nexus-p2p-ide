@@ -357,7 +357,7 @@ pub fn push(client: &Client, ws: &Workspace, pid: &str) -> Result<PushReport, Ne
     }
     let mut local = Vec::new();
     for rel in ok {
-        match ws.read_bytes(&rel, MAX_PUSH_FILE) {
+        match ws.guarded(denied).read_bytes(&rel, MAX_PUSH_FILE) {
             Ok((_, v)) => local.push((rel, v)),
             Err(_) => skipped.push(Skipped { rel, reason: "could not be read" }),
         }
@@ -367,7 +367,7 @@ pub fn push(client: &Client, ws: &Workspace, pid: &str) -> Result<PushReport, Ne
     let mut ids = Vec::new();
     let mut report = PushReport { unchanged: plan.unchanged, ..Default::default() };
     for (rel, sha) in &plan.upload {
-        let Ok((bytes, v)) = ws.read_bytes(rel, MAX_PUSH_FILE) else {
+        let Ok((bytes, v)) = ws.guarded(denied).read_bytes(rel, MAX_PUSH_FILE) else {
             skipped.push(Skipped { rel: rel.clone(), reason: "could not be read" });
             continue;
         };
@@ -430,7 +430,7 @@ pub fn pull(client: &Client, ws: &Workspace, pending: &mut Pending, pid: &str) -
     let remote = parse_remote_files(&client.api("GET", &files_path(pid), None)?);
     let mut local = Vec::new();
     for r in &remote {
-        if let Ok((_, v)) = ws.read_bytes(&r.path, MAX_PUSH_FILE) {
+        if let Ok((_, v)) = ws.guarded(denied).read_bytes(&r.path, MAX_PUSH_FILE) {
             local.push((r.path.clone(), v));
         }
     }

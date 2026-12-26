@@ -73,6 +73,10 @@ pub enum WsError {
     NotText,
     /// The file changed on disk since it was opened; the save was refused.
     Conflict,
+    /// The file or folder really opened is hidden from the assistant (`guarded.rs`).
+    Hidden,
+    /// The file has a second name (hard link), so whether it is a hidden one cannot be told from its path.
+    SecondName,
     /// The search query is empty or too long.
     BadQuery,
     /// Any other I/O failure.
@@ -93,6 +97,10 @@ impl WsError {
             WsError::TooLarge => "the file is larger than 5 MiB, so it is not opened in the editor",
             WsError::NotText => "the file is not UTF-8 text, so it is not opened in the editor",
             WsError::Conflict => "the file changed on disk since you opened it; reload it before saving",
+            WsError::Hidden => "that file is hidden from the assistant (it may hold secrets)",
+            WsError::SecondName => {
+                "that file is hidden from the assistant: it has a second name on disk (a hard link) and may hold secrets"
+            }
             WsError::BadQuery => "enter 1 to 256 characters to search",
             WsError::Io => "the file system refused the operation",
         }
@@ -324,7 +332,7 @@ impl Workspace {
     ///
     /// Security: resolved beneath the root handle; a link that leads outside fails here (CWE-59). Later operations use
     /// the returned handle, so the folder cannot be swapped underneath them (CWE-367).
-    fn open_dir(&self, rel: &str) -> Result<Dir, WsError> {
+    pub(crate) fn open_dir(&self, rel: &str) -> Result<Dir, WsError> {
         let path = self.join_checked(rel)?;
         if rel.is_empty() {
             return self.dir.try_clone().map_err(io_err);
@@ -344,53 +352,7 @@ impl Workspace {
     ///
     /// Security: symlinks are reported as `Symlink` and not followed here; the listing is capped (CWE-400).
     pub fn list_dir(&self, rel: &str) -> Result<Listing, WsError> {
-        let dir = self.open_dir(rel)?;
-        let mut entries = Vec::new();
-        let mut truncated = false;
-        for item in dir.entries().map_err(io_err)? {
-            let item = item.map_err(io_err)?;
-            if entries.len() >= MAX_DIR_ENTRIES {
-                truncated = true;
-                break;
-            }
-            let name = match item.file_name().into_string() {
-                Ok(n) => n,
-                // A name that is not valid Unicode cannot be addressed through the `/` path API; skip it.
-                Err(_) => continue,
-            };
-            // Names the path rules would refuse (for example with `:` or `\` on Unix) are skipped, so every listed
-            // entry can be opened.
-            if name.chars().any(|c| c == '\\' || c == ':' || c.is_control()) {
-                continue;
-            }
-            // DirEntry::metadata does not follow links, so the listing never reaches outside the folder.
-            let meta = match item.metadata() {
-                Ok(m) => m,
-                Err(_) => continue,
-            };
-            let kind = if meta.file_type().is_symlink() {
-                EntryKind::Symlink
-            } else if meta.is_dir() {
-                EntryKind::Dir
-            } else {
-                EntryKind::File
-            };
-            let rel_child = if rel.is_empty() { name.clone() } else { format!("{rel}/{name}") };
-            entries.push(Entry {
-                size: if kind == EntryKind::File { meta.len() } else { 0 },
-                name,
-                rel: rel_child,
-                kind,
-            });
-        }
-        entries.sort_by(|a, b| {
-            let rank = |k: EntryKind| if k == EntryKind::Dir { 0 } else { 1 };
-            rank(a.kind)
-                .cmp(&rank(b.kind))
-                .then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase()))
-                .then_with(|| a.name.cmp(&b.name))
-        });
-        Ok(Listing { entries, truncated })
+        list_open(&self.open_dir(rel)?, rel, MAX_DIR_ENTRIES)
     }
 
     /// Reads a text file for the editor.
@@ -408,6 +370,51 @@ impl Workspace {
         }
         read_text_in(&self.dir, &path)
     }
+}
+
+/// Lists at most `max` entries of an open folder; `rel` is the path its entries get in front of their names. See [`Workspace::list_dir`].
+pub(crate) fn list_open(dir: &Dir, rel: &str, max: usize) -> Result<Listing, WsError> {
+    let mut entries = Vec::new();
+    let mut truncated = false;
+    for item in dir.entries().map_err(io_err)? {
+        let item = item.map_err(io_err)?;
+        if entries.len() >= max {
+            truncated = true;
+            break;
+        }
+        let name = match item.file_name().into_string() {
+            Ok(n) => n,
+            // A name that is not valid Unicode cannot be addressed through the `/` path API; skip it.
+            Err(_) => continue,
+        };
+        // Names the path rules would refuse (for example with `:` or `\` on Unix) are skipped, so every listed
+        // entry can be opened.
+        if name.chars().any(|c| c == '\\' || c == ':' || c.is_control()) {
+            continue;
+        }
+        // DirEntry::metadata does not follow links, so the listing never reaches outside the folder.
+        let meta = match item.metadata() {
+            Ok(m) => m,
+            Err(_) => continue,
+        };
+        let kind = if meta.file_type().is_symlink() {
+            EntryKind::Symlink
+        } else if meta.is_dir() {
+            EntryKind::Dir
+        } else {
+            EntryKind::File
+        };
+        let rel_child = if rel.is_empty() { name.clone() } else { format!("{rel}/{name}") };
+        entries.push(Entry { size: if kind == EntryKind::File { meta.len() } else { 0 }, name, rel: rel_child, kind });
+    }
+    entries.sort_by(|a, b| {
+        let rank = |k: EntryKind| if k == EntryKind::Dir { 0 } else { 1 };
+        rank(a.kind)
+            .cmp(&rank(b.kind))
+            .then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase()))
+            .then_with(|| a.name.cmp(&b.name))
+    });
+    Ok(Listing { entries, truncated })
 }
 
 /// Reads a text file through a folder handle (the workspace root or a parent folder already opened).
@@ -428,17 +435,38 @@ fn read_text_in(dir: &Dir, path: &Path) -> Result<FileText, WsError> {
 /// and size come from the open handle, so they describe the file actually read (CWE-367); the read is bounded by
 /// `take()` even if the file grows after the size check (CWE-400).
 fn read_bytes_in(dir: &Dir, path: &Path, max: u64) -> Result<(Vec<u8>, String), WsError> {
-    // A folder cannot be opened for reading on every OS; ask first so the answer is WrongKind everywhere.
+    read_open(open_regular_in(dir, path)?, max)
+}
+
+/// Opens a regular file for reading through a folder handle. A folder, pipe, socket or device is `WrongKind`.
+///
+/// Security: opening a named pipe waits until somebody writes to it, so a pipe in a downloaded folder could hang the
+/// window for good (CWE-400). The kind is asked first, and on Unix the open itself never waits (O_NONBLOCK, which has no
+/// effect on regular files), so a file swapped for a pipe after the question cannot hang it either (CWE-367). The final
+/// answer comes from the open handle.
+fn open_regular_in(dir: &Dir, path: &Path) -> Result<fs::File, WsError> {
     match dir.metadata(path) {
-        Ok(m) if m.is_dir() => return Err(WsError::WrongKind),
+        Ok(m) if !m.is_file() => return Err(WsError::WrongKind),
         Ok(_) => {}
         Err(e) => return Err(io_err(e)),
     }
-    let file = dir.open(path).map_err(io_err)?;
-    let meta = file.metadata().map_err(io_err)?;
-    if !meta.is_file() {
+    let mut options = OpenOptions::new();
+    options.read(true);
+    #[cfg(unix)]
+    {
+        use cap_std::fs::OpenOptionsExt;
+        options.custom_flags(libc::O_NONBLOCK);
+    }
+    let file = dir.open_with(path, &options).map_err(io_err)?.into_std();
+    if !file.metadata().map_err(io_err)?.is_file() {
         return Err(WsError::WrongKind);
     }
+    Ok(file)
+}
+
+/// Reads at most `max` bytes of an open file: `(bytes, version)`. See [`read_bytes_in`].
+pub(crate) fn read_open(file: fs::File, max: u64) -> Result<(Vec<u8>, String), WsError> {
+    let meta = file.metadata().map_err(io_err)?;
     if meta.len() > max {
         return Err(WsError::TooLarge);
     }
@@ -453,6 +481,22 @@ fn read_bytes_in(dir: &Dir, path: &Path, max: u64) -> Result<(Vec<u8>, String), 
 }
 
 impl Workspace {
+    /// Opens a regular file of the workspace for reading (never waits on a pipe).
+    ///
+    /// Security: confined like [`Workspace::read_text`]; the caller reads from this handle only.
+    pub(crate) fn open_regular(&self, rel: &str) -> Result<fs::File, WsError> {
+        let path = self.join_checked(rel)?;
+        if rel.is_empty() {
+            return Err(WsError::WrongKind);
+        }
+        open_regular_in(&self.dir, &path)
+    }
+
+    /// A handle to the root folder itself (`guarded.rs` asks the system for its true path).
+    pub(crate) fn root_file(&self) -> Result<fs::File, WsError> {
+        Ok(self.dir.try_clone().map_err(io_err)?.into_std_file())
+    }
+
     /// Reads a file's raw bytes (phase I4: sending the folder to a gateway project), at most `max` bytes.
     ///
     /// Returns `(bytes, version)`; `TooLarge` past `max`, `WrongKind` for a folder.
@@ -505,7 +549,22 @@ impl Workspace {
     /// check, temp file and rename all happen inside that handle, so the folder cannot be swapped mid-save (CWE-367);
     /// the target must not be a symlink (a link could redirect the write, CWE-59); the temp file is created with
     /// create_new (no clobbering, no cross-device rename) and renamed over the target only after a full write and flush.
+    ///
+    /// The file's permissions are kept (Unix mode), so saving a private file does not make it readable for others and a
+    /// script stays executable (CWE-732). A new file gets the system's default. On Windows a replaced file takes the
+    /// folder's permissions.
     pub fn write_text(&self, rel: &str, text: &str, base_version: Option<&str>) -> Result<String, WsError> {
+        self.write_text_with(rel, text, base_version, &|_| Ok(()))
+    }
+
+    /// [`Workspace::write_text`] with a check on the open folder the file goes into, made before anything is written.
+    pub(crate) fn write_text_with(
+        &self,
+        rel: &str,
+        text: &str,
+        base_version: Option<&str>,
+        check_parent: &dyn Fn(&fs::File) -> Result<(), WsError>,
+    ) -> Result<String, WsError> {
         if text.len() as u64 > MAX_FILE_BYTES {
             return Err(WsError::TooLarge);
         }
@@ -520,6 +579,9 @@ impl Workspace {
         };
         // SECURITY: the folder the file goes into is opened once, beneath the root; everything below uses this handle.
         let parent = self.open_dir(parent_rel)?;
+        check_parent(&parent.try_clone().map_err(io_err)?.into_std_file())?;
+        // The permissions of the file being replaced; `None` for a new file.
+        let mut keep = None;
         match parent.symlink_metadata(&file_name) {
             Ok(meta) => {
                 // SECURITY: never write through a symlink (CWE-59).
@@ -535,6 +597,7 @@ impl Workspace {
                     Some(v) if v == current.version => {}
                     _ => return Err(WsError::Conflict),
                 }
+                keep = Some(meta.permissions());
             }
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
                 // A new file: only allowed when the caller says it is creating one.
@@ -548,8 +611,22 @@ impl Workspace {
         let tmp = temp_name(&file_name.to_string_lossy());
         let result = (|| -> Result<(), WsError> {
             // SECURITY: create_new fails if the name exists (also if it is a symlink), so the temp file is ours.
-            let mut f = parent.open_with(&tmp, OpenOptions::new().write(true).create_new(true)).map_err(io_err)?;
+            let mut options = OpenOptions::new();
+            options.write(true).create_new(true);
+            #[cfg(unix)]
+            if keep.is_some() {
+                use cap_std::fs::OpenOptionsExt;
+                // SECURITY: owner-only from the first byte, so a private file's text is never readable meanwhile.
+                options.mode(0o600);
+            }
+            let mut f = parent.open_with(&tmp, &options).map_err(io_err)?;
             f.write_all(text.as_bytes()).map_err(io_err)?;
+            // SECURITY: set on the open handle before the rename, so the new file never shows up with other rights
+            // (CWE-732). Unix only: on Windows this would only carry the read-only mark, which blocks the next save.
+            #[cfg(unix)]
+            if let Some(p) = keep.take() {
+                f.set_permissions(p).map_err(io_err)?;
+            }
             f.sync_all().map_err(io_err)?;
             drop(f);
             parent.rename(&tmp, &parent, &file_name).map_err(io_err)?;
@@ -570,6 +647,16 @@ impl Workspace {
     /// Skips build and dependency folders, symlinks (never followed, CWE-59), files over 1 MiB and files that are not
     /// UTF-8. Stops at MAX_SEARCH_RESULTS matches or MAX_SEARCH_FILES files (CWE-400).
     pub fn search(&self, query: &str) -> Result<SearchResult, WsError> {
+        self.search_with(query, &|dir| self.list_dir(dir), &|rel| self.read_text(rel))
+    }
+
+    /// [`Workspace::search`] over the given way to list folders and read files (`guarded.rs` passes its own).
+    pub(crate) fn search_with(
+        &self,
+        query: &str,
+        list: &dyn Fn(&str) -> Result<Listing, WsError>,
+        read: &dyn Fn(&str) -> Result<FileText, WsError>,
+    ) -> Result<SearchResult, WsError> {
         if query.is_empty() || query.len() > MAX_QUERY_BYTES || query.chars().any(|c| c.is_control()) {
             return Err(WsError::BadQuery);
         }
@@ -580,7 +667,7 @@ impl Workspace {
         // Iterative walk with an explicit stack (no recursion depth limit to hit).
         let mut stack: Vec<String> = vec![String::new()];
         'walk: while let Some(dir_rel) = stack.pop() {
-            let listing = match self.list_dir(&dir_rel) {
+            let listing = match list(&dir_rel) {
                 Ok(l) => l,
                 Err(_) => continue,
             };
@@ -601,7 +688,7 @@ impl Workspace {
                         if e.size > MAX_SEARCH_FILE_BYTES {
                             continue;
                         }
-                        let Ok(ft) = self.read_text(&e.rel) else { continue };
+                        let Ok(ft) = read(&e.rel) else { continue };
                         for (i, line) in ft.text.lines().enumerate() {
                             if line.to_lowercase().contains(&needle) {
                                 if matches.len() >= MAX_SEARCH_RESULTS {
@@ -809,6 +896,39 @@ mod tests {
         assert!(!t.0.join("escape.txt").exists());
     }
 
+    /// Regression: a save made a 600 file readable for others and dropped the executable bit of a script.
+    #[cfg(unix)]
+    #[test]
+    fn a_save_keeps_the_permissions() {
+        use std::os::unix::fs::PermissionsExt;
+        let (t, ws) = setup("mode");
+        for mode in [0o600, 0o755, 0o640] {
+            let p = t.0.join("ws/src/main.py");
+            fs::set_permissions(&p, fs::Permissions::from_mode(mode)).unwrap();
+            let v = ws.read_text("src/main.py").unwrap().version;
+            ws.write_text("src/main.py", &format!("mode {mode:o}\n"), Some(&v)).unwrap();
+            assert_eq!(fs::metadata(&p).unwrap().permissions().mode() & 0o7777, mode, "{mode:o}");
+        }
+    }
+
+    /// Regression: opening or searching a folder with a named pipe waited for ever.
+    #[cfg(unix)]
+    #[test]
+    fn a_named_pipe_does_not_hang() {
+        let (t, ws) = setup("pipe");
+        let p = std::ffi::CString::new(t.0.join("ws/pipe.txt").to_str().unwrap()).unwrap();
+        // SAFETY: a valid NUL-terminated path in this test's own folder.
+        assert_eq!(unsafe { libc::mkfifo(p.as_ptr(), 0o600) }, 0);
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let read = ws.read_text("pipe.txt").unwrap_err();
+            let found = ws.search("timeout").unwrap().matches.len();
+            let _ = tx.send((read, found, ws.write_text("pipe.txt", "x", Some("v")).unwrap_err()));
+        });
+        let got = rx.recv_timeout(std::time::Duration::from_secs(10)).expect("a pipe must not hang the folder");
+        assert_eq!(got, (WsError::WrongKind, 1, WsError::WrongKind));
+    }
+
     #[test]
     fn size_and_text_limits() {
         let (t, ws) = setup("size");
@@ -849,6 +969,8 @@ mod tests {
             WsError::TooLarge,
             WsError::NotText,
             WsError::Conflict,
+            WsError::Hidden,
+            WsError::SecondName,
             WsError::BadQuery,
             WsError::Io,
         ] {

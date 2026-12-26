@@ -27,6 +27,7 @@
 
 use crate::workspace::{FileText, Workspace, WsError};
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
 /// Most files one snapshot will capture. SECURITY: bounds work and memory (CWE-400/CWE-770).
 pub const MAX_SNAPSHOT_FILES: usize = 5000;
@@ -58,6 +59,17 @@ pub struct MissionSnapshot {
     /// True if the file-count or byte budget was hit and the capture is incomplete.
     #[serde(default)]
     pub truncated: bool,
+    /// The version each captured file had when the mission ended ([`seal`]); a file that was gone then has no entry.
+    /// Empty until sealed.
+    #[serde(default)]
+    pub after: BTreeMap<String, String>,
+}
+
+/// Records what the mission left behind. Call it when the mission's changes are on disk, before the person goes on
+/// working: [`restore`] puts back only files that still are exactly as recorded here.
+pub fn seal(ws: &Workspace, snap: &mut MissionSnapshot) {
+    snap.after =
+        snap.files.iter().filter_map(|f| ws.read_text(&f.rel).ok().map(|now| (f.rel.clone(), now.version))).collect();
 }
 
 impl MissionSnapshot {
@@ -80,6 +92,7 @@ pub fn capture_paths(ws: &Workspace, mission_id: &str, label: &str, rels: &[Stri
         files: Vec::new(),
         skipped_binary: Vec::new(),
         truncated: false,
+        after: BTreeMap::new(),
     };
     let mut bytes = 0usize;
     for rel in rels {
@@ -150,9 +163,9 @@ impl RestoreReport {
 /// * absent in snapshot (`content: None`) — skipped here; such a file is a "mission-created" case handled
 ///   by [`created_files`], since core cannot delete.
 /// * identical to the snapshot now — left alone (`unchanged`).
-/// * present but different — written back to the snapshot content, using the file's CURRENT on-disk
-///   version as the write's base so the rollback succeeds; a race that changes the file between our read
-///   and write surfaces as `conflicts` and is not overwritten.
+/// * present, different, and still as the mission left it (see [`seal`]) — written back to the snapshot content.
+/// * present but changed after the mission, or never sealed — somebody's later work: reported in `conflicts`, not
+///   overwritten. The same holds for a change made between our read and our write.
 /// * present in snapshot but absent now — recreated.
 ///
 /// # Security
@@ -168,9 +181,11 @@ pub fn restore(ws: &Workspace, snap: &MissionSnapshot) -> RestoreReport {
             Ok(FileText { text, version }) => {
                 if &text == want {
                     r.unchanged.push(f.rel.clone());
+                } else if snap.after.get(&f.rel) != Some(&version) {
+                    // SECURITY: not what the mission left, so somebody edited it since (CWE-367, lost update).
+                    r.conflicts.push(f.rel.clone());
                 } else {
-                    // Overwrite back to the snapshot content against the current version (rollback intent),
-                    // so a concurrent change during the restore is caught rather than silently lost.
+                    // Against the version just read, so a change during the restore is caught too.
                     match ws.write_text(&f.rel, want, Some(&version)) {
                         Ok(_) => r.restored.push(f.rel.clone()),
                         Err(WsError::Conflict) => r.conflicts.push(f.rel.clone()),
@@ -253,7 +268,7 @@ mod tests {
     #[test]
     fn capture_then_restore_reverts_mission_edits() {
         let (_t, ws, _root) = ws_with(&[("a.txt", "A0\n"), ("b.txt", "B0\n")]);
-        let snap = capture_paths(&ws, "m1", "before mission", &["a.txt".into(), "b.txt".into()], 100);
+        let mut snap = capture_paths(&ws, "m1", "before mission", &["a.txt".into(), "b.txt".into()], 100);
         assert_eq!(snap.file_count(), 2);
         assert!(!snap.truncated);
         // Mission edits both files (via normal version-checked writes).
@@ -262,6 +277,7 @@ mod tests {
         let vb = ws.read_text("b.txt").unwrap().version;
         ws.write_text("b.txt", "B-mission\n", Some(&vb)).unwrap();
         // One-click rollback.
+        seal(&ws, &mut snap);
         let r = restore(&ws, &snap);
         assert_eq!(r.restored.len(), 2, "{r:?}");
         assert!(r.is_clean());
@@ -269,10 +285,31 @@ mod tests {
         assert_eq!(ws.read_text("b.txt").unwrap().text, "B0\n");
     }
 
+    /// Regression (2026-12-22): an edit made after the mission was overwritten by the rollback.
+    #[test]
+    fn a_later_edit_is_a_conflict_and_stays() {
+        let (_t, ws, _root) = ws_with(&[("a.txt", "A0\n"), ("b.txt", "B0\n")]);
+        let put = |rel: &str, text: &str| {
+            let v = ws.read_text(rel).unwrap().version;
+            ws.write_text(rel, text, Some(&v)).unwrap();
+        };
+        let mut snap = capture_paths(&ws, "m", "l", &["a.txt".into(), "b.txt".into()], 1);
+        put("a.txt", "A-mission\n");
+        put("b.txt", "B-mission\n");
+        // Never sealed: nobody can say whose text this is, so nothing is overwritten.
+        assert_eq!(restore(&ws, &snap).conflicts.len(), 2);
+        seal(&ws, &mut snap);
+        put("a.txt", "A-by-hand\n");
+        let r = restore(&ws, &snap);
+        assert_eq!((r.conflicts, r.restored), (vec!["a.txt".to_string()], vec!["b.txt".to_string()]));
+        assert_eq!(ws.read_text("a.txt").unwrap().text, "A-by-hand\n");
+    }
+
     #[test]
     fn unchanged_files_are_not_rewritten() {
         let (_t, ws, _root) = ws_with(&[("a.txt", "same\n")]);
-        let snap = capture_paths(&ws, "m", "l", &["a.txt".into()], 1);
+        let mut snap = capture_paths(&ws, "m", "l", &["a.txt".into()], 1);
+        seal(&ws, &mut snap);
         let r = restore(&ws, &snap);
         assert_eq!(r.unchanged, vec!["a.txt".to_string()]);
         assert!(r.restored.is_empty());
@@ -282,10 +319,11 @@ mod tests {
     #[test]
     fn a_file_the_mission_deleted_is_recreated() {
         let (_t, ws, root) = ws_with(&[("keep.txt", "v\n"), ("gone.txt", "bye\n")]);
-        let snap = capture_paths(&ws, "m", "l", &["keep.txt".into(), "gone.txt".into()], 1);
+        let mut snap = capture_paths(&ws, "m", "l", &["keep.txt".into(), "gone.txt".into()], 1);
         // Simulate the mission deleting gone.txt on disk (core exposes no delete API).
         std::fs::remove_file(root.join("gone.txt")).unwrap();
         assert!(matches!(ws.read_text("gone.txt"), Err(WsError::NotFound)));
+        seal(&ws, &mut snap);
         let r = restore(&ws, &snap);
         assert_eq!(r.recreated, vec!["gone.txt".to_string()]);
         assert_eq!(ws.read_text("gone.txt").unwrap().text, "bye\n");
@@ -328,9 +366,10 @@ mod tests {
         // A file captured as present, deleted, then restored: recreated (covered above). This test asserts
         // the clean-report accounting: a mix of restored + unchanged is still clean.
         let (_t, ws, _root) = ws_with(&[("x.txt", "0\n"), ("y.txt", "same\n")]);
-        let snap = capture_paths(&ws, "m", "l", &["x.txt".into(), "y.txt".into()], 1);
+        let mut snap = capture_paths(&ws, "m", "l", &["x.txt".into(), "y.txt".into()], 1);
         let vx = ws.read_text("x.txt").unwrap().version;
         ws.write_text("x.txt", "mission\n", Some(&vx)).unwrap();
+        seal(&ws, &mut snap);
         let r = restore(&ws, &snap);
         assert_eq!(r.restored, vec!["x.txt".to_string()]);
         assert_eq!(r.unchanged, vec!["y.txt".to_string()]);

@@ -44,7 +44,7 @@ use crate::runner::{RunRequest, RunResult};
 use crate::test_rail::read_with;
 use crate::test_rail::Rail;
 use crate::workspace::EntryKind;
-use crate::workspace::Workspace;
+use crate::workspace::{Workspace, WsError};
 use std::path::Path;
 use std::path::PathBuf;
 
@@ -88,6 +88,47 @@ pub(crate) struct Snapshot {
     #[cfg_attr(not(any(target_os = "linux", windows)), allow(dead_code))]
     /// A `.venv/bin` in the copy (Python frameworks use its interpreter first).
     venv_bin: Option<PathBuf>,
+    /// Files that are not in the copy: the first names, and how many in all.
+    left: Vec<String>,
+    left_count: usize,
+}
+
+impl Snapshot {
+    /// Notes one file that is not in the copy.
+    fn leave_out(&mut self, rel: &str, why: &str) {
+        self.left_count += 1;
+        if self.left.len() < 10 {
+            self.left.push(format!("{} ({why})", crate::runner::visible(rel)));
+        }
+    }
+
+    /// The left-out files in words for the result, or empty. A test that fails for a missing file then has a visible
+    /// reason. Files hidden from the assistant are not named here (the result goes to the model).
+    pub(crate) fn left_out(&self) -> String {
+        if self.left_count == 0 {
+            return String::new();
+        }
+        let more = if self.left_count > self.left.len() {
+            format!(" and {} more", self.left_count - self.left.len())
+        } else {
+            String::new()
+        };
+        format!("not in the copy this ran on: {}{more}", self.left.join(", "))
+    }
+}
+
+/// Copies an open file to a new file `target`, with its permissions (a script stays executable).
+///
+/// Security: at most [`MAX_COPY_FILE`] bytes, also when the file grows meanwhile (CWE-400).
+fn copy_open(src: std::fs::File, target: &Path) -> Result<(), String> {
+    let fail = |_| "could not copy the folder for the run".to_string();
+    let mut out = std::fs::OpenOptions::new().write(true).create_new(true).open(target).map_err(fail)?;
+    #[cfg(unix)]
+    let mode = src.metadata().map_err(fail)?.permissions();
+    std::io::copy(&mut std::io::Read::take(src, MAX_COPY_FILE), &mut out).map_err(fail)?;
+    #[cfg(unix)]
+    out.set_permissions(mode).map_err(fail)?;
+    Ok(())
 }
 
 /// Copies the folder's files into `dest`: the agent deny list applies, links are not followed and build folders are
@@ -95,21 +136,30 @@ pub(crate) struct Snapshot {
 /// local sandbox, which mounts nothing) and copied otherwise (Windows, and containers, where a host link would
 /// point nowhere).
 ///
-/// Security: every path comes from the workspace listing (confined to the root) and passes `agent::denied`, so
-/// secrets never enter the job folder (CWE-200); symlinks in the project are not copied (CWE-59); counts and sizes
+/// A folder with more entries than the copy may hold is an error, never a partial copy; a file that is too large or
+/// cannot be read is left out and named in [`Snapshot::left_out`].
+///
+/// Security: every file is opened through `guarded.rs` (confined to the root, `agent::denied` applied to the file
+/// really opened) and copied from that handle, so secrets never enter the job folder, also not through a hard link or
+/// a file swapped during the copy (CWE-200, CWE-367); symlinks in the project are not copied (CWE-59); counts and sizes
 /// are capped (CWE-400).
 pub(crate) fn snapshot(ws: &Workspace, dest: &Path, link_deps: bool) -> Result<Snapshot, String> {
     #[cfg(windows)]
     let _ = link_deps;
-    let mut snap = Snapshot { linked: vec![], venv_bin: None };
+    let mut snap = Snapshot { linked: vec![], venv_bin: None, left: vec![], left_count: 0 };
+    let guard = ws.guarded(crate::agent::denied);
+    const TOO_LARGE: &str = "the folder is too large for a local run (20000 files, 512 MiB)";
     let (mut files, mut bytes) = (0usize, 0u64);
     let mut stack: Vec<String> = vec![String::new()];
     while let Some(dir_rel) = stack.pop() {
-        let Ok(listing) = ws.list_dir(&dir_rel) else { continue };
+        let Ok(listing) = guard.list_dir_max(&dir_rel, MAX_COPY_FILES) else {
+            snap.leave_out(&dir_rel, "could not be read");
+            continue;
+        };
+        if listing.truncated {
+            return Err(TOO_LARGE.into());
+        }
         for e in listing.entries {
-            if crate::agent::denied(&e.rel) {
-                continue;
-            }
             let target = dest.join(&e.rel);
             match e.kind {
                 #[cfg(unix)]
@@ -145,18 +195,18 @@ pub(crate) fn snapshot(ws: &Workspace, dest: &Path, link_deps: bool) -> Result<S
                     files += 1;
                     bytes += e.size;
                     if files > MAX_COPY_FILES || bytes > MAX_COPY_BYTES {
-                        return Err("the folder is too large for a local run (20000 files, 512 MiB)".into());
+                        return Err(TOO_LARGE.into());
                     }
                     if e.size > MAX_COPY_FILE {
+                        snap.leave_out(&e.rel, "larger than 100 MiB");
                         continue;
                     }
-                    let src = ws.root().join(&e.rel);
-                    // SECURITY: copy only a regular file, checked without following links (CWE-59).
-                    match std::fs::symlink_metadata(&src) {
-                        Ok(m) if m.file_type().is_file() => {
-                            std::fs::copy(&src, &target).map_err(|_| "could not copy the folder for the run")?;
-                        }
-                        _ => continue,
+                    match guard.open_file(&e.rel) {
+                        Ok(src) => copy_open(src, &target)?,
+                        // Not an ordinary file (a pipe, a socket): nothing to copy.
+                        Err(WsError::WrongKind) => {}
+                        Err(WsError::SecondName) => snap.leave_out(&e.rel, "has a second name, a hard link"),
+                        Err(_) => snap.leave_out(&e.rel, "could not be read"),
                     }
                 }
                 _ => {}
@@ -1003,6 +1053,7 @@ pub fn run_rail(
     let stderr = clean(&se);
     let tests = if req.tool == "run_tests" { crate::testparse::parse(&req.framework, &stdout, &stderr) } else { None };
     Ok(RunResult {
+        left_out: snap.left_out(),
         runner: RUNNER.into(),
         place: "this computer".into(),
         summary: req.summary(),
@@ -1310,6 +1361,7 @@ pub fn run_rail(
     let stderr = clean(&o.stderr);
     let tests = if req.tool == "run_tests" { crate::testparse::parse(&req.framework, &stdout, &stderr) } else { None };
     Ok(RunResult {
+        left_out: snap.left_out(),
         runner: RUNNER.into(),
         place: "this computer".into(),
         summary: req.summary(),

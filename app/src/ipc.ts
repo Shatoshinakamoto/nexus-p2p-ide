@@ -25,6 +25,8 @@ export async function pickFolder(): Promise<WorkspaceInfo | null> {
   try { return await invoke<WorkspaceInfo | null>("pick_folder"); } catch (e) { throw msg(e); }
 }
 
+/** Tells the shell how many files have unsaved edits, so that closing the window asks first. */
+export const unsavedSet = (count: number) => call<void>("unsaved_set", { count });
 /** The open workspace, if any (after a reload of the webview). */
 export async function workspaceInfo(): Promise<WorkspaceInfo | null> {
   try { return await invoke<WorkspaceInfo | null>("workspace_info"); } catch (e) { throw msg(e); }
@@ -177,7 +179,9 @@ export interface NexusStatusView {
 }
 export const nexusStatus = () => call<NexusStatusView>("nexus_status");
 /** HX-16: settings export/import (file only; no keys; import adds gateways without keys). */
-export interface SettingsImportPick { bundle: string; preview: { add: string[]; already_saved: string[]; extensions_to_install: string[] } }
+/** A gateway that brings its own CA certificate; `sha256` are the certificates' fingerprints. */
+export interface OwnCa { name: string; url: string; sha256: string[] }
+export interface SettingsImportPick { bundle: string; preview: { add: string[]; already_saved: string[]; extensions_to_install: string[]; own_ca?: OwnCa[] } }
 export const settingsExport = () => call<boolean>("settings_export");
 export const settingsImportPreview = () => call<SettingsImportPick | null>("settings_import_preview");
 export const settingsImportApply = (bundle: string) => call<number>("settings_import_apply", { bundle });
@@ -262,7 +266,8 @@ export type AgentEvent =
   /** The step's text so far was a tool call written as text: drop its last `chars` characters. */
   | { kind: "retract"; chars: number }
   | { kind: "tool"; name: string; target: string; ok: boolean }
-  | { kind: "approval"; id: string; summary: string; runner: string }
+  /** `detail` is everything that would run or be sent; `summary` is one line, marked when it was shortened. */
+  | { kind: "approval"; id: string; summary: string; detail: string; runner: string }
   | { kind: "run"; id: string; result: RunResult };
 export interface TurnEnd { steps: number; tool_calls: number; pending: number; finish_reason: string | null; licences?: LicenceReceipt[]; served_engines?: string[] }
 /** A file the assistant wants to change, waiting for review. */
@@ -292,6 +297,8 @@ export interface TestSummary { passed: number; failed: number; skipped: number; 
 export interface RunResult {
   runner: string; place: string; summary: string; exit_code: number | null; timed_out: boolean; duration_ms: number;
   stdout: string; stderr: string; truncated: boolean; tests: TestSummary | null; error: string;
+  /** Files that were not in the copy the run used, in words; empty when none. */
+  left_out?: string;
 }
 /** The test frameworks the sandbox knows (the same list as the gateway's run_tests). */
 export const FRAMEWORKS = ["cargo", "go", "make", "npm", "pytest", "unittest"] as const;

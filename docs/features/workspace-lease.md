@@ -2,6 +2,9 @@
 
 Roadmap domain **D01**. Audit (2026-12-19) item **#12**, previously **MISSING** — two IDE windows could open the same folder and both write to it, so an agent edit in one and a hand edit in the other could silently clobber each other.
 
+> **Status (2026-12-26):** library code with tests. The IDE does not take a lease when a folder opens yet, so two windows on
+> one folder are not noticed. The save check (the file changed on disk) still protects single files.
+
 ## 1. Overview
 
 `core/src/workspace_lock.rs` gives one window a time-limited, self-renewing **lease** on a workspace folder. When a second window opens the same folder it sees the live holder and can warn the person ("This folder is open in another window") instead of racing it. If the holding window crashes, its lease goes stale after a short TTL and another window can take over — a crash never locks a folder forever.

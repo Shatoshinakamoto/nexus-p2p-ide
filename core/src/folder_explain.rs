@@ -133,7 +133,10 @@ fn top(map: BTreeMap<String, usize>) -> Vec<(String, usize)> {
 /// Builds the overview of `ws` from file names, sizes and README.md.
 pub fn overview(ws: &Workspace) -> Overview {
     let (files, truncated) = ws.all_files(MAX_FILES);
-    overview_from(&ws.name(), &files, truncated, |rel| ws.read_text(rel).ok().map(|t| t.text))
+    overview_from(&ws.name(), &files, truncated, |rel| {
+        // SECURITY: the draft goes to a gateway, so a README that really is a hidden file is not read (CWE-200).
+        ws.guarded(crate::agent::denied).read_text(rel).ok().map(|t| t.text)
+    })
 }
 
 /// Testable core of [`overview`]: `read` returns a file's text by relative path.
