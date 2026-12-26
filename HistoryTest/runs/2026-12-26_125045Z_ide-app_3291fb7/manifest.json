@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "90d0e067e33cc0b83f78b6cb438c21b50613213faf6166722ffbc5225aa47515",
+   "size": 1605
+  },
+  "command.txt": {
+   "sha256": "96fbb927aad52938c5e815b826e19f8786f1056d512b4b6e255357b7c313e828",
+   "size": 812
+  },
+  "environment.md": {
+   "sha256": "f6794c093cd0c92188a0ee69a486643da090ae30af38dd7b08a6dfcb4a696512",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "b75c2e2cf1cc23b1d7f4e3ea79a24b966a23b5b5bba5bc2bb782163b6e1d21c4",
+   "size": 98902
+  },
+  "results/summary.txt": {
+   "sha256": "392c645fc08de47a686dde05e8fea6ccccf02e3cf4146c9cf3c5189308ae2538",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d210f93110c053daa617030860bf8ba1d7e63bf329828e8f4d22e85ac73f39fb",
+  "run_id": "2026-12-22_184813Z_docs_8990f23"
+ },
+ "run": {
+  "area": "ide-app",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "3291fb78dd93029ff8d69bd82950974b25406b88",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T12:50:45Z",
+  "dirty": true,
+  "duration_s": 165.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_125045Z_ide-app_3291fb7",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 31,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 29
+   }
+  },
+  "requested_by": "Claude (Sheprd thread)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "IDE safety faults: full CI replay",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

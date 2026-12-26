@@ -10,7 +10,7 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 - **What changed:** see the [changelog](CHANGELOG.md) of the same day, one line per fault
 - **Why it is secure now:** the rule is checked on the handle of the opened file, not only on its name, so the name cannot be changed between check and use (CWE-367, NIST AC-3, AC-6). The person sees all of what they allow (OWASP LLM06). Rights are raised only in a dialog that the page cannot draw or answer (NIST AC-6). Every new check refuses when it cannot decide
 - **Accepted risk:** chats saved before this day can hold passwords that the older rules missed; they are not rewritten without the person's word. On Windows a saved file takes the permissions of its folder. `tls_pin_sha256` of a public gateway entry is read and not compared ([public-gateways](features/public-gateways.md)). The Windows part of the file check has a test that must still run on a PC; the macOS part has not been compiled on a Mac
-- **Verification:** a test for each fault; run EVIDENCE
+- **Verification:** a test for each fault; 617 core tests, 31 webview tests and 303 window checks passed, npm and cargo audit without vulnerabilities. Run: [2026-12-26_125045Z_ide-app_3291fb7](../HistoryTest/runs/2026-12-26_125045Z_ide-app_3291fb7/RUN.md)
 
 ## 2026-12-22 — A minimum benchmark score is enforced before anything is sent (NBS-51)
 - **Type:** hardening (new feature with a security decision in it)
