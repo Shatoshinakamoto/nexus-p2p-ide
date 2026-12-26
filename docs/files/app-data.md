@@ -220,3 +220,24 @@ checked on every read (CWE-345).
 | `overlap-plans/<repository key>/<announcer key>.json` | Announced plans ([features/overlap-reports.md](../features/overlap-reports.md)). Safe to delete: only hints are lost |
 
 The folder key is a hash of the folder's path and the repository key one of the repository's common Git folder, so no path text is stored in a file name.
+
+## ade/&lt;folder key&gt;.json (HX-1, FQK-42)
+
+The Agent workspace board of one folder: `ade/v2`, every key in [features/ade-board.md](../features/ade-board.md). Not there
+until the first record. `<folder key>.json.lock` beside it is empty and only holds the lock while a change is written. The board
+can hold your notes and commands, but no known shape of a password or key: such a change is refused. Deleting the file
+starts an empty board. Hand-off folders are not kept here; they go where you choose
+([features/project-handoff.md](../features/project-handoff.md)).
+
+## ide.lock, ide.running.json and ide.show (FQK-41)
+
+One window per start, and the sign for other programs of the same person that the IDE runs:
+[features/single-instance.md](../features/single-instance.md).
+
+| File | Contents |
+|---|---|
+| `ide.lock` | Empty; an operating system lock on it is held while the IDE runs |
+| `ide.running.json` | `schema` (`p2p-ide-running/v1`), `version`, `startedAt` (seconds since 1970). No path, name or process id |
+| `ide.show` | Asks the open window to come to the front. Its content is never read |
+
+Safe to delete while the IDE is closed.

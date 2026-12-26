@@ -36,7 +36,7 @@
 <details class="side-group" open><summary>Start here <span class="count">3</span></summary><ul><li><a href="../docs/architecture.html">How the editor is built</a></li><li><a href="../docs/editing.html">Open a folder, edit, search and save</a></li><li><a href="../docs/settings-and-profiles.html">Move settings, or build your own edition</a></li></ul></details>
 <details class="side-group" open><summary>Working with an assistant <span class="count">7</span></summary><ul><li><a href="../docs/gateways-and-chat.html">Gateways and chat</a></li><li><a href="../docs/benchmark-scores.html">Benchmark scores and minimum scores</a></li><li><a href="../docs/assistant-tools.html">What the assistant can read and do</a></li><li><a href="../docs/reviewing-changes.html">Review a proposed change</a></li><li><a href="../docs/project-notes.html">Notes about a project</a></li><li><a href="../docs/limits-and-budgets.html">Limits on what an assistant may use</a></li><li><a href="../docs/missions.html">Missions: a goal that a gateway works on</a></li></ul></details>
 <details class="side-group" open><summary>Running code <span class="count">4</span></summary><ul><li><a href="../docs/running-code.html">Run commands and tests</a></li><li><a href="../docs/local-sandbox.html">The sandbox on this computer</a></li><li><a href="../docs/containers.html">Runs in a container</a></li><li><a href="../docs/test-results.html">Test results while they run</a></li></ul></details>
-<details class="side-group" open><summary>Several agents <span class="count">4</span></summary><ul><li><a href="../docs/agents-side-by-side.html">Several agents in one project</a></li><li><a href="../docs/agent-workspace.html">The agent workspace board</a></li><li><a href="../docs/checkpoints-and-rewind.html">Checkpoints, rewind and fork</a></li><li><a href="../docs/source-control.html">Source control</a></li></ul></details>
+<details class="side-group" open><summary>Several agents <span class="count">5</span></summary><ul><li><a href="../docs/agents-side-by-side.html">Several agents in one project</a></li><li><a href="../docs/agent-workspace.html">The agent workspace board</a></li><li><a href="../docs/hand-off-folder.html">Pass a board to NEXUS Desktop and back</a></li><li><a href="../docs/checkpoints-and-rewind.html">Checkpoints, rewind and fork</a></li><li><a href="../docs/source-control.html">Source control</a></li></ul></details>
 <details class="side-group" open><summary>Engines and gateways <span class="count">5</span></summary><ul><li><a href="../docs/nexus-engine.html">NEXUS Engine on this computer</a></li><li><a href="../docs/tandemforge.html">TandemForge on this computer</a></li><li><a href="../docs/public-gateways-and-accounts.html">Public gateways and accounts</a></li><li><a href="../docs/community.html">The community view</a></li><li><a href="../docs/gateway-owner-pages.html">Pages for the owner of a gateway</a></li></ul></details>
 <details class="side-group" open><summary>Extensions <span class="count">3</span></summary><ul><li><a href="../docs/extensions.html">Extensions from Open VSX</a></li><li><a href="../docs/node-extensions.html">Extensions that need Node</a></li><li><a href="../docs/vscode-extension.html">The extension for VS Code</a></li></ul></details>
 <details class="side-group" open><summary>Safety <span class="count">3</span></summary><ul><li><a href="../docs/safety.html">What protects you, and what does not</a></li><li><a href="../docs/keys-and-privacy.html" aria-current="page">Your keys and what leaves your computer</a></li><li><a href="../docs/built-not-connected.html">Parts that are built but not used yet</a></li></ul></details></nav>
@@ -183,7 +183,7 @@ place, for example <code>[REDACTED:github-token]</code>. It knows these forms:</
 </tr>
 <tr>
 <td>Slack</td>
-<td>starts with <code>xoxb-</code>, <code>xoxp-</code>, <code>xoxa-</code>, <code>xoxr-</code> or <code>xoxs-</code></td>
+<td>starts with <code>xoxb-</code>, <code>xoxp-</code>, <code>xoxa-</code>, <code>xoxr-</code> or <code>xoxs-</code>, or is an address under <code>hooks.slack.com/services/</code></td>
 </tr>
 <tr>
 <td>Keys of AI services</td>
@@ -202,8 +202,16 @@ place, for example <code>[REDACTED:github-token]</code>. It knows these forms:</
 <td>starts with <code>dop_v1_</code></td>
 </tr>
 <tr>
+<td>Hugging Face, npm, PyPI, Docker</td>
+<td>starts with <code>hf_</code>, <code>npm_</code>, <code>pypi-</code> or <code>dckr_pat_</code></td>
+</tr>
+<tr>
+<td>Stripe</td>
+<td>starts with <code>sk_live_</code>, <code>sk_test_</code>, <code>rk_live_</code>, <code>rk_test_</code> or <code>whsec_</code></td>
+</tr>
+<tr>
 <td>Sign-in tokens</td>
-<td>the word <code>Bearer</code> with a token, or a JSON Web Token (three parts with dots)</td>
+<td>the word <code>Bearer</code> with a token, <code>Basic</code> with a coded name and password, or a JSON Web Token (three parts with dots)</td>
 </tr>
 <tr>
 <td>Private keys</td>
@@ -225,13 +233,19 @@ Pointers to a value, such as <code>${DB_PASSWORD}</code> or <code>os.environ[&qu
 is masked too, because the app goes by the name and the form and cannot know what a value is for.</p>
 <p>We tried it in the real app: a message with a made-up GitHub token was saved with the label, in the text and in the title
 of the chat. The same message reached our test gateway with the token in it. An e-mail address in it was not masked.</p>
+<p><strong>The board and the project notes work in another way.</strong> Nothing is masked there. A text that looks as if it holds a password
+or key is not saved at all, and not sent to an outside agent. The message says so. Placeholders such as <code>&lt;your-token&gt;</code> pass.
+But a password made of plain letters in the middle of a sentence can still be saved there as you typed it.</p>
+<p>In a <a href="hand-off-folder.html">hand-off folder</a> mail addresses, the usual personal paths, and the account name and computer name
+are hidden as well. Names with fewer than four letters and common names such as &quot;admin&quot; stay, so read the text first.</p>
 <aside class="callout honest"><p class="callout-title">Masking is a help, not a lock</p><div class="callout-body">
 <ul>
 <li>Only the forms in the table are found. Other forms are saved as you typed them. &quot;My password is ...&quot; is not found.</li>
-<li>File paths, names and e-mail addresses are never masked.</li>
+<li>File paths, names and e-mail addresses are never masked in a saved chat.</li>
 <li>Chats that were saved before 26 December 2026 can still hold passwords, because older versions knew fewer forms. The app
 does not go back and change them. A chat is masked again only when you go on with it. If an old chat may hold a password,
 delete it in the history list and change the password.</li>
+<li>A harmless line on the board can be refused by mistake. Write it in other words.</li>
 <li>So do not paste passwords into a chat. If you did, change the password.</li>
 </ul>
 </div></aside>
@@ -345,7 +359,7 @@ decided by this code.</li>
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>b978d97</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>c61efe1</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

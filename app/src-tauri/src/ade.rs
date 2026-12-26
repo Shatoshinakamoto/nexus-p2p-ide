@@ -23,12 +23,12 @@
 use crate::{audit, AppState};
 use p2p_ide_core::ade::{self, Actor, AdeStore, Board};
 use p2p_ide_core::ext_detail::{self, Detail};
-use p2p_ide_core::extensions;
+use p2p_ide_core::{extensions, secret_redactor};
 use serde::Serialize;
 use serde_json::Value;
 use tauri::{AppHandle, State};
 
-const ACTIONS: [&str; 13] = [
+const ACTIONS: [&str; 14] = [
     "itemAdd",
     "itemMove",
     "itemLinkCheck",
@@ -42,9 +42,11 @@ const ACTIONS: [&str; 13] = [
     "creditAdd",
     "creditConfirm",
     "creditRemove",
+    "developLink",
 ];
 
-fn store_and_key(app: &AppHandle, state: &State<AppState>) -> Result<(AdeStore, String), String> {
+/// The open folder's board store and key (exchange.rs uses the same).
+pub(crate) fn store_and_key(app: &AppHandle, state: &State<AppState>) -> Result<(AdeStore, String), String> {
     let key = {
         let guard = state.workspace.lock().map_err(|_| "internal error".to_string())?;
         guard.as_ref().ok_or_else(|| "open a folder first".to_string())?.key()
@@ -150,7 +152,8 @@ pub async fn ext_detail(namespace: String, name: String) -> Result<Detail, Strin
 }
 
 /// The open folder's board in NEXUS Develop's record shape for Develop project `project_id` (roadmap I8e). Read-only;
-/// approvals are never exported (see `p2p_ide_core::ade::export_develop`).
+/// approvals are never exported (see `p2p_ide_core::ade::export_develop`). The older text form; exchange.rs has the
+/// hand-off folder.
 #[tauri::command]
 pub async fn ade_export_develop(
     app: AppHandle,
@@ -159,7 +162,8 @@ pub async fn ade_export_develop(
 ) -> Result<Value, String> {
     let (store, key) = store_and_key(&app, &state)?;
     let r = tauri::async_runtime::spawn_blocking(move || {
-        store.load(&key).and_then(|b| ade::export_develop(&b, &project_id))
+        // SECURITY: secrets, personal paths and this computer's names are masked (FQK-13, CWE-200).
+        store.load(&key).and_then(|b| ade::export_develop(&b, &project_id, &secret_redactor::local_names()))
     })
     .await
     .map_err(|_| "internal error".to_string())?;

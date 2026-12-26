@@ -548,7 +548,8 @@ impl Checkpoints {
         let Snapshot { tree, head, skipped, included } = snap;
         let (skipped, included) = (Names::new(&skipped), Names::new(&included));
         let branch = self.branch();
-        let label = clean_label(label);
+        // SECURITY (FQK-13, CWE-532): a label the person types is stored in the repository's own git data.
+        let label = clean_label(&crate::secret_redactor::redact(label).text);
         let created_ms = now_ms();
         let mut r = [0u8; 4];
         getrandom::getrandom(&mut r).map_err(|_| CheckpointError::Io)?;
@@ -945,6 +946,9 @@ mod tests {
         let c = open(&d, &data).create("turn start").unwrap();
         assert_eq!(c.branch, "main");
         assert_eq!(c.label, "turn start");
+        // FQK-13: a secret typed into a label is masked before git stores it.
+        let named = open(&d, &data).create(&format!("before {}{}", "ghp", "_0123456789abcdefghijABCDEFghij")).unwrap();
+        assert_eq!(named.label, "before [REDACTED:github-token]");
         let files = git(&d, &["ls-tree", "-r", "--name-only", &c.commit]);
         assert!(files.contains("a.txt") && files.contains("new.txt"));
         assert!(!files.contains("noise.log"), "ignored files are not recorded");

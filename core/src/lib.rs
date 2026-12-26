@@ -45,6 +45,8 @@ pub mod community_publish;
 pub mod container;
 pub mod context;
 pub mod dev_orch;
+/// FQK-42/FQK-8: the Agent workspace board in NEXUS Develop's file format, out and in.
+pub mod develop_exchange;
 pub mod discovery;
 /// Curated ecosystem interop bridge & bidirectional decentralized/centralized gateway discovery.
 pub mod ecosystem_and_discovery;
@@ -63,6 +65,10 @@ pub mod folder_explain;
 pub mod gateways;
 pub mod guarded;
 pub mod gwapi;
+/// FQK-6/FQK-8: the project hand-off folder `nexus-handoff/v1`.
+pub mod handoff;
+/// FQK-41: one window per start, the running marker and the version flag.
+pub mod instance;
 /// Local JARVIS/OpenSky voice + live captions + Air-Touch & OpenBot/NuboBot staff slots.
 pub mod jarvis_and_openbot_ide;
 pub mod licence;

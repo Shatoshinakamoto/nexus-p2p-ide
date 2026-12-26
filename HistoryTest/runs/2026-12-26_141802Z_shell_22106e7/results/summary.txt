@@ -1,0 +1,11 @@
+id: 2026-12-26_141802Z_shell_22106e7
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 5
+failed: 0
+skipped: 0
+count_unit: not recorded
+exit_code: 0
+duration_s: 0.9
+commit: 22106e71e6f15220ab167e4ab4be2ba959dbce66
+machine: cloud

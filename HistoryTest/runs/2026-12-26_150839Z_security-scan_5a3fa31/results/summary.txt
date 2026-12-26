@@ -1,0 +1,11 @@
+id: 2026-12-26_150839Z_security-scan_5a3fa31
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 42
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 24.1
+commit: 5a3fa31febde60567653ed8763499407525e23e3
+machine: cloud
