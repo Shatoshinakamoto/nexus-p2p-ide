@@ -372,3 +372,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_162549Z_site_3969239,2026-12-26T16:25:49Z,site,3969239,,cloud container,pass,60,0,0,"IDE site with the hand-off guide, desktop and phone"
 2026-12-26_163454Z_site_3cf1f65,2026-12-26T16:34:54Z,site,3cf1f65,,cloud container,pass,63,0,0,"IDE site after a second reading of the new texts, desktop and phone"
 2026-12-26_170815Z_sheets_79e5c6c,2026-12-26T17:08:15Z,sheets,79e5c6c,,cloud container,pass,1044,0,8,"Sheets, checkers and spec cards after merging main"
+2026-12-26_201041Z_site_b16a16b,2026-12-26T20:10:41Z,site,b16a16b,,cloud container,pass,58,0,0,"Whole IDE site after the comparison with main of 26 December, 20:00 UTC"
