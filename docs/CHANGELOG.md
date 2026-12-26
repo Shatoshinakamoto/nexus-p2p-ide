@@ -2,6 +2,25 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-26 - The board and the hand-off keep their word
+
+### Fixed
+- **Imports:** a spec change that a file calls "built" arrives open in Review instead of Done; nobody had checked its tasks, checks
+  or files here. The preview shows the whole card with its linked files, not only the title. A file cannot delete an archived card
+  ([project-handoff](features/project-handoff.md)).
+- **The assistant can work on cards that exist.** It got titles without ids, so it could only propose new ones
+  ([ade-board](features/ade-board.md)).
+
+### Added
+- **Checkpoints of NEXUS** (Desktop and `nexus checkpoint`) of the same repository are listed, compared and restored in Source Control,
+  marked "from NEXUS". The IDE never removes one ([turn-checkpoints](features/turn-checkpoints.md)).
+- **Missions:** when the project's files come back for review, agents in the repository's other worktrees see which files are about to
+  change, and with automatic checkpoints on, the state before is kept first ([overlap-reports](features/overlap-reports.md),
+  [turn-checkpoints](features/turn-checkpoints.md)).
+
+### Documentation
+- The user guide tells about sheets, the grid, the preview, file marks and spec changes.
+
 ## 2026-12-26 - Public site: a guide for sheets, the preview and the file checkers
 
 ### Added

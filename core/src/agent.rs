@@ -1055,6 +1055,7 @@ mod tests {
         // A mission's file that comes back goes through the same review list.
         propose_external(&ws, &mut p, "m.json", None, "{,}".into()).unwrap();
         assert_eq!(p.views().iter().find(|v| v.rel == "m.json").unwrap().problems.as_ref().map(Vec::len), Some(1));
+        drop(ws); // Windows removes no folder that is still open.
         std::fs::remove_dir_all(dir).unwrap();
     }
 

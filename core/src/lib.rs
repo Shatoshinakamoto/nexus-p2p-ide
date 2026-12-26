@@ -32,9 +32,9 @@ pub mod bench_scores;
 /// SHP-14: task budgets (turns, tokens, seconds) with one root ledger shared by delegated child agents.
 pub mod budgets;
 pub mod chats;
-/// SHP-2: turn checkpoints of the open repository as hidden Git refs (capture, list, diff, restore).
 /// OMS-I3: the checkers of structured files (`.nxs`, JSON, model files) for proposals, missions and board cards.
 pub mod checkers;
+/// SHP-2: turn checkpoints of the open repository as hidden Git refs (capture, list, diff, restore).
 pub mod checkpoints;
 pub mod client;
 pub mod codexbox;

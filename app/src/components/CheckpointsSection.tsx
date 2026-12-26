@@ -114,7 +114,7 @@ export function CheckpointsSection({ refreshTick, onNotice, onRestored }: Props)
           <li key={c.id} className="py-0.5 text-xs">
             {/* The label has its own line: beside the date and buttons it shrank to nothing in a narrow side bar. */}
             <div className="flex flex-wrap items-center gap-x-2">
-              <span className="basis-full truncate text-ide-bright" title={c.label}>{c.label}</span>
+              <span className="basis-full truncate text-ide-bright" title={c.label}>{c.label}{c.by === "nexus" ? " · from NEXUS" : ""}</span>
               <span className="mr-auto shrink-0 text-ide-dim">{when(c.created_ms)}</span>
               <button type="button" disabled={busy} onClick={() => void show(c.id)} aria-label={`Changes since ${c.label}`} className="rounded px-1 hover:bg-ide-hover">Changes</button>
               {confirm === c.id ? (

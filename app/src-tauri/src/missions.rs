@@ -262,7 +262,11 @@ pub async fn project_pull(app: AppHandle, state: State<'_, AppState>) -> Result<
     let (ws2, before) = (ws.clone(), state.pending.lock().map_err(|_| "internal error".to_string())?.views());
     // The pending list is taken out and put back so no lock is held during the network calls (as agent.rs).
     let mut pending = std::mem::take(&mut *state.pending.lock().map_err(|_| "internal error".to_string())?);
+    let app2 = app.clone();
     let (r, pending) = tauri::async_runtime::spawn_blocking(move || {
+        // SHP-2: the state before a mission's work arrives, if the person switched automatic checkpoints on.
+        let label = p2p_ide_core::checkpoints::AUTO_PROJECT;
+        crate::checkpoints::auto_before(&app2, &ws, label, &std::sync::atomic::AtomicBool::new(false));
         let r = projects::pull(&client, &ws, &mut pending, &pid).map_err(msg);
         (r, pending)
     })
@@ -273,6 +277,12 @@ pub async fn project_pull(app: AppHandle, state: State<'_, AppState>) -> Result<
         let rels: Vec<String> =
             pending.views().into_iter().map(|v| v.rel).filter(|v| !before.iter().any(|b| b.rel == *v)).collect();
         if !rels.is_empty() {
+            // SHP-4: agents in this repository's other worktrees see what is about to change here. Reject and Clear take
+            // it back, as for the chat's own proposals. A hint only, so a failure stops nothing.
+            let plans = crate::overlap::plans(&app, &state, &ws2, "ide-chat").ok();
+            if plans.is_some_and(|p| rels.iter().any(|rel| p.announce(rel, None).is_err())) {
+                audit("overlap", "unavailable");
+            }
             let mut snap = capture_paths(&ws2, "project", "before the project's files", &rels, now_s().max(0) as u64);
             seal(&ws2, &mut snap);
             *state.before_mission.lock().map_err(|_| "internal error".to_string())? = Some(snap);

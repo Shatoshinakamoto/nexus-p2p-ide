@@ -98,6 +98,9 @@ could not be undone.
 | A file name with line breaks forges a field of the record | Names are stored as one line of JSON | CWE-117 |
 | Temp file planting | Random 64-bit name from the OS CSPRNG | CWE-377 |
 
+Checkpoints that NEXUS took (`refs/nexus/checkpoints/`, the same record) are untrusted text like the IDE's own: ids and object names are
+checked, a restore goes through the same steps, and the IDE never writes or removes one.
+
 Checkpoint refs are local: `git push` does not send `refs/p2p-ide/*` unless pushed by name.
 
 ## 4. How to use it
@@ -126,6 +129,7 @@ commands `checkpoint_list`, `checkpoint_secrets`, `checkpoint_create` (`label`, 
 **Automatic checkpoints (2026-12-22, off by default):** tick **Take checkpoints automatically around agent turns** in the
 same section. The switch is per folder (`checkpoint_auto_get` / `checkpoint_auto_set`; stored as
 `<data_dir>/checkpoint-auto/<folder key>`). When it is on, the IDE takes a checkpoint:
+Since 2026-12-26 one is also taken before the changed files of a project come back from the gateway for review (missions).
 
 | Label | When | Waits |
 |---|---|---|
