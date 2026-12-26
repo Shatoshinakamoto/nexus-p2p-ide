@@ -59,4 +59,4 @@ By hand (`workflow_dispatch`) only the builds and the packing run.
 
 The packing and attestation steps were run from the YAML file on 2026-12-26 with a stand-in for `gh`: all steps ended with 0,
 `nexus-sbom verify` accepted the result, no key file was left, and the unpacked archive builds with its tests
-(@REL@). The upload, the Windows and the macOS jobs run only on GitHub.
+(run [`2026-12-26_144152Z_release-tools_01a0366`](../../HistoryTest/runs/2026-12-26_144152Z_release-tools_01a0366/RUN.md)). The upload, the Windows and the macOS jobs run only on GitHub.

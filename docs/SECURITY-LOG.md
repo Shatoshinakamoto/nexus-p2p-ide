@@ -10,7 +10,7 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 - **What changed:** every job of the release workflow could write to the repository and used actions by a movable tag; now one job may write and every action has a commit id. The recorder blanks key-like values, bounds two rules that were slow on long lines, and refuses a run that gitleaks would flag. minimatch is 11.0.13, two weeks old on this day; the newest version was a few hours old and was left out on purpose
 - **Why it is secure now:** least privilege (NIST SP 800-53 AC-6), fixed inputs (SR-3, SLSA), a record that cannot be changed later is checked before it exists (AU-9), and a scanner that gives no answer counts as a finding
 - **Accepted risk:** without gitleaks on the machine only the built-in rules check a run, and the recorder says so
-- **Verification:** 30 recorder tests, 64 tests of the companion, `npm audit` 0 and osv-scanner without findings, release steps tried with a stand-in for the upload: @RUN@
+- **Verification:** 30 recorder tests, 64 tests of the companion, `npm audit` 0 and osv-scanner without findings, release steps tried with a stand-in for the upload: [2026-12-26_144152Z_release-tools_01a0366](../HistoryTest/runs/2026-12-26_144152Z_release-tools_01a0366/RUN.md)
 
 ## 2026-12-26 — Protections that existed only as code now work in the window
 - **Type:** hardening, with patches
