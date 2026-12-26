@@ -20,6 +20,13 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
   a release back.
 - The test recorder blanks key-like values, and one very long line can no longer keep it busy for hours.
 
+## 2026-12-26 - Browser check of the public site is gentle with the host
+
+### Changed
+- `site/tools/browse.mjs --live` opens one page at a time with a pause of two seconds, and stops after the host of the site refused
+  three pages in a row. A refused page is reported as `refused` instead of as three faults of the page
+  ([site-browse](commands/site-browse.md)).
+
 ## 2026-12-26 - Public site follows the changed program
 
 ### Changed
