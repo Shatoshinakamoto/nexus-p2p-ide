@@ -76,4 +76,4 @@ None added. The file window is `tauri-plugin-dialog`, which the app already used
 ## 8. Test evidence
 
 `app/tests/easy.test.ts`, `app/tests/textBoxes.test.ts`, the "UIX-31" checks of `app/tests/ui-smoke.mjs`, and the pin test in
-`core/src/codexbox.rs`. Run: @RUN@.
+`core/src/codexbox.rs`. Run: [2026-12-26_143501Z_ide-app_4b98ac2](../../HistoryTest/runs/2026-12-26_143501Z_ide-app_4b98ac2/RUN.md).
