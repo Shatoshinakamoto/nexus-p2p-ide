@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "7cd0851c1fdfcd35f8c41af29a08f062fcb8dcf334dfe004b236c488cef4ecf1",
+   "size": 1703
+  },
+  "command.txt": {
+   "sha256": "3ca37438dc0e899911ae075a060cc1ba1cec296d078f539493a5719c06f4f769",
+   "size": 31
+  },
+  "environment.md": {
+   "sha256": "77805c4b15010538da2d1be40962bdb292fe01158091c65a24b60d40f4723ce1",
+   "size": 123
+  },
+  "logs/core-lib.log": {
+   "sha256": "4d5682cd32d3460351e9dc14442b48db56cd22cc0fd8e21823258678f40eb923",
+   "size": 39795
+  },
+  "results/summary.txt": {
+   "sha256": "c62dab5752629c8aa3edaec312077bd17f4dccd84a66c49613bd76e832d0fc5f",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "d210f93110c053daa617030860bf8ba1d7e63bf329828e8f4d22e85ac73f39fb",
+  "run_id": "2026-12-22_184813Z_docs_8990f23"
+ },
+ "run": {
+  "area": "core",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T12:52:39Z",
+  "commit": "496a72b68e5d0eaef63c83fd870b1edfc64a3eea",
+  "count_unit": "",
+  "date_utc": "2026-12-26T12:52:39Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_125239Z_core_496a72b",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 528,
+  "record": "imported",
+  "redactions": {
+   "logs/core-lib.log": {
+    "secret": 23
+   }
+  },
+  "requested_by": "Update all project sites and visual labs",
+  "shortened_logs": [],
+  "skipped": 2,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Rust core library tests, for the guide pages on licences, the orchestrator and the parts that are not connected yet",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

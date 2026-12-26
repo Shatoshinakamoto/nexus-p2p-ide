@@ -45,7 +45,7 @@
 <p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Safety</span></p>
 <article class="content prose">
 <h1 id="parts-that-are-built-but-not-used-yet">Parts that are built but not used yet</h1>
-<div class="page-meta"><p class="meta-status"><span class="status status-planned" title="Not built yet.">planned</span> <span class="meta-note">The code and its tests exist, and all 145 tests of these parts passed on Linux. No part of the app calls it, so nothing here protects or helps you today.</span></p><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-audit-hash-chain">See it step by step: A linked activity log that the app does not use yet</a><a class="pill pill-lab" href="../visuals/index.html#flow-zero-trust-startup-check">See it step by step: A start-up file check that the app does not run yet</a><a class="pill" href="../reference/roadmap-checklist.html">Full document: P2P-AI IDE roadmap and checklist</a><a class="pill" href="../reference/features/activity-audit-chain.html">Full document: Activity audit hash chain</a><a class="pill" href="../reference/features/startup-integrity-check.html">Full document: Zero-Trust Startup Integrity Self-Check</a><a class="pill" href="../reference/features/command-risk-badges.html">Full document: Per-Command Risk Classification Badges</a></p></div>
+<div class="page-meta"><p class="meta-status"><span class="status status-planned" title="Not built yet.">planned</span> <span class="meta-note">The code and its tests exist, and all 151 tests of these parts passed on Linux. No part of the app calls it, so nothing here protects or helps you today.</span></p><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-audit-hash-chain">See it step by step: A linked activity log that the app does not use yet</a><a class="pill pill-lab" href="../visuals/index.html#flow-zero-trust-startup-check">See it step by step: A start-up file check that the app does not run yet</a><a class="pill" href="../reference/roadmap-checklist.html">Full document: P2P-AI IDE roadmap and checklist</a><a class="pill" href="../reference/features/activity-audit-chain.html">Full document: Activity audit hash chain</a><a class="pill" href="../reference/features/startup-integrity-check.html">Full document: Zero-Trust Startup Integrity Self-Check</a><a class="pill" href="../reference/features/command-risk-badges.html">Full document: Per-Command Risk Classification Badges</a></p></div>
 
 <aside class="callout plain"><p class="callout-title">Lamps in a box</p><div class="callout-body">
 <p>Think of a new house. In the cellar there is a box with lamps. Each lamp was tested in the shop and it works. But nobody
@@ -54,7 +54,7 @@ has put it on a ceiling and joined it to the wires. So the room stays dark, howe
 automatic step of the editor uses it yet.</p>
 </div></aside>
 <h2 id="why-this-page-exists">Why this page exists</h2>
-<p>The editor has a part without a window, called the <strong>Rust core</strong>. It is made of more than seventy files, called <strong>modules</strong>.
+<p>The editor has a part without a window, called the <strong>Rust core</strong>. It is made of about eighty files, called <strong>modules</strong>.
 New pieces are written and tested there first. Joining them to the window is a separate step, and for the pieces below
 that step has not been done.</p>
 <p>You may read about these pieces in the repository, in some pages as if they already work in the app. If such a page and
@@ -148,6 +148,11 @@ app uses it.</p>
 <td>You compare them yourself</td>
 </tr>
 <tr>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/startup_perf.rs" rel="noopener noreferrer" class="src-link"><code>startup_perf</code></a></td>
+<td>Plan which folders the editor watches for changes, leave out folders such as <code>node_modules</code>, and note how long the start takes</td>
+<td>The file tree as described under <a href="editing.html">Edit files</a></td>
+</tr>
+<tr>
 <td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/time_travel_bisector.rs" rel="noopener noreferrer" class="src-link"><code>time_travel_bisector</code></a></td>
 <td>Find the first failing run in a row of saved runs. The same file also has a list of rights for an extension</td>
 <td>Nothing for runs. For extensions, see <a href="extensions.html">Extensions</a></td>
@@ -178,6 +183,10 @@ app uses it.</p>
 <tr>
 <td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/ecosystem_and_discovery.rs" rel="noopener noreferrer" class="src-link"><code>ecosystem_and_discovery</code></a></td>
 <td>A fixed list of tools by others, and an order for finding gateways</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/nexus_workflow.rs" rel="noopener noreferrer" class="src-link"><code>nexus_workflow</code></a></td>
+<td>Ask a NEXUS engine on this computer how a longer job is going, and fetch its results with a check of their fingerprint. It cannot start work</td>
 </tr>
 <tr>
 <td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/universal_matrix.rs" rel="noopener noreferrer" class="src-link"><code>universal_matrix</code></a></td>
@@ -238,7 +247,7 @@ piece:</p>
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>790e228</code> of 2026-12-22.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>496a72b</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

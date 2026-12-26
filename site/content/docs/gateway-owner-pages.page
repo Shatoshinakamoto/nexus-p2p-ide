@@ -93,8 +93,8 @@ which model would get it, without an answer from a model.
 :::
 
 :::honest What it does not do
-- Start is built for Linux and macOS only. On Windows the view says that it is not built for this system. On macOS nobody tried
-  it.
+- Start is written for Linux, macOS and Windows. On Windows the program must be an `.exe` file on a drive of the computer, not on a
+  network share, and it ends together with the editor. Nobody has tried the view by hand on Windows or macOS yet.
 - Because the program listens only on this computer, helpers on other computers cannot connect to it yet.
 - Not every rule can be changed in the form. How `combo:auto` decides, and limits per combo, come from the example or from a file.
 - For this page the views were clicked with a stand-in. The part behind them was tried on Linux with the real gateway,

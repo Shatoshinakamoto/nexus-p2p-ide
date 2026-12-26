@@ -27,6 +27,19 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
   Node extensions can be installed and run only in the local Node host; the list of MCP-NX tools. The roadmap rows "Blind
   Keychain Env-Var Injection" are open again, because no code does it.
 
+## 2026-12-26 - Public site: the pages follow the changes of 23 and 24 December
+
+### Changed
+- Guide "Gateways and chat": how to find the licence of the open folder and, if you want, send only its short name with
+  each chat request. "Your keys and what leaves your computer" lists that request.
+- Guide "Pages for the owner of a gateway": the start of the gateway program is written for Windows too; nobody has tried
+  the view by hand there yet.
+- Guide "Parts that are built but not used yet": two new modules, `nexus_workflow` and `startup_perf`, which the app does
+  not call yet. All 151 tests of the listed modules pass on Linux
+  ([run](../HistoryTest/runs/2026-12-26_125239Z_core_496a72b/RUN.md)).
+- `site/tools/ecosystem.mjs`: `unlinkUnlisted` takes the link off repositories that are not on the list of public ones; the
+  same file is used on all four NEXUS sites ([files/site-ecosystem.md](files/site-ecosystem.md)).
+
 ## 2026-12-22 - Public site: a guide to benchmark scores, and a browser check
 
 ### Added
