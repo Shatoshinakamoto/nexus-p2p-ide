@@ -244,11 +244,25 @@ const fake = () => {
   const ext = { installed: [] };
   // HX-3: a minimal in-memory Agent workspace board with the core's person-only and evidence rules.
   const a2aState = { agents: [] };
+  // OMS-I1 to I3: what the core says about these texts, played back from tests/fixtures/sheets.json (core test
+  // sheet_fixture.rs keeps it true). A text that is not in the file is an error, so nothing is made up here.
+  const known = (list, hit) => { const x = list.find(hit); if (!x) throw "no recorded answer for this text"; return x; };
+  const problemsOf = (rel, text) => (rel.endsWith(".nxs") ? known(window.__sheets.checks, (c) => c.text === text).problems : null);
   const ade = { schema: "ade/v2", rev: 0, develop_project: "", instructions: "", items: [], checks: [], notes: [], activity: [], credits: [] };
   const adeAct = (actor, action, p) => {
-    const personOnly = ["itemRemove", "checkApprove", "checkRecord", "instructionsSet", "creditConfirm", "creditRemove"];
+    const personOnly = ["itemRemove", "checkApprove", "checkRecord", "instructionsSet", "creditConfirm", "creditRemove", "itemUnlinkFile", "fileWritten", "specArchive"];
+    const item = () => ade.items.find((i) => i.id === p.id);
     if (actor === "model" && personOnly.includes(action)) throw "only the person can do that";
-    if (action === "itemAdd") { const it = { id: hex().slice(0, 16), kind: p.kind, state: "queued", title: p.title, body: "", checks: [], by: actor, at: 1 }; ade.items.push(it); }
+    if (action === "itemAdd") { const it = { id: hex().slice(0, 16), kind: p.kind, state: "queued", title: p.title, body: "", checks: [], files: [], ...(p.kind === "spec" ? { spec: { proposal: "", delta: "", tasks: [], decisions: [], outcome: "", superseded_by: null } } : {}), by: actor, at: 1 }; ade.items.push(it); }
+    else if (action === "itemMove" && p.state === "done" && actor === "person" && item().files.some((f) => problemsOf(f, files.get(f)).length)) throw "a linked file has problems or can't be read";
+    else if (action === "itemLinkFile") item().files.push(p.path);
+    else if (action === "itemUnlinkFile") item().files = item().files.filter((f) => f !== p.path);
+    else if (action === "fileWritten") { const f = ade.items.filter((i) => i.state === "focus"); if (f.length === 1 && !f[0].files.includes(p.path)) f[0].files.push(p.path); }
+    else if (action === "specSet") Object.assign(item().spec, { proposal: p.proposal, delta: p.delta });
+    else if (action === "specTaskAdd") item().spec.tasks.push({ text: p.text, done: false });
+    else if (action === "specTaskSet") item().spec.tasks[p.n - 1].done = p.done;
+    else if (action === "specDecide") item().spec.decisions.push({ n: item().spec.decisions.length + 1, text: p.text, by: actor, at: 1 });
+    else if (action === "specArchive") { Object.assign(item().spec, { outcome: p.outcome, superseded_by: p.by ?? null }); item().state = "done"; }
     else if (action === "itemMove") { const it = ade.items.find((i) => i.id === p.id); const ok = it.checks.every((c) => ade.checks.find((x) => x.id === c)?.last === "pass"); it.state = p.state === "done" && (!ok || (actor === "model")) ? (actor === "person" && !ok ? (() => { throw "only the person can do that"; })() : "review") : p.state; }
     else if (action === "itemRemove") ade.items = ade.items.filter((i) => i.id !== p.id);
     else if (action === "checkAdd") ade.checks.push({ id: hex().slice(0, 16), title: p.title, argv: p.argv, workdir: "", approved: "", last: "", last_digest: "" });
@@ -445,7 +459,7 @@ exports.activate = async (ctx) => {
           return { steps: 2, tool_calls: 2, pending: pending.size, finish_reason: "stop", licences: [{ spdx: "Apache-2.0", obligations: ["attribution"] }, { spdx: "MIT", obligations: [] }], served_engines: ["nexus-proxy", "ollama"] };
         }
         case "unsaved_set": return null;
-        case "changes_list": if (window.__changesAway) throw "the assistant is still working on these changes"; return [...pending].map(([rel, c]) => ({ rel, created: c.created, added: 1, removed: c.created ? 0 : 1 }));
+        case "changes_list": if (window.__changesAway) throw "the assistant is still working on these changes"; return [...pending].map(([rel, c]) => ({ rel, created: c.created, added: 1, removed: c.created ? 0 : 1, problems: problemsOf(rel, c.after) }));
         case "change_get": { const c = pending.get(args.rel); if (!c) throw "that change is no longer pending"; return { rel: args.rel, ...c }; }
         case "change_accept": {
           const c = pending.get(args.rel);
@@ -751,6 +765,11 @@ exports.activate = async (ctx) => {
           adeAct("model", "noteAdd", { title: `A2A ${args.agent}: ${t.state}`, body: t.text });
           return t;
         }
+        case "sheet_book": return known(window.__sheets.books, (b) => b.text === args.text).book;
+        case "sheet_edit": { const x = known(window.__sheets.steps, (e) => e.text === args.text && JSON.stringify(Object.entries(e.edit).sort()) === JSON.stringify(Object.entries(args.edit).sort())); if (x.error) throw x.error; return x.after; }
+        case "page_preview": return known(window.__sheets.pages, (x) => x.text === args.text && x.sheet === args.open["runs.nxs"]).page;
+        case "file_check": return problemsOf(args.rel, args.text);
+        case "files_check": return Object.fromEntries(args.rels.filter((r) => files.has(r)).map((r) => [r, problemsOf(r, files.get(r))]));
         case "ade_get": return JSON.parse(JSON.stringify(ade));
         case "ade_check_run": { const c = ade.checks.find((x) => x.id === args.id); if (!c?.approved) throw "approve this check's command first"; c.last = "pass"; return { runner: args.runner, place: "this computer", summary: c.argv.join(" "), exit_code: 0, timed_out: false, duration_ms: 5, stdout: "", stderr: "", truncated: false, tests: null, error: "", left_out: "not in the copy: <b>big</b>.bin (larger than the limit)" }; }
         case "ade_export_develop": if (!/^pj_[0-9a-f]{16}$/.test(args.projectId)) throw "that value is not allowed"; return { schema: "develop-export/v1", items: ade.items.map((i) => ({ id: `it_${i.id}`, state: i.state === "focus" ? "now" : i.state })), checks: ade.checks.map((c) => ({ id: `ck_${c.id}`, approvedDigest: null })), notes: [] };
@@ -917,6 +936,8 @@ exports.activate = async (ctx) => {
   // Phase I6b: record any attempt to open a window or link (a web extension must not open one on its own).
   window.__opened = []; window.open = (u) => { window.__opened.push(String(u)); return null; };
   window.__file = (rel) => files.get(rel);
+  window.__put = (rel, text) => (text === null ? files.delete(rel) : files.set(rel, text)); // another program's work
+  window.__propose = (rel, after) => pending.set(rel, { before: files.get(rel) ?? "", after, created: !files.has(rel) });
 };
 
 const checks = [];
@@ -934,6 +955,8 @@ const editorVsCode = /version:\s*'([^']+)'/.exec(await readFile(createRequire(im
 await page.addInitScript((v) => { window.__smokeEditorVsCode = v; }, editorVsCode);
 // The values the mocked shell hands the editor for the Node host: the real server's when NODE_HOST_REAL is set.
 await page.addInitScript((h) => { window.__smokeHost = h; }, { token: hostToken, commit: hostCommit, folder: realHost?.folder ?? "/home/smoke/shop-api" });
+const sheets = JSON.parse(await readFile(join(here, "fixtures", "sheets.json"), "utf8"));
+await page.addInitScript((x) => { window.__sheets = x; }, sheets);
 await page.addInitScript(fake);
 // The shipped window freezes Object.prototype when tauri.conf.json sets freezePrototype; do the same here so a
 // library that breaks under it fails this test instead of showing a blank window (phase I1 Windows finding).
@@ -1411,6 +1434,16 @@ try {
   check("SHP-9 Cancel rewinds nothing", (await page.evaluate(() => window.__calls)).every((c) => c.cmd !== "chat_rewind"));
   // A second Agent turn, this time with a start checkpoint: its id is stored on that turn's prompt.
   await page.evaluate(() => { window.__turnCp = "1760000000001-00000001"; });
+  // OMS-I3: this turn also proposes a sheet with an error, while the board is on with one card in focus.
+  const brokenSheet = sheets.books.at(-1).text;
+  await page.evaluate(async ([t, key]) => {
+    localStorage.setItem(key, "on");
+    const invoke = window.__TAURI_INTERNALS__.invoke;
+    await invoke("ade_act", { action: "itemAdd", payload: { kind: "todo", title: "measure decode" } });
+    const card = (await invoke("ade_get")).items.at(-1);
+    await invoke("ade_act", { action: "itemMove", payload: { id: card.id, state: "focus" } });
+    window.__propose("runs.nxs", t);
+  }, [brokenSheet, "p2pide.agentWorkspace"]);
   await msgBox.fill("second prompt");
   await page.keyboard.press("Control+Enter");
   await page.getByRole("button", { name: "Rewind to before prompt 6" }).waitFor();
@@ -1418,6 +1451,18 @@ try {
   const savedTurn = window_calls(await page.evaluate(() => window.__calls), "chat_save")?.chat;
   check("SHP-9 the turn's start checkpoint is stored on its prompt and nowhere else",
     savedTurn?.messages[5]?.checkpoint === "1760000000001-00000001" && savedTurn.messages.filter((m) => m.checkpoint !== undefined).length === 1, JSON.stringify(savedTurn?.messages.map((m) => [m.role, m.checkpoint])));
+  const pendingList = page.getByRole("list", { name: "Pending changes" });
+  await pendingList.getByText(/^1 problem/).click();
+  check("OMS-I3 a proposed sheet with an error says so before it is accepted", /17:16: `=` is not a comparison here/.test(await pendingList.innerText()), await pendingList.innerText());
+  await page.getByRole("button", { name: "Accept runs.nxs" }).click();
+  await page.getByRole("button", { name: "Accept runs.nxs" }).waitFor({ state: "detached" });
+  const linked = await page.evaluate(async (key) => {
+    const card = (await window.__TAURI_INTERNALS__.invoke("ade_get")).items[0];
+    localStorage.removeItem(key); // off again: the board is turned on by hand further down
+    window.__put("runs.nxs", null);
+    return card.files;
+  }, "p2pide.agentWorkspace");
+  check("OMS-I3 accepting it puts the file on the one card in focus", JSON.stringify(linked) === '["runs.nxs"]', JSON.stringify(linked));
   await page.getByRole("button", { name: "Reject src/orders.py" }).click();
   await page.getByRole("button", { name: "Reject src/new_util.py" }).click();
   await changesBox.waitFor({ state: "detached" });
@@ -2563,6 +2608,139 @@ try {
   const adopt = window_calls(await page.evaluate(() => window.__calls), "a2a_adopt");
   check("adopting sends only hub, member id, name and token variable (A2A-4a)", JSON.stringify(Object.keys(adopt ?? {}).sort()) === JSON.stringify(["hub", "memberId", "name", "tokenEnv"]) && adopt.memberId === "member-1", JSON.stringify(adopt ?? {}));
   check("reply blocks run as the model: approve refused, note applied", modelRes[0].ok === false && modelRes[1].ok === true, JSON.stringify(modelRes));
+  {
+  // ---- OMS-I1: a sheet in the editor: colours, values behind the text, squiggles with the hint.
+  await page.evaluate((x) => { window.__put("runs.nxs", x.sheet); window.__put("report.md.in", x.page); }, sheets);
+  await page.getByRole("button", { name: "Explorer", exact: true }).click();
+  await page.getByRole("button", { name: "Refresh explorer" }).click();
+  const filesNav = page.getByRole("navigation", { name: "Files" });
+  await filesNav.getByText("runs.nxs").click();
+  const lines = page.locator(".monaco-editor .view-lines").first();
+  await lines.getByText("Target").first().waitFor();
+  await page.locator(".nxs-value").first().waitFor();
+  const values = (await page.locator(".nxs-value").allInnerTexts()).map((t) => t.replace(/\u00a0/g, " ").trim());
+  check("OMS-I1 calculated values stand behind the text of a sheet", ["16 tok/s", "false", "25.6 tok/s", "true"].every((v) => values.includes(v)), values.join(" | "));
+  const colours = await lines.evaluate((el) => new Set([...el.querySelectorAll("span[class^=mtk]")].map((x) => x.className)).size);
+  check("OMS-I1 the sheet is coloured by its own grammar", colours >= 5, String(colours));
+  check("OMS-I1 a clean sheet has no squiggle", (await page.locator(".squiggly-error").count()) === 0);
+  await lines.click();
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type("const Bad = 1s = 1s");
+  await page.locator(".squiggly-error").first().waitFor();
+  await page.keyboard.press("Control+.");
+  const hint = page.getByText(/^Hint: write/).first();
+  await hint.waitFor({ timeout: 5000 });
+  check("OMS-I1 a problem gets a squiggle and its help text is in the quick-fix menu", true);
+  await page.keyboard.press("Escape");
+
+  // ---- OMS-I2: the grid. It edits the text of the sheet, so undo and save work as for typing.
+  await page.getByRole("button", { name: "Grid", exact: true }).click();
+  const grid = page.getByRole("region", { name: "Sheet grid" });
+  await grid.getByRole("list", { name: "Sheet problems" }).getByRole("button", { name: "Line 17" }).waitFor();
+  check("OMS-I2 the grid lists the problems with their line", /is not a comparison here/.test(await grid.innerText()));
+  const lineText = async () => page.evaluate(() => window.__calls.filter((c) => c.cmd === "sheet_book").at(-1).args.text);
+  for (let i = 0; i < 40 && (await lineText()) !== sheets.sheet; i++) { await lines.click(); await page.keyboard.press("Control+z"); await page.waitForTimeout(350); }
+  await grid.getByRole("list", { name: "Sheet problems" }).waitFor({ state: "detached" });
+  const runsTable = grid.getByRole("table", { name: "Sheet Runs" });
+  await runsTable.getByRole("button", { name: "Rate, row 1, calculated: 16 tok/s" }).click();
+  check("OMS-I2 a calculated cell shows its formula and what it reads, and has no input", /Rate, row 1: Tokens \/ Seconds, reads Runs\.Tokens, Runs\.Seconds/.test(await grid.innerText()) && (await runsTable.getByLabel("Rate, row 1", { exact: true }).count()) === 0);
+  const seconds = runsTable.getByLabel("Seconds, row 1", { exact: true });
+  await seconds.fill("8");
+  await seconds.press("Enter");
+  await runsTable.getByRole("button", { name: "Rate, row 1, calculated: 32 tok/s" }).waitFor();
+  check("OMS-I2 an edit in the grid is calculated at once and marks the file unsaved", (await page.getByRole("button", { name: "Close runs.nxs (unsaved)" }).count()) === 1 && (await page.evaluate(() => window.__file("runs.nxs"))) === sheets.sheet);
+  await runsTable.getByRole("button", { name: "Add a row under row 2 of Runs" }).click();
+  await runsTable.getByLabel("Machine, row 3", { exact: true }).waitFor();
+  await runsTable.getByRole("button", { name: "Remove row 3 of Runs" }).click();
+  await runsTable.getByLabel("Machine, row 3", { exact: true }).waitFor({ state: "detached" });
+  check("OMS-I2 rows are added and removed", true);
+  const machine = runsTable.getByLabel("Machine, row 1", { exact: true });
+  const before = await machine.inputValue();
+  // The button shows only once the book of the last edit is in.
+  await runsTable.getByRole("button", { name: "Rate, row 1, calculated: 32 tok/s" }).waitFor();
+  await machine.fill("= 1 + 1");
+  await machine.press("Enter");
+  await page.getByText(/write formulas in the file itself/).first().waitFor();
+  check("OMS-I2 text that would be a formula is refused and the cell goes back (CWE-94)", (await machine.inputValue()) === before);
+
+  // The page preview reads the open sheet, unsaved edit included.
+  await filesNav.getByText("report.md.in").click();
+  await page.getByRole("button", { name: "Preview", exact: true }).waitFor();
+  const pagePane = page.getByRole("region", { name: "Page preview" });
+  const edited = sheets.steps[0].after;
+  const meanOf = (t) => /mean rate is \*\*([^*]+)\*\*/.exec(sheets.pages.find((x) => x.sheet === t && x.page.text).page.text)[1];
+  await pagePane.getByText(meanOf(edited), { exact: true }).first().waitFor();
+  check("OMS-I2 the preview fills {{ }} from the open sheet with its unsaved edit", meanOf(edited) !== meanOf(sheets.sheet) && (await pagePane.getByRole("table").getByText("32 tok/s").count()) === 1);
+  check("OMS-I2 markup in sheets and pages stays text, and page links lead nowhere (CWE-79)", (await page.evaluate(() => [window.__xss_sheet, window.__xss_page].every((x) => x === undefined))) && (await pagePane.locator("a, img").count()) === 0 && /<img src=x/.test(await pagePane.getByRole("heading", { level: 1 }).innerText()));
+  await lines.click();
+  await page.keyboard.press("Control+End");
+  await page.keyboard.insertText("{{ Nope }}");
+  await pagePane.getByRole("button", { name: /^report\.md\.in:\d+$/ }).waitFor();
+  check("OMS-I2 a place that can't be filled is named with its line", /unknown name/.test(await pagePane.innerText()));
+  await filesNav.getByText("runs.nxs").click();
+  await lines.click();
+  await page.keyboard.press("Control+s");
+  await page.getByText("Saved runs.nxs").waitFor();
+  check("OMS-I2 the grid's edit is saved with the file, nothing else changed", (await page.evaluate(() => window.__file("runs.nxs"))) === edited);
+  if (process.env.SHOT_DIR) await page.screenshot({ path: join(process.env.SHOT_DIR, "sheet.png") });
+  await page.getByRole("button", { name: "Grid", exact: true }).click();
+
+  // ---- OMS-I3: a card can't be done while a file on it is broken.
+  await page.evaluate((t) => window.__put("runs.nxs", t), sheets.books.at(-1).text);
+  await page.getByRole("button", { name: "Agent workspace (opt-in)", exact: true }).click();
+  const cardOf = (title) => page.locator("section > div.rounded").filter({ has: page.locator("div.break-words", { hasText: title }) });
+  await page.getByLabel("Title").fill("measure decode");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await cardOf("measure decode").getByRole("button", { name: "Link a file to measure decode" }).click();
+  await page.getByLabel("File for measure decode").fill("runs.nxs");
+  await page.getByRole("button", { name: "Link", exact: true }).click();
+  await cardOf("measure decode").getByText(/^1 problem/).waitFor();
+  await cardOf("measure decode").getByRole("button", { name: "Done", exact: true }).click();
+  await page.getByText("a linked file has problems or can't be read").first().waitFor();
+  check("OMS-I3 a card can't be done while a linked file has problems", (await page.getByRole("region", { name: "Queue" }).getByText("measure decode").count()) === 1);
+  await page.evaluate((t) => { window.__put("runs.nxs", t); window.dispatchEvent(new Event("ide-ade-changed")); }, sheets.sheet);
+  await cardOf("measure decode").getByText("no problems").waitFor();
+  await cardOf("measure decode").getByRole("button", { name: "Done", exact: true }).click();
+  await page.getByRole("region", { name: "Done", exact: true }).getByText("measure decode").waitFor();
+  check("OMS-I3 with a clean file the card can be done", true);
+  await cardOf("send to gateway").getByRole("button", { name: "Link a file to send to gateway" }).click();
+  await page.getByLabel("File for send to gateway").fill("runs.nxs");
+  await page.getByRole("button", { name: "Link", exact: true }).click();
+  await cardOf("send to gateway").getByRole("button", { name: "Take runs.nxs off send to gateway" }).click();
+  await cardOf("send to gateway").getByText("runs.nxs").waitFor({ state: "detached" });
+  check("OMS-I3 a file is linked and taken off by hand", true);
+
+  // ---- OMS-I4: a spec change from proposal to archive, and one that replaces it.
+  for (const t of ["Sheets as a grid", "Sheets as pages"]) {
+    await page.getByLabel("Kind", { exact: true }).selectOption("spec");
+    await page.getByLabel("Title").fill(t);
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await cardOf(t).waitFor();
+  }
+  const spec = cardOf("Sheets as a grid").filter({ hasText: "spec change" }).first();
+  await spec.getByRole("button", { name: "Edit the proposal of Sheets as a grid" }).click();
+  await spec.getByLabel("Proposal: why it should change").fill("Tables are hard to read as text. <img src=x onerror=window.__xss_spec=1>");
+  await spec.getByLabel("Change to the specification").fill("+ A sheet can be shown as a grid.");
+  await spec.getByRole("button", { name: "Save", exact: true }).click();
+  await spec.getByText("+ A sheet can be shown as a grid.").waitFor();
+  await spec.getByLabel("New task for Sheets as a grid").fill("write the panel");
+  await spec.getByRole("button", { name: "Add task" }).click();
+  await spec.getByLabel("New decision for Sheets as a grid").fill("The text stays the one source");
+  await spec.getByRole("button", { name: "Add decision" }).click();
+  await spec.getByText("D1. The text stays the one source").waitFor();
+  check("OMS-I4 an open task keeps a spec change from being archived as built", await spec.getByRole("button", { name: "Archive as built" }).isDisabled());
+  await spec.getByLabel("write the panel").click();
+  await page.waitForFunction(() => !document.querySelector('[aria-label="Tasks of Sheets as a grid"] input:not(:checked)'));
+  await spec.getByRole("button", { name: "Archive as built" }).click();
+  const ended = page.getByRole("region", { name: "Done", exact: true });
+  await ended.getByText("Archived: built").waitFor();
+  const other = cardOf("Sheets as pages").first();
+  await other.getByLabel("What replaces Sheets as pages").selectOption({ label: "Sheets as a grid" });
+  await other.getByRole("button", { name: "Archive as superseded" }).click();
+  await ended.getByText("Archived: superseded by Sheets as a grid").waitFor();
+  check("OMS-I4 spec changes are archived as built and as superseded, and an archived one can only be read", (await ended.getByRole("button", { name: /Archive as|Add task|Add decision|Edit the proposal/ }).count()) === 0 && (await page.evaluate(() => window.__xss_spec)) === undefined);
+  }
+
   // CSH-23: publish from the workspace. Missing program, form, blocked review, clean review, package, listing.
   const pubCalls = async (cmd) => (await page.evaluate(() => window.__calls)).filter((c) => c.cmd === cmd);
   await page.getByRole("button", { name: "Community hub", exact: true }).click();
@@ -2692,6 +2870,7 @@ try {
   errors.push(...nodeErrs.filter((e) => !/WebSocket|127\.0\.0\.1:\d+|remote|reconnect|connection|ERR_CONNECTION_REFUSED/i.test(e)));
   if (nodeErrs.length) console.log("expected Node host connection reports:", nodeErrs.length, nodeErrs[0]?.slice(0, 160));
 } catch (e) {
+  if (process.env.SHOT_DIR) await page.screenshot({ path: join(process.env.SHOT_DIR, "failed.png") }).catch(() => undefined);
   check("flow completed", false, String(e).split("\n").slice(0, 6).join(" | "));
 }
 

@@ -38,6 +38,9 @@ getrandom = "0.2.17"
 # downloaded). Vetted primitives only (CWE-327); same envelope as NEXUS settings_pack.rs.
 ring = "0.17.14"
 cap-std = "4.0.3"
+# OMS-I1: the `.nxs` sheet reader of NEXUS Engine, an unchanged copy in this folder (nexus-sheet/Cargo.toml). It brings the
+# num-* crates for exact fractions (rust-num, MIT OR Apache-2.0), pinned to the engine's versions.
+nexus-sheet = { path = "nexus-sheet" }
 # Phase I6a: read .vsix extension packages (zip). Only the pure-Rust deflate reader (flate2 with miniz_oxide);
 # no AES, bzip2, lzma or zstd code. SECURITY: archive entries are checked before anything is written (extensions.rs).
 zip = { version = "9.8.1", default-features = false, features = ["deflate-flate2"] }

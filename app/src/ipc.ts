@@ -296,7 +296,10 @@ export type AgentEvent =
   | { kind: "run"; id: string; result: RunResult };
 export interface TurnEnd { steps: number; tool_calls: number; pending: number; finish_reason: string | null; out_of_steps?: boolean; licences?: LicenceReceipt[]; served_engines?: string[] }
 /** A file the assistant wants to change, waiting for review. */
-export interface ChangeView { rel: string; created: boolean; added: number; removed: number }
+/** OMS-I3: one problem that a file checker found. `line` and `column` count from 1 (0: no place), columns in UTF-8 bytes. */
+export interface FileProblem { line: number; column: number; message: string; help: string | null }
+/** `problems`: what the file's checker says about the proposed text; null when no checker covers the file. */
+export interface ChangeView { rel: string; created: boolean; added: number; removed: number; problems: FileProblem[] | null }
 export interface ChangeText { rel: string; before: string; after: string; created: boolean }
 
 /**
@@ -783,13 +786,20 @@ export const nodeHostElectron = (enabled: boolean) => call<null>("node_host_elec
 
 // ---- HX-3/HX-4/HX-6: Agent workspace board and extension detail (src-tauri/src/ade.rs, docs/features/ade-board.md)
 
-export type AdeKind = "goal" | "plan" | "todo" | "note";
+export type AdeKind = "goal" | "plan" | "todo" | "note" | "spec";
 export type AdeState = "queued" | "focus" | "review" | "done";
+/** OMS-I4: the record of a spec-change card. `outcome` is empty while the card is open. */
+export interface AdeSpec {
+  proposal: string; delta: string; tasks: { text: string; done: boolean }[];
+  decisions: { n: number; text: string; by: AdeAuthor; at: number }[];
+  outcome: "" | "built" | "superseded"; superseded_by: string | null;
+}
 /** Who wrote a record. "imported": it came in a file, and that file does not say more. "" on checks made before ade/v2. */
 export type AdeAuthor = "person" | "model" | "imported" | "";
 /** FQK-42 (ade/v2): `origin` names the file a record came from; `held` keeps NEXUS's fields this board does not show. */
 export interface AdeExchange { origin?: string; held?: { [field: string]: unknown } }
-export interface AdeItem extends AdeExchange { id: string; kind: AdeKind; state: AdeState; title: string; body: string; checks: string[]; by: AdeAuthor; at: number }
+/** `files` (OMS-I3): structured files that must have no problems before the item can be done. */
+export interface AdeItem extends AdeExchange { id: string; kind: AdeKind; state: AdeState; title: string; body: string; checks: string[]; files?: string[]; spec?: AdeSpec; by: AdeAuthor; at: number }
 export interface AdeCheck extends AdeExchange { id: string; title: string; argv: string[]; workdir: string; approved: string; last: "" | "pass" | "fail"; last_digest: string }
 export interface AdeNote extends AdeExchange { id: string; title: string; body: string; by: AdeAuthor; at: number }
 export interface AdeBoard { schema: string; rev: number; instructions: string; items: AdeItem[]; checks: AdeCheck[]; notes: AdeNote[]; activity: { at: number; by: string; what: string }[]; credits?: AdeCredit[]; develop_project?: string }
@@ -845,6 +855,32 @@ export const setAdeEnabled = (on: boolean) => {
 };
 /** I8e: the board in NEXUS Develop's record shape for a Develop project id (`pj_` + 16 hex). Approvals never travel. */
 export const adeExportDevelop = (projectId: string) => call<unknown>("ade_export_develop", { projectId });
+
+// ---- OMS-I1 to I3: sheets, page previews and file checkers (src-tauri/src/sheets.rs, docs/features/sheets-and-checkers.md)
+// Every text in these answers comes from files: show it as text only (CWE-79).
+export interface SheetCell { text: string | null; kind: "input" | "calc" | "formula"; value: string | null; reads: string[] }
+export interface SheetColumn { name: string; type: string | null; unit: string | null; formula: string | null; line: number | null; reads: string[] }
+export interface SheetView { name: string; columns: SheetColumn[]; rows: { line: number; cells: SheetCell[] }[] }
+export interface SheetBook {
+  format: string;
+  consts: { name: string; line: number; formula: string; value: string | null; reads: string[] }[];
+  sheets: SheetView[];
+  diagnostics: { line: number; col: number; message: string; help: string | null }[];
+}
+export type SheetEdit =
+  | { op: "setCell"; sheet: string; row: number; column: string; text: string }
+  | { op: "addRow" | "removeRow"; sheet: string; row: number };
+export interface PagePreview { text: string | null; problems: (FileProblem & { file: string })[] }
+/** The sheets of a text, calculated. Nothing is read from or written to disk. */
+export const sheetBook = (text: string) => call<SheetBook>("sheet_book", { text });
+/** The text with one grid edit. */
+export const sheetEdit = (text: string, edit: SheetEdit) => call<string>("sheet_edit", { text, edit });
+/** A Markdown page with its `{{ }}` places filled; `open` holds texts of open sheets by path. */
+export const pagePreview = (rel: string, text: string, open: Record<string, string>) => call<PagePreview>("page_preview", { rel, text, open });
+/** What the file's checker says; null when no checker covers it. */
+export const fileCheck = (rel: string, text: string) => call<FileProblem[] | null>("file_check", { rel, text });
+/** Problems of saved files, by path. */
+export const filesCheck = (rels: string[]) => call<Record<string, FileProblem[]>>("files_check", { rels });
 
 // ---- FQK-6/8/42: hand-off folders (src-tauri/src/exchange.rs, docs/features/project-handoff.md). All imported text is
 // untrusted: render it as text only (CWE-79). Only call these from the person's click.

@@ -750,3 +750,101 @@ fn folders_that_hold_keys_are_known_by_name() {
         assert!(!names_a_key_store(good), "{good}");
     }
 }
+
+/// A board with an open spec card (check and file linked), a note and an archived card, as the actions make it.
+fn board_with_cards() -> (Board, String, String) {
+    let mut b = Board::default();
+    let mut act = |who, a: &str, p: Value| apply(&mut b, who, a, &p, 3).unwrap();
+    let id = |v: Value, k: &str| v[k]["id"].as_str().unwrap().to_string();
+    let card = json!({"kind": "spec", "title": "Sheets", "body": "own text"});
+    let (i, old) =
+        (id(act(Actor::Model, "itemAdd", card.clone()), "item"), id(act(Actor::Model, "itemAdd", card), "item"));
+    act(Actor::Model, "specSet", json!({"id": i, "proposal": "Show a grid.", "delta": "+ no formula edits"}));
+    act(Actor::Model, "specTaskAdd", json!({"id": i, "text": "write the panel"}));
+    act(Actor::Person, "specDecide", json!({"id": i, "text": "No new Markdown library"}));
+    let c = id(act(Actor::Person, "checkAdd", json!({"title": "t", "argv": ["cargo", "test"]})), "check");
+    act(Actor::Person, "itemLinkCheck", json!({"id": i, "check": c}));
+    act(Actor::Person, "itemLinkFile", json!({"id": i, "path": "docs/r.nxs"}));
+    act(Actor::Person, "noteAdd", json!({"title": "idea"}));
+    act(Actor::Person, "specArchive", json!({"id": old, "outcome": "superseded", "by": i}));
+    act(Actor::Person, "checkApprove", json!({"id": c}));
+    (b, i, old)
+}
+
+/// OMS-I3/I4: cards and linked files reach another board through both versions of the document; approvals don't, and a
+/// decision of the person over there is not called the person's here.
+#[test]
+fn spec_cards_and_files_travel() {
+    let (b, i, _) = board_with_cards();
+    let v2 = out(&b);
+    assert_eq!(v2["items"][0]["kind"], "plan");
+    assert!(v2["items"][0]["detail"].as_str().unwrap().contains("1. No new Markdown library (person)"));
+    for doc in [&v2, &ade::export_develop(&b, PJ, &[]).unwrap()] {
+        let mut doc = doc.clone();
+        doc["projectId"] = json!(PJ);
+        let mut back = Board::default();
+        assert_eq!(get(&mut back, &doc).unwrap().added.len(), 4);
+        for (x, y) in b.items.iter().zip(&back.items) {
+            assert_eq!((&x.id, &x.kind, &x.state, &x.body), (&y.id, &y.kind, &y.state, &y.body));
+            assert_eq!((&x.files, &x.checks), (&y.files, &y.checks));
+            let mut was = x.spec.clone().unwrap();
+            was.decisions.iter_mut().for_each(|d| d.by = "imported".into());
+            assert_eq!(Some(was), y.spec);
+        }
+        assert!(back.checks[0].approved.is_empty());
+        // The other board's answer, unchanged, changes nothing at home: same card, same author of the decision.
+        let mut home = b.clone();
+        let r = get(&mut home, &out(&back)).unwrap();
+        assert_eq!((r.added.len(), r.conflicts.len(), r.same), (0, 0, 4), "{:?}", r.conflicts);
+        assert_eq!(home.items[0].spec, b.items[0].spec);
+        // One task done over there: a difference for the person to pick, and the author still stays.
+        apply(&mut back, Actor::Model, "specTaskSet", &json!({"id": i, "n": 1, "done": true}), 5).unwrap();
+        let doc = out(&back);
+        assert_eq!(get(&mut home, &doc).unwrap().conflicts.len(), 1);
+        import(&mut home, &doc, "x", &take(&[&json!(format!("it_{i}"))]), &[], NOW).unwrap();
+        let spec = home.items[0].spec.as_ref().unwrap();
+        assert!(spec.tasks[0].done && spec.decisions[0].by == "person");
+    }
+}
+
+/// An archived card is a record: also a file that the person takes does not change it. A bad card or path refuses all.
+#[test]
+fn an_import_does_not_change_an_archived_card() {
+    let (b, _, old) = board_with_cards();
+    let id = json!(format!("it_{old}"));
+    let mut doc = out(&b);
+    doc["items"][1]["spec"]["record"]["outcome"] = json!("");
+    doc["items"][1]["spec"]["record"]["superseded_by"] = Value::Null;
+    doc["items"][1]["title"] = json!("rewritten");
+    let mut home = b.clone();
+    let r = import(&mut home, &doc, "x", &take(&[&id]), &[], NOW).unwrap();
+    assert_eq!((r.took_theirs, r.kept_mine, &home.items[1]), (0, 1, &b.items[1]));
+    let was = home.clone();
+    for (at, bad) in [
+        ("files", json!(["../x.nxs"])),
+        ("files", json!([".ssh/r.json"])),
+        ("spec", json!({"schema": "ade-spec/v1", "body": "", "record": {"x": 1}})),
+        ("spec", json!({"schema": "ade-spec/v1", "body": "a\u{202e}b", "record": doc["items"][0]["spec"]["record"]})),
+    ] {
+        let mut v = out(&b);
+        v["items"][0]["id"] = json!("it_00000000000000aa");
+        v["items"][0][at] = bad;
+        assert!(get(&mut home, &v).is_err(), "{at}");
+    }
+    assert_eq!(home, was);
+}
+
+/// A card larger than what other programs accept as unknown data goes as text, and coming back it loses nothing.
+#[test]
+fn a_very_large_card_goes_as_text_only() {
+    let (mut b, i, _) = board_with_cards();
+    for n in 0..60 {
+        let text = format!("{n} {}", "word ".repeat(390));
+        apply(&mut b, Actor::Model, "specDecide", &json!({"id": i, "text": text}), 4).unwrap();
+    }
+    let doc = out(&b);
+    assert!(doc["items"][0]["spec"].is_null() && doc["items"][0]["files"][0] == "docs/r.nxs");
+    let mut home = b.clone();
+    assert_eq!(get(&mut home, &doc).unwrap().conflicts, vec![]);
+    assert_eq!(home.items, b.items);
+}

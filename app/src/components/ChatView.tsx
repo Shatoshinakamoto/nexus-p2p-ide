@@ -25,11 +25,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Eye, FileDiff, FlaskConical, GitFork, History, Plus, Search, Send, Square, Trash2, Undo2, Wrench, X } from "lucide-react";
 import {
-  agentDecide, agentSend, changeAccept, changeGet, changeReject, changeUndo, changeUndoNext, changesList, chatDelete, chatLoad, chatSave, chatSend, chatsList,
+  adeAct, agentDecide, agentSend, changeAccept, changeGet, changeReject, changeUndo, changeUndoNext, changesList, chatDelete, chatLoad, chatSave, chatSend, chatsList,
   chatsSearch, chatStop, gatewayCheck, routingGet,
   type ChangeText, type ChangeView, type Chat, type ChatHit, type ChatMessage, type ChatSummary, type GatewayView, type Msg, type RiskNote, adeApplyReply, adeEnabled, chatContextWindow, chatFit, estimateTokens, folderExplain, licenceText, servedText, type ModelFit, CHAT_DRAFT_EVENT, chatRewindUndo, chatTurnCheckpoint, type Forked, type Rewound, gatewayUsable } from "../ipc.ts";
 import { ForkPanel, RewindPanel } from "./RewindFork.tsx";
 import { ContextRing } from "./ContextRing.tsx";
+import { ProblemList } from "./ProblemList.tsx";
 import { BudgetBar } from "./BudgetBar.tsx";
 import { ModelScores, useBenchModels } from "./ModelScores.tsx";
 import { optionText } from "../lib/benchScores.ts";
@@ -207,6 +208,11 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
     try {
       await changeAccept(rel, parts);
       onFileWritten(rel);
+      // OMS-I3: with the board on, a checked file joins the one item in focus. The save stands if that is refused
+      // (a full item); the reason is shown.
+      if (adeEnabled() && changes.some((c) => c.rel === rel && c.problems !== null)) {
+        await adeAct("fileWritten", { path: rel }).then(() => window.dispatchEvent(new Event("ide-ade-changed")), (e: Error) => onNotice(`Agent workspace: ${e.message}`));
+      }
       onReview(null);
       onNotice(parts ? `Saved ${parts.length} chosen parts to ${rel}` : `Saved the change to ${rel}`);
     } catch (e) {
@@ -566,13 +572,14 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
           {busy ? <p className="text-xs text-ide-dim">You can review these when the answer has ended, or press Stop.</p> : null}
           <ul aria-label="Pending changes" className="flex flex-col">
             {changes.map((c) => (
-              <li key={c.rel} className="flex items-center gap-1 text-xs">
+              <li key={c.rel} className="flex flex-wrap items-center gap-1 text-xs">
                 <span className="min-w-0 flex-1 truncate text-ide-bright" title={c.rel}>{c.rel}</span>
                 <span className="text-[#89d185]">{c.created ? "new" : `+${c.added}`}</span>
                 {c.created ? null : <span className="text-[#f48771]">-{c.removed}</span>}
                 <button type="button" disabled={busy} aria-label={`Review ${c.rel}`} title="Review the diff" onClick={() => void review(c.rel)} className="rounded p-1 hover:bg-ide-hover disabled:opacity-40"><Eye size={13} aria-hidden /></button>
                 <button type="button" disabled={busy} aria-label={`Accept ${c.rel}`} title="Accept and save" onClick={() => void accept(c.rel)} className="rounded p-1 text-[#89d185] hover:bg-ide-hover disabled:opacity-40"><Check size={13} aria-hidden /></button>
                 <button type="button" disabled={busy} aria-label={`Reject ${c.rel}`} title="Reject" onClick={() => void reject(c.rel)} className="rounded p-1 text-[#f48771] hover:bg-ide-hover disabled:opacity-40"><X size={13} aria-hidden /></button>
+                {c.problems?.length ? <ProblemList name={c.rel} problems={c.problems} /> : null}
               </li>
             ))}
           </ul>

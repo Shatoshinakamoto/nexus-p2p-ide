@@ -12,6 +12,21 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 - **Accepted risk:** a hard link inside a dependency folder to a secret outside the open folder is not recognised. Deeper in a dependency folder, files with names such as `*.pem` can be read by a run in the local sandbox, because packages need them. On a Mac, quitting with Cmd+Q was not tried and may close without the question about unsaved text
 - **Verification:** a test for each fault that a test can show. Run: [2026-12-26_151351Z_ide-app_5cf025a](../HistoryTest/runs/2026-12-26_151351Z_ide-app_5cf025a/RUN.md): 640 tests of the core, 7 of the shell, 32 of the webview, 327 checks in the window, 71 of the extension, 0 failed; [2026-12-26_151814Z_vscode-extension_5cf025a](../HistoryTest/runs/2026-12-26_151814Z_vscode-extension_5cf025a/RUN.md) after the change of the packer
 
+## 2026-12-26 — Sheets, page previews and file checkers read untrusted files
+- **Type:** hardening (controls of a new feature)
+- **CVE / CWE / advisory:** none; CWE-79, CWE-94, CWE-116, CWE-22, CWE-200, CWE-400, CWE-362, CWE-345
+- **Severity:** not scored; no fault in earlier versions
+- **Affected:** `core/nexus-sheet/` (copy of nexus-engine's reader), `core/src/{sheets,checkers,ade,ade_spec,agent}.rs`,
+  `app/src-tauri/src/{sheets,ade}.rs`, `app/src/nxs/`, `app/src/components/{FileSide,ProblemList,SpecCard}.tsx`
+- **What changed:** the window shows calculated sheets and pages made from project files, and board cards depend on what a checker says
+- **Why it is secure now:** formulas are data, never code. The grid refuses text that would be a formula. The page preview makes no HTML
+  and follows no link. Sheets are read only below the page's folder, without private names. The core checks the saved file itself before a
+  card is done (NIST SA-11); only the person takes a file off a card, archives a spec card or imports. The copied reader is
+  pinned by SHA-256 (NIST SI-7, SR-4)
+- **Dependencies:** num-bigint 0.4.8, num-rational 0.4.2, num-traits 0.2.19, num-integer 0.1.47 are new. `cargo audit` 0.23.0 on 2026-12-26: no
+  vulnerability in either lock file; the shell keeps the six warnings about other packages (chrono, glib, proc-macro-error, zbus_names, zvariant, zvariant_derive) that it had before
+- **Verification:** `HistoryTest/runs/2026-12-26_151429Z_ide-app_5e1be66`
+
 ## 2026-12-26 — Secrets are refused where text is saved, masked where it leaves, and files from another program change nothing by themselves (FQK-6, 8, 13, 41, 42)
 - **Type:** hardening (with new features that read files from outside)
 - **CVE / CWE / advisory:** none. CWE-312, CWE-532, CWE-200, CWE-201 (secrets and personal data in stored and sent text); CWE-22, CWE-59, CWE-367, CWE-345, CWE-400, CWE-770, CWE-20 (hand-off folders); CWE-362 (two windows, one board); CWE-407 (scan time); CWE-88, CWE-306 (command line, second start)
