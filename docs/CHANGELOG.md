@@ -92,6 +92,24 @@ Before that, on this change alone:
   then it passed, [2026-12-26_135458Z_shell_9e979ad](../HistoryTest/runs/2026-12-26_135458Z_shell_9e979ad/RUN.md)
 - Window: [2026-12-26_135524Z_ui_9e979ad](../HistoryTest/runs/2026-12-26_135524Z_ui_9e979ad/RUN.md); supply chain: [2026-12-26_140417Z_security-scan_36eab10](../HistoryTest/runs/2026-12-26_140417Z_security-scan_36eab10/RUN.md)
 
+## 2026-12-26 - Releases get their files, and test records cannot store a key-like value
+
+### Added
+- The test recorder asks `gitleaks`, when it is installed, before it stores a run, and refuses a run with a finding
+  ([history-test](commands/history-test.md)).
+- [Manual of the release workflow](configuration/release-workflow.md). One PC run of 2026-12-22 is archived.
+
+### Changed
+- `release.yml`: one source archive of the core with licence texts, lock file and tests, in place of four equal ones that were
+  named after systems. Only the job that attaches files may write; actions are pinned to commits.
+- `regenerate-roadmap-once.yml` starts by hand only, with pinned actions.
+- `minimatch` 11.0.13 in the packager of the VS Code companion ([SECURITY-LOG.md](SECURITY-LOG.md)).
+
+### Fixed
+- A release waited for macOS machines that never started, so `v0.1.0-alpha.3` to `alpha.5` got no files. macOS no longer holds
+  a release back.
+- The test recorder blanks key-like values, and one very long line can no longer keep it busy for hours.
+
 ## 2026-12-26 - Browser check of the public site is gentle with the host
 
 ### Changed

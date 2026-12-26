@@ -1,65 +1,114 @@
-name: Release (Multi-OS Unsigned Alpha + Optional SignPath)
+# .github/workflows/release.yml -- runs when a version tag (v*) is pushed: proves that the Rust core builds from the
+# tagged source, then attaches the source archive of the core, its checksums and (with a signing seed) a signed
+# provenance record and an SBOM to the GitHub release of that tag.
+# It does NOT build the installers of the app: those come from scripts/release_app.py of the network repository
+# (docs/features/installers.md). Manual: docs/configuration/release-workflow.md.
+# Inputs: the tag, the lock file, one optional secret. Output: files of the release.
+# SECURITY: read-only token for every job, only attach-release may write (least privilege, NIST AC-6); actions are
+# pinned to full commit SHAs, so a moved tag cannot change what runs (CWE-829, NIST SP 800-161); --locked builds take
+# every crate from core/Cargo.lock; nothing is restored from a cache.
+name: Release (source of the core, checksums, provenance)
 
 on:
   push:
     tags: ["v*"]
+  # By hand: builds only. The attach job runs for tags alone.
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  build-multi-os:
-    name: Build IDE Core (${{ matrix.label }})
+  # The release waits for these two systems.
+  build:
+    name: Build IDE core (${{ matrix.label }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             label: linux-x86_64
             target: x86_64-unknown-linux-gnu
           - os: windows-latest
             label: windows-x86_64
             target: x86_64-pc-windows-msvc
-          - os: macos-latest
-            label: macos-aarch64
-            target: aarch64-apple-darwin
-          - os: macos-latest
-            label: macos-x86_64
-            target: x86_64-apple-darwin
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (same pin as ci.yml)
+        with:
+          persist-credentials: false # SECURITY: build scripts of crates cannot read the token (CWE-522)
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable, 2026-12-20
         with:
           targets: ${{ matrix.target }}
-      - name: Build p2p-ide-core release library
-        run: cargo build --manifest-path core/Cargo.toml --release --target ${{ matrix.target }}
-      - name: Archive unsigned alpha artifact
-        shell: bash
-        run: |
-          mkdir -p dist
-          tar -czf "dist/nexus-p2p-ide-core-${{ matrix.label }}.tar.gz" core/Cargo.toml core/src
-      - uses: actions/upload-artifact@v4
+      - name: Build the core library and the attestation tool
+        run: cargo build --manifest-path core/Cargo.toml --release --locked --target ${{ matrix.target }}
+
+  # macOS is reported but does not hold a release back: on 2026-12-17 GitHub gave these jobs no runner, they were
+  # cancelled after 15 minutes, and the releases alpha.3 to alpha.5 got no files at all because of it.
+  build-macos:
+    name: Build IDE core (${{ matrix.target }}, does not block)
+    runs-on: macos-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [aarch64-apple-darwin, x86_64-apple-darwin]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          name: nexus-p2p-ide-${{ matrix.label }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable, 2026-12-20
+        with:
+          targets: ${{ matrix.target }}
+      - name: Build the core library and the attestation tool
+        run: cargo build --manifest-path core/Cargo.toml --release --locked --target ${{ matrix.target }}
+
+  # One archive for all systems: it holds source, so a copy per system with a system's name would promise a program.
+  source:
+    name: Pack the source of the core
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pack committed files only, with the licence texts and the lock file
+        # app/src-tauri/profile/profile.json is there because a test of the core reads it.
+        run: |
+          set -euo pipefail
+          mkdir dist
+          # SECURITY: git archive takes tracked files of this commit and nothing a step left in the folder (CWE-200).
+          # gzip -n leaves the time out, so the same commit gives the same bytes (SLSA, reproducible).
+          git archive --format=tar --prefix=nexus-p2p-ide-core/ HEAD \
+            LICENSE NOTICE core app/src-tauri/profile/profile.json | gzip -n > dist/nexus-p2p-ide-core-source.tar.gz
+          # Fails when the licence text or the lock file is missing.
+          tar -tzf dist/nexus-p2p-ide-core-source.tar.gz nexus-p2p-ide-core/LICENSE nexus-p2p-ide-core/core/Cargo.lock
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nexus-p2p-ide-source
           path: dist/*
+          if-no-files-found: error
 
   attach-release:
-    name: Attach Multi-OS Unsigned Alpha Assets to Release
-    needs: build-multi-os
+    name: Attach the files to the release
+    needs: [build, source]
     if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write # SECURITY: the only job that may change a release
     steps:
-      # Check out the repo so we can build the tested `nexus-sbom` attestation tool below.
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: actions/download-artifact@v4
+      # The source is needed for the tested `nexus-sbom` attestation tool below.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          pattern: nexus-p2p-ide-*
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable, 2026-12-20
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nexus-p2p-ide-source
           path: release-assets
-          merge-multiple: true
-      - name: Upload SHA256SUMS & archives to GitHub Release
+      - name: Upload SHA256SUMS & the source archive to the GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -73,7 +122,7 @@ jobs:
       # Build the SBOM/provenance tool from source in this same checkout, so the attestation is
       # produced by code that just passed the `core` CI gate (no pre-built, unverified binary).
       - name: Build nexus-sbom attestation tool
-        run: cargo build --manifest-path core/Cargo.toml --release --bin nexus-sbom
+        run: cargo build --manifest-path core/Cargo.toml --release --locked --bin nexus-sbom
       - name: Attest release assets (signed SLSA provenance + CycloneDX SBOM)
         env:
           # SECURITY: the 32-byte Ed25519 signing seed (base64) is injected from a repository secret,
@@ -121,15 +170,13 @@ jobs:
             --clobber --repo "${GITHUB_REPOSITORY}"
 
   signpath-optional:
-    name: Optional SignPath Foundation Code Signing
-    needs: build-multi-os
+    name: SignPath placeholder (signs nothing)
+    needs: build
     if: ${{ vars.SIGNPATH_ENABLED == 'true' }}
-    runs-on: windows-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     environment: signpath
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: nexus-p2p-ide-windows-x86_64
-          path: dist
-      - name: SignPath submission placeholder (enabled when SIGNPATH_ENABLED=true)
-        run: Write-Output "Ready for signpath/github-action-submit-signing-request@v1 with SIGNPATH_API_TOKEN"
+      # The owner parked SignPath on 2026-11-28. Nothing is signed or uploaded here.
+      - name: Say what is missing
+        run: echo "::notice::No signing step exists yet. It would submit the installers, which this workflow does not build."

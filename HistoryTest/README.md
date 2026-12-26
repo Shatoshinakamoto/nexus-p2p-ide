@@ -160,6 +160,7 @@ This repository started on 2026-11-17; every run since then is here.
 | 2026-12-26 15:01:20 | shell | `1bdfcfe` | pass | [One window per start on the final code: 20 second starts and 20 kills of the real program (FQK-41)](runs/2026-12-26_150120Z_shell_1bdfcfe/RUN.md) |
 | 2026-12-26 14:59:24 | shell | `1bdfcfe` | pass | [Desktop shell after the second review: format, lint, unit tests](runs/2026-12-26_145924Z_shell_1bdfcfe/RUN.md) |
 | 2026-12-26 14:57:24 | core | `1bdfcfe` | pass | [IDE core after the second review: format, lint, all tests (FQK-6/8/13/42)](runs/2026-12-26_145724Z_core_1bdfcfe/RUN.md) |
+| 2026-12-26 14:41:52 | release-tools | `01a0366` | pass | [Release steps, test recorder and VS Code companion](runs/2026-12-26_144152Z_release-tools_01a0366/RUN.md) |
 | 2026-12-26 14:26:40 | site | `b11f188` | pass | [Public site after the changes of 26 December: tools, pages, step pictures and a browser check of every page](runs/2026-12-26_142640Z_site_b11f188/RUN.md) |
 | 2026-12-26 14:25:24 | core | `957f38e` | pass | [IDE core, final code: format, lint, all tests (FQK-6/8/13/41/42)](runs/2026-12-26_142524Z_core_957f38e/RUN.md) |
 | 2026-12-26 14:24:37 | ide-app | `b11f188` | pass | [Webview and supply chain jobs after the label change and the new pictures](runs/2026-12-26_142437Z_ide-app_b11f188/RUN.md) |
@@ -191,6 +192,7 @@ This repository started on 2026-11-17; every run since then is here.
 | 2026-12-22 18:14:26 | core | `f0afe60` | pass | [IDE core: format, lint, all tests with minimum benchmark scores (NBS-51)](runs/2026-12-22_181426Z_core_f0afe60/RUN.md) |
 | 2026-12-22 17:51:41 | site | `1ba38af` | pass | [Documentation site: page, link, flow and diagram checks after the guides were rewritten](runs/2026-12-22_175141Z_site_1ba38af/RUN.md) |
 | 2026-12-22 17:40:35 | docs-shots | `562eb95` | pass | [IDE documentation screenshots (10) from the built webview with the ui-smoke fake bridge](runs/2026-12-22_174035Z_docs-shots_562eb95/RUN.md) |
+| 2026-12-22 16:26:22 | ide-memory | `785480e` | pass | [repo_memory test on Windows, recheck](runs/2026-12-22_162622Z_ide-memory_785480e/RUN.md) |
 | 2026-12-22 14:58:28 | site | `17f6b35` | pass | [Documentation site: checks after rewording nine visuals](runs/2026-12-22_145828Z_site_17f6b35/RUN.md) |
 | 2026-12-22 14:57:35 | docs | `1df044c` | pass | [Docs checks after refreshing the FocusQueue and Kairos-IDE plan (FQK-43)](runs/2026-12-22_145735Z_docs_1df044c/RUN.md) |
 | 2026-12-22 14:56:26 | site | `bc397e9` | pass | [Documentation site: every visual checked against the code, strict mode](runs/2026-12-22_145626Z_site_bc397e9/RUN.md) |
