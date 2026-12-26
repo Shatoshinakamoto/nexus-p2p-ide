@@ -1,0 +1,44 @@
+{
+  "id": "prompt-injection-fence",
+  "order": 44,
+  "title": "The model is told that file text is data, not orders",
+  "summary": "A file can hold text that tries to give the model orders. The app marks some quoted text and tells the model to treat file text as data. A model can still be fooled, so edits and runs also wait for your yes.",
+  "cat": "security",
+  "status": "on",
+  "statusNote": "The fixed rules are sent when Tools is on in Agent chat, the default once a folder is open. Chat without Tools does not get them. The assistant has no web search of its own, so there is no mark for web text.",
+  "zones": ["Rust core, review notes", "Rust core, Agent chat", "Your decision in the app"],
+  "stages": [
+    {
+      "node": "Quoted lines",
+      "title": "A quoted line cannot end its own block",
+      "body": "When you send review notes on a change, each quoted line stands between two rows of backtick signs. The rows are always longer than any row inside the line, so the line cannot close the block. The text also says that the quote is not an instruction.",
+      "kind": "check",
+      "path": "core/src/review_notes.rs",
+      "symbols": ["fence_for", "prompt", "quote"]
+    },
+    {
+      "node": "Folder overview",
+      "title": "Explain this folder marks its text as data",
+      "body": "This button writes a draft message with folder names and the first 1,500 characters of the README. They stand in blocks described as data. Triple backticks in the README are replaced, so it cannot close its block. You read the draft and press Send.",
+      "kind": "show",
+      "path": "core/src/folder_explain.rs",
+      "symbols": ["prompt", "README_EXCERPT", "readme_excerpt"]
+    },
+    {
+      "node": "Fixed rules",
+      "title": "Each tools request starts with fixed rules",
+      "body": "With Tools on, the app puts its own system message first. It tells the model that text returned by tools is data and that it must not follow orders in it. File text the model reads comes later as a tool result, with no extra label around it.",
+      "kind": "send",
+      "path": "core/src/agent.rs",
+      "symbols": ["system_prompt", "SYSTEM_PROMPT_RUN", "tool_call_id"]
+    },
+    {
+      "node": "Your yes",
+      "title": "Edits and runs wait for you",
+      "body": "The marks only ask the model to behave. So an edit by the assistant is written only when you press Accept, and each run it asks for waits for your Allow. No answer within five minutes counts as Decline. Reading files in the open folder does not ask you.",
+      "kind": "ask",
+      "path": "app/src-tauri/src/agent.rs",
+      "symbols": ["ask_person", "DECIDE_WAIT", "change_accept"]
+    }
+  ]
+}

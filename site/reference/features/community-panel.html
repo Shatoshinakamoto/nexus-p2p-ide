@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Community panel (CSH-23) · NEXUS P2P IDE</title>
+<meta name="description" content="Status: Done (2026-12-22). Browse, search, item view, workspace install, and publishing from the workspace with a redaction review. Not yet looked at in the desktop window on a P…">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Community panel (CSH-23)">
+<meta property="og:description" content="Status: Done (2026-12-22). Browse, search, item view, workspace install, and publishing from the workspace with a redaction review. Not yet looked at in the desktop window on a P…">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/ide-extra.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../../reference/index.html">All documents</a>
+<details class="side-group"><summary>Project <span class="count">8</span></summary><ul><li><a href="../../reference/readme.html">P2P-AI IDE</a></li><li><a href="../../reference/credits.html">Credits and inspirations</a></li><li><a href="../../reference/document-index.html">P2P-AI IDE documentation</a></li><li><a href="../../reference/user-guide.html">P2P-AI IDE user guide: a screenshot tour</a></li><li><a href="../../reference/roadmap-checklist.html">P2P-AI IDE roadmap and checklist</a></li><li><a href="../../reference/changelog.html">Changelog</a></li><li><a href="../../reference/security-log.html">Security log</a></li><li><a href="../../reference/test-history-rules.html">HistoryTest: the record of every test run</a></li></ul></details>
+<details class="side-group" open><summary>Features <span class="count">63</span></summary><ul><li><a href="../../reference/features/a2a-dispatch.html">A2A dispatch from the Agent workspace (plan A2A-3)</a></li><li><a href="../../reference/features/account-sign-in.html">Sign in with a P2P-AI account (universal accounts, phase A3)</a></li><li><a href="../../reference/features/activity-audit-chain.html">Activity audit hash chain (core::audit_chain)</a></li><li><a href="../../reference/features/ade-board.html">ADE board and extension detail (hybrid IDE + ADE, batch 1)</a></li><li><a href="../../reference/features/agent-commits.html">Agent commits: commit an agent's checkpoint in your own repository</a></li><li><a href="../../reference/features/agent-loop-contract.html">Agent-loop contract shared with p2pai chat and the NEXUS CLI (roadmap I8f)</a></li><li><a href="../../reference/features/agent-path-locks.html">Agent path locks (SHP-1)</a></li><li><a href="../../reference/features/agent-tools.html">Chat tools on the open folder, with diff review (phase I3)</a></li><li><a href="../../reference/features/agent-worktrees.html">Agent worktrees (SHP-3)</a></li><li><a href="../../reference/features/benchmark-scores.html">Benchmark scores and minimum scores (NBS-51)</a></li><li><a href="../../reference/features/codex-local-sandbox.html">Codex sandbox on this computer and the macOS Seatbelt sandbox (PRC-F-25: M8 and M12, ADR-039)</a></li><li><a href="../../reference/features/command-risk-badges.html">Per-Command Risk Classification Badges</a></li><li><a href="../../reference/features/community-panel.html" aria-current="page">Community panel (CSH-23)</a></li><li><a href="../../reference/features/container-runner.html">Local container runner: Docker or Podman (phase I5d)</a></li><li><a href="../../reference/features/context-ring.html">Context ring and fit prediction in Chat (HX-13)</a></li><li><a href="../../reference/features/develop-parity-contract.html">Develop parity contract: shared ids with NEXUS Develop (I8e, HX-2)</a></li><li><a href="../../reference/features/distribution-profile.html">Distribution profiles (I9 / owner goal G-12)</a></li><li><a href="../../reference/features/editor-shell.html">Editor shell (phase I1)</a></li><li><a href="../../reference/features/embedding-contract.html">Embedding contract: the IDE inside the NEXUS desktop's IDE/ADE tab (roadmap I8h)</a></li><li><a href="../../reference/features/engine-routing.html">Engine and route choice for P2P-AI gateways (roadmap I8a)</a></li><li><a href="../../reference/features/explain-folder.html">Explain this folder (HX-19)</a></li><li><a href="../../reference/features/extension-lockfile.html">Reproducible Extension Lockfiles</a></li><li><a href="../../reference/features/extensions.html">Extensions from Open VSX (phases I6a and I6b)</a></li><li><a href="../../reference/features/gateways-and-chat.html">Gateways and chat (phase I2a)</a></li><li><a href="../../reference/features/gitignore-file-index.html">Gitignore-Aware Fast File Indexing</a></li><li><a href="../../reference/features/ide-dev-orchestrator.html">IDE Dev-Orchestrator: sidecar, slot board, sandbox setup pages (PRC-F-23, ADR-039 M7)</a></li><li><a href="../../reference/features/ide-routing-pages.html">IDE Routing pages: combos, picker, decision model, dry run (PRC-F-24, ADR-039 M9/M10 IDE side)</a></li><li><a href="../../reference/features/installers.html">Installers and signed releases</a></li><li><a href="../../reference/features/licence-awareness.html">Licence awareness: refusals and model-licence receipts (I8b, HX-9)</a></li><li><a href="../../reference/features/local-sandbox.html">Local sandbox on this computer (phase I5c)</a></li><li><a href="../../reference/features/long-runs.html">Tool lane before a mission and the long-run view (roadmap I8c, I8d)</a></li><li><a href="../../reference/features/mcp-nx-tools.html">MCP tools in NEXUS Proxy (HX-17)</a></li><li><a href="../../reference/features/mission-snapshot-rollback.html">One-click mission snapshot rollback (core::mission_snapshot)</a></li><li><a href="../../reference/features/missions.html">Missions: Autopilot and Auto Improve from the IDE (phase I4)</a></li><li><a href="../../reference/features/nexus-engine.html">NEXUS Engine on this computer</a></li><li><a href="../../reference/features/nexus-node-status.html">NEXUS node status: "What this computer shares" (HX-14, HX-15)</a></li><li><a href="../../reference/features/nexus-shared-workflow-client.html">NEXUS Shared Workflow Client Integration</a></li><li><a href="../../reference/features/node-extensions-design.html">Node extensions (phase I6c): design</a></li><li><a href="../../reference/features/overlap-reports.html">Overlap reports (SHP-4)</a></li><li><a href="../../reference/features/per-hunk-accept-undo.html">Per-hunk edit acceptance &amp; undo-after-accept (core::edit_hunks)</a></li><li><a href="../../reference/features/precommit-secret-scan.html">Pre-Commit Secret &amp; Key Redaction Check</a></li><li><a href="../../reference/features/public-gateways.html">Public gateway list (phase I2b)</a></li><li><a href="../../reference/features/repository-memory.html">Repository memory: notes shared by all worktrees (SHP-5)</a></li><li><a href="../../reference/features/review-notes.html">Review notes into one prompt (SHP-6)</a></li><li><a href="../../reference/features/rewind-and-fork.html">Rewind and fork (SHP-9)</a></li><li><a href="../../reference/features/run-and-test.html">Run and test, and runs the assistant asks for (phase I5b)</a></li><li><a href="../../reference/features/settings-export.html">Move settings: export, import and share codes (HX-16)</a></li><li><a href="../../reference/features/signed-execution-receipts.html">Signed Execution Receipt Archival</a></li><li><a href="../../reference/features/site-pages.html">Pages of the documentation site</a></li><li><a href="../../reference/features/site-roadmap-page.html">Roadmap page of the documentation site</a></li><li><a href="../../reference/features/site-visual-flows.html">Visuals page of the documentation site</a></li><li><a href="../../reference/features/slsa-provenance-sbom.html">SLSA Provenance and SBOM</a></li><li><a href="../../reference/features/source-control.html">Source Control view (phase I5a)</a></li><li><a href="../../reference/features/startup-integrity-check.html">Zero-Trust Startup Integrity Self-Check</a></li><li><a href="../../reference/features/supply-chain-cve-gate.html">Supply-chain &amp; CVE diff gate (core::supply_chain_gate)</a></li><li><a href="../../reference/features/symbol-outline.html">Symbol Outline (lexical)</a></li><li><a href="../../reference/features/tandemforge-engine.html">TandemForge on this computer as a model engine (phase I7)</a></li><li><a href="../../reference/features/task-budgets.html">Task budgets with one root ledger (SHP-14)</a></li><li><a href="../../reference/features/test-rail.html">Test rail (SHP-8)</a></li><li><a href="../../reference/features/transcript-secret-redactor.html">Transcript secret &amp; API-key redactor (core::secret_redactor)</a></li><li><a href="../../reference/features/turn-checkpoints.html">Turn checkpoints (SHP-2)</a></li><li><a href="../../reference/features/vscode-extension.html">P2P-AI extension for VS Code and VSCodium (side track X)</a></li><li><a href="../../reference/features/workspace-lease.html">Per-Workspace Lock &amp; Multi-Window Lease</a></li></ul></details>
+<details class="side-group"><summary>Commands <span class="count">20</span></summary><ul><li><a href="../../reference/commands/app-scripts.html">App scripts (app/package.json)</a></li><li><a href="../../reference/commands/build-node-host.html">scripts/build_node_host.py - build the Node extension host server</a></li><li><a href="../../reference/commands/docs-screenshots.html">Documentation screenshots: app/tests/docs-shots.mjs</a></li><li><a href="../../reference/commands/electron-host-e2e.html">app/tests/electron-host-e2e.sh</a></li><li><a href="../../reference/commands/history-test.html">scripts/history_test.py - record and check test runs in HistoryTest/</a></li><li><a href="../../reference/commands/live-accounts-e2e.html">scripts/live_accounts_e2e.mjs: live check of "Sign in with a P2P-AI account"</a></li><li><a href="../../reference/commands/live-gateway-e2e.html">scripts/live_gateway_e2e.py: live check of missions and runs against a real gateway</a></li><li><a href="../../reference/commands/live-nexus-e2e.html">scripts/live_nexus_e2e.py: live check against real NEXUS Proxy and NEXUS Runtime</a></li><li><a href="../../reference/commands/local-containers.html">cargo run --example local_containers: live check of the container runner, and the engine commands it uses</a></li><li><a href="../../reference/commands/local-toolchains.html">cargo run --example local_toolchains: live check of real toolchains in the local sandbox</a></li><li><a href="../../reference/commands/mend-conflicts.html">scripts/mend_conflicts.py - mend merge conflicts in the project logs</a></li><li><a href="../../reference/commands/nexus-sbom.html">nexus-sbom command</a></li><li><a href="../../reference/commands/npm-audit-gate.html">scripts/npm_audit_gate.py and app/npm-audit-exceptions.json: the npm audit gate</a></li><li><a href="../../reference/commands/settings-share-checks.html">Gateway, runtime and proxy check scripts (HX-16, HX-9, HX-13, HX-17, NBS-51)</a></li><li><a href="../../reference/commands/site-browse.html">site/tools/browse.mjs: open the site in a real browser</a></li><li><a href="../../reference/commands/site-check-ecosystem.html">site/tools/check-ecosystem.mjs: check the links between the NEXUS sites</a></li><li><a href="../../reference/commands/site-check-flows.html">site/tools/check-flows.mjs</a></li><li><a href="../../reference/commands/site-tools.html">Commands of the documentation site</a></li><li><a href="../../reference/commands/universal-roadmap-inventory.html">scripts/universal_roadmap_inventory.py: universal roadmap census</a></li><li><a href="../../reference/commands/vscode-extension.html">vscode-extension/ npm scripts</a></li></ul></details>
+<details class="side-group"><summary>Configuration <span class="count">7</span></summary><ul><li><a href="../../reference/configuration/bench-scores.html">bench-scores.json - benchmark files and minimum scores</a></li><li><a href="../../reference/configuration/community-publish.html">community-publish.json - the program the Publish tab uses</a></li><li><a href="../../reference/configuration/release-signing.html">Release signing configuration</a></li><li><a href="../../reference/configuration/site-live-workflow.html">.github/workflows/site-live.yml: publish the site only when it changed</a></li><li><a href="../../reference/configuration/site-tools-package.html">site/tools/package.json and package-lock.json: packages of the site builder</a></li><li><a href="../../reference/configuration/site-vercel.html">site/vercel.json: how the public site is deployed and which headers it sends</a></li><li><a href="../../reference/configuration/tauri-conf.html">app/src-tauri/tauri.conf.json and capabilities/default.json</a></li></ul></details>
+<details class="side-group"><summary>Files and formats <span class="count">13</span></summary><ul><li><a href="../../reference/files/advisory-db.html">Advisory database (supply-chain CVE gate)</a></li><li><a href="../../reference/files/app-data.html">The IDE's own data files (app data folder)</a></li><li><a href="../../reference/files/app-icons.html">App icons (app/src-tauri/icons/)</a></li><li><a href="../../reference/files/discovery-vectors.html">Shared advert vectors (core/tests/vectors/discovery-vectors.json)</a></li><li><a href="../../reference/files/ide-profile-v1.html">Distribution profile format p2p-ide-profile/v1</a></li><li><a href="../../reference/files/ide-settings-v1.html">IDE settings file p2p-ide-settings/v1</a></li><li><a href="../../reference/files/jschardet-stub.html">app/stubs/jschardet/ — stand-in for an unused LGPL library</a></li><li><a href="../../reference/files/npm-audit-exceptions.html">app/npm-audit-exceptions.json</a></li><li><a href="../../reference/files/site-documents.html">Documents of this repository on the public site</a></li><li><a href="../../reference/files/site-ecosystem.html">site/tools/ecosystem.json: the list of public NEXUS sites</a></li><li><a href="../../reference/files/site-example-files.html">Files behind the examples of the documentation site</a></li><li><a href="../../reference/files/site-visual-flows.html">Flow files of the Visuals page</a></li><li><a href="../../reference/files/third-party-notices.html">app/src-tauri/THIRD-PARTY-NOTICES.txt</a></li></ul></details>
+<details class="side-group"><summary>Plans <span class="count">7</span></summary><ul><li><a href="../../reference/roadmap/hybrid-ide-ade-plan.html">Hybrid IDE + ADE plan (HX ids)</a></li><li><a href="../../reference/roadmap/sheprd-concepts-plan.html">Sheprd concepts for NEXUS, P2P-AI-IDE and TandemForge (SHP ids)</a></li><li><a href="../../reference/roadmap/community-sharing-hub.html">Community sharing hub: IDE side (CSH rows)</a></li><li><a href="../../reference/roadmap/network-benchmark-scoring.html">Network benchmark scoring: IDE side (NBS rows)</a></li><li><a href="../../reference/roadmap/ltx-concepts-plan.html">LTX Desktop and Lightricks concepts for NEXUS, P2P-AI-IDE and TandemForge (LTX ids)</a></li><li><a href="../../reference/roadmap/focusqueue-kairos-concepts-plan.html">FocusQueue and Kairos-IDE concepts for NEXUS, P2P-AI-IDE and TandemForge (FQK ids)</a></li><li><a href="../../reference/roadmap/omasheet-concepts.html">Omasheet concepts: rows for nexus-p2p-ide (OMS plan)</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><span>Features</span></p>
+<article class="content prose">
+<h1 id="community-panel-csh-23">Community panel (CSH-23)</h1>
+<p>Status: <strong>Done</strong> (2026-12-22). Browse, search, item view, workspace install, and publishing from the workspace with a
+redaction review. Not yet looked at in the desktop window on a PC. Plan: nexus-engine <code>docs/roadmap/COMMUNITY-SHARING-HUB-PLAN.md</code>;
+this repository's rows: <a href="../roadmap/community-sharing-hub.html">../roadmap/COMMUNITY-SHARING-HUB.md</a>.</p>
+<h2 id="1-overview">1. Overview</h2>
+<p>The <strong>Community hub</strong> view (activity bar, share icon) lists items shared on the active gateway's community hub:
+skills, prompts, workflows, quorums, MoE router setups, MCP toolkits, LoRA adapters, packs and models. You can search
+by text, kind and category, keep to verified publishers, and turn mature (18+) items on. Opening an item shows its
+signed manifest: summary, licence, publisher, signature type, files with sizes and the README as plain text. Text
+kinds install into the open folder; LoRA adapters, models and packs open in NEXUS (Swarm page &gt; Community share).</p>
+<p>The <strong>Publish</strong> tab goes the other way: it makes a signed package from a folder or files of the open workspace, shows
+what was cleaned out of it first, and can then list it on the active gateway's hub.</p>
+<h2 id="2-how-it-works">2. How it works</h2>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/3429b16487c5c779-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/3429b16487c5c779-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/3429b16487c5c779-light.svg" title="Open the diagram at full size"><img src="../../diagrams/3429b16487c5c779-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<ul>
+<li><code>core/src/community.rs</code>: <code>search</code> builds <code>/v1/hub/listings?...</code> from checked values; <code>fetch_manifest</code> gets one
+manifest and <code>verify_manifest</code> recomputes its CIDv1 (raw, sha2-256) over the RFC 8785 canonical form, then checks
+the Ed25519 signature (v1) or the Ed25519 half of a hybrid v2 signature; <code>install_plan</code> says where an item goes;
+<code>install_into_workspace</code> copies files.</li>
+<li><code>app/src-tauri/src/community.rs</code>: Tauri commands <code>community_search</code>, <code>community_item</code>, <code>community_install</code>.</li>
+<li><code>app/src/components/CommunityPanel.tsx</code> and <code>app/src/ipc.ts</code> wrappers.</li>
+</ul>
+<p>Workspace kinds: <code>skill</code>, <code>prompt</code>, <code>workflow</code>, <code>quorum</code>, <code>router</code>, <code>mcp</code>. They install to
+<code>.nexus/community/&lt;kind&gt;/&lt;name&gt;-&lt;version&gt;/</code> in the open folder.</p>
+<h3 id="publishing">Publishing</h3>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/60234d5b997fddd4-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/60234d5b997fddd4-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/60234d5b997fddd4-light.svg" title="Open the diagram at full size"><img src="../../diagrams/60234d5b997fddd4-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<ul>
+<li><code>core/src/community_publish.rs</code> checks the form, copies the chosen files into a private draft folder and runs
+nexus-engine's <code>nexus-share pack</code>. Cleaning, licence and content rules, signing and the CAR format are
+<code>nexus-share</code>'s; the IDE has no second copy of them. <code>nexus-share</code> has no report-only mode, so the draft is a
+complete package in the app's data folder that is deleted unless you confirm it.</li>
+<li>The result is checked with the same verifier that Browse uses, plus <code>nexus-share verify</code> (CAR blocks and, for a
+hybrid signature, the ML-DSA-65 half).</li>
+<li><code>nexus-share</code> reports a count per file. The IDE compares its own copy with the cleaned one to name the line and the
+rule. It never shows the text. Places it cannot name are listed for the file as a whole.</li>
+<li>The cleaned files are searched once more with the IDE's own scanner
+(<a href="transcript-secret-redactor.html">transcript-secret-redactor.md</a>).</li>
+<li><code>app/src-tauri/src/community_publish.rs</code>: commands <code>community_publish_status</code>, <code>_tool</code>, <code>_pick</code>, <code>_review</code>,
+<code>_confirm</code>, <code>_discard</code>, <code>_list</code>. <code>app/src/components/PublishPanel.tsx</code>: the tab.</li>
+</ul>
+<p>A finished package folder holds <code>manifest.json</code>, <code>content.car</code>, <code>redaction-report.json</code> and <code>content/</code> (the cleaned
+files, checked against the signed hashes; <strong>Install…</strong> in another copy of the IDE can use this folder). The package itself
+is <code>manifest.json</code> + <code>content.car</code>.</p>
+<h2 id="3-how-it-is-secure">3. How it is secure</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Control</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Forged or swapped manifest</td>
+<td>CID recomputed from canonical bytes; Ed25519 signature checked; the install command fetches and checks the manifest again, the webview only sends the CID</td>
+<td>CWE-345, CWE-347, NIST SI-7</td>
+</tr>
+<tr>
+<td>Tampered package files</td>
+<td>Every file's size and SHA-256 must match the manifest before anything is written</td>
+<td>CWE-494, NIST SI-7</td>
+</tr>
+<tr>
+<td>Path traversal / links</td>
+<td>Manifest paths allow-listed; links anywhere in the source path refused; writes through cap-std beneath the workspace root; nothing is overwritten</td>
+<td>CWE-22, CWE-59, CWE-73</td>
+</tr>
+<tr>
+<td>Running untrusted code</td>
+<td>Nothing is executed; packages with scripts need an explicit tick; MCP servers are never started</td>
+<td>OWASP LLM06, NIST AC-6, CM-7</td>
+</tr>
+<tr>
+<td>Script injection in the view</td>
+<td>All values are React text; README shown as plain preformatted text; no remote images or links</td>
+<td>CWE-79, ASVS V5.3</td>
+</tr>
+<tr>
+<td>Oversized answers or packages</td>
+<td>2 MiB answer cap, manifest cap 256 KiB, file count and size caps, one install at a time</td>
+<td>CWE-400, CWE-770</td>
+</tr>
+<tr>
+<td>Log leaks</td>
+<td>Audit lines use fixed words only (<code>install_started</code>, <code>installed</code>, <code>install_refused</code>)</td>
+<td>NIST AU-2, CWE-117, CWE-532</td>
+</tr>
+<tr>
+<td>Revoked items</td>
+<td>The gateway drops items on the Private master's signed revocation list (P2P-AI CSH-18 reader)</td>
+<td>NIST SI-3</td>
+</tr>
+</tbody>
+</table></div>
+<p>Publishing adds:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Control</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A key or personal detail leaves with the package</td>
+<td><code>nexus-share</code> cleans the copy; a second search blocks the package while a known key shape is left; files nobody could search are named; the person must tick that the list was read; hidden files (<code>.env</code>, <code>.git</code>) are never taken; title, summary and file names are searched too</td>
+<td>CWE-200, CWE-532, CWE-798, OWASP LLM02</td>
+</tr>
+<tr>
+<td>The review itself leaks the secret</td>
+<td>Findings hold rule, file, line and count only; the program's output is never passed on, its error code picks a fixed sentence; the uncleaned copy is deleted before the review is shown</td>
+<td>CWE-209, CWE-532, NIST AU-9</td>
+</tr>
+<tr>
+<td>Files from outside the folder</td>
+<td>Relative paths allow-listed, canonicalised and confirmed beneath the workspace root; any link refused; reads through cap-std</td>
+<td>CWE-22, CWE-59, CWE-367</td>
+</tr>
+<tr>
+<td>Command or option injection</td>
+<td>Argument vector, no shell; every field allow-listed; no value may start with <code>-</code>; the source is an absolute path made by the IDE; files whose name starts with <code>-</code> refused; <code>.exe</code> only on Windows (no batch files)</td>
+<td>CWE-78, CWE-88</td>
+</tr>
+<tr>
+<td>A planted <code>nexus-share</code></td>
+<td>Chosen in the OS dialog, else absolute PATH entries only; never inside the open folder, also through a link; refused when other accounts can write it (Unix); must answer like <code>nexus-share</code> first; cleared environment</td>
+<td>CWE-426, CWE-427, CWE-732</td>
+</tr>
+<tr>
+<td>A program that hangs, floods or lies</td>
+<td>120 s, 1 MiB of output, 64 KiB of errors, then its process group is ended; name, texts, licence, file list, hashes, CID and signature compared with what was asked</td>
+<td>CWE-400, CWE-345, CWE-347, NIST SI-7</td>
+</tr>
+<tr>
+<td>Draft swapped between review and confirm</td>
+<td>Manifest CID, CAR SHA-256 and every file checked again on confirm; an existing package is never replaced</td>
+<td>CWE-367, CWE-73</td>
+</tr>
+<tr>
+<td>Sending without wanting to</td>
+<td>Listing is its own button that names the gateway; refused if the active gateway changed since; only a package from this computer, found by its content id, is sent</td>
+<td>OWASP LLM06, NIST AC-6</td>
+</tr>
+</tbody>
+</table></div>
+<p>Accepted risk: finding secrets works on patterns and cannot be complete. Read your files before you share them.</p>
+<p>Binary files are left out of a workspace install (text only). The ML-DSA-65 half of a hybrid signature is not
+checked here (<code>pq_checked: false</code>, shown as &quot;post-quantum half checked by NEXUS&quot;): <code>TODO(security)</code> once a vetted
+pure-Rust ML-DSA crate is in the IDE's dependency set.</p>
+<h2 id="4-how-to-use-it">4. How to use it</h2>
+<ol>
+<li>Add a gateway in <strong>Gateways</strong> and make it active. The gateway must run the hub (<code>GATEWAY_HUB=on</code>).</li>
+<li>Open <strong>Community hub</strong>, type a search and press <strong>Search</strong>. Pick a kind or category to narrow it.</li>
+<li>Click an item to read it. For skills, prompts, workflows, quorums, routers and MCP toolkits: fetch the package in
+NEXUS first (Swarm &gt; Community share &gt; Fetch), open a folder in the IDE, press <strong>Install…</strong> and pick the package
+folder NEXUS fetched. The files appear under <code>.nexus/community/</code>.</li>
+</ol>
+<p><strong>Publish</strong></p>
+<ol>
+<li>Get <code>nexus-share</code> once: in a nexus-engine checkout run <code>cargo build --release -p nexus-share</code>, then put
+<code>target/release/nexus-share</code> on your PATH, or press <strong>Choose nexus-share…</strong>
+(<a href="../configuration/community-publish.html">setting</a>). Its options:
+<a href="https://github.com/Shatoshinakamoto/nexus-engine/blob/main/docs/commands/nexus-share.md" rel="noopener noreferrer" class="ext">nexus-share.md</a>.</li>
+<li><strong>Community hub &gt; Publish</strong>: name one folder, or files, inside the open folder. Fill in kind, name, version, title,
+summary, licence and, if you like, categories (default: the kind's own). Press <strong>Review package</strong>.</li>
+<li>Read the review. <code>removed</code> was cleaned in the copy, <code>read this yourself</code> could not be judged, <code>must be fixed</code> stops
+the package. Your own files are never changed.</li>
+<li>Tick the line and press <strong>Make package</strong>. The folder is shown under <strong>My packages</strong>.</li>
+<li>Optional: <strong>List on (gateway)</strong> sends the signed manifest to the hub. The files stay on your computer; seed the
+folder in NEXUS (Swarm &gt; Community share) so others can fetch them.</li>
+</ol>
+<p>Packages are signed with the publisher key in <code>~/.nexus/share-keys</code>, the folder <code>nexus-share</code> documents, made on first use
+by <code>nexus-share</code>. The IDE only passes the folder's name. Keep a copy: hubs tie a name to this key.</p>
+<h2 id="5-dependencies">5. Dependencies</h2>
+<p>Publishing needs the external program <code>nexus-share</code> (nexus-engine, Apache-2.0, tested with commit <code>609e30f</code>,
+2026-12-22); it is not bundled. No new library dependencies. Uses <code>ed25519-dalek</code>, <code>sha2</code>, <code>serde_json</code>, <code>cap-std</code>, <code>ureq</code> already pinned in <code>core/Cargo.lock</code>
+and <code>tauri</code>, <code>tauri-plugin-dialog</code> in <code>app/src-tauri/Cargo.lock</code>. <code>cargo audit</code> runs in the CI replay
+(2026-12-22).</p>
+<h2 id="6-limitations-and-known-risks">6. Limitations and known risks</h2>
+<ul>
+<li>Publishing covers the text kinds the IDE installs (skill, prompt, workflow, quorum, router, mcp), at most 500 files,
+5 MiB each, 50 MiB in all. LoRA adapters, models, datasets, tags, parent versions and pointer-only listings: use
+<code>nexus-share</code> directly.</li>
+<li><code>nexus-share</code> cleans only the file types it knows as text, and not the title and summary; the IDE says which files
+were not cleaned and searches the texts itself.</li>
+<li>If the IDE is ended by force during a review, the draft (with an uncleaned copy) stays in the app's data folder until
+the next review after 24 hours. Delete <code>community/drafts/</code> to remove it at once.</li>
+<li>On Windows the program's file rights are not checked (its place is).</li>
+<li>The post-quantum half of a hybrid signature is not checked in the IDE (see above); the Ed25519 half is.</li>
+<li>The IDE does not fetch package bytes itself; it installs from the folder NEXUS fetched, after checking every hash.</li>
+<li>Trust in a publisher key is the person's choice; &quot;verified&quot; means the key is bound to a contributor account.</li>
+</ul>
+<h2 id="7-troubleshooting">7. Troubleshooting</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>add a gateway in the Gateways view first</code></td>
+<td>Add and activate a gateway.</td>
+</tr>
+<tr>
+<td><code>open a folder first</code></td>
+<td>Open a folder before installing.</td>
+</tr>
+<tr>
+<td><code>the package folder contains a link</code></td>
+<td>Pick the real folder, not a shortcut or a folder holding links.</td>
+</tr>
+<tr>
+<td>a hash or size mismatch</td>
+<td>The folder is not the package this manifest names; fetch it again in NEXUS.</td>
+</tr>
+<tr>
+<td><code>nexus-share was not found on this computer</code></td>
+<td>Build or install it (section 4) and choose it in the Publish tab.</td>
+</tr>
+<tr>
+<td><code>that program is not a nexus-share this IDE can use</code></td>
+<td>Too old: it must know <code>--apply-redaction</code> and <code>--keep-staged</code>.</td>
+</tr>
+<tr>
+<td><code>links are not published</code></td>
+<td>Replace the link with the real file, or leave it out.</td>
+</tr>
+<tr>
+<td><code>A key or token is still in the files</code></td>
+<td>Remove it from your file (the review names file and line), and replace the key if it was real.</td>
+</tr>
+<tr>
+<td><code>you already made a package with this name and version</code></td>
+<td>Raise the version, or delete the folder shown under My packages.</td>
+</tr>
+<tr>
+<td>the hub refused it (already listed a different package)</td>
+<td>Raise the version and make the package again.</td>
+</tr>
+<tr>
+<td><code>another install is running</code></td>
+<td>Wait for the first install to finish.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-test-evidence">8. Test evidence</h2>
+<p><code>core/tests/community.rs</code> (real signed vectors from nexus-share, tamper, CID mismatch, link refusal, signed skill
+install) and lib tests in <code>core/src/community.rs</code>; ui-smoke.
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_055950Z_community_ab12117/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_055950Z_community_ab12117</a>.</p>
+<p>Publishing: <code>core/tests/community_publish.rs</code> (path escapes, links, option-like names, endless output, a program that
+never ends or lies, a missed secret, listing), lib tests in <code>core/src/community_publish.rs</code>, nine ui-smoke checks, and
+<code>real_nexus_share_end_to_end</code> with the real <code>nexus-share</code> and a real Go gateway hub on loopback:
+<code>NEXUS_SHARE_BIN=/path/to/nexus-share cargo test --test community_publish -- --ignored</code> (add <code>HUB_PORT</code> and <code>HUB_KEY</code>
+for the hub part). <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_080046Z_community_62e10d9/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_080046Z_community_62e10d9</a>.</p>
+
+</article>
+<p class="page-source">This is the document <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/docs/features/community-panel.md"><code>docs/features/community-panel.md</code></a> of the repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/features/command-risk-badges.html"><span>Previous</span>Per-Command Risk Classification Badges</a><a class="pager-next" href="../../reference/features/container-runner.html"><span>Next</span>Local container runner: Docker or Podman (phase I5d)</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-overview">1. Overview</a></li><li class="toc-l2"><a href="#2-how-it-works">2. How it works</a></li><li class="toc-l3"><a href="#publishing">Publishing</a></li><li class="toc-l2"><a href="#3-how-it-is-secure">3. How it is secure</a></li><li class="toc-l2"><a href="#4-how-to-use-it">4. How to use it</a></li><li class="toc-l2"><a href="#5-dependencies">5. Dependencies</a></li><li class="toc-l2"><a href="#6-limitations-and-known-risks">6. Limitations and known risks</a></li><li class="toc-l2"><a href="#7-troubleshooting">7. Troubleshooting</a></li><li class="toc-l2"><a href="#8-test-evidence">8. Test evidence</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../reference/index.html">Repository documents</a><a href="../../reference/changelog.html">Changelog</a><a href="../../reference/security-log.html">Security log</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

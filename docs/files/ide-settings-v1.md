@@ -34,4 +34,5 @@ Example (placeholders):
 
 **Changing the format:** a new field means a new schema tag (`/v2`) and a parser that accepts both; reviewed by the
 IDE maintainer. **Misconfiguration risk:** editing a file by hand to point a gateway somewhere else would make the IDE
-send that gateway's key there once you add it; check the preview's names and URLs before Apply.
+send that gateway's key there once you add it; the preview shows the names only, so read the
+addresses in the file itself before Apply.

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The agent workspace board · NEXUS P2P IDE</title>
+<meta name="description" content="A board for tasks, notes and evidence of one folder, its export, and sending a task to an outside agent.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="The agent workspace board">
+<meta property="og:description" content="A board for tasks, notes and evidence of one folder, its export, and sending a task to an outside agent.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/ide-extra.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../docs/index.html" aria-current="true">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../docs/index.html">Overview</a>
+<details class="side-group" open><summary>Start here <span class="count">3</span></summary><ul><li><a href="../docs/architecture.html">How the editor is built</a></li><li><a href="../docs/editing.html">Open a folder, edit, search and save</a></li><li><a href="../docs/settings-and-profiles.html">Move settings, or build your own edition</a></li></ul></details>
+<details class="side-group" open><summary>Working with an assistant <span class="count">7</span></summary><ul><li><a href="../docs/gateways-and-chat.html">Gateways and chat</a></li><li><a href="../docs/benchmark-scores.html">Benchmark scores and minimum scores</a></li><li><a href="../docs/assistant-tools.html">What the assistant can read and do</a></li><li><a href="../docs/reviewing-changes.html">Review a proposed change</a></li><li><a href="../docs/project-notes.html">Notes about a project</a></li><li><a href="../docs/limits-and-budgets.html">Limits on what an assistant may use</a></li><li><a href="../docs/missions.html">Missions: a goal that a gateway works on</a></li></ul></details>
+<details class="side-group" open><summary>Running code <span class="count">4</span></summary><ul><li><a href="../docs/running-code.html">Run commands and tests</a></li><li><a href="../docs/local-sandbox.html">The sandbox on this computer</a></li><li><a href="../docs/containers.html">Runs in a container</a></li><li><a href="../docs/test-results.html">Test results while they run</a></li></ul></details>
+<details class="side-group" open><summary>Several agents <span class="count">4</span></summary><ul><li><a href="../docs/agents-side-by-side.html">Several agents in one project</a></li><li><a href="../docs/agent-workspace.html" aria-current="page">The agent workspace board</a></li><li><a href="../docs/checkpoints-and-rewind.html">Checkpoints, rewind and fork</a></li><li><a href="../docs/source-control.html">Source control</a></li></ul></details>
+<details class="side-group" open><summary>Engines and gateways <span class="count">5</span></summary><ul><li><a href="../docs/nexus-engine.html">NEXUS Engine on this computer</a></li><li><a href="../docs/tandemforge.html">TandemForge on this computer</a></li><li><a href="../docs/public-gateways-and-accounts.html">Public gateways and accounts</a></li><li><a href="../docs/community.html">The community view</a></li><li><a href="../docs/gateway-owner-pages.html">Pages for the owner of a gateway</a></li></ul></details>
+<details class="side-group" open><summary>Extensions <span class="count">3</span></summary><ul><li><a href="../docs/extensions.html">Extensions from Open VSX</a></li><li><a href="../docs/node-extensions.html">Extensions that need Node</a></li><li><a href="../docs/vscode-extension.html">The extension for VS Code</a></li></ul></details>
+<details class="side-group" open><summary>Safety <span class="count">3</span></summary><ul><li><a href="../docs/safety.html">What protects you, and what does not</a></li><li><a href="../docs/keys-and-privacy.html">Your keys and what leaves your computer</a></li><li><a href="../docs/built-not-connected.html">Parts that are built but not used yet</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Several agents</span></p>
+<article class="content prose">
+<h1 id="the-agent-workspace-board">The agent workspace board</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-partial" title="Some of it works. The note says what is missing.">partly built</span> <span class="meta-note">The board, its checks and the text export were used in the real window on Linux; sending a task to an outside agent was tested only with small test agents on the same computer, and a switch that takes the whole app offline does not exist.</span></p><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-g20-ade-board-sync">See it step by step: Agent task board for one folder, with a text export</a><a class="pill pill-lab" href="../visuals/index.html#flow-offline-first-airgap">See it step by step: Offline Mode keeps tasks away from outside agents</a><a class="pill" href="../reference/features/ade-board.html">Full document: ADE board and extension detail</a><a class="pill" href="../reference/features/a2a-dispatch.html">Full document: A2A dispatch from the Agent workspace</a></p></div>
+
+<p>The Agent workspace is a board for the open folder: goals, plans and tasks, with checks that prove that a task is done.
+An assistant may add tasks and move them. Only you decide that a check counts.</p>
+<aside class="callout plain"><p class="callout-title">A board in a workshop</p><div class="callout-body">
+<p>On the wall hangs a board with cards: today, waiting, please look, finished. An apprentice may put up new cards and move
+them. But a card goes to &quot;finished&quot; only when the measurement on its back was made, and only the master says which
+measurement counts. The board hangs in this one workshop. If another workshop should see it, you copy it out and bring
+it there yourself.</p>
+</div></aside>
+<h2 id="overview">Overview</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>State</th>
+<th>How to use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Board with tasks and checks</td>
+<td>Built, off at first</td>
+<td><b class="ui-label">Agent workspace (opt-in)</b> in the bar on the left, then <b class="ui-label">Turn on Agent workspace</b></td>
+</tr>
+<tr>
+<td>Notes</td>
+<td>Built, but only the assistant or an outside agent can write them</td>
+<td>They appear under <code>Notes</code></td>
+</tr>
+<tr>
+<td>Credits: what the work borrowed, and its licence</td>
+<td>Built</td>
+<td>Fill in the fields and press <b class="ui-label">Add credit</b>. What the assistant adds stays &quot;not confirmed&quot; until you press <b class="ui-label">Confirm</b></td>
+</tr>
+<tr>
+<td>Instructions for agents</td>
+<td>You can write and save them. No part of the app hands them to a model yet</td>
+<td>At the end of the board, <b class="ui-label">Instructions for agents (only you can change these)</b></td>
+</tr>
+<tr>
+<td>Export for NEXUS Develop</td>
+<td>Built</td>
+<td>A text to copy. There is no sync</td>
+</tr>
+<tr>
+<td>Outside agents (A2A)</td>
+<td>Built, off at first</td>
+<td>Needs a start with <code>NEXUS_A2A_CLIENT=1</code> and NEXUS Runtime</td>
+</tr>
+<tr>
+<td>Offline Mode for the whole app</td>
+<td>Missing</td>
+<td>See below</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the same view you also find the <a href="agents-side-by-side.html">locks on files</a> and the
+<a href="project-notes.html">project notes</a>. These two work without the board.</p>
+<h2 id="tasks-and-checks">Tasks and checks</h2>
+<ol>
+<li>Choose <b class="ui-label">Goal</b>, <b class="ui-label">Plan</b> or <b class="ui-label">Todo</b>, write a title and press <b class="ui-label">Add</b>. The item lands in <b class="ui-label">Queue</b>.</li>
+<li>Move it with the buttons: <b class="ui-label">Focus</b> puts it into <b class="ui-label">Today's focus</b>, <b class="ui-label">Done</b> into the finished ones.</li>
+<li>A <strong>check</strong> is a command that proves something, for example <code>cargo test</code>. Write a name and the command and press
+<b class="ui-label">Add check</b>. The command is split at spaces, there is no shell and quotes have no effect.</li>
+<li>Press <b class="ui-label">Approve this command</b>. Without this a check cannot run.</li>
+<li>Press the button <code>Run</code> beside it. It uses the place you chose in <a href="running-code.html">Run and test</a>. Passed means exit
+code 0.</li>
+<li>Connect the check with an item through <b class="ui-label">Link check…</b>.</li>
+</ol>
+<p>An item with checks can go to <b class="ui-label">Done</b> only when every check has passed with the command you approved. If the command is
+changed, the approval is gone. If you ran an approved check elsewhere, you can also write down the result by hand with
+<b class="ui-label">Record pass</b> or <b class="ui-label">Record fail</b>.</p>
+<h2 id="what-the-assistant-may-do">What the assistant may do</h2>
+<p>The assistant does not see the board and is not told about it. If you want it to add something, tell it in the chat to
+answer with a block in this form. The block starts with three backquotes and the word <code>ade</code> and holds one change.</p>
+<div class="code" data-lang="text" data-title="In the answer of the assistant"><div class="code-title">In the answer of the assistant</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">```ade
+{"action":"itemAdd","kind":"todo","title":"fix the parser"}
+```</code></pre></div>
+<p>Under such an answer stands the button <b class="ui-label">Apply to Agent workspace</b>, if the workspace is on. Nothing changes before you
+press it. The assistant can add items, move them, write notes, propose checks, connect a check with an item and add
+credits. It cannot approve a check, write down its result, remove an item or change the instructions. If it calls a task done without a passed check, the task goes to
+<b class="ui-label">Needs your review</b>. One answer can hold at most 8 blocks.</p>
+<h2 id="take-the-board-elsewhere">Take the board elsewhere</h2>
+<p>Under <b class="ui-label">Share with NEXUS Develop</b> you type a project id and press <b class="ui-label">Export</b>. NEXUS Develop is the task board in a
+separate program, NEXUS Desktop. The app shows the items, notes and checks as text in a box, and you copy it. It writes
+no file and sends nothing. Your approvals are left out, so every command has to be approved again on the other side.</p>
+<h2 id="give-a-task-to-an-outside-agent">Give a task to an outside agent</h2>
+<p>An outside agent is an AI program that runs somewhere else and takes tasks over a common language called A2A. This part
+is off. It needs all of these:</p>
+<ul>
+<li>The app was started with the environment variable <code>NEXUS_A2A_CLIENT=1</code>.</li>
+<li>NEXUS Runtime, a program on your computer, runs and says that its <strong>Offline Mode</strong> is off.</li>
+<li>You added the agent under <b class="ui-label">Outside agents (A2A)</b>: a short name, the address of its card, and the key of the card. The
+card is a signed description of the agent. You get the key from its owner, in a way you trust.</li>
+</ul>
+<p>Then you choose an item and press <b class="ui-label">Send</b>. The title and the text of the item go to the agent, nothing else. The answer
+comes back as plain text and is kept as a note. If the agent asks to write or run something on its side, you see the
+request and press <b class="ui-label">Approve this write</b> or <b class="ui-label">Reject</b>.</p>
+<h2 id="offline-mode-what-it-stops-and-what-not">Offline Mode: what it stops and what not</h2>
+<p>Offline Mode belongs to NEXUS Runtime, not to this app. The app asks about it in one place only: before it contacts an
+outside agent. If the answer is not clearly &quot;off&quot;, or if the Runtime does not answer, no agent is contacted.</p>
+<p>Everything else goes on: the chat with your gateway, the search for extensions, the public lists. If the app must reach
+nothing at all, disconnect the computer.</p>
+<h2 id="where-it-is-stored-and-the-limits">Where it is stored, and the limits</h2>
+<p>Each folder has one file in the data folder of the app, under <code>ade</code>. Its name is made from the path of the folder. If
+you move or rename the folder, you start with an empty board. A damaged file gives an error and is not overwritten.</p>
+<div class="table-wrap"><table><thead><tr><th>Limit in the code</th><th>Value</th><th>Meaning (comment in the source)</th></tr></thead><tbody><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/ade.rs#L50"><code>MAX_BOARD_BYTES</code></a></td><td><code>4 &lt;&lt; 20</code></td><td>Largest board file read, in bytes (CWE-400).</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/ade.rs#L52"><code>MAX_ITEMS</code></a></td><td><code>2_000</code></td><td>Record caps (CWE-770).</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/ade.rs#L53"><code>MAX_CHECKS</code></a></td><td><code>100</code></td><td></td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/ade.rs#L54"><code>MAX_NOTES</code></a></td><td><code>1_000</code></td><td></td></tr></tbody></table></div>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li>An approval is tied to a fingerprint of the exact command and its folder (CWE-345).</li>
+<li>Text from a model or an outside agent is shown as plain text.</li>
+<li>The card of an outside agent must be signed with the key you typed. Only encrypted connections are used, apart from
+agents on this computer. The token is read from an environment variable and not stored.</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
+<ul>
+<li>The board is not shared. Two people, or two computers, have two boards. Two worktrees have two boards as well.</li>
+<li>You cannot write a note yourself. The view has no field for it.</li>
+<li>You cannot change or remove a check, or take it off an item again. An item in Done has no button back.</li>
+<li>The bin beside an item removes it at once, without a question.</li>
+<li>A2A was never tried with a foreign agent on another computer. Answers do not arrive by themselves: you press
+<b class="ui-label">Refresh</b>.</li>
+<li>The board was not tried on macOS.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where it lives</p><div class="callout-body">
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/ade.rs" rel="noopener noreferrer" class="src-link"><code>core/src/ade.rs</code></a>: the rules of the board, the file and the export (<code>export_develop</code>).</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/AgentWorkspaceView.tsx" rel="noopener noreferrer" class="src-link"><code>app/src/components/AgentWorkspaceView.tsx</code></a>: the view.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/a2a.rs" rel="noopener noreferrer" class="src-link"><code>core/src/a2a.rs</code></a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/a2a.rs" rel="noopener noreferrer" class="src-link"><code>app/src-tauri/src/a2a.rs</code></a>: outside
+agents, and the question about Offline Mode (<code>require_online</code>).</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/tests/a2a.rs" rel="noopener noreferrer" class="src-link"><code>core/tests/a2a.rs</code></a>: the tests with small agents on this computer.</li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="agents-side-by-side.html">Several agents in one project</a>: folders, locks and plans.</li>
+<li><a href="nexus-engine.html">NEXUS Engine</a>: the Runtime and its ports.</li>
+<li><a href="built-not-connected.html">Built, not connected</a>: what else is in the code but not in use.</li>
+</ul>
+
+</article>
+<p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/agent-workspace.page"><code>site/content/docs/agent-workspace.page</code></a>.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/agents-side-by-side.html"><span>Previous</span>Several agents in one project</a><a class="pager-next" href="../docs/checkpoints-and-rewind.html"><span>Next</span>Checkpoints, rewind and fork</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#overview">Overview</a></li><li class="toc-l2"><a href="#tasks-and-checks">Tasks and checks</a></li><li class="toc-l2"><a href="#what-the-assistant-may-do">What the assistant may do</a></li><li class="toc-l2"><a href="#take-the-board-elsewhere">Take the board elsewhere</a></li><li class="toc-l2"><a href="#give-a-task-to-an-outside-agent">Give a task to an outside agent</a></li><li class="toc-l2"><a href="#offline-mode-what-it-stops-and-what-not">Offline Mode: what it stops and what not</a></li><li class="toc-l2"><a href="#where-it-is-stored-and-the-limits">Where it is stored, and the limits</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

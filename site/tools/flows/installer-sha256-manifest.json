@@ -1,0 +1,44 @@
+{
+  "id": "installer-sha256-manifest",
+  "order": 47,
+  "title": "Release files get checksums and, if set up, a signed record",
+  "summary": "When a version is tagged, a workflow on GitHub adds checksums to its release. A checksum is a short fingerprint of a file. The workflow covers archives of the core's source code. Installers are built by a separate script in the P2P gateway repository, which is not shown here.",
+  "cat": "security",
+  "status": "planned",
+  "statusNote": "Missing here: installers, and Windows code signing, whose job only prints a message. The signed record needs the secret PROVENANCE_SIGNING_SEED_B64; without it a release gets only the checksum list.",
+  "zones": ["GitHub build machines", "GitHub release job", "Your computer"],
+  "stages": [
+    {
+      "node": "Version tag",
+      "title": "A version tag starts the workflow",
+      "body": "Pushing a tag, a version mark that starts with v, starts the workflow. Machines with Linux, Windows and macOS compile the core. The archives they pass on hold the core's source code, not a finished program or an installer.",
+      "kind": "run",
+      "path": ".github/workflows/release.yml",
+      "symbols": ["build-multi-os", "tags", "matrix"]
+    },
+    {
+      "node": "Checksum list",
+      "title": "Each archive gets a checksum",
+      "body": "The release job makes a SHA-256 checksum of every archive and writes them to SHA256SUMS.txt. Both are uploaded to a release page that must already exist; the workflow does not create one. The list itself is not signed, so it helps to spot a damaged download but does not show who made the files.",
+      "kind": "store",
+      "path": ".github/workflows/release.yml",
+      "symbols": ["attach-release", "SHA256SUMS", "sha256sum"]
+    },
+    {
+      "node": "Signed record",
+      "title": "If a key is set up, a record is signed",
+      "body": "The tool nexus-sbom hashes the archives and the checksum list. It writes a list of the files and a record of the build, and signs the record with a secret key (Ed25519), so that a later change can be noticed. The workflow skips this step when no signing key is set up.",
+      "kind": "run",
+      "path": "core/src/sbom_cli.rs",
+      "symbols": ["attest", "ProvenanceSigner", "ProvenanceBuilder"]
+    },
+    {
+      "node": "Check it yourself",
+      "title": "You can check a signed release",
+      "body": "You build nexus-sbom and run its verify command with the public key. It checks the signature, then hashes every file named in the record again; a changed or missing file is an error. The public key is in the same release, so this does not help if someone replaced the whole release.",
+      "kind": "check",
+      "path": "core/src/sbom_cli.rs",
+      "symbols": ["verify", "verify_and_check", "verifying_key_from_b64"]
+    }
+  ]
+}

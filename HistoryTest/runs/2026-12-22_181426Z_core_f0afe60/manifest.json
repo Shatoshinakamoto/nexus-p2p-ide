@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f6fe04be092b0021b6cd3cd3f114d77c11a135427af1a3341b34389bdd0f42c5",
+   "size": 1695
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "03751844baedd91403b6fd623e9c150ca9a780a6b119aedc1c5bd8581c4e9edf",
+   "size": 123
+  },
+  "logs/rec-core.log": {
+   "sha256": "f80d034e21c49c91d8c2bcd7c1eb5311eec0bb3384552a099e4a8b044358dc94",
+   "size": 44685
+  },
+  "results/summary.txt": {
+   "sha256": "1d051a6685c7f0271059adfe47ea4e64cb6d499fc16cb437e22312f1ab75dede",
+   "size": 217
+  }
+ },
+ "previous": {
+  "manifest_sha256": "97575a015bac8d0f368ee7628e8fda8ef5a6b27f81ee3aab02a756a51cbb2afb",
+  "run_id": "2026-12-22_175141Z_site_1ba38af"
+ },
+ "run": {
+  "area": "core",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-22T18:14:26Z",
+  "commit": "f0afe60",
+  "count_unit": "",
+  "date_utc": "2026-12-22T18:14:26Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_181426Z_core_f0afe60",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 595,
+  "record": "imported",
+  "redactions": {
+   "logs/rec-core.log": {
+    "secret": 23
+   }
+  },
+  "requested_by": "thread: network benchmark scoring",
+  "shortened_logs": [],
+  "skipped": 7,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "IDE core: format, lint, all tests with minimum benchmark scores (NBS-51)",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

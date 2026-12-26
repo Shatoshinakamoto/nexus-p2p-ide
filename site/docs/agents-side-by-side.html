@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Several agents in one project · NEXUS P2P IDE</title>
+<meta name="description" content="A Git worktree for each agent, locks on paths, and a warning when two plans meet.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Several agents in one project">
+<meta property="og:description" content="A Git worktree for each agent, locks on paths, and a warning when two plans meet.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/ide-extra.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../docs/index.html" aria-current="true">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../docs/index.html">Overview</a>
+<details class="side-group" open><summary>Start here <span class="count">3</span></summary><ul><li><a href="../docs/architecture.html">How the editor is built</a></li><li><a href="../docs/editing.html">Open a folder, edit, search and save</a></li><li><a href="../docs/settings-and-profiles.html">Move settings, or build your own edition</a></li></ul></details>
+<details class="side-group" open><summary>Working with an assistant <span class="count">7</span></summary><ul><li><a href="../docs/gateways-and-chat.html">Gateways and chat</a></li><li><a href="../docs/benchmark-scores.html">Benchmark scores and minimum scores</a></li><li><a href="../docs/assistant-tools.html">What the assistant can read and do</a></li><li><a href="../docs/reviewing-changes.html">Review a proposed change</a></li><li><a href="../docs/project-notes.html">Notes about a project</a></li><li><a href="../docs/limits-and-budgets.html">Limits on what an assistant may use</a></li><li><a href="../docs/missions.html">Missions: a goal that a gateway works on</a></li></ul></details>
+<details class="side-group" open><summary>Running code <span class="count">4</span></summary><ul><li><a href="../docs/running-code.html">Run commands and tests</a></li><li><a href="../docs/local-sandbox.html">The sandbox on this computer</a></li><li><a href="../docs/containers.html">Runs in a container</a></li><li><a href="../docs/test-results.html">Test results while they run</a></li></ul></details>
+<details class="side-group" open><summary>Several agents <span class="count">4</span></summary><ul><li><a href="../docs/agents-side-by-side.html" aria-current="page">Several agents in one project</a></li><li><a href="../docs/agent-workspace.html">The agent workspace board</a></li><li><a href="../docs/checkpoints-and-rewind.html">Checkpoints, rewind and fork</a></li><li><a href="../docs/source-control.html">Source control</a></li></ul></details>
+<details class="side-group" open><summary>Engines and gateways <span class="count">5</span></summary><ul><li><a href="../docs/nexus-engine.html">NEXUS Engine on this computer</a></li><li><a href="../docs/tandemforge.html">TandemForge on this computer</a></li><li><a href="../docs/public-gateways-and-accounts.html">Public gateways and accounts</a></li><li><a href="../docs/community.html">The community view</a></li><li><a href="../docs/gateway-owner-pages.html">Pages for the owner of a gateway</a></li></ul></details>
+<details class="side-group" open><summary>Extensions <span class="count">3</span></summary><ul><li><a href="../docs/extensions.html">Extensions from Open VSX</a></li><li><a href="../docs/node-extensions.html">Extensions that need Node</a></li><li><a href="../docs/vscode-extension.html">The extension for VS Code</a></li></ul></details>
+<details class="side-group" open><summary>Safety <span class="count">3</span></summary><ul><li><a href="../docs/safety.html">What protects you, and what does not</a></li><li><a href="../docs/keys-and-privacy.html">Your keys and what leaves your computer</a></li><li><a href="../docs/built-not-connected.html">Parts that are built but not used yet</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Several agents</span></p>
+<article class="content prose">
+<h1 id="several-agents-in-one-project">Several agents in one project</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="The code is on the main branch and tests or recorded runs cover the main parts.">built and tested</span> <span class="meta-note">Worktrees, plans and locks were clicked through in the real window on Linux with two windows open; worktrees and locks were also checked on one Windows PC, and nothing was tried on macOS.</span></p><p class="meta-links"><a class="pill" href="../tutorials/two-agents-two-worktrees.html">Follow along: Two agents in two worktrees</a><a class="pill" href="../reference/features/agent-worktrees.html">Full document: Agent worktrees</a><a class="pill" href="../reference/features/agent-path-locks.html">Full document: Agent path locks</a><a class="pill" href="../reference/features/overlap-reports.html">Full document: Overlap reports</a></p></div>
+
+<p>An agent here is an assistant that works with your files. Two agents in one folder get in each other's way. NEXUS P2P IDE
+has three helpers against that: a folder of its own for each agent, locks on files, and a list of plans.</p>
+<aside class="callout plain"><p class="callout-title">Two painters, one house</p><div class="callout-body">
+<p>If two painters work in the same room, they stand in each other's paint. So you give each one a room of their own: that
+is a worktree. On the way a painter hangs a sign &quot;wet paint&quot; on a door: that is a lock. And in the kitchen hangs a list:
+&quot;I do the stairs on Tuesday&quot;. Whoever reads it can plan around it. The list stops nobody. Bringing the two halves of the
+house together at the end is still your job.</p>
+</div></aside>
+<h2 id="the-three-parts">The three parts</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it does</th>
+<th>On or off</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agent worktree</td>
+<td>A second folder of the same Git repository, on its own branch</td>
+<td>You make one when you need it</td>
+<td>Source control, <b class="ui-label">Agent worktrees</b></td>
+</tr>
+<tr>
+<td>Path lock</td>
+<td>The chat assistant holds the files it is changing until its turn ends</td>
+<td>On by itself</td>
+<td>Agent workspace, <code>Path locks</code></td>
+</tr>
+<tr>
+<td>Announced plan</td>
+<td>A hint &quot;I will work on this file&quot; that all worktrees of the repository can see</td>
+<td>The assistant's plans by itself, yours when you type them</td>
+<td>Source control, <code>Plans in this repository</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Git is the program that keeps the history of a project. A <strong>branch</strong> is one line of that history. A <strong>worktree</strong> is an
+extra folder that shows one branch. Worktrees and plans need a Git repository, and a new worktree needs at least one
+commit in it. Locks work in every folder.</p>
+<h2 id="a-worktree-for-each-agent">A worktree for each agent</h2>
+<ol>
+<li>Open the folder of your repository and press <b class="ui-label">Source control</b> in the bar on the left.</li>
+<li>Under <b class="ui-label">Agent worktrees</b> write an <b class="ui-label">Agent name</b>, for example <code>greeter</code>. The branch is called <code>agent/greeter</code> unless
+you write another name under <b class="ui-label">Branch (optional)</b>.</li>
+<li>Press <b class="ui-label">New worktree</b>. The app makes a folder in its own data folder. It holds the last commit. Changes you have not
+committed stay where they are.</li>
+<li>Press <b class="ui-label">Open</b> in the row of the worktree. The window now works in that folder: the editor, the chat and the runs.
+Save your files first, or the app refuses to switch. In the same row <b class="ui-label">Back to main folder</b> takes you back.</li>
+</ol>
+<p>One window shows one folder. For two agents at the same time, start the app a second time and open the other worktree
+there.</p>
+<p>The app does not bring branches together. When the work is good, commit it in the worktree and merge the branch with your
+own Git, for example <code>git merge agent/greeter</code>.</p>
+<h2 id="locks-on-files">Locks on files</h2>
+<p>While the chat assistant prepares a change, it holds a lock on the files it wants to change. You see them in the view
+<b class="ui-label">Agent workspace (opt-in)</b> under <code>Path locks</code>, with the holder and the age. You need not switch the workspace on for that.</p>
+<ul>
+<li>If another assistant in the same folder wants the same file, its change is <strong>refused</strong> and it is told why.</li>
+<li>If you press Accept while another assistant holds the file, that is refused too. The change keeps waiting for you, and
+you can accept it after the lock has ended.</li>
+<li>A lock ends with the turn, or after 15 minutes without use. If a program crashed, press the small open padlock in its
+row, <b class="ui-label">Force unlock</b>, and confirm with <b class="ui-label">Yes, force unlock</b>.</li>
+</ul>
+<p>You cannot set a lock yourself. Locks belong to one folder: two worktrees have two separate lists, because each has its
+own copy of the file. Whether the copies meet later is what the plans are for.</p>
+<h2 id="plans-and-the-warning-when-two-meet">Plans, and the warning when two meet</h2>
+<p>Under <code>Plans in this repository</code> you can write a <b class="ui-label">File or folder</b> and press <b class="ui-label">Announce</b>. The chat assistant announces
+the files of its proposed changes by itself. All worktrees of the repository on this computer see the same list.</p>
+<ul>
+<li>If the plan of somebody else meets a plan of this window, the word &quot;overlap&quot; stands beside the heading. Two foreign
+plans that meet each other are not marked.</li>
+<li>If you stage a file (mark it for the next commit) that another agent plans to touch, a yellow box appears:
+<b class="ui-label">You can still commit.</b></li>
+<li>A plan ends after 4 hours. You can take yours back with <b class="ui-label">Withdraw</b>. <b class="ui-label">Drop</b> and then <b class="ui-label">Yes, drop all its plans</b>
+removes all plans of another agent.</li>
+</ul>
+<h2 id="what-is-a-warning-and-what-refuses">What is a warning and what refuses</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Two agents want the same file in one folder</td>
+<td>Refused, by the lock</td>
+</tr>
+<tr>
+<td>You accept a change of a locked file</td>
+<td>Refused, try again later</td>
+</tr>
+<tr>
+<td>Two plans meet</td>
+<td>Only a hint</td>
+</tr>
+<tr>
+<td>You commit a file somebody else plans to change</td>
+<td>Only a warning</td>
+</tr>
+<tr>
+<td>You save a file in the editor that an assistant has locked</td>
+<td>Nothing. The lock does not stop you or other programs</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="clean-up">Clean up</h2>
+<p>Press <b class="ui-label">Finish</b> in the row of a worktree. The app first tells you what would be lost: files that are not committed,
+files Git ignores, and commits that are on no other branch. If nothing would be lost, it says so. Only <b class="ui-label">Yes, remove</b>
+deletes the folder. The branch stays unless you tick the box to delete it too. If something changed between the report
+and your click, the app refuses and shows a new report.</p>
+<h2 id="the-limits">The limits</h2>
+<div class="table-wrap"><table><thead><tr><th>Limit in the code</th><th>Value</th><th>Meaning (comment in the source)</th></tr></thead><tbody><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/agent_worktrees.rs#L40"><code>MAX_WORKTREES</code></a></td><td><code>32</code></td><td>Most agent worktrees per repository.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Limit in the code</th><th>Value</th><th>Meaning (comment in the source)</th></tr></thead><tbody><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/overlap.rs#L35"><code>PLAN_TTL_MS</code></a></td><td><code>4 * 60 * 60 * 1000</code></td><td>How long a plan counts after it was last announced (4 hours).</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/overlap.rs#L37"><code>MAX_PLANS</code></a></td><td><code>256</code></td><td>Most plans of one announcer.</td></tr></tbody></table></div>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li>Hooks, scripts that Git can start by itself, are not run when a worktree is made.</li>
+<li>Only you can make, finish or unlock something. The assistant has no tool for it.</li>
+<li>Names of agents and files are shown as plain text, and paths that lead out of the folder are refused.</li>
+<li>An agent's folder is not a sandbox. It keeps work apart, but it does not hold a program back.
+For that see <a href="local-sandbox.html">the sandbox</a>.</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
+<ul>
+<li><strong>It does not merge.</strong> If both agents changed the same line, Git asks you to decide.</li>
+<li><strong>Missions do not use it yet.</strong> Only the chat in this app takes locks and announces plans.</li>
+<li>If the list of locks cannot be read or stays busy, the assistant goes on without a lock.</li>
+<li><strong>One computer only.</strong> Locks and plans are not sent to other people.</li>
+<li>A repository inside a repository (a submodule) is not supported. Files kept with Git LFS stay small placeholders in a
+new worktree until you run <code>git lfs pull</code> there.</li>
+<li>A worktree that is open in a second window is not noticed when you finish it.</li>
+<li>The plan of an agent stays on the list after its worktree was removed, until 4 hours are over or you drop it.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where it lives</p><div class="callout-body">
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/agent_worktrees.rs" rel="noopener noreferrer" class="src-link"><code>core/src/agent_worktrees.rs</code></a>: makes, reports and removes worktrees.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/agent_locks.rs" rel="noopener noreferrer" class="src-link"><code>core/src/agent_locks.rs</code></a>: the locks and their 15 minutes (<code>DEFAULT_IDLE_TTL_MS</code>).</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/overlap.rs" rel="noopener noreferrer" class="src-link"><code>core/src/overlap.rs</code></a>: the plans and the check of staged files.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/agent_turn.rs" rel="noopener noreferrer" class="src-link"><code>core/src/agent_turn.rs</code></a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/agent.rs" rel="noopener noreferrer" class="src-link"><code>app/src-tauri/src/agent.rs</code></a>:
+where the chat assistant takes locks and announces its plans.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/WorktreesSection.tsx" rel="noopener noreferrer" class="src-link"><code>WorktreesSection.tsx</code></a>,
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/OverlapSection.tsx" rel="noopener noreferrer" class="src-link"><code>OverlapSection.tsx</code></a> and
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/PathLocksPanel.tsx" rel="noopener noreferrer" class="src-link"><code>PathLocksPanel.tsx</code></a>: the lists in the window.</li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../tutorials/two-agents-two-worktrees.html">Two agents in two worktrees</a>: the whole way, step by step.</li>
+<li><a href="source-control.html">Source control</a> and <a href="checkpoints-and-rewind.html">checkpoints</a>.</li>
+<li><a href="reviewing-changes.html">Reviewing changes</a>: how you accept what an assistant proposes.</li>
+</ul>
+
+</article>
+<p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/agents-side-by-side.page"><code>site/content/docs/agents-side-by-side.page</code></a>.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/test-results.html"><span>Previous</span>Test results while they run</a><a class="pager-next" href="../docs/agent-workspace.html"><span>Next</span>The agent workspace board</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#the-three-parts">The three parts</a></li><li class="toc-l2"><a href="#a-worktree-for-each-agent">A worktree for each agent</a></li><li class="toc-l2"><a href="#locks-on-files">Locks on files</a></li><li class="toc-l2"><a href="#plans-and-the-warning-when-two-meet">Plans, and the warning when two meet</a></li><li class="toc-l2"><a href="#what-is-a-warning-and-what-refuses">What is a warning and what refuses</a></li><li class="toc-l2"><a href="#clean-up">Clean up</a></li><li class="toc-l2"><a href="#the-limits">The limits</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+{
+  "id": "audit-hash-chain",
+  "order": 29,
+  "title": "A linked activity log",
+  "summary": "The app writes down what it does in a log on your computer, as fixed words and times. Each record is tied to the one before it, so that most later changes can be found. You can look at the log and its check in the settings.",
+  "cat": "security",
+  "status": "on",
+  "statusNote": "The log is written and can be checked in the app. Records cut off at the end and a deleted file are not noticed, because nothing about the log is kept in a second place.",
+  "zones": ["Rust core", "Log file on your computer", "Settings"],
+  "stages": [
+    {
+      "node": "Event labels",
+      "title": "An event is two short labels",
+      "body": "The code takes two labels, such as scm and committed, and a time. An empty label, one over 64 bytes or one with a control character, such as a line break, is refused. A record has no field for a path, a command or file text.",
+      "kind": "check",
+      "path": "core/src/audit_chain.rs",
+      "symbols": ["check_label", "MAX_LABEL_LEN", "AuditRecord"]
+    },
+    {
+      "node": "Linked record",
+      "title": "Each record holds a fingerprint of the last one",
+      "body": "A hash is a short fingerprint of data. The SHA-256 hash of a record covers its number, time and labels and the hash of the record before it. The record is then added as one line at the end of the log file.",
+      "kind": "store",
+      "path": "core/src/audit_chain.rs",
+      "symbols": ["record_hash", "next_record", "append"]
+    },
+    {
+      "node": "Chain check",
+      "title": "A broken chain gets no new records",
+      "body": "The next time the log is opened, every record is checked. If one was changed, moved or taken out of the middle, the log is refused. Not noticed are records cut off at the end, a deleted log, and a log rewritten as a whole, because no secret key is involved.",
+      "kind": "refuse",
+      "path": "core/src/audit_chain.rs",
+      "symbols": ["AuditChain", "verify_records", "BrokenChain"]
+    },
+    {
+      "node": "Records view",
+      "title": "The settings show the result of the check",
+      "body": "For events such as an accepted edit or a run you allowed, the app adds the time and two fixed words to its log file. Each start of the app has its own file, and the newest 50 stay. In the settings, Records checks all of them and shows the last 50 lines and any damaged file.",
+      "kind": "show",
+      "path": "app/src-tauri/src/records.rs",
+      "symbols": ["records_get", "note"]
+    }
+  ]
+}

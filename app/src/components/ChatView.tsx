@@ -16,6 +16,8 @@
  * SHP-9 (docs/features/rewind-and-fork.md, RewindFork.tsx): on a stopped, saved chat each of the person's prompts has
  * "Rewind to here" and each answer "Fork from here". The id of the checkpoint taken when an Agent turn started (if the
  * person switched automatic checkpoints on) is stored on that turn's prompt, so a rewind can offer the files too.
+ * NBS-51 (docs/features/benchmark-scores.md): the model list says which models are below the person's minimum score for
+ * chat or agent work, with the scores of the chosen one below it; the shell refuses such a model before anything is sent.
  * Trust boundary: model answers are untrusted text. They are rendered with React text nodes only (code fences in a
  * <pre>), never as HTML or Markdown-to-HTML, so an answer cannot inject markup or script (CWE-79). Links in answers
  * are not clickable. Nothing an answer says is run. Tool lines show only the tool name and its target as text.
@@ -23,15 +25,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Eye, FileDiff, FlaskConical, GitFork, History, Plus, Search, Send, Square, Trash2, Undo2, Wrench, X } from "lucide-react";
 import {
-  agentDecide, agentSend, changeAccept, changeGet, changeReject, changesList, chatDelete, chatLoad, chatSave, chatSend, chatsList,
+  agentDecide, agentSend, changeAccept, changeGet, changeReject, changeUndo, changeUndoNext, changesList, chatDelete, chatLoad, chatSave, chatSend, chatsList,
   chatsSearch, chatStop, gatewayCheck, routingGet,
-  type ChangeText, type ChangeView, type Chat, type ChatHit, type ChatMessage, type ChatSummary, type GatewayView, type Msg, adeApplyReply, adeEnabled, chatContextWindow, chatFit, estimateTokens, folderExplain, licenceText, servedText, type ModelFit, CHAT_DRAFT_EVENT, chatRewindUndo, chatTurnCheckpoint, type Forked, type Rewound } from "../ipc.ts";
+  type ChangeText, type ChangeView, type Chat, type ChatHit, type ChatMessage, type ChatSummary, type GatewayView, type Msg, type RiskNote, adeApplyReply, adeEnabled, chatContextWindow, chatFit, estimateTokens, folderExplain, licenceText, servedText, type ModelFit, CHAT_DRAFT_EVENT, chatRewindUndo, chatTurnCheckpoint, type Forked, type Rewound } from "../ipc.ts";
 import { ForkPanel, RewindPanel } from "./RewindFork.tsx";
 import { ContextRing } from "./ContextRing.tsx";
 import { BudgetBar } from "./BudgetBar.tsx";
+import { ModelScores, useBenchModels } from "./ModelScores.tsx";
+import { optionText } from "../lib/benchScores.ts";
 
 /** A change open in the diff view, with what Accept and Reject do. */
-export interface Review { change: ChangeText; accept: () => void; reject: () => void }
+export interface Review { change: ChangeText; accept: (parts: number[] | null) => void; reject: () => void }
 
 interface Props {
   /** The active gateway, or null when none is set. */
@@ -58,6 +62,18 @@ interface Props {
 
 const empty = (gateway: string, model: string): Chat => ({ id: "", title: "", gateway, model, created: 0, updated: 0, messages: [] });
 const now = () => Math.floor(Date.now() / 1000);
+/** Most characters of unsent text kept when the folder changes (the newest part is kept beyond that). */
+const HELD_MAX = 100_000;
+
+/** Where an approved run goes, by the shell's runner word. */
+const RUN_PLACE: Record<string, string> = {
+  "local-os": "in the local sandbox on this computer",
+  "codex-local": "in the Codex sandbox on this computer",
+  container: "in a local container on this computer",
+  gateway: "in the gateway sandbox",
+};
+/** Requests longer than this do not fit the card's box, so the card says to scroll. */
+const LONG_REQUEST = 700;
 
 /** Renders untrusted answer text: plain text, with ``` fenced blocks shown as code. React escapes everything. */
 function Text({ text }: { text: string }) {
@@ -81,10 +97,15 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
   const [runs, setRuns] = useState(false);
   // HX-17: offer the local NEXUS Proxy's read-only MCP-NX tools to the agent (off by default; each call approved).
   const [nexusTools, setNexusTools] = useState(false);
-  const [ask, setAsk] = useState<{ id: string; summary: string; runner: string } | null>(null);
+  const [ask, setAsk] = useState<{ id: string; summary: string; detail: string; risk: RiskNote | null; runner: string } | null>(null);
+  // The file whose accepted change can be taken back.
+  const [undoRel, setUndoRel] = useState<string | null>(null);
   const [changes, setChanges] = useState<ChangeView[]>([]);
   const [models, setModels] = useState<string[]>([]);
   const [model, setModel] = useState("");
+  // NBS-51: with Tools on (and a folder) the model does agent work, else it only answers.
+  const bench = useBenchModels(models);
+  const benchRole = tools && hasFolder ? "agent" : "chat";
   // I8a: read-only label of the routing this gateway was asked for ("" = gateway decides).
   const [routeLabel, setRouteLabel] = useState("");
   // HX-12 / I8a: which engine kind the gateway says served the last answer (text only; "" when not reported).
@@ -97,6 +118,13 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
   const [fit, setFit] = useState<ModelFit | null>(null);
   const [chat, setChat] = useState<Chat>(empty("", ""));
   const [draft, setDraft] = useState("");
+  // Unsent text from the folder that was open before. The message box belongs to the chat on screen, so text typed
+  // for another folder's chat is not carried along (PC check 2026-12-22: it rode into a fork's new chat, one key
+  // press from being sent there). It is kept here instead, and comes back only when the person asks.
+  const [held, setHeld] = useState("");
+  const draftNow = useRef("");
+  useEffect(() => { draftNow.current = draft; }, [draft]); // declared before the folder effect, so it runs first
+  const folderSeen = useRef(workspaceKey);
   const [busy, setBusy] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [history, setHistory] = useState<ChatSummary[]>([]);
@@ -142,11 +170,22 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
   }, [gateway?.id, canUse, onNotice]);
 
   const refreshChanges = useCallback(async () => {
-    try { setChanges(await changesList()); } catch { setChanges([]); }
+    // While an answer comes in, the changes are with it and the core says so: keep showing what was there.
+    try { setChanges(await changesList()); } catch { /* the list on screen stays */ }
+    setUndoRel(await changeUndoNext().catch(() => null));
   }, []);
 
   // A different folder has a different history and no pending changes: start fresh.
   useEffect(() => {
+    // Only on a real change of folder (this effect also runs when the component mounts).
+    if (folderSeen.current !== workspaceKey) {
+      folderSeen.current = workspaceKey;
+      const unsent = draftNow.current;
+      // Nothing typed is thrown away: text already held stays in front of the newer text. Bounded, because the
+      // box itself has no limit (CWE-400): beyond the cap the oldest part goes.
+      if (unsent.trim()) setHeld((h) => (h ? `${h}\n\n${unsent}` : unsent).slice(-HELD_MAX));
+      setDraft("");
+    }
     setChat(empty("", ""));
     setHits(null);
     setShowHistory(false);
@@ -164,12 +203,22 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
     if (changesTick > 0) void refreshChanges();
   }, [changesTick, refreshChanges]);
 
-  const accept = async (rel: string) => {
+  const accept = async (rel: string, parts: number[] | null = null) => {
     try {
-      await changeAccept(rel);
+      await changeAccept(rel, parts);
       onFileWritten(rel);
       onReview(null);
-      onNotice(`Saved the change to ${rel}`);
+      onNotice(parts ? `Saved ${parts.length} chosen parts to ${rel}` : `Saved the change to ${rel}`);
+    } catch (e) {
+      onNotice((e as Error).message);
+    }
+    await refreshChanges();
+  };
+  const takeBack = async (rel: string) => {
+    try {
+      await changeUndo(rel);
+      onFileWritten(rel);
+      onNotice(`Took the change to ${rel} back`);
     } catch (e) {
       onNotice((e as Error).message);
     }
@@ -182,7 +231,7 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
   const review = async (rel: string) => {
     try {
       const change = await changeGet(rel);
-      onReview({ change, accept: () => void accept(rel), reject: () => void reject(rel) });
+      onReview({ change, accept: (parts) => void accept(rel, parts), reject: () => void reject(rel) });
     } catch (e) {
       onNotice((e as Error).message);
       await refreshChanges();
@@ -234,6 +283,7 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
     show();
     setBusy(true);
     let failed: string | null = null;
+    let unfinished = false;
     try {
       if (useTools) {
         const tend = await agentSend(model, wire, (e) => {
@@ -250,13 +300,13 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
               turn[turn.length - 1] = { ...last, content: cps.slice(0, Math.max(0, cps.length - e.chars)).join(""), at: now() };
             }
           } else if (e.kind === "approval") {
-            setAsk({ id: e.id, summary: e.summary, runner: e.runner });
+            setAsk({ id: e.id, summary: e.summary, detail: e.detail, risk: e.risk ?? null, runner: e.runner });
             turn.push({ role: "tool", content: `${e.runner === "nexus" ? "asks to use NEXUS tool" : "asks to run"}: ${e.summary}`, at: now() });
           } else if (e.kind === "run") {
             setAsk(null);
             const r = e.result;
             const t = r.tests ? `, tests ${r.tests.passed} passed, ${r.tests.failed} failed` : "";
-            turn.push({ role: "tool", content: `ran ${r.summary}: ${r.error ? r.error : r.timed_out ? "time limit reached" : `exit code ${r.exit_code ?? "none"}`}${t}`, at: now() });
+            turn.push({ role: "tool", content: `ran ${r.summary}: ${r.error ? r.error : r.timed_out ? "time limit reached" : `exit code ${r.exit_code ?? "none"}`}${t}${r.left_out ? `; ${r.left_out}` : ""}`, at: now() });
           } else {
             // SECURITY: only the tool name and target are shown, as text. A run's target already names its tool.
             const isRun = e.name === "run_tests" || e.name === "run_command";
@@ -264,10 +314,11 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
             turn.push({ role: "tool", content: line.trim(), at: now() });
           }
           show();
-        }, useRuns, runner, image, nexusTools);
+        }, useRuns, runner, image, nexusTools, adeEnabled());
         // I8b: a tools turn makes several model calls; show every distinct licence the gateway reported for them.
         setLicenceLabel(licenceText(tend.licences ?? []));
         setServedLabel(servedText(tend.served_engines ?? []));
+        unfinished = tend.out_of_steps === true;
       } else {
         const end = await chatSend(model, wire, (t) => {
           turn[0] = { ...turn[0], content: turn[0].content + t, at: now() };
@@ -285,6 +336,7 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
     }
     const kept = turn.filter((m) => !(m.role === "assistant" && m.content === ""));
     if (failed) kept.push({ role: "error", content: failed === "stopped" ? "Stopped." : failed, at: now() });
+    if (unfinished) kept.push({ role: "error", content: "The assistant used all 12 steps of one answer and stopped before it was finished. Write \"go on\" to continue.", at: now() });
     // SHP-9: keep the id of this turn's start checkpoint (none unless the person switched them on) with its prompt.
     const held = useTools ? await chatTurnCheckpoint().catch(() => null) : null;
     const prompt: ChatMessage = held ? { ...userMsg, checkpoint: held } : userMsg;
@@ -380,7 +432,7 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
       <div className="flex items-center gap-1 px-3 pb-2">
         <select aria-label="Model" value={model} onChange={(e) => setModel(e.target.value)} className="min-w-0 flex-1 rounded border border-ide-line bg-ide-bg px-1 py-1 text-ide-bright">
           {models.length === 0 ? <option value="">{canUse ? "no models yet" : "add a key or link an account first"}</option> : null}
-          {models.map((m) => <option key={m} value={m}>{m}</option>)}
+          {models.map((m) => <option key={m} value={m}>{optionText(m, bench.models[m], benchRole)}</option>)}
         </select>
         {model ? (
           <ContextRing
@@ -403,7 +455,7 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
           aria-label="Runs"
           aria-pressed={runs && tools && hasFolder}
           disabled={!hasFolder || !tools}
-          title={runs ? `Runs on: the assistant may ask to run tests or a program (${runner === "local-os" ? "local sandbox" : runner === "container" ? "local container" : "gateway sandbox"}, chosen in Run and test); you allow or decline each one` : "Runs off: the assistant cannot ask to run anything"}
+          title={runs ? `Runs on: the assistant may ask to run tests or a program (${runner === "local-os" ? "local sandbox" : runner === "codex-local" ? "Codex sandbox" : runner === "container" ? "local container" : "gateway sandbox"}, chosen in Run and test); you allow or decline each one` : "Runs off: the assistant cannot ask to run anything"}
           onClick={() => setRuns(!runs)}
           className={`flex items-center gap-1 rounded px-1.5 py-1 text-xs disabled:opacity-40 ${runs && tools && hasFolder ? "bg-[#264f78] text-white" : "hover:bg-ide-hover"}`}
         ><FlaskConical size={13} aria-hidden />Runs</button>
@@ -419,6 +471,7 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
         <button type="button" aria-label="New chat" title="New chat" onClick={() => setChat(empty("", ""))} className="rounded p-1 hover:bg-ide-hover"><Plus size={16} aria-hidden /></button>
         <button type="button" aria-label="Chat history" aria-pressed={showHistory} title="History" onClick={() => { setShowHistory(!showHistory); void loadHistory(); }} className="rounded p-1 hover:bg-ide-hover"><History size={16} aria-hidden /></button>
       </div>
+      {model ? <div className="px-3 empty:hidden [&>*]:pb-1.5"><ModelScores views={bench} model={model} role={benchRole} /></div> : null}
       {gateway.kind === "nexus" && gateway.name.startsWith("NEXUS Runtime") && tools && hasFolder ? (
         <p className="px-3 pb-1.5 text-[11px] text-ide-dim">NEXUS Runtime supports chat only; connect NEXUS Proxy for Agent tools.</p>
       ) : null}
@@ -482,9 +535,16 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
       )}
       {ask ? (
         <section role="alertdialog" aria-label={ask.runner === "nexus" ? "NEXUS tool request" : "Run request"} className="flex shrink-0 flex-col gap-1 border-t border-[#cca700] bg-[#3a3000] px-3 py-2">
-          <div className="text-xs font-semibold text-ide-bright">{ask.runner === "nexus" ? "The assistant asks to use this read-only NEXUS Proxy tool (tool id, then its arguments):" : `The assistant asks to run this ${ask.runner === "local-os" ? "in the local sandbox on this computer" : ask.runner === "container" ? "in a local container on this computer" : "in the gateway sandbox"}:`}</div>
+          <div className="text-xs font-semibold text-ide-bright">{ask.runner === "nexus" ? "The assistant asks to use this read-only NEXUS Proxy tool (tool id, then its arguments):" : `The assistant asks to run this ${RUN_PLACE[ask.runner] ?? "in a place the IDE does not know; decline it"}:`}</div>
           {/* SECURITY: the request is model output; shown as text, exactly as it would run. */}
-          <pre className="whitespace-pre-wrap break-all rounded bg-ide-bg p-1 font-mono text-xs text-ide-bright">{ask.summary}</pre>
+          <pre tabIndex={0} aria-label="Full request" className="max-h-60 overflow-auto whitespace-pre-wrap break-all rounded bg-ide-bg p-1 font-mono text-xs text-ide-bright">{ask.detail}</pre>
+          {/* A hint from the command's words, never a decision (OWASP LLM06). */}
+          {ask.risk ? (
+            <div aria-label="Risk" className={`text-xs ${ask.risk.level === "high" ? "font-semibold text-[#f48771]" : ask.risk.level === "medium" ? "text-[#cca700]" : "text-ide-dim"}`}>
+              Risk: {ask.risk.level}{ask.risk.reasons.length ? ` (${ask.risk.reasons.join("; ")})` : ""}
+            </div>
+          ) : null}
+          {ask.detail.length > LONG_REQUEST ? <div className="text-xs font-semibold text-[#cca700]">This request is long ({ask.detail.length.toLocaleString("en-US")} characters). Scroll through all of it before you allow it.</div> : null}
           <div className="text-xs text-ide-dim">{ask.runner === "nexus" ? "NEXUS lists it as reads only and applies its own policy; the result goes to the model." : "It runs on a copy of the files on disk (not the pending changes), with no network; its changes are not kept."}</div>
           <div className="flex gap-2">
             <button type="button" onClick={() => void decide(true)} className="rounded bg-ide-accent px-2 py-1 text-xs text-white">{ask.runner === "nexus" ? "Allow tool" : "Allow run"}</button>
@@ -503,19 +563,34 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
       {changes.length > 0 ? (
         <section aria-label="Changes" className="flex max-h-48 shrink-0 flex-col gap-1 overflow-y-auto border-t border-ide-line px-3 py-2">
           <h3 className="flex items-center gap-1 text-xs font-semibold uppercase text-ide-dim"><FileDiff size={12} aria-hidden />Changes to review ({changes.length})</h3>
+          {busy ? <p className="text-xs text-ide-dim">You can review these when the answer has ended, or press Stop.</p> : null}
           <ul aria-label="Pending changes" className="flex flex-col">
             {changes.map((c) => (
               <li key={c.rel} className="flex items-center gap-1 text-xs">
                 <span className="min-w-0 flex-1 truncate text-ide-bright" title={c.rel}>{c.rel}</span>
                 <span className="text-[#89d185]">{c.created ? "new" : `+${c.added}`}</span>
                 {c.created ? null : <span className="text-[#f48771]">-{c.removed}</span>}
-                <button type="button" aria-label={`Review ${c.rel}`} title="Review the diff" onClick={() => void review(c.rel)} className="rounded p-1 hover:bg-ide-hover"><Eye size={13} aria-hidden /></button>
-                <button type="button" aria-label={`Accept ${c.rel}`} title="Accept and save" onClick={() => void accept(c.rel)} className="rounded p-1 text-[#89d185] hover:bg-ide-hover"><Check size={13} aria-hidden /></button>
-                <button type="button" aria-label={`Reject ${c.rel}`} title="Reject" onClick={() => void reject(c.rel)} className="rounded p-1 text-[#f48771] hover:bg-ide-hover"><X size={13} aria-hidden /></button>
+                <button type="button" disabled={busy} aria-label={`Review ${c.rel}`} title="Review the diff" onClick={() => void review(c.rel)} className="rounded p-1 hover:bg-ide-hover disabled:opacity-40"><Eye size={13} aria-hidden /></button>
+                <button type="button" disabled={busy} aria-label={`Accept ${c.rel}`} title="Accept and save" onClick={() => void accept(c.rel)} className="rounded p-1 text-[#89d185] hover:bg-ide-hover disabled:opacity-40"><Check size={13} aria-hidden /></button>
+                <button type="button" disabled={busy} aria-label={`Reject ${c.rel}`} title="Reject" onClick={() => void reject(c.rel)} className="rounded p-1 text-[#f48771] hover:bg-ide-hover disabled:opacity-40"><X size={13} aria-hidden /></button>
               </li>
             ))}
           </ul>
         </section>
+      ) : null}
+      {undoRel && !busy ? (
+        <div role="group" aria-label="Take back a change" className="flex shrink-0 items-center gap-2 border-t border-ide-line px-3 py-1 text-xs text-ide-dim">
+          <span className="min-w-0 flex-1 truncate" title={undoRel}>Last saved change: {undoRel}</span>
+          <button type="button" onClick={() => void takeBack(undoRel)} className="rounded border border-ide-line px-2 py-0.5 text-ide-bright hover:bg-ide-hover">Take it back</button>
+        </div>
+      ) : null}
+      {held ? (
+        <div role="group" aria-label="Unsent text from another folder" className="flex shrink-0 flex-wrap items-center gap-2 border-t border-ide-line px-3 py-1 text-xs text-ide-dim">
+          {/* role="status": the box was emptied without the person asking, so assistive technology is told (WCAG 4.1.3). */}
+          <span role="status" className="min-w-0 flex-1">Text you had not sent in the folder before is kept ({held.length} characters). It was not sent.</span>
+          <button type="button" onClick={() => { setDraft((d) => (d.trim() ? `${d}\n\n${held}` : held)); setHeld(""); }} className="rounded border border-ide-line px-2 py-0.5 text-ide-bright hover:bg-ide-hover">Put it in the message box</button>
+          <button type="button" onClick={() => setHeld("")} className="rounded border border-ide-line px-2 py-0.5 text-ide-bright hover:bg-ide-hover">Discard</button>
+        </div>
       ) : null}
       {hasFolder ? <BudgetBar refreshTick={budgetTick} busy={busy} onNotice={onNotice} /> : null}
       <form className="flex flex-col gap-1 border-t border-ide-line p-2" onSubmit={(e) => { e.preventDefault(); void send(); }}>

@@ -39,9 +39,9 @@ sequenceDiagram
   participant J as job (PID 1 of new namespaces)
   V->>S: run_start(local-os, input)
   S->>L: check(input), run
-  L->>L: copy folder to run-jobs/<id> (deny list, no links; node_modules/.venv linked read-only)
+  L->>L: copy folder to run-jobs/<id> (deny list, no links, node_modules/.venv linked read-only)
   L->>T: fork (std Command + pre_exec)
-  T->>T: unshare user, net, ipc, pid, mount, uts, cgroup; uid/gid map to self
+  T->>T: unshare user, net, ipc, pid, mount, uts, cgroup, uid/gid map to self
   T->>J: fork
   J->>J: private mounts, tmpfs /dev/shm, own /proc, rlimits, no_new_privs, Landlock, seccomp
   J->>J: execve(program, argv) with a cleared environment
@@ -52,7 +52,9 @@ sequenceDiagram
 * **Snapshot.** The open folder is copied into `<data>/run-jobs/<random>/`, which is owner-only. The agent deny list
   applies, so `.env`, keys, `.git`, `.ssh`, `secrets/` and the like are not copied. Symlinks are not copied.
   Build folders (`target`, `dist`, `__pycache__`, caches) are skipped. `node_modules`, `.venv` and `venv` are
-  linked read-only instead of copied. Limits: 20 000 files, 512 MiB, and files over 100 MiB are left out.
+  linked read-only instead of copied. Limits: 20 000 files and 512 MiB; a folder past them is
+  not run at all, with a message. Files over 100 MiB and files with a second hard link are left out, and the
+  result names the first ten of them, for the person and for the model. Hidden files and links are never copied.
 * **Per-folder cache.** `<data>/run-cache/<folder key>/` holds `target` (`CARGO_TARGET_DIR`), `go-build`
   (`GOCACHE`), `gopath`, `npm` and `xdg` caches, plus a `cargo-home` whose `registry` and `git` link to
   `~/.cargo` (read only). Built dependencies are reused by the next run (verified: the build output lands in the
@@ -86,7 +88,7 @@ sequenceDiagram
   W->>J: CreateProcessW suspended (AppContainer, 3 handles only), assign to job, resume
   J-->>W: exit code, output through pipes
   W->>J: TerminateJobObject (whatever is left)
-  L->>I: remove the recorded grants; empty the container's own folder
+  L->>I: remove the recorded grants, empty the container's own folder
 ```
 
 * **No network.** The profile has no capabilities, so the job cannot open internet, LAN or loopback connections.

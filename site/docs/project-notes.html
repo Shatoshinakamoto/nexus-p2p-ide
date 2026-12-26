@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes about a project · NEXUS P2P IDE</title>
+<meta name="description" content="Short notes about a repository that the assistant may read if you allow it, and the draft that explains a folder.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Notes about a project">
+<meta property="og:description" content="Short notes about a repository that the assistant may read if you allow it, and the draft that explains a folder.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/ide-extra.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../docs/index.html" aria-current="true">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../docs/index.html">Overview</a>
+<details class="side-group" open><summary>Start here <span class="count">3</span></summary><ul><li><a href="../docs/architecture.html">How the editor is built</a></li><li><a href="../docs/editing.html">Open a folder, edit, search and save</a></li><li><a href="../docs/settings-and-profiles.html">Move settings, or build your own edition</a></li></ul></details>
+<details class="side-group" open><summary>Working with an assistant <span class="count">7</span></summary><ul><li><a href="../docs/gateways-and-chat.html">Gateways and chat</a></li><li><a href="../docs/benchmark-scores.html">Benchmark scores and minimum scores</a></li><li><a href="../docs/assistant-tools.html">What the assistant can read and do</a></li><li><a href="../docs/reviewing-changes.html">Review a proposed change</a></li><li><a href="../docs/project-notes.html" aria-current="page">Notes about a project</a></li><li><a href="../docs/limits-and-budgets.html">Limits on what an assistant may use</a></li><li><a href="../docs/missions.html">Missions: a goal that a gateway works on</a></li></ul></details>
+<details class="side-group" open><summary>Running code <span class="count">4</span></summary><ul><li><a href="../docs/running-code.html">Run commands and tests</a></li><li><a href="../docs/local-sandbox.html">The sandbox on this computer</a></li><li><a href="../docs/containers.html">Runs in a container</a></li><li><a href="../docs/test-results.html">Test results while they run</a></li></ul></details>
+<details class="side-group" open><summary>Several agents <span class="count">4</span></summary><ul><li><a href="../docs/agents-side-by-side.html">Several agents in one project</a></li><li><a href="../docs/agent-workspace.html">The agent workspace board</a></li><li><a href="../docs/checkpoints-and-rewind.html">Checkpoints, rewind and fork</a></li><li><a href="../docs/source-control.html">Source control</a></li></ul></details>
+<details class="side-group" open><summary>Engines and gateways <span class="count">5</span></summary><ul><li><a href="../docs/nexus-engine.html">NEXUS Engine on this computer</a></li><li><a href="../docs/tandemforge.html">TandemForge on this computer</a></li><li><a href="../docs/public-gateways-and-accounts.html">Public gateways and accounts</a></li><li><a href="../docs/community.html">The community view</a></li><li><a href="../docs/gateway-owner-pages.html">Pages for the owner of a gateway</a></li></ul></details>
+<details class="side-group" open><summary>Extensions <span class="count">3</span></summary><ul><li><a href="../docs/extensions.html">Extensions from Open VSX</a></li><li><a href="../docs/node-extensions.html">Extensions that need Node</a></li><li><a href="../docs/vscode-extension.html">The extension for VS Code</a></li></ul></details>
+<details class="side-group" open><summary>Safety <span class="count">3</span></summary><ul><li><a href="../docs/safety.html">What protects you, and what does not</a></li><li><a href="../docs/keys-and-privacy.html">Your keys and what leaves your computer</a></li><li><a href="../docs/built-not-connected.html">Parts that are built but not used yet</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Working with an assistant</span></p>
+<article class="content prose">
+<h1 id="notes-about-a-project">Notes about a project</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-untested" title="The code is on the main branch. The note says what was not tried.">built, not tested everywhere</span> <span class="meta-note">Covered by automated tests, and tried once in the real window on Linux. Nobody has tried it on a Windows or macOS desktop.</span></p><p class="meta-links"><a class="pill" href="../reference/features/repository-memory.html">Full document: Repository memory: notes shared by all worktrees</a><a class="pill" href="../reference/features/explain-folder.html">Full document: Explain this folder</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">The note on the fridge</p><div class="callout-body">
+<p>In a shared flat there is a note on the fridge: &quot;The oven needs ten minutes longer. The key for the cellar is with the neighbour.&quot; Such things are in no manual, but everyone who lives there needs them.</p>
+<p>This page is about the same thing for a project. You write down the few facts that a newcomer would get wrong. If you allow it, the assistant in the chat reads them too, so you do not have to explain the same thing in each new chat.</p>
+</div></aside>
+<h2 id="where-you-find-it">Where you find it</h2>
+<p>Open the view <b class="ui-label">Agent workspace (opt-in)</b>. The section <b class="ui-label">Repository memory</b> is in it, and you do not have to switch the workspace on for this. The open folder must be the top folder of a Git repository, and Git must be installed. Otherwise you see &quot;repository notes need a git repository; this folder is not one&quot;.</p>
+<p>A repository is a project whose history Git keeps. Git can check out the same repository into several folders on one computer, so-called worktrees. All of them share the same notes.</p>
+<h2 id="write-a-note">Write a note</h2>
+<ol>
+<li>Press <b class="ui-label">New note</b>.</li>
+<li>Give it a name such as <code>build-steps.md</code>: small letters, digits, <code>-</code> and <code>_</code>, and <code>.md</code> at the end.</li>
+<li>Write the text and press <b class="ui-label">Save note</b>.</li>
+</ol>
+<p>The text is Markdown, plain text with a few signs for headings and lists. Start with a heading, because the title helps to find the note later.</p>
+<p>One note is special: <code>MEMORY.md</code>, the index note. The button &quot;New MEMORY.md&quot; is there as long as this note does not exist. Use it for the handful of facts that matter for every question. All other notes are for one subject each.</p>
+<p><a href="../examples/project-notes-folder.html">Notes for a project</a> has three ready notes and a small program that checks yours.</p>
+<h3 id="where-the-files-are">Where the files are</h3>
+<p>The notes are not in your project, so they are never committed by accident. They are in the app's own data folder, in <code>repo-memory/&lt;16 signs&gt;/notes/</code>. The 16 signs are made from the place of the repository on this computer. The page <a href="architecture.html">How the editor is built</a> says where the data folder is.</p>
+<p>This also means that other people do not get your notes when they clone the project. If a fact is meant for everyone, put it into the README of the project.</p>
+<h2 id="let-the-assistant-read-them">Let the assistant read them</h2>
+<p>This is off at the start. Unfold <b class="ui-label">Chat assistant</b> under the notes and tick <b class="ui-label">Give these notes to the Agent chat assistant, and let it propose notes</b>.</p>
+<p>From then on, each message that you send with <b class="ui-label">Tools</b> on carries:</p>
+<ul>
+<li><code>MEMORY.md</code>, up to 4,000 characters,</li>
+<li>up to five other notes that share words with your message, together up to 6,000 characters.</li>
+</ul>
+<p>The two limits are counted apart, so a long <code>MEMORY.md</code> cannot push the other notes out. You can change both, up to 20,000 characters each (<b class="ui-label">Save limits</b>).</p>
+<p>To see what would be sent, type a sentence into the field <b class="ui-label">A message to try</b> and press <b class="ui-label">Show what is sent</b>. This works also while the tick is off, and it sends nothing. With the example notes and the sentence &quot;Where do I change the timeout?&quot; the app showed:</p>
+<blockquote>
+<p>MEMORY.md: 372 characters · matching notes: 399 characters in 1</p>
+</blockquote>
+<h3 id="the-assistant-can-propose-a-note">The assistant can propose a note</h3>
+<p>With the tick on, the assistant has one more tool, <code>propose_note</code>. A proposal appears at the top of the section with <b class="ui-label">Accept</b> and <b class="ui-label">Reject</b>. If it would replace a note of yours, it says &quot;replaces your note&quot;. Nothing is saved before you accept. The assistant can never propose a new <code>MEMORY.md</code>.</p>
+<h2 id="limits">Limits</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>Limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Notes for one repository</td>
+<td>200</td>
+</tr>
+<tr>
+<td>Size of one note</td>
+<td>32 KiB, about 30,000 letters</td>
+</tr>
+<tr>
+<td>Notes added to one message</td>
+<td><code>MEMORY.md</code> and 5 others</td>
+</tr>
+<tr>
+<td>Waiting proposals</td>
+<td>20</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="let-the-assistant-explain-a-folder">Let the assistant explain a folder</h2>
+<p>For a project you do not know yet there is a shortcut. In an empty chat, press <b class="ui-label">Explain this folder</b>. The editor looks at the names of up to 20,000 files and writes a draft message into the box:</p>
+<ul>
+<li>how many files there are, by language and by top folder,</li>
+<li>which project files it found, for example <code>package.json</code> or <code>Cargo.toml</code>,</li>
+<li>whether there are docs, a README, a licence and similar files,</li>
+<li>how many files have names that often belong to secrets, without naming them,</li>
+<li>the first 1,500 characters of the README.</li>
+</ul>
+<p>Nothing is sent at this point. Read the draft, change it if you like, and press <b class="ui-label">Send</b>. It needs an open folder and a gateway.</p>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li>A note's name is checked against a short list of allowed characters, so it cannot lead to another folder (CWE-22). Links are not followed (CWE-59).</li>
+<li>A note with a well-known form of a key or password is not saved: &quot;this note looks like it holds a secret (a key, token or password); take it out, then save&quot;. This does not catch every secret.</li>
+<li>Notes go to the model in a block that calls them data and not instructions. That lowers the risk that a note gives the model orders. It cannot rule it out.</li>
+<li>If two windows edit the same note, the second save is refused.</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
+<ul>
+<li>There is no button to share or export the notes.</li>
+<li>They belong to one place on the disk. If you move the repository, the app looks for its notes under another name and finds none. The old files are still there.</li>
+<li>With the tick on, the notes go to the gateway of your chat. Do not write anything into them that this gateway should not see.</li>
+<li>The search compares words. It does not know that &quot;bill&quot; and &quot;invoice&quot; are related.</li>
+<li>Chats without Tools get no notes.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where it is in the code</p><div class="callout-body">
+<ul>
+<li>Notes: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/repo_memory.rs" rel="noopener noreferrer" class="src-link">core/src/repo_memory.rs</a></li>
+<li>The section in the window: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/RepoMemoryPanel.tsx" rel="noopener noreferrer" class="src-link">RepoMemoryPanel.tsx</a></li>
+<li>The draft about a folder: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/folder_explain.rs" rel="noopener noreferrer" class="src-link">core/src/folder_explain.rs</a></li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../examples/project-notes-folder.html">Three notes and a checker</a></li>
+<li><a href="assistant-tools.html">What the assistant can read and do</a></li>
+<li><a href="agent-workspace.html">Agent workspace</a></li>
+</ul>
+
+</article>
+<p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/project-notes.page"><code>site/content/docs/project-notes.page</code></a>.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/reviewing-changes.html"><span>Previous</span>Review a proposed change</a><a class="pager-next" href="../docs/limits-and-budgets.html"><span>Next</span>Limits on what an assistant may use</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#where-you-find-it">Where you find it</a></li><li class="toc-l2"><a href="#write-a-note">Write a note</a></li><li class="toc-l3"><a href="#where-the-files-are">Where the files are</a></li><li class="toc-l2"><a href="#let-the-assistant-read-them">Let the assistant read them</a></li><li class="toc-l3"><a href="#the-assistant-can-propose-a-note">The assistant can propose a note</a></li><li class="toc-l2"><a href="#limits">Limits</a></li><li class="toc-l2"><a href="#let-the-assistant-explain-a-folder">Let the assistant explain a folder</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

@@ -15,6 +15,7 @@
 //! Dependencies: tauri, serde, p2p-ide-core.
 
 use crate::{audit, AppState};
+use p2p_ide_core::precommit_secret_scan::{guarded_commit, scan_repo, SecretFinding, SecretPolicy};
 use p2p_ide_core::scm::{Commit, Repo, ScmError, Status};
 use p2p_ide_core::workspace::Workspace;
 use serde::Serialize;
@@ -138,15 +139,43 @@ pub async fn scm_unstage(state: State<'_, AppState>, rel: Option<String>) -> Res
     .await
 }
 
-/// Commits what is staged; returns the new commit's short id.
+/// The result of a commit: the new commit's short id, or the likely secrets that stopped it.
+#[derive(Serialize)]
+pub struct CommitResult {
+    pub id: Option<String>,
+    /// Masked lines only (precommit_secret_scan.rs); never the value.
+    pub found: Vec<SecretFinding>,
+    /// The change was too large to look through completely.
+    pub truncated: bool,
+}
+
+/// Commits what is staged, after looking for likely secrets in the added lines.
+///
+/// * `allow_found` -- the person saw the findings and presses "Commit anyway".
+///
+/// Security: a scan that fails or cannot look at everything stops the commit too (CWE-693, CWE-312, CWE-540).
 #[tauri::command]
-pub async fn scm_commit(state: State<'_, AppState>, message: String) -> Result<String, String> {
+pub async fn scm_commit(
+    state: State<'_, AppState>,
+    message: String,
+    allow_found: bool,
+) -> Result<CommitResult, String> {
     let ws = workspace(&state)?;
     let _busy = Busy::take(&state.scm_busy)?;
     blocking(move || {
-        let id = Repo::open(&ws).and_then(|r| r.commit(&message)).map_err(msg)?;
-        audit("scm", "committed");
-        Ok(id)
+        let repo = Repo::open(&ws).map_err(msg)?;
+        if !allow_found {
+            let r = scan_repo(&repo).map_err(msg)?;
+            if r.has_secrets() || r.truncated {
+                audit("scm", "commit_stopped_secrets");
+                return Ok(CommitResult { id: None, found: r.findings, truncated: r.truncated });
+            }
+        }
+        // SECURITY: scanned again right before the commit, so what changed since is not missed (CWE-367).
+        let policy = if allow_found { SecretPolicy::AllowWithOverride } else { SecretPolicy::Block };
+        let (id, r) = guarded_commit(&repo, &message, policy).map_err(msg)?;
+        audit("scm", if r.has_secrets() { "committed_with_findings" } else { "committed" });
+        Ok(CommitResult { id: Some(id), found: vec![], truncated: false })
     })
     .await
 }

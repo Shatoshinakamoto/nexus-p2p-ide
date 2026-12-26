@@ -1,0 +1,44 @@
+{
+  "id": "proxy-ssrf-cidr-block",
+  "order": 43,
+  "title": "Web extension requests stay on public addresses",
+  "summary": "A web extension is an add-on that runs inside the editor. When you allow internet for one, the app makes its web requests and refuses addresses on this computer or a private network. A gateway address you type yourself is a different case: it may be on your own network.",
+  "cat": "security",
+  "status": "opt-in",
+  "statusNote": "Internet is off for each web extension until you press Allow internet on the card or in the Extensions view. Node extensions are not covered: they run as a separate program with your own rights.",
+  "zones": ["App window", "Rust core", "Out to the website"],
+  "stages": [
+    {
+      "node": "Internet question",
+      "title": "You decide for each extension",
+      "body": "The first time a web extension calls a website, a card names the extension and the site. Allow internet covers all public https sites, not only this one, until you stop it. Web extensions run together in one place, so a hostile one could borrow the permission of another. Not now lasts until the app restarts.",
+      "kind": "ask",
+      "path": "app/src/extNet.ts",
+      "symbols": ["ask", "handle", "extSetNetwork", "denied"]
+    },
+    {
+      "node": "Address check",
+      "title": "Local and private addresses are refused",
+      "body": "Rust accepts only https addresses. It refuses localhost, names that end in .local, .lan or .internal, private number addresses such as 192.168.1.2, and odd spellings of a number address such as 127.1. Number addresses of the newer kind, IPv6, are refused as well.",
+      "kind": "refuse",
+      "path": "core/src/ext_net.rs",
+      "symbols": ["public_https_host", "check"]
+    },
+    {
+      "node": "Name lookup",
+      "title": "The address behind the name is checked too",
+      "body": "A normal looking name can still lead to a private address. So the app looks the name up, drops every private, local or IPv6 result, and connects only to what is left. If nothing is left, the request fails. The same lookup is used for gateways you add from the public list.",
+      "kind": "check",
+      "path": "core/src/discovery.rs",
+      "symbols": ["PublicOnly", "private_ip", "resolve"]
+    },
+    {
+      "node": "Request and answer",
+      "title": "Each redirect is checked again",
+      "body": "The request goes out without cookies. If the site sends the app on to another address, that address goes through the same checks, and the app follows three such redirects at most. The extension gets the answer without cookies. An answer over 16 MiB is refused.",
+      "kind": "send",
+      "path": "core/src/ext_net.rs",
+      "symbols": ["fetch", "MAX_REDIRECTS", "real_send", "MAX_RESPONSE_BODY"]
+    }
+  ]
+}

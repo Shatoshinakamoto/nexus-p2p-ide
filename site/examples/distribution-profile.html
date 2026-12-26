@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A profile for your own edition · NEXUS P2P IDE</title>
+<meta name="description" content="The file that gives a build its own name, links and gateway list.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="A profile for your own edition">
+<meta property="og:description" content="The file that gives a build its own name, links and gateway list.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/ide-extra.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="examples">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html" aria-current="true">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../examples/index.html">Overview</a>
+<details class="side-group" open><summary>Files you can use <span class="count">3</span></summary><ul><li><a href="../examples/settings-file.html">A settings file</a></li><li><a href="../examples/distribution-profile.html" aria-current="page">A profile for your own edition</a></li><li><a href="../examples/project-notes-folder.html">Notes for a project</a></li></ul></details>
+<details class="side-group" open><summary>Programs <span class="count">2</span></summary><ul><li><a href="../examples/rust-core.html">Use the Rust core in a program</a></li><li><a href="../examples/live-engine-check.html">Check the editor against a real engine</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../examples/index.html">Examples</a><span class="sep">/</span><span>Files you can use</span></p>
+<article class="content prose">
+<h1 id="a-profile-for-your-own-edition">A profile for your own edition</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-partial" title="Some of it works. The note says what is missing.">partly built</span> <span class="meta-note">The file was checked on Linux with the checker of the repository. No edition was built with it for this page.</span></p><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-i9-distro-profile-branding">See it step by step: A build can bring its own name, links and gateway list</a><a class="pill" href="../reference/files/ide-profile-v1.html">Full document: Distribution profile format p2p-ide-profile/v1</a><a class="pill" href="../reference/features/distribution-profile.html">Full document: Distribution profiles</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">A note in the box</p><div class="callout-body">
+<p>A school buys the same calculator for everyone. Before it hands them out, it puts a note into each box: the name of the
+school, two useful addresses and a list of settings to try. The calculator itself is the same.</p>
+<p>A profile is such a note. A school or a team that builds the editor from the source can put one file into the build. The
+app then shows the name and the links, and offers a ready list of gateways. A gateway is a server that gives you access
+to AI models.</p>
+</div></aside>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>The source code of the editor, and the tools to build it. See
+<a href="../tutorials/build-and-open.html">Build the editor and open a folder</a>.</li>
+<li>Rust, for the program that checks the file.</li>
+</ul>
+<p>There is no way to add a profile to a finished program. The file becomes a part of it when it is built.</p>
+<h2 id="the-file">The file</h2>
+<p>This is the profile of a made-up edition, with names and addresses that do not exist:</p>
+<div class="code" data-lang="json" data-title="profile.json"><div class="code-title">profile.json</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;schema&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;p2p-ide-profile/v1&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Example School Edition&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;settings&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;schema&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;p2p-ide-settings/v1&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;exported_at&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;gateways&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-punctuation">{</span>
+        <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Example School gateway&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;url&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;https://gateway.example.org&quot;</span><span class="hljs-punctuation">,</span>
+        <span class="hljs-attr">&quot;kind&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;manual&quot;</span>
+      <span class="hljs-punctuation">}</span>
+    <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;extensions&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-string">&quot;redhat.java&quot;</span>
+    <span class="hljs-punctuation">]</span>
+  <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;links&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Course pages&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;url&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;https://school.example.org/courses/first-program&quot;</span>
+    <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;label&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Help desk&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;url&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;https://help.example.org&quot;</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span></code></pre></div><p class="src-note">This is the file <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/examples/files/profile.json"><code>site/examples/files/profile.json</code></a>, read when the site is built.</p>
+<h2 id="every-key">Every key</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Needed</th>
+<th>Allowed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>schema</code></td>
+<td>yes</td>
+<td>exactly <code>p2p-ide-profile/v1</code></td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>no</td>
+<td>Empty, or 1 to 40 characters on one line</td>
+</tr>
+<tr>
+<td><code>settings</code></td>
+<td>no</td>
+<td><code>null</code>, or a complete settings file, see <a href="settings-file.html">A settings file</a></td>
+</tr>
+<tr>
+<td><code>links</code></td>
+<td>no</td>
+<td>At most 8 links</td>
+</tr>
+<tr>
+<td><code>label</code> of a link</td>
+<td>yes</td>
+<td>1 to 40 characters on one line</td>
+</tr>
+<tr>
+<td><code>url</code> of a link</td>
+<td>yes</td>
+<td>At most 300 characters. Starts with <code>https://</code>. <code>http://</code> is allowed only for your own computer</td>
+</tr>
+</tbody>
+</table></div>
+<p>After the host, a link may have a port and a path with the characters <code>A</code> to <code>Z</code>, <code>a</code> to <code>z</code>, <code>0</code> to <code>9</code>, <code>/</code>, <code>-</code>, <code>_</code>,
+<code>.</code> and <code>~</code>. Not allowed are two dots as a step, a question mark, <code>#</code>, <code>%</code> and a user name.</p>
+<p>Inside <code>settings</code> the rules of the settings file apply: at most 32 gateways, at most 200 extensions, and no key. The
+number <code>exported_at</code> has to be there, but the app does nothing with it. <code>0</code> is fine.</p>
+<p>The whole file may have 300 KiB, and the part <code>settings</code> 256 KiB. A key that is not in the table makes the whole file
+invalid, so nothing of it is used.</p>
+<p>These limits are numbers in the code:</p>
+<div class="table-wrap"><table><thead><tr><th>Limit in the code</th><th>Value</th><th>Meaning (comment in the source)</th></tr></thead><tbody><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/profile.rs#L30"><code>MAX_PROFILE</code></a></td><td><code>300 &lt;&lt; 10</code></td><td>Largest profile accepted (the settings bundle inside has its own 256 KiB cap).</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/profile.rs#L32"><code>MAX_LINKS</code></a></td><td><code>8</code></td><td>Most links in a profile.</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/profile.rs#L34"><code>MAX_LABEL</code></a></td><td><code>40</code></td><td>Longest build name or link label, in characters.</td></tr></tbody></table></div>
+<h2 id="check-the-file">Check the file</h2>
+<p>The repository has a small program that runs the same check as the app does. Start it from the folder <code>core</code>:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">cd</span> core
+cargo run --example check_profile -- ../site/examples/files/profile.json</code></pre></div>
+<p>After the lines of the Rust compiler it prints:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">check_profile: ok name="Example School Edition" gateways=1 extensions=1 links=2</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What happens</th>
+<th>Exit code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The file is valid</td>
+<td>0</td>
+</tr>
+<tr>
+<td>The file has a mistake</td>
+<td>1</td>
+</tr>
+<tr>
+<td>No file was named, or it cannot be read, or it is a link to another file</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+<p>The message for a mistake does not say where it is. These texts are possible:</p>
+<ul>
+<li>&quot;the build's profile file is not valid&quot;: something in the profile itself, for example a name with 41 characters, a
+ninth link, or a link with a question mark. A missing or unknown key gives this text too, also inside <code>settings</code>.</li>
+<li>&quot;this is not a P2P-AI IDE settings file (or it has a bad entry)&quot;: something in a value inside <code>settings</code>, for example a
+gateway that starts with <code>http://</code>.</li>
+<li>&quot;the settings file lists too many gateways or extensions&quot;, or &quot;the settings file is too large&quot;: <code>settings</code> is over one
+of its limits.</li>
+</ul>
+<h2 id="use-it-in-a-build">Use it in a build</h2>
+<ol>
+<li>Put your file in the place of <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/profile/profile.json" rel="noopener noreferrer" class="src-link">app/src-tauri/profile/profile.json</a>.</li>
+<li>Check it, as above.</li>
+<li>Build the app, as in the tutorial.</li>
+<li>Open the <b class="ui-label">Gateways</b> view. In the box <b class="ui-label">Move settings</b> there is now a part that starts with &quot;This build&quot;, with the
+name and the links as text to copy.</li>
+<li>The button <b class="ui-label">Use this build's preset</b> opens a preview. <b class="ui-label">Apply</b> adds the gateways without keys.</li>
+</ol>
+<p>The file in the repository is empty. A normal build therefore shows no such part:</p>
+<div class="code" data-lang="json" data-title="profile.json"><div class="code-title">profile.json</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;schema&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;p2p-ide-profile/v1&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;settings&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">null</span></span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;links&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span></code></pre></div><p class="src-note">This is the file <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/profile/profile.json"><code>app/src-tauri/profile/profile.json</code></a>, read when the site is built.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>The build copies the bytes of the file into the program. When you open the Gateways view, the app checks them. It
+shows an error if the check fails, nothing if the profile is empty, and otherwise the box. The gateways go
+through the same preview as a settings file that you import.</p>
+<aside class="callout secure"><p class="callout-title">How this is kept safe</p><div class="callout-body">
+<ul>
+<li>The profile has no field for a key, and unknown fields are refused (CWE-20).</li>
+<li>Links have a strict form, so a link cannot hide its real host or start a script (CWE-601, CWE-79). The app shows them
+as text and does not open them.</li>
+<li>Nothing is added before the person presses Apply.</li>
+<li>The checker does not repeat the content of the file in an error (CWE-209).</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
+<ul>
+<li>It does not change the title of the window, the colours, the icon or the rules of the app.</li>
+<li>The name is only a text. Anyone who builds the app can write any name there. It proves nothing about who built it.</li>
+<li>Changing the profile takes a new build. An edition cannot fetch a new list from the internet.</li>
+<li>Extensions are listed for the person to install. The app does not install them.</li>
+<li>For this page only the check was run. The box in the window is covered by an automatic test of the interface, with a
+stand-in for the Rust part.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where it is in the code</p><div class="callout-body">
+<ul>
+<li>The rules: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/profile.rs" rel="noopener noreferrer" class="src-link">core/src/profile.rs</a></li>
+<li>The checker: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/examples/check_profile.rs" rel="noopener noreferrer" class="src-link">core/examples/check_profile.rs</a></li>
+<li>Where the app reads it: <code>profile_get</code> in <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/settings_io.rs" rel="noopener noreferrer" class="src-link">app/src-tauri/src/settings_io.rs</a></li>
+<li>The box: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/SettingsMove.tsx" rel="noopener noreferrer" class="src-link">app/src/components/SettingsMove.tsx</a></li>
+<li>The recorded test of the interface: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-08_111325Z_ui-smoke_6e09e26/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest</a></li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../docs/settings-and-profiles.html">Move settings, or build your own edition</a></li>
+<li><a href="../visuals/index.html#flow-i9-distro-profile-branding">A profile in four steps, as a picture</a></li>
+<li><a href="settings-file.html">A settings file</a></li>
+</ul>
+
+</article>
+<p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/examples/distribution-profile.page"><code>site/content/examples/distribution-profile.page</code></a>.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../examples/settings-file.html"><span>Previous</span>A settings file</a><a class="pager-next" href="../examples/project-notes-folder.html"><span>Next</span>Notes for a project</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-need">What you need</a></li><li class="toc-l2"><a href="#the-file">The file</a></li><li class="toc-l2"><a href="#every-key">Every key</a></li><li class="toc-l2"><a href="#check-the-file">Check the file</a></li><li class="toc-l2"><a href="#use-it-in-a-build">Use it in a build</a></li><li class="toc-l2"><a href="#how-it-works">How it works</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

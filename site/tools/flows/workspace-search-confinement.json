@@ -1,0 +1,44 @@
+{
+  "id": "workspace-search-confinement",
+  "order": 6,
+  "title": "Search stays inside the open folder",
+  "summary": "A workspace search reads only regular files inside the folder you opened. It never follows links, and it stops at fixed limits.",
+  "cat": "editor",
+  "status": "on",
+  "statusNote": "Search is part of the editor and needs no switch.",
+  "zones": ["App window", "Rust core", "Back in the app"],
+  "stages": [
+    {
+      "node": "Search box",
+      "title": "You type plain text",
+      "body": "You type into Search in workspace. The view hands the text to the Rust core as plain text. It is never treated as a pattern.",
+      "kind": "input",
+      "path": "app/src/components/SearchView.tsx",
+      "symbols": ["search"]
+    },
+    {
+      "node": "Query check",
+      "title": "The core checks the query",
+      "body": "An empty query, a query over 256 bytes, or one that holds a control character is refused before any file is opened. Matching is a case-insensitive substring test, so a crafted pattern cannot stall the search.",
+      "kind": "refuse",
+      "path": "core/src/workspace.rs",
+      "symbols": ["search", "MAX_QUERY_BYTES"]
+    },
+    {
+      "node": "Folder walk",
+      "title": "The walk stays in your folder",
+      "body": "Folders are listed through a handle on the open folder. Links are reported and never followed. The folders .git, node_modules, target, dist, .venv and __pycache__ are skipped, and so is any file over 1 MiB or not UTF-8.",
+      "kind": "check",
+      "path": "core/src/workspace.rs",
+      "symbols": ["list_dir", "SEARCH_SKIP_DIRS", "MAX_SEARCH_FILE_BYTES"]
+    },
+    {
+      "node": "Result list",
+      "title": "Results come back with a cap",
+      "body": "The search stops at 200 matches or 20,000 files and says so with a truncated flag. Matches are sorted by file and line, and each preview line is cut to 200 characters.",
+      "kind": "show",
+      "path": "core/src/workspace.rs",
+      "symbols": ["MAX_SEARCH_RESULTS", "MAX_SEARCH_FILES", "SearchResult"]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "81aafaee238099fb2d6a596e90d3e1c675d99d1faa00a2996d9b642ded123ea2",
+   "size": 1879
+  },
+  "artifacts/benchmark-minimum.png": {
+   "sha256": "6f56ae31f533b4acf769260b44fc17f07f9b2f66cb4971b430fa327c9b477265",
+   "size": 116398
+  },
+  "artifacts/benchmark-scores.png": {
+   "sha256": "cde7db159f0aebaf3225605fc3276402480ff84558eb3ed92f815901bcfe9ee0",
+   "size": 175018
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "9779d41654c71eecb5e820a413ebbe2c070c9b563b136fc0a9f256ff9259f247",
+   "size": 121
+  },
+  "logs/rec-shots.log": {
+   "sha256": "183996444876c2df891f114d1728605c3611fabf9adbe04afaa27a5eec5df528",
+   "size": 229
+  },
+  "logs/rec-web.log": {
+   "sha256": "c0e574ae69a5e4c5c2becb2981001f23f952563fe6088e448f602814431d16bf",
+   "size": 51023
+  },
+  "results/summary.txt": {
+   "sha256": "d299761878392ff8d2ec64c4214d4b4fa0a41c51b013a5447576ef0d9dbfa8a1",
+   "size": 215
+  }
+ },
+ "previous": {
+  "manifest_sha256": "64dcd1a5b17120ac38b5be7fb6836baa24bb316da335316736f5e567df7a5dad",
+  "run_id": "2026-12-22_181427Z_shell_f0afe60"
+ },
+ "run": {
+  "area": "ui",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-22T18:14:45Z",
+  "commit": "f0afe60",
+  "count_unit": "",
+  "date_utc": "2026-12-22T18:14:45Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_181445Z_ui_f0afe60",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 320,
+  "record": "imported",
+  "redactions": {
+   "logs/rec-web.log": {
+    "hostname": 1,
+    "secret": 3
+   }
+  },
+  "requested_by": "thread: network benchmark scoring",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "IDE window: unit tests, build, window checks, pictures (NBS-51)",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

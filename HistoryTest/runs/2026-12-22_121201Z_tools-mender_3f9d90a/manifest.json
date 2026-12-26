@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2db9b04586cededef32589d4b68a5b8ef315332745f67437138ec11c643e74d6",
+   "size": 2365
+  },
+  "command.txt": {
+   "sha256": "e1ca7f625044cd7460c14f03a37b882c8c5ec9c412de1ebfbd31fbed2ed0202b",
+   "size": 102
+  },
+  "environment.md": {
+   "sha256": "5509c30a25d032ef732f6cef6ca53cc8ae0248d173aee9ddbb9f6712bd9c62e5",
+   "size": 202
+  },
+  "logs/mender-fix.sh": {
+   "sha256": "7661799bbe9be5bccb46376a314a9035e44ed79ee0a08170a757dff48963e671",
+   "size": 1800
+  },
+  "logs/output.log": {
+   "sha256": "27fdbc74c028349c11edc674de6ea530b1aa4222defefd3bf88d331802d32d4e",
+   "size": 536
+  },
+  "results/summary.txt": {
+   "sha256": "a361ccdd8da19701db1d9a5a3496688df6c347d1245baef6ea1e55d3f1d621df",
+   "size": 260
+  }
+ },
+ "previous": {
+  "manifest_sha256": "c02a52135ee4694c4edbd78111a6e5169098ab8a5917eb6e16e594ca8cf67ef2",
+  "run_id": "2026-12-22_120510Z_docs_d6e022a"
+ },
+ "run": {
+  "area": "tools-mender",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "3f9d90aac32e159bd4f50f83073985ba6d726492",
+  "count_unit": "",
+  "date_utc": "2026-12-22T12:12:01Z",
+  "dirty": false,
+  "duration_s": 3.8,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_121201Z_tools-mender_3f9d90a",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 30,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "thread: Bring LTX Desktop ideas into NEXUS (LTX-X1)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Conflict mender fix: an old entry that only gained a blank line is edited, not removed (28 tests, marker check, replay o",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

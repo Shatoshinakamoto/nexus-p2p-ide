@@ -67,12 +67,42 @@ pub struct Bundle {
 /// What Apply would do.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub struct Preview {
-    /// Gateway names that would be added (without keys).
+    /// Gateways that would be added (without keys), as `name (address)`.
     pub add: Vec<String>,
     /// Gateway names skipped because a gateway with the same URL is already saved.
     pub already_saved: Vec<String>,
     /// Extension ids not installed here, for the person to install from Open VSX.
     pub extensions_to_install: Vec<String>,
+    /// Gateways to add that bring their own CA certificate: the IDE would trust that certificate, and no other, for
+    /// this gateway, so the person sees it before Apply.
+    pub own_ca: Vec<OwnCa>,
+}
+
+/// A gateway of a bundle with its own trust root.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct OwnCa {
+    pub name: String,
+    pub url: String,
+    /// SHA-256 of each certificate (DER) as upper-case hex pairs, the form `openssl x509 -fingerprint -sha256` prints.
+    pub sha256: Vec<String>,
+}
+
+/// The SHA-256 fingerprints of the certificates in a checked PEM text.
+fn fingerprints(pem: &str) -> Vec<String> {
+    use base64::Engine;
+    use sha2::{Digest, Sha256};
+    pem.split("-----BEGIN CERTIFICATE-----")
+        .skip(1)
+        .filter_map(|p| p.split("-----END CERTIFICATE-----").next())
+        .map(|body| {
+            let b64: String = body.chars().filter(|c| !c.is_whitespace()).collect();
+            // A body that is not base64 cannot be used later either; say so rather than leave it out.
+            match base64::engine::general_purpose::STANDARD.decode(b64) {
+                Ok(der) => Sha256::digest(der).iter().map(|b| format!("{b:02X}")).collect::<Vec<_>>().join(":"),
+                Err(_) => "not readable".into(),
+            }
+        })
+        .collect()
 }
 
 /// Import errors (fixed messages; file content is never echoed, CWE-209).
@@ -88,7 +118,7 @@ impl IoError {
     pub fn message(&self) -> String {
         match self {
             IoError::TooLarge => "the settings file is too large".into(),
-            IoError::Bad => "this is not a P2P-AI IDE settings file (or it has a bad entry)".into(),
+            IoError::Bad => "this is not a settings file of the IDE (or it has a bad entry)".into(),
             IoError::TooMany => "the settings file lists too many gateways or extensions".into(),
             IoError::Gateway(e) => e.message().to_string(),
         }
@@ -140,7 +170,13 @@ pub fn parse(bytes: &[u8]) -> Result<Bundle, IoError> {
     if bytes.len() > MAX_BUNDLE {
         return Err(IoError::TooLarge);
     }
-    let mut b: Bundle = serde_json::from_slice(bytes).map_err(|_| IoError::Bad)?;
+    // SECURITY: serde also reads a struct from a list without field names; only named fields are accepted here (CWE-20).
+    let v: serde_json::Value = serde_json::from_slice(bytes).map_err(|_| IoError::Bad)?;
+    let named = |g: &serde_json::Value| g.as_array().is_none_or(|a| a.iter().all(serde_json::Value::is_object));
+    if !v.is_object() || !v.get("gateways").is_none_or(named) {
+        return Err(IoError::Bad);
+    }
+    let mut b: Bundle = serde_json::from_value(v).map_err(|_| IoError::Bad)?;
     if b.schema != SCHEMA {
         return Err(IoError::Bad);
     }
@@ -174,7 +210,12 @@ pub fn preview(b: &Bundle, current: &GatewayList, installed: &[String]) -> Previ
         if current.gateways.iter().any(|c| c.url == g.url) {
             p.already_saved.push(g.name.clone());
         } else {
-            p.add.push(g.name.clone());
+            // SECURITY: the address is where the person's text will go, so it is shown before Apply (CWE-451).
+            p.add.push(format!("{} ({})", g.name, g.url));
+            // SECURITY: whoever holds that CA's key can read this gateway's traffic, so it is shown (CWE-295, CWE-451).
+            if let Some(ca) = &g.ca_pem {
+                p.own_ca.push(OwnCa { name: g.name.clone(), url: g.url.clone(), sha256: fingerprints(ca) });
+            }
         }
     }
     p.extensions_to_install = b.extensions.iter().filter(|e| !installed.contains(e)).cloned().collect();
@@ -209,6 +250,21 @@ pub fn apply(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn lists_without_field_names_are_refused() {
+        let named = format!(
+            r#"{{"schema":"{SCHEMA}","exported_at":1,"gateways":[{{"name":"a","url":"https://a.example.org","kind":"manual"}}]}}"#
+        );
+        let b = parse(named.as_bytes()).unwrap();
+        assert_eq!(preview(&b, &GatewayList::default(), &[]).add, vec!["a (https://a.example.org)"]);
+        let entry = named.replace(
+            r#"{"name":"a","url":"https://a.example.org","kind":"manual"}"#,
+            r#"["a","https://a.example.org","manual",null,null,null]"#,
+        );
+        assert!(entry != named && parse(entry.as_bytes()).is_err());
+        assert!(parse(format!(r#"["{SCHEMA}",1,[],[]]"#).as_bytes()).is_err());
+    }
     use crate::gateways::MemSecrets;
     use serde_json::json;
 
@@ -239,7 +295,7 @@ mod tests {
         let sec2 = MemSecrets::default();
         let parsed = parse(text.as_bytes()).unwrap();
         let pv = preview(&parsed, &gws2.load().unwrap(), &[]);
-        assert_eq!(pv.add, vec!["Team"]);
+        assert_eq!(pv.add, vec!["Team (https://gw.example.org)"]);
         assert_eq!(pv.extensions_to_install, vec!["redhat.java"]);
         assert_eq!(apply(&parsed, &gws2, &sec2, &routes2).unwrap(), 1);
         let l2 = gws2.load().unwrap();
@@ -249,6 +305,22 @@ mod tests {
         // Applying again changes nothing.
         assert_eq!(apply(&parsed, &gws2, &sec2, &routes2).unwrap(), 0);
         assert_eq!(preview(&parsed, &gws2.load().unwrap(), &["redhat.java".into()]).already_saved, vec!["Team"]);
+    }
+
+    /// Regression (2026-12-22): a preset or file could bring its own CA and the preview did not say so.
+    #[test]
+    fn the_preview_names_a_gateway_with_its_own_ca() {
+        // "abc" has the well-known SHA-256 of FIPS 180-4; the fingerprint is taken over the decoded bytes.
+        let pem = "-----BEGIN CERTIFICATE-----\nYWJj\n-----END CERTIFICATE-----\n";
+        let text = json!({"schema": SCHEMA, "exported_at": 0, "gateways": [
+            {"name": "Own", "url": "https://own.example.org", "kind": "manual", "ca_pem": pem},
+            {"name": "Plain", "url": "https://plain.example.org", "kind": "manual"}]})
+        .to_string();
+        let p = preview(&parse(text.as_bytes()).unwrap(), &GatewayList::default(), &[]);
+        assert_eq!(p.add, vec!["Own (https://own.example.org)", "Plain (https://plain.example.org)"]);
+        assert_eq!(p.own_ca.len(), 1);
+        assert_eq!((p.own_ca[0].name.as_str(), p.own_ca[0].url.as_str()), ("Own", "https://own.example.org"));
+        assert!(p.own_ca[0].sha256[0].starts_with("BA:78:16:BF:8F:01:CF:EA"), "{:?}", p.own_ca);
     }
 
     #[test]

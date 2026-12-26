@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your first reviewed change · NEXUS P2P IDE</title>
+<meta name="description" content="Ask for a small fix, read what the assistant did, compare the versions and accept the edit.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Your first reviewed change">
+<meta property="og:description" content="Ask for a small fix, read what the assistant did, compare the versions and accept the edit.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/ide-extra.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="tutorials">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html" aria-current="true">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../tutorials/index.html">Overview</a>
+<details class="side-group" open><summary>First steps <span class="count">4</span></summary><ul><li><a href="../tutorials/build-and-open.html">Build the editor and open a folder</a></li><li><a href="../tutorials/connect-a-local-engine.html">Connect a model on your own computer</a></li><li><a href="../tutorials/first-reviewed-change.html" aria-current="page">Your first reviewed change</a></li><li><a href="../tutorials/run-tests-in-a-sandbox.html">Run tests in a sandbox</a></li></ul></details>
+<details class="side-group" open><summary>Next steps <span class="count">3</span></summary><ul><li><a href="../tutorials/two-agents-two-worktrees.html">Two agents in two worktrees</a></li><li><a href="../tutorials/install-an-extension.html">Install and remove an extension</a></li><li><a href="../tutorials/vscode-companion.html">Use the extension in VS Code</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../tutorials/index.html">Tutorials</a><span class="sep">/</span><span>First steps</span></p>
+<article class="content prose">
+<h1 id="your-first-reviewed-change">Your first reviewed change</h1>
+<div class="page-meta"><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-diff-before-write-queue">See it step by step: The assistant proposes edits, you accept or reject them</a><a class="pill" href="../reference/user-guide.html">Full document: P2P-AI IDE user guide: a screenshot tour</a><a class="pill" href="../reference/features/agent-tools.html">Full document: Chat tools on the open folder, with diff review</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">A friend reads your letter</p><div class="callout-body">
+<p>You give a friend a letter you wrote and say: there is a mistake in it, please find it. The friend reads it and hands you
+a slip of paper: &quot;I would change this line to that.&quot; Your letter is still as it was. You read the slip, compare it with
+the letter, and then you decide.</p>
+<p>The assistant in the editor works like this friend. It reads and suggests. The file changes when you say so.</p>
+</div></aside>
+<p>You make a program with one fault, let the assistant look for it, and check the answer before you take it.</p>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>The editor, see <a href="build-and-open.html">Build the editor and open a folder</a>.</li>
+<li>Python 3 and Git on your computer.</li>
+<li>A model that can use tools, on an engine or a gateway that you connected in the <b class="ui-label">Gateways</b> view. A gateway is a
+server that gives you access to AI models. The tutorial
+<a href="connect-a-local-engine.html">Connect an engine on your own computer</a> shows one way.</li>
+</ul>
+<p>For this page the steps were done in the real program on Linux. In the place of an AI model there was a test program
+with fixed answers. A real model will use other words, and it may need more or fewer steps.</p>
+<h2 id="the-steps">The steps</h2>
+<section class="step" id="step-1" data-step="1"><h3 class="step-title"><span class="step-num">1</span>Make a small project with a fault<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Make a folder <code>basket</code> with one file, <code>basket.py</code>. The loop in it has a mistake. You can type it, or copy it from
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/examples/files/basket.py" rel="noopener noreferrer" class="src-link">site/examples/files/basket.py</a>:</p>
+<div class="code" data-lang="py" data-title="basket.py"><div class="code-title">basket.py</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-string">&quot;&quot;&quot;basket.py: the practice file of the tutorial &quot;Your first reviewed change&quot;. It has one fault on purpose.
+
+It takes no input, prints one number and needs only Python, so there is nothing to protect here.
+&quot;&quot;&quot;</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">total</span>(<span class="hljs-params">prices</span>):
+    <span class="hljs-string">&quot;&quot;&quot;Adds up the prices in a basket.&quot;&quot;&quot;</span>
+    result = <span class="hljs-number">0</span>
+    <span class="hljs-keyword">for</span> price <span class="hljs-keyword">in</span> prices:
+        result = price
+    <span class="hljs-keyword">return</span> result
+
+
+<span class="hljs-built_in">print</span>(total([<span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">5</span>]))</code></pre></div><p class="src-note">This is the file <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/examples/files/basket.py"><code>site/examples/files/basket.py</code></a>, read when the site is built.</p>
+<p>Now let Git remember this state, so that you can see later what changed. Do this in the folder <code>basket</code>:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">git init
+git add basket.py
+git commit -m <span class="hljs-string">&quot;Basket with a total&quot;</span>
+python3 basket.py</code></pre></div>
+<p>The last line runs the program. It prints <code>5</code>, but 2 + 3 + 5 is 10. On Windows the command is often <code>python</code> or <code>py</code>
+instead of <code>python3</code>. If Git asks who you are, set a name and an email address as it tells you, and repeat the commit.</p>
+</div></section>
+<section class="step" id="step-2" data-step="2"><h3 class="step-title"><span class="step-num">2</span>Open the folder and look at the switches<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Press <b class="ui-label">Open folder</b> and choose <code>basket</code>. Then open <b class="ui-label">Agent chat</b>.</p>
+<p>At the top you see the name of the model and three switches. <b class="ui-label">Tools</b> is on, because a folder is open. <b class="ui-label">Runs</b> and <b class="ui-label">NEXUS</b> are
+off. With Tools on, the assistant may read the files of this folder and propose edits. What it reads is sent to the
+gateway or engine whose name stands below the message box.</p>
+</div></section>
+<section class="step" id="step-3" data-step="3"><h3 class="step-title"><span class="step-num">3</span>Ask for the fix<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Write a message that says what you saw and what you expected:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">python3 basket.py prints 5, but 2 + 3 + 5 is 10. Find the fault and fix it.</code></pre></div>
+<p>Press <b class="ui-label">Send</b> or Ctrl+Enter.</p>
+</div></section>
+<section class="step" id="step-4" data-step="4"><h3 class="step-title"><span class="step-num">4</span>Read what it looked at<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Above the answer, the chat shows one line for each thing the assistant did. In this run there were three:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">list_dir /
+read_file basket.py
+edit_file basket.py</code></pre></div>
+<p>It listed the folder, read the file and proposed an edit. Then came the answer in words. The words are only a
+description. What counts is the proposal below them.</p>
+<p>The list <b class="ui-label">Changes to review</b> now has one entry, <code>basket.py</code>, with <code>+1 -1</code>: one line added and one removed. Run
+<code>python3 basket.py</code> again if you like. It still prints <code>5</code>, because nothing has been written yet.</p>
+</div></section>
+<section class="step" id="step-5" data-step="5"><h3 class="step-title"><span class="step-num">5</span>Compare the two versions<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Press the eye beside the file. The comparison opens in the big area. Red is the line that goes away, green is the line
+that comes in:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">-        result = price
++        result = result + price</code></pre></div>
+<p>In a wide window the old text is at the left and the new text at the right. In a narrow window both are in one column.</p>
+<p>Ask yourself three questions. Is this the fault you described? Is anything else changed? Do you understand the new line?</p>
+</div></section>
+<section class="step" id="step-6" data-step="6"><h3 class="step-title"><span class="step-num">6</span>Accept it<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Press <b class="ui-label">Accept and save</b>. The bar at the bottom says &quot;Saved the change to basket.py&quot;, and the entry leaves the list. If
+you do not like the change, press <b class="ui-label">Reject</b> instead. The file then stays as it is.</p>
+<p>Now check the result yourself:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">python3 basket.py</code></pre></div>
+<p>It prints <code>10</code>.</p>
+</div></section>
+<section class="step" id="step-7" data-step="7"><h3 class="step-title"><span class="step-num">7</span>See it in Source control and commit it<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Open <b class="ui-label">Source control</b>. Under Changes there is <code>basket.py</code>. Click it to see the same difference once more, this time
+between the last commit and the file on disk.</p>
+<p>Press <b class="ui-label">Stage all</b> and write a short message such as &quot;Add the prices up&quot;. Press <b class="ui-label">Commit</b>. The button now also says
+how many files are chosen. The bar at the bottom says &quot;Committed&quot; with the short number of the commit. The editor sends the commit nowhere.</p>
+</div></section>
+<h2 id="if-the-assistant-answers-without-a-proposal">If the assistant answers without a proposal</h2>
+<p>Small models often do not use the tools. The same request then gave an answer like this:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">The loop in total() overwrites result. Change the line to:
+result = result + price</code></pre></div>
+<p>There was no line with <code>read_file</code>, no entry under Changes to review, and the file was not touched. This is easy to
+overlook, because the text sounds as if the work were done. What helps:</p>
+<ul>
+<li>Look at the tool lines. Without <code>read_file</code> the model did not read your file in this answer.</li>
+<li>Ask again and name the tool: &quot;Read basket.py and propose the change with edit_file.&quot;</li>
+<li>Choose another model at the top of the chat.</li>
+<li>Or type the line into the file yourself and save it. For a change of one line this is often the fastest way.</li>
+</ul>
+<aside class="callout honest"><p class="callout-title">What to keep in mind</p><div class="callout-body">
+<ul>
+<li>A change that looks right can be wrong. Run the program or its tests before you trust it.</li>
+<li>You can take over only some parts of a file: take the tick away from the others in the comparison.</li>
+<li>The list of proposals is kept in memory. It is gone when you close the app or open another folder.</li>
+<li>If the file changes on disk after the change was proposed, Accept writes nothing and tells you so. Press <b class="ui-label">Reject</b>
+and ask again.</li>
+<li>Everything the assistant reads goes to the gateway or engine you chose. Files such as <code>.env</code> are left out by their name.</li>
+</ul>
+</div></aside>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li><a href="../docs/reviewing-changes.html">Review a proposed change</a>: the guide, with notes to the assistant.</li>
+<li><a href="../docs/assistant-tools.html">What the assistant can read and do</a></li>
+<li><a href="run-tests-in-a-sandbox.html">Run tests in a sandbox</a>, so that the assistant can check its own work.</li>
+<li><a href="../visuals/index.html#flow-diff-before-write-queue">Propose, compare, accept, as a picture</a></li>
+</ul>
+
+</article>
+<p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/tutorials/first-reviewed-change.page"><code>site/content/tutorials/first-reviewed-change.page</code></a>.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../tutorials/connect-a-local-engine.html"><span>Previous</span>Connect a model on your own computer</a><a class="pager-next" href="../tutorials/run-tests-in-a-sandbox.html"><span>Next</span>Run tests in a sandbox</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-need">What you need</a></li><li class="toc-l2"><a href="#the-steps">The steps</a></li><li class="toc-l3"><a href="#step-1">1. Make a small project with a fault</a></li><li class="toc-l3"><a href="#step-2">2. Open the folder and look at the switches</a></li><li class="toc-l3"><a href="#step-3">3. Ask for the fix</a></li><li class="toc-l3"><a href="#step-4">4. Read what it looked at</a></li><li class="toc-l3"><a href="#step-5">5. Compare the two versions</a></li><li class="toc-l3"><a href="#step-6">6. Accept it</a></li><li class="toc-l3"><a href="#step-7">7. See it in Source control and commit it</a></li><li class="toc-l2"><a href="#if-the-assistant-answers-without-a-proposal">If the assistant answers without a proposal</a></li><li class="toc-l2"><a href="#next-steps">Next steps</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

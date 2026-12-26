@@ -10,7 +10,8 @@ the identifier `org.p2p-ai.ide`:
 | Linux | `~/.local/share/org.p2p-ai.ide/` |
 
 Only the Rust core reads or writes these files (`core/src/store.rs`); the webview cannot name a path. Every write is
-atomic (temp file, then rename). On Unix files are 0600 and folders 0700. Nothing here is a secret: **keys are in the
+atomic (temp file, then rename). On Unix the data folder is 0700, so no other account can look
+inside it, and most files are 0600. The lock tables in `agent-locks/` are 0644 inside that closed folder. Nothing here is a secret: **keys are in the
 OS keychain**, under service `org.p2p-ai.ide.gateway`, account = the gateway's id. P2P-AI account sign-ins (phase A3)
 keep their refresh token in the keychain too, under service `org.p2p-ai.ide.account`, account = the home's id.
 
@@ -186,6 +187,13 @@ them only through the core, only for enabled extensions, and only inside each ex
 CWE-22). Deleting the `extensions/` folder removes every extension; nothing else refers to it.
 
 The chosen colour theme is kept in the webview's local storage under `p2p-ide.colorTheme` (a theme id, no secrets).
+
+## bench-scores.json (NBS-51)
+
+Which benchmark files the IDE reads, this computer's class, the minimum scores per kind of work and entries picked by
+hand: every key is in [configuration/bench-scores.md](../configuration/bench-scores.md). No secret. A damaged file is
+never "no minimum": nothing is sent until it is reset in the Gateways view (CWE-636). Deleting it removes every minimum.
+The benchmark files themselves stay where you chose them; the IDE only reads them.
 
 ## community-publish.json and community/ (CSH-23)
 

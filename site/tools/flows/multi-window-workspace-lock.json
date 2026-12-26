@@ -1,0 +1,44 @@
+{
+  "id": "multi-window-workspace-lock",
+  "order": 56,
+  "title": "A claim on a folder for one IDE window",
+  "summary": "Each IDE window takes a short-lived claim on the folder it opens, called a lease. A second window on the same folder tells you that the folder is open twice. Nothing is blocked.",
+  "cat": "editor",
+  "status": "on",
+  "statusNote": "The notice works between IDE windows of the same account on one computer. It was tested on Linux; two real windows were not tried by hand yet.",
+  "zones": ["App data folder", "Rust core", "The open folder"],
+  "stages": [
+    {
+      "node": "Lease file",
+      "title": "One window writes the lease file",
+      "body": "The function acquire writes a small file into the app's data folder, not into your project. The file is created only if it does not exist yet, so one window wins. It holds a hash of the folder path, a random window id, a process number and two times.",
+      "kind": "store",
+      "path": "core/src/workspace_lock.rs",
+      "symbols": ["acquire", "LeaseRecord", "folder_key"]
+    },
+    {
+      "node": "Busy answer",
+      "title": "A second window is told it is busy",
+      "body": "If the file is there and was renewed in the last 30 seconds, the core answers that the folder is open in another window. The second window then shows a yellow line that says so. It is only a notice between IDE windows and does not stop other programs from writing.",
+      "kind": "refuse",
+      "path": "core/src/workspace_lock.rs",
+      "symbols": ["LockError", "Busy", "read_record"]
+    },
+    {
+      "node": "Renew or expire",
+      "title": "The lease runs out after a crash",
+      "body": "The window renews its lease every 10 seconds. A window that crashed stops renewing, and after 30 seconds another window may take over. Renewing first checks that the file still belongs to this window. In a rare race two windows can both go on until the next renewal.",
+      "kind": "check",
+      "path": "core/src/workspace_lock.rs",
+      "symbols": ["renew", "LEASE_TTL_SECS"]
+    },
+    {
+      "node": "Open folder",
+      "title": "Opening a folder takes the lease",
+      "body": "When you open a folder, the app asks for its lease. If another window has it, you see the notice and can go on working. When the other window closes, this one takes the lease by itself. Each save still checks that the file on disk did not change.",
+      "kind": "run",
+      "path": "app/src-tauri/src/lease.rs",
+      "symbols": ["take", "release", "keep_renewing"]
+    }
+  ]
+}

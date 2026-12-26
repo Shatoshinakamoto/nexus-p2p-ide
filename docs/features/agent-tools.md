@@ -81,9 +81,22 @@ a hostile gateway answer.
 | Lost update | accept carries the version the proposal was based on; a changed file is refused | CWE-367 |
 | Malformed or hostile tool calls | strict argument objects (only the tool's keys, right types); unknown tools answered with an error, never run; ids and names capped | CWE-20 |
 | A call written as reply text (some local models, e.g. qwen2.5-coder through Ollama) | read as a call only when the **whole** reply (after `<tool_call>` tags or one code fence are taken off) is one JSON object or an array of at most 8, at most 64 KiB, each naming a tool offered this turn with an object of arguments; any prose around it, or an unknown name, and the text stays a plain answer that is never run. Such a call then goes through the same argument checks and pending-change review as a real one | CWE-20, CWE-77, OWASP LLM01 |
-| Resource exhaustion | 12 steps per turn, 8 calls per step, 1 MiB arguments per call, 64 KiB per tool result, 1 MiB of results per turn, 2 MiB request, 50 pending files, 5 MiB per proposed file, one turn at a time, Stop | CWE-400, CWE-770 |
+| Resource exhaustion | 12 steps per turn (the chat says when all were used), 8 calls per step, 1 MiB arguments per call, 64 KiB per tool result, 1 MiB of results per turn, 2 MiB request, 50 pending files, 5 MiB per proposed file, one turn at a time, Stop | CWE-400, CWE-770 |
 | Hostile text in the UI | answers, tool targets and diff texts are React text or read-only Monaco models; links off | CWE-79 |
 | Logs | fixed audit words only: agent turn, change accepted, change rejected; no paths, tool names or text | NIST AU-3, CWE-117, CWE-532 |
+
+**Second names of a hidden file (2026-12-26).** The deny rule is checked on the name that was asked for and again on the
+file that was opened (`core/src/real_path.rs`, `core/src/guarded.rs`). A link, a hard link, a Windows short name or a
+junction that leads to a hidden file is refused in every tool, in listings, in search, in project uploads and in
+"Explain this folder" (CWE-59, CWE-200, CWE-706). A file with more than one hard link is refused outside `node_modules`,
+`.venv`, `venv` and `target`, where package managers make them.
+
+**What the request card shows (2026-12-26).** The card has the whole command, code or tool arguments in a box that
+scrolls, with control and direction characters written out, and says so when there is more than fits. It names the true
+place of the run, the Codex sandbox included (CWE-451, OWASP LLM06).
+
+**While an answer comes in**, the pending changes belong to it: Review, Accept and Reject are off until it ends. Before,
+Reject could say it was done and the change came back.
 
 ## 4. How to use it
 
@@ -109,7 +122,9 @@ cargo audit and npm audit 2026-11-17: 0 vulnerabilities (run linked below).
 * The deny list is by name. A secret in an ordinary file (for example a key pasted into `config.py`) can be read and
   sent to the gateway. Keep secrets out of the code folder, or turn Tools off.
 * What the model reads goes to the gateway you chose, like anything you paste.
-* Pending changes are kept in memory only: closing the app drops them.
+* Pending changes are kept in memory only: closing the app drops them. The close question counts unsaved editor files,
+  not pending changes.
+* The check of the opened file is tested on Linux; its Windows test still has to run on a PC, and macOS is untested.
 * No delete, rename or command tools yet (I5 adds sandboxed commands).
 * Closed 2026-11-17: tool reads and writes go through a handle on the folder (cap-std), so a folder swapped for a
   link mid-operation cannot redirect them outside it ([run](../../HistoryTest/runs/2026-11-17_125223Z_core_6ebd731/RUN.md)).

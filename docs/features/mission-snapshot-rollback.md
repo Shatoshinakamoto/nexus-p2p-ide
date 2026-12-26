@@ -31,6 +31,10 @@ flowchart LR
   (mission-created). Core has no delete API, so these are **reported** (`created_since`) for the person to
   remove, never auto-deleted.
 
+- **`seal(ws, &mut snap)`** — call it when the mission has ended. It notes how the mission left each file. `restore` then
+  leaves every file that was changed after that alone and lists it under `conflicts` (since 2026-12-26; before, a restore
+  wrote over later edits). Without `seal` it cannot tell a later edit from the mission's own.
+
 Bounds: `MAX_SNAPSHOT_FILES = 5000`, `MAX_SNAPSHOT_BYTES = 64 MiB` (capture marks `truncated` if hit).
 
 ## How it is secure
@@ -47,11 +51,12 @@ Bounds: `MAX_SNAPSHOT_FILES = 5000`, `MAX_SNAPSHOT_BYTES = 64 MiB` (capture mark
 
 ## How to use it
 ```rust
-use p2p_ide_core::mission_snapshot::{capture_paths, restore_with_created};
+use p2p_ide_core::mission_snapshot::{capture_paths, restore_with_created, seal};
 
 // Before starting / accepting a mission, snapshot the files it will touch.
-let snap = capture_paths(&ws, &mission_id, "before Auto Improve", &mission_files, now_unix);
+let mut snap = capture_paths(&ws, &mission_id, "before Auto Improve", &mission_files, now_unix);
 // ... mission runs, its changes land via the normal pull/accept path ...
+seal(&ws, &mut snap); // from here on, a changed file is the person's own edit
 
 // One-click rollback.
 let report = restore_with_created(&ws, &snap);
@@ -59,9 +64,9 @@ if !report.is_clean() {
     // show report.conflicts (edited since) and report.created_since (remove to finish)
 }
 ```
-Persisting the snapshot across app restarts and wiring an Undo-mission button into the Tauri UI are
-app-side follow-ups (the `core` crate builds/tests headless; the Tauri shell does not). `MissionSnapshot`
-is `serde`-serializable so the shell can store it.
+In the window since 2026-12-26: when you accept a file that a mission changed, its old text is kept. "Put them back as they
+were" in the Missions view restores all of them in one step, leaves files alone that changed since, and names new files that
+stay (`mission_written`, `mission_put_back`). The snapshot lives in memory: it is gone when the IDE closes or another folder opens.
 
 ## Dependencies
 - `serde` / `serde_json` (already in the workspace) — snapshot persistence.

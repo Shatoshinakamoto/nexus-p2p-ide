@@ -8,6 +8,7 @@
 //! |---|---|
 //! | [`Client::models`] | `GET /v1/models` -> `{data: [{id}]}` |
 //! | [`Client::chat_stream`] | `POST /v1/chat/completions` with `stream: true` -> server-sent events of `chat.completion.chunk` |
+//! | [`Client::knows_min_score`] | the same route with a minimum score that must be refused (NBS-51) |
 //!
 //! Inputs and trust boundaries: the conversation and model name come from the webview (untrusted, checked here);
 //! every gateway answer is untrusted: parsed into fixed shapes with size caps and handed to the webview as plain
@@ -30,6 +31,7 @@ use crate::gateways::{Gateway, Kind};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Read};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -247,12 +249,23 @@ pub fn parse_sse_line(line: &str) -> Result<SseItem, NetError> {
 /// A client bound to one gateway and its key.
 pub struct Client {
     pub(crate) base: String,
+    /// What kind of gateway this is (NBS-51: it says where the models run).
+    kind: Kind,
     key: Option<String>,
     pub(crate) short: ureq::Agent,
     pub(crate) long: ureq::Agent,
     /// Optional engine policy / route headers for chat calls (I8a, routing.rs). Default: none sent.
     routing: crate::routing::RoutePrefs,
+    /// Optional validated canonical SPDX project licence id for `X-P2P-Project-License` (ADR-056 P3). Default: none.
+    project_license: Option<String>,
+    /// A minimum benchmark score the gateway must check for each chat call (NBS-51, bench_scores.rs). Default: none.
+    min_score: Option<Value>,
+    /// Set when the person presses Stop ([`Client::with_stop`]).
+    stop: Option<Arc<AtomicBool>>,
 }
+
+/// How often a waiting chat turn looks whether the person pressed Stop.
+const STOP_CHECK: Duration = Duration::from_millis(100);
 
 impl std::fmt::Debug for Client {
     // SECURITY: never print the key (CWE-532).
@@ -267,6 +280,8 @@ impl Client {
         let key = match key {
             Some(k) => Some(k),
             None if gw.kind == crate::gateways::Kind::Nexus && crate::nexus::is_engine_url(&gw.url) => None,
+            // A development gateway on this computer may run without keys; nothing is sent in place of one (NIST SC-7).
+            None if gw.dev() => None,
             None => return Err(NetError::NoKey),
         };
         if gw.kind == crate::gateways::Kind::Nexus && !crate::nexus::is_engine_url(&gw.url) {
@@ -313,10 +328,14 @@ impl Client {
         };
         Ok(Client {
             base: gw.url.clone(),
+            kind: gw.kind,
             key,
             short: make(Duration::from_secs(15)),
             long: make(Duration::from_secs(600)),
             routing: crate::routing::RoutePrefs::default(),
+            project_license: None,
+            min_score: None,
+            stop: None,
         })
     }
 
@@ -327,10 +346,68 @@ impl Client {
         self
     }
 
+    /// ADR-056 P3: opt-in canonical SPDX id sent via `X-P2P-Project-License` (only the SPDX id leaves the client).
+    /// Non-canonical or invalid strings are dropped fail-closed.
+    pub fn with_project_license(mut self, spdx: Option<&str>) -> Client {
+        self.project_license = crate::licence::check_project_license(spdx).ok().flatten();
+        self
+    }
+
+    /// NBS-51: every chat and agent call of this client asks the gateway for this `requirements.min_score`. Use it only
+    /// after [`Client::knows_min_score`] said yes: a server that doesn't know the field would ignore it (CWE-636).
+    pub fn with_min_score(mut self, min_score: Option<Value>) -> Client {
+        self.min_score = min_score;
+        self
+    }
+
+    /// NBS-51: who can check a benchmark minimum for `model` on this client's gateway. Kind and address are the ones
+    /// this client sends to, so switching gateways in the meantime can't mix two of them up (CWE-367).
+    pub fn place(&self, model: &str) -> Result<crate::bench_scores::Place, NetError> {
+        crate::bench_scores::place_for(self.kind, &self.base, || self.knows_min_score(model))
+    }
+
+    /// A chat request body as text, with the minimum score when one is asked for.
+    fn chat_body(&self, mut body: Value) -> String {
+        if let Some(v) = &self.min_score {
+            body["requirements"] = json!({ "min_score": v });
+        }
+        body.to_string()
+    }
+
+    /// NBS-51: whether this gateway understands `requirements.min_score`, asked with a request it must refuse: the
+    /// benchmark has no name. A P2P-AI gateway with the feature answers HTTP 400 with one fixed sentence before any
+    /// model work. A server that ignores the field answers normally (one word), and that means no.
+    ///
+    /// Security: a positive check (CWE-636): anything but that exact sentence is "no" or an error. The request holds a
+    /// single dot, nothing of the conversation (CWE-200). Whether the feature is switched on is answered by the real
+    /// request, which such a gateway refuses when it is off.
+    pub fn knows_min_score(&self, model: &str) -> Result<bool, NetError> {
+        check_model(model)?;
+        let body = json!({
+            "model": model, "messages": [{"role": "user", "content": "."}], "stream": false, "max_tokens": 1,
+            "requirements": {"min_score": {"benchmark": "", "min": 0}},
+        });
+        let resp = self
+            .authorize(self.short.post(format!("{}/v1/chat/completions", self.base)))
+            .header("Content-Type", "application/json")
+            .send(body.to_string().as_bytes())
+            .map_err(map_ureq)?;
+        let status = resp.status().as_u16();
+        if status != 400 {
+            return check_status(status).map(|_| false);
+        }
+        let mut body = Vec::new();
+        let _ = resp.into_body().into_reader().take(crate::routing::MAX_REFUSAL_BYTES).read_to_end(&mut body);
+        Ok(crate::bench_scores::is_min_score_answer(&body))
+    }
+
     /// Adds the routing headers to a chat request. SECURITY: values are re-checked against the gateway's allow-list
     /// and can hold no CR/LF (CWE-113).
     fn route<B>(&self, mut req: ureq::RequestBuilder<B>) -> ureq::RequestBuilder<B> {
         for (name, value) in crate::routing::headers(&self.routing) {
+            req = req.header(name, value);
+        }
+        for (name, value) in crate::licence::project_license_headers(self.project_license.as_deref()) {
             req = req.header(name, value);
         }
         req
@@ -525,20 +602,11 @@ impl Client {
     ) -> Result<StreamEnd, NetError> {
         check_model(model)?;
         check_messages(messages)?;
-        let body = json!({"model": model, "messages": messages, "stream": true}).to_string();
+        let body = self.chat_body(json!({"model": model, "messages": messages, "stream": true}));
         if body.len() > MAX_REQUEST_BYTES {
             return Err(NetError::BadRequest("the chat is larger than 2 MiB; start a new chat"));
         }
-        let resp = self
-            .route(self.authorize(self.long.post(format!("{}/v1/chat/completions", self.base))))
-            .header("Content-Type", "application/json")
-            .header("Accept", "text/event-stream")
-            .send(body.as_bytes())
-            .map_err(map_ureq)?;
-        let resp = check_chat_status(resp)?;
-        let receipt = crate::licence::receipt_from(resp.headers());
-        let reader = resp.into_body().into_reader().take(MAX_STREAM_BYTES);
-        read_stream(BufReader::new(reader), on_delta).map(|end| StreamEnd { licence: receipt, ..end })
+        self.stream(body, on_delta).map(|(end, _)| end)
     }
 }
 
@@ -556,20 +624,128 @@ impl Client {
         on_delta: &mut dyn FnMut(&str) -> bool,
     ) -> Result<(StreamEnd, Vec<ToolCall>), NetError> {
         check_model(model)?;
-        let body = json!({"model": model, "messages": messages, "tools": tools, "stream": true}).to_string();
+        let body = self.chat_body(json!({"model": model, "messages": messages, "tools": tools, "stream": true}));
         if body.len() > MAX_REQUEST_BYTES {
             return Err(NetError::BadRequest("the chat and the files read are larger than 2 MiB; start a new chat"));
         }
-        let resp = self
+        self.stream(body, on_delta)
+    }
+
+    /// Sends a chat body and reads the streamed answer. With [`Client::with_stop`], the network is read on its own
+    /// thread, so Stop ends the turn at once, also while the gateway is silent.
+    ///
+    /// A stopped request is given up: its thread closes the connection at the next piece of the answer, or at the time
+    /// limit of a chat turn. Nothing that still arrives is used (CWE-400).
+    fn stream(
+        &self,
+        body: String,
+        on_delta: &mut dyn FnMut(&str) -> bool,
+    ) -> Result<(StreamEnd, Vec<ToolCall>), NetError> {
+        let req = self
             .route(self.authorize(self.long.post(format!("{}/v1/chat/completions", self.base))))
             .header("Content-Type", "application/json")
-            .header("Accept", "text/event-stream")
-            .send(body.as_bytes())
-            .map_err(map_ureq)?;
-        let resp = check_chat_status(resp)?;
-        let receipt = crate::licence::receipt_from(resp.headers());
-        let reader = resp.into_body().into_reader().take(MAX_STREAM_BYTES);
-        read_stream_calls(BufReader::new(reader), on_delta).map(|(end, c)| (StreamEnd { licence: receipt, ..end }, c))
+            .header("Accept", "text/event-stream");
+        let open = move || {
+            let resp = check_chat_status(req.send(body.as_bytes()).map_err(map_ureq)?)?;
+            let receipt = crate::licence::receipt_from(resp.headers());
+            Ok((receipt, resp.into_body().into_reader().take(MAX_STREAM_BYTES)))
+        };
+        let Some(stop) = &self.stop else {
+            let (licence, reader) = open()?;
+            return read_stream_calls(BufReader::new(reader), on_delta)
+                .map(|(end, c)| (StreamEnd { licence, ..end }, c));
+        };
+        // SECURITY: at most 8 pieces of 8 KiB wait here, however fast the gateway sends (CWE-770).
+        let (tx, rx) = std::sync::mpsc::sync_channel(8);
+        std::thread::spawn(move || {
+            let mut reader = match open() {
+                Ok((licence, r)) => {
+                    if tx.send(Ok(Piece::Open(licence))).is_err() {
+                        return;
+                    }
+                    r
+                }
+                Err(e) => {
+                    let _ = tx.send(Err(e));
+                    return;
+                }
+            };
+            let mut buf = vec![0u8; 8192];
+            loop {
+                let piece = match reader.read(&mut buf) {
+                    Ok(0) => return,
+                    Ok(n) => Ok(Piece::Data(buf[..n].to_vec())),
+                    Err(e) => Err(map_io(e)),
+                };
+                let last = piece.is_err();
+                if tx.send(piece).is_err() || last {
+                    return;
+                }
+            }
+        });
+        let mut pieces = Pieces { rx, stop, licence: None, buf: vec![], pos: 0, error: None };
+        let r = read_stream_calls(&mut pieces, on_delta);
+        match (pieces.error, r) {
+            (Some(e), _) => Err(e),
+            (None, r) => r.map(|(end, c)| (StreamEnd { licence: pieces.licence, ..end }, c)),
+        }
+    }
+
+    /// Lets `stop` end a chat turn at once (the person pressed Stop).
+    pub fn with_stop(mut self, stop: Arc<AtomicBool>) -> Client {
+        self.stop = Some(stop);
+        self
+    }
+}
+
+/// What the network thread of [`Client::stream`] hands over.
+enum Piece {
+    /// The answer has started; the licence its headers name.
+    Open(Option<crate::licence::Receipt>),
+    Data(Vec<u8>),
+}
+
+/// The pieces as one byte stream that also ends when the person presses Stop.
+struct Pieces<'a> {
+    rx: std::sync::mpsc::Receiver<Result<Piece, NetError>>,
+    stop: &'a AtomicBool,
+    licence: Option<crate::licence::Receipt>,
+    buf: Vec<u8>,
+    pos: usize,
+    /// Why the stream ended early; [`std::io::Error`] cannot carry it.
+    error: Option<NetError>,
+}
+
+impl BufRead for Pieces<'_> {
+    fn fill_buf(&mut self) -> std::io::Result<&[u8]> {
+        use std::sync::mpsc::RecvTimeoutError;
+        while self.pos == self.buf.len() {
+            if self.stop.load(Ordering::SeqCst) {
+                self.error = Some(NetError::Stopped);
+            }
+            if self.error.is_some() {
+                return Err(std::io::ErrorKind::Other.into());
+            }
+            match self.rx.recv_timeout(STOP_CHECK) {
+                Ok(Ok(Piece::Open(l))) => self.licence = l,
+                Ok(Ok(Piece::Data(d))) => (self.buf, self.pos) = (d, 0),
+                Ok(Err(e)) => self.error = Some(e),
+                Err(RecvTimeoutError::Timeout) => {}
+                Err(RecvTimeoutError::Disconnected) => return Ok(&[]),
+            }
+        }
+        Ok(&self.buf[self.pos..])
+    }
+    fn consume(&mut self, n: usize) {
+        self.pos = (self.pos + n).min(self.buf.len());
+    }
+}
+
+impl Read for Pieces<'_> {
+    fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
+        let n = self.fill_buf()?.read(out)?;
+        self.consume(n);
+        Ok(n)
     }
 }
 
@@ -672,13 +848,15 @@ fn check_chat_status(resp: ureq::http::Response<ureq::Body>) -> Result<ureq::htt
     if status == 400 {
         let mut body = Vec::new();
         let _ = resp.into_body().into_reader().take(crate::routing::MAX_REFUSAL_BYTES).read_to_end(&mut body);
-        return Err(crate::routing::refusal(&body).map(NetError::Gateway).unwrap_or(NetError::Status(400)));
+        // NBS-51: a minimum score the gateway can't or won't check is said in plain words (fixed text, CWE-209).
+        let known = crate::routing::refusal(&body).or_else(|| crate::bench_scores::refusal(&body));
+        return Err(known.map(NetError::Gateway).unwrap_or(NetError::Status(400)));
     }
     if status == 403 || status == 503 {
         // I8b: a licence refusal becomes a fixed, actionable message; anything else keeps the old meaning.
         let mut body = Vec::new();
         let _ = resp.into_body().into_reader().take(crate::routing::MAX_REFUSAL_BYTES).read_to_end(&mut body);
-        if let Some(m) = crate::licence::refusal(status, &body) {
+        if let Some(m) = crate::licence::refusal(status, &body).or_else(|| crate::bench_scores::refusal(&body)) {
             return Err(NetError::Gateway(m));
         }
         return Err(check_status(status).err().unwrap_or(NetError::Status(status)));
@@ -1091,6 +1269,27 @@ mod tests {
     }
 
     #[test]
+    fn project_license_header_is_sent_only_when_valid_spdx_chosen() {
+        let body = "data: [DONE]\n\n".to_string();
+        let (url, h) = fake("200 OK", body.clone());
+        let c = Client::new(&gw(&url), Some("p2p_test_key_123".into()))
+            .unwrap()
+            .with_project_license(Some("MIT\r\nX-Evil: 1"));
+        c.chat_stream("tiny", &msgs(), &mut |_| true).unwrap();
+        let req = h.join().unwrap().to_ascii_lowercase();
+        assert!(!req.contains("x-p2p-project-license"), "{req}");
+
+        let (url, h) = fake("200 OK", body);
+        let c = Client::new(&gw(&url), Some("p2p_test_key_123".into())).unwrap().with_project_license(Some("mit"));
+        c.chat_stream("tiny", &msgs(), &mut |_| true).unwrap();
+        let req = h.join().unwrap();
+        assert!(
+            req.contains("x-p2p-project-license: MIT\r\n") || req.contains("X-P2P-Project-License: MIT\r\n"),
+            "{req}"
+        );
+    }
+
+    #[test]
     fn a_routing_refusal_becomes_a_fixed_message_and_other_400s_do_not_echo() {
         let refusal =
             r#"{"error":{"message":"X-P2P-Route custom step names an unknown tier","code":"invalid_request"}}"#;
@@ -1121,9 +1320,56 @@ mod tests {
         }
     }
 
+    /// Regression (2026-12-26): Stop did nothing until the next piece of text arrived, up to the 10 minute limit.
+    #[test]
+    fn stop_ends_a_turn_while_the_gateway_is_silent() {
+        for head in ["", "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\n\r\ndata: {\"choices\":[{\"delta\":{\"content\":\"a\"}}]}\n\n"] {
+            let l = TcpListener::bind("127.0.0.1:0").unwrap();
+            let url = format!("http://{}", l.local_addr().unwrap());
+            let (done, wait) = std::sync::mpsc::channel::<()>();
+            let h = thread::spawn(move || {
+                let (mut s, _) = l.accept().unwrap();
+                s.write_all(head.as_bytes()).unwrap();
+                let _ = wait.recv(); // silent until the test ends
+            });
+            let stop = Arc::new(AtomicBool::new(false));
+            let c = Client::new(&gw(&url), None).unwrap().with_stop(stop.clone());
+            thread::spawn(move || {
+                thread::sleep(Duration::from_millis(300));
+                stop.store(true, Ordering::SeqCst);
+            });
+            let t = std::time::Instant::now();
+            let mut got = String::new();
+            let r = c.chat_stream("tiny", &msgs(), &mut |t| {
+                got.push_str(t);
+                true
+            });
+            assert_eq!(r.unwrap_err(), NetError::Stopped);
+            assert!(t.elapsed() < Duration::from_secs(5));
+            assert_eq!(got, if head.is_empty() { "" } else { "a" });
+            done.send(()).unwrap();
+            h.join().unwrap();
+        }
+    }
+
+    #[test]
+    fn a_stoppable_turn_gives_the_same_answers_and_errors() {
+        let stop = || Arc::new(AtomicBool::new(false));
+        let body = "data: {\"choices\":[{\"delta\":{\"content\":\"4\"}}]}\n\ndata: [DONE]\n\n".to_string();
+        let (url, h) = fake("200 OK", body);
+        let c = Client::new(&gw(&url), None).unwrap().with_stop(stop());
+        assert_eq!(c.chat_stream("tiny", &msgs(), &mut |_| true).unwrap().chars, 1);
+        assert!(!h.join().unwrap().to_lowercase().contains("authorization"), "no key, no header");
+        let (url, h) = fake("401 Unauthorized", String::new());
+        let c = Client::new(&gw(&url), None).unwrap().with_stop(stop());
+        assert_eq!(c.chat_stream("tiny", &msgs(), &mut |_| true).unwrap_err(), NetError::Auth);
+        h.join().unwrap();
+    }
+
     #[test]
     fn no_key_and_unreachable_gateways_fail_cleanly() {
-        assert_eq!(Client::new(&gw("http://127.0.0.1:9"), None).unwrap_err(), NetError::NoKey);
+        assert_eq!(Client::new(&gw("https://gw.example.org"), None).unwrap_err(), NetError::NoKey);
+        assert!(Client::new(&gw("http://127.0.0.1:9"), None).is_ok(), "a gateway on this computer needs no key");
         let l = TcpListener::bind("127.0.0.1:0").unwrap();
         let port = l.local_addr().unwrap().port();
         drop(l);

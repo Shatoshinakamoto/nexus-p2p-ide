@@ -1,0 +1,16 @@
+PASS untouched copy: all tests pass
+PASS damaged settings count as no minimum: noticed by settings_survive_a_restart_and_damage_is_never_no_minimum
+PASS a benchmark that nobody can check is dropped: noticed by every_minimum_counts_and_every_reason_is_named, nothing_is_sent_when_nobody_can_check_the_benchmark
+PASS a second benchmark is dropped behind a gateway: noticed by every_minimum_counts_and_every_reason_is_named
+PASS published claims pass when they must not count: noticed by published_claims_are_labelled_and_can_be_refused
+PASS any refusal proves that the gateway knows the field: noticed by nothing_is_sent_when_nobody_can_check_the_benchmark
+PASS a name of two entries takes the first one: noticed by names_are_matched_whole_and_a_shared_name_matches_nothing
+PASS an unreadable scores file counts as met: noticed by a_changed_file_is_read_again_and_a_damaged_one_fails_closed, type_minimums_ask_no_server_and_no_minimum_reads_no_file
+PASS results of this computer are shown for a remote model: noticed by real_export_files_are_read_and_joined_by_name, the_picker_shows_scores_and_what_each_kind_of_work_refuses
+PASS the minimum is not put into the request: noticed by a_gateway_that_knows_the_field_gets_the_benchmark_minimum
+PASS a class that was never set matches: noticed by a_benchmark_minimum_uses_the_class_of_this_computer
+10 checks taken out one at a time, 0 problems
+
+real	2m30.753s
+user	2m54.282s
+sys	0m13.482s

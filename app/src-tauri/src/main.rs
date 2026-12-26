@@ -31,18 +31,21 @@ mod account;
 mod ade;
 mod agent;
 mod agent_commits;
+mod bench;
 mod budget;
 mod checkpoints;
 mod community;
 mod community_publish;
 mod devorch;
 mod ext;
+mod lease;
 mod locks;
 mod memory;
 mod missions;
 mod net;
 mod nodehost;
 mod overlap;
+mod records;
 mod review;
 mod rewind;
 mod run;
@@ -53,11 +56,12 @@ mod worktrees;
 
 use p2p_ide_core::{FileText, Listing, SearchResult, Workspace, WsError};
 use serde::Serialize;
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
+use tauri::Manager;
 use tauri::State;
-use tauri_plugin_dialog::DialogExt;
+use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 
 /// A run request waiting for the person: its random id and where the Allow (true) or Decline (false) goes.
 type WaitingRun = (String, std::sync::mpsc::Sender<bool>);
@@ -75,6 +79,13 @@ struct AppState {
     /// Changes the agent proposed in this workspace, waiting for the person's review (phase I3). Never written
     /// without an accept; cleared when another folder opens.
     pending: Mutex<p2p_ide_core::agent::Pending>,
+    /// True while a running agent turn holds the pending changes (the list above is empty then). The review commands
+    /// say so instead of answering from the empty list.
+    pending_away: AtomicBool,
+    /// How many open files have unsaved edits, as the webview last said. Closing the window asks when it is not 0.
+    unsaved: AtomicU32,
+    /// True while that question is on screen.
+    close_asked: AtomicBool,
     /// True while a push, collect or pull with the gateway project runs (phase I4; one at a time).
     /// Shared with the run commands (phase I5b), which push the folder first; an Arc so a run the assistant asked
     /// for can hold it from its worker thread.
@@ -102,13 +113,22 @@ struct AppState {
     window_id: String,
     /// SHP-5: notes the assistant proposed for a repository, waiting for the person (memory only; each is bound to
     /// its repository and shown only there). Shared (Arc) with the turn's worker thread.
+    /// What accepted changes replaced, so the person can take a write back (edit_hunks.rs). In memory only.
+    undo: Mutex<p2p_ide_core::edit_hunks::SnapshotStore>,
+    /// The files a mission's changes would touch, as they were when the changes arrived for review.
+    before_mission: Mutex<Option<p2p_ide_core::mission_snapshot::MissionSnapshot>>,
     note_proposals: Arc<Mutex<p2p_ide_core::repo_memory::Proposals>>,
+    /// ADR-056 P3: opt-in canonical SPDX project licence id sent via `X-P2P-Project-License` (never raw file text;
+    /// cleared whenever another folder opens).
+    project_licence_spdx: Mutex<Option<String>>,
 }
 
 /// What the webview learns about the open workspace: its name only.
 #[derive(Serialize)]
 struct WorkspaceInfo {
     name: String,
+    /// Another window of the IDE has this folder open (lease.rs).
+    elsewhere: bool,
 }
 
 /// Writes one audit line to stderr: `<unix seconds> p2p-ide <event> <kind>`.
@@ -118,6 +138,7 @@ struct WorkspaceInfo {
 pub(crate) fn audit(event: &'static str, kind: &'static str) {
     let t = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
     eprintln!("{t} p2p-ide {event} {kind}");
+    records::note(event, kind, t);
 }
 
 /// Converts a core error to the message the webview shows, logging refusals that may be an attack.
@@ -141,16 +162,24 @@ fn with_ws<T>(state: &State<AppState>, f: impl FnOnce(&Workspace) -> Result<T, W
 /// budget. Shared by the folder picker and by agent worktrees (worktrees.rs, SHP-3).
 ///
 /// Security: `path` comes from the OS picker or from the app's own worktree records, never from the webview (CWE-73).
-fn open_workspace(state: &State<AppState>, path: &std::path::Path) -> Result<WorkspaceInfo, String> {
+fn open_workspace(
+    app: &tauri::AppHandle,
+    state: &State<AppState>,
+    path: &std::path::Path,
+) -> Result<WorkspaceInfo, String> {
     let ws = Workspace::open(path).map_err(refuse)?;
     // SECURITY: the Node extension host serves one folder; opening another ends it (phase I6c, CWE-829).
     nodehost::stop_all();
-    let info = WorkspaceInfo { name: ws.name() };
+    let elsewhere = net::data_dir(app).is_ok_and(|d| lease::take(&d, ws.root(), &state.window_id));
+    let info = WorkspaceInfo { name: ws.name(), elsewhere };
     // SECURITY: pending agent changes belong to the folder they were proposed in; never carry them over.
     p2p_ide_core::agent_turn::switch_folder(&state.workspace, &state.pending, ws)?;
-    // SECURITY: review notes and the task budget belong to the folder they were made for (SHP-6, SHP-14).
+    // SECURITY: review notes, task budget, and opt-in workspace SPDX header belong to the folder they were made for.
     *state.review.lock().map_err(|_| "internal error".to_string())? = p2p_ide_core::review_notes::Review::new();
     *state.budget.lock().map_err(|_| "internal error".to_string())? = None;
+    *state.project_licence_spdx.lock().map_err(|_| "internal error".to_string())? = None;
+    state.undo.lock().map_err(|_| "internal error".to_string())?.clear();
+    *state.before_mission.lock().map_err(|_| "internal error".to_string())? = None;
     audit("workspace", "opened");
     Ok(info)
 }
@@ -168,14 +197,51 @@ async fn pick_folder(app: tauri::AppHandle, state: State<'_, AppState>) -> Resul
         return Ok(None);
     };
     let path = picked.into_path().map_err(|_| WsError::BadRoot.message().to_string())?;
-    Ok(Some(open_workspace(&state, &path)?))
+    Ok(Some(open_workspace(&app, &state, &path)?))
+}
+
+/// The webview tells how many open files have unsaved edits, so that closing the window can ask first.
+#[tauri::command]
+fn unsaved_set(state: State<AppState>, count: u32) {
+    state.unsaved.store(count, Ordering::SeqCst);
+}
+
+/// Closing the window with unsaved edits: keeps it open and asks in a native dialog. "Close without saving" closes it.
+///
+/// The question is asked here and not in the webview, so it also works when the page hangs: the person can always close.
+fn ask_before_close(window: &tauri::Window, api: &tauri::CloseRequestApi) {
+    let state = window.state::<AppState>();
+    let n = state.unsaved.load(Ordering::SeqCst);
+    if n == 0 {
+        return;
+    }
+    api.prevent_close();
+    if state.close_asked.swap(true, Ordering::SeqCst) {
+        return; // already on screen
+    }
+    let files = if n == 1 { "1 file has".to_string() } else { format!("{n} files have") };
+    let w = window.clone();
+    window
+        .dialog()
+        .message(format!("{files} unsaved changes. If you close now, they are lost."))
+        .title("Unsaved changes")
+        .kind(MessageDialogKind::Warning)
+        // Escape and the dialog's own close button count as the second answer, which keeps the window open.
+        .buttons(MessageDialogButtons::OkCancelCustom("Close without saving".into(), "Go back".into()))
+        .parent(window)
+        .show(move |close| {
+            w.state::<AppState>().close_asked.store(false, Ordering::SeqCst);
+            if close {
+                let _ = w.destroy();
+            }
+        });
 }
 
 /// The open workspace's name, or `None`.
 #[tauri::command]
 fn workspace_info(state: State<AppState>) -> Result<Option<WorkspaceInfo>, String> {
     let guard = state.workspace.lock().map_err(|_| "internal error".to_string())?;
-    Ok(guard.as_ref().map(|w| WorkspaceInfo { name: w.name() }))
+    Ok(guard.as_ref().map(|w| WorkspaceInfo { name: w.name(), elsewhere: lease::folder_elsewhere() }))
 }
 
 /// Lists a folder of the workspace (`rel` = "" for the root).
@@ -220,6 +286,14 @@ fn search(state: State<AppState>, query: String) -> Result<SearchResult, String>
     with_ws(&state, |ws| ws.search(&query))
 }
 
+/// The outline of a file's text: functions, types and so on with their lines. `None` for a language it does not know.
+///
+/// * `text` -- the editor's current text, so unsaved edits count. The core reads at most 4 MiB of it and runs nothing.
+#[tauri::command]
+fn symbol_outline(rel: String, text: String) -> Option<p2p_ide_core::symbol_outline::Outline> {
+    p2p_ide_core::symbol_outline::outline_path(&rel, &text)
+}
+
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -229,6 +303,9 @@ fn main() {
             chat_stop: Arc::new(AtomicBool::new(false)),
             public: Mutex::new(Vec::new()),
             pending: Mutex::new(Default::default()),
+            pending_away: AtomicBool::new(false),
+            unsaved: AtomicU32::new(0),
+            close_asked: AtomicBool::new(false),
             sync_busy: Arc::new(AtomicBool::new(false)),
             run_decision: Arc::new(Mutex::new(None)),
             scm_busy: AtomicBool::new(false),
@@ -239,10 +316,27 @@ fn main() {
             budget: Arc::new(Mutex::new(None)),
             locks_io: Arc::new(Mutex::new(())),
             window_id: p2p_ide_core::store::new_id(),
+            undo: Mutex::new(Default::default()),
+            before_mission: Mutex::new(None),
             note_proposals: Arc::new(Mutex::new(Default::default())),
+            project_licence_spdx: Mutex::new(None),
+        })
+        .setup(|app| {
+            records::start(app.handle());
+            lease::keep_renewing();
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                ask_before_close(window, api);
+            }
         })
         .invoke_handler(tauri::generate_handler![
             pick_folder,
+            unsaved_set,
+            records::records_get,
+            lease::folder_elsewhere,
+            symbol_outline,
             community::community_search,
             community::community_item,
             community::community_install,
@@ -282,6 +376,15 @@ fn main() {
             net::gateway_set_active,
             net::routing_get,
             net::routing_set,
+            bench::bench_status,
+            bench::bench_models,
+            bench::bench_pick_file,
+            bench::bench_clear_file,
+            bench::bench_set_class,
+            bench::bench_set_floors,
+            bench::bench_set_pick,
+            bench::bench_search,
+            bench::bench_reset,
             net::gateway_check,
             net::tandemforge_status,
             net::tandemforge_connect,
@@ -306,6 +409,11 @@ fn main() {
             agent::changes_list,
             agent::change_get,
             agent::change_accept,
+            agent::change_parts,
+            agent::change_undo,
+            agent::change_undo_next,
+            missions::mission_put_back,
+            missions::mission_written,
             agent::change_reject,
             agent::agent_decide,
             run::run_start,
@@ -383,6 +491,9 @@ fn main() {
             missions::mission_control,
             missions::mission_tool_plan,
             missions::project_licence,
+            missions::workspace_detect_licence,
+            missions::workspace_project_licence_header_get,
+            missions::workspace_project_licence_header_set,
             missions::mission_plan,
             missions::mission_events,
             missions::approvals_list,

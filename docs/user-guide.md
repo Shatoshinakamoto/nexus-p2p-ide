@@ -94,6 +94,10 @@ The agent's models run on a P2P-AI **gateway**. Open the **Gateways** view (the 
 6. **P2P-AI accounts**: under **P2P-AI accounts**, sign in with your account service in your browser once (change any
    one-time password when asked), then press **Use account** on a gateway and enter the gateway's account id so
    short-lived 5-minute tokens are fetched automatically instead of storing a static key.
+7. **Benchmark scores** (optional): choose the score files that NEXUS Engine wrote, and the model lists show how good
+   each model is. You can also set a **minimum score** for chat, agent work, Autopilot and Auto Improve; a model that is
+   not good enough, or that nobody measured, then gets nothing from you. See
+   [features/benchmark-scores.md](features/benchmark-scores.md).
 
 ![Gateways and the public list](images/gateways.png)
 
@@ -105,12 +109,16 @@ Open **Agent chat** (the speech bubble). Pick a model, type your question, and p
   small line in the chat, so you always see what it looked at.
 - It never writes files itself. Any edit it suggests lands in **Changes to review** at the bottom of the panel.
 - The clock button opens your **chat history**, which you can search; **+** starts a new chat.
+- With benchmark files chosen (Gateways, **Benchmark scores**), a line under the model says what is known about it. A
+  model below your minimum is marked in the list, and a message to it is not sent; the chat says why.
 - **Repository memory** (in Agent workspace) keeps Markdown notes about the repository, shared by all its worktrees. If
   you tick the box there, the assistant gets the notes that fit your message, marked as notes; it can propose a note, and
   you accept or reject it. See [features/repository-memory.md](features/repository-memory.md).
 - **Rewind** on one of your prompts cuts the chat back to before it; files change only if you tick the box and type
   `rewind files`. **Fork** on an answer starts a new agent worktree with an excerpt you review first. See
   [features/rewind-and-fork.md](features/rewind-and-fork.md).
+- When you open another folder (or a fork), a message you had typed but not sent is not taken along. A bar above the
+  message box keeps it for you: **Put it in the message box** or **Discard**.
 
 ![Agent chat with a proposed change](images/agent-chat.png)
 
@@ -158,8 +166,8 @@ output and errors.
 
 ## 10. Let the agent run tests, with your approval
 
-In Agent chat, turn on **Runs** next to Tools. When the assistant wants to run something, a yellow card shows the
-exact command and where it will run. Nothing happens until you press **Allow run**; **Decline** tells the assistant no.
+In Agent chat, turn on **Runs** next to Tools. When the assistant wants to run something, a yellow card asks
+you first and names the place of the run. Nothing happens until you press **Allow run**; **Decline** tells the assistant no.
 
 ![The run approval card](images/run-approval.png)
 
@@ -183,4 +191,4 @@ node tests/docs-shots.mjs            # writes docs/images/*.png
 ```
 
 Details: [commands/docs-screenshots.md](commands/docs-screenshots.md). Test evidence for the current pictures:
-[HistoryTest run](../HistoryTest/runs/2026-11-17_225231Z_docs-shots_64acea3/RUN.md).
+[HistoryTest run](../HistoryTest/runs/2026-12-22_174035Z_docs-shots_562eb95/RUN.md).

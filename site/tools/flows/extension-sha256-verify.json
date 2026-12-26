@@ -1,0 +1,44 @@
+{
+  "id": "extension-sha256-verify",
+  "order": 13,
+  "title": "An extension is checked before it is unpacked",
+  "summary": "Extensions arrive as one package file, a .vsix. Before unpacking it, the core compares its fingerprint and its signature with what Open VSX publishes. This finds a damaged or swapped download, not a harmful extension.",
+  "cat": "extensions",
+  "status": "on",
+  "statusNote": "Runs on every install from Open VSX, with no switch. A .vsix file you pick from your disk skips the fingerprint and signature checks and is marked as not verified.",
+  "zones": ["Download from Open VSX", "Rust core", "Your disk"],
+  "stages": [
+    {
+      "node": "Version record",
+      "title": "The core looks up four files",
+      "body": "Open VSX says where to find the package, its SHA-256 value, its signature and the public key. All four must be at an Open VSX address. If one is missing, the install stops. The package may be at most 50 MiB.",
+      "kind": "check",
+      "path": "core/src/extensions.rs",
+      "symbols": ["install", "allowed_url", "MAX_VSIX"]
+    },
+    {
+      "node": "Fingerprint",
+      "title": "The SHA-256 values must match",
+      "body": "SHA-256 is a fingerprint of a file: a changed file gives a different value. The core works it out from the download and compares it with the published value. If they differ, nothing is installed.",
+      "kind": "refuse",
+      "path": "core/src/extensions.rs",
+      "symbols": ["Sha256", "HashMismatch"]
+    },
+    {
+      "node": "Signature",
+      "title": "The signature must be valid",
+      "body": "The signature covers the whole package and is checked with the public key for that version. An unsigned package is refused. The key comes from Open VSX too, so you still have to trust the registry and the author.",
+      "kind": "refuse",
+      "path": "core/src/extensions.rs",
+      "symbols": ["verify_signature", "BadSignature"]
+    },
+    {
+      "node": "Safe unpacking",
+      "title": "File names are checked, then unpacked",
+      "body": "Every name is checked before the first file is written. A link, or a path that could leave the extension's folder, stops the install. The limits are 10,000 files, 50 MiB per file and 300 MiB in total. A finished copy is then moved into place.",
+      "kind": "store",
+      "path": "core/src/extensions.rs",
+      "symbols": ["place", "unpack", "safe_parts", "MAX_TOTAL"]
+    }
+  ]
+}

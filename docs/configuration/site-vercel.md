@@ -12,8 +12,8 @@ committed in this repository, so Vercel runs no build step and installs nothing.
 |---|---|
 | Where | `site/vercel.json`. The project setting **Root Directory** is `site`, so this is the project's `vercel.json`. |
 | Format | JSON, checked against the schema named in `$schema`. No comments. |
-| Precedence | A key in this file wins over the same setting in the Vercel dashboard. Settings that are not in the file (Root Directory, the connected repository, the production branch `main`) live in the dashboard. |
-| Reload | Merge the change to `main`. The next deployment uses it. Nothing is reloaded in place. |
+| Precedence | A key in this file wins over the same setting in the Vercel dashboard. Settings that are not in the file (Root Directory, the connected repository, the production branch, which must be `site-live`) live in the dashboard. |
+| Reload | Merge the change to `main`. The [`site-live` workflow](site-live-workflow.md) then moves the branch `site-live` to that commit and Vercel deploys it. Nothing is reloaded in place. |
 | Local preview | A local preview serves the files in `site/` and does not apply `redirects`. The header rules below are tested by `node site/tools/check.mjs`. |
 | Secrets | None. The file must never hold a token, a key or a private host name. |
 
@@ -24,28 +24,30 @@ committed in this repository, so Vercel runs no build step and installs nothing.
 | `$schema` | string | none | `https://openapi.vercel.sh/vercel.json` | no | Lets editors check the file. | None. |
 | `cleanUrls` | boolean | `false` | `false` | no | `false` keeps the `.html` in page addresses, which is what every link on the site uses. | None. |
 | `trailingSlash` | boolean | not set | `true` | no | Folder addresses end in `/`, so relative links inside a folder resolve the same way everywhere. | None. |
-| `git.deploymentEnabled` | object of branch pattern to boolean | every branch `true` | `{"**": false, "main": true, "site-preview/**": true}` | no | Which branches Vercel deploys. Patterns use minimatch; a branch is deployed when any matching pattern is `true`. Here: only `main` (production) and branches named `site-preview/...` (previews on request). | Fewer public preview copies of unfinished pages (CWE-200), and work branches cannot use up the daily deployment allowance (CWE-400, NIST SC-5). Recommended: keep `"**": false`. |
-| `ignoreCommand` | string (shell command) | none: every push is built | see below | no | Runs before a deployment, inside `site/`. Exit code 0 skips the deployment, any other code lets it go ahead. | The command only reads Git objects. It takes no input from a page or a visitor. Keep it free of network calls and of anything that writes. |
+| `git.deploymentEnabled` | object of branch pattern to boolean | every branch `true` | `{"**": false, "site-live": true, "site-preview/**": true}` | no | Which branches Vercel deploys. Patterns use minimatch; a branch is deployed when any matching pattern is `true`. Here: only `site-live` (production; a workflow moves it when `site/` changed on `main`) and branches named `site-preview/...` (previews on request). A push to `main` itself makes no deployment. | Fewer public preview copies of unfinished pages (CWE-200), and pushes that do not touch the site cannot use up the daily deployment allowance (CWE-400, NIST SC-5). Recommended: keep `"**": false` and keep `main` out of the list. |
 | `redirects` | array | none | see the table below | no | Old addresses that still have links on the web are sent to the page that replaced them. | Every destination is a fixed path on this site, so none can be used to send a visitor elsewhere (CWE-601). Keep destinations relative. |
 | `headers` | array | none | see the table below | yes for this site | Response headers per path pattern. | These are the site's main browser-side controls. `check.mjs` fails when the policy is weakened. |
 
-### `ignoreCommand`
+### Why `main` is not deployed directly
 
-```sh
-if [ -n "$VERCEL_GIT_PREVIOUS_SHA" ] && git cat-file -e "$VERCEL_GIT_PREVIOUS_SHA^{commit}" 2>/dev/null; then git diff --quiet "$VERCEL_GIT_PREVIOUS_SHA" HEAD -- .; else exit 1; fi
-```
+Vercel makes one deployment for every push to a branch it watches, and its Hobby plan allows 100 deployments a day
+for the whole account ([limits](https://vercel.com/docs/limits)). A deployment that a build rule skips still counts:
+Vercel's page on the Ignored Build Step says canceled builds "will still count towards your deployment quotas"
+([project settings](https://vercel.com/docs/project-configuration/project-settings)).
 
-In words: if Vercel knows the commit of the last successful deployment of this branch (`VERCEL_GIT_PREVIOUS_SHA`)
-and that commit is in the clone, compare `site/` between that commit and the new one. No difference means exit 0
-and the deployment is skipped. A difference, an unknown commit or a missing variable means exit 1 and the site is
-deployed. The command fails open on purpose: when it cannot tell, the site is deployed, so a real change is never
-held back. Vercel clones only the last 10 commits; a push that is further ahead than that is deployed.
+On 2026-12-22 the allowance ran out and Vercel refused new deployments of all four NEXUS sites. Counted at 12:10 UTC
+that day, the four repositories had 134 first-parent commits on `main` in the 24 hours before (engine 33, database
+24, P2P network 63, IDE 14), and 3 of them changed a file under `site/`. A rule that runs inside a deployment cannot
+help, because the deployment already counts when the rule runs. The deployment must not be created at all. That is
+what `git.deploymentEnabled` does, and it knows only branch names. Hence the branch `site-live`: the
+[`site-live` workflow](site-live-workflow.md) moves it only when a push to `main` changed something under `site/`,
+and it is the only branch Vercel deploys to production.
 
-Why it exists: on 2026-12-22 the four NEXUS site projects made 76 deployments in 24 hours (counted from the Vercel
-deployment lists), most of them for commits that changed nothing under `site/` or for work branches. The Hobby plan
-allows 100 a day for the whole account, and when it is used up a real site fix cannot be published until the next
-day. Vercel documents the limit; whether a skipped deployment counts toward it is not documented, so
-`git.deploymentEnabled` (which stops the deployment from being created at all) is the main control.
+An earlier version of this file, from the same day, deployed `main` and used the key `ignoreCommand` to skip pushes
+without site changes. The key was removed because skipped deployments count.
+
+The Vercel project setting **Production Branch** must be `site-live` (project Settings, Environments, Production,
+Branch Tracking). While it is still `main`, a deployment of `site-live` is a preview and has to be promoted by hand.
 
 ### `redirects`
 
@@ -55,7 +57,7 @@ day. Vercel documents the limit; whether a skipped deployment counts toward it i
 | `/visualizers(\.html)?` | `/visuals/` | `false` | An address of an earlier version of the site. |
 | `/lab(\.html)?` | `/visuals/` | `false` | An address of an earlier version of the site. |
 | `/architecture(\.html)?` | `/docs/` | `false` | An address of an earlier version of the site. |
-| `/(docs|tutorials|examples|visuals|gallery|credits)\.html` | `/$1/` | `false` | An address of an earlier version of the site. |
+| `/(docs|tutorials|examples|visuals|gallery|credits|reference|roadmap)\.html` | `/$1/` | `false` | An address of an earlier version of the site. |
 
 `permanent: false` answers 307, so a redirect can be changed later without browsers remembering the old one.
 
@@ -64,18 +66,31 @@ day. Vercel documents the limit; whether a skipped deployment counts toward it i
 | Paths (`source`) | Header | Value | What it does | Secure value | Reference |
 |---|---|---|---|---|---|
 | `/(.*)` | `X-Content-Type-Options` | `nosniff` | Browsers must not guess a file type, so a text file cannot be run as script. | `nosniff` | CWE-430, ASVS V14.4 |
-| `/(.*)` | `X-Frame-Options` | `DENY` | The page cannot be shown inside a frame on another site (clickjacking). | `DENY` (`SAMEORIGIN` only where the site frames its own example apps) | CWE-1021, ASVS V14.4 |
+| `/(.*)` | `X-Frame-Options` | `DENY` | The page cannot be shown inside a frame on another site (clickjacking). | `DENY` | CWE-1021, ASVS V14.4 |
 | `/(.*)` | `Referrer-Policy` | `strict-origin-when-cross-origin` | Other sites learn only the origin a visitor came from, not the page. | `strict-origin-when-cross-origin` or stricter | CWE-200, ASVS V14.4 |
 | `/(.*)` | `Cross-Origin-Opener-Policy` | `same-origin` | A window opened from another origin gets no handle on this page. | `same-origin` | CWE-1021 |
 | `/(.*)` | `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()` | Camera, microphone, location, payment, USB and interest cohorts are off for the page and its frames. | every unused feature set to `()` | NIST CM-7 (least functionality) |
 | `/(.*)` | `Strict-Transport-Security` | `max-age=63072000; includeSubDomains` | Browsers use HTTPS only for two years. | `max-age` of at least one year | CWE-319, NIST SC-8, ASVS V14.4 |
-| `/(.*)` | `Content-Security-Policy` | `default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self' http://127.0.0.1:* http://localhost:*; frame-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'` | Only files from this site may load as script or style; no inline script or style runs. `connect-src` adds loopback so a page served from localhost can reach the reader's own engine. | `script-src 'self'; style-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'` | CWE-79, OWASP A03, ASVS V14.4 |
+| `/(.*)` | `Content-Security-Policy` | `default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'` | Only files from this site may load as script or style; no inline script or style runs. A page may read files of this site only (`connect-src 'self'`, used by the search) and shows no frames. Until 2026-12-22 the rule also allowed addresses on the reader's own computer; no page uses them. | `script-src 'self'; style-src 'self'; connect-src 'self'`, `frame-src 'none'`, `object-src 'none'`, `frame-ancestors 'none'` | CWE-79, OWASP A03, ASVS V14.4 |
 | `/diagrams/(.*)` | `Content-Security-Policy` | `default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'` | Generated diagram files are plain SVG pictures with a style block inside. This rule lets that style apply and allows nothing else: no script, no network, no framing. | `script-src 'self'; style-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'` | CWE-79, OWASP A03, ASVS V14.4 |
-| `/examples/apps/(.*)` | `X-Frame-Options` | `SAMEORIGIN` | The example apps are shown in a frame on this site's own tutorial pages, so same-origin framing is allowed there and nowhere else. | `DENY` (`SAMEORIGIN` only where the site frames its own example apps) | CWE-1021, ASVS V14.4 |
-| `/examples/apps/(.*)` | `Content-Security-Policy` | `default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'self' http://127.0.0.1:* http://localhost:*; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'none'` | The example apps may show pictures the reader's own engine returns (`blob:`), and may be framed by this site only. | `script-src 'self'; style-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'` | CWE-79, OWASP A03, ASVS V14.4 |
-| `/(assets|vendor|diagrams|screenshots)/(.*)` | `Cache-Control` | `public, max-age=3600, must-revalidate` | Static files are cached for an hour and then checked again, so a fix reaches readers within the hour. | short `max-age` with `must-revalidate` | none (availability) |
+| `/(assets|diagrams|screenshots)/(.*)` | `Cache-Control` | `public, max-age=3600, must-revalidate` | Static files are cached for an hour and then checked again, so a fix reaches readers within the hour. | short `max-age` with `must-revalidate` | none (availability) |
 
-A later rule adds to or replaces the header of an earlier rule for the paths it matches.
+A later rule adds to or replaces the header of an earlier rule for the paths it matches. The rules for `/examples/apps/`
+were removed on 2026-12-22: this site has no example apps, and the rules allowed framing there.
+
+## What is not published: `site/.vercelignore`
+
+Vercel publishes every file in `site/` unless `site/.vercelignore` names it. One pattern per line, like `.gitignore`.
+Vercel reads the file for each deployment.
+
+| Entry | Why | Added |
+|---|---|---|
+| `tools`, `content` | The builder and the sources of the pages. A site should publish only what a reader needs (CWE-538) | 2026-12-22, site review |
+| `.generated.json`, `README.md` | Build aids; not written at present | 2026-12-22, site review |
+| `diagrams/*.failed`, `diagrams/.style-version` | Marks for diagrams that could not be drawn, and a build aid | 2026-12-22, site review |
+
+A pattern that is too wide hides a page, so open the site after a change. The file is no place for secrets: they must
+never be in `site/` in the first place.
 
 ## Annotated example
 
@@ -86,8 +101,7 @@ The comments are for this page only; remove them in a real file.
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": false,            // keep .html in addresses
   "trailingSlash": true,         // folder addresses end in /
-  "git": { "deploymentEnabled": { "**": false, "main": true, "site-preview/**": true } }, // deploy main and asked-for previews only
-  "ignoreCommand": "<the command above>",   // skip a deployment when site/ did not change
+  "git": { "deploymentEnabled": { "**": false, "site-live": true, "site-preview/**": true } }, // deploy site-live and asked-for previews only
   "redirects": [ { "source": "/old(\\.html)?", "destination": "/new/", "permanent": false } ],
   "headers": [ { "source": "/(.*)", "headers": [
     { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; frame-ancestors 'none'" }
@@ -98,9 +112,9 @@ The comments are for this page only; remove them in a real file.
 ## How to change it safely
 
 1. Edit `site/vercel.json` on a branch.
-2. Run `node site/tools/check.mjs`. It fails if the Content-Security-Policy allows inline or remote script or style.
+2. Run `node site/tools/check.mjs`. It fails if the Content-Security-Policy allows inline or remote script or style, a connection to another address, or a looser rule for a sub-folder.
 3. To see a preview before merging, push the branch under the name `site-preview/<topic>`.
-4. Merge to `main`, then open the site and run `node site/tools/check-ecosystem.mjs --site ide --live`
+4. Merge to `main`, wait for the `site-live` workflow and the deployment, then open the site and run `node site/tools/check-ecosystem.mjs --site ide --live`
    ([command page](../commands/site-check-ecosystem.md)).
 
 The owner approves changes to this file. Loosening a header is a security change and needs an entry in
@@ -110,8 +124,9 @@ The owner approves changes to this file. Loosening a header is a security change
 
 | Symptom | Cause and fix |
 |---|---|
-| A push to `main` made no deployment | Nothing under `site/` changed since the last successful deployment. This is intended. |
-| A work branch has no preview | Only `main` and `site-preview/...` branches are deployed. Rename the branch or merge. |
+| A push to `main` made no deployment | Intended when nothing under `site/` changed. If `site/` did change, open the run of the `site-live` workflow in the repository's Actions tab; see [site-live-workflow.md](site-live-workflow.md). |
+| A work branch has no preview | Only `site-live` and `site-preview/...` branches are deployed. Push the work under the name `site-preview/<topic>`. |
+| `site-live` moved but the site still shows the old pages | The project's Production Branch is not `site-live`, so the new deployment is a preview. Set the Production Branch, or promote that deployment. |
 | Vercel answers "more than 100 deployments" (code `api-deployments-free-per-day`) | The account's daily allowance is used up. Wait for the 24-hour window to move on; do not retry in a loop. |
 | Every address answers "not found" | Check that the project's Root Directory is `site`. |
 

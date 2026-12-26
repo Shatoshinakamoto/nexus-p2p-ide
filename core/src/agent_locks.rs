@@ -504,7 +504,12 @@ pub fn save(file: &Path, t: &LockTable) -> Result<(), LockError> {
     let written = (|| {
         use std::io::Write;
         // SECURITY: create_new never follows or reuses an existing file or link at the temporary name (CWE-59).
-        let mut f = std::fs::OpenOptions::new().write(true).create_new(true).open(&tmp)?;
+        let mut opts = std::fs::OpenOptions::new();
+        opts.write(true).create_new(true);
+        // SECURITY: owner-only from the start; the table names files of the project (CWE-276, CWE-732).
+        #[cfg(unix)]
+        std::os::unix::fs::OpenOptionsExt::mode(&mut opts, 0o600);
+        let mut f = opts.open(&tmp)?;
         f.write_all(&bytes)?;
         f.sync_all()
     })();

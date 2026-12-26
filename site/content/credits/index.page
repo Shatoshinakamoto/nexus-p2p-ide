@@ -1,0 +1,19 @@
+---
+title: Credits and licences
+description: The projects that shaped NEXUS P2P IDE, their licences, what was taken from each, and the NEXUS projects it works with.
+layout: wide
+---
+# Credits and licences
+
+NEXUS P2P IDE is licensed under the **Apache License, Version 2.0**: see
+[LICENSE](repo:LICENSE), [NOTICE](repo:NOTICE) and the
+[licence texts of the bundled parts](repo:app/src-tauri/THIRD-PARTY-NOTICES.txt). The lists below are the repository's
+own [CREDITS.md](repo:CREDITS.md), read when this page is built. Short names such as `HX-1` in them are rows of the plans.
+
+```gen document path=CREDITS.md
+```
+
+## The NEXUS projects
+
+```gen credits
+```

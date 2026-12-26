@@ -42,10 +42,13 @@ use crate::run::{run_on, RunBusy};
 use crate::{audit, AppState};
 use p2p_ide_core::agent::{self, AgentEvent, ChangeView, TurnEnd};
 use p2p_ide_core::agent_turn::{accept_change, return_pending, BudgetTurn, TurnCall};
+use p2p_ide_core::bench_scores::Role;
 use p2p_ide_core::checkpoints::{AUTO_REVIEWED, AUTO_TURN_END};
 use p2p_ide_core::client::{Msg, NetError};
-use p2p_ide_core::runner::{RunRequest, RunResult};
-use p2p_ide_core::workspace::Workspace;
+use p2p_ide_core::command_risk::{classify, RiskNote};
+use p2p_ide_core::runner::{shorten, visible, RunRequest, RunResult};
+use p2p_ide_core::workspace::{Workspace, WsError};
+use p2p_ide_core::{codexbox, container, localbox};
 use serde::Serialize;
 use std::sync::atomic::Ordering;
 use std::sync::mpsc::{self, RecvTimeoutError};
@@ -65,12 +68,14 @@ fn ask_person(
     decision: &std::sync::Arc<std::sync::Mutex<Option<crate::WaitingRun>>>,
     stop: &std::sync::atomic::AtomicBool,
     summary: String,
+    detail: String,
+    risk: Option<RiskNote>,
     runner: &str,
 ) -> Result<(String, bool), String> {
     let id = p2p_ide_core::store::random_id();
     let (tx, rx) = mpsc::channel();
     *decision.lock().map_err(|_| "internal error".to_string())? = Some((id.clone(), tx));
-    let shown = events.send(AgentEvent::Approval { id: id.clone(), summary, runner: runner.into() });
+    let shown = events.send(AgentEvent::Approval { id: id.clone(), summary, detail, risk, runner: runner.into() });
     let t = Instant::now();
     let allowed = shown.is_ok()
         && loop {
@@ -116,6 +121,7 @@ pub async fn agent_send(
     runner: Option<String>,
     image: Option<String>,
     nexus_tools: Option<bool>,
+    board: Option<bool>,
     on_event: Channel<AgentEvent>,
 ) -> Result<TurnEnd, String> {
     // SHP-9: this turn's start checkpoint is not known yet. Cleared before anything can refuse the turn, so a turn that
@@ -132,12 +138,12 @@ pub async fn agent_send(
     } else {
         None
     };
-    // The approval card names the runner; only the three known words are ever sent.
-    let runner_word: &'static str = match runner_name.as_str() {
-        "local-os" => "local-os",
-        "container" => "container",
-        _ => "gateway",
-    };
+    // The approval card names the true place; only the known words are ever sent. `run_on` above refused any other
+    // name when runs are on, so the last word is never shown for a run.
+    let runner_word: &'static str = [localbox::RUNNER, container::RUNNER, codexbox::RUNNER, "gateway"]
+        .into_iter()
+        .find(|w| *w == runner_name)
+        .unwrap_or("unknown");
     let decision = state.run_decision.clone();
     // SHP-1: this turn's path locks; dropped (released) with the worker closure below however the turn ends.
     let locks = crate::locks::turn_locks(&app, &state, ws.root(), "ide-chat")?;
@@ -147,13 +153,18 @@ pub async fn agent_send(
     // SHP-5: `None` in a folder that is not a repository; the notes are used only if the person turned that on.
     let memory = crate::memory::memory(&app, &state).ok();
     let note_proposals = state.note_proposals.clone();
+    // The Agent workspace's instructions and queue, only while the person has that view switched on.
+    let board = if board.unwrap_or(false) { crate::ade::board(&app, &state).ok() } else { None };
     // SECURITY: one turn at a time per window, shared with plain chat (CWE-400).
     if state.chat_busy.swap(true, Ordering::SeqCst) {
         return Err("an answer is still coming in; stop it first".into());
     }
     state.chat_stop.store(false, Ordering::SeqCst);
     let mut pending = match state.pending.lock() {
-        Ok(mut p) => std::mem::take(&mut *p),
+        Ok(mut p) => {
+            state.pending_away.store(true, Ordering::SeqCst);
+            std::mem::take(&mut *p)
+        }
         Err(_) => {
             state.chat_busy.store(false, Ordering::SeqCst);
             return Err("internal error".into());
@@ -166,12 +177,19 @@ pub async fn agent_send(
     let mut tools = agent::tool_defs_for(run_target.is_some());
     let use_nexus = nexus_tools.unwrap_or(false);
     let joined = tauri::async_runtime::spawn_blocking(move || {
+        // SECURITY: the person's minimum score for agent work is checked first, so a model that is not good enough gets
+        // nothing and costs no turn (NBS-51, CWE-636).
+        let client = match crate::bench::admit(&app2, Role::Agent, &model, client) {
+            Ok(c) => c,
+            Err(e) => return (Err(e), pending),
+        };
         // SHP-14: reserve one turn of the task budget BEFORE anything is dispatched; a paused or spent budget refuses
         // the turn here (CWE-400). An early return below drops `turn`, which gives the reservation back.
         let turn = match BudgetTurn::reserve(&budget, audit) {
             Ok(t) => t,
             Err(e) => return (Err(e), pending),
         };
+        let client = client.with_stop(stop.clone());
         audit("agent", "turn");
         // SHP-2: the state before the turn, if the person switched automatic checkpoints on for this folder.
         // SHP-9: its id is kept for the chat, so a later rewind to this prompt can offer to put the files back.
@@ -208,6 +226,14 @@ pub async fn agent_send(
         if let (Some(_), Some(list)) = (&memory, tools.as_array_mut()) {
             list.push(p2p_ide_core::repo_memory::tool_def());
         }
+        // The person's instructions for agents go in front of the newest message, with the queue's titles as data.
+        let messages = match board.as_ref().map(|b| p2p_ide_core::ade::for_turn(b, &messages)) {
+            Some((sent, true)) => {
+                audit("ade", "context_sent");
+                sent
+            }
+            _ => messages,
+        };
         let tools = tools;
         let mut step =
             |m: &[serde_json::Value], on: &mut dyn FnMut(&str) -> bool| client.agent_step(&model, m, &tools, on);
@@ -217,11 +243,26 @@ pub async fn agent_send(
         // answers this request's id with Allow (OWASP LLM06, NIST AC-3).
         let mut run_target = run_target;
         let has_runner = run_target.is_some();
+        let records_dir = crate::net::data_dir(&app2).ok();
         let mut run = |req: &RunRequest| -> Result<RunResult, String> {
             let Some(target) = run_target.as_mut() else {
                 return Err("running is not available here".into());
             };
-            let (id, allowed) = ask_person(&events, &decision, &stop_run, req.summary(), runner_word)?;
+            // A test framework is one of a fixed list of programs; a command is judged by its words. A hint, not a gate.
+            let risk = if req.tool == "run_tests" {
+                classify(std::slice::from_ref(&req.framework))
+            } else {
+                classify(&req.argv)
+            };
+            let (id, allowed) = ask_person(
+                &events,
+                &decision,
+                &stop_run,
+                req.summary(),
+                req.detail(),
+                Some((&risk).into()),
+                runner_word,
+            )?;
             if !allowed {
                 audit("run", "declined");
                 return Err("the user declined this run".into());
@@ -229,6 +270,9 @@ pub async fn agent_send(
             audit("run", "allowed");
             let _busy = RunBusy::take(&sync_busy)?;
             let r = target(req, &mut |_| {})?;
+            if let Some(d) = &records_dir {
+                crate::records::receipt(d, req, &r);
+            }
             let _ = events.send(AgentEvent::Run { id, result: r.clone() });
             Ok(r)
         };
@@ -238,9 +282,11 @@ pub async fn agent_send(
         let decision2 = decision.clone();
         let nexus = |c: &p2p_ide_core::client::ToolCall| -> Option<(String, String, bool)> {
             let id = nexus_map.iter().find(|(n, _)| *n == c.name).map(|(_, id)| id.clone())?;
-            let args: String = c.arguments.chars().take(300).collect();
-            let summary = format!("{id} {args}");
-            match ask_person(&events2, &decision2, &stop2, summary, "nexus") {
+            // SECURITY: the whole arguments are on the card and hidden characters are shown; the one-line form says when
+            // it was shortened (CWE-451, OWASP LLM06).
+            let args = visible(&c.arguments);
+            let summary = shorten(&format!("{id} {args}"), 300);
+            match ask_person(&events2, &decision2, &stop2, summary, format!("{id}\n{args}"), None, "nexus") {
                 Ok((_, true)) => {
                     audit("nexus-tool", "allowed");
                     let (text, ok) = p2p_ide_core::mcp_tools::execute_on(&proxy, &id, &c.arguments);
@@ -300,6 +346,7 @@ pub async fn agent_send(
         }
         Err(_) => Ok(Err(NetError::Upstream)),
     };
+    state.pending_away.store(false, Ordering::SeqCst);
     state.chat_busy.store(false, Ordering::SeqCst);
     // Outer error: the budget refused the turn and nothing was sent.
     match result? {
@@ -308,13 +355,32 @@ pub async fn agent_send(
         Err(NetError::NotOffered) => {
             Err("this gateway or model does not offer tools; turn Tools off to chat without them".into())
         }
+        // Ollama answers 400 for a model without tools; the number alone helps nobody.
+        Err(NetError::Status(400)) => {
+            Err("the gateway refused the request (400); this often means that the model cannot use tools: turn Tools off or choose another model".into())
+        }
         Err(e) => Err(e.message()),
     }
+}
+
+/// Refuses a review step while a running turn holds the changes.
+///
+/// Before this check, Reject during an answer found an empty list, said it was done, and the change came back when the
+/// answer ended. A change the person said no to must not return as an open one (OWASP LLM06).
+fn changes_here(state: &State<AppState>) -> Result<(), String> {
+    if state.pending_away.load(Ordering::SeqCst) {
+        return Err(
+            "the assistant is still working on these changes; wait for its answer or press Stop, then review them"
+                .into(),
+        );
+    }
+    Ok(())
 }
 
 /// The pending changes: path, new file or not, lines added and removed.
 #[tauri::command]
 pub fn changes_list(state: State<AppState>) -> Result<Vec<ChangeView>, String> {
+    changes_here(&state)?;
     Ok(state.pending.lock().map_err(|_| "internal error".to_string())?.views())
 }
 
@@ -329,6 +395,7 @@ pub struct ChangeText {
 
 #[tauri::command]
 pub fn change_get(state: State<AppState>, rel: String) -> Result<ChangeText, String> {
+    changes_here(&state)?;
     let p = state.pending.lock().map_err(|_| "internal error".to_string())?;
     let f = p.files.get(&rel).ok_or("that change is no longer pending")?;
     Ok(ChangeText { rel, before: f.before.clone(), after: f.after.clone(), created: f.base_version.is_none() })
@@ -346,12 +413,25 @@ fn review_done(app: &AppHandle, ws: Workspace, left: usize) {
 ///
 /// This is the only place where the assistant's change reaches the disk, often after its turn ended, so the path lock
 /// is claimed again here for the write (SHP-1); a path another agent holds is refused and the change stays pending.
+///
+/// * `parts` -- the parts to write (`change_parts`), or null for all of them; the others are dropped.
 #[tauri::command]
-pub fn change_accept(app: AppHandle, state: State<AppState>, rel: String) -> Result<String, String> {
+pub fn change_accept(
+    app: AppHandle,
+    state: State<AppState>,
+    rel: String,
+    parts: Option<Vec<usize>>,
+) -> Result<String, String> {
+    changes_here(&state)?;
     let ws = workspace(&state)?;
     let locks = crate::locks::turn_locks(&app, &state, ws.root(), "ide-review")?;
     let mut p = state.pending.lock().map_err(|_| "internal error".to_string())?;
-    let v = accept_change(&ws, &mut p, &rel, &locks, audit)?;
+    let mut undo = state.undo.lock().map_err(|_| "internal error".to_string())?;
+    let v = accept_change(&ws, &mut p, &rel, parts.as_deref(), &mut undo, &locks, audit)?;
+    drop(undo);
+    if let Some(snap) = state.before_mission.lock().ok().as_mut().and_then(|s| s.as_mut()) {
+        p2p_ide_core::mission_snapshot::note_written(snap, &rel, &v);
+    }
     audit("change", "accepted");
     let left = p.files.len();
     drop(p);
@@ -359,9 +439,49 @@ pub fn change_accept(app: AppHandle, state: State<AppState>, rel: String) -> Res
     Ok(v)
 }
 
+/// The separate parts of one pending change, for a review part by part.
+#[tauri::command]
+pub fn change_parts(state: State<AppState>, rel: String) -> Result<Vec<p2p_ide_core::edit_hunks::Hunk>, String> {
+    changes_here(&state)?;
+    let p = state.pending.lock().map_err(|_| "internal error".to_string())?;
+    p.parts(&rel).ok_or_else(|| "that change is no longer pending".to_string())
+}
+
+/// The file whose newest accepted change can be taken back, if any.
+#[tauri::command]
+pub fn change_undo_next(state: State<AppState>) -> Option<String> {
+    state.undo.lock().ok().and_then(|mut u| u.next_rel())
+}
+
+/// Takes back the newest accepted change: the file gets the text it had before.
+///
+/// * `rel` -- the file the person saw on the button; refused when another change was accepted since.
+///
+/// Security: only while the file still is what the accept wrote; a later edit is never overwritten (CWE-367).
+#[tauri::command]
+pub fn change_undo(state: State<AppState>, rel: String) -> Result<(), String> {
+    let ws = workspace(&state)?;
+    let mut undo = state.undo.lock().map_err(|_| "internal error".to_string())?;
+    if undo.next_rel().as_deref() != Some(rel.as_str()) {
+        return Err("that change can no longer be taken back".into());
+    }
+    match undo.undo_last(&ws) {
+        Ok(_) => {
+            audit("change", "undone");
+            Ok(())
+        }
+        Err(WsError::Conflict) => {
+            undo.forget_last();
+            Err(format!("{rel} was changed after you accepted the change, so it is left as it is"))
+        }
+        Err(e) => Err(e.message().to_string()),
+    }
+}
+
 /// Drops one pending change (the person pressed Reject).
 #[tauri::command]
 pub fn change_reject(app: AppHandle, state: State<AppState>, rel: String) -> Result<(), String> {
+    changes_here(&state)?;
     let ws = workspace(&state)?;
     let mut p = state.pending.lock().map_err(|_| "internal error".to_string())?;
     if p.reject(&rel) {
@@ -373,8 +493,9 @@ pub fn change_reject(app: AppHandle, state: State<AppState>, rel: String) -> Res
             let _ = plans.withdraw(&rel, None);
         }
         review_done(&app, ws, left);
+        return Ok(());
     }
-    Ok(())
+    Err("that change is no longer pending".into())
 }
 
 /// The person's answer to a run the assistant asked for: `allow` true runs it, false declines it.

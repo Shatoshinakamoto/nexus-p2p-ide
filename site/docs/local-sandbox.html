@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The sandbox on this computer · NEXUS P2P IDE</title>
+<meta name="description" content="How a run on your own computer is boxed in on Linux and Windows, and what the box does not stop.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="The sandbox on this computer">
+<meta property="og:description" content="How a run on your own computer is boxed in on Linux and Windows, and what the box does not stop.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/ide-extra.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../docs/index.html" aria-current="true">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../docs/index.html">Overview</a>
+<details class="side-group" open><summary>Start here <span class="count">3</span></summary><ul><li><a href="../docs/architecture.html">How the editor is built</a></li><li><a href="../docs/editing.html">Open a folder, edit, search and save</a></li><li><a href="../docs/settings-and-profiles.html">Move settings, or build your own edition</a></li></ul></details>
+<details class="side-group" open><summary>Working with an assistant <span class="count">7</span></summary><ul><li><a href="../docs/gateways-and-chat.html">Gateways and chat</a></li><li><a href="../docs/benchmark-scores.html">Benchmark scores and minimum scores</a></li><li><a href="../docs/assistant-tools.html">What the assistant can read and do</a></li><li><a href="../docs/reviewing-changes.html">Review a proposed change</a></li><li><a href="../docs/project-notes.html">Notes about a project</a></li><li><a href="../docs/limits-and-budgets.html">Limits on what an assistant may use</a></li><li><a href="../docs/missions.html">Missions: a goal that a gateway works on</a></li></ul></details>
+<details class="side-group" open><summary>Running code <span class="count">4</span></summary><ul><li><a href="../docs/running-code.html">Run commands and tests</a></li><li><a href="../docs/local-sandbox.html" aria-current="page">The sandbox on this computer</a></li><li><a href="../docs/containers.html">Runs in a container</a></li><li><a href="../docs/test-results.html">Test results while they run</a></li></ul></details>
+<details class="side-group" open><summary>Several agents <span class="count">4</span></summary><ul><li><a href="../docs/agents-side-by-side.html">Several agents in one project</a></li><li><a href="../docs/agent-workspace.html">The agent workspace board</a></li><li><a href="../docs/checkpoints-and-rewind.html">Checkpoints, rewind and fork</a></li><li><a href="../docs/source-control.html">Source control</a></li></ul></details>
+<details class="side-group" open><summary>Engines and gateways <span class="count">5</span></summary><ul><li><a href="../docs/nexus-engine.html">NEXUS Engine on this computer</a></li><li><a href="../docs/tandemforge.html">TandemForge on this computer</a></li><li><a href="../docs/public-gateways-and-accounts.html">Public gateways and accounts</a></li><li><a href="../docs/community.html">The community view</a></li><li><a href="../docs/gateway-owner-pages.html">Pages for the owner of a gateway</a></li></ul></details>
+<details class="side-group" open><summary>Extensions <span class="count">3</span></summary><ul><li><a href="../docs/extensions.html">Extensions from Open VSX</a></li><li><a href="../docs/node-extensions.html">Extensions that need Node</a></li><li><a href="../docs/vscode-extension.html">The extension for VS Code</a></li></ul></details>
+<details class="side-group" open><summary>Safety <span class="count">3</span></summary><ul><li><a href="../docs/safety.html">What protects you, and what does not</a></li><li><a href="../docs/keys-and-privacy.html">Your keys and what leaves your computer</a></li><li><a href="../docs/built-not-connected.html">Parts that are built but not used yet</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Running code</span></p>
+<article class="content prose">
+<h1 id="the-sandbox-on-this-computer">The sandbox on this computer</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="The code is on the main branch and tests or recorded runs cover the main parts.">built and tested</span> <span class="meta-note">Tried with real toolchains on Linux and on one Windows PC; on that PC npm could not run, and on macOS the sandbox is not built.</span></p><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-windows-job-object-runner">See it step by step: Windows sandbox for test runs on your computer</a><a class="pill" href="../tutorials/run-tests-in-a-sandbox.html">Follow along: Run tests in a sandbox</a><a class="pill" href="../reference/features/local-sandbox.html">Full document: Local sandbox on this computer</a><a class="pill" href="../reference/features/run-and-test.html">Full document: Run and test, and runs the assistant asks for</a></p></div>
+
+<p>A sandbox is a box around a program. The local sandbox builds one with parts that Linux and Windows already have. You
+need no gateway, no container program and no administrator rights.</p>
+<aside class="callout plain"><p class="callout-title">A visitor in a meeting room</p><div class="callout-body">
+<p>A visitor comes to repair a device. You give the visitor a room, a copy of the plans and the tools that are needed.
+The doors to the other rooms are locked and there is no telephone. When the time is up, the visitor leaves and the room
+is emptied. You did not have to trust the visitor with your house. But you did trust the locks: if a lock has a flaw,
+the box has one too.</p>
+</div></aside>
+<h2 id="where-you-find-it">Where you find it</h2>
+<p>In <b class="ui-label">Run and test</b>, choose <b class="ui-label">Local sandbox on this computer (no network, changes not kept)</b> under <b class="ui-label">Where to run</b>.
+If the entry is grey, the reason stands beside it. The app first checks whether your system can build the box:
+on Linux it asks the kernel, on Windows it starts a tiny test program inside it.</p>
+<h2 id="what-happens-in-a-run">What happens in a run</h2>
+<ol>
+<li>The core copies the open folder. These stay out: files whose names say that they hold secrets (<code>.env</code>, key files),
+links, the <code>.git</code> folder and build folders such as <code>target</code>, <code>dist</code> and <code>__pycache__</code>.</li>
+<li>It starts the program inside the box, with the copy as its folder and with an environment made from a short fixed
+list. Tokens and other variables of your own session are not passed on.</li>
+<li>The program ends, or the time limit ends it. On both systems everything the program started ends with it.</li>
+<li>The copy is deleted. A build cache for this folder stays, so that the next run is faster.</li>
+</ol>
+<h2 id="what-the-program-can-reach">What the program can reach</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Linux</th>
+<th>Windows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Made with</td>
+<td>Landlock (file rules of the kernel), namespaces (its own view of the system) and seccomp (a filter for system calls)</td>
+<td>AppContainer (a closed account for one program) and a job object (a group with limits)</td>
+</tr>
+<tr>
+<td>Your files</td>
+<td>Only the copy. The rest of your home folder and <code>/tmp</code> are closed</td>
+<td>Only the copy, and folders that Windows opens to every AppContainer</td>
+</tr>
+<tr>
+<td>Programs and tools</td>
+<td>System folders such as <code>/usr</code> and <code>/etc</code>, and known tool folders in your home such as <code>.cargo/bin</code>, <code>.rustup</code>, <code>.nvm</code> or <code>.pyenv</code>, and the folder of the program itself, all read only</td>
+<td>The Windows folder, the folder of the program and the tool folders that belong to it, read only. Access is given for the run and taken back afterwards</td>
+</tr>
+<tr>
+<td>Installed packages</td>
+<td><code>node_modules</code>, <code>.venv</code> and <code>venv</code> are linked, read only</td>
+<td>They are copied</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>None, also not to this computer itself</td>
+<td>None, also not to this computer itself</td>
+</tr>
+<tr>
+<td>Other programs</td>
+<td>It sees only its own processes and cannot open the sockets of Docker or the desktop</td>
+<td>It cannot use the clipboard or reach the windows of other programs</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="see-it-for-yourself">See it for yourself</h2>
+<p>Take a folder with a file <code>.env</code>, a file <code>hello.py</code> and a file <code>note.txt</code>. In Run and test choose <b class="ui-label">Command</b> and try
+these lines one by one. This is what they print on Linux:</p>
+<div class="code" data-lang="text" data-title="ls -a"><div class="code-title">ls -a</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">.
+..
+.p2pide-home
+.p2pide-tmp
+hello.py
+note.txt</code></pre></div>
+<p>The <code>.env</code> file is missing. The two extra folders are the home and the temporary folder of this run.</p>
+<div class="code" data-lang="text" data-title="ls /tmp"><div class="code-title">ls /tmp</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">/usr/bin/ls: cannot open directory '/tmp': Permission denied</code></pre></div>
+<p>Now run <code>rm note.txt</code>. It ends with exit code 0, and your <code>note.txt</code> is still there. Only the copy was changed.</p>
+<h2 id="limits">Limits</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Linux</th>
+<th>Windows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Time</td>
+<td>10 to 300 seconds, 120 if you change nothing</td>
+<td>the same</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>8 GiB of data for each process</td>
+<td>8 GiB for the whole group</td>
+</tr>
+<tr>
+<td>Processes</td>
+<td>1024</td>
+<td>1024</td>
+</tr>
+<tr>
+<td>Processor time</td>
+<td>8 times the time limit for each process</td>
+<td>8 times the time limit for the group</td>
+</tr>
+<tr>
+<td>Size of one written file</td>
+<td>1 GiB</td>
+<td>not limited</td>
+</tr>
+<tr>
+<td>Open files</td>
+<td>4096 for each process</td>
+<td>not limited</td>
+</tr>
+</tbody>
+</table></div>
+<p>The folder must fit, too:</p>
+<div class="table-wrap"><table><thead><tr><th>Limit in the code</th><th>Value</th><th>Meaning (comment in the source)</th></tr></thead><tbody><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/localbox.rs#L54"><code>MAX_COPY_FILES</code></a></td><td><code>20_000</code></td><td>Most files and bytes copied into a snapshot, and the largest file.</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/localbox.rs#L55"><code>MAX_COPY_BYTES</code></a></td><td><code>512 &lt;&lt; 20</code></td><td></td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/localbox.rs#L56"><code>MAX_COPY_FILE</code></a></td><td><code>100 &lt;&lt; 20</code></td><td></td></tr></tbody></table></div>
+<p>If there are more files or more data in total, the run is refused before it starts. Two things are left out of the copy
+without a message: a single file over the limit for one file, and what comes after the first 5,000 entries of one folder.
+If a test misses such a file, that can be the reason.</p>
+<h2 id="what-you-may-have-to-know-about-your-tools">What you may have to know about your tools</h2>
+<ul>
+<li>You give a program by its name, such as <code>python3</code>, not by its path. A program in the <code>.venv</code> of the project is found
+first.</li>
+<li>There is no network, so <code>cargo</code> cannot fetch packages. Build the project once outside the app, so that they are on your
+computer. The test choice <code>cargo</code> adds <code>--offline</code> by itself.</li>
+<li>On Windows only <code>.exe</code> programs can start. <code>npm</code> is started through <code>node.exe</code>. If Node.js lies in Program Files, its
+files may be closed to the sandbox. That happened on the test PC, and npm failed there.</li>
+<li>On Windows, <code>cargo</code> projects with dependencies need the Developer Mode of Windows.</li>
+</ul>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li>The box has to stand before the program starts. If one part cannot be set up, nothing runs and you see
+<b class="ui-label">the sandbox could not be set up</b>.</li>
+<li>No new rights: on Linux the program cannot gain any, and calls such as mounting disks or watching other programs are
+refused.</li>
+<li>The search for a program skips the open folder, apart from the project's own <code>.venv</code>. So a file named <code>python3</code> in the
+project is not started by mistake (CWE-426).</li>
+<li>On Linux the copy lies in a folder that only you can open. Links are not followed when the copy is made (CWE-59).</li>
+<li>On Windows the app notes which folders outside its own data folder it opens for the box, before it opens them. After a
+crash the next run in the sandbox takes those rights back (CWE-732).</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What the box does not stop</p><div class="callout-body">
+<ul>
+<li><strong>A flaw in the system.</strong> The program still talks to the same kernel. A fault in Linux or Windows can open the box.</li>
+<li><strong>Reading what is public on the computer.</strong> <code>/etc</code>, <code>/usr</code> and <code>/opt</code> are open for reading on Linux. A secret in a
+file there that everybody may read can be read by the program and printed.</li>
+<li><strong>Secrets under other names.</strong> Files are left out by name. A password inside <code>config.py</code> is in the copy.</li>
+<li><strong>Using the computer.</strong> Within the limits a program may keep all processor cores busy.</li>
+<li><strong>The build cache.</strong> A run may change it, and the next run of the same folder uses it.</li>
+<li>On macOS this box is not built. The entry is grey there.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where it lives</p><div class="callout-body">
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/localbox.rs" rel="noopener noreferrer" class="src-link"><code>core/src/localbox.rs</code></a>: the copy, the list of readable folders, the Linux box, the limits.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/localbox_win.rs" rel="noopener noreferrer" class="src-link"><code>core/src/localbox_win.rs</code></a>: the Windows box.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/examples/local_toolchains.rs" rel="noopener noreferrer" class="src-link"><code>core/examples/local_toolchains.rs</code></a>: runs small cargo, go, npm, make and
+unittest projects in the sandbox. From a copy of the source: <code>cd core</code>, then <code>cargo run --example local_toolchains</code>.</li>
+<li>The test <code>local_runs_are_confined</code> in <code>localbox.rs</code> tries files, network, sockets and leftovers on a real kernel.</li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../tutorials/run-tests-in-a-sandbox.html">Run tests in a sandbox</a>, step by step.</li>
+<li><a href="containers.html">Runs in a container</a>, if you want fixed versions of the tools.</li>
+<li><a href="running-code.html">Run commands and tests</a>: all four places and the card.</li>
+</ul>
+
+</article>
+<p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/local-sandbox.page"><code>site/content/docs/local-sandbox.page</code></a>.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/running-code.html"><span>Previous</span>Run commands and tests</a><a class="pager-next" href="../docs/containers.html"><span>Next</span>Runs in a container</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#where-you-find-it">Where you find it</a></li><li class="toc-l2"><a href="#what-happens-in-a-run">What happens in a run</a></li><li class="toc-l2"><a href="#what-the-program-can-reach">What the program can reach</a></li><li class="toc-l2"><a href="#see-it-for-yourself">See it for yourself</a></li><li class="toc-l2"><a href="#limits">Limits</a></li><li class="toc-l2"><a href="#what-you-may-have-to-know-about-your-tools">What you may have to know about your tools</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

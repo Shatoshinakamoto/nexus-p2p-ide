@@ -7,6 +7,8 @@
  * project, starts a mission with a goal (and, for Autopilot, the checks that say when it is done), watches it,
  * approves or rejects the write calls it asks for, triages Auto Improve's proposals, and brings the finished work
  * back into "Changes to review", where each file is accepted or rejected in the diff view as in Agent chat.
+ * NBS-51 (docs/features/benchmark-scores.md): the model list says which models are below the person's minimum score for
+ * the chosen kind of mission; the shell refuses such a mission before anything is sent.
  * Trust boundary: everything shown here comes from the gateway (untrusted). It is cleaned in Rust and rendered with
  * React text nodes only; approval arguments are shown verbatim in a <pre>; proposal sources are plain text, never
  * links (CWE-79, OWASP LLM01). Nothing a mission or proposal says is run by the IDE.
@@ -14,14 +16,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { Check, Download, Link2, Pause, Play, RefreshCw, Rocket, Send, Sparkles, Square, Unlink, X } from "lucide-react";
 import {
-  approvalDecide, approvalsList, gatewayCheck, missionControl, missionProject, missionStart, missionsList, missionToolPlan, projectCollect,
+  approvalDecide, approvalsList, gatewayCheck, missionControl, missionProject, missionPutBack, missionStart, missionsList, missionToolPlan, missionWritten, projectCollect,
   projectCreate, projectLink, projectPull, projectPush, projectsList, proposalAct, proposalsList, switchesSet,
   type ApprovalView, type CheckInput, type GatewayView, type MissionView, type ProjectState, type ProjectView,
-  type ProposalView, type PushReport, type Switches, type ToolPlanView,
+  type ProposalView, type PushReport, type Skipped, type Switches, type ToolPlanView,
 } from "../ipc.ts";
 import { Tip } from "./Tip.tsx";
 import { LongRunPanel } from "./LongRunPanel.tsx";
 import { ProjectLicencePanel } from "./ProjectLicencePanel.tsx";
+import { ModelScores, useBenchModels } from "./ModelScores.tsx";
+import { optionText } from "../lib/benchScores.ts";
 
 interface Props {
   gateway: GatewayView | null;
@@ -30,6 +34,8 @@ interface Props {
   onOpenGateways: () => void;
   /** Files were added to "Changes to review"; the parent refreshes the list and may open Agent chat. */
   onPulled: (count: number) => void;
+  /** Told for each file that was written outside the editor. */
+  onFileWritten: (rel: string) => void;
   /** The linked project's switches (or null), for the status bar. */
   onSwitches: (s: Switches | null) => void;
 }
@@ -45,7 +51,7 @@ const head = "text-[11px] uppercase tracking-wide text-ide-dim";
 /** Turns a command line typed by the person into words (split on spaces; no shell, no quoting rules). */
 const words = (s: string) => s.split(" ").map((w) => w.trim()).filter(Boolean);
 
-export function MissionsView({ gateway, folderName, onNotice, onOpenGateways, onPulled, onSwitches }: Props) {
+export function MissionsView({ gateway, folderName, onNotice, onOpenGateways, onPulled, onFileWritten, onSwitches }: Props) {
   const [st, setSt] = useState<ProjectState | null>(null);
   const [projects, setProjects] = useState<ProjectView[] | null>(null);
   const [newName, setNewName] = useState(folderName ?? "");
@@ -58,6 +64,7 @@ export function MissionsView({ gateway, folderName, onNotice, onOpenGateways, on
   const [kind, setKind] = useState<"autopilot" | "improve">("autopilot");
   const [goal, setGoal] = useState("");
   const [model, setModel] = useState("");
+  const bench = useBenchModels(models);
   const [checks, setChecks] = useState<CheckRow[]>([{ id: "tests", kind: "tests", framework: "pytest", command: "" }]);
   const [stopArmed, setStopArmed] = useState<string | null>(null);
   // I8c: where the mission's checks would run, and the person's per-mission yes for a public sandbox (never stored).
@@ -70,11 +77,17 @@ export function MissionsView({ gateway, folderName, onNotice, onOpenGateways, on
 
   const hasCreds = Boolean(gateway && (gateway.has_key || gateway.account !== null));
   const supportsMissions = Boolean(gateway && hasCreds && gateway.kind !== "tandemforge" && gateway.kind !== "nexus");
+  // Files only the project has, while the person decides about them; and what the last "Review changes" left out.
+  const [onlyThere, setOnlyThere] = useState<string[] | null>(null);
+  const [left, setLeft] = useState<Skipped[]>([]);
+  // Files accepted from the last "Review changes", which can be put back in one step.
+  const [written, setWritten] = useState<string[]>([]);
   const refresh = useCallback(async () => {
     if (!supportsMissions || !folderName) return;
     try {
       const s = await missionProject();
       setSt(s);
+      setWritten(await missionWritten().catch(() => []));
       onSwitches(s.switches);
       if (s.project_id) {
         setMissions(await missionsList().catch(() => []));
@@ -204,6 +217,16 @@ export function MissionsView({ gateway, folderName, onNotice, onOpenGateways, on
     await refresh();
   });
 
+  /** Sends the folder. `remove` null asks first when the project has files that this folder does not have. */
+  const sendFolder = (remove: string[] | null) => void run("push", async () => {
+    const r = await projectPush(remove);
+    if (remove === null && r.kept?.length) { setOnlyThere(r.kept); return; }
+    setOnlyThere(null);
+    setPush(r);
+    onNotice(`Sent ${r.uploaded} files, removed ${r.deleted}, ${r.unchanged} unchanged${r.kept?.length ? `, ${r.kept.length} kept in the project only` : ""}`);
+    await refresh();
+  });
+
   const showApprovals = (m: MissionView) => void run("approvals", async () => {
     const a = await approvalsList(m.run_id);
     setApprovals((x) => ({ ...x, [m.id]: a }));
@@ -221,12 +244,19 @@ export function MissionsView({ gateway, folderName, onNotice, onOpenGateways, on
         </div>
         <span className="text-xs text-ide-dim">on {st.gateway_name} · copy on a node: {st.sync?.state || "none"}</span>
         {st.note ? <span className="text-xs text-[#f48771]">{st.note}</span> : null}
-        <button type="button" className={primary} disabled={!!busy} onClick={() => void run("push", async () => {
-          const r = await projectPush();
-          setPush(r);
-          onNotice(`Sent ${r.uploaded} files, removed ${r.deleted}, ${r.unchanged} unchanged`);
-          await refresh();
-        })}><Send size={14} aria-hidden />{busy === "push" ? "Sending…" : "Send folder to the project"}</button>
+        <button type="button" className={primary} disabled={!!busy || onlyThere !== null} onClick={() => sendFolder(null)}><Send size={14} aria-hidden />{busy === "push" ? "Sending…" : "Send folder to the project"}</button>
+        {onlyThere ? (
+          <div role="alertdialog" aria-label="Files only in the project" className="flex flex-col gap-1 rounded border border-[#cca700] bg-[#3a3000] p-2 text-xs text-ide-bright">
+            <span>Nothing was sent yet. {onlyThere.length === 1 ? "One file is" : `${onlyThere.length} files are`} in the project but not in this folder. A mission may have made {onlyThere.length === 1 ? "it" : "them"}: then use "Bring the work back" first.</span>
+            <ul className="max-h-32 overflow-auto font-mono">{onlyThere.slice(0, 200).map((f) => <li key={f} className="break-all">{f}</li>)}</ul>
+            {onlyThere.length > 200 ? <span>and {onlyThere.length - 200} more</span> : null}
+            <div className="flex flex-wrap gap-1">
+              <button type="button" className={primary} disabled={!!busy} onClick={() => sendFolder([])}>Send and keep them</button>
+              <button type="button" className={btn} disabled={!!busy} onClick={() => sendFolder(onlyThere)}>Send and remove them</button>
+              <button type="button" className={btn} disabled={!!busy} onClick={() => setOnlyThere(null)}>Cancel</button>
+            </div>
+          </div>
+        ) : null}
         {push ? (
           <div aria-label="Last send" className="text-xs text-ide-dim">
             Version {push.version}: {push.uploaded} sent, {push.deleted} removed, {push.unchanged} unchanged. Copy: {push.copy || "none"}.
@@ -262,8 +292,9 @@ export function MissionsView({ gateway, folderName, onNotice, onOpenGateways, on
         </div>
         <textarea aria-label="Mission goal" value={goal} onChange={(e) => setGoal(e.target.value)} rows={3} placeholder={kind === "autopilot" ? "What should be done? e.g. Make the tests pass" : "What should it look for? e.g. Integrations for CI systems"} className="rounded border border-ide-line bg-ide-bg px-2 py-1" />
         <select aria-label="Mission model" value={model} onChange={(e) => setModel(e.target.value)} className="rounded border border-ide-line bg-ide-bg px-1 py-1">
-          {models.map((m) => <option key={m} value={m}>{m}</option>)}
+          {models.map((m) => <option key={m} value={m}>{optionText(m, bench.models[m], kind)}</option>)}
         </select>
+        <ModelScores views={bench} model={model} role={kind} />
         {kind === "autopilot" ? (
           <div className="flex flex-col gap-1" aria-label="Done when">
             <span className="text-xs text-ide-dim">Done when these checks pass (run by the gateway, not the model):</span>
@@ -393,11 +424,34 @@ export function MissionsView({ gateway, folderName, onNotice, onOpenGateways, on
           })}>Collect changes</button>
           <button type="button" className={primary} disabled={!!busy} onClick={() => void run("pull", async () => {
             const r = await projectPull();
+            setLeft(r.skipped);
             onNotice(r.proposed ? `${r.proposed} files wait in Changes to review` : "No changed files to review");
             if (r.skipped.length) onNotice(`${r.proposed} files to review; ${r.skipped.length} left out (${r.skipped[0].rel}: ${r.skipped[0].reason})`);
             onPulled(r.proposed);
           })}><Download size={14} aria-hidden />Review changes</button>
         </div>
+        {left.length ? (
+          <details className="text-xs text-ide-dim"><summary>{left.length} files were not brought back</summary>
+            <ul className="max-h-32 overflow-auto">{left.slice(0, 200).map((s) => <li key={s.rel} className="break-all">{s.rel}: {s.reason}</li>)}</ul>
+          </details>
+        ) : null}
+        {written.length ? (
+          <div role="group" aria-label="Put files back" className="flex flex-col gap-1 rounded bg-ide-bg p-1 text-xs">
+            <span>You accepted {written.length} {written.length === 1 ? "file" : "files"} from the project: {written.slice(0, 5).join(", ")}{written.length > 5 ? ` and ${written.length - 5} more` : ""}</span>
+            <button type="button" className={btn} disabled={!!busy} onClick={() => void run("putback", async () => {
+              const r = await missionPutBack();
+              const back = [...r.restored, ...r.recreated];
+              back.forEach(onFileWritten);
+              const stay = [
+                r.conflicts.length ? `changed since, left as they are: ${r.conflicts.join(", ")}` : "",
+                r.created_since.length ? `new files, delete them yourself if you do not want them: ${r.created_since.join(", ")}` : "",
+                r.errors.length ? `could not be written: ${r.errors.join(", ")}` : "",
+              ].filter(Boolean);
+              onNotice([`${back.length} files put back`, ...stay].join("; "));
+              await refresh();
+            })}>Put them back as they were</button>
+          </div>
+        ) : null}
       </div>
     </div>
   );

@@ -1,0 +1,11 @@
+id: 2026-12-22_184741Z_docs_12d9a4e
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: 4
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 1
+duration_s: 1.9
+commit: 12d9a4ea849627c6d040c380020b0d5ee5da252b
+machine: cloud

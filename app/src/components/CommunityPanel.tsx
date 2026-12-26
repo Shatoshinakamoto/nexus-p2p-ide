@@ -75,7 +75,7 @@ export function CommunityPanel({ hasFolder, onNotice }: { hasFolder: boolean; on
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 pb-3 text-[12px]">
       {tabs}
-      <p className="text-ide-dim">Community items shared on the active gateway's hub. Signatures are checked before anything is shown.</p>
+      <p className="text-ide-dim">Community items shared on the active gateway's hub. The list is shown as the gateway sends it. When you open an item, its signature is checked first.</p>
       <form className="flex flex-col gap-1" onSubmit={(e) => { e.preventDefault(); void search(); }}>
         <input aria-label="Search text" value={text} maxLength={200} onChange={(e) => setText(e.target.value)} placeholder="Search skills, quorums, LoRAs…" className="rounded border border-ide-line bg-ide-bg px-2 py-1" />
         <div className="flex gap-1">
@@ -105,7 +105,7 @@ export function CommunityPanel({ hasFolder, onNotice }: { hasFolder: boolean; on
           ) : <p>This kind opens in NEXUS (Swarm page, Community share): fetch it there.</p>}
           <h4 className="mt-1 font-semibold">Files</h4>
           <ul>{open.manifest.files.map((f) => <li key={f.path}><code>{f.path}</code> <span className="text-ide-dim">{size(f.bytes)}</span></li>)}</ul>
-          {open.manifest.readme && <><h4 className="mt-1 font-semibold">README</h4><pre className="whitespace-pre-wrap break-words rounded bg-ide-bg p-2">{open.manifest.readme}</pre></>}
+          {open.manifest.readme && <><h4 className="mt-1 font-semibold">README (file in the package)</h4><pre className="whitespace-pre-wrap break-words rounded bg-ide-bg p-2">{open.manifest.readme}</pre></>}
         </section>
       ) : items && (
         <ul aria-label="Results" className="flex flex-col gap-1">

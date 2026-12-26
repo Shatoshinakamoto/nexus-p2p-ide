@@ -1,0 +1,132 @@
+---
+title: The community view
+description: Search shared skills and prompts, install a text into your folder, and publish your own after a check for private data.
+group: Engines and gateways
+order: 40
+status: partial
+status_note: Search, install and publish were tested on Linux with a real gateway and the real sharing tool, both on one computer. The view was not yet looked at in the desktop window on a PC, and it needs a gateway with a hub.
+ref: docs/features/community-panel.md, docs/configuration/community-publish.md
+---
+# The community view
+
+:::plain A shelf for swapping recipes
+Think of a shelf in a library where people leave recipes for others. Each one lies in a closed envelope with a seal.
+The seal shows who closed the envelope, and that nobody opened it since. It does not show if the recipe is good.
+
+The [[Community hub]] is such a shelf for texts that help an AI assistant: skills, prompts and the like. A skill is a text
+that explains to an assistant how to do a certain job. You can look for one, copy it into your folder, or put your own on
+the shelf.
+:::
+
+The view needs a [gateway](gateways-and-chat.html) that has a hub, which is a list of shared packages. The owner of the
+gateway switches it on. If there is none, the view tells you: "this gateway has no community hub switched on".
+
+| Part | State | What you need |
+|---|---|---|
+| Search and read | on, asks only when you press the button | The active gateway has a hub |
+| Install into a folder | on | An open folder, and the package already fetched with NEXUS |
+| Make a package of your own | needs one more program | `nexus-share`, built from the source of NEXUS Engine |
+| Put your package on the list | one more button | The same, and a gateway with a hub |
+
+## Search
+
+Open [[Community hub]], write a word, choose a kind if you like, and press [[Search]]. You see up to 50 results. Two
+switches change the list: [[Verified publishers only]], and [[Show mature (18+) items]], which is off.
+
+Press a result to open its page. Now the editor fetches the description of the package and checks two things: the
+fingerprint of the description, and the signature of the publisher. If one of them is wrong, the page stays closed. The page
+shows a summary, the licence, the files with their sizes, and warnings, for example that the package contains scripts.
+
+:::warn The list itself is not checked
+The names and texts in the list of results are what the gateway says. The checks run when you open one result.
+:::
+
+## Install into your folder
+
+The editor does not download packages. NEXUS does that, from other computers. So there are two steps:
+
+1. Fetch the package with NEXUS, on its page for swarms. NEXUS puts it into `swarm/share/installed/` in its own data folder,
+   usually `~/.nexus`, in a folder that has the long number of the package as its name.
+2. Open your folder in the editor, open the page of the same package, press [[Install…]] and choose that folder with the number.
+
+The editor compares the size and the fingerprint of every file with the signed description. If all is right, it copies the
+files to `.nexus/community/`, sorted by kind and name, for example
+`.nexus/community/skill/careful-review-1.0.0/`. It never replaces a folder that is already there. Files that are not text, such
+as pictures and compiled programs, are left out.
+If the package has scripts, you must first tick [[I understand it contains scripts (they are copied, never run)]].
+
+Six kinds can be installed: skill, prompt, workflow, quorum, router and mcp. The others, such as models, are for NEXUS.
+
+A copied text does nothing by itself. Read it before you ask an assistant to follow it. A text from a stranger can tell an
+assistant to do things that you do not want.
+
+## Publish your own
+
+For this the editor needs the program `nexus-share`. Build it from the source of NEXUS Engine, which needs the folder
+`nexus-database` beside it:
+
+```bash
+git clone https://github.com/Shatoshinakamoto/nexus-engine.git
+git clone https://github.com/Shatoshinakamoto/nexus-database.git
+cd nexus-engine
+cargo build --release -p nexus-share
+```
+
+This took eight and a half minutes on four processor cores. Then press [[Choose nexus-share…]] in the tab [[Publish]] and pick
+`target/release/nexus-share`. If the program lies in a folder of your `PATH`, the editor finds it by itself.
+
+1. Choose a folder or single files inside the open folder, and fill in the form. The name has small letters, digits and dashes,
+   for example `careful-review`, and the version looks like `1.0.0`. A skill needs one file `SKILL.md` that starts like this:
+
+   ```text
+   ---
+   name: careful-review
+   description: How to review a change step by step
+   ---
+   ```
+
+2. Press [[Review package]]. The editor searches your files for private things, such as keys, email addresses and folder
+   paths with your user name.
+3. Read the list. "removed" means that the text was blanked in the copy. "read this yourself" means that you decide. "must be
+   fixed" means that you have to change the file first.
+4. Tick [[I have read this list and want to share these files]] and press [[Make package]].
+
+Your own files stay as they are. The package is made from a copy, and nothing has left your computer yet. The first time, the
+keys for your signature are made in `~/.nexus/share-keys`. Show them to nobody and keep a copy: they are your name as a publisher.
+
+To show the package to others, press the button "List on" with the name of your gateway. It sends the signed description: your
+texts, the names and sizes of the files, and your public key. The files themselves stay with you, and NEXUS has to offer them to
+others.
+
+:::secure How it is kept safe
+- Search and opening go through your active gateway, with your key or your sign-in. Nothing is asked before you press a button.
+- The name of a package is a number computed from its description, so a changed description no longer fits its name.
+- All paths of a package are checked. A path that leads out of the target folder, or a link, is refused.
+- A package may have 500 files and 50 MiB, and one file 5 MiB.
+- Hidden files, for example `.env`, are not taken into a package of yours.
+- Scripts are copied as text. The editor never starts them.
+:::
+
+:::honest What it does not do
+- The search for private data works with patterns. It finds common forms and misses others. Read your files yourself before
+  you share them. What others have fetched, you cannot take back.
+- A signature says which key signed a package, not who the person is or if the content is good.
+- Packages can carry a second signature that should hold against future quantum computers. The editor adds one to yours if you
+  leave the box ticked, but it does not check it in packages of others.
+- The page of a package shows the name of the file with the description, not its text.
+- Everything was tried on one computer. A package that travelled between two computers was not a part of these tests.
+:::
+
+:::code Where this lives in the code
+- Search, check and install: [core/src/community.rs](repo:core/src/community.rs)
+- Search for private data and make a package: [core/src/community_publish.rs](repo:core/src/community_publish.rs)
+- Views: [CommunityPanel.tsx](repo:app/src/components/CommunityPanel.tsx),
+  [PublishPanel.tsx](repo:app/src/components/PublishPanel.tsx)
+- Runs with the real tool and a real gateway: [HistoryTest](repo:HistoryTest/runs/2026-12-22_080046Z_community_62e10d9/RUN.md)
+:::
+
+## Next
+
+- [Gateways and chat](gateways-and-chat.html)
+- [NEXUS Engine on this computer](nexus-engine.html)
+- [Project notes](project-notes.html): texts for the assistant that you write yourself

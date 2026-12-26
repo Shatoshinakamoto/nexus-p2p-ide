@@ -1,0 +1,44 @@
+{
+  "id": "wasm-plugin-sandbox",
+  "order": 58,
+  "title": "Web extensions ask before they go online",
+  "summary": "A web extension is an add-on written to run in a browser. Its code runs in a worker, a part of the app without a page and without direct internet access. The first time it asks for a website, you decide. Limits on processor time are not built.",
+  "cat": "extensions",
+  "status": "on",
+  "statusNote": "No switch is needed: internet is off for each web extension until you press Allow internet. Not built: rights that an extension declares, limits on processor time, and WebAssembly plugins. Node extensions are not covered.",
+  "zones": ["App window", "Worker, then app window", "Rust core, then internet"],
+  "stages": [
+    {
+      "node": "Extension starts",
+      "title": "The extension runs in a worker",
+      "body": "When a web extension is switched on, the app hands its files to the worker. The worker cannot use the page or the app's own commands. The extension can still read and change text in files that are open in the editor. While the server for Node extensions runs, the extension can reach other files too.",
+      "kind": "run",
+      "path": "app/src/extensions.ts",
+      "symbols": ["registerOne", "LocalWebWorker"]
+    },
+    {
+      "node": "Web request",
+      "title": "A web request goes through the app",
+      "body": "A small script loads in the worker before any extension and replaces fetch, the usual call for web requests. Websites without https are refused. For the rest, the script looks up which extension made the call and hands the request to the app window. Other ways to connect, such as WebSocket, stay blocked.",
+      "kind": "refuse",
+      "path": "app/src/extNetShim.ts",
+      "symbols": ["ideFetch", "callers", "viaIde"]
+    },
+    {
+      "node": "Your answer",
+      "title": "You allow or refuse the extension",
+      "body": "A card names the extension and the site. Allow internet is saved and covers all public https sites, not only this one. You can take it back in Extensions. Not now lasts until the app restarts or its window reloads. All web extensions share one worker, so a harmful one could misuse what you allowed another.",
+      "kind": "ask",
+      "path": "app/src/extNet.ts",
+      "symbols": ["ask", "handle", "denied"]
+    },
+    {
+      "node": "Checked request",
+      "title": "The core makes the request",
+      "body": "The Rust core accepts only https addresses on the public internet, not this computer or a private network. It follows up to three redirects and checks each one the same way. Cookies are not passed on. Requests over 4 MiB and answers over 16 MiB are refused.",
+      "kind": "send",
+      "path": "core/src/ext_net.rs",
+      "symbols": ["public_https_host", "fetch", "MAX_REDIRECTS", "MAX_RESPONSE_BODY"]
+    }
+  ]
+}

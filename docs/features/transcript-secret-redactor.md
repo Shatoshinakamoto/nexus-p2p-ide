@@ -32,7 +32,8 @@ Masked kinds:
 | `digitalocean-token` | `dop_v1_` + ≥20 |
 | `bearer-token` | `Bearer ` + ≥16 |
 | `jwt` | `eyJ…` with ≥2 dot-separated base64url segments |
-| `assigned-secret` | `api_key`/`secret`/`token`/`password`/`authorization`/… `=`/`:` value (≥8) |
+| `assigned-secret` | the value after a name that ends in a secret word (`password`, `token`, `secret`, `api_key`, `authorization`, …), with any prefix (`DB_PASSWORD`, `stripeApiKey`), in `.env`, JSON, escaped JSON, YAML or as an option (`--password x`). From 8 characters always; a shorter one when it is quoted, follows `=` directly or has a digit |
+| `url-password` | the password in `scheme://user:password@host` |
 
 Matching is deliberately **conservative and anchored**, with minimum token lengths, so ordinary
 prose is left intact (`short_lookalikes_are_not_masked` test). Each candidate scan is bounded by
@@ -88,7 +89,9 @@ chat types is unchanged.
 - **Known shapes only.** New or vendor-specific token formats are not caught until a scanner is
   added. Generic high-entropy strings are intentionally not masked (false-positive control).
 - **Stored copy only.** Redaction is at the storage boundary; it does not scrub a transcript
-  already on disk from before this change (re-saving one will redact it). It does not affect the
+  already on disk from before this change (re-saving one will redact it). Chats saved before 2026-12-26 can still hold
+  values that the older rules missed: a prefixed name (`DB_PASSWORD=`), JSON, options, short passwords and passwords in
+  addresses. The IDE does not rewrite them by itself. It does not affect the
   live model request/response.
 - **Not confidentiality for the store.** The data folder should still be protected by OS
   permissions; redaction reduces blast radius, it is not encryption.

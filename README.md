@@ -19,7 +19,7 @@ you want to lend your computer to the network, that is the [NEXUS P2P Desktop ap
 | **Review every change as a diff**<br>Proposed edits wait under *Changes to review*. Open one side by side, then **Accept and save** or **Reject**. | [![Review a change](docs/images/review-change.png)](docs/user-guide.md#7-review-a-proposed-change) |
 | **Source control**<br>See what changed, stage, view diffs and commit, using the git already on your computer. | [![Source control](docs/images/source-control.png)](docs/user-guide.md#4-source-control) |
 | **Run and test safely**<br>Run your tests or a command in a sandbox: on a gateway node, in a local OS sandbox, or in a Docker or Podman container. | [![Run and test](docs/images/run-and-test.png)](docs/user-guide.md#9-run-and-test) |
-| **Approve each run the agent asks for**<br>When the assistant wants to run something, a card shows exactly what and where. You choose **Allow run** or **Decline**. | [![Run approval](docs/images/run-approval.png)](docs/user-guide.md#10-let-the-agent-run-tests-with-your-approval) |
+| **Approve each run the agent asks for**<br>When the assistant wants to run something, a card asks you first and names the place. You choose **Allow run** or **Decline**. | [![Run approval](docs/images/run-approval.png)](docs/user-guide.md#10-let-the-agent-run-tests-with-your-approval) |
 | **Missions: Autopilot and Auto Improve**<br>Hand a bigger goal to the network. It plans, edits and checks, and waits for your approval on each write. | [![Missions](docs/images/missions.png)](docs/user-guide.md#8-missions-autopilot-and-auto-improve) |
 | **Your gateways, your keys**<br>Add your own gateway or pick one from a signed public list. Keys go into your operating system's keychain and are never shown again. | [![Gateways](docs/images/gateways.png)](docs/user-guide.md#5-connect-to-a-gateway) |
 
@@ -27,8 +27,8 @@ you want to lend your computer to the network, that is the [NEXUS P2P Desktop ap
 
 ## Get started
 
-1. **Install** the IDE from a signed release (Windows `.exe`/`.msi`, Linux `.deb`/`.rpm`); see
-   [docs/features/installers.md](docs/features/installers.md) for how to check the signature.
+1. **Build** the IDE from source, as described below. There is no published release yet. Scripts for Windows and Linux
+   installers exist ([docs/features/installers.md](docs/features/installers.md)).
 2. **Open a folder** with your code.
 3. **Add a gateway** (the Gateways view): your own, or one from a public directory. Paste its key once.
 4. **Ask the agent** in the Agent chat, review its changes, and accept the ones you like.
@@ -51,10 +51,15 @@ Tests: `cd core && cargo test`, `cd app && npm test && npm run build && npm run 
 
 ## Status
 
-Built: the editor (phase I1), gateways and chat (I2), agent tools and diff review (I3), missions (I4), source control,
-run and test, the local OS sandbox and the container runner (I5). Next: extensions (I6), then the TandemForge engine (I7); the checklist is [docs/ROADMAP.md](docs/ROADMAP.md). The plan and its decisions
-(ADR-029) are in the P2P-AI repository, `docs/restructure/agentic-ide-plan.md`; every change is in
-[docs/CHANGELOG.md](docs/CHANGELOG.md).
+Built: the editor, gateways and chat, agent tools with diff review, missions, source control, run and test, the local OS
+sandbox, the container runner, extensions from Open VSX, the extension for VS Code, and the connections to a local NEXUS
+Engine or TandemForge. Many parts passed automated tests on Linux and still wait for a check on a real desktop;
+[docs/ROADMAP.md](docs/ROADMAP.md) lists them together with what is open. There is no published release and no macOS
+version. The plan and its decisions (ADR-029) are in the P2P-AI repository, `docs/restructure/agentic-ide-plan.md`;
+every change is in [docs/CHANGELOG.md](docs/CHANGELOG.md).
+
+**Website:** [nexus-p2p-ide-docs.vercel.app](https://nexus-p2p-ide-docs.vercel.app/) has guides, tutorials and
+drawings of every feature; its pages are in `site/` ([how they are made](docs/features/site-pages.md)).
 
 ## Layout
 
@@ -64,6 +69,7 @@ run and test, the local OS sandbox and the container runner (I5). Next: extensio
 | `app/src-tauri/` | Tauri shell: the typed commands, the folder picker, CSP and permissions |
 | `app/src/` | React webview: layout, explorer, search, Monaco editor, chat, missions, run and test |
 | `docs/` | Documentation ([index](docs/README.md)) |
+| `site/` | The public documentation site and its builder |
 | `HistoryTest/` | Record of every test run (development only, never shipped) |
 
 ## Security

@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pages of the documentation site · NEXUS P2P IDE</title>
+<meta name="description" content="1. Overview The guides, tutorials, examples, the screenshot page and the credits page of the public site are text files in site/content/ . The builder site/tools/build.mjs turns …">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Pages of the documentation site">
+<meta property="og:description" content="1. Overview The guides, tutorials, examples, the screenshot page and the credits page of the public site are text files in site/content/ . The builder site/tools/build.mjs turns …">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/ide-extra.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../../reference/index.html">All documents</a>
+<details class="side-group"><summary>Project <span class="count">8</span></summary><ul><li><a href="../../reference/readme.html">P2P-AI IDE</a></li><li><a href="../../reference/credits.html">Credits and inspirations</a></li><li><a href="../../reference/document-index.html">P2P-AI IDE documentation</a></li><li><a href="../../reference/user-guide.html">P2P-AI IDE user guide: a screenshot tour</a></li><li><a href="../../reference/roadmap-checklist.html">P2P-AI IDE roadmap and checklist</a></li><li><a href="../../reference/changelog.html">Changelog</a></li><li><a href="../../reference/security-log.html">Security log</a></li><li><a href="../../reference/test-history-rules.html">HistoryTest: the record of every test run</a></li></ul></details>
+<details class="side-group" open><summary>Features <span class="count">63</span></summary><ul><li><a href="../../reference/features/a2a-dispatch.html">A2A dispatch from the Agent workspace (plan A2A-3)</a></li><li><a href="../../reference/features/account-sign-in.html">Sign in with a P2P-AI account (universal accounts, phase A3)</a></li><li><a href="../../reference/features/activity-audit-chain.html">Activity audit hash chain (core::audit_chain)</a></li><li><a href="../../reference/features/ade-board.html">ADE board and extension detail (hybrid IDE + ADE, batch 1)</a></li><li><a href="../../reference/features/agent-commits.html">Agent commits: commit an agent's checkpoint in your own repository</a></li><li><a href="../../reference/features/agent-loop-contract.html">Agent-loop contract shared with p2pai chat and the NEXUS CLI (roadmap I8f)</a></li><li><a href="../../reference/features/agent-path-locks.html">Agent path locks (SHP-1)</a></li><li><a href="../../reference/features/agent-tools.html">Chat tools on the open folder, with diff review (phase I3)</a></li><li><a href="../../reference/features/agent-worktrees.html">Agent worktrees (SHP-3)</a></li><li><a href="../../reference/features/benchmark-scores.html">Benchmark scores and minimum scores (NBS-51)</a></li><li><a href="../../reference/features/codex-local-sandbox.html">Codex sandbox on this computer and the macOS Seatbelt sandbox (PRC-F-25: M8 and M12, ADR-039)</a></li><li><a href="../../reference/features/command-risk-badges.html">Per-Command Risk Classification Badges</a></li><li><a href="../../reference/features/community-panel.html">Community panel (CSH-23)</a></li><li><a href="../../reference/features/container-runner.html">Local container runner: Docker or Podman (phase I5d)</a></li><li><a href="../../reference/features/context-ring.html">Context ring and fit prediction in Chat (HX-13)</a></li><li><a href="../../reference/features/develop-parity-contract.html">Develop parity contract: shared ids with NEXUS Develop (I8e, HX-2)</a></li><li><a href="../../reference/features/distribution-profile.html">Distribution profiles (I9 / owner goal G-12)</a></li><li><a href="../../reference/features/editor-shell.html">Editor shell (phase I1)</a></li><li><a href="../../reference/features/embedding-contract.html">Embedding contract: the IDE inside the NEXUS desktop's IDE/ADE tab (roadmap I8h)</a></li><li><a href="../../reference/features/engine-routing.html">Engine and route choice for P2P-AI gateways (roadmap I8a)</a></li><li><a href="../../reference/features/explain-folder.html">Explain this folder (HX-19)</a></li><li><a href="../../reference/features/extension-lockfile.html">Reproducible Extension Lockfiles</a></li><li><a href="../../reference/features/extensions.html">Extensions from Open VSX (phases I6a and I6b)</a></li><li><a href="../../reference/features/gateways-and-chat.html">Gateways and chat (phase I2a)</a></li><li><a href="../../reference/features/gitignore-file-index.html">Gitignore-Aware Fast File Indexing</a></li><li><a href="../../reference/features/ide-dev-orchestrator.html">IDE Dev-Orchestrator: sidecar, slot board, sandbox setup pages (PRC-F-23, ADR-039 M7)</a></li><li><a href="../../reference/features/ide-routing-pages.html">IDE Routing pages: combos, picker, decision model, dry run (PRC-F-24, ADR-039 M9/M10 IDE side)</a></li><li><a href="../../reference/features/installers.html">Installers and signed releases</a></li><li><a href="../../reference/features/licence-awareness.html">Licence awareness: refusals and model-licence receipts (I8b, HX-9)</a></li><li><a href="../../reference/features/local-sandbox.html">Local sandbox on this computer (phase I5c)</a></li><li><a href="../../reference/features/long-runs.html">Tool lane before a mission and the long-run view (roadmap I8c, I8d)</a></li><li><a href="../../reference/features/mcp-nx-tools.html">MCP tools in NEXUS Proxy (HX-17)</a></li><li><a href="../../reference/features/mission-snapshot-rollback.html">One-click mission snapshot rollback (core::mission_snapshot)</a></li><li><a href="../../reference/features/missions.html">Missions: Autopilot and Auto Improve from the IDE (phase I4)</a></li><li><a href="../../reference/features/nexus-engine.html">NEXUS Engine on this computer</a></li><li><a href="../../reference/features/nexus-node-status.html">NEXUS node status: "What this computer shares" (HX-14, HX-15)</a></li><li><a href="../../reference/features/nexus-shared-workflow-client.html">NEXUS Shared Workflow Client Integration</a></li><li><a href="../../reference/features/node-extensions-design.html">Node extensions (phase I6c): design</a></li><li><a href="../../reference/features/overlap-reports.html">Overlap reports (SHP-4)</a></li><li><a href="../../reference/features/per-hunk-accept-undo.html">Per-hunk edit acceptance &amp; undo-after-accept (core::edit_hunks)</a></li><li><a href="../../reference/features/precommit-secret-scan.html">Pre-Commit Secret &amp; Key Redaction Check</a></li><li><a href="../../reference/features/public-gateways.html">Public gateway list (phase I2b)</a></li><li><a href="../../reference/features/repository-memory.html">Repository memory: notes shared by all worktrees (SHP-5)</a></li><li><a href="../../reference/features/review-notes.html">Review notes into one prompt (SHP-6)</a></li><li><a href="../../reference/features/rewind-and-fork.html">Rewind and fork (SHP-9)</a></li><li><a href="../../reference/features/run-and-test.html">Run and test, and runs the assistant asks for (phase I5b)</a></li><li><a href="../../reference/features/settings-export.html">Move settings: export, import and share codes (HX-16)</a></li><li><a href="../../reference/features/signed-execution-receipts.html">Signed Execution Receipt Archival</a></li><li><a href="../../reference/features/site-pages.html" aria-current="page">Pages of the documentation site</a></li><li><a href="../../reference/features/site-roadmap-page.html">Roadmap page of the documentation site</a></li><li><a href="../../reference/features/site-visual-flows.html">Visuals page of the documentation site</a></li><li><a href="../../reference/features/slsa-provenance-sbom.html">SLSA Provenance and SBOM</a></li><li><a href="../../reference/features/source-control.html">Source Control view (phase I5a)</a></li><li><a href="../../reference/features/startup-integrity-check.html">Zero-Trust Startup Integrity Self-Check</a></li><li><a href="../../reference/features/supply-chain-cve-gate.html">Supply-chain &amp; CVE diff gate (core::supply_chain_gate)</a></li><li><a href="../../reference/features/symbol-outline.html">Symbol Outline (lexical)</a></li><li><a href="../../reference/features/tandemforge-engine.html">TandemForge on this computer as a model engine (phase I7)</a></li><li><a href="../../reference/features/task-budgets.html">Task budgets with one root ledger (SHP-14)</a></li><li><a href="../../reference/features/test-rail.html">Test rail (SHP-8)</a></li><li><a href="../../reference/features/transcript-secret-redactor.html">Transcript secret &amp; API-key redactor (core::secret_redactor)</a></li><li><a href="../../reference/features/turn-checkpoints.html">Turn checkpoints (SHP-2)</a></li><li><a href="../../reference/features/vscode-extension.html">P2P-AI extension for VS Code and VSCodium (side track X)</a></li><li><a href="../../reference/features/workspace-lease.html">Per-Workspace Lock &amp; Multi-Window Lease</a></li></ul></details>
+<details class="side-group"><summary>Commands <span class="count">20</span></summary><ul><li><a href="../../reference/commands/app-scripts.html">App scripts (app/package.json)</a></li><li><a href="../../reference/commands/build-node-host.html">scripts/build_node_host.py - build the Node extension host server</a></li><li><a href="../../reference/commands/docs-screenshots.html">Documentation screenshots: app/tests/docs-shots.mjs</a></li><li><a href="../../reference/commands/electron-host-e2e.html">app/tests/electron-host-e2e.sh</a></li><li><a href="../../reference/commands/history-test.html">scripts/history_test.py - record and check test runs in HistoryTest/</a></li><li><a href="../../reference/commands/live-accounts-e2e.html">scripts/live_accounts_e2e.mjs: live check of "Sign in with a P2P-AI account"</a></li><li><a href="../../reference/commands/live-gateway-e2e.html">scripts/live_gateway_e2e.py: live check of missions and runs against a real gateway</a></li><li><a href="../../reference/commands/live-nexus-e2e.html">scripts/live_nexus_e2e.py: live check against real NEXUS Proxy and NEXUS Runtime</a></li><li><a href="../../reference/commands/local-containers.html">cargo run --example local_containers: live check of the container runner, and the engine commands it uses</a></li><li><a href="../../reference/commands/local-toolchains.html">cargo run --example local_toolchains: live check of real toolchains in the local sandbox</a></li><li><a href="../../reference/commands/mend-conflicts.html">scripts/mend_conflicts.py - mend merge conflicts in the project logs</a></li><li><a href="../../reference/commands/nexus-sbom.html">nexus-sbom command</a></li><li><a href="../../reference/commands/npm-audit-gate.html">scripts/npm_audit_gate.py and app/npm-audit-exceptions.json: the npm audit gate</a></li><li><a href="../../reference/commands/settings-share-checks.html">Gateway, runtime and proxy check scripts (HX-16, HX-9, HX-13, HX-17, NBS-51)</a></li><li><a href="../../reference/commands/site-browse.html">site/tools/browse.mjs: open the site in a real browser</a></li><li><a href="../../reference/commands/site-check-ecosystem.html">site/tools/check-ecosystem.mjs: check the links between the NEXUS sites</a></li><li><a href="../../reference/commands/site-check-flows.html">site/tools/check-flows.mjs</a></li><li><a href="../../reference/commands/site-tools.html">Commands of the documentation site</a></li><li><a href="../../reference/commands/universal-roadmap-inventory.html">scripts/universal_roadmap_inventory.py: universal roadmap census</a></li><li><a href="../../reference/commands/vscode-extension.html">vscode-extension/ npm scripts</a></li></ul></details>
+<details class="side-group"><summary>Configuration <span class="count">7</span></summary><ul><li><a href="../../reference/configuration/bench-scores.html">bench-scores.json - benchmark files and minimum scores</a></li><li><a href="../../reference/configuration/community-publish.html">community-publish.json - the program the Publish tab uses</a></li><li><a href="../../reference/configuration/release-signing.html">Release signing configuration</a></li><li><a href="../../reference/configuration/site-live-workflow.html">.github/workflows/site-live.yml: publish the site only when it changed</a></li><li><a href="../../reference/configuration/site-tools-package.html">site/tools/package.json and package-lock.json: packages of the site builder</a></li><li><a href="../../reference/configuration/site-vercel.html">site/vercel.json: how the public site is deployed and which headers it sends</a></li><li><a href="../../reference/configuration/tauri-conf.html">app/src-tauri/tauri.conf.json and capabilities/default.json</a></li></ul></details>
+<details class="side-group"><summary>Files and formats <span class="count">13</span></summary><ul><li><a href="../../reference/files/advisory-db.html">Advisory database (supply-chain CVE gate)</a></li><li><a href="../../reference/files/app-data.html">The IDE's own data files (app data folder)</a></li><li><a href="../../reference/files/app-icons.html">App icons (app/src-tauri/icons/)</a></li><li><a href="../../reference/files/discovery-vectors.html">Shared advert vectors (core/tests/vectors/discovery-vectors.json)</a></li><li><a href="../../reference/files/ide-profile-v1.html">Distribution profile format p2p-ide-profile/v1</a></li><li><a href="../../reference/files/ide-settings-v1.html">IDE settings file p2p-ide-settings/v1</a></li><li><a href="../../reference/files/jschardet-stub.html">app/stubs/jschardet/ — stand-in for an unused LGPL library</a></li><li><a href="../../reference/files/npm-audit-exceptions.html">app/npm-audit-exceptions.json</a></li><li><a href="../../reference/files/site-documents.html">Documents of this repository on the public site</a></li><li><a href="../../reference/files/site-ecosystem.html">site/tools/ecosystem.json: the list of public NEXUS sites</a></li><li><a href="../../reference/files/site-example-files.html">Files behind the examples of the documentation site</a></li><li><a href="../../reference/files/site-visual-flows.html">Flow files of the Visuals page</a></li><li><a href="../../reference/files/third-party-notices.html">app/src-tauri/THIRD-PARTY-NOTICES.txt</a></li></ul></details>
+<details class="side-group"><summary>Plans <span class="count">7</span></summary><ul><li><a href="../../reference/roadmap/hybrid-ide-ade-plan.html">Hybrid IDE + ADE plan (HX ids)</a></li><li><a href="../../reference/roadmap/sheprd-concepts-plan.html">Sheprd concepts for NEXUS, P2P-AI-IDE and TandemForge (SHP ids)</a></li><li><a href="../../reference/roadmap/community-sharing-hub.html">Community sharing hub: IDE side (CSH rows)</a></li><li><a href="../../reference/roadmap/network-benchmark-scoring.html">Network benchmark scoring: IDE side (NBS rows)</a></li><li><a href="../../reference/roadmap/ltx-concepts-plan.html">LTX Desktop and Lightricks concepts for NEXUS, P2P-AI-IDE and TandemForge (LTX ids)</a></li><li><a href="../../reference/roadmap/focusqueue-kairos-concepts-plan.html">FocusQueue and Kairos-IDE concepts for NEXUS, P2P-AI-IDE and TandemForge (FQK ids)</a></li><li><a href="../../reference/roadmap/omasheet-concepts.html">Omasheet concepts: rows for nexus-p2p-ide (OMS plan)</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><span>Features</span></p>
+<article class="content prose">
+<h1 id="pages-of-the-documentation-site">Pages of the documentation site</h1>
+<h2 id="1-overview">1. Overview</h2>
+<p>The guides, tutorials, examples, the screenshot page and the credits page of
+<a href="../../index.html">the public site</a> are text files in <code>site/content/</code>. The builder
+<code>site/tools/build.mjs</code> turns them into HTML. The same build puts the documents of this repository under <strong>Reference</strong>,
+draws their diagrams and writes a search index.</p>
+<p>Until 2026-12-22 each page was one long text inside the builder's own code. Nobody could check it against the app, and it
+showed: pages named scripts that do not exist, said that the screenshots came from live runs of the finished app, and
+offered an installer that was never published. The menu button did nothing on a phone, and the choice between light and
+dark was forgotten on every page. The site now uses the builder of the NEXUS Engine and NEXUS Database sites, with
+one extra rule: a button name on a page has to stand in the source of the app.</p>
+<h2 id="2-how-it-works">2. How it works</h2>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/9ac5124b6928ad20-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/9ac5124b6928ad20-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/9ac5124b6928ad20-light.svg" title="Open the diagram at full size"><img src="../../diagrams/9ac5124b6928ad20-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<p>A page starts with a header between two lines of <code>---</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Header key</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>title</code>, <code>description</code></td>
+<td>yes</td>
+<td>The title in lists and in the browser tab; one sentence for cards and search results</td>
+</tr>
+<tr>
+<td><code>group</code></td>
+<td>all but index pages</td>
+<td>One of the groups in <code>site/content/&lt;section&gt;/_section.json</code></td>
+</tr>
+<tr>
+<td><code>order</code></td>
+<td>no</td>
+<td>Number, sorts pages inside a group</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>guides</td>
+<td><code>tested</code>, <code>untested</code>, <code>partial</code> or <code>planned</code>. Shown as a badge under the title</td>
+</tr>
+<tr>
+<td><code>status_note</code></td>
+<td>no</td>
+<td>What the badge leaves out, for example what was never tried on Windows</td>
+</tr>
+<tr>
+<td><code>flow</code>, <code>tutorial</code>, <code>ref</code></td>
+<td>no</td>
+<td>Comma-separated visuals, tutorials and repository documents, shown as links under the title</td>
+</tr>
+<tr>
+<td><code>kicker</code>, <code>nav</code>, <code>keywords</code>, <code>toc</code>, <code>layout</code></td>
+<td>no</td>
+<td>Small line above the title, short name for menus, extra search words, table of contents on or off, wide page</td>
+</tr>
+</tbody>
+</table></div>
+<p>Any other key stops the build. The body is Markdown with these additions:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Written as</th>
+<th>Gives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>:::plain</code>, <code>:::honest</code>, <code>:::secure</code>, <code>:::code</code>, <code>:::note</code>, <code>:::warn</code> ... <code>:::</code></td>
+<td>A box. Every guide needs <code>plain</code> (the subject in plain words) and <code>honest</code> (what does not work or was not tried)</td>
+</tr>
+<tr>
+<td><code>::::step Title</code> ... <code>::::</code></td>
+<td>One step of a tutorial with its own tick box</td>
+</tr>
+<tr>
+<td><code>[[Accept and save]]</code></td>
+<td>The name of a button, view or field. The text must stand in the source of the app</td>
+</tr>
+<tr>
+<td><code>[text](repo:core/src/agent.rs)</code></td>
+<td>A link to the file on GitHub. The path must exist</td>
+</tr>
+<tr>
+<td><code>[text](doc:docs/features/missions.md)</code></td>
+<td>A link to that document's page on the site</td>
+</tr>
+<tr>
+<td><code>{{flows.count}}</code> and other facts</td>
+<td>A number counted while building. An unknown name stops the build</td>
+</tr>
+<tr>
+<td>a code block <code>gen flow id=agent</code></td>
+<td>One drawing of the <a href="site-visual-flows.html">Visuals page</a> with its steps</td>
+</tr>
+<tr>
+<td><code>gen consts names=A,B file=core/src/x.rs</code></td>
+<td>Constants with their value and comment</td>
+</tr>
+<tr>
+<td><code>gen source path=site/examples/files/x.py</code></td>
+<td>A real file of the repository, whole or <code>from=</code> ... <code>to=</code></td>
+</tr>
+<tr>
+<td><code>gen document path=CREDITS.md</code></td>
+<td>A whole repository document, so the page never falls behind it</td>
+</tr>
+<tr>
+<td><code>gen pages</code>, <code>gen docs</code>, <code>gen shots</code>, <code>gen credits</code></td>
+<td>Cards of the pages of a group, a list of documents, the screenshots, the table of project licences</td>
+</tr>
+</tbody>
+</table></div>
+<p>Diagrams are drawn once with a headless browser and kept in <code>site/diagrams/</code> under the hash of their source, so a
+build without a browser reuses them. Which documents appear on the site is described in
+<a href="../files/site-documents.html">files/site-documents.md</a>.</p>
+<h2 id="3-how-it-is-secure">3. How it is secure</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Control</th>
+<th>Standard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Script or markup in a document reaches a reader</td>
+<td>Raw HTML in repository documents is shown as text; page text is escaped; the policy of the site allows no inline script or style</td>
+<td>CWE-79, OWASP ASVS V5.3</td>
+</tr>
+<tr>
+<td>A diagram runs script</td>
+<td>Diagrams are drawn in advance with Mermaid's strict mode, cleaned, and served as pictures under a policy that allows nothing but their own style</td>
+<td>CWE-79, CWE-1021</td>
+</tr>
+<tr>
+<td>A page or generator reads a file outside its folder</td>
+<td>Fixed patterns for every path, no <code>..</code>, links in the file system are not followed, size limits</td>
+<td>CWE-22, CWE-59, CWE-400</td>
+</tr>
+<tr>
+<td>A link leads somewhere harmful</td>
+<td>Only <code>https:</code>, <code>mailto:</code>, <code>repo:</code>, <code>doc:</code> and relative links</td>
+<td>CWE-601</td>
+</tr>
+<tr>
+<td>A page promises a button, command or protection that is not there</td>
+<td>Button names are looked up in the source, commands in the <code>package.json</code> files, files in the repository</td>
+<td>CWE-1104, NIST SP 800-53 SA-11</td>
+</tr>
+<tr>
+<td>An internal document, a private name, an inner address or a key is published</td>
+<td>A list of public documents, <code>scrub.mjs</code> over every document, <code>hidePrivate</code> over every written file, and a second look at the finished pages in <code>check.mjs</code></td>
+<td>CWE-200, CWE-532, CWE-798, NIST SP 800-53 AC-22</td>
+</tr>
+<tr>
+<td>A changed package</td>
+<td>Exact versions and integrity hashes in <code>site/tools/package-lock.json</code>, installed without install scripts</td>
+<td>NIST SP 800-161, SLSA</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4-how-to-use-it">4. How to use it</h2>
+<div class="code" data-lang="sh" data-title="sh"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">cd</span> site/tools &amp;&amp; npm ci --ignore-scripts &amp;&amp; <span class="hljs-built_in">cd</span> ../..        <span class="hljs-comment"># once</span>
+node site/tools/check-pages.mjs --only docs/missions        <span class="hljs-comment"># while writing one page</span>
+node site/tools/build.mjs                                   <span class="hljs-comment"># writes the HTML and draws new diagrams</span>
+node site/tools/check.mjs                                   <span class="hljs-comment"># everything, before a merge</span>
+node --<span class="hljs-built_in">test</span> site/tools/*.test.mjs</code></pre></div>
+<p>To add a page, create <code>site/content/&lt;section&gt;/&lt;id&gt;.page</code>, run the commands and commit the page together with the built
+files. To remove one, delete its file: the next build removes the HTML. Add a redirect in
+<a href="../configuration/site-vercel.html"><code>site/vercel.json</code></a> if people may have linked to it. All commands with their options:
+<a href="../commands/site-tools.html">commands/site-tools.md</a>.</p>
+<h2 id="5-dependencies">5. Dependencies</h2>
+<p>Listed with versions, purpose and check date in
+<a href="../configuration/site-tools-package.html">configuration/site-tools-package.md</a>. They run only while building; a reader's
+browser loads none of them.</p>
+<h2 id="6-limitations-and-known-risks">6. Limitations and known risks</h2>
+<ul>
+<li>The checker knows that a button name is somewhere in the source, not that the button does what the page says. Every
+page was read against the code by a second reviewer when it was written; a later change can make a sentence wrong.</li>
+<li>Commands on a page are not run by the build.</li>
+<li>The checks for wording and for keys are pattern lists. They catch the usual mistakes, not every one.</li>
+<li>The guides rest on the code and on the interface opened in a browser with a stand-in for the Rust side. Few steps were
+followed in the real window on Windows or Linux; the status note of each page says which.</li>
+<li>Drawing a new diagram needs a Chromium browser on the machine that builds.</li>
+</ul>
+<h2 id="7-troubleshooting">7. Troubleshooting</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Cannot find package 'markdown-it'</code></td>
+<td>Run <code>npm ci --ignore-scripts</code> in <code>site/tools</code>.</td>
+</tr>
+<tr>
+<td><code>unknown header line</code></td>
+<td>A typing mistake in the header of the page.</td>
+</tr>
+<tr>
+<td><code>the app has no button or text &quot;...&quot;</code></td>
+<td>Copy the text exactly as the interface shows it, or remove the brackets.</td>
+</tr>
+<tr>
+<td><code>npm script does not exist</code></td>
+<td>Look at <code>app/package.json</code>, <code>vscode-extension/package.json</code> and <code>site/tools/package.json</code>.</td>
+</tr>
+<tr>
+<td><code>link to an unpublished document</code></td>
+<td>The document is not on the list in <code>site/tools/lib/docs.mjs</code>; use a <code>repo:</code> link.</td>
+</tr>
+<tr>
+<td><code>this diagram could not be drawn and shows as raw text</code></td>
+<td>Put labels with brackets or slashes in quotes, take semicolons out of messages, then build again.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-test-evidence">8. Test evidence</h2>
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-26_125240Z_site_496a72b/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-26_125240Z_site_496a72b</a>: 56 tests of the site tools, the link and page
+checks, and all 168 pages opened in a browser at desktop and phone size, without a problem.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-26_125239Z_core_496a72b/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-26_125239Z_core_496a72b</a>: the core library tests the guides cite (528 passed, 2 left out).</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_184801Z_site_90ffe1b/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_184801Z_site_90ffe1b</a>: the same checks, and every page opened in a browser at desktop and phone size
+with <a href="../commands/site-browse.html"><code>browse.mjs</code></a>.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-22_175141Z_site_1ba38af/RUN.md" rel="noopener noreferrer" class="src-link">2026-12-22_175141Z_site_1ba38af</a>: site tests, <code>check.mjs</code> and
+<code>check-ecosystem.mjs</code> on the built site.</li>
+</ul>
+
+</article>
+<p class="page-source">This is the document <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/docs/features/site-pages.md"><code>docs/features/site-pages.md</code></a> of the repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/features/signed-execution-receipts.html"><span>Previous</span>Signed Execution Receipt Archival</a><a class="pager-next" href="../../reference/features/site-roadmap-page.html"><span>Next</span>Roadmap page of the documentation site</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-overview">1. Overview</a></li><li class="toc-l2"><a href="#2-how-it-works">2. How it works</a></li><li class="toc-l2"><a href="#3-how-it-is-secure">3. How it is secure</a></li><li class="toc-l2"><a href="#4-how-to-use-it">4. How to use it</a></li><li class="toc-l2"><a href="#5-dependencies">5. Dependencies</a></li><li class="toc-l2"><a href="#6-limitations-and-known-risks">6. Limitations and known risks</a></li><li class="toc-l2"><a href="#7-troubleshooting">7. Troubleshooting</a></li><li class="toc-l2"><a href="#8-test-evidence">8. Test evidence</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../reference/index.html">Repository documents</a><a href="../../reference/changelog.html">Changelog</a><a href="../../reference/security-log.html">Security log</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

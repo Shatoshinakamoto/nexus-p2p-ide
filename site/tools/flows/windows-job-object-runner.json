@@ -1,0 +1,44 @@
+{
+  "id": "windows-job-object-runner",
+  "order": 17,
+  "title": "Windows sandbox for test runs on your computer",
+  "summary": "On Windows the local sandbox uses two parts of the system. An AppContainer limits which files a program can reach and gives it no network. A job object holds the program and everything it starts in one group with limits. A flaw in Windows itself is not covered.",
+  "cat": "sandbox",
+  "status": "opt-in",
+  "statusNote": "Choose \"Local sandbox on this computer\" in Run and test. These steps are for Windows only. On Linux the same choice uses other parts of the system. On macOS this choice does not work.",
+  "zones": ["Rust core, trial run", "Windows sandbox", "Rust core, then the app"],
+  "stages": [
+    {
+      "node": "Trial run",
+      "title": "The sandbox is offered only if a trial works",
+      "body": "When the list of places to run is first read, the app starts cmd.exe, a program of Windows, inside the sandbox and lets it end with a known number. If that fails, the local sandbox is greyed out with the reason. The answer is kept until you restart the app.",
+      "kind": "check",
+      "path": "core/src/localbox.rs",
+      "symbols": ["available", "PROBE", "Availability"]
+    },
+    {
+      "node": "AppContainer",
+      "title": "The program gets a copy and no network",
+      "body": "The program has no network and works on a copy of your folder without files such as .env. It may change that copy and a build cache, and read its tool folders. It can also read the folders Windows opens to every AppContainer. Access given on your tool folders is written down first and taken back after the run.",
+      "kind": "refuse",
+      "path": "core/src/localbox_win.rs",
+      "symbols": ["ensure_profile", "SECURITY_CAPABILITIES", "Grants", "RIGHTS_MODIFY"]
+    },
+    {
+      "node": "Job object",
+      "title": "The whole group has limits",
+      "body": "The program is created paused, put into the job object, and only then started. The group may have 1024 processes at once, 8 GiB of memory in total and a limited amount of processor time. If the app closes during a run, Windows ends the group.",
+      "kind": "run",
+      "path": "core/src/localbox_win.rs",
+      "symbols": ["AssignProcessToJobObject", "MAX_PROCESSES", "JOB_MEMORY", "JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE"]
+    },
+    {
+      "node": "Clean end",
+      "title": "Everything ends with the run",
+      "body": "When the program ends or its time is up, the core ends the whole group, background programs too. It empties the folder Windows keeps for the AppContainer and deletes the copy. You see the exit code and the output. The build cache stays for the next run.",
+      "kind": "show",
+      "path": "core/src/localbox_win.rs",
+      "symbols": ["TerminateJobObject", "clear_container_folder", "Outcome"]
+    }
+  ]
+}

@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A settings file · NEXUS P2P IDE</title>
+<meta name="description" content="The file that moves your settings to another computer, with a small program that checks it.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="A settings file">
+<meta property="og:description" content="The file that moves your settings to another computer, with a small program that checks it.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/ide-extra.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="examples">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html" aria-current="true">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../examples/index.html">Overview</a>
+<details class="side-group" open><summary>Files you can use <span class="count">3</span></summary><ul><li><a href="../examples/settings-file.html" aria-current="page">A settings file</a></li><li><a href="../examples/distribution-profile.html">A profile for your own edition</a></li><li><a href="../examples/project-notes-folder.html">Notes for a project</a></li></ul></details>
+<details class="side-group" open><summary>Programs <span class="count">2</span></summary><ul><li><a href="../examples/rust-core.html">Use the Rust core in a program</a></li><li><a href="../examples/live-engine-check.html">Check the editor against a real engine</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../examples/index.html">Examples</a><span class="sep">/</span><span>Files you can use</span></p>
+<article class="content prose">
+<h1 id="a-settings-file">A settings file</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="The code is on the main branch and tests or recorded runs cover the main parts.">built and tested</span> <span class="meta-note">The file was imported in the real program on Linux, and the checker was compared with the app's own check on 635 files. Neither was tried on Windows or macOS.</span></p><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-hx16-nxe-share-codes">See it step by step: Move your IDE settings with a short share code</a><a class="pill" href="../reference/files/ide-settings-v1.html">Full document: IDE settings file p2p-ide-settings/v1</a><a class="pill" href="../reference/features/settings-export.html">Full document: Move settings: export, import and share codes</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">A packing list for a move</p><div class="callout-body">
+<p>Before you move house, you write down what goes into the new flat. The person at the other end reads the list first and
+then carries things in. Your keys are not on the list, because a list gets lost easily.</p>
+<p>A settings file is such a list for the editor. It names your gateways and your extensions. A gateway is a server that
+gives you access to AI models. This page has one complete file and a small program that reads it to you before you use it.</p>
+</div></aside>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>The editor, if you want to import the file. See <a href="../tutorials/build-and-open.html">Build the editor and open a folder</a>.</li>
+<li>Python 3 for the checker. It was run with 3.11, 3.12 and 3.13. No package has to be installed.</li>
+<li>The two files from the repository: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/examples/files/p2p-ide-settings.json" rel="noopener noreferrer" class="src-link">p2p-ide-settings.json</a> and
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/examples/files/check_settings.py" rel="noopener noreferrer" class="src-link">check_settings.py</a>.</li>
+</ul>
+<h2 id="the-file">The file</h2>
+<p>The editor writes such a file when you press <b class="ui-label">Export to file</b> in the <b class="ui-label">Gateways</b> view, in the box <b class="ui-label">Move settings</b>.
+This one was written by the same part of the program. The names and addresses are made up:</p>
+<div class="code" data-lang="json" data-title="p2p-ide-settings.json"><div class="code-title">p2p-ide-settings.json</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;schema&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;p2p-ide-settings/v1&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;exported_at&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1797957625</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;gateways&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Team gateway&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;url&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;https://gateway.example.org&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;kind&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;manual&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;engine_policy&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;nexus&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;route&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;climb-up&quot;</span>
+    <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Study group&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;url&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;https://study.example.org:8443&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;kind&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;manual&quot;</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;extensions&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-string">&quot;redhat.java&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-string">&quot;rust-lang.rust-analyzer&quot;</span>
+  <span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span></code></pre></div><p class="src-note">This is the file <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/examples/files/p2p-ide-settings.json"><code>site/examples/files/p2p-ide-settings.json</code></a>, read when the site is built.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it means</th>
+<th>Allowed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>schema</code></td>
+<td>The kind of file and its version</td>
+<td>exactly this text</td>
+</tr>
+<tr>
+<td><code>exported_at</code></td>
+<td>When it was made, in seconds since 1970</td>
+<td>a whole number</td>
+</tr>
+<tr>
+<td><code>gateways</code></td>
+<td>The gateways you added</td>
+<td>at most 32</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>The name in the list</td>
+<td>1 to 64 characters on one line</td>
+</tr>
+<tr>
+<td><code>url</code></td>
+<td>The address</td>
+<td><code>https://</code> with a host and, if needed, a port. <code>http://</code> only for your own computer</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td>How it was added</td>
+<td><code>manual</code> (typed in) or <code>public</code> (from the public list)</td>
+</tr>
+<tr>
+<td><code>ca_pem</code></td>
+<td>A certificate that you pinned for this gateway. Not in this file</td>
+<td>certificates only, up to 64 KiB</td>
+</tr>
+<tr>
+<td><code>engine_policy</code>, <code>route</code></td>
+<td>Your wish which engine answers, and in which order machines are tried</td>
+<td>a fixed list of words, or left out</td>
+</tr>
+<tr>
+<td><code>extensions</code></td>
+<td>Extensions from the public site Open VSX</td>
+<td>at most 200, in small letters</td>
+</tr>
+</tbody>
+</table></div>
+<p>The whole file may have 256 KiB. A key that is not in this table makes the file invalid. There is no key for a password.</p>
+<h2 id="the-program">The program</h2>
+<p>It reads the file and says what an import would change. If you add an export of your own computer as a second file, it
+also says which gateways you already have.</p>
+<div class="code" data-lang="py" data-title="check_settings.py"><div class="code-title">check_settings.py</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment">#!/usr/bin/env python3</span>
+<span class="hljs-string">&quot;&quot;&quot;check_settings.py -- reads a settings file of the editor and says what importing it would change.
+
+Purpose: look into a file such as p2p-ide-settings.json before you import it, with nothing but Python. The page that
+explains it is site/content/examples/settings-file.page. The format is described in docs/files/ide-settings-v1.md.
+
+Usage:   python3 check_settings.py FILE [MINE]
+           FILE  the settings file you were given
+           MINE  optional: a file you exported on this computer, so that gateways you already have are named
+Output:  a short list on the terminal. The program changes nothing and does not use the network.
+Exit:    0 the file has the right form, 1 it has not, 2 wrong use or a file that cannot be read.
+
+Trust boundary: both files are untrusted input. They are read as data and never run.
+
+Security controls:
+  * Only a regular file is read, never a link or a device, and at most 256 KiB of it (CWE-59, CWE-400).
+  * Unknown keys, double keys and wrong types are refused, as the editor does it (CWE-20).
+  * Addresses must be https, or http on this computer; user names, paths and % signs are refused (CWE-918).
+  * An error names the place in the file, not the text that stood there (CWE-209).
+  * Characters that are not printable are replaced before a name reaches the terminal (CWE-150).
+
+Dependencies: the Python standard library only. Run with Python 3.11, 3.12 and 3.13.
+&quot;&quot;&quot;</span>
+
+<span class="hljs-keyword">import</span> json
+<span class="hljs-keyword">import</span> os
+<span class="hljs-keyword">import</span> re
+<span class="hljs-keyword">import</span> stat
+<span class="hljs-keyword">import</span> sys
+<span class="hljs-keyword">import</span> unicodedata
+
+SCHEMA = <span class="hljs-string">&quot;p2p-ide-settings/v1&quot;</span>
+MAX_FILE = <span class="hljs-number">256</span> * <span class="hljs-number">1024</span>
+MAX_GATEWAYS = <span class="hljs-number">32</span>
+MAX_EXTENSIONS = <span class="hljs-number">200</span>
+MAX_CERTIFICATES = <span class="hljs-number">64</span> * <span class="hljs-number">1024</span>
+ENGINES = {<span class="hljs-string">&quot;ollama&quot;</span>, <span class="hljs-string">&quot;nexus&quot;</span>, <span class="hljs-string">&quot;nexus-proxy&quot;</span>, <span class="hljs-string">&quot;nexus-native&quot;</span>, <span class="hljs-string">&quot;nexus-slice&quot;</span>}
+POLICIES = ENGINES | {<span class="hljs-string">&quot;auto&quot;</span>, <span class="hljs-string">&quot;mixed&quot;</span>}
+<span class="hljs-comment"># White space as the Rust core counts it. Python&#x27;s own strip() would also remove four control characters.</span>
+SPACE = <span class="hljs-string">&quot;\t\n\x0b\x0c\r \x85\xa0\u1680\u2028\u2029\u202f\u205f\u3000&quot;</span> + <span class="hljs-string">&quot;&quot;</span>.join(<span class="hljs-built_in">map</span>(<span class="hljs-built_in">chr</span>, <span class="hljs-built_in">range</span>(<span class="hljs-number">0x2000</span>, <span class="hljs-number">0x200B</span>)))
+HOST = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">r&quot;[A-Za-z0-9.][A-Za-z0-9.-]{0,252}|\[[0-9A-Fa-f:.]+\]&quot;</span>)
+EXTENSION = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">r&quot;[a-z0-9_-]{1,64}\.[a-z0-9_-]{1,64}&quot;</span>)
+TIER = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">r&quot;[A-Za-z0-9_.-]{1,32}&quot;</span>)
+
+
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">Refused</span>(<span class="hljs-title class_ inherited__">Exception</span>):
+    <span class="hljs-string">&quot;&quot;&quot;The file does not have the right form. The message is fixed text plus a place in the file.&quot;&quot;&quot;</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">read_file</span>(<span class="hljs-params">path</span>):
+    <span class="hljs-string">&quot;&quot;&quot;Returns the bytes of `path`. Raises OSError when it cannot be read and Refused when it is too large.&quot;&quot;&quot;</span>
+    <span class="hljs-comment"># SECURITY: Windows has no O_NOFOLLOW, so a link is also looked for by name before the file is opened (CWE-59).</span>
+    <span class="hljs-keyword">if</span> os.path.islink(path):
+        <span class="hljs-keyword">raise</span> OSError(<span class="hljs-string">&quot;a link&quot;</span>)
+    <span class="hljs-comment"># SECURITY: O_NOFOLLOW refuses a link that appears after that look, O_NONBLOCK keeps a pipe from blocking.</span>
+    flags = os.O_RDONLY | <span class="hljs-built_in">getattr</span>(os, <span class="hljs-string">&quot;O_NOFOLLOW&quot;</span>, <span class="hljs-number">0</span>) | <span class="hljs-built_in">getattr</span>(os, <span class="hljs-string">&quot;O_NONBLOCK&quot;</span>, <span class="hljs-number">0</span>) | <span class="hljs-built_in">getattr</span>(os, <span class="hljs-string">&quot;O_BINARY&quot;</span>, <span class="hljs-number">0</span>)
+    <span class="hljs-keyword">with</span> os.fdopen(os.<span class="hljs-built_in">open</span>(path, flags), <span class="hljs-string">&quot;rb&quot;</span>) <span class="hljs-keyword">as</span> handle:
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
+            <span class="hljs-keyword">raise</span> OSError(<span class="hljs-string">&quot;not a regular file&quot;</span>)
+        data = handle.read(MAX_FILE + <span class="hljs-number">1</span>)
+    <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(data) &gt; MAX_FILE:
+        <span class="hljs-keyword">raise</span> Refused(<span class="hljs-string">&quot;the file is larger than 256 KiB&quot;</span>)
+    <span class="hljs-keyword">return</span> data
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">no_double_keys</span>(<span class="hljs-params">pairs</span>):
+    <span class="hljs-string">&quot;&quot;&quot;Builds one JSON object and refuses a key that is there twice (Python alone would keep the last one).&quot;&quot;&quot;</span>
+    result = <span class="hljs-built_in">dict</span>(pairs)
+    <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(result) != <span class="hljs-built_in">len</span>(pairs):
+        <span class="hljs-keyword">raise</span> Refused(<span class="hljs-string">&quot;a key is there twice&quot;</span>)
+    <span class="hljs-keyword">return</span> result
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">fields</span>(<span class="hljs-params">value, place, needed, optional</span>):
+    <span class="hljs-string">&quot;&quot;&quot;Checks that `value` is an object with all keys in `needed` and no others than those in `optional`.&quot;&quot;&quot;</span>
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> <span class="hljs-built_in">isinstance</span>(value, <span class="hljs-built_in">dict</span>):
+        <span class="hljs-keyword">raise</span> Refused(<span class="hljs-string">f&quot;<span class="hljs-subst">{place}</span> must be an object&quot;</span>)
+    <span class="hljs-keyword">if</span> <span class="hljs-built_in">set</span>(value) - <span class="hljs-built_in">set</span>(needed) - <span class="hljs-built_in">set</span>(optional):
+        <span class="hljs-keyword">raise</span> Refused(<span class="hljs-string">f&quot;<span class="hljs-subst">{place}</span> has a key that does not belong there&quot;</span>)
+    <span class="hljs-keyword">if</span> <span class="hljs-built_in">set</span>(needed) - <span class="hljs-built_in">set</span>(value):
+        <span class="hljs-keyword">raise</span> Refused(<span class="hljs-string">f&quot;<span class="hljs-subst">{place}</span> lacks a key&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">text</span>(<span class="hljs-params">value, place</span>):
+    <span class="hljs-string">&quot;&quot;&quot;Returns `value` without white space at both ends, or refuses it when it is not text.&quot;&quot;&quot;</span>
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> <span class="hljs-built_in">isinstance</span>(value, <span class="hljs-built_in">str</span>):
+        <span class="hljs-keyword">raise</span> Refused(<span class="hljs-string">f&quot;<span class="hljs-subst">{place}</span> must be text&quot;</span>)
+    <span class="hljs-keyword">return</span> value.strip(SPACE)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">check_url</span>(<span class="hljs-params">value, place</span>):
+    <span class="hljs-string">&quot;&quot;&quot;Returns the address in the short form the editor stores: scheme, host in small letters, optional port.&quot;&quot;&quot;</span>
+    <span class="hljs-keyword">match</span> = re.fullmatch(<span class="hljs-string">r&quot;(https?)://([^/?#@\\% ]+)/?&quot;</span>, text(value, place))
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> <span class="hljs-keyword">match</span> <span class="hljs-keyword">or</span> <span class="hljs-built_in">len</span>(value.strip(SPACE)) &gt; <span class="hljs-number">300</span>:
+        <span class="hljs-keyword">raise</span> Refused(<span class="hljs-string">f&quot;<span class="hljs-subst">{place}</span> must be https://host or https://host:port&quot;</span>)
+    scheme, rest = <span class="hljs-keyword">match</span>.groups()
+    host, colon, port = rest, <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;&quot;</span>
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> rest.endswith(<span class="hljs-string">&quot;]&quot;</span>):
+        head, colon, tail = rest.rpartition(<span class="hljs-string">&quot;:&quot;</span>)
+        host, port = (head, tail) <span class="hljs-keyword">if</span> colon <span class="hljs-keyword">else</span> (rest, <span class="hljs-string">&quot;&quot;</span>)
+    port_ok = <span class="hljs-keyword">not</span> colon <span class="hljs-keyword">or</span> (re.fullmatch(<span class="hljs-string">r&quot;[0-9]{1,5}&quot;</span>, port) <span class="hljs-keyword">and</span> <span class="hljs-number">0</span> &lt; <span class="hljs-built_in">int</span>(port) &lt; <span class="hljs-number">65536</span>)
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> HOST.fullmatch(host) <span class="hljs-keyword">or</span> host.startswith(<span class="hljs-string">&quot;.&quot;</span>) <span class="hljs-keyword">or</span> host.endswith(<span class="hljs-string">&quot;-&quot;</span>) <span class="hljs-keyword">or</span> <span class="hljs-keyword">not</span> port_ok:
+        <span class="hljs-keyword">raise</span> Refused(<span class="hljs-string">f&quot;<span class="hljs-subst">{place}</span> has a host or port that is not allowed&quot;</span>)
+    host = host.lower()
+    <span class="hljs-comment"># SECURITY: without https only this computer is allowed, so a key never crosses a network in the open.</span>
+    <span class="hljs-keyword">if</span> scheme == <span class="hljs-string">&quot;http&quot;</span> <span class="hljs-keyword">and</span> host <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> (<span class="hljs-string">&quot;127.0.0.1&quot;</span>, <span class="hljs-string">&quot;localhost&quot;</span>, <span class="hljs-string">&quot;[::1]&quot;</span>):
+        <span class="hljs-keyword">raise</span> Refused(<span class="hljs-string">f&quot;<span class="hljs-subst">{place}</span> must use https&quot;</span>)
+    <span class="hljs-keyword">return</span> <span class="hljs-string">f&quot;<span class="hljs-subst">{scheme}</span>://<span class="hljs-subst">{host}</span>:<span class="hljs-subst">{<span class="hljs-built_in">int</span>(port)}</span>&quot;</span> <span class="hljs-keyword">if</span> colon <span class="hljs-keyword">else</span> <span class="hljs-string">f&quot;<span class="hljs-subst">{scheme}</span>://<span class="hljs-subst">{host}</span>&quot;</span>
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">check_route</span>(<span class="hljs-params">value, place</span>):
+    <span class="hljs-string">&quot;&quot;&quot;Checks the wish for the order of engines: climb-up, climb-down or custom: with one to eight steps.&quot;&quot;&quot;</span>
+    <span class="hljs-keyword">if</span> value <span class="hljs-keyword">in</span> (<span class="hljs-string">&quot;climb-up&quot;</span>, <span class="hljs-string">&quot;climb-down&quot;</span>):
+        <span class="hljs-keyword">return</span>
+    steps = value[<span class="hljs-built_in">len</span>(<span class="hljs-string">&quot;custom:&quot;</span>):].split(<span class="hljs-string">&quot;,&quot;</span>)
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> value.startswith(<span class="hljs-string">&quot;custom:&quot;</span>) <span class="hljs-keyword">or</span> <span class="hljs-built_in">len</span>(value.encode()) &gt; <span class="hljs-number">256</span> <span class="hljs-keyword">or</span> <span class="hljs-built_in">len</span>(steps) &gt; <span class="hljs-number">8</span>:
+        <span class="hljs-keyword">raise</span> Refused(<span class="hljs-string">f&quot;<span class="hljs-subst">{place}</span> is not a known route&quot;</span>)
+    <span class="hljs-keyword">for</span> step <span class="hljs-keyword">in</span> steps:
+        tier, slash, engine = step.partition(<span class="hljs-string">&quot;/&quot;</span>)
+        <span class="hljs-keyword">if</span> (tier != <span class="hljs-string">&quot;*&quot;</span> <span class="hljs-keyword">and</span> <span class="hljs-keyword">not</span> TIER.fullmatch(tier)) <span class="hljs-keyword">or</span> (slash <span class="hljs-keyword">and</span> engine <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> ENGINES) <span class="hljs-keyword">or</span> step == <span class="hljs-string">&quot;*&quot;</span>:
+            <span class="hljs-keyword">raise</span> Refused(<span class="hljs-string">f&quot;<span class="hljs-subst">{place}</span> has a step that is not allowed&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">check_certificates</span>(<span class="hljs-params">value, place</span>):
+    <span class="hljs-string">&quot;&quot;&quot;Checks that the text holds whole certificates and nothing else. A private key is refused.&quot;&quot;&quot;</span>
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> <span class="hljs-built_in">isinstance</span>(value, <span class="hljs-built_in">str</span>) <span class="hljs-keyword">or</span> <span class="hljs-built_in">len</span>(value.encode()) &gt; MAX_CERTIFICATES <span class="hljs-keyword">or</span> <span class="hljs-string">&quot;PRIVATE KEY&quot;</span> <span class="hljs-keyword">in</span> value:
+        <span class="hljs-keyword">raise</span> Refused(<span class="hljs-string">f&quot;<span class="hljs-subst">{place}</span> must hold certificates only&quot;</span>)
+    inside, count = <span class="hljs-literal">False</span>, <span class="hljs-number">0</span>
+    <span class="hljs-keyword">for</span> line <span class="hljs-keyword">in</span> <span class="hljs-built_in">filter</span>(<span class="hljs-literal">None</span>, (part.strip(SPACE) <span class="hljs-keyword">for</span> part <span class="hljs-keyword">in</span> value.split(<span class="hljs-string">&quot;\n&quot;</span>))):
+        <span class="hljs-keyword">if</span> line == <span class="hljs-string">f&quot;-----<span class="hljs-subst">{<span class="hljs-string">&#x27;END&#x27;</span> <span class="hljs-keyword">if</span> inside <span class="hljs-keyword">else</span> <span class="hljs-string">&#x27;BEGIN&#x27;</span>}</span> CERTIFICATE-----&quot;</span>:
+            count += inside
+            inside = <span class="hljs-keyword">not</span> inside
+        <span class="hljs-keyword">elif</span> <span class="hljs-keyword">not</span> inside <span class="hljs-keyword">or</span> <span class="hljs-keyword">not</span> re.fullmatch(<span class="hljs-string">r&quot;[A-Za-z0-9+/=]+&quot;</span>, line):
+            <span class="hljs-keyword">raise</span> Refused(<span class="hljs-string">f&quot;<span class="hljs-subst">{place}</span> must hold certificates only&quot;</span>)
+    <span class="hljs-keyword">if</span> inside <span class="hljs-keyword">or</span> <span class="hljs-keyword">not</span> count:
+        <span class="hljs-keyword">raise</span> Refused(<span class="hljs-string">f&quot;<span class="hljs-subst">{place}</span> must hold certificates only&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">check_gateway</span>(<span class="hljs-params">entry, place</span>):
+    <span class="hljs-string">&quot;&quot;&quot;Checks one gateway and returns it as a dictionary with the short form of its address.&quot;&quot;&quot;</span>
+    fields(entry, place, (<span class="hljs-string">&quot;name&quot;</span>, <span class="hljs-string">&quot;url&quot;</span>, <span class="hljs-string">&quot;kind&quot;</span>), (<span class="hljs-string">&quot;ca_pem&quot;</span>, <span class="hljs-string">&quot;engine_policy&quot;</span>, <span class="hljs-string">&quot;route&quot;</span>))
+    name = text(entry[<span class="hljs-string">&quot;name&quot;</span>], <span class="hljs-string">f&quot;<span class="hljs-subst">{place}</span>.name&quot;</span>)
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> <span class="hljs-number">1</span> &lt;= <span class="hljs-built_in">len</span>(name) &lt;= <span class="hljs-number">64</span> <span class="hljs-keyword">or</span> <span class="hljs-built_in">any</span>(unicodedata.category(c) == <span class="hljs-string">&quot;Cc&quot;</span> <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> name):
+        <span class="hljs-keyword">raise</span> Refused(<span class="hljs-string">f&quot;<span class="hljs-subst">{place}</span>.name must be 1 to 64 characters on one line&quot;</span>)
+    <span class="hljs-keyword">if</span> entry[<span class="hljs-string">&quot;kind&quot;</span>] <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> (<span class="hljs-string">&quot;public&quot;</span>, <span class="hljs-string">&quot;manual&quot;</span>):
+        <span class="hljs-keyword">raise</span> Refused(<span class="hljs-string">f&quot;<span class="hljs-subst">{place}</span>.kind must be public or manual&quot;</span>)
+    <span class="hljs-keyword">if</span> entry.get(<span class="hljs-string">&quot;ca_pem&quot;</span>) <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span>:
+        check_certificates(entry[<span class="hljs-string">&quot;ca_pem&quot;</span>], <span class="hljs-string">f&quot;<span class="hljs-subst">{place}</span>.ca_pem&quot;</span>)
+    wishes = {}
+    <span class="hljs-keyword">for</span> key <span class="hljs-keyword">in</span> (<span class="hljs-string">&quot;engine_policy&quot;</span>, <span class="hljs-string">&quot;route&quot;</span>):
+        wishes[key] = <span class="hljs-string">&quot;&quot;</span> <span class="hljs-keyword">if</span> entry.get(key) <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span> <span class="hljs-keyword">else</span> text(entry[key], <span class="hljs-string">f&quot;<span class="hljs-subst">{place}</span>.<span class="hljs-subst">{key}</span>&quot;</span>)
+    <span class="hljs-keyword">if</span> wishes[<span class="hljs-string">&quot;engine_policy&quot;</span>] <span class="hljs-keyword">and</span> wishes[<span class="hljs-string">&quot;engine_policy&quot;</span>] <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> POLICIES:
+        <span class="hljs-keyword">raise</span> Refused(<span class="hljs-string">f&quot;<span class="hljs-subst">{place}</span>.engine_policy is not a known engine&quot;</span>)
+    <span class="hljs-keyword">if</span> wishes[<span class="hljs-string">&quot;route&quot;</span>]:
+        check_route(wishes[<span class="hljs-string">&quot;route&quot;</span>], <span class="hljs-string">f&quot;<span class="hljs-subst">{place}</span>.route&quot;</span>)
+    <span class="hljs-keyword">return</span> {**entry, **wishes, <span class="hljs-string">&quot;name&quot;</span>: name, <span class="hljs-string">&quot;url&quot;</span>: check_url(entry[<span class="hljs-string">&quot;url&quot;</span>], <span class="hljs-string">f&quot;<span class="hljs-subst">{place}</span>.url&quot;</span>)}
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">check</span>(<span class="hljs-params">data</span>):
+    <span class="hljs-string">&quot;&quot;&quot;Checks the bytes of a settings file. Returns (gateways, extensions) or raises Refused.&quot;&quot;&quot;</span>
+    <span class="hljs-keyword">try</span>:
+        root = json.loads(data.decode(<span class="hljs-string">&quot;utf-8&quot;</span>), object_pairs_hook=no_double_keys)
+        json.dumps(root, ensure_ascii=<span class="hljs-literal">False</span>).encode(<span class="hljs-string">&quot;utf-8&quot;</span>)  <span class="hljs-comment"># half of a character pair is not valid text</span>
+    <span class="hljs-keyword">except</span> (ValueError, RecursionError):
+        <span class="hljs-keyword">raise</span> Refused(<span class="hljs-string">&quot;this is not a JSON file&quot;</span>) <span class="hljs-keyword">from</span> <span class="hljs-literal">None</span>
+    fields(root, <span class="hljs-string">&quot;the file&quot;</span>, (<span class="hljs-string">&quot;schema&quot;</span>, <span class="hljs-string">&quot;exported_at&quot;</span>), (<span class="hljs-string">&quot;gateways&quot;</span>, <span class="hljs-string">&quot;extensions&quot;</span>))
+    <span class="hljs-keyword">if</span> root[<span class="hljs-string">&quot;schema&quot;</span>] != SCHEMA:
+        <span class="hljs-keyword">raise</span> Refused(<span class="hljs-string">&quot;this is not a settings file of version 1&quot;</span>)
+    when = root[<span class="hljs-string">&quot;exported_at&quot;</span>]
+    <span class="hljs-keyword">if</span> <span class="hljs-built_in">type</span>(when) <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-built_in">int</span> <span class="hljs-keyword">or</span> <span class="hljs-keyword">not</span> -(<span class="hljs-number">2</span>**<span class="hljs-number">63</span>) &lt;= when &lt; <span class="hljs-number">2</span>**<span class="hljs-number">63</span>:
+        <span class="hljs-keyword">raise</span> Refused(<span class="hljs-string">&quot;exported_at must be a whole number&quot;</span>)
+    gateways, extensions = root.get(<span class="hljs-string">&quot;gateways&quot;</span>, []), root.get(<span class="hljs-string">&quot;extensions&quot;</span>, [])
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> <span class="hljs-built_in">isinstance</span>(gateways, <span class="hljs-built_in">list</span>) <span class="hljs-keyword">or</span> <span class="hljs-keyword">not</span> <span class="hljs-built_in">isinstance</span>(extensions, <span class="hljs-built_in">list</span>):
+        <span class="hljs-keyword">raise</span> Refused(<span class="hljs-string">&quot;gateways and extensions must be lists&quot;</span>)
+    <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(gateways) &gt; MAX_GATEWAYS <span class="hljs-keyword">or</span> <span class="hljs-built_in">len</span>(extensions) &gt; MAX_EXTENSIONS:
+        <span class="hljs-keyword">raise</span> Refused(<span class="hljs-string">&quot;the file lists too many gateways or extensions&quot;</span>)
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> <span class="hljs-built_in">all</span>(<span class="hljs-built_in">isinstance</span>(e, <span class="hljs-built_in">str</span>) <span class="hljs-keyword">and</span> EXTENSION.fullmatch(e) <span class="hljs-keyword">for</span> e <span class="hljs-keyword">in</span> extensions):
+        <span class="hljs-keyword">raise</span> Refused(<span class="hljs-string">&quot;an extension must be written like namespace.name, in small letters&quot;</span>)
+    <span class="hljs-keyword">return</span> [check_gateway(g, <span class="hljs-string">f&quot;gateways[<span class="hljs-subst">{i}</span>]&quot;</span>) <span class="hljs-keyword">for</span> i, g <span class="hljs-keyword">in</span> <span class="hljs-built_in">enumerate</span>(gateways)], extensions
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">show</span>(<span class="hljs-params">value</span>):
+    <span class="hljs-string">&quot;&quot;&quot;Makes a name safe to print.&quot;&quot;&quot;</span>
+    <span class="hljs-comment"># SECURITY: an invisible or steering character becomes &quot;?&quot; so a name cannot pretend to be another (CWE-150).</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;&quot;</span>.join(c <span class="hljs-keyword">if</span> c.isprintable() <span class="hljs-keyword">else</span> <span class="hljs-string">&quot;?&quot;</span> <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> value)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>(<span class="hljs-params">arguments</span>):
+    <span class="hljs-string">&quot;&quot;&quot;Runs the check and prints the answer. Returns the exit code.&quot;&quot;&quot;</span>
+    <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(arguments) <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> (<span class="hljs-number">1</span>, <span class="hljs-number">2</span>):
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;usage: python3 check_settings.py FILE [MINE]&quot;</span>, file=sys.stderr)
+        <span class="hljs-keyword">return</span> <span class="hljs-number">2</span>
+    <span class="hljs-keyword">try</span>:
+        gateways, extensions = check(read_file(arguments[<span class="hljs-number">0</span>]))
+        mine = check(read_file(arguments[<span class="hljs-number">1</span>])) <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(arguments) == <span class="hljs-number">2</span> <span class="hljs-keyword">else</span> ([], [])
+    <span class="hljs-keyword">except</span> OSError:
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;a file cannot be read (it must be a normal file, not a link)&quot;</span>, file=sys.stderr)
+        <span class="hljs-keyword">return</span> <span class="hljs-number">2</span>
+    <span class="hljs-keyword">except</span> Refused <span class="hljs-keyword">as</span> reason:
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;not a valid settings file: <span class="hljs-subst">{reason}</span>&quot;</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-number">1</span>
+    saved = {g[<span class="hljs-string">&quot;url&quot;</span>] <span class="hljs-keyword">for</span> g <span class="hljs-keyword">in</span> mine[<span class="hljs-number">0</span>]}
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;valid settings file: <span class="hljs-subst">{<span class="hljs-built_in">len</span>(gateways)}</span> gateways, <span class="hljs-subst">{<span class="hljs-built_in">len</span>(extensions)}</span> extensions, no keys&quot;</span>)
+    <span class="hljs-keyword">for</span> g <span class="hljs-keyword">in</span> gateways:
+        <span class="hljs-comment"># The editor tells gateways apart by their address, not by their name.</span>
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{<span class="hljs-string">&#x27;already saved&#x27;</span> <span class="hljs-keyword">if</span> g[<span class="hljs-string">&#x27;url&#x27;</span>] <span class="hljs-keyword">in</span> saved <span class="hljs-keyword">else</span> <span class="hljs-string">&#x27;would add&#x27;</span>}</span>: <span class="hljs-subst">{show(g[<span class="hljs-string">&#x27;name&#x27;</span>])}</span>&quot;</span>)
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;      address <span class="hljs-subst">{g[<span class="hljs-string">&#x27;url&#x27;</span>]}</span> (<span class="hljs-subst">{g[<span class="hljs-string">&#x27;kind&#x27;</span>]}</span>)&quot;</span>)
+        <span class="hljs-keyword">if</span> g[<span class="hljs-string">&quot;engine_policy&quot;</span>] <span class="hljs-keyword">or</span> g[<span class="hljs-string">&quot;route&quot;</span>]:
+            <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;      engine <span class="hljs-subst">{g[<span class="hljs-string">&#x27;engine_policy&#x27;</span>] <span class="hljs-keyword">or</span> <span class="hljs-string">&#x27;not set&#x27;</span>}</span>, route <span class="hljs-subst">{g[<span class="hljs-string">&#x27;route&#x27;</span>] <span class="hljs-keyword">or</span> <span class="hljs-string">&#x27;not set&#x27;</span>}</span>&quot;</span>)
+        <span class="hljs-keyword">if</span> g.get(<span class="hljs-string">&quot;ca_pem&quot;</span>) <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span>:
+            <span class="hljs-built_in">print</span>(<span class="hljs-string">&quot;      brings its own certificate&quot;</span>)
+        saved.add(g[<span class="hljs-string">&quot;url&quot;</span>])
+    <span class="hljs-keyword">for</span> name <span class="hljs-keyword">in</span> extensions:
+        <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;  <span class="hljs-subst">{<span class="hljs-string">&#x27;already installed&#x27;</span> <span class="hljs-keyword">if</span> name <span class="hljs-keyword">in</span> mine[<span class="hljs-number">1</span>] <span class="hljs-keyword">else</span> <span class="hljs-string">&#x27;to install yourself&#x27;</span>}</span>: <span class="hljs-subst">{name}</span>&quot;</span>)
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>
+
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    sys.exit(main(sys.argv[<span class="hljs-number">1</span>:]))</code></pre></div><p class="src-note">This is the file <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/examples/files/check_settings.py"><code>site/examples/files/check_settings.py</code></a>, read when the site is built.</p>
+<h2 id="how-to-use-it">How to use it</h2>
+<p>Go into the folder with the two files and start it with the file you were given:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">cd</span> site/examples/files
+python3 check_settings.py p2p-ide-settings.json</code></pre></div>
+<p>This is what it prints:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">valid settings file: 2 gateways, 2 extensions, no keys
+  would add: Team gateway
+      address https://gateway.example.org (manual)
+      engine nexus, route climb-up
+  would add: Study group
+      address https://study.example.org:8443 (manual)
+  to install yourself: redhat.java
+  to install yourself: rust-lang.rust-analyzer</code></pre></div>
+<p>Now with a second file. <code>mine.json</code> is an export of an editor that already has the first gateway, under another name:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">python3 check_settings.py p2p-ide-settings.json mine.json</code></pre></div>
+<p>The first gateway is now shown as <code>already saved: Team gateway</code>, because the editor tells gateways apart by their address.</p>
+<p>A file with a mistake gives one line and the exit code 1. This is the answer for a file in which the second address
+starts with <code>http://</code>:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">not a valid settings file: gateways[1].url must use https</code></pre></div>
+<p>When you are content with the file, press <b class="ui-label">Import from file</b> in the editor and choose it. For the same file and the
+same gateway the editor showed this preview:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">Will add: Study group
+Already saved: Team gateway
+Install these from Extensions yourself: redhat.java, rust-lang.rust-analyzer
+New gateways have no key: add one or link an account afterwards.</code></pre></div>
+<p><b class="ui-label">Apply</b> adds the new gateway. <b class="ui-label">Cancel</b> changes nothing.</p>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li>The program opens the file only if it is a normal file, and reads at most 256 KiB.</li>
+<li>It turns the text into data. A key that is there twice is refused.</li>
+<li>It checks every field with the rules of the table above. They are the rules of the editor, written again in Python.</li>
+<li>It compares the addresses with those in your own file and prints the list. It writes no file and uses no network.</li>
+</ol>
+<aside class="callout secure"><p class="callout-title">How this is kept safe</p><div class="callout-body">
+<ul>
+<li>Both files count as foreign text. They are read as data and never run (CWE-20).</li>
+<li>Links and devices are refused, and the size is capped (CWE-59, CWE-400).</li>
+<li>An error names the place in the file and not the text that stood there (CWE-209).</li>
+<li>Characters that could steer the terminal are replaced before a name is printed (CWE-150).</li>
+<li>The editor checks the file again when you import it, and once more when you press Apply.</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
+<ul>
+<li>A valid file is not a trustworthy file. The program cannot know who runs the gateway behind an address. Read the
+address, and ask the person who sent the file.</li>
+<li>The rules stand in two programs now. When the format changes, this one has to be changed too. The editor decides.</li>
+<li>For 631 of 635 test files both gave the same verdict. The checker accepted a time written as <code>-0</code>, which the editor
+refuses. It refused three files with plain lists in the place of named entries, which the editor accepts. The editor
+never writes such files.</li>
+<li>The file is not encrypted. It shows the addresses of your gateways to everyone who can read it.</li>
+<li>Entries for NEXUS Engine and TandemForge on your own computer are left out of an export.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where it is in the code</p><div class="callout-body">
+<ul>
+<li>The rules of the editor: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/settings_io.rs" rel="noopener noreferrer" class="src-link">core/src/settings_io.rs</a>, with the checks for addresses in
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/gateways.rs" rel="noopener noreferrer" class="src-link">core/src/gateways.rs</a> and for routes in <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/routing.rs" rel="noopener noreferrer" class="src-link">core/src/routing.rs</a></li>
+<li>The dialogs: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/settings_io.rs" rel="noopener noreferrer" class="src-link">app/src-tauri/src/settings_io.rs</a></li>
+<li>The description of the format: <a href="../reference/files/ide-settings-v1.html">ide-settings-v1.md</a></li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../docs/settings-and-profiles.html">Move settings, or build your own edition</a></li>
+<li><a href="../visuals/index.html#flow-hx16-nxe-share-codes">Move the same settings with a short code, as a picture</a></li>
+<li><a href="distribution-profile.html">A profile for your own edition</a></li>
+</ul>
+
+</article>
+<p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/examples/settings-file.page"><code>site/content/examples/settings-file.page</code></a>.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../examples/index.html"><span>Previous</span>Examples</a><a class="pager-next" href="../examples/distribution-profile.html"><span>Next</span>A profile for your own edition</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-need">What you need</a></li><li class="toc-l2"><a href="#the-file">The file</a></li><li class="toc-l2"><a href="#the-program">The program</a></li><li class="toc-l2"><a href="#how-to-use-it">How to use it</a></li><li class="toc-l2"><a href="#how-it-works">How it works</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

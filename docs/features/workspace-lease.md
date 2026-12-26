@@ -2,6 +2,10 @@
 
 Roadmap domain **D01**. Audit (2026-12-19) item **#12**, previously **MISSING** — two IDE windows could open the same folder and both write to it, so an agent edit in one and a hand edit in the other could silently clobber each other.
 
+> **In the app since 2026-12-26:** a window takes the lease when a folder opens and renews it every 10 seconds
+> (`app/src-tauri/src/lease.rs`). A second window on the same folder gets a yellow line that says so. Nothing is blocked, and
+> each save still checks that the file on disk did not change.
+
 ## 1. Overview
 
 `core/src/workspace_lock.rs` gives one window a time-limited, self-renewing **lease** on a workspace folder. When a second window opens the same folder it sees the live holder and can warn the person ("This folder is open in another window") instead of racing it. If the holding window crashes, its lease goes stale after a short TTL and another window can take over — a crash never locks a folder forever.
@@ -13,7 +17,7 @@ This is **advisory, best-effort, single-machine** coordination between this app'
 ```mermaid
 sequenceDiagram
     participant W1 as Window 1
-    participant L as data_dir/locks/&lt;key&gt;.lease
+    participant L as data_dir/locks/<key>.lease
     participant W2 as Window 2
     W1->>L: acquire() create_new (O_EXCL) -> writes record
     Note over W1: renew() every < TTL

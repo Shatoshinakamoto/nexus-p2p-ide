@@ -1,0 +1,22 @@
+{
+  "schema": "p2p-ide-settings/v1",
+  "exported_at": 1797957625,
+  "gateways": [
+    {
+      "name": "Team gateway",
+      "url": "https://gateway.example.org",
+      "kind": "manual",
+      "engine_policy": "nexus",
+      "route": "climb-up"
+    },
+    {
+      "name": "Study group",
+      "url": "https://study.example.org:8443",
+      "kind": "manual"
+    }
+  ],
+  "extensions": [
+    "redhat.java",
+    "rust-lang.rust-analyzer"
+  ]
+}

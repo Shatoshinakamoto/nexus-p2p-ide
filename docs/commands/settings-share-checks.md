@@ -1,6 +1,6 @@
-# Gateway, runtime and proxy check scripts (HX-16, HX-9, HX-13, HX-17)
+# Gateway, runtime and proxy check scripts (HX-16, HX-9, HX-13, HX-17, NBS-51)
 
-Development tests, not shipped. Both run as a normal user (no privileges needed); loopback only.
+Development tests, not shipped. All run as a normal user (no privileges needed); loopback only.
 
 ## `scripts/settings_share_relay_e2e.sh`
 
@@ -62,3 +62,32 @@ Development tests, not shipped. Both run as a normal user (no privileges needed)
 - **Security:** loopback only; the token is made with `secrets.token_hex` and never printed; `mktemp` folder removed;
   no upstream model is contacted; no GPU work.
 - **Output / exit codes:** `PASS`/`FAIL` per case; exit 1 when any case fails or the proxy does not start.
+
+## `scripts/min_score_e2e.sh`
+
+- **Purpose:** real check of minimum benchmark scores behind a gateway
+  ([features/benchmark-scores.md](../features/benchmark-scores.md)): the IDE's own code against two real gateways and one
+  real node that runs a real model and shows a signed GSM8K result for it.
+- **Synopsis:** `GATEWAY_BIN=... P2PNODE_BIN=... P2PBENCH_BIN=... NBS_RESULT=... NBS_KEY=... NBS_MODEL_FILE=...
+  NBS_MODEL=... NBS_ENDPOINT=http://127.0.0.1:PORT scripts/min_score_e2e.sh` (no arguments, no flags).
+- **What it does:** starts a gateway with minimum scores switched on (`GATEWAY_BENCH_HOSTS=on`) and one with them off, a
+  node with a host card made by `p2pbench host-card`, then runs the core's ignored test
+  `a_real_gateway_checks_the_minimum`: a chat message and an agent step with a minimum the model meets are answered; a
+  minimum of 90 % and the gateway without the feature are refused in the IDE's words. The node's counters must show
+  exactly two jobs, so the refused requests did not reach it.
+
+| Variable | Required | Meaning |
+|---|---|---|
+| `GATEWAY_BIN`, `P2PNODE_BIN`, `P2PBENCH_BIN` | yes | Built programs of nexus-p2p-network 95d455b80 or newer |
+| `NBS_RESULT`, `NBS_KEY` | yes | A signed GSM8K result between 0.3 and 0.9 with at least 20 questions, and the PKCS#8 key that signed it (a throw-away test key) |
+| `NBS_MODEL_FILE`, `NBS_MODEL` | yes | The GGUF file and the name the model server lists it under |
+| `NBS_ENDPOINT` | yes | Address of a model server on this computer: `nexus-runtime serve --models-dir FOLDER --port PORT` of nexus-engine with NBS-57 (older ones refuse the agent step), or Ollama. The model must be loaded, because a node offers only loaded models: send it one chat request first |
+| `IDE_TEST_BIN` | no | The built test program `core/target/debug/deps/bench_scores-*`; without it `cargo test` builds and runs it |
+
+- **Privileges:** a normal user; `p2pbench` refuses root (NIST AC-6).
+- **Security:** loopback only; new random keys for each run in an owner-only `mktemp` folder that is removed; the test gets
+  its key through a file, never as an argument or variable (CWE-214, CWE-526); the gateways start with an empty
+  environment. No GPU work unless your model server does some.
+- **Output / exit codes:** six `PASS` lines and exit 0; otherwise the check that failed and the end of each log, exit 1.
+- **Examples:** basic: as above; faster, with a test program that is already built:
+  `IDE_TEST_BIN=$(ls -t core/target/debug/deps/bench_scores-* | grep -v '\.d$' | head -n 1) ... scripts/min_score_e2e.sh`.

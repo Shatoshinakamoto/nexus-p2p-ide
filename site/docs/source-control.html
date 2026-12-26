@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Source control · NEXUS P2P IDE</title>
+<meta name="description" content="Changed files, differences, commits with your own Git, and commits of an agent&#39;s work.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Source control">
+<meta property="og:description" content="Changed files, differences, commits with your own Git, and commits of an agent&#39;s work.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/ide-extra.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../docs/index.html" aria-current="true">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../docs/index.html">Overview</a>
+<details class="side-group" open><summary>Start here <span class="count">3</span></summary><ul><li><a href="../docs/architecture.html">How the editor is built</a></li><li><a href="../docs/editing.html">Open a folder, edit, search and save</a></li><li><a href="../docs/settings-and-profiles.html">Move settings, or build your own edition</a></li></ul></details>
+<details class="side-group" open><summary>Working with an assistant <span class="count">7</span></summary><ul><li><a href="../docs/gateways-and-chat.html">Gateways and chat</a></li><li><a href="../docs/benchmark-scores.html">Benchmark scores and minimum scores</a></li><li><a href="../docs/assistant-tools.html">What the assistant can read and do</a></li><li><a href="../docs/reviewing-changes.html">Review a proposed change</a></li><li><a href="../docs/project-notes.html">Notes about a project</a></li><li><a href="../docs/limits-and-budgets.html">Limits on what an assistant may use</a></li><li><a href="../docs/missions.html">Missions: a goal that a gateway works on</a></li></ul></details>
+<details class="side-group" open><summary>Running code <span class="count">4</span></summary><ul><li><a href="../docs/running-code.html">Run commands and tests</a></li><li><a href="../docs/local-sandbox.html">The sandbox on this computer</a></li><li><a href="../docs/containers.html">Runs in a container</a></li><li><a href="../docs/test-results.html">Test results while they run</a></li></ul></details>
+<details class="side-group" open><summary>Several agents <span class="count">4</span></summary><ul><li><a href="../docs/agents-side-by-side.html">Several agents in one project</a></li><li><a href="../docs/agent-workspace.html">The agent workspace board</a></li><li><a href="../docs/checkpoints-and-rewind.html">Checkpoints, rewind and fork</a></li><li><a href="../docs/source-control.html" aria-current="page">Source control</a></li></ul></details>
+<details class="side-group" open><summary>Engines and gateways <span class="count">5</span></summary><ul><li><a href="../docs/nexus-engine.html">NEXUS Engine on this computer</a></li><li><a href="../docs/tandemforge.html">TandemForge on this computer</a></li><li><a href="../docs/public-gateways-and-accounts.html">Public gateways and accounts</a></li><li><a href="../docs/community.html">The community view</a></li><li><a href="../docs/gateway-owner-pages.html">Pages for the owner of a gateway</a></li></ul></details>
+<details class="side-group" open><summary>Extensions <span class="count">3</span></summary><ul><li><a href="../docs/extensions.html">Extensions from Open VSX</a></li><li><a href="../docs/node-extensions.html">Extensions that need Node</a></li><li><a href="../docs/vscode-extension.html">The extension for VS Code</a></li></ul></details>
+<details class="side-group" open><summary>Safety <span class="count">3</span></summary><ul><li><a href="../docs/safety.html">What protects you, and what does not</a></li><li><a href="../docs/keys-and-privacy.html">Your keys and what leaves your computer</a></li><li><a href="../docs/built-not-connected.html">Parts that are built but not used yet</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Several agents</span></p>
+<article class="content prose">
+<h1 id="source-control">Source control</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="The code is on the main branch and tests or recorded runs cover the main parts.">built and tested</span> <span class="meta-note">Changed files, comparing, staging and committing were used in the real window on Linux and passed the tests on one Windows PC; commits from an agent on a gateway were never tried by hand, and macOS was not tried.</span></p><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-git-local-hunk-stage">See it step by step: Stage and commit whole files with your own Git</a><a class="pill" href="../tutorials/two-agents-two-worktrees.html">Follow along: Two agents in two worktrees</a><a class="pill" href="../reference/features/source-control.html">Full document: Source Control view</a><a class="pill" href="../reference/features/agent-commits.html">Full document: Agent commits: commit an agent's checkpoint in your own repository</a><a class="pill" href="../reference/features/precommit-secret-scan.html">Full document: Pre-Commit Secret &amp; Key Redaction Check</a></p></div>
+
+<p>Source control shows which files of your project have changed since the last commit. You compare them, pick the ones that
+belong together, and commit them. The app uses the Git that is installed on your computer.</p>
+<aside class="callout plain"><p class="callout-title">A diary for a project</p><div class="callout-body">
+<p>Git is like a diary. Every entry, called a commit, says what changed and why. Before you write an entry, you lay the
+pages that belong to it on one pile. That pile is called &quot;staged&quot;. Then you write one sentence and close the entry. You
+can always read back. This view is the desk for that: the changed pages, the pile and the pen. The diary stays in your
+house until you send it somewhere yourself.</p>
+</div></aside>
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li>Git, installed on your computer.</li>
+<li>A folder that is the top folder of a repository. <code>git init</code> in a terminal makes one.</li>
+<li>Your name and e-mail address in Git, for example with <code>git config --global user.name &quot;Your Name&quot;</code> and
+<code>git config --global user.email you@example.org</code>. If they are missing, the app tells you when you commit.</li>
+</ul>
+<p>Open the view with <b class="ui-label">Source control</b> in the bar on the left. If something is missing, the view says what, with the
+button <b class="ui-label">Check again</b>.</p>
+<p><img src="../screenshots/source-control.png" alt="The view Source control with a sample project" loading="lazy" decoding="async"></p>
+<p>The picture shows prepared data. Plans, checkpoints and worktrees for agents stand in this view, too.</p>
+<h2 id="from-a-change-to-a-commit">From a change to a commit</h2>
+<ol>
+<li>Under <code>Changes</code> you see every changed, new or deleted file. If another program changed files, press the round arrows at
+the top to read the list again.</li>
+<li>Click on a file. The editor area compares the last commit with the file on disk: old lines in red, new lines in green.
+In a wide window they stand side by side, otherwise below each other. You can only read here, and write
+<a href="reviewing-changes.html">notes for the assistant</a> beside it.</li>
+<li>Press the plus sign to <strong>stage</strong> a file, that is, to put it on the pile. The minus sign takes it off again. The file
+itself does not change. <b class="ui-label">Stage all</b> and <b class="ui-label">Unstage all</b> do it for the whole list.</li>
+<li>Write a <b class="ui-label">Commit message</b> and press <b class="ui-label">Commit</b>. The bar at the bottom shows the short id of the commit.</li>
+<li>Under <b class="ui-label">History</b> you see the last 50 commits. If your branch is ahead of or behind its branch on a server, arrows and
+numbers at the top say so, as far as your Git knows.</li>
+</ol>
+<p>You always stage whole files. Staging single parts of a file is not built.</p>
+<p><strong>The app never pushes.</strong> It does not fetch and does not pull either. Commits stay on this computer until you send them
+with another program, for example <code>git push</code> in a terminal. Making or changing branches, merging and throwing changes
+away are also things for your own Git. Only <a href="agents-side-by-side.html">worktrees</a> and
+<a href="checkpoints-and-rewind.html">checkpoints</a> have buttons of their own here.</p>
+<h2 id="commits-of-an-agents-work">Commits of an agent's work</h2>
+<p>Work of an agent becomes a commit in one of two ways.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where the agent worked</th>
+<th>How it becomes a commit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>In the chat of this app</td>
+<td>You accept the change, it is on disk, and you commit it like your own work</td>
+</tr>
+<tr>
+<td>In a project on a gateway that is linked to this folder in <a href="missions.html">Missions</a></td>
+<td>If the gateway offers commits of the agent, <code>From the agent</code> appears in the view</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the second case you open the entry and read the message and the changes. <b class="ui-label">Reject</b> tells the agent no. <b class="ui-label">Commit</b>
+applies the change to your folder and commits it. That works only if nothing else is staged and if your files fit.</p>
+<p>In both cases the commit carries <strong>your</strong> name and e-mail address from Git. The app adds no note that an agent wrote it.
+If you want that, write it into the message yourself, or give the agent a <a href="agents-side-by-side.html">worktree</a> with a
+branch of its own.</p>
+<h2 id="is-there-a-check-for-secrets-before-a-commit">Is there a check for secrets before a commit?</h2>
+<p><strong>Yes.</strong> When you press <b class="ui-label">Commit</b>, the app looks through the added lines of the staged text for keys and passwords. If it finds
+some, nothing is committed. You see the file, the line and the kind, with the value hidden, and can take the file out or press
+<b class="ui-label">Commit anyway</b>. The same check stands before a commit from the agent.</p>
+<p>The check knows common forms of keys. It can miss one, and it does not read binary files or older commits. So look at the list
+before you commit. <b class="ui-label">Stage all</b> takes new files too, also a <code>.env</code>, unless your <code>.gitignore</code> names
+it.</p>
+<h2 id="the-limits">The limits</h2>
+<div class="table-wrap"><table><thead><tr><th>Limit in the code</th><th>Value</th><th>Meaning (comment in the source)</th></tr></thead><tbody><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/scm.rs#L41"><code>MAX_STATUS_ENTRIES</code></a></td><td><code>5000</code></td><td>Most changed files listed.</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/scm.rs#L45"><code>MAX_LOG</code></a></td><td><code>50</code></td><td>Most commits listed.</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/scm.rs#L47"><code>MAX_MESSAGE</code></a></td><td><code>5000</code></td><td>Longest commit message, in characters.</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/scm.rs#L49"><code>GIT_TIMEOUT</code></a></td><td><code>Duration::from_secs(60)</code></td><td>Time allowed for one git call.</td></tr></tbody></table></div>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li>Hooks, scripts that a repository can bring along and that Git starts by itself, are not run. That also holds for your
+own hooks, for example one that formats the code.</li>
+<li>A repository can carry settings that start other programs. The app reads the settings first and refuses such a
+repository. The standard settings of Git LFS are allowed.</li>
+<li>Git is started directly with a list of arguments, without a shell and without most of your environment variables. A
+<code>git</code> inside the open folder is never used.</li>
+<li>A change from a gateway may only be plain text in allowed files. New links, other file rights, renames and binary files
+are refused.</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
+<ul>
+<li>No push, no pull, no merge, no branches, no undo of a change. Use your own Git for that.</li>
+<li>No staging of single lines.</li>
+<li>The check for secrets knows patterns, not meaning, see above.</li>
+<li>Repositories inside a repository (submodules) are not supported. The open folder must be the top folder.</li>
+<li>If your Git signs commits with a program that asks for a password in a terminal, it cannot ask here.</li>
+<li>Files that are larger than 5 MiB or are not text cannot be compared.</li>
+<li>A comparison that is open does not change when you commit. Close it and open it again.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where it lives</p><div class="callout-body">
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/scm.rs" rel="noopener noreferrer" class="src-link"><code>core/src/scm.rs</code></a>: all calls of Git and the check of the settings (<code>check_config</code>).</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/agent_commits.rs" rel="noopener noreferrer" class="src-link"><code>app/src-tauri/src/agent_commits.rs</code></a>: the commits from a gateway.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/SourceControlView.tsx" rel="noopener noreferrer" class="src-link"><code>app/src/components/SourceControlView.tsx</code></a>: the view.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/precommit_secret_scan.rs" rel="noopener noreferrer" class="src-link"><code>core/src/precommit_secret_scan.rs</code></a>: the check for secrets that nothing calls yet.</li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../tutorials/two-agents-two-worktrees.html">Two agents in two worktrees</a>: stage, commit and merge in a small project.</li>
+<li><a href="checkpoints-and-rewind.html">Checkpoints, rewind and fork</a>: go back without a commit.</li>
+<li><a href="safety.html">What protects you, and what does not</a></li>
+</ul>
+
+</article>
+<p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/source-control.page"><code>site/content/docs/source-control.page</code></a>.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/checkpoints-and-rewind.html"><span>Previous</span>Checkpoints, rewind and fork</a><a class="pager-next" href="../docs/nexus-engine.html"><span>Next</span>NEXUS Engine on this computer</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-need">What you need</a></li><li class="toc-l2"><a href="#from-a-change-to-a-commit">From a change to a commit</a></li><li class="toc-l2"><a href="#commits-of-an-agents-work">Commits of an agent's work</a></li><li class="toc-l2"><a href="#is-there-a-check-for-secrets-before-a-commit">Is there a check for secrets before a commit?</a></li><li class="toc-l2"><a href="#the-limits">The limits</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

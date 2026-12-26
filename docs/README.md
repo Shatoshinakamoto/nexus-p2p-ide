@@ -4,9 +4,20 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 
 | Document | Description |
 |---|---|
+| [features/site-pages.md](features/site-pages.md) | Pages of the documentation site: how a page is written, what the builder adds from the source code, and what it refuses |
+| [commands/site-tools.md](commands/site-tools.md) | `site/tools`: build, check and test the documentation site |
+| [files/site-documents.md](files/site-documents.md) | Which documents of this repository the public site shows, and what is taken out of them first |
+| [files/site-example-files.md](files/site-example-files.md) | `site/examples/files/`: the files and small programs that the example pages show, every option and every file |
+| [configuration/site-tools-package.md](configuration/site-tools-package.md) | `site/tools/package.json`: the packages of the site builder with versions and check date |
+| [features/site-visual-flows.md](features/site-visual-flows.md) | Visuals page of the documentation site: each panel is a flow file whose four steps cite real source files and names, checked on every build |
+| [files/site-visual-flows.md](files/site-visual-flows.md) | `site/tools/flows/*.json`: format of a flow file and every flow with its source files |
+| [commands/site-check-flows.md](commands/site-check-flows.md) | `site/tools/check-flows.mjs`: checks that every file and name a visual cites is in the repository |
+| [features/site-roadmap-page.md](features/site-roadmap-page.md) | Roadmap page of the documentation site, written from the plan files and the archived test runs |
 | [files/site-ecosystem.md](files/site-ecosystem.md) | `site/tools/ecosystem.json`: the list of public NEXUS sites every page of the documentation site links to, every entry and both allow-lists |
+| [commands/site-browse.md](commands/site-browse.md) | `site/tools/browse.mjs`: opens every page of the site in a real browser, desktop and phone, and reports what does not work or does not fit |
 | [commands/site-check-ecosystem.md](commands/site-check-ecosystem.md) | `site/tools/check-ecosystem.mjs`: checks the links between the NEXUS sites, offline or with `--live` |
 | [configuration/site-vercel.md](configuration/site-vercel.md) | `site/vercel.json`: which branches deploy, when a deployment is skipped, redirects and every security header |
+| [configuration/site-live-workflow.md](configuration/site-live-workflow.md) | `.github/workflows/site-live.yml`: moves the branch Vercel deploys, only when `site/` changed on `main` |
 | [features/project-memory-snapshot.md](./features/project-memory-snapshot.md) | Project memory snapshot: the Claude project's memory, instructions and standing workflow rules copied into [`project-memory/`](./project-memory/README.md); refreshed with [`commands/sync-project-memory.md`](./commands/sync-project-memory.md). |
 | [../CREDITS.md](../CREDITS.md) | Credits and inspirations (VS Code, VSCodium, Open VSX, Claude, NEXUS Develop, Hermes, FocusQueue, OpenClaw, Codex, OpenCode) with licence notes |
 | [ROADMAP.md](ROADMAP.md) | Roadmap and checklist: where each phase (I0 to I9, side track X) stands, with the PR that shipped it |
@@ -18,13 +29,15 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [roadmap/NETWORK-BENCHMARK-SCORING.md](roadmap/NETWORK-BENCHMARK-SCORING.md) | Plan (2026-12-21, NBS ids): this repo's rows for network benchmark scoring; full plan in nexus-engine |
 | [roadmap/SHEPRD-CONCEPTS-PLAN.md](roadmap/SHEPRD-CONCEPTS-PLAN.md) | Plan (2026-12-21, SHP ids): concepts from the Sheprd agent workspace for NEXUS, this IDE, TandemForge and nexus-p2p-network; SHP-1/SHP-2 core built here |
 | [roadmap/LTX-CONCEPTS-PLAN.md](roadmap/LTX-CONCEPTS-PLAN.md) | Plan (2026-12-22, LTX ids): concepts from LTX Desktop, the Lightricks repositories and ltx.io for NEXUS, this IDE and TandemForge (copy of the nexus-engine master); rows LTX-I1..I7 are this repository's; the conflict mender (LTX-X1, LTX-I1) is built here |
-| [roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md](roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md) | Plan (2026-12-22, FQK ids): concepts from FocusQueue (no licence published) and Kairos-IDE (AGPL-3.0-only), ideas only, for NEXUS, this IDE and TandemForge; the two-IDE choice in NEXUS Desktop keeps this IDE as the default; copy of the master in nexus-engine; nothing built yet |
+| [roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md](roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md) | Plan (2026-12-22, FQK ids): concepts from FocusQueue (no licence published) and Kairos-IDE (AGPL-3.0-only), ideas only, for NEXUS, this IDE and TandemForge; the two-IDE choice in NEXUS Desktop keeps this IDE as the default; the owner decided that licences stay and Kairos-derived code goes only into a separate AGPL-3.0 fork; copy of the master in nexus-engine; nothing built yet |
 | [features/licence-awareness.md](features/licence-awareness.md) | I8b: licence refusals as actionable messages and the served model's licence receipt; threat model and controls |
 | [features/develop-parity-contract.md](features/develop-parity-contract.md) | I8e: how Agent workspace records map onto NEXUS Develop records and ids; approvals never travel |
 | [features/a2a-dispatch.md](features/a2a-dispatch.md) | A2A-3: send an Agent workspace item to an allow-listed, signature-pinned A2A 1.0 agent (opt-in, off in Offline Mode); threat model and controls |
 | [features/ade-board.md](features/ade-board.md) | HX-1/HX-5: the agent-workspace board and the Open VSX extension detail record; threat model and controls |
 | [features/mcp-nx-tools.md](features/mcp-nx-tools.md) | HX-17: read-only list of the MCP tools NEXUS Proxy's MCP-NX layer knows; threat model and controls |
 | [features/community-panel.md](features/community-panel.md) | CSH-23: Community hub view: search, signed item view, hash-checked text installs into the workspace, and publishing from it with a redaction review |
+| [features/benchmark-scores.md](features/benchmark-scores.md) | NBS-51: benchmark scores in the model lists and minimum scores per kind of work (chat, agent work, missions), checked before anything is sent; threat model and controls |
+| [configuration/bench-scores.md](configuration/bench-scores.md) | `bench-scores.json`: the benchmark files, this computer's class, the minimum scores and entries picked by hand, every key |
 | [configuration/community-publish.md](configuration/community-publish.md) | `community-publish.json`: which `nexus-share` program the Publish tab uses |
 | [features/nexus-node-status.md](features/nexus-node-status.md) | HX-14/HX-15: read-only peer-swarm and network-training status of the local NEXUS Runtime; threat model and controls |
 | [features/context-ring.md](features/context-ring.md) | HX-13: Chat context ring (window from /api/show, usage estimate); threat model and limits |
@@ -33,7 +46,7 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [features/distribution-profile.md](features/distribution-profile.md) | I9/G-12: distribution profiles (build name, settings preset, links) for downstream builds such as the private master IDE |
 | [files/ide-profile-v1.md](files/ide-profile-v1.md) | Format of `p2p-ide-profile/v1`, every key |
 | [files/ide-settings-v1.md](files/ide-settings-v1.md) | Format of the IDE settings file `p2p-ide-settings/v1`, every key |
-| [commands/settings-share-checks.md](commands/settings-share-checks.md) | Gateway and runtime check scripts: share-code relay e2e, envelope cross-check, project licence view e2e, NEXUS fit e2e |
+| [commands/settings-share-checks.md](commands/settings-share-checks.md) | Gateway and runtime check scripts: share-code relay e2e, envelope cross-check, project licence view e2e, NEXUS fit e2e, MCP tools e2e, minimum benchmark scores e2e |
 | [user-guide.md](user-guide.md) | **The user guide, a screenshot tour**: every view of the IDE, what it does and how to use it |
 | [commands/docs-screenshots.md](commands/docs-screenshots.md) | `app/tests/docs-shots.mjs`: retakes the screenshots in `docs/images/` |
 | [CHANGELOG.md](CHANGELOG.md) | Every addition, change, fix and removal, newest first |

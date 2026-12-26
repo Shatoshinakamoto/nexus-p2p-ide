@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { Blocks, Boxes, Share2, FlaskConical, KanbanSquare, Files, FolderOpen, GitBranch, MessageSquare, Network, Rocket, Search, ServerCog, Waypoints } from "lucide-react";
-import { agentWorktreeOpen, gatewaysList, pickFolder, workspaceInfo, type GatewayList, type ScmDiff, type Switches, type WorkspaceInfo } from "./ipc.ts";
+import { folderElsewhere, agentWorktreeOpen, gatewaysList, pickFolder, unsavedSet, workspaceInfo, type GatewayList, type ScmDiff, type Switches, type WorkspaceInfo } from "./ipc.ts";
 import { SourceControlView } from "./components/SourceControlView.tsx";
 import { RunView } from "./components/RunView.tsx";
 import { TestRail } from "./components/TestRail.tsx";
@@ -26,6 +26,7 @@ import { StatusBar } from "./components/StatusBar.tsx";
 import { ExtNetConsent } from "./components/ExtNetConsent.tsx";
 import { ExtensionsView } from "./components/ExtensionsView.tsx";
 import { AgentWorkspaceView } from "./components/AgentWorkspaceView.tsx";
+import { OutlinePanel } from "./components/OutlinePanel.tsx";
 import { NetworkView } from "./components/NetworkView.tsx";
 import { DevOrchView } from "./components/DevOrchView.tsx";
 import { RoutingPagesView } from "./components/RoutingPagesView.tsx";
@@ -33,6 +34,8 @@ import { CodexboxPanel } from "./components/CodexboxPanel.tsx";
 import { CommunityPanel } from "./components/CommunityPanel.tsx";
 import { ChatView, type Review } from "./components/ChatView.tsx";
 import { DiffReview } from "./components/DiffReview.tsx";
+import { UnsavedDialog, type LeaveAnswer } from "./components/UnsavedDialog.tsx";
+import { mayLeave, setLeaveGuard } from "./lib/unsaved.ts";
 import { Tip } from "./components/Tip.tsx";
 
 type View = "explorer" | "search" | "scm" | "run" | "chat" | "missions" | "network" | "extensions" | "ade" | "devorch" | "routing" | "codexbox" | "community";
@@ -90,6 +93,22 @@ export function App() {
     workspaceInfo().then(setWs).catch(() => undefined);
     gatewaysList().then(setGateways).catch(() => undefined);
   }, []);
+  // For the outline of the active file: its text with unsaved edits, and a count that changes with the text.
+  const textOf = useCallback((rel: string) => editor.current?.text(rel) ?? null, []);
+  const [editTick, setEditTick] = useState(0);
+  const editTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const onEdit = useCallback(() => {
+    clearTimeout(editTimer.current);
+    editTimer.current = setTimeout(() => setEditTick((t) => t + 1), 250); // once per pause, not once per key
+  }, []);
+  // Whether another window of the IDE has this folder open; the shell looks every 10 seconds.
+  const [elsewhere, setElsewhere] = useState(false);
+  useEffect(() => {
+    setElsewhere(ws?.elsewhere ?? false);
+    if (!ws) return;
+    const t = setInterval(() => { folderElsewhere().then(setElsewhere).catch(() => undefined); }, 10_000);
+    return () => clearInterval(t);
+  }, [ws]);
   const activeGateway = gateways.gateways.find((g) => g.id === gateways.active) ?? null;
 
   const onNotice = useCallback((m: string) => setNotice(m), []);
@@ -113,7 +132,24 @@ export function App() {
     folderOpened(await agentWorktreeOpen(id));
   };
 
+  // Unsaved text: every step that drops the open files asks here first (lib/unsaved.ts); closing the window is asked by
+  // the shell, which is told the number of files.
+  const [leaving, setLeaving] = useState<{ files: string[]; answer: (a: LeaveAnswer) => void } | null>(null);
+  const onUnsaved = useCallback((n: number) => { void unsavedSet(n).catch(() => undefined); }, []);
+  useEffect(() => {
+    setLeaveGuard(async () => {
+      const files = editor.current?.unsaved() ?? [];
+      if (files.length === 0) return true;
+      const a = await new Promise<LeaveAnswer>((answer) => setLeaving({ files, answer }));
+      setLeaving(null);
+      if (a === "save") return (await editor.current?.saveAll()) ?? false;
+      return a === "discard";
+    });
+    return () => setLeaveGuard(() => Promise.resolve(true));
+  }, []);
+
   const openFolder = async () => {
+    if (!(await mayLeave())) return;
     try {
       const info = await pickFolder();
       if (info) folderOpened(info);
@@ -143,7 +179,7 @@ export function App() {
         // ChatView stays mounted below (so a chat in progress and its pending changes survive switching views).
         return null;
       case "missions":
-        return <MissionsView gateway={activeGateway} folderName={ws?.name ?? null} onNotice={onNotice} onOpenGateways={() => setView("network")} onPulled={onPulled} onSwitches={onSwitches} />;
+        return <MissionsView gateway={activeGateway} folderName={ws?.name ?? null} onNotice={onNotice} onOpenGateways={() => setView("network")} onPulled={onPulled} onFileWritten={onFileWritten} onSwitches={onSwitches} />;
       case "network":
         return <NetworkView onChanged={setGateways} onNotice={onNotice} />;
       case "extensions":
@@ -161,6 +197,7 @@ export function App() {
     }
   };
 
+  const sideView = side();
   return (
     <Tooltip.Provider>
       <div className="flex h-full flex-col">
@@ -172,6 +209,11 @@ export function App() {
             <FolderOpen size={15} aria-hidden />Open folder
           </button>
         </header>
+        {ws && elsewhere ? (
+          <p role="status" className="shrink-0 border-b border-ide-line bg-[#3a3000] px-3 py-1 text-xs text-ide-bright">
+            This folder is also open in another window of the IDE. Work in one of them: a file that both change is saved by the first only, and the other one is asked.
+          </p>
+        ) : null}
         <div className="flex min-h-0 flex-1">
           <nav aria-label="Views" className="flex w-12 shrink-0 flex-col items-center border-r border-ide-line bg-ide-bar pt-1">
             {VIEWS.map((v) => (
@@ -188,11 +230,13 @@ export function App() {
               </Tip>
             ))}
           </nav>
-          <aside aria-label="Side bar" className={`flex ${view === "chat" || view === "network" || view === "missions" || view === "run" || view === "ade" || view === "devorch" || view === "routing" || view === "codexbox" || view === "community" ? "w-96" : "w-64"} shrink-0 flex-col border-r border-ide-line bg-ide-side`}>
+          {/* overflow-hidden: nothing in the side bar may grow the window; each view scrolls inside it. */}
+          <aside aria-label="Side bar" className={`flex ${view === "chat" || view === "network" || view === "missions" || view === "run" || view === "ade" || view === "devorch" || view === "routing" || view === "codexbox" || view === "community" ? "w-96" : "w-64"} min-h-0 shrink-0 flex-col overflow-hidden border-r border-ide-line bg-ide-side`}>
             <div className="px-4 py-2 text-[11px] uppercase tracking-wide text-ide-dim">{VIEWS.find((v) => v.id === view)?.label}</div>
             {ws ? (
               <div className={view === "explorer" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
                 <Explorer workspaceName={ws.name} activeRel={activeRel} onOpenFile={(rel) => void editor.current?.open(rel)} onError={onNotice} />
+                <OutlinePanel rel={activeRel} textOf={textOf} tick={editTick} onGo={(rel, line) => void editor.current?.open(rel, line)} />
               </div>
             ) : null}
             {ws ? (
@@ -203,10 +247,12 @@ export function App() {
             <div className={view === "chat" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
               <ChatView gateway={activeGateway} workspaceKey={String(wsGen)} onNotice={onNotice} onOpenGateways={() => setView("network")} hasFolder={ws !== null} onReview={onReview} onFileWritten={onFileWritten} changesTick={changesTick} runner={runner} image={runImage} onOpenWorktree={openWorktree} />
             </div>
-            {side()}
+            {/* A view that brings no scrolling of its own (a short form, an empty state) scrolls here when the
+                window is low. Views with their own scrolling fill this box exactly, so it never scrolls twice. */}
+            {sideView ? <div className="flex min-h-0 flex-1 flex-col overflow-auto">{sideView}</div> : null}
           </aside>
           <div className="relative flex min-h-0 min-w-0 flex-1">
-            <Editor ref={editor} onActiveChange={onActive} onCursor={onCursor} onNotice={onNotice} />
+            <Editor ref={editor} onActiveChange={onActive} onCursor={onCursor} onNotice={onNotice} onUnsaved={onUnsaved} onEdit={onEdit} />
             {review ? <DiffReview change={review.change} onAccept={review.accept} onReject={review.reject} onClose={() => setReview(null)} onNotice={onNotice} /> : null}
             {scmDiffView ? (
               <DiffReview
@@ -221,6 +267,7 @@ export function App() {
           {/* A command shows the rail only once its output names a test. */}
           {rail && (rail.tests || rail.list.length > 0) ? <TestRail run={rail} onClose={() => setRail(null)} /> : null}
         </div>
+        {leaving ? <UnsavedDialog files={leaving.files} onAnswer={leaving.answer} /> : null}
         <ExtNetConsent />
         <StatusBar line={cursor.line} col={cursor.col} language={cursor.language} notice={notice} gateway={activeGateway} onGateway={() => setView("network")} switches={switches} onMissions={() => setView("missions")} />
       </div>

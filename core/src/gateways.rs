@@ -386,6 +386,9 @@ impl GatewayStore {
     /// Removes a gateway and its key.
     pub fn remove(&self, secrets: &dyn SecretStore, id: &str) -> Result<(), GwError> {
         let mut list = self.load()?;
+        // A NEXUS Engine entry never has a key, so the keychain is not asked: a Linux computer without a key store would
+        // report an error for a removal that worked.
+        let keyless = list.gateways.iter().any(|g| g.id == id && g.kind == Kind::Nexus);
         let before = list.gateways.len();
         list.gateways.retain(|g| g.id != id);
         if list.gateways.len() == before {
@@ -395,6 +398,9 @@ impl GatewayStore {
             list.active = list.gateways.first().map(|g| g.id.clone());
         }
         self.save(&list)?;
+        if keyless {
+            return Ok(());
+        }
         secrets.delete(id)
     }
 

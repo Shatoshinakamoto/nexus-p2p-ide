@@ -63,7 +63,7 @@ export function McpToolsPanel() {
           {busy ? "Reading..." : view ? "Refresh" : "Show"}
         </button>
       </div>
-      <p className="mt-0.5 text-ide-dim">Read only. The IDE lists these tools; it does not run them.</p>
+      <p className="mt-0.5 text-ide-dim">This panel only lists the tools. The assistant can use the read-only ones when NEXUS tools is on in the chat, and each use asks you first.</p>
       {view?.kind === "off" ? <p className="mt-1">MCP-NX is off. Start NEXUS Proxy with NEXUS_MCP_NX=1 to list its tools.</p> : null}
       {view?.kind === "needs_desktop" ? <p className="mt-1">This proxy keeps its tool list private. Open NEXUS Desktop to see it.</p> : null}
       {view?.kind === "unavailable" ? <p className="mt-1 text-ide-dim">Not available: NEXUS Proxy is not running or is older than this list (needs nexus-engine e79c9bb3).</p> : null}

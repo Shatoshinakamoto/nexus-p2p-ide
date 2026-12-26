@@ -120,7 +120,7 @@ export function ReviewNotesPanel({ path, picked, quoteOf, onNotice }: Props) {
         <textarea aria-label="Note text" rows={3} maxLength={4000} value={text} onChange={(e) => setText(e.target.value)} placeholder="What should change here?"
           className="resize-y rounded border border-[#3c3c3c] bg-[#313131] px-1 py-0.5 text-ide-bright outline-none focus:border-ide-focus" />
         <button type="submit" disabled={!text.trim()} className="self-start rounded border border-ide-line px-2 py-0.5 hover:bg-ide-hover disabled:opacity-50">Add note</button>
-        <p className="text-ide-dim">Click a line in the diff to pick it. Notes are kept for this folder until you clear them.</p>
+        <p className="text-ide-dim">Click a line in the diff to pick it. Notes stay until you clear them, open another folder or close the IDE.</p>
       </form>
       <ol aria-label="Notes" className="flex flex-col gap-1">
         {notes.map((x) => (

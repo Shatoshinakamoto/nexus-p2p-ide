@@ -1,0 +1,154 @@
+---
+title: Your first reviewed change
+description: Ask for a small fix, read what the assistant did, compare the versions and accept the edit.
+group: First steps
+order: 30
+ref: docs/user-guide.md, docs/features/agent-tools.md
+flow: diff-before-write-queue
+---
+# Your first reviewed change
+
+:::plain A friend reads your letter
+You give a friend a letter you wrote and say: there is a mistake in it, please find it. The friend reads it and hands you
+a slip of paper: "I would change this line to that." Your letter is still as it was. You read the slip, compare it with
+the letter, and then you decide.
+
+The assistant in the editor works like this friend. It reads and suggests. The file changes when you say so.
+:::
+
+You make a program with one fault, let the assistant look for it, and check the answer before you take it.
+
+## What you need
+
+- The editor, see [Build the editor and open a folder](build-and-open.html).
+- Python 3 and Git on your computer.
+- A model that can use tools, on an engine or a gateway that you connected in the [[Gateways]] view. A gateway is a
+  server that gives you access to AI models. The tutorial
+  [Connect an engine on your own computer](connect-a-local-engine.html) shows one way.
+
+For this page the steps were done in the real program on Linux. In the place of an AI model there was a test program
+with fixed answers. A real model will use other words, and it may need more or fewer steps.
+
+## The steps
+
+::::step Make a small project with a fault
+Make a folder `basket` with one file, `basket.py`. The loop in it has a mistake. You can type it, or copy it from
+[site/examples/files/basket.py](repo:site/examples/files/basket.py):
+
+```gen source path=site/examples/files/basket.py
+```
+
+Now let Git remember this state, so that you can see later what changed. Do this in the folder `basket`:
+
+```bash
+git init
+git add basket.py
+git commit -m "Basket with a total"
+python3 basket.py
+```
+
+The last line runs the program. It prints `5`, but 2 + 3 + 5 is 10. On Windows the command is often `python` or `py`
+instead of `python3`. If Git asks who you are, set a name and an email address as it tells you, and repeat the commit.
+::::
+
+::::step Open the folder and look at the switches
+Press [[Open folder]] and choose `basket`. Then open [[Agent chat]].
+
+At the top you see the name of the model and three switches. [[Tools]] is on, because a folder is open. [[Runs]] and [[NEXUS]] are
+off. With Tools on, the assistant may read the files of this folder and propose edits. What it reads is sent to the
+gateway or engine whose name stands below the message box.
+::::
+
+::::step Ask for the fix
+Write a message that says what you saw and what you expected:
+
+```text
+python3 basket.py prints 5, but 2 + 3 + 5 is 10. Find the fault and fix it.
+```
+
+Press [[Send]] or Ctrl+Enter.
+::::
+
+::::step Read what it looked at
+Above the answer, the chat shows one line for each thing the assistant did. In this run there were three:
+
+```text
+list_dir /
+read_file basket.py
+edit_file basket.py
+```
+
+It listed the folder, read the file and proposed an edit. Then came the answer in words. The words are only a
+description. What counts is the proposal below them.
+
+The list [[Changes to review]] now has one entry, `basket.py`, with `+1 -1`: one line added and one removed. Run
+`python3 basket.py` again if you like. It still prints `5`, because nothing has been written yet.
+::::
+
+::::step Compare the two versions
+Press the eye beside the file. The comparison opens in the big area. Red is the line that goes away, green is the line
+that comes in:
+
+```text
+-        result = price
++        result = result + price
+```
+
+In a wide window the old text is at the left and the new text at the right. In a narrow window both are in one column.
+
+Ask yourself three questions. Is this the fault you described? Is anything else changed? Do you understand the new line?
+::::
+
+::::step Accept it
+Press [[Accept and save]]. The bar at the bottom says "Saved the change to basket.py", and the entry leaves the list. If
+you do not like the change, press [[Reject]] instead. The file then stays as it is.
+
+Now check the result yourself:
+
+```bash
+python3 basket.py
+```
+
+It prints `10`.
+::::
+
+::::step See it in Source control and commit it
+Open [[Source control]]. Under Changes there is `basket.py`. Click it to see the same difference once more, this time
+between the last commit and the file on disk.
+
+Press [[Stage all]] and write a short message such as "Add the prices up". Press [[Commit]]. The button now also says
+how many files are chosen. The bar at the bottom says "Committed" with the short number of the commit. The editor sends the commit nowhere.
+::::
+
+## If the assistant answers without a proposal
+
+Small models often do not use the tools. The same request then gave an answer like this:
+
+```text
+The loop in total() overwrites result. Change the line to:
+result = result + price
+```
+
+There was no line with `read_file`, no entry under Changes to review, and the file was not touched. This is easy to
+overlook, because the text sounds as if the work were done. What helps:
+
+- Look at the tool lines. Without `read_file` the model did not read your file in this answer.
+- Ask again and name the tool: "Read basket.py and propose the change with edit_file."
+- Choose another model at the top of the chat.
+- Or type the line into the file yourself and save it. For a change of one line this is often the fastest way.
+
+:::honest What to keep in mind
+- A change that looks right can be wrong. Run the program or its tests before you trust it.
+- You can take over only some parts of a file: take the tick away from the others in the comparison.
+- The list of proposals is kept in memory. It is gone when you close the app or open another folder.
+- If the file changes on disk after the change was proposed, Accept writes nothing and tells you so. Press [[Reject]]
+  and ask again.
+- Everything the assistant reads goes to the gateway or engine you chose. Files such as `.env` are left out by their name.
+:::
+
+## Next steps
+
+- [Review a proposed change](../docs/reviewing-changes.html): the guide, with notes to the assistant.
+- [What the assistant can read and do](../docs/assistant-tools.html)
+- [Run tests in a sandbox](run-tests-in-a-sandbox.html), so that the assistant can check its own work.
+- [Propose, compare, accept, as a picture](../visuals/index.html#flow-diff-before-write-queue)

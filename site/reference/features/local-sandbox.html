@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local sandbox on this computer (phase I5c) · NEXUS P2P IDE</title>
+<meta name="description" content="Status: Linux built 2026-11-17 after phase I5b was merged (PR #9), merged as PR #10. Windows (AppContainer and job object, a port of TandemForge&#39;s hostrun/winsandbox.py ) built t…">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Local sandbox on this computer (phase I5c)">
+<meta property="og:description" content="Status: Linux built 2026-11-17 after phase I5b was merged (PR #9), merged as PR #10. Windows (AppContainer and job object, a port of TandemForge&#39;s hostrun/winsandbox.py ) built t…">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/ide-extra.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../../reference/index.html">All documents</a>
+<details class="side-group"><summary>Project <span class="count">8</span></summary><ul><li><a href="../../reference/readme.html">P2P-AI IDE</a></li><li><a href="../../reference/credits.html">Credits and inspirations</a></li><li><a href="../../reference/document-index.html">P2P-AI IDE documentation</a></li><li><a href="../../reference/user-guide.html">P2P-AI IDE user guide: a screenshot tour</a></li><li><a href="../../reference/roadmap-checklist.html">P2P-AI IDE roadmap and checklist</a></li><li><a href="../../reference/changelog.html">Changelog</a></li><li><a href="../../reference/security-log.html">Security log</a></li><li><a href="../../reference/test-history-rules.html">HistoryTest: the record of every test run</a></li></ul></details>
+<details class="side-group" open><summary>Features <span class="count">63</span></summary><ul><li><a href="../../reference/features/a2a-dispatch.html">A2A dispatch from the Agent workspace (plan A2A-3)</a></li><li><a href="../../reference/features/account-sign-in.html">Sign in with a P2P-AI account (universal accounts, phase A3)</a></li><li><a href="../../reference/features/activity-audit-chain.html">Activity audit hash chain (core::audit_chain)</a></li><li><a href="../../reference/features/ade-board.html">ADE board and extension detail (hybrid IDE + ADE, batch 1)</a></li><li><a href="../../reference/features/agent-commits.html">Agent commits: commit an agent's checkpoint in your own repository</a></li><li><a href="../../reference/features/agent-loop-contract.html">Agent-loop contract shared with p2pai chat and the NEXUS CLI (roadmap I8f)</a></li><li><a href="../../reference/features/agent-path-locks.html">Agent path locks (SHP-1)</a></li><li><a href="../../reference/features/agent-tools.html">Chat tools on the open folder, with diff review (phase I3)</a></li><li><a href="../../reference/features/agent-worktrees.html">Agent worktrees (SHP-3)</a></li><li><a href="../../reference/features/benchmark-scores.html">Benchmark scores and minimum scores (NBS-51)</a></li><li><a href="../../reference/features/codex-local-sandbox.html">Codex sandbox on this computer and the macOS Seatbelt sandbox (PRC-F-25: M8 and M12, ADR-039)</a></li><li><a href="../../reference/features/command-risk-badges.html">Per-Command Risk Classification Badges</a></li><li><a href="../../reference/features/community-panel.html">Community panel (CSH-23)</a></li><li><a href="../../reference/features/container-runner.html">Local container runner: Docker or Podman (phase I5d)</a></li><li><a href="../../reference/features/context-ring.html">Context ring and fit prediction in Chat (HX-13)</a></li><li><a href="../../reference/features/develop-parity-contract.html">Develop parity contract: shared ids with NEXUS Develop (I8e, HX-2)</a></li><li><a href="../../reference/features/distribution-profile.html">Distribution profiles (I9 / owner goal G-12)</a></li><li><a href="../../reference/features/editor-shell.html">Editor shell (phase I1)</a></li><li><a href="../../reference/features/embedding-contract.html">Embedding contract: the IDE inside the NEXUS desktop's IDE/ADE tab (roadmap I8h)</a></li><li><a href="../../reference/features/engine-routing.html">Engine and route choice for P2P-AI gateways (roadmap I8a)</a></li><li><a href="../../reference/features/explain-folder.html">Explain this folder (HX-19)</a></li><li><a href="../../reference/features/extension-lockfile.html">Reproducible Extension Lockfiles</a></li><li><a href="../../reference/features/extensions.html">Extensions from Open VSX (phases I6a and I6b)</a></li><li><a href="../../reference/features/gateways-and-chat.html">Gateways and chat (phase I2a)</a></li><li><a href="../../reference/features/gitignore-file-index.html">Gitignore-Aware Fast File Indexing</a></li><li><a href="../../reference/features/ide-dev-orchestrator.html">IDE Dev-Orchestrator: sidecar, slot board, sandbox setup pages (PRC-F-23, ADR-039 M7)</a></li><li><a href="../../reference/features/ide-routing-pages.html">IDE Routing pages: combos, picker, decision model, dry run (PRC-F-24, ADR-039 M9/M10 IDE side)</a></li><li><a href="../../reference/features/installers.html">Installers and signed releases</a></li><li><a href="../../reference/features/licence-awareness.html">Licence awareness: refusals and model-licence receipts (I8b, HX-9)</a></li><li><a href="../../reference/features/local-sandbox.html" aria-current="page">Local sandbox on this computer (phase I5c)</a></li><li><a href="../../reference/features/long-runs.html">Tool lane before a mission and the long-run view (roadmap I8c, I8d)</a></li><li><a href="../../reference/features/mcp-nx-tools.html">MCP tools in NEXUS Proxy (HX-17)</a></li><li><a href="../../reference/features/mission-snapshot-rollback.html">One-click mission snapshot rollback (core::mission_snapshot)</a></li><li><a href="../../reference/features/missions.html">Missions: Autopilot and Auto Improve from the IDE (phase I4)</a></li><li><a href="../../reference/features/nexus-engine.html">NEXUS Engine on this computer</a></li><li><a href="../../reference/features/nexus-node-status.html">NEXUS node status: "What this computer shares" (HX-14, HX-15)</a></li><li><a href="../../reference/features/nexus-shared-workflow-client.html">NEXUS Shared Workflow Client Integration</a></li><li><a href="../../reference/features/node-extensions-design.html">Node extensions (phase I6c): design</a></li><li><a href="../../reference/features/overlap-reports.html">Overlap reports (SHP-4)</a></li><li><a href="../../reference/features/per-hunk-accept-undo.html">Per-hunk edit acceptance &amp; undo-after-accept (core::edit_hunks)</a></li><li><a href="../../reference/features/precommit-secret-scan.html">Pre-Commit Secret &amp; Key Redaction Check</a></li><li><a href="../../reference/features/public-gateways.html">Public gateway list (phase I2b)</a></li><li><a href="../../reference/features/repository-memory.html">Repository memory: notes shared by all worktrees (SHP-5)</a></li><li><a href="../../reference/features/review-notes.html">Review notes into one prompt (SHP-6)</a></li><li><a href="../../reference/features/rewind-and-fork.html">Rewind and fork (SHP-9)</a></li><li><a href="../../reference/features/run-and-test.html">Run and test, and runs the assistant asks for (phase I5b)</a></li><li><a href="../../reference/features/settings-export.html">Move settings: export, import and share codes (HX-16)</a></li><li><a href="../../reference/features/signed-execution-receipts.html">Signed Execution Receipt Archival</a></li><li><a href="../../reference/features/site-pages.html">Pages of the documentation site</a></li><li><a href="../../reference/features/site-roadmap-page.html">Roadmap page of the documentation site</a></li><li><a href="../../reference/features/site-visual-flows.html">Visuals page of the documentation site</a></li><li><a href="../../reference/features/slsa-provenance-sbom.html">SLSA Provenance and SBOM</a></li><li><a href="../../reference/features/source-control.html">Source Control view (phase I5a)</a></li><li><a href="../../reference/features/startup-integrity-check.html">Zero-Trust Startup Integrity Self-Check</a></li><li><a href="../../reference/features/supply-chain-cve-gate.html">Supply-chain &amp; CVE diff gate (core::supply_chain_gate)</a></li><li><a href="../../reference/features/symbol-outline.html">Symbol Outline (lexical)</a></li><li><a href="../../reference/features/tandemforge-engine.html">TandemForge on this computer as a model engine (phase I7)</a></li><li><a href="../../reference/features/task-budgets.html">Task budgets with one root ledger (SHP-14)</a></li><li><a href="../../reference/features/test-rail.html">Test rail (SHP-8)</a></li><li><a href="../../reference/features/transcript-secret-redactor.html">Transcript secret &amp; API-key redactor (core::secret_redactor)</a></li><li><a href="../../reference/features/turn-checkpoints.html">Turn checkpoints (SHP-2)</a></li><li><a href="../../reference/features/vscode-extension.html">P2P-AI extension for VS Code and VSCodium (side track X)</a></li><li><a href="../../reference/features/workspace-lease.html">Per-Workspace Lock &amp; Multi-Window Lease</a></li></ul></details>
+<details class="side-group"><summary>Commands <span class="count">20</span></summary><ul><li><a href="../../reference/commands/app-scripts.html">App scripts (app/package.json)</a></li><li><a href="../../reference/commands/build-node-host.html">scripts/build_node_host.py - build the Node extension host server</a></li><li><a href="../../reference/commands/docs-screenshots.html">Documentation screenshots: app/tests/docs-shots.mjs</a></li><li><a href="../../reference/commands/electron-host-e2e.html">app/tests/electron-host-e2e.sh</a></li><li><a href="../../reference/commands/history-test.html">scripts/history_test.py - record and check test runs in HistoryTest/</a></li><li><a href="../../reference/commands/live-accounts-e2e.html">scripts/live_accounts_e2e.mjs: live check of "Sign in with a P2P-AI account"</a></li><li><a href="../../reference/commands/live-gateway-e2e.html">scripts/live_gateway_e2e.py: live check of missions and runs against a real gateway</a></li><li><a href="../../reference/commands/live-nexus-e2e.html">scripts/live_nexus_e2e.py: live check against real NEXUS Proxy and NEXUS Runtime</a></li><li><a href="../../reference/commands/local-containers.html">cargo run --example local_containers: live check of the container runner, and the engine commands it uses</a></li><li><a href="../../reference/commands/local-toolchains.html">cargo run --example local_toolchains: live check of real toolchains in the local sandbox</a></li><li><a href="../../reference/commands/mend-conflicts.html">scripts/mend_conflicts.py - mend merge conflicts in the project logs</a></li><li><a href="../../reference/commands/nexus-sbom.html">nexus-sbom command</a></li><li><a href="../../reference/commands/npm-audit-gate.html">scripts/npm_audit_gate.py and app/npm-audit-exceptions.json: the npm audit gate</a></li><li><a href="../../reference/commands/settings-share-checks.html">Gateway, runtime and proxy check scripts (HX-16, HX-9, HX-13, HX-17, NBS-51)</a></li><li><a href="../../reference/commands/site-browse.html">site/tools/browse.mjs: open the site in a real browser</a></li><li><a href="../../reference/commands/site-check-ecosystem.html">site/tools/check-ecosystem.mjs: check the links between the NEXUS sites</a></li><li><a href="../../reference/commands/site-check-flows.html">site/tools/check-flows.mjs</a></li><li><a href="../../reference/commands/site-tools.html">Commands of the documentation site</a></li><li><a href="../../reference/commands/universal-roadmap-inventory.html">scripts/universal_roadmap_inventory.py: universal roadmap census</a></li><li><a href="../../reference/commands/vscode-extension.html">vscode-extension/ npm scripts</a></li></ul></details>
+<details class="side-group"><summary>Configuration <span class="count">7</span></summary><ul><li><a href="../../reference/configuration/bench-scores.html">bench-scores.json - benchmark files and minimum scores</a></li><li><a href="../../reference/configuration/community-publish.html">community-publish.json - the program the Publish tab uses</a></li><li><a href="../../reference/configuration/release-signing.html">Release signing configuration</a></li><li><a href="../../reference/configuration/site-live-workflow.html">.github/workflows/site-live.yml: publish the site only when it changed</a></li><li><a href="../../reference/configuration/site-tools-package.html">site/tools/package.json and package-lock.json: packages of the site builder</a></li><li><a href="../../reference/configuration/site-vercel.html">site/vercel.json: how the public site is deployed and which headers it sends</a></li><li><a href="../../reference/configuration/tauri-conf.html">app/src-tauri/tauri.conf.json and capabilities/default.json</a></li></ul></details>
+<details class="side-group"><summary>Files and formats <span class="count">13</span></summary><ul><li><a href="../../reference/files/advisory-db.html">Advisory database (supply-chain CVE gate)</a></li><li><a href="../../reference/files/app-data.html">The IDE's own data files (app data folder)</a></li><li><a href="../../reference/files/app-icons.html">App icons (app/src-tauri/icons/)</a></li><li><a href="../../reference/files/discovery-vectors.html">Shared advert vectors (core/tests/vectors/discovery-vectors.json)</a></li><li><a href="../../reference/files/ide-profile-v1.html">Distribution profile format p2p-ide-profile/v1</a></li><li><a href="../../reference/files/ide-settings-v1.html">IDE settings file p2p-ide-settings/v1</a></li><li><a href="../../reference/files/jschardet-stub.html">app/stubs/jschardet/ — stand-in for an unused LGPL library</a></li><li><a href="../../reference/files/npm-audit-exceptions.html">app/npm-audit-exceptions.json</a></li><li><a href="../../reference/files/site-documents.html">Documents of this repository on the public site</a></li><li><a href="../../reference/files/site-ecosystem.html">site/tools/ecosystem.json: the list of public NEXUS sites</a></li><li><a href="../../reference/files/site-example-files.html">Files behind the examples of the documentation site</a></li><li><a href="../../reference/files/site-visual-flows.html">Flow files of the Visuals page</a></li><li><a href="../../reference/files/third-party-notices.html">app/src-tauri/THIRD-PARTY-NOTICES.txt</a></li></ul></details>
+<details class="side-group"><summary>Plans <span class="count">7</span></summary><ul><li><a href="../../reference/roadmap/hybrid-ide-ade-plan.html">Hybrid IDE + ADE plan (HX ids)</a></li><li><a href="../../reference/roadmap/sheprd-concepts-plan.html">Sheprd concepts for NEXUS, P2P-AI-IDE and TandemForge (SHP ids)</a></li><li><a href="../../reference/roadmap/community-sharing-hub.html">Community sharing hub: IDE side (CSH rows)</a></li><li><a href="../../reference/roadmap/network-benchmark-scoring.html">Network benchmark scoring: IDE side (NBS rows)</a></li><li><a href="../../reference/roadmap/ltx-concepts-plan.html">LTX Desktop and Lightricks concepts for NEXUS, P2P-AI-IDE and TandemForge (LTX ids)</a></li><li><a href="../../reference/roadmap/focusqueue-kairos-concepts-plan.html">FocusQueue and Kairos-IDE concepts for NEXUS, P2P-AI-IDE and TandemForge (FQK ids)</a></li><li><a href="../../reference/roadmap/omasheet-concepts.html">Omasheet concepts: rows for nexus-p2p-ide (OMS plan)</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><span>Features</span></p>
+<article class="content prose">
+<h1 id="local-sandbox-on-this-computer-phase-i5c">Local sandbox on this computer (phase I5c)</h1>
+<ul>
+<li><strong>Status:</strong> Linux built 2026-11-17 after phase I5b was merged (PR #9), merged as PR #10. Windows (AppContainer and
+job object, a port of TandemForge's <code>hostrun/winsandbox.py</code>) built the same day.
+Requested by Pheonix on 2026-11-17: &quot;include local os sandbox ported from tandemforge&quot;. This is a Rust port of
+TandemForge's host runner (<code>packages/python/src/tandemforge/hostrun/confine.py</code>, isolation <code>host-os</code>, at
+TandemForge 535d695) in <strong>toolchain mode</strong>: the recommended option on the 2026-11-17 decision card. It lets cargo,
+go, npm, make and Python tests run, which TandemForge's per-file execute allow list does not. If Pheonix picks the
+strict mode instead, that adds an allow list on top and is not a rewrite.</li>
+<li><strong>Code:</strong> <code>core/src/localbox.rs</code> (snapshot, toolchain folders, namespaces, Landlock, seccomp, rlimits, run; the
+Windows <code>run</code>), <code>core/src/localbox_win.rs</code> (AppContainer profile, folder grants, job object, process start),
+<code>core/src/testparse.rs</code> (framework commands and test counts, as the gateway's), <code>app/src-tauri/src/run.rs</code>
+(<code>runners_list</code>, <code>run_on</code>), <code>app/src-tauri/src/agent.rs</code> (chat runs on the chosen runner),
+<code>app/src/components/{RunView,ChatView}.tsx</code>, <code>app/src/App.tsx</code>.</li>
+<li><strong>Tests:</strong> <code>core/src/localbox.rs</code> (<code>local_runs_are_confined</code>: real Linux kernel; <code>local_runs_are_confined_on_windows</code>:
+real Windows), <code>core/src/localbox_win.rs</code> (command-line quoting, environment block), <code>core/src/testparse.rs</code>,
+<code>core/examples/local_toolchains.rs</code> (cargo, go, npm, make, unittest inside the sandbox), <code>app/tests/ui-smoke.mjs</code>.</li>
+</ul>
+<h2 id="1-overview">1. Overview</h2>
+<p><strong>Run and test</strong> offers a second place to run: <strong>Local sandbox on this computer</strong>. A run there never leaves the
+computer. It runs on a copy of the folder, cannot reach the network, sees the home folder only where toolchains
+live (read only), and its file changes are thrown away. The result looks the same as a gateway run: verdict, test
+counts, failing tests and output. The chat's <strong>Runs</strong> use whichever runner is picked in Run and test, and the
+approval card says where the run will happen.</p>
+<p>The runner is offered only where every confinement piece works: Linux on x86_64 or aarch64 with Landlock and
+unprivileged user namespaces, and Windows 10 (1703 or later) or 11, where a confined test start must succeed first.
+Elsewhere (macOS) it is listed with the reason it is unavailable.</p>
+<h2 id="2-how-it-works">2. How it works</h2>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/c9a599da6659b609-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/c9a599da6659b609-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/c9a599da6659b609-light.svg" title="Open the diagram at full size"><img src="../../diagrams/c9a599da6659b609-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<ul>
+<li><strong>Snapshot.</strong> The open folder is copied into <code>&lt;data&gt;/run-jobs/&lt;random&gt;/</code>, which is owner-only. The agent deny list
+applies, so <code>.env</code>, keys, <code>.git</code>, <code>.ssh</code>, <code>secrets/</code> and the like are not copied. Symlinks are not copied.
+Build folders (<code>target</code>, <code>dist</code>, <code>__pycache__</code>, caches) are skipped. <code>node_modules</code>, <code>.venv</code> and <code>venv</code> are
+linked read-only instead of copied. Limits: 20 000 files and 512 MiB; a folder past them is
+not run at all, with a message. Files over 100 MiB and files with a second hard link are left out, and the
+result names the first ten of them, for the person and for the model. Hidden files and links are never copied.</li>
+<li><strong>Per-folder cache.</strong> <code>&lt;data&gt;/run-cache/&lt;folder key&gt;/</code> holds <code>target</code> (<code>CARGO_TARGET_DIR</code>), <code>go-build</code>
+(<code>GOCACHE</code>), <code>gopath</code>, <code>npm</code> and <code>xdg</code> caches, plus a <code>cargo-home</code> whose <code>registry</code> and <code>git</code> link to
+<code>~/.cargo</code> (read only). Built dependencies are reused by the next run (verified: the build output lands in the
+cache). The project's own crate or package is rebuilt each run, since every run works on a fresh copy at a new
+path. (Corrected 2026-11-17: an earlier version of this page said the second cargo run did not recompile; the
+check behind that could not see compiling with <code>--quiet</code>.)</li>
+<li><strong>Program.</strong> The program is looked up on PATH: the copy's <code>.venv/bin</code> first, then the person's PATH entries that
+lie in system or toolchain folders (absolute, outside the open folder). A program given with a path is refused.</li>
+<li><strong>Frameworks.</strong> The same command lines as the gateway, for example <code>cargo test --offline --quiet</code> and
+<code>python3 -m unittest discover -q</code> (<code>core/src/testparse.rs</code>). The offline settings are the same too, and the
+counts are parsed the same way.</li>
+<li><strong>Environment.</strong> Cleared, then only: <code>PATH</code>; <code>HOME</code> and <code>TMPDIR</code> inside the job folder; <code>LANG=C.UTF-8</code>; <code>CI=true</code>;
+the cache variables above; <code>RUSTUP_HOME</code> and <code>GOMODCACHE</code> pointing at the person's read-only copies; and the
+framework's offline settings.</li>
+<li><strong>Time limit.</strong> The run's 10 to 300 seconds of wall clock. At the limit the trampoline is killed; the job dies
+with it (<code>PR_SET_PDEATHSIG</code>), and with the job, its whole PID namespace.</li>
+</ul>
+<h3 id="windows-appcontainer-and-job-object">Windows (AppContainer and job object)</h3>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/d8951d48aba37204-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/d8951d48aba37204-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/d8951d48aba37204-light.svg" title="Open the diagram at full size"><img src="../../diagrams/d8951d48aba37204-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<ul>
+<li><strong>No network.</strong> The profile has no capabilities, so the job cannot open internet, LAN or loopback connections.</li>
+<li><strong>Files.</strong> An app container sees only what Windows gives every app container (reading the Windows and Program
+Files folders) and what is granted to its own SID. The IDE grants <strong>modify</strong> on the job folder and on the folder's
+cache, and <strong>read and execute</strong> on the toolchain group the program comes from (<code>.cargo\bin</code> with <code>.rustup</code>,
+<code>.cargo\registry</code> and <code>.cargo\git</code>; <code>go\bin</code> with <code>go\pkg\mod</code>; <code>.bun\bin</code>; <code>.deno\bin</code>) and on the program's
+own folder when it is not the Windows folder or a toolchain folder (for example a Python installed for one
+user). A Program Files folder is readable only when its installer allowed app containers (Go's does, Node.js's
+does not); the IDE tries the grant there and goes on without it when the person has no right to change it. Never the
+home folder itself or a drive root. Grants outside the IDE's data folder are written to <code>run-grants.json</code> before
+they are made and removed when the run ends, or at the next run after a crash.</li>
+<li><strong>Processes.</strong> One job object per run: kill on close, at most 1024 processes, 8 GiB for the whole job, CPU time
+8 x the time limit, every UI restriction (no clipboard, desktop switch, global atoms, display or system
+settings, exit Windows, other programs' windows). At the end, or at the time limit, the whole job is terminated.
+No window opens (a hidden console shared by the job's programs).</li>
+<li><strong>Programs.</strong> <code>.exe</code> files only, found on PATH by name (<code>.bat</code>, <code>.cmd</code> and scripts are refused). <code>npm</code> is started
+as <code>node.exe ...\node_modules\npm\bin\npm-cli.js</code>; <code>python3</code> means <code>python.exe</code> first (the python.org name); the Microsoft Store's
+app aliases (<code>WindowsApps</code>) are skipped.</li>
+<li><strong>Environment.</strong> Built from scratch: the Windows folder variables (<code>SystemRoot</code>, <code>ComSpec</code>, <code>PATHEXT</code>, the
+Program Files folders, <code>ProgramData</code>, <code>LOCALAPPDATA</code>, which Windows requires to start an app container), <code>PATH</code>,
+<code>USERPROFILE</code>, <code>HOME</code> and <code>APPDATA</code> in the job folder, and the same cache variables as on Linux.</li>
+<li><strong>Between runs.</strong> Windows points TEMP, TMP and LOCALAPPDATA of an app container at the container's own folder;
+it is emptied after every run.</li>
+</ul>
+<h3 id="what-the-job-can-reach-linux-landlock-toolchain-mode">What the job can reach (Linux: Landlock, toolchain mode)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Access</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/usr</code>, <code>/lib*</code>, <code>/bin</code>, <code>/sbin</code>, <code>/etc</code>, <code>/opt</code>, <code>/nix/store</code>, <code>/snap</code></td>
+<td>read and execute</td>
+</tr>
+<tr>
+<td>Toolchain folders under home: <code>.cargo/{bin,registry,git}</code>, <code>.rustup</code>, <code>go/{bin,pkg/mod}</code>, <code>sdk</code>, <code>.nvm</code>, <code>.volta</code>, <code>.pyenv</code>, <code>.local/{bin,lib}</code>, <code>.bun/bin</code>, <code>.deno/bin</code> (those that exist)</td>
+<td>read and execute</td>
+</tr>
+<tr>
+<td>The program's own folder (a toolchain elsewhere), never the home folder itself</td>
+<td>read and execute</td>
+</tr>
+<tr>
+<td>The project's <code>node_modules</code> / <code>.venv</code> (linked into the copy)</td>
+<td>read and execute</td>
+</tr>
+<tr>
+<td>The job folder (the copy, its <code>HOME</code> and <code>TMPDIR</code>) and the per-folder cache</td>
+<td>read, write, execute</td>
+</tr>
+<tr>
+<td><code>/dev/null</code>, <code>/dev/zero</code>, <code>/dev/full</code>, <code>/dev/random</code>, <code>/dev/urandom</code>, <code>/dev/tty</code></td>
+<td>read and write</td>
+</tr>
+<tr>
+<td>The job's own <code>/dev/shm</code> (tmpfs, 64 MiB) and its own <code>/proc</code></td>
+<td>write (no execute) / read</td>
+</tr>
+<tr>
+<td>Everything else, including the rest of the home folder, <code>/tmp</code>, other users' files</td>
+<td>nothing</td>
+</tr>
+<tr>
+<td>TCP bind and connect (Landlock ABI 4+)</td>
+<td>refused</td>
+</tr>
+<tr>
+<td>Signals and abstract Unix sockets outside the job (ABI 6+)</td>
+<td>refused</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-how-it-is-secure">3. How it is secure</h2>
+<p>Threat model (STRIDE, brief). Assets: the person's files, secrets, other programs and the network. Attackers: the
+project's own code (a cloned repository's tests or build scripts), a prompt-injected model asking for a run, hostile
+output. Every run is untrusted code.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Control</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reading secrets (SSH and cloud keys, browser profiles, <code>.env</code>)</td>
+<td>Landlock allow-list: home hidden except toolchain folders, chosen to exclude <code>.cargo/credentials.toml</code> and <code>.local/share/keyrings</code>; deny list on the copy</td>
+<td>CWE-200, CWE-522, CWE-22; NIST AC-3, AC-6</td>
+</tr>
+<tr>
+<td>Changing the person's files</td>
+<td>writes only to the job folder and the IDE's cache; the real folder is untouched (verified)</td>
+<td>CWE-284, CWE-732</td>
+</tr>
+<tr>
+<td>Network exfiltration or attacks</td>
+<td>empty network namespace (loopback down), Landlock TCP deny, seccomp <code>socket</code> only for IPv4/IPv6 (verified: connect fails)</td>
+<td>NIST SC-7; CWE-918</td>
+</tr>
+<tr>
+<td>Talking to local services (Docker, D-Bus sockets)</td>
+<td>seccomp refuses <code>socket(AF_UNIX)</code>; Landlock scopes abstract sockets; new IPC namespace</td>
+<td>CWE-668</td>
+</tr>
+<tr>
+<td>Escaping the sandbox or gaining privileges</td>
+<td><code>no_new_privs</code>; user namespace with the person's own uid (no capabilities outside); seccomp refuses ptrace, mount, unshare/setns, new namespaces in clone, clone3, kernel modules, kexec, bpf, perf, userfaultfd, io_uring, keyring, TIOCSTI, x32 calls, other architectures (killed)</td>
+<td>CWE-269, CWE-250, CWE-693</td>
+</tr>
+<tr>
+<td>Leftover processes, fork bombs, resource exhaustion</td>
+<td>job is PID 1 of its PID namespace, so everything ends with it (verified: a background <code>sleep</code> is gone); <code>PR_SET_PDEATHSIG</code>; rlimits (8 GiB data, 1 GiB file size, 4096 files, 1024 processes, CPU time = 8 x the time limit, no core dumps); wall-clock kill</td>
+<td>CWE-400, CWE-404, CWE-770</td>
+</tr>
+<tr>
+<td>Shared memory of other programs</td>
+<td>a private tmpfs on <code>/dev/shm</code> in the job's mount namespace</td>
+<td>CWE-668, NIST SC-4</td>
+</tr>
+<tr>
+<td>Planted programs and environment tricks</td>
+<td>program from PATH entries outside the folder; cleared environment; no shell between the IDE and the program</td>
+<td>CWE-426, CWE-427, CWE-526, CWE-78</td>
+</tr>
+<tr>
+<td>Copy tricks (symlinks, huge folders)</td>
+<td>links not followed when copying; counts and sizes capped; job folder created fresh and owner-only</td>
+<td>CWE-59, CWE-377, CWE-400</td>
+</tr>
+<tr>
+<td>Half-working sandbox</td>
+<td>fail closed: any setup step that fails ends the job with 126 before the program starts, and the runner is offered only when Landlock and user namespaces work</td>
+<td>NIST SI-6</td>
+</tr>
+<tr>
+<td>Windows: reading files, network, other programs</td>
+<td>AppContainer with no capabilities (no network, loopback included); grants only to its own SID, recorded and removed after the run; job object kill on close, process, memory, CPU and UI limits; <code>.exe</code> only, inherited handles limited to the three pipes; container folder emptied after each run</td>
+<td>NIST AC-6, SC-7, SC-4; CWE-78, CWE-88, CWE-403, CWE-404, CWE-459, CWE-732</td>
+</tr>
+<tr>
+<td>Hostile output</td>
+<td>cleaned (control characters), capped (64 KiB per stream), parsed without regular expressions, rendered as text</td>
+<td>CWE-150, CWE-1333, CWE-79</td>
+</tr>
+</tbody>
+</table></div>
+<p>Writing code to these standards does not make the IDE &quot;STIG-compliant&quot;; formal compliance needs an assessment.</p>
+<h2 id="4-how-to-use-it">4. How to use it</h2>
+<ol>
+<li>Open a folder. On Linux, check that unprivileged user namespaces are on. Most desktop distributions have them
+on; on Ubuntu 24.04+ AppArmor may restrict them, see Troubleshooting. On Windows nothing needs to be set up
+(no admin rights); Developer Mode lets Cargo use the crates already on the computer (see section 6).</li>
+<li>Press the flask icon (<strong>Run and test</strong>), choose <strong>Local sandbox on this computer</strong>, pick <strong>Tests</strong> and a
+framework, and press <strong>Run ... tests</strong>.</li>
+<li>For the chat, keep that runner selected and turn <strong>Runs</strong> on; the card says &quot;in the local sandbox on this
+computer&quot;.</li>
+</ol>
+<h2 id="5-dependencies">5. Dependencies</h2>
+<p><code>libc</code> 0.2.191 (system calls), now a direct dependency of the core on Unix. It was already in both lockfiles
+through other crates, so no new code is downloaded. Checked with cargo audit on 2026-11-17: 0 vulnerabilities (run linked in section 8).
+The kernel needs Landlock (ABI 1+; ABI 4+ for the TCP rule, 6+ for the scopes) and user namespaces.</p>
+<p>Windows: <code>windows-sys</code> 0.61.2 (Microsoft's raw Win32 bindings, only the features the sandbox calls), now a direct
+dependency of the core on Windows. It was already in both lockfiles through other crates, so no new code is
+downloaded. <code>icacls.exe</code> from the Windows system folder (never looked up on PATH).</p>
+<h2 id="6-limitations-and-known-risks">6. Limitations and known risks</h2>
+<ul>
+<li><strong>Toolchain mode (accepted risk, pending Pheonix's choice):</strong> the job may execute any program in the system and
+toolchain folders, including shells. The boundary is the file, network and system-call confinement, not a list
+of programs.</li>
+<li>System folders such as <code>/etc</code> are readable (as for any program). Secrets kept there by an administrator are not
+hidden.</li>
+<li>No loopback network: tests that start a local server or database fail.</li>
+<li><code>socket(AF_UNIX)</code> is refused. <code>socketpair</code> and pipes work, so build tools and test runners that use them are fine.</li>
+<li>Cargo works offline from crates already unpacked in <code>~/.cargo/registry</code>; a crate that was only downloaded but
+never unpacked cannot be unpacked inside the sandbox. Build once outside the IDE first.</li>
+<li>Python packages in a user site under <code>~/.local/lib</code> are readable; virtual environments under the project
+(<code>.venv</code>) are used first.</li>
+<li>macOS (Seatbelt): the profile and runner are built as an opt-in in <a href="codex-local-sandbox.html">codex-local-sandbox.md</a> (2026-12-12), but have not run on a Mac yet.</li>
+<li><strong>Windows, toolchain mode:</strong> the job may start other programs, including <code>cmd.exe</code> (npm scripts need it), and can
+write and run files in its job folder and cache (cargo and go run the test programs they build). TandemForge's
+strict child-process policy would stop cargo and npm.</li>
+<li><strong>Windows grants change folder permissions for a moment:</strong> during a run, the toolchain folders the program comes
+from (for example <code>.rustup</code>) carry an extra read-and-execute entry for the sandbox's own SID; it is removed when
+the run ends. A large toolchain folder makes the first seconds of a run slower.</li>
+<li><strong>Windows, dependency folders are copied</strong>, not linked (links need extra rights), so a large <code>node_modules</code> can
+hit the copy limits.</li>
+<li><strong>Windows, Cargo with dependencies</strong> needs the person's crates linked into the cache, which needs Developer Mode
+(symbolic links). Without it, offline Cargo builds work only for projects without dependencies.</li>
+<li>Windows can read its own and the Program Files folders from any app container; secrets kept there are not hidden.</li>
+<li>The person's own uid runs the job (in its own user namespace). A kernel bug in namespaces, Landlock or seccomp is
+out of scope; keep the kernel updated.</li>
+</ul>
+<h2 id="7-troubleshooting">7. Troubleshooting</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Cause and fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;user namespaces are turned off on this computer&quot;</td>
+<td>enable unprivileged user namespaces (<code>sysctl kernel.unprivileged_userns_clone=1</code> on Debian-based kernels, or on Ubuntu 24.04+ allow them for the IDE through an AppArmor profile); use the gateway sandbox meanwhile</td>
+</tr>
+<tr>
+<td>&quot;this Linux kernel has no Landlock&quot;</td>
+<td>a kernel 5.13+ with Landlock enabled (<code>lsm=...,landlock</code>) is needed</td>
+</tr>
+<tr>
+<td>&quot;the local sandbox is not built for this system yet&quot;</td>
+<td>macOS: use the gateway sandbox</td>
+</tr>
+<tr>
+<td>&quot;the Windows sandbox (AppContainer) could not be started here&quot;</td>
+<td>Windows older than 10 version 1703, or app containers are blocked by policy; use the gateway sandbox</td>
+</tr>
+<tr>
+<td>&quot;only .exe programs can be started on Windows&quot;</td>
+<td><code>.bat</code>, <code>.cmd</code> and scripts are refused; run the interpreter instead, for example <code>node script.js</code></td>
+</tr>
+<tr>
+<td>&quot;a folder could not be shared with the sandbox&quot;</td>
+<td><code>icacls</code> could not add the grant (for example a folder on a drive without permissions, such as FAT32 or exFAT); move the toolchain or the IDE's data to an NTFS drive</td>
+</tr>
+<tr>
+<td>Windows: npm or node fails with <code>MODULE_NOT_FOUND</code> (or another program cannot read its own files)</td>
+<td>the program lives in a Program Files folder whose installer did not allow app containers (Node.js does this), and without admin rights the IDE cannot add the grant. An administrator can allow every app container to read that folder once: <code>icacls &quot;C:\Program Files\nodejs&quot; /grant &quot;*S-1-15-2-1:(OI)(CI)(RX)&quot;</code> (S-1-15-2-1 is ALL APPLICATION PACKAGES, read and execute only); or install Node.js for one user (nvm, Volta, or the zip in a folder of your own), which the IDE can share itself</td>
+</tr>
+<tr>
+<td>&quot;the program's folder cannot be shared with the sandbox&quot;</td>
+<td>the program lies directly in the home folder or a drive root; install it in its own folder</td>
+</tr>
+<tr>
+<td>&quot;the program was not found on this computer&quot;</td>
+<td>install it, or put its folder on PATH (a toolchain folder or a system folder)</td>
+</tr>
+<tr>
+<td>&quot;give the program by name ...&quot;</td>
+<td>type <code>python3</code>, not <code>/usr/bin/python3</code></td>
+</tr>
+<tr>
+<td>&quot;the folder is too large for a local run&quot;</td>
+<td>over 20 000 files or 512 MiB after skipping build folders</td>
+</tr>
+<tr>
+<td>Result &quot;the sandbox could not be set up&quot; (exit 126)</td>
+<td>a confinement step failed; nothing ran</td>
+</tr>
+<tr>
+<td>Cargo: &quot;failed to unpack&quot; or &quot;no matching package&quot; offline</td>
+<td>build once outside the IDE so the crates are unpacked in <code>~/.cargo/registry</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-test-evidence">8. Test evidence</h2>
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_131847Z_core_e980a8c/RUN.md" rel="noopener noreferrer" class="src-link">Core: fmt, clippy, 68 unit + 5 + 2 tests incl. <code>local_runs_are_confined</code> on the real kernel (no network, home hidden, real folder untouched, background process gone)</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_131900Z_local-toolchains_e980a8c/RUN.md" rel="noopener noreferrer" class="src-link">Real toolchains inside the sandbox: cargo twice, go, npm, make, unittest: 6 passed, 0 failed, 0 skipped</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_131926Z_shell_e980a8c/RUN.md" rel="noopener noreferrer" class="src-link">Tauri shell: fmt and clippy with <code>runners_list</code> and <code>run_on</code></a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_131928Z_ui-smoke_e980a8c/RUN.md" rel="noopener noreferrer" class="src-link">Webview: UI smoke 77/77 with the runner picker and the local sandbox card text</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_131937Z_security-scan_e980a8c/RUN.md" rel="noopener noreferrer" class="src-link">Dependency audit: cargo audit (core 88, shell 539 crates) and npm audit, 0 vulnerabilities</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_132300Z_windows_a8b439e/RUN.md" rel="noopener noreferrer" class="src-link">Windows PC: the Linux code is left out and everything else builds; core 62 + 5 + 2 tests, webview, audit, shell clippy, release binary</a></li>
+</ul>
+<p>Windows (AppContainer port):</p>
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_133400Z_windows-sandbox_5b8a053/RUN.md" rel="noopener noreferrer" class="src-link">First PC run at 5b8a053 (fail): every confinement check passed, the time-limit check could not use ping (no loopback), npm, unittest and the cache check failed</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_134223Z_windows-sandbox_8819a48/RUN.md" rel="noopener noreferrer" class="src-link">Second PC run at 8819a48 (fail, excerpt only): confinement test passed in full; npm and the old cache check failed</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_134640Z_windows-sandbox_dbbc5cd/RUN.md" rel="noopener noreferrer" class="src-link">PC run at dbbc5cd (partial): core 65 + 5 + 2 incl. <code>local_runs_are_confined_on_windows</code>; cargo, cargo cache, go and unittest pass inside the sandbox; make not installed; npm fails because <code>C:\Program Files\nodejs</code> does not allow app containers (section 7)</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_134712Z_windows-cross_dbbc5cd/RUN.md" rel="noopener noreferrer" class="src-link">Cross clippy for x86_64-pc-windows-msvc from Linux</a></li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_134651Z_core_dbbc5cd/RUN.md" rel="noopener noreferrer" class="src-link">Linux core after the change</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_134706Z_local-toolchains_dbbc5cd/RUN.md" rel="noopener noreferrer" class="src-link">Linux toolchains 6/6 with the corrected cache check</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_134713Z_shell_dbbc5cd/RUN.md" rel="noopener noreferrer" class="src-link">shell clippy</a>, <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_134717Z_security-scan_dbbc5cd/RUN.md" rel="noopener noreferrer" class="src-link">audit: 0 vulnerabilities</a></li>
+</ul>
+
+</article>
+<p class="page-source">This is the document <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/docs/features/local-sandbox.md"><code>docs/features/local-sandbox.md</code></a> of the repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/features/licence-awareness.html"><span>Previous</span>Licence awareness: refusals and model-licence receipts (I8b, HX-9)</a><a class="pager-next" href="../../reference/features/long-runs.html"><span>Next</span>Tool lane before a mission and the long-run view (roadmap I8c, I8d)</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-overview">1. Overview</a></li><li class="toc-l2"><a href="#2-how-it-works">2. How it works</a></li><li class="toc-l3"><a href="#windows-appcontainer-and-job-object">Windows (AppContainer and job object)</a></li><li class="toc-l3"><a href="#what-the-job-can-reach-linux-landlock-toolchain-mode">What the job can reach (Linux: Landlock, toolchain mode)</a></li><li class="toc-l2"><a href="#3-how-it-is-secure">3. How it is secure</a></li><li class="toc-l2"><a href="#4-how-to-use-it">4. How to use it</a></li><li class="toc-l2"><a href="#5-dependencies">5. Dependencies</a></li><li class="toc-l2"><a href="#6-limitations-and-known-risks">6. Limitations and known risks</a></li><li class="toc-l2"><a href="#7-troubleshooting">7. Troubleshooting</a></li><li class="toc-l2"><a href="#8-test-evidence">8. Test evidence</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../reference/index.html">Repository documents</a><a href="../../reference/changelog.html">Changelog</a><a href="../../reference/security-log.html">Security log</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

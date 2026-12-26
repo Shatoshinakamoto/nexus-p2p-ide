@@ -1,0 +1,36 @@
+name: One-time universal roadmap regeneration
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/regenerate-roadmap-once.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Regenerate universal roadmap inventory
+        run: python3 -I scripts/universal_roadmap_inventory.py
+      - name: Commit generated totals and checklist
+        run: |
+          git add docs/roadmap/UNIVERSAL-ROADMAP-TOTALS.txt docs/roadmap/UNIVERSAL-ROADMAP-CHECKLIST.txt
+          if git diff --cached --quiet; then
+            echo "Universal roadmap inventory already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "docs(roadmap): regenerate universal inventory"
+          git push origin HEAD:main

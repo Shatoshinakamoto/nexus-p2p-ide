@@ -1,0 +1,61 @@
+TAP version 13
+# Subtest: the workflow grants write access in one job only and uses no action
+ok 1 - the workflow grants write access in one job only and uses no action
+  ---
+  duration_ms: 1.905807
+  type: 'test'
+  ...
+# Subtest: a missing branch is created at the pushed commit
+ok 2 - a missing branch is created at the pushed commit
+  ---
+  duration_ms: 15.086334
+  type: 'test'
+  ...
+# Subtest: a branch that is behind the pushed commit moves forward without force
+ok 3 - a branch that is behind the pushed commit moves forward without force
+  ---
+  duration_ms: 13.837382
+  type: 'test'
+  ...
+# Subtest: nothing is written when the branch already holds the commit
+ok 4 - nothing is written when the branch already holds the commit
+  ---
+  duration_ms: 26.916333
+  type: 'test'
+  ...
+# Subtest: a diverged branch is refused and nothing is written
+ok 5 - a diverged branch is refused and nothing is written
+  ---
+  duration_ms: 31.839169
+  type: 'test'
+  ...
+# Subtest: a failure other than "not found" never creates the branch
+ok 6 - a failure other than "not found" never creates the branch
+  ---
+  duration_ms: 10.817347
+  type: 'test'
+  ...
+# Subtest: an unexpected answer for the branch is refused
+ok 7 - an unexpected answer for the branch is refused
+  ---
+  duration_ms: 8.547582
+  type: 'test'
+  ...
+# Subtest: a commit id or repository name of the wrong shape is refused before any call
+ok 8 - a commit id or repository name of the wrong shape is refused before any call
+  ---
+  duration_ms: 19.465064
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 188.687757
+checked 8 pages, 225 internal links/assets: no problems
+check-ecosystem: site "ide", 8 pages, 95 links to other NEXUS sites (15 different pages), 0 problems
+mend: 0 tracked file(s) with conflict markers

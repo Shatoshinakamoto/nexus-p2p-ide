@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build the editor and open a folder · NEXUS P2P IDE</title>
+<meta name="description" content="Get the source, build the app on Linux or Windows, and edit your first file.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Build the editor and open a folder">
+<meta property="og:description" content="Get the source, build the app on Linux or Windows, and edit your first file.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/ide-extra.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="tutorials">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html" aria-current="true">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../tutorials/index.html">Overview</a>
+<details class="side-group" open><summary>First steps <span class="count">4</span></summary><ul><li><a href="../tutorials/build-and-open.html" aria-current="page">Build the editor and open a folder</a></li><li><a href="../tutorials/connect-a-local-engine.html">Connect a model on your own computer</a></li><li><a href="../tutorials/first-reviewed-change.html">Your first reviewed change</a></li><li><a href="../tutorials/run-tests-in-a-sandbox.html">Run tests in a sandbox</a></li></ul></details>
+<details class="side-group" open><summary>Next steps <span class="count">3</span></summary><ul><li><a href="../tutorials/two-agents-two-worktrees.html">Two agents in two worktrees</a></li><li><a href="../tutorials/install-an-extension.html">Install and remove an extension</a></li><li><a href="../tutorials/vscode-companion.html">Use the extension in VS Code</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../tutorials/index.html">Tutorials</a><span class="sep">/</span><span>First steps</span></p>
+<article class="content prose">
+<h1 id="build-the-editor-and-open-a-folder">Build the editor and open a folder</h1>
+<div class="page-meta"><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-monaco-tabs-dirty-state">See it step by step: A save first checks that the file did not change on disk</a><a class="pill" href="../reference/readme.html">Full document: P2P-AI IDE</a><a class="pill" href="../reference/commands/app-scripts.html">Full document: App scripts</a><a class="pill" href="../reference/features/installers.html">Full document: Installers and signed releases</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">Furniture that comes in parts</p><div class="callout-body">
+<p>Some furniture comes ready made, some comes as boards and screws with a plan. The editor comes as boards today: there is
+no finished program to download. You get the source code, that is the text the program is made from, and your computer
+builds the program from it.</p>
+<p>That takes a few commands and some waiting. You do it once. Afterwards you start the editor like any other program.</p>
+</div></aside>
+<p>At the end of this tutorial the editor runs on your computer, and you have changed and saved a file with it. You need no
+AI model and no account for this.</p>
+<h2 id="what-you-need">What you need</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Linux</th>
+<th>Windows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Git, to fetch the source</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Rust, from <a href="https://rustup.rs" rel="noopener noreferrer" class="ext">rustup.rs</a></td>
+<td>yes, the current stable version</td>
+<td>the same</td>
+</tr>
+<tr>
+<td>Node.js 22</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Parts of the system</td>
+<td><code>libwebkit2gtk-4.1-dev</code> and <code>librsvg2-dev</code>, and a C compiler</td>
+<td>The Microsoft C++ build tools and WebView2, see the <a href="https://v2.tauri.app/start/prerequisites/" rel="noopener noreferrer" class="ext">list of Tauri</a></td>
+</tr>
+<tr>
+<td>Free disk space</td>
+<td>about 3 GB</td>
+<td>about the same</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tauri is the framework that joins the window and the Rust part of the app. It uses the web view of your system, so the
+app does not bring a browser of its own.</p>
+<p>The Linux steps below were done on Ubuntu 24.04 in December 2026, with Node 22 and Rust 1.97. The build itself was also
+done on a Windows PC in November 2026, but the Windows lines on this page were not tried again. There are no builds for
+macOS.</p>
+<h2 id="the-steps">The steps</h2>
+<section class="step" id="step-1" data-step="1"><h3 class="step-title"><span class="step-num">1</span>Install the parts of the system<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>On Ubuntu:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">sudo</span> apt-get update
+<span class="hljs-built_in">sudo</span> apt-get install -y build-essential libwebkit2gtk-4.1-dev librsvg2-dev</code></pre></div>
+<p>Then look whether the other tools are there:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">git --version
+cargo --version
+node --version</code></pre></div>
+<p>Each command prints a version. The one for Node should start with <code>v22</code>. On Windows, install the tools from the table and
+run the same three commands in PowerShell.</p>
+</div></section>
+<section class="step" id="step-2" data-step="2"><h3 class="step-title"><span class="step-num">2</span>Get the source<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">git <span class="hljs-built_in">clone</span> https://github.com/Shatoshinakamoto/nexus-p2p-ide.git
+<span class="hljs-built_in">cd</span> nexus-p2p-ide/app</code></pre></div>
+<p>You are now in the folder <code>app</code>. All commands that follow are run from here.</p>
+</div></section>
+<section class="step" id="step-3" data-step="3"><h3 class="step-title"><span class="step-num">3</span>Fetch the parts of the window<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">npm ci --ignore-scripts</code></pre></div>
+<p>This fetches the exact versions that are written down in the source. With <code>--ignore-scripts</code> none of these packages may
+run a program of its own during the installation. After some seconds you see:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">added 121 packages, and audited 129 packages in 10s</code></pre></div>
+<p>The numbers can change with later versions.</p>
+</div></section>
+<section class="step" id="step-4" data-step="4"><h3 class="step-title"><span class="step-num">4</span>Build the program<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">npm run release</code></pre></div>
+<p>First the window is built, then the Rust part. This is the long step: it took nine minutes on a computer with four
+processor cores. The last lines looked like this:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">    Finished `release` profile [optimized] target(s) in 9m 05s
+       Built application at: /home/you/nexus-p2p-ide/app/src-tauri/target/release/p2p-ide</code></pre></div>
+<p>The command makes a program and no installer.</p>
+</div></section>
+<section class="step" id="step-5" data-step="5"><h3 class="step-title"><span class="step-num">5</span>Start it<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>On Linux:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">./src-tauri/target/release/p2p-ide</code></pre></div>
+<p>On Windows the file is <code>src-tauri\target\release\p2p-ide.exe</code>. You can start it with a double click.</p>
+<p>A dark window opens. At the left is a column of symbols. Each one is a view. The first, <b class="ui-label">Explorer</b>, is open and says
+&quot;No folder is open.&quot;</p>
+</div></section>
+<section class="step" id="step-6" data-step="6"><h3 class="step-title"><span class="step-num">6</span>Open a folder<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Make a small folder with one text file in it, for example <code>hello</code> with a file <code>hello.py</code>:</p>
+<div class="code" data-lang="python" data-title="python"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-keyword">def</span> <span class="hljs-title function_">greet</span>(<span class="hljs-params">name</span>):
+    <span class="hljs-keyword">return</span> <span class="hljs-string">&quot;Hello, &quot;</span> + name + <span class="hljs-string">&quot;!&quot;</span>
+
+
+<span class="hljs-built_in">print</span>(greet(<span class="hljs-string">&quot;world&quot;</span>))</code></pre></div>
+<p>In the editor, press <b class="ui-label">Open folder</b> at the top right. Your system shows its own window for choosing a folder. Choose
+<code>hello</code>.</p>
+<p>The name of the folder appears at the top, its files at the left, and the bar at the bottom says &quot;Opened hello&quot;.</p>
+</div></section>
+<section class="step" id="step-7" data-step="7"><h3 class="step-title"><span class="step-num">7</span>Change a file and save it<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Click <code>hello.py</code>. It opens in a tab. Go to the end, start a new line and type:</p>
+<div class="code" data-lang="python" data-title="python"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">print</span>(greet(<span class="hljs-string">&quot;reader&quot;</span>))</code></pre></div>
+<p>A dot on the tab shows that there is text you have not saved. Now press Ctrl+S. The dot goes away, and the bar at the
+bottom says &quot;Saved hello.py&quot;.</p>
+</div></section>
+<section class="step" id="step-8" data-step="8"><h3 class="step-title"><span class="step-num">8</span>See what a save checks<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
+<p>Leave the tab open. Add a line to the same file with another program. On Linux you can do that in a terminal, in the
+folder <code>hello</code>:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;# from outside&quot;</span> &gt;&gt; hello.py</code></pre></div>
+<p>On Windows, open the file in Notepad, add the line and save it there. The PowerShell that comes with Windows can append
+text in another encoding, and then the file looks broken.</p>
+<p>Type something in the tab and press Ctrl+S again. Nothing is written this time. A bar appears above the text:</p>
+<blockquote>
+<p>hello.py changed on disk since you opened it. Your save was not written.</p>
+</blockquote>
+<p>Press <b class="ui-label">Reload from disk (drop my edits)</b> to get the version from the disk. What you typed since the last save is gone
+then. If the last line of the file had no line break, the new text stands right behind it. Before each save the editor
+compares the file with the one it opened, so you hear of another program's work before you write over it.</p>
+</div></section>
+<aside class="callout honest"><p class="callout-title">What you should know</p><div class="callout-body">
+<ul>
+<li>There is no published version and no installer to download. Scripts that make installers exist, but the repository has
+no record of a finished Windows installer.</li>
+<li>On a Windows PC the build worked, and opening, editing, saving, the outside change and search were clicked through.
+Newer parts of the app were tried mostly on Linux.</li>
+<li>The editor does not update itself. For a newer version you fetch the source again with <code>git pull</code> and repeat the steps
+from <code>npm ci</code>.</li>
+</ul>
+</div></aside>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li><a href="../docs/editing.html">Open a folder, edit, search and save</a>: the guide to this part of the app.</li>
+<li><a href="connect-a-local-engine.html">Connect an engine on your own computer</a>, so that an assistant can help you.</li>
+<li><a href="first-reviewed-change.html">Your first reviewed change</a></li>
+<li><a href="../visuals/index.html#flow-monaco-tabs-dirty-state">A save in four steps, as a picture</a></li>
+</ul>
+
+</article>
+<p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/tutorials/build-and-open.page"><code>site/content/tutorials/build-and-open.page</code></a>.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../tutorials/index.html"><span>Previous</span>Tutorials</a><a class="pager-next" href="../tutorials/connect-a-local-engine.html"><span>Next</span>Connect a model on your own computer</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-you-need">What you need</a></li><li class="toc-l2"><a href="#the-steps">The steps</a></li><li class="toc-l3"><a href="#step-1">1. Install the parts of the system</a></li><li class="toc-l3"><a href="#step-2">2. Get the source</a></li><li class="toc-l3"><a href="#step-3">3. Fetch the parts of the window</a></li><li class="toc-l3"><a href="#step-4">4. Build the program</a></li><li class="toc-l3"><a href="#step-5">5. Start it</a></li><li class="toc-l3"><a href="#step-6">6. Open a folder</a></li><li class="toc-l3"><a href="#step-7">7. Change a file and save it</a></li><li class="toc-l3"><a href="#step-8">8. See what a save checks</a></li><li class="toc-l2"><a href="#next-steps">Next steps</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

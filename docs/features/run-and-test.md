@@ -31,7 +31,7 @@ and shows the result:
   The list comes from `runners_list`, which says for each runner whether it can be used and, if not, why.
 
 In **Agent chat**, the **Runs** switch (off by default, next to **Tools**) lets the assistant ask to run tests or a
-command. Each request shows a yellow card with exactly what would run. Nothing runs until the person presses
+command. Each request shows a yellow card that asks first. Nothing runs until the person presses
 **Allow run**; **Decline**, **Stop**, or no answer within 5 minutes means it does not run. The chat shows the
 request, then the result (`ran run_tests pytest: exit code 0, tests 4 passed, 0 failed`), and the assistant gets the
 exit code, test counts and the end of the output.

@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b403429d2bf03bfbbadd4793d41d5d120a91df09075109fa01bc1df71a75f0a5",
+   "size": 2070
+  },
+  "command.txt": {
+   "sha256": "96fbb927aad52938c5e815b826e19f8786f1056d512b4b6e255357b7c313e828",
+   "size": 812
+  },
+  "environment.md": {
+   "sha256": "5998f23c8cd3d9b07bfb74f000baade6da91ce4bd3720bec5a402d3202579cd1",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "1c53e06f0951b41b568398ca75119ec1d614b6187fb1a3aa8891d57019adb851",
+   "size": 90585
+  },
+  "results/summary.txt": {
+   "sha256": "28f98f6e8d450aa4d7ab4417398827a5e70200e8d06d77707e564f689ed06bd9",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "6ddcdcf812a45cc1a2e2b61cc0db0cd507b8e284d3a013da3122599bb34c2e6f",
+  "run_id": "2026-12-22_121201Z_tools-mender_3f9d90a"
+ },
+ "run": {
+  "area": "ide-app",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "8f42aefd781868df35c34fc1dd1627a0499981e3",
+  "count_unit": "packages",
+  "date_utc": "2026-12-22T13:30:44Z",
+  "dirty": true,
+  "duration_s": 99.0,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_133044Z_ide-app_8f42aef",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 23,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 26
+   }
+  },
+  "requested_by": "Sheprd concepts thread (cloud)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Third PC pass fixes: window scrolling, dark scroll bars, unsent text and forks, repo_memory test",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

@@ -1,0 +1,126 @@
+---
+title: Test results while they run
+description: The list that shows each test as it runs, the test programs it understands, and what decides pass or fail.
+group: Running code
+order: 40
+status: tested
+status_note: Tried on Linux in the local sandbox with real pytest, unittest, go, cargo, make and Node.js test projects; the list was not run on Windows, on macOS or with a container, and jest, vitest and mocha were only read from sample text.
+ref: docs/features/test-rail.md, docs/features/run-and-test.md
+flow: pytest-jest-parser, cargo-test-parser
+tutorial: run-tests-in-a-sandbox
+---
+# Test results while they run
+
+A test is a small program that checks one thing: "three tickets at 5 cost 15". A project can have thousands of them.
+While they run, a list at the right side of the window shows which ones passed and which ones failed.
+
+:::plain The score board at a sports day
+Every runner who reaches the finish appears on the board. You need not wait for the last race to see that something went
+wrong. But the board only shows what is called out at the finish line. Whether the day counts as a success is decided
+by the jury at the end. Here the jury is one number that the test program ends with.
+:::
+
+## Where you find it
+
+Open [[Run and test]], choose [[Tests]], a [[Test framework]] and press the blue button. The list opens beside the
+editor. It shows the counts. Below them stand the failed tests, in red with a cross, and then all others, the newest
+first. The cross at the top closes the list; the run goes on.
+
+If you run a [[Command]] instead, the list opens only when the first test is recognised. Runs that the assistant asked
+for have no such list. There the chat shows the exit code and the counts.
+
+## Which test programs are understood
+
+The app starts a fixed command and reads the lines it prints. In the local sandbox and in a container these are the
+commands for a run you start yourself:
+
+| You choose | What is started | Lines it knows |
+|---|---|---|
+| `pytest` | `python3 -m pytest -v -p no:cacheprovider` | `tests/test_a.py::test_total PASSED` |
+| `unittest` | `python3 -m unittest discover -v` | `test_total (test_a.TestTotal.test_total) ... ok` |
+| `cargo` | `cargo test --offline` | `test total ... ok` |
+| `go` | `go test -v ./...` | `--- PASS: TestTotal (0.00s)` |
+| `npm` | `npm test --silent` | all of these, `ok 1 - total` and marks such as `✓ total` |
+| `make` | `make test` | all of these, `ok 1 - total` and marks such as `✓ total` |
+
+For `npm` and `make` your project decides which test program runs. The app tries every form it knows. Lines like
+`ok 1 - total` are a common format called TAP. The test runner of Node.js prints it. The marks are those of jest, vitest
+and mocha. Jest prints single tests only for one test file or with its option `--verbose`.
+
+The test program has to be on your computer, or in the image if you use a container. The app does not install it.
+
+## What decides pass or fail
+
+Only the **exit code**, the number a program gives back at its end. Zero means [[Passed (exit code 0)]]. Every other
+number means failed, and so does a run that was stopped at its time limit. The list never changes that, because the program under test prints those lines itself and could
+print anything. If the two do not agree, the list says so, for example:
+
+- [[No test results were recognised in the output. The exit code decides.]]
+- [[The output names failed tests, but the command ended with exit code 0. The exit code decides.]]
+
+## An example
+
+This is a Rust project with a good test, a bad one and one that is skipped. It ran in the local sandbox. The output,
+shortened:
+
+```text title="Output"
+running 3 tests
+test later ... ignored
+test good ... ok
+test bad ... FAILED
+
+test result: FAILED. 1 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+```
+
+The list has `bad` under the failed tests, and `good` and `later` below. The view on the left says
+`Failed (exit code 101)` and `Tests: 1 passed, 1 failed, 1 skipped`.
+
+## Two counts that can differ
+
+The list counts the lines it saw. The view on the left counts from the **summary** the test program prints at its end.
+
+- For `go` the view counts packages, and the list counts single tests.
+- For `make`, or if there is no summary, the view shows no counts. The list may still have some.
+- For jest the view shows the counts but no names of failed tests.
+- A `unittest` test with a description can stand in the list twice: once with the description, and once with its name
+  when it failed.
+
+## Limits
+
+```gen consts names=MAX_LINE,MAX_TESTS,MAX_BYTES file=core/src/test_rail.rs
+```
+
+- The list shows at most 200 failed and 200 other tests, and says how many more there are.
+- The view on the left keeps up to 50 names of failed tests.
+- If there are more tests or more output than that, the list says that its counts are not complete. A line that is too
+  long is left out without a note.
+
+:::secure How it is kept safe
+- The output comes from code that may be wrong or hostile. It is read line by line and never started or followed.
+- Control characters are removed, names are cut to 200 characters, and everything is shown as plain text.
+- The result comes from the exit code alone, never from a line a program printed.
+:::
+
+:::honest What it does not do
+- A click on a test does nothing. It does not open the file or the line.
+- There is no button to run one single test or only the failed ones. With [[Command]] you can name one test yourself, as
+  the test program allows it.
+- A run on the gateway sends its output when it is over, so the tests appear at the end. The gateway also uses the short
+  form of the commands. For `pytest`, `unittest` and `go` the list then names only the tests that failed, and for `cargo`
+  none. The counts in the view on the left are still there.
+- Compiler errors are not turned into a list. You read them in the output.
+- The list is gone when you start the next run, open another folder or close the app. Old results are not kept.
+- `pytest` is missing in the Python image for containers and must be in the project's `.venv`, see [runs in a container](containers.html).
+:::
+
+:::code Where it lives
+- [`core/src/test_rail.rs`](repo:core/src/test_rail.rs): reads the lines while the program runs.
+- [`core/src/testparse.rs`](repo:core/src/testparse.rs): the commands (`framework_command`, `rail_command`) and the counts.
+- [`app/src/lib/testRail.ts`](repo:app/src/lib/testRail.ts): the result in words (`verdictOf`) and the notes (`railNote`).
+- [`app/src/components/TestRail.tsx`](repo:app/src/components/TestRail.tsx): the list.
+:::
+
+## Next
+
+- [Run tests in a sandbox](../tutorials/run-tests-in-a-sandbox.html): see the list with a project of your own.
+- [Run commands and tests](running-code.html): the places and the limits.

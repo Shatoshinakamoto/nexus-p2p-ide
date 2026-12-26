@@ -2,7 +2,7 @@
 //!
 //! Purpose: roadmap D02 "Pre-Commit Secret & Key Redaction Check" (audit 2026-12-19, item #6, previously MISSING).
 //! The IDE could commit a secret straight into git history: `supply_chain_gate` has a lone `-----BEGIN PRIVATE KEY-----`
-//! substring rule but it is wired into the *agent-edit* pre-accept path, not the Source Control commit button, so a
+//! substring rule but it was written for the *agent-edit* pre-accept path, not the Source Control commit button, so a
 //! person (or an agent checkpoint) could stage and commit an API key, token or private key with nothing to stop it.
 //! This module scans exactly what is about to be committed -- the staged diff -- for secrets and refuses the commit
 //! fail-closed unless the person explicitly overrides after seeing the findings.
@@ -46,7 +46,7 @@ pub const MAX_ADDED_LINES: usize = 200_000;
 pub const MAX_PREVIEW_BYTES: usize = 200;
 
 /// One secret found in the staged diff.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct SecretFinding {
     /// The file the added line belongs to (from the diff's `+++ b/<path>` header), or "(unknown)" before any header.
     pub path: String,
@@ -103,8 +103,40 @@ pub fn scan_diff(diff: &str) -> ScanReport {
     let mut added_seen = 0usize;
     // Added lines of the current file, as (line_number, content), flushed when the file changes or the diff ends.
     let mut group: Vec<(u32, String)> = Vec::new();
+    // Lines of the current hunk that are still to come, old and new side. SECURITY: inside a hunk a line is content
+    // whatever it looks like, so an added line that starts with `++ ` cannot pass for a file header and hide what
+    // follows (CWE-20, CWE-693).
+    let (mut old_left, mut new_left) = (0u32, 0u32);
 
     for raw in diff.lines() {
+        if old_left > 0 || new_left > 0 {
+            match raw.as_bytes().first() {
+                Some(b'+') => {
+                    if added_seen >= MAX_ADDED_LINES {
+                        report.truncated = true;
+                        break;
+                    }
+                    added_seen += 1;
+                    group.push((new_line, raw[1..].to_string()));
+                    new_line = new_line.saturating_add(1);
+                    new_left = new_left.saturating_sub(1);
+                    continue;
+                }
+                Some(b'-') => {
+                    old_left = old_left.saturating_sub(1);
+                    continue;
+                }
+                Some(b'\\') => continue, // "\ No newline at end of file"
+                Some(b' ') | None => {
+                    new_line = new_line.saturating_add(1);
+                    old_left = old_left.saturating_sub(1);
+                    new_left = new_left.saturating_sub(1);
+                    continue;
+                }
+                // Not a hunk line: the counts were wrong. Read it as a header below.
+                Some(_) => (old_left, new_left) = (0, 0),
+            }
+        }
         if let Some(rest) = raw.strip_prefix("+++ ") {
             // New-file header: a file boundary. Scan the previous file's added lines, then switch path.
             flush_group(&path, &mut group, &mut report);
@@ -116,8 +148,8 @@ pub fn scan_diff(diff: &str) -> ScanReport {
         }
         if let Some(h) = raw.strip_prefix("@@") {
             // Hunk header: `@@ -a,b +c,d @@ ...`; take the `+c` as the next added line's number.
-            if let Some(n) = parse_hunk_new_start(h) {
-                new_line = n;
+            if let Some((n, old, new)) = parse_hunk(h) {
+                (new_line, old_left, new_left) = (n, old, new);
             }
             continue;
         }
@@ -241,13 +273,15 @@ fn parse_diff_path(rest: &str) -> String {
     }
 }
 
-/// Parses the new-file start line from a hunk header body `" -a,b +c,d @@ ..."` -> `c`.
-fn parse_hunk_new_start(h: &str) -> Option<u32> {
-    // Find the `+` token after the `-` token.
-    let plus = h.split_whitespace().find(|t| t.starts_with('+'))?;
-    let num = &plus[1..];
-    let num = num.split(',').next().unwrap_or(num);
-    num.parse::<u32>().ok()
+/// Parses a hunk header body `" -a,b +c,d @@ ..."` -> `(c, b, d)`; a count that is not written is 1.
+fn parse_hunk(h: &str) -> Option<(u32, u32, u32)> {
+    let side = |sign: char| {
+        let t = h.split_whitespace().find_map(|t| t.strip_prefix(sign))?;
+        let (start, count) = t.split_once(',').unwrap_or((t, "1"));
+        Some((start.parse::<u32>().ok()?, count.parse::<u32>().ok()?))
+    };
+    let ((_, old), (start, new)) = (side('-')?, side('+')?);
+    Some((start, old, new))
 }
 
 /// Returns the content of an added diff line (`+content`), or `None` if the line is not an added content line.
@@ -333,6 +367,18 @@ diff --git a/src/main.rs b/src/main.rs
         );
         let r = scan_diff(&diff);
         assert!(!r.has_secrets());
+    }
+
+    /// An added line whose text starts with `++ ` looks like a file header; it must not hide itself or its neighbours.
+    #[test]
+    fn an_added_line_cannot_pass_for_a_file_header() {
+        let tok = cat("ghp_", "Q1w2E3r4T5y6U7i8O9p0A1s2D3f4G5h6J7k8");
+        let diff = format!("--- a/x\n+++ b/x\n@@ -1,0 +5,2 @@\n+++ b/other TOKEN={tok}\n+plain\n");
+        let r = scan_diff(&diff);
+        assert_eq!((r.findings.len(), r.findings[0].path.as_str(), r.findings[0].line), (1, "x", 5));
+        // With context lines (an agent's patch) the line numbers still fit.
+        let r = scan_diff(&format!("+++ b/y\n@@ -1,2 +1,3 @@\n a\n+TOKEN={tok}\n b\n"));
+        assert_eq!(r.findings[0].line, 2);
     }
 
     #[test]

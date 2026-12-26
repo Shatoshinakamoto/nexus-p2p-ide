@@ -2,6 +2,357 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-26 - Finished protections are connected to the window, and smaller faults
+
+### Added
+- **Accept parts of a change:** a tick for each part in "Review changes"; the others stay proposed. **Undo** takes accepted
+  changes back, one after the other ([per-hunk-accept-undo](features/per-hunk-accept-undo.md)).
+- **Check for keys before a commit**, for your commits and for those of the agent. The value is never shown
+  ([precommit-secret-scan](features/precommit-secret-scan.md)).
+- **Risk mark** with reasons on the card for a command of the assistant ([command-risk-badges](features/command-risk-badges.md)).
+- **Records** in the settings: the linked activity log and the signed receipts of all runs, with the result of checking them
+  ([activity-audit-chain](features/activity-audit-chain.md), [signed-execution-receipts](features/signed-execution-receipts.md)).
+- **Put a mission's files back** with one button ([mission-snapshot-rollback](features/mission-snapshot-rollback.md)).
+- **Outline** of the open file below the file tree ([symbol-outline](features/symbol-outline.md)).
+- A notice when the same folder is open in a second window ([workspace-lease](features/workspace-lease.md)).
+- The board: remove a check; removing an item or a check takes two clicks. Its titles and your standing instructions now
+  go to the assistant with Tools on ([ade-board](features/ade-board.md)).
+
+### Changed
+- "Send folder to the project" removed files that only the project had, without a question. Now it lists them, sends nothing,
+  and asks. A gateway run never removes files and names those that are only in the project.
+- A gateway on this computer (`http://` on loopback, typed in) can be used without a key.
+- The import preview shows the address of each gateway. A settings file that uses lists in place of named fields is refused.
+
+### Fixed
+- **Stop** works at once, also while the gateway is silent. Before, it waited for the next piece of text, up to 10 minutes.
+- The Dev-Orchestrator starts the real gateway program: it now gives it the enrolment token and node key it needs. Tried on Linux.
+- `pytest` from the project's own `.venv` works in the Python container.
+- A model without tools: the message for error 400 says to turn Tools off. An answer that used all 12 steps says so.
+- File types that only an extension knows get their language, also in open tabs; "Failed to fetch" at the start of an extension.
+- "END PRIVATE KEY-----" stayed in masked text after a key. Removing a NEXUS Engine entry no longer asks the key store.
+- The table of file claims is readable by its owner only, from the moment it is made.
+- Texts that said something wrong: the reason why an item cannot be done, the comparison, review notes, the community list,
+  the Codex sandbox, and the files that a mission's result left out (all are listed now).
+
+### Not connected
+- `startup_integrity`: it needs a list signed with a release key, and there is no release yet. The guide "Parts that are built
+  but not used yet" names the 13 parts that are left. Extensions with snippets or icon themes still do nothing.
+
+## 2026-12-26 - Safety faults in the IDE core and window
+
+### Fixed
+- The rule that hides secret files from the assistant looked only at the name that was asked for. It now also looks at the
+  file that was opened, in every tool, in uploads, in "Explain this folder" and in the copy for a local run.
+- Saving a file kept its text but dropped its Unix permissions. They stay now.
+- A named pipe in the open folder made search and opening wait for ever. Only regular files are read now.
+- Saved chats: passwords under prefixed names, in JSON, in options and in addresses, and short passwords, are masked. Chats
+  saved before are not rewritten.
+- The request card cut long commands and long tool arguments without saying so. It shows all of it in a box that scrolls,
+  writes hidden characters out, and names the Codex sandbox correctly.
+- Open folder and the reload for Node extensions ask before they drop unsaved text; closing the window asks in a dialog of
+  the operating system. Text typed during a save stays marked unsaved, and one click no longer closes newly edited text
+  after an earlier save.
+- Reject, Accept and Review are off while an answer comes in. Before, Reject could say it was done and the change came back.
+- A permission of the permission list is given only after the person allows it in a dialog of the operating system.
+- The import preview names a gateway that brings its own CA certificate, with the certificate's fingerprint.
+- A local run on a folder past the size limits is refused, and files that were left out of the copy are named in the result.
+- Putting a mission's files back leaves files alone that were changed after the mission, and lists them.
+
+### Changed
+- Documents that said more than the program does: symbol outline and workspace lease are not connected to the window yet;
+  Node extensions can be installed and run only in the local Node host; the list of MCP-NX tools. The roadmap rows "Blind
+  Keychain Env-Var Injection" are open again, because no code does it.
+
+## 2026-12-26 - Public site: the pages follow the changes of 23 and 24 December
+
+### Changed
+- Guide "Gateways and chat": how to find the licence of the open folder and, if you want, send only its short name with
+  each chat request. "Your keys and what leaves your computer" lists that request.
+- Guide "Pages for the owner of a gateway": the start of the gateway program is written for Windows too; nobody has tried
+  the view by hand there yet.
+- Guide "Parts that are built but not used yet": two new modules, `nexus_workflow` and `startup_perf`, which the app does
+  not call yet. All 151 tests of the listed modules pass on Linux
+  ([run](../HistoryTest/runs/2026-12-26_125239Z_core_496a72b/RUN.md)).
+- `site/tools/ecosystem.mjs`: `unlinkUnlisted` takes the link off repositories that are not on the list of public ones; the
+  same file is used on all four NEXUS sites ([files/site-ecosystem.md](files/site-ecosystem.md)).
+
+## 2026-12-22 - Public site: a guide to benchmark scores, and a browser check
+
+### Added
+- Site guide `docs/benchmark-scores`: show the scores of models, set a minimum, who checks it, and what it does not do.
+- `site/tools/browse.mjs`: opens every page of the site in Chromium, at desktop and at phone size, and reports errors, files
+  that do not load, pages wider than the screen, pictures without a description, layout marks left in the text, step
+  pictures with a dead button or cut text, and a search, menu or theme button that does nothing. With `--live` it looks at
+  the public site. Command page: [commands/site-browse.md](commands/site-browse.md).
+- `site/tools/serve.mjs`: shows the built site on this computer only, with the headers and redirects of the public one.
+
+## 2026-12-22 - Ideas plan refreshed: a Windows test installer of the Kairos fork comes first (FQK)
+
+### Changed
+- [roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md](roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md): copied again from the
+  nexus-engine master. The owner chose to build a Windows test installer in the separate AGPL-3.0 fork first. The
+  letter to the author says so; it is ready and not sent. Nothing changes for this IDE. Docs only: no code change.
+
+## 2026-12-22 - LTX concepts plan: faster SD-Turbo and the Windows measurements (copy refreshed)
+
+### Changed
+- `docs/roadmap/LTX-CONCEPTS-PLAN.md`: refreshed from the nexus-engine master
+  (`55ad1ff85`). Row LTX-E32 is built in nexus-engine as an opt-in: a 512-pixel picture on a
+  processor in 10.5 s instead of 40 s, with at most 1 step of 255 difference. New section 6.5: the planner's
+  memory and time forecasts checked on the Windows PC. Docs only: no code change.
+
+## 2026-12-22 - Benchmark scores in the model lists, and minimum scores per kind of work (NBS-51)
+
+### Added
+- **Gateways > Benchmark scores**: choose the two files that NEXUS Engine's `nexus-bench` writes. The model lists of
+  Agent chat and Missions then show a model's score, how much of it was only published by others, and what the model
+  reached on this kind of computer ([features/benchmark-scores.md](features/benchmark-scores.md)).
+- **Minimum scores** for chat, agent work, Autopilot and Auto Improve: on a score (0 to 1000) or on one benchmark. A
+  model that is below a minimum, or that nobody measured, gets nothing; the chat and the Missions view say why. Behind
+  a P2P-AI gateway the gateway checks a benchmark minimum for each of its computers (`requirements.min_score`).
+- Entries can be picked by hand when a model's name differs from the one in the file.
+- `core/src/bench_scores.rs`, nine `bench_*` commands in `app/src-tauri/src/bench.rs`, the settings file
+  [`bench-scores.json`](configuration/bench-scores.md), `scripts/min_score_e2e.sh`
+  ([page](commands/settings-share-checks.md)) and two pictures from `app/tests/docs-shots.mjs`.
+
+### Changed
+- `chat_send`, `agent_send` and `mission_start` ask `BenchStore::admit` first. Without a minimum nothing changes and no
+  file is read.
+- `core/src/client.rs`: a gateway's refusal of a minimum score is said in fixed words, never as a bare status number.
+
+### Tests
+- Core: format, clippy, 595 tests passed (7 more need a real server or model and are marked as such): [2026-12-22_181426Z_core_f0afe60](../HistoryTest/runs/2026-12-22_181426Z_core_f0afe60/RUN.md)
+- Desktop shell: format and clippy without a warning: [2026-12-22_181427Z_shell_f0afe60](../HistoryTest/runs/2026-12-22_181427Z_shell_f0afe60/RUN.md)
+- Window: 30 unit tests, type check, build, 290 checks in the built window, the two pictures of the guide: [2026-12-22_181445Z_ui_f0afe60](../HistoryTest/runs/2026-12-22_181445Z_ui_f0afe60/RUN.md)
+- Two real gateways, a real node and a real model with a really measured score: accepted at a minimum it meets, refused at a higher one and where the gateway can't check: [2026-12-22_181446Z_core_f0afe60](../HistoryTest/runs/2026-12-22_181446Z_core_f0afe60/RUN.md)
+- Ten safety checks taken out one at a time: a test noticed each of them: [2026-12-22_181447Z_core_f0afe60](../HistoryTest/runs/2026-12-22_181447Z_core_f0afe60/RUN.md)
+- npm audit gate and cargo audit (no known vulnerability), census, website checks: [2026-12-22_181849Z_security-scan_f440241](../HistoryTest/runs/2026-12-22_181849Z_security-scan_f440241/RUN.md)
+
+## 2026-12-22 - Public site: a new builder, guides written from the code, search, and this repository's documents
+
+### Added
+- 28 guides, 7 tutorials and 5 examples, each written from the source and read against it a second time by another
+  reviewer. Every guide says in plain words what the part does, what is on or off, what does not work yet and which
+  source files it follows ([features/site-pages.md](features/site-pages.md)).
+- The site has a search, a side bar and a **Reference** section with the documents of this repository
+  ([files/site-documents.md](files/site-documents.md)). Diagrams in them are drawn; before, they appeared as raw text or
+  not at all.
+- `site/examples/files/`: the files and three small programs that the example pages show, so a reader can run what the
+  page prints ([files/site-example-files.md](files/site-example-files.md)).
+- `site/tools/check-pages.mjs` and `pages.test.mjs`: a page that names a button, npm script, file, visual or document that
+  does not exist fails the check ([commands/site-tools.md](commands/site-tools.md)).
+
+### Changed
+- The builder is the one of the NEXUS Engine and NEXUS Database sites. Pages are text files in `site/content/` and no
+  longer text inside the program.
+- The ten pictures in `docs/images/` show the current window and a sample project whose four tests really run
+  ([commands/docs-screenshots.md](commands/docs-screenshots.md), run
+  [2026-12-22_174035Z](../HistoryTest/runs/2026-12-22_174035Z_docs-shots_562eb95/RUN.md)). The site build copies them.
+- The credits page is made from [CREDITS.md](../CREDITS.md), so it cannot fall behind it.
+- [README.md](../README.md): there is no published release, so the first step is to build the app; the status section
+  names the parts that are built since phase I5.
+- `site/vercel.json`: pages may connect to this site only and show no frames; the rules for example apps that never
+  existed are gone ([configuration/site-vercel.md](configuration/site-vercel.md)).
+
+### Fixed
+- The menu button of the site did nothing on a phone, and the choice of the light or dark theme was forgotten on the
+  next page.
+- Old pages said that the screenshots came from live runs of the finished app, named two npm scripts that do not exist
+  and offered an installer that was never published.
+- Six diagrams in `docs/features/` (account sign-in, local sandbox, turn checkpoints, VS Code extension, workspace lease)
+  could not be drawn because of semicolons and coded angle brackets.
+
+- Documents that had fallen behind: agent worktrees, path locks, turn checkpoints and rewind now say that their Windows
+  checks passed on 2026-12-22; [files/app-data.md](files/app-data.md) names the files that are 0644 inside the closed data
+  folder; [files/ide-settings-v1.md](files/ide-settings-v1.md) says that the import preview shows names only;
+  [features/precommit-secret-scan.md](features/precommit-secret-scan.md) no longer says that `supply_chain_gate` is
+  connected; [commands/live-nexus-e2e.md](commands/live-nexus-e2e.md) says that nexus-database must lie beside nexus-engine.
+
+Run: [2026-12-22_175141Z_site_1ba38af](../HistoryTest/runs/2026-12-22_175141Z_site_1ba38af/RUN.md)
+
+## 2026-12-22 - LTX concepts plan: Sana measured against SD-Turbo (copy refreshed)
+
+### Changed
+- `docs/roadmap/LTX-CONCEPTS-PLAN.md`: refreshed from the nexus-engine master, now 58 rows. Rows LTX-E28 to
+  LTX-E30 (smaller load, sliced attention, planner hook) are built in nexus-engine. New section 4.5.2 with the first
+  step of LTX-E31: at 1,024 pixels Sana-Sprint needs 28 s and SD-Turbo 46 s on a processor, equal at 512. New row
+  LTX-E32: a faster convolution kernel for SD-Turbo. The conflict mender passed on Windows. Docs only: no code change.
+
+## 2026-12-22 - Ideas plan refreshed: how NEXUS would open a Windows build of the Kairos fork (FQK-43)
+
+### Changed
+- [roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md](roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md): copied again from the
+  nexus-engine master, now 43 rows. New section 4.7 and row FQK-43: NEXUS Desktop would find and open a Windows build
+  of the owner's unofficial Kairos-IDE fork through a small published contract. The contract page is in nexus-engine
+  (`docs/files/external-ide-contract.md`, draft). This IDE does not use it. It stays the default tile and keeps its
+  own row FQK-41. The letter to the author is updated; it is ready and not sent. Docs only: no code change.
+
+## 2026-12-22 - Public site: every visual follows the code
+
+### Changed
+- 55 of the 60 old panels of the Visuals page are now written from the source files, and each was read against them a
+  second time by another reviewer. Together with the first one that makes 56 visuals. Each says whether the feature is
+  on, off until you switch it on, experimental or partly built
+  ([files/site-visual-flows.md](files/site-visual-flows.md)).
+- The site check now fails on a visual that was not checked against the code. `site/tools/flows-legacy.json` is gone.
+
+### Removed
+- Four visuals of features that are not in this repository: keyboard shortcut grammar, telemetry switch, attaching an
+  NXDB store, and the NXDB guard status. Several others kept their address and now show what exists instead, for
+  example what a test run gets in its environment (no saved key) in place of a key vault that was never built.
+
+### Fixed
+- The text on a selected step or filter button of the Visuals page was dark on blue. It now has the right contrast,
+  and so has the green of finished steps in the light theme.
+
+Run: [2026-12-22_145626Z_site_bc397e9](../HistoryTest/runs/2026-12-22_145626Z_site_bc397e9/RUN.md)
+
+Later the same day nine visuals were reworded: shorter, only what holds in every case, and with plain advice (save before
+you change the folder, do not paste keys into a chat, apply a setup only from someone you trust).
+Run: [2026-12-22_145828Z_site_17f6b35](../HistoryTest/runs/2026-12-22_145828Z_site_17f6b35/RUN.md)
+
+## 2026-12-22 - Public site: no more totals of generated idea lists, and no private repository names
+
+### Changed
+- The Roadmap page of the public site is now written from `docs/ROADMAP.md`, the hybrid plan and the index of test
+  runs when the site is built ([features/site-roadmap-page.md](features/site-roadmap-page.md)). The hand-typed page
+  showed totals of the generated idea lists ("1,652,200 goals", "Verified & Released"). The audit note of 2026-12-19 at
+  the top of those lists says that "verified" there only means that the rows were counted. The totals are also gone
+  from the home page and the footer.
+
+### Security
+- Pages and data files of the public site no longer name a private NEXUS repository. The shared file
+  `site/tools/ecosystem.mjs` has a new function `hidePrivate()`; the builder writes every page through it, and the
+  site check fails when such a name is left ([files/site-ecosystem.md](files/site-ecosystem.md)). The documents in
+  the repository are unchanged.
+
+### Added
+- `site/tools/ecosystem.test.mjs`: 8 tests of the shared cross-site rules (all spellings, paths, anchors, a long
+  hostile text, and a stand-in site that breaks each rule).
+  Run: [2026-12-22_141051Z_site_362212e](../HistoryTest/runs/2026-12-22_141051Z_site_362212e/RUN.md)
+
+## 2026-12-22 - FocusQueue planning rows corrected; the owner's licence decision in the ideas plan (FQK)
+
+### Fixed
+- `docs/roadmap/universal-500k-wave2/E01.tsv`: the 2,500 generated FocusQueue rows said `verified_contract`, 250 of them
+  as `NativePort`. FocusQueue publishes no licence and nothing of it was ported. The rows now say
+  `ideas_only_no_licence`, as in nexus-engine since its pull request 530, and
+  [the index page](roadmap/UNIVERSAL-500K-WAVE2-ECOSYSTEM-INDEX.md) explains it.
+
+### Changed
+- [roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md](roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md), refreshed from the
+  nexus-engine master: the owner decided that every repository keeps its licence and that code derived from Kairos-IDE
+  goes only into a separate, unofficial AGPL-3.0 fork (new section 4.6). Nothing from that fork enters this repository.
+  The letter to the author is rewritten; it is ready and not sent, and only the owner sends it.
+- `CREDITS.md`: the Kairos-IDE row says the same.
+
+Documentation only. No code, `LICENSE` or `NOTICE` file changed.
+
+## 2026-12-22 - Fixes from the third PC pass: window scroll bar, dark scroll bars, unsent text and forks
+
+### Fixed
+- The window no longer gets a scroll bar of its own. In Agent workspace the whole window could be scrolled by about
+  1,300 pixels, which left empty space below the status bar (PC check at 8e9cdf3). Hidden labels for screen readers
+  are positioned elements; inside a scrolling panel that was not itself positioned they were laid out against the
+  page, far below the window. A scrolling panel now holds what is positioned inside it (`app/src/styles.css`, base
+  layer), and the window itself cannot scroll. A new check walks every view and found the same fault in Extensions
+  (113 pixels) and, in a low window, in Routing pages (15 pixels), where the view had no scrolling of its own; the
+  side bar now scrolls such a view (`app/src/App.tsx`).
+- Scroll bars are dark. WebView2 drew a bright white scroll bar track in the side panel; the page now declares the
+  dark colour scheme, which also covers select lists and check boxes, and the scroll bar thumb has its own colour
+  token (`--color-ide-scroll`, 3.2:1 or more against the panels).
+- Agent chat: text typed but not sent is no longer carried into the chat of another folder. After **Fork** and
+  **Open the fork** the text sat in the new chat's message box (PC check SHP-PC-5). On every change of folder the box
+  is now emptied and the text is kept aside: a bar above the message box says so and offers **Put it in the message
+  box** and **Discard**. It is never sent by itself and never written to disk (`app/src/components/ChatView.tsx`).
+  See [features/rewind-and-fork.md](features/rewind-and-fork.md).
+- Tests: `core/tests/repo_memory.rs` no longer hands git a path in Windows' `\\?\` form (`git worktree add` refused
+  it there; the feature itself passed its PC check).
+
+### Added
+- `app/tests/ui-smoke.mjs`: for each of the 13 views at two window heights, the window must not be scrollable (also
+  not by a script) and the status bar must end at the window's edge, and a failure names the element that sticks out;
+  the page must declare the dark colour scheme and a scroll bar colour; unsent text must stay out of a fork's chat,
+  come back only on request and never be sent.
+- Run: [full ci.yml replay](../HistoryTest/runs/2026-12-22_133044Z_ide-app_8f42aef/RUN.md): core 572 passed, 0 failed, 6 ignored; shell
+  format and lint clean; webview unit 23 of 23; ui-smoke 272 passed, 0 failed. Linux only: the Windows window is PC
+  check SHP-PC-6 in [the plan](roadmap/SHEPRD-CONCEPTS-PLAN.md), recheck pending.
+
+## 2026-12-22 - Site credits: FocusQueue has no licence; ideas plan refreshed (FQK)
+
+### Fixed
+- `site/tools/build.mjs` and the generated `site/credits/index.html`: FocusQueue was listed in a shared row under
+  "Various / MIT". It now has a row of its own that says "No licence published" and "ideas only", as `CREDITS.md`
+  already did. FocusQueue has no licence and none of its code was copied.
+
+### Changed
+- [Plan](roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md), the same text as the master copy in nexus-engine: row FQK-1
+  part (b) is recorded as done, the draft letter wording follows, and new open decision 11 asks the owner for a
+  licence route for any code derived from Kairos-IDE. No `LICENSE` or `NOTICE` file changed.
+- Run: [site and docs checks](../HistoryTest/runs/2026-12-22_130554Z_site_79ee0b3/RUN.md) (site build, site
+  check, ecosystem check, 8 workflow tests, mender check, roadmap inventory check and its 4 tests: all pass).
+
+## 2026-12-22 - Public site: visuals are written from the code and checked against it
+
+### Added
+- `site/tools/flows/<id>.json`: one flow file per panel of the Visuals page. Every step names a source file of this
+  repository and the names in it that do the work. First flow written from the code:
+  `workspace-search-confinement` (`Workspace::search` in `core/src/workspace.rs`).
+- `site/tools/flows.mjs` (the rules), `site/tools/check-flows.mjs` (command line checker) and
+  `site/tools/flows.test.mjs` (13 tests with hostile inputs). Docs:
+  [features/site-visual-flows.md](features/site-visual-flows.md),
+  [files/site-visual-flows.md](files/site-visual-flows.md),
+  [commands/site-check-flows.md](commands/site-check-flows.md).
+- The Visuals page reads completely with JavaScript off: each panel is a plain list of its four steps, each with a
+  link to the source file. On a screen narrower than 640 px the diagram is drawn top to bottom.
+
+### Changed
+- `site/tools/build.mjs` writes the Visuals page from the flow files and stops when one is malformed.
+  `site/tools/check.mjs` fails when a flow cites a file or a name that is not in the repository.
+- `site/assets/ide-visuals.js` no longer holds the text of the panels (2,843 lines before, 352 now). It draws the
+  diagram from the page.
+- The 59 panels not yet rewritten moved to `site/tools/flows-legacy.json` and are labelled "Not checked against the
+  code" on the page.
+
+### Removed
+- The "metric" badges ("0 symlink escapes", "Stage 2/4 · Confined" and so on) and the file names under each box of
+  the old panels. Nothing measured the first, and 32 of the file names (for example `core/src/fs.rs`,
+  `core/src/sandbox.rs`, `core/src/search.rs`) are not in this repository.
+
+### Fixed
+- On a phone, a long code name in a panel made the whole page wider than the screen. The old diagram needed
+  sideways scrolling on a phone.
+
+## 2026-12-22 - Public site: only real site changes are deployed
+
+### Added
+- `.github/workflows/site-live.yml`: when a push to `main` changed a file under `site/`, the branch `site-live` is
+  moved forward to that commit. Docs: [configuration/site-live-workflow.md](configuration/site-live-workflow.md).
+- `site/tools/site-live.test.mjs`: 8 tests that run the workflow's script against a stand-in for the GitHub command.
+
+### Changed
+- `site/vercel.json`: Vercel deploys `site-live` and `site-preview/...` branches, and no longer `main`. The Vercel
+  project's Production Branch has to be set to `site-live` in the dashboard.
+
+### Removed
+- `ignoreCommand` in `site/vercel.json`. A deployment it skips still counts toward Vercel's limit of 100 a day.
+
+### Fixed
+- [configuration/site-vercel.md](configuration/site-vercel.md) said it was not documented whether a skipped
+  deployment counts. Vercel documents it: it counts. On 2026-12-22 the allowance ran out and new deployments were
+  refused; of 134 first-parent commits on the four `main` branches in 24 hours, 3 changed a site.
+## 2026-12-22 - Conflict mender: an old entry that only gained a blank line is reported as edited
+
+### Fixed
+- `scripts/mend_conflicts.py`: on a real merge the other side had added an entry and one blank line after an
+  old entry. The merged file was right, but the report said "1 removed". Entries in a replaced run are now
+  paired by their heading line, so that case reads "1 edited, 0 removed". Replaying the real merge with the
+  fixed tool gives the same file as before. A whitespace edit against a real edit of the same entry is now
+  refused as "both sides changed the entry" (before: "one side removed"). Three new tests (28 in all).
+- Run: [mender fix](../HistoryTest/runs/2026-12-22_121201Z_tools-mender_3f9d90a/RUN.md): 28 of 28 tests pass,
+  0 files with conflict markers, and the replay of the real merge gives "1 edited, 0 removed" and the same file.
+
 ## 2026-12-22 - LTX concepts plan: row LTX-E31 (copy refreshed)
 
 ### Changed

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2bdfda193e4980a0d487ee90daf90a4243b3feca5035a4288131f9e80a85f036",
+   "size": 1814
+  },
+  "command.txt": {
+   "sha256": "1badc5085d381f421fa2d19e453fb89fac7909799bce8288e71a9607c3d3fa3b",
+   "size": 49
+  },
+  "environment.md": {
+   "sha256": "b6b9d0bfc481b25eb0fb95197295eea70d5ec9da8774c21a6535d85a4628ddfd",
+   "size": 123
+  },
+  "logs/e2e-5.log": {
+   "sha256": "ae2c617d1ce299ce7f78ca81ad950f44b7a67dc40eecb27b0da523d539a6e1c4",
+   "size": 590
+  },
+  "results/summary.txt": {
+   "sha256": "56c7b264ad79d99225b4d958ad342e977e0cbf1946d8bae6d9ddad5f7bfd9817",
+   "size": 215
+  }
+ },
+ "previous": {
+  "manifest_sha256": "9e624635ec9778a11af76116834856d931964168092e14ffbea0eac7424d842d",
+  "run_id": "2026-12-22_181445Z_ui_f0afe60"
+ },
+ "run": {
+  "area": "core",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-22T18:14:46Z",
+  "commit": "f0afe60",
+  "count_unit": "",
+  "date_utc": "2026-12-22T18:14:46Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_181446Z_core_f0afe60",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 6,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "thread: network benchmark scoring",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Minimum scores behind two real gateways, a real node and a real model (NBS-51)",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

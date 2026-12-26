@@ -118,6 +118,19 @@ pub struct RiskReport {
     pub reasons: Vec<RiskReason>,
 }
 
+/// What the approval card shows: the level and one plain sentence per reason.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct RiskNote {
+    pub level: RiskLevel,
+    pub reasons: Vec<&'static str>,
+}
+
+impl From<&RiskReport> for RiskNote {
+    fn from(r: &RiskReport) -> RiskNote {
+        RiskNote { level: r.level, reasons: r.reasons.iter().map(|x| x.message()).collect() }
+    }
+}
+
 impl RiskReport {
     /// The badge identifier for the overall level.
     pub fn badge(&self) -> &'static str {

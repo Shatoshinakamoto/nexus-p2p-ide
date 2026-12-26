@@ -4,7 +4,7 @@ Development test only; not part of the shipped app. Verifies [features/nexus-eng
 
 ## Purpose
 
-Unit tests in `core/src/nexus.rs` and `app/tests/ui-smoke.mjs` run against synthetic HTTP fixtures and fake IPC bridges. This runner builds and launches real `nexus-proxy` and `nexus-runtime` processes from a `nexus-engine` checkout and runs `core/tests/nexus_engine.rs` against them in two passes:
+Unit tests in `core/src/nexus.rs` and `app/tests/ui-smoke.mjs` run against synthetic HTTP fixtures and fake IPC bridges. This runner builds and launches real `nexus-proxy` and `nexus-runtime` processes from a `nexus-engine` checkout (which needs a `nexus-database` checkout beside it to build) and runs `core/tests/nexus_engine.rs` against them in two passes:
 
 1. **Mock-upstream Proxy + Runtime pass**: tests `nexus::probe_endpoint` (health, `airlock_threshold`, `simd`), keyless `GatewayStore::save_nexus`, `Client::models()`, and streamed SSE `/v1/chat/completions` against `nexus-proxy --mock-ollama` and `nexus-runtime serve`.
 2. **Live tool-forwarding Proxy pass (`NEXUS_AGENT_TOOLS=1`)**: points real `nexus-proxy` at a local loopback scripted OpenAI server (`--ollama-url http://127.0.0.1:<port>`) and executes a multi-step `agent::run_turn` (`read_file` -> `edit_file` -> pending review without writing disk), while verifying local `.env` secrets never appear on the wire.

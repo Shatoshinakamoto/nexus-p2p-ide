@@ -280,6 +280,9 @@ pub struct PushReport {
     pub deleted: usize,
     pub unchanged: usize,
     pub skipped: Vec<Skipped>,
+    /// Files of the project that this folder does not have and that were not removed. When the push was called without
+    /// an answer (`remove` None) and this is not empty, nothing was sent.
+    pub kept: Vec<String>,
     /// The project's workspace version after the push.
     pub version: i64,
     /// State of the copy to a node after asking for one (`pending`, `ready`, ...), or `off` when the gateway does
@@ -335,12 +338,15 @@ fn wait_scanned(client: &Client, ids: &[String]) -> Result<(), NetError> {
     Ok(())
 }
 
-/// Sends the open folder to the gateway project: uploads new and changed files, deletes files that are gone,
+/// Sends the open folder to the gateway project: uploads new and changed files, deletes files that the person agreed to,
 /// commits them as the next version, then asks the gateway to copy the project to a node (for Autopilot).
+///
+/// * `remove` -- the files the person agreed to remove from the project; a file that is missing here and not in the list
+///   stays there and is reported in `kept`. None: ask first, so with such files nothing is sent.
 ///
 /// Security: [`eligible`] keeps secrets and odd names home; each file is re-read and re-hashed right before it is
 /// sent; the commit carries `base_version`, so a concurrent change on the gateway is never overwritten (CWE-362).
-pub fn push(client: &Client, ws: &Workspace, pid: &str) -> Result<PushReport, NetError> {
+pub fn push(client: &Client, ws: &Workspace, pid: &str, remove: Option<&[String]>) -> Result<PushReport, NetError> {
     if !id_ok(pid) {
         return Err(NetError::BadRequest("pick a gateway project first"));
     }
@@ -357,17 +363,24 @@ pub fn push(client: &Client, ws: &Workspace, pid: &str) -> Result<PushReport, Ne
     }
     let mut local = Vec::new();
     for rel in ok {
-        match ws.read_bytes(&rel, MAX_PUSH_FILE) {
+        match ws.guarded(denied).read_bytes(&rel, MAX_PUSH_FILE) {
             Ok((_, v)) => local.push((rel, v)),
             Err(_) => skipped.push(Skipped { rel, reason: "could not be read" }),
         }
     }
-    let plan = plan_push(&local, &remote, &skipped);
+    let mut plan = plan_push(&local, &remote, &skipped);
+    // SECURITY: a file that a mission made would be lost for good here, so only named files are removed (CWE-451).
+    let agreed = remove.unwrap_or_default();
+    let kept: Vec<String> = plan.delete.iter().filter(|d| !agreed.contains(d)).cloned().collect();
+    if remove.is_none() && !kept.is_empty() {
+        return Ok(PushReport { kept, version, ..Default::default() });
+    }
+    plan.delete.retain(|d| agreed.contains(d));
     let mut changes: Vec<Value> = Vec::new();
     let mut ids = Vec::new();
-    let mut report = PushReport { unchanged: plan.unchanged, ..Default::default() };
+    let mut report = PushReport { unchanged: plan.unchanged, kept, ..Default::default() };
     for (rel, sha) in &plan.upload {
-        let Ok((bytes, v)) = ws.read_bytes(rel, MAX_PUSH_FILE) else {
+        let Ok((bytes, v)) = ws.guarded(denied).read_bytes(rel, MAX_PUSH_FILE) else {
             skipped.push(Skipped { rel: rel.clone(), reason: "could not be read" });
             continue;
         };
@@ -430,7 +443,7 @@ pub fn pull(client: &Client, ws: &Workspace, pending: &mut Pending, pid: &str) -
     let remote = parse_remote_files(&client.api("GET", &files_path(pid), None)?);
     let mut local = Vec::new();
     for r in &remote {
-        if let Ok((_, v)) = ws.read_bytes(&r.path, MAX_PUSH_FILE) {
+        if let Ok((_, v)) = ws.guarded(denied).read_bytes(&r.path, MAX_PUSH_FILE) {
             local.push((r.path.clone(), v));
         }
     }

@@ -4,10 +4,15 @@
   VS Code extension; the served model's licence shown after a plain chat answer in the app; the linked project's
   accepted licence set (**Missions → Allowed model licences**, from P2P-AI `GET /v1/projects/{id}/licence`, 58df9f76).
   Receipts also show after agent (tools) turns and in the VS Code extension's chat view (2026-12-08): a tools turn
-  makes several model calls, so it lists every distinct licence its steps were served under (at most 8).
-* **Code:** `core/src/licence.rs`, `core/src/client.rs` (`check_chat_status`, `StreamEnd.licence`),
+  makes several model calls, so it lists every distinct licence its steps were served under (at most 8). Local
+  workspace project detection (ADR-056 P3, 2026-12-24): **Missions -> Allowed model licences -> Detect folder**
+  inspects `LICENSE*`/`LICENCE*`/`COPYING*`, `package.json`, `Cargo.toml` and `pyproject.toml` through the
+  handle-confined `Workspace` (max 256 KiB per file, fail closed on ambiguity or conflict) and optionally sends
+  **only the canonical SPDX id** via `X-P2P-Project-License` (off by default; zero file contents or paths leave).
+* **Code:** `core/src/licence.rs`, `core/src/client.rs` (`check_chat_status`, `StreamEnd.licence`, `with_project_license`),
   `vscode-extension/src/gateway/licence.ts` + `client.ts`, `app/src/components/ChatView.tsx` (footer label),
-  `core/src/agent.rs` + `vscode-extension/src/agent/tools.ts` (`TurnEnd.licences`), `vscode-extension/media/chat.js`.
+  `app/src/components/ProjectLicencePanel.tsx` (`workspaceDetectLicence`), `core/src/agent.rs` +
+  `vscode-extension/src/agent/tools.ts` (`TurnEnd.licences`), `vscode-extension/media/chat.js`.
   Shared cases: `core/tests/vectors/licence.json` (run by both clients).
 
 ## 1. Overview

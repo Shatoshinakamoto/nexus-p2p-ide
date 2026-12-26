@@ -1,0 +1,11 @@
+== 1. the tool's tests (real Git merges in temporary repositories), folder scripts
+----------------------------------------------------------------------
+Ran 28 tests in 3.056s
+
+OK
+== 2. marker check over the whole tree
+mend: 0 tracked file(s) with conflict markers
+tracked files: 2796
+== 3. replay of the real merge that showed the wrong count (only in the repository that has it)
+counts with the fixed tool: {'ours_added': 1, 'theirs_added': 1, 'edited': 1, 'removed': 0, 'duplicates': 0}
+same file as the merge that was pushed: True

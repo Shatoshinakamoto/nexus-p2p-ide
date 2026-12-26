@@ -1,0 +1,44 @@
+{
+  "id": "loopback-cors-guard",
+  "order": 41,
+  "title": "NEXUS Engine entries point only at this computer",
+  "summary": "The IDE connects a NEXUS Engine entry only to this computer's own address and refuses any other. Other kinds of gateway can be on another computer. This rule covers where the IDE connects, not which other programs can reach the engine.",
+  "cat": "gateway",
+  "status": "on",
+  "statusNote": "No switch is needed. The Gateways view looks for the engine when you open it, and you press Connect yourself. The engine has to be installed and running.",
+  "zones": ["Gateways view", "Rust core", "Your disk"],
+  "stages": [
+    {
+      "node": "Connect button",
+      "title": "You choose the engine to connect",
+      "body": "The Gateways view looks for NEXUS Proxy and NEXUS Runtime on this computer and shows if they are running. You press Connect Proxy or Connect Runtime, or you type another local port from 1024 to 65535.",
+      "kind": "input",
+      "path": "app/src/components/NexusConnect.tsx",
+      "symbols": ["nexusStatus", "nexusConnect", "connectCustom"]
+    },
+    {
+      "node": "Address rule",
+      "title": "Only 127.0.0.1 is accepted",
+      "body": "The address has to be http://127.0.0.1 plus a port of 1024 or higher. 127.0.0.1 always means this computer. The IDE also reads the ports that NEXUS Studio saved in its settings file. If that file names another computer, the entry is ignored and the default port is used.",
+      "kind": "refuse",
+      "path": "core/src/nexus.rs",
+      "symbols": ["is_engine_url", "parse_settings_url", "discover_endpoints"]
+    },
+    {
+      "node": "Health check",
+      "title": "The IDE asks which program is listening",
+      "body": "The program on that port has to report the name nexus-proxy or nexus-runtime. Redirects are not followed, and proxy settings from the environment are ignored. The name shows that you picked the right port. It is no proof of identity: another local program could report the same name.",
+      "kind": "check",
+      "path": "core/src/nexus.rs",
+      "symbols": ["probe_endpoint", "probe_agent", "ServiceKind"]
+    },
+    {
+      "node": "Gateway list",
+      "title": "The entry is saved without a key",
+      "body": "When the engine has also listed its models, the entry is saved in your gateway list and becomes the active one. The address is checked once more here, and any address other than this computer's is refused. If the saved list is later edited to point elsewhere, the IDE refuses to load it. No API key is stored for the entry.",
+      "kind": "store",
+      "path": "core/src/gateways.rs",
+      "symbols": ["save_nexus", "is_engine_url", "load"]
+    }
+  ]
+}

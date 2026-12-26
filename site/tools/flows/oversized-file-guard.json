@@ -1,0 +1,44 @@
+{
+  "id": "oversized-file-guard",
+  "order": 27,
+  "title": "Files over 5 MiB are not opened in the editor",
+  "summary": "The Rust core checks the size and the text of a file before the editor gets it. A file over 5 MiB is refused with a short message. Saving has the same limit, and the workspace search skips files over 1 MiB.",
+  "cat": "editor",
+  "status": "on",
+  "statusNote": "No switch is needed. The limits are fixed in the code. There is no setting to raise them and no way to open just a part of a big file.",
+  "zones": ["App window", "Rust core", "Back in the app"],
+  "stages": [
+    {
+      "node": "File click",
+      "title": "You open a file",
+      "body": "You click a file in the Explorer or a search result. If the file is already open, its tab is shown. If not, the window has no text yet and asks the Rust core for the file by its path inside the open folder.",
+      "kind": "input",
+      "path": "app/src/components/Editor.tsx",
+      "symbols": ["open", "readFile", "getModel"]
+    },
+    {
+      "node": "Size check",
+      "title": "The core looks at the size first",
+      "body": "The core opens the file and asks the open file for its size. Over 5 MiB, the answer is an error and no text is read. While reading, the core stops one byte past the limit, so a file that grows in the meantime is refused too.",
+      "kind": "refuse",
+      "path": "core/src/workspace.rs",
+      "symbols": ["read_bytes_in", "MAX_FILE_BYTES", "TooLarge"]
+    },
+    {
+      "node": "Text check",
+      "title": "The file must be UTF-8 text",
+      "body": "The bytes must be UTF-8, the usual way to store text. Text stored in another way and files such as JPEG pictures are refused. A UTF-8 file goes back to the window with a version code made from its content. A later save uses that code to notice a change on disk.",
+      "kind": "check",
+      "path": "core/src/workspace.rs",
+      "symbols": ["read_text_in", "NotText", "version_of"]
+    },
+    {
+      "node": "Tab or message",
+      "title": "You see a tab or a short message",
+      "body": "If the core sent text, the window makes a new tab for it. If the core refused, no tab is made. You see the reason instead, for example that the file is larger than 5 MiB. The message does not name the full path.",
+      "kind": "show",
+      "path": "app/src/components/Editor.tsx",
+      "symbols": ["createModel", "setTabs", "onNotice"]
+    }
+  ]
+}

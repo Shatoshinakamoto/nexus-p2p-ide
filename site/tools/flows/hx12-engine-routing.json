@@ -1,0 +1,44 @@
+{
+  "id": "hx12-engine-routing",
+  "order": 19,
+  "title": "Ask a gateway for a certain engine",
+  "summary": "A gateway can have several engines, the programs that run a model. For each gateway you can ask for a kind of engine and for an order in which to try its machines. The app only passes the wish on. The gateway decides where a request runs.",
+  "cat": "gateway",
+  "status": "opt-in",
+  "statusNote": "Nothing is sent until you save a choice under Routing in the Gateways view, or import settings that hold one. The gateway must run with GATEWAY_ENGINE_ROUTING=auto; otherwise it ignores the choice.",
+  "zones": ["App window", "Rust core", "Back in the chat"],
+  "stages": [
+    {
+      "node": "Routing form",
+      "title": "You choose an engine and a route",
+      "body": "In the Gateways view you open Routing for one gateway. You can pick an engine, such as Ollama or NEXUS, and a route: the order in which the gateway tries its tiers, its groups of smaller and bigger machines. The default is that the gateway decides.",
+      "kind": "input",
+      "path": "app/src/components/RoutingPanel.tsx",
+      "symbols": ["RoutingPanel", "POLICIES", "ROUTE_PRESETS"]
+    },
+    {
+      "node": "Choice check",
+      "title": "Rust checks the choice and saves it",
+      "body": "Rust accepts only engine names from a fixed list and routes in a fixed form, with at most 256 characters and 8 steps. Anything else is refused with a fixed message. The choice is saved per gateway in routing.json, which holds no key.",
+      "kind": "refuse",
+      "path": "core/src/routing.rs",
+      "symbols": ["check_prefs", "check_route", "ENGINE_POLICIES", "RoutingStore"]
+    },
+    {
+      "node": "Two headers",
+      "title": "The wish travels with the request",
+      "body": "The choice goes out as up to two extra headers, small labels on a web request. They are added to chat and assistant requests only, not to missions. If the gateway refuses the choice with a reason the app knows, the app shows its own fixed sentence for it.",
+      "kind": "send",
+      "path": "core/src/client.rs",
+      "symbols": ["with_routing", "route", "check_chat_status"]
+    },
+    {
+      "node": "Status line",
+      "title": "The chat shows what was asked for",
+      "body": "The line under the message box shows the engine and route you asked for. If the gateway reports which kind of engine answered, that is shown next to it. The two can differ, and the app cannot check the gateway's report.",
+      "kind": "show",
+      "path": "app/src/components/ChatView.tsx",
+      "symbols": ["routeLabel", "servedLabel", "servedText"]
+    }
+  ]
+}

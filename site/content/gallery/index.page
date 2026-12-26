@@ -1,0 +1,17 @@
+---
+title: Screenshots
+description: Pictures of NEXUS P2P IDE. They show the real interface with a small sample project and prepared answers behind it.
+layout: wide
+---
+# Screenshots
+
+These {{shots.count}} pictures show the interface of the app as it is built from the source code. They are taken in a browser by a
+program, [`docs-shots.mjs`](repo:app/tests/docs-shots.mjs). Behind the interface stands a small sample project with
+**prepared answers**, not a live model and not the desktop window. So the pictures show what the views look like. They are
+no proof of what a model answers. How the parts behave in real runs is in the
+[test archive](repo:HistoryTest).
+
+```gen shots
+```
+
+The [user guide](doc:docs/user-guide.md) walks through each of these views.

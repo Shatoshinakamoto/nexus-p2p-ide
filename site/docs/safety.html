@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What protects you, and what does not · NEXUS P2P IDE</title>
+<meta name="description" content="The protections of the editor in one place, with the gaps you should know.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="What protects you, and what does not">
+<meta property="og:description" content="The protections of the editor in one place, with the gaps you should know.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/ide-extra.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../docs/index.html" aria-current="true">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../docs/index.html">Overview</a>
+<details class="side-group" open><summary>Start here <span class="count">3</span></summary><ul><li><a href="../docs/architecture.html">How the editor is built</a></li><li><a href="../docs/editing.html">Open a folder, edit, search and save</a></li><li><a href="../docs/settings-and-profiles.html">Move settings, or build your own edition</a></li></ul></details>
+<details class="side-group" open><summary>Working with an assistant <span class="count">7</span></summary><ul><li><a href="../docs/gateways-and-chat.html">Gateways and chat</a></li><li><a href="../docs/benchmark-scores.html">Benchmark scores and minimum scores</a></li><li><a href="../docs/assistant-tools.html">What the assistant can read and do</a></li><li><a href="../docs/reviewing-changes.html">Review a proposed change</a></li><li><a href="../docs/project-notes.html">Notes about a project</a></li><li><a href="../docs/limits-and-budgets.html">Limits on what an assistant may use</a></li><li><a href="../docs/missions.html">Missions: a goal that a gateway works on</a></li></ul></details>
+<details class="side-group" open><summary>Running code <span class="count">4</span></summary><ul><li><a href="../docs/running-code.html">Run commands and tests</a></li><li><a href="../docs/local-sandbox.html">The sandbox on this computer</a></li><li><a href="../docs/containers.html">Runs in a container</a></li><li><a href="../docs/test-results.html">Test results while they run</a></li></ul></details>
+<details class="side-group" open><summary>Several agents <span class="count">4</span></summary><ul><li><a href="../docs/agents-side-by-side.html">Several agents in one project</a></li><li><a href="../docs/agent-workspace.html">The agent workspace board</a></li><li><a href="../docs/checkpoints-and-rewind.html">Checkpoints, rewind and fork</a></li><li><a href="../docs/source-control.html">Source control</a></li></ul></details>
+<details class="side-group" open><summary>Engines and gateways <span class="count">5</span></summary><ul><li><a href="../docs/nexus-engine.html">NEXUS Engine on this computer</a></li><li><a href="../docs/tandemforge.html">TandemForge on this computer</a></li><li><a href="../docs/public-gateways-and-accounts.html">Public gateways and accounts</a></li><li><a href="../docs/community.html">The community view</a></li><li><a href="../docs/gateway-owner-pages.html">Pages for the owner of a gateway</a></li></ul></details>
+<details class="side-group" open><summary>Extensions <span class="count">3</span></summary><ul><li><a href="../docs/extensions.html">Extensions from Open VSX</a></li><li><a href="../docs/node-extensions.html">Extensions that need Node</a></li><li><a href="../docs/vscode-extension.html">The extension for VS Code</a></li></ul></details>
+<details class="side-group" open><summary>Safety <span class="count">3</span></summary><ul><li><a href="../docs/safety.html" aria-current="page">What protects you, and what does not</a></li><li><a href="../docs/keys-and-privacy.html">Your keys and what leaves your computer</a></li><li><a href="../docs/built-not-connected.html">Parts that are built but not used yet</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Safety</span></p>
+<article class="content prose">
+<h1 id="what-protects-you-and-what-does-not">What protects you, and what does not</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-partial" title="Some of it works. The note says what is missing.">partly built</span> <span class="meta-note">The protections have automatic tests. The main ones were also tried on Linux and on Windows, and nothing was tried on macOS.</span></p><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-symlink-escape-blocker">See it step by step: File access stays inside the open folder</a><a class="pill pill-lab" href="../visuals/index.html#flow-strict-webview-csp">See it step by step: Rules for what the app window may load</a><a class="pill pill-lab" href="../visuals/index.html#flow-tauri-ipc-allowlist">See it step by step: The window can call only listed Rust commands</a><a class="pill" href="../reference/security-log.html">Full document: Security log</a><a class="pill" href="../reference/features/editor-shell.html">Full document: Editor shell</a><a class="pill" href="../reference/features/agent-tools.html">Full document: Chat tools on the open folder, with diff review</a><a class="pill" href="../reference/features/local-sandbox.html">Full document: Local sandbox on this computer</a><a class="pill" href="../reference/features/extensions.html">Full document: Extensions from Open VSX</a><a class="pill" href="../reference/configuration/tauri-conf.html">Full document: app/src-tauri/tauri.conf.json and capabilities/default.json</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">A house with several doors</p><div class="callout-body">
+<p>A house has a front door, a cellar door and windows. Each has its own lock, and each lock stops something else. The lock
+on the front door does not help if the cellar window is open.</p>
+<p>The editor is like that. There are locks around your files, around programs that run, around extensions and around your
+keys. This page lists them all. Below that it lists the places without a lock, so that you can take care there yourself.</p>
+</div></aside>
+<p>The assistant is an AI model that you talk to in the chat. It can make mistakes, and a text can fool it. Code from the
+internet can do harm too. Most of the locks are there for these two cases.</p>
+<h2 id="the-protections-in-one-table">The protections in one table</h2>
+<p>&quot;Fixed&quot; means that the app decides by a rule that has no switch.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What is refused</th>
+<th>Who decides</th>
+<th>Systems</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Opening a folder</td>
+<td>The top of a drive, such as <code>C:\</code> or <code>/</code></td>
+<td>Fixed</td>
+<td>All</td>
+</tr>
+<tr>
+<td>Files in the editor and in the chat</td>
+<td>A path that leaves the open folder, also through a link. Files over 5 MiB. Saving to a file that is itself a link</td>
+<td>Fixed</td>
+<td>All</td>
+</tr>
+<tr>
+<td>Saving and accepting</td>
+<td>Writing over a file that changed on disk since it was read</td>
+<td>Fixed. You choose what to do next</td>
+<td>All</td>
+</tr>
+<tr>
+<td>What the assistant asks to read</td>
+<td>A name such as <code>.env</code>, <code>id_rsa</code> or <code>*.pem</code>, and the folder <code>.git</code></td>
+<td>Fixed</td>
+<td>All</td>
+</tr>
+<tr>
+<td>What the assistant or a mission changes</td>
+<td>Writing into your folder without you. Each changed file waits in a list</td>
+<td>You, for each file</td>
+<td>All</td>
+</tr>
+<tr>
+<td>Runs that the assistant asks for</td>
+<td>A run without your yes. No answer in 5 minutes counts as no. Runs are off when the app starts</td>
+<td>You, for each run</td>
+<td>All</td>
+</tr>
+<tr>
+<td>A run in the local sandbox</td>
+<td>The network, and files outside the copy of your folder and a build cache. System, tool and library folders are open for reading</td>
+<td>You choose this place</td>
+<td>Windows and Linux. Not on macOS</td>
+</tr>
+<tr>
+<td>A run in a container</td>
+<td>The network, and files outside the copy, a build cache and the container itself</td>
+<td>You choose this place</td>
+<td>Where Docker or Podman runs. Tried with Docker on Linux and Windows, never with Podman</td>
+</tr>
+<tr>
+<td>The page inside the window</td>
+<td>Scripts, pictures and connections from websites</td>
+<td>Fixed</td>
+<td>All</td>
+</tr>
+<tr>
+<td>Orders from the page to the Rust part</td>
+<td>Any command that is not on the list of the app or in a small basic set of its framework, Tauri</td>
+<td>Fixed</td>
+<td>All</td>
+</tr>
+<tr>
+<td>Connections to a gateway</td>
+<td>Plain <code>http</code> to another computer, a certificate that does not check out, and being sent on to another address</td>
+<td>Fixed. You can also name the authority you accept, with <b class="ui-label">Pin CA</b></td>
+<td>All</td>
+</tr>
+<tr>
+<td>Keys</td>
+<td>Writing a key to a file of the app. Without a password store of the system, a key is not saved</td>
+<td>Fixed</td>
+<td>All</td>
+</tr>
+<tr>
+<td>Saved chats</td>
+<td>Known forms of keys are replaced by a label before the chat is written</td>
+<td>Fixed</td>
+<td>All</td>
+</tr>
+<tr>
+<td>Extensions from Open VSX</td>
+<td>A download whose fingerprint or signature does not match</td>
+<td>You install, the check is fixed</td>
+<td>All</td>
+</tr>
+<tr>
+<td>Web extensions</td>
+<td>The internet, until you allow it. Addresses on your computer and in a private network, also after that</td>
+<td>You, for each extension</td>
+<td>All</td>
+</tr>
+<tr>
+<td>Node extensions</td>
+<td>Starting in a folder that you did not trust</td>
+<td>You, for each folder</td>
+<td>Windows and Linux with a 64-bit Intel or AMD processor. Not on macOS</td>
+</tr>
+<tr>
+<td>Before a commit</td>
+<td>Known forms of keys in the staged text</td>
+<td>You, after you saw the place</td>
+<td>All</td>
+</tr>
+<tr>
+<td>Source control</td>
+<td>Repository settings that would start other programs, except the usual ones of Git LFS, an add-on for large files. Git hooks</td>
+<td>Fixed</td>
+<td>All</td>
+</tr>
+<tr>
+<td>Public gateways</td>
+<td>Entries of a list without a valid signature</td>
+<td>You add the list, the check is fixed</td>
+<td>All</td>
+</tr>
+<tr>
+<td>Tools of NEXUS Proxy</td>
+<td>Tools that the proxy does not list as read-only</td>
+<td>You, for each call. Off at the start</td>
+<td>All</td>
+</tr>
+</tbody>
+</table></div>
+<p>&quot;All&quot; means that the code is the same on Windows, Linux and macOS. On macOS nobody has started the app yet.</p>
+<p>A run can also take place on a gateway, or in a further sandbox that you have to switch on first. See
+<a href="running-code.html">Run commands and tests</a>.</p>
+<h2 id="the-gaps-in-one-list">The gaps in one list</h2>
+<p><strong>The assistant</strong></p>
+<ul>
+<li>Reading does not ask you. With Tools on, the assistant may read any file of the open folder that is not hidden by its
+name, and what it reads goes to your gateway.</li>
+<li>Hidden files are found by name only. A password in <code>config.py</code> is an ordinary file.</li>
+<li>A text in a file can still lead the model astray. The app tells the model to treat file text as data, but a model does
+not always obey.</li>
+<li>You can accept an edit without opening it. The app does not force you to look.</li>
+</ul>
+<p><strong>Programs that run</strong></p>
+<ul>
+<li>A run on a gateway sends your files to the gateway, and a computer you do not know runs them. The app cannot check
+what happens there.</li>
+<li>A sandbox and a container share the core of the system with your other programs. A flaw in that core is not covered.</li>
+<li>Secrets are kept out of the copy by file name only, as above.</li>
+</ul>
+<p><strong>Extensions</strong></p>
+<ul>
+<li>Node extensions are not in a sandbox. They can read and change the files that you can, and use the internet.</li>
+<li>All web extensions share one place. A harmful one could use the permission you gave to another one.</li>
+<li>There is no limit on how much processor time a web extension uses.</li>
+<li>A signature shows that a file comes unchanged from Open VSX. It does not show that the extension is harmless.</li>
+<li>A <code>.vsix</code> file from your own disk skips the fingerprint and the signature. It is marked as not verified.</li>
+</ul>
+<p><strong>The app itself</strong></p>
+<ul>
+<li>A hard link, that is a second name for the same file on disk, is not noticed.</li>
+<li>Git, Node extensions and the copy for a run open files in their own way, without the path check of the table.</li>
+<li>The rules for the page are not the strictest possible. For example, connections to your own computer are allowed.</li>
+<li>The log of what the app did holds fixed words and times. It lies on your computer, so a program with your rights can delete
+it, and the app does not notice a missing file.</li>
+<li>The app does not check its own files when it starts, and there is no signed release yet.</li>
+<li>There is no switch that takes the whole app offline.</li>
+</ul>
+<h2 id="how-three-of-the-locks-work">How three of the locks work</h2>
+<ol>
+<li><strong>Files.</strong> The Rust core, the part of the app that handles files, takes hold of the folder you opened. Each path is
+looked up from there. A link that leads outside is refused at the moment of opening, so a swap after an earlier check
+does not help.</li>
+<li><strong>The page.</strong> The window shows a page with a fixed list of rules, called a Content Security Policy. When the app needs
+something from the internet, the Rust part gets it.</li>
+<li><strong>Orders.</strong> The page can ask the Rust part only for the commands on one list in the source code, and for a few basic
+things of the framework, such as passing on events. The commands for files also check the path.</li>
+</ol>
+<aside class="callout secure"><p class="callout-title">What this rests on</p><div class="callout-body">
+<ul>
+<li>Paths: CWE-22 and CWE-59, checked in the core for every open, save and search.</li>
+<li>Program starts: lists of arguments, no shell added by the app (CWE-78).</li>
+<li>The page: a Content Security Policy, and text from models and files is shown as plain text (CWE-79).</li>
+<li>The CWE numbers name kinds of weaknesses in a <a href="https://cwe.mitre.org/" rel="noopener noreferrer" class="ext">public list</a>.</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">How far you can trust this page</p><div class="callout-body">
+<ul>
+<li>The project checks itself, with tests, scans and reviews that are kept in the repository. We know of no check by an
+outside company.</li>
+<li>Following a security guideline while writing code does not make a program officially approved.</li>
+<li>If your work needs more, run the editor in a virtual machine, or as a separate user of your computer.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where it is in the code</p><div class="callout-body">
+<ul>
+<li>Paths and files: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/workspace.rs" rel="noopener noreferrer" class="src-link">core/src/workspace.rs</a></li>
+<li>Hidden names, waiting edits: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/agent.rs" rel="noopener noreferrer" class="src-link">core/src/agent.rs</a></li>
+<li>Rules for the page: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/tauri.conf.json" rel="noopener noreferrer" class="src-link">app/src-tauri/tauri.conf.json</a> and
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/vite.config.ts" rel="noopener noreferrer" class="src-link">app/vite.config.ts</a></li>
+<li>The list of commands: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/main.rs" rel="noopener noreferrer" class="src-link">app/src-tauri/src/main.rs</a>, and the permission for the window:
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/capabilities/default.json" rel="noopener noreferrer" class="src-link">capabilities/default.json</a></li>
+<li>Every security change, with its date: <a href="../reference/security-log.html">the security log</a></li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="keys-and-privacy.html">Your keys and what leaves your computer</a></li>
+<li><a href="built-not-connected.html">Parts that are built but not used yet</a></li>
+<li><a href="local-sandbox.html">The sandbox on this computer</a></li>
+<li><a href="../visuals/index.html#flow-symlink-escape-blocker">The file lock in four steps, as a picture</a></li>
+</ul>
+
+</article>
+<p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/safety.page"><code>site/content/docs/safety.page</code></a>.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/vscode-extension.html"><span>Previous</span>The extension for VS Code</a><a class="pager-next" href="../docs/keys-and-privacy.html"><span>Next</span>Your keys and what leaves your computer</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#the-protections-in-one-table">The protections in one table</a></li><li class="toc-l2"><a href="#the-gaps-in-one-list">The gaps in one list</a></li><li class="toc-l2"><a href="#how-three-of-the-locks-work">How three of the locks work</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

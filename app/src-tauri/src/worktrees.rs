@@ -68,7 +68,7 @@ pub async fn agent_worktree_open(
         .map_err(msg)
     })
     .await?;
-    crate::open_workspace(&state, &path)
+    crate::open_workspace(&app, &state, &path)
 }
 
 /// What removing worktree `id` would lose now; its token is what `agent_worktree_remove` needs.

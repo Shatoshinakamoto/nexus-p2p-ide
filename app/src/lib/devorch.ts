@@ -23,6 +23,18 @@ export function cleanAbs(p: string): boolean {
   return p.slice(1).split("/").every((seg) => seg !== "" && seg !== "." && seg !== "..");
 }
 
+/** A clean absolute executable path: POSIX `/` or Windows drive `.exe` (no UNC, traversal, or control chars). */
+export function cleanProgramAbs(p: string): boolean {
+  if (cleanAbs(p)) return true;
+  if (p.length > 4096 || !/^[A-Za-z]:\\/.test(p)) return false;
+  // eslint-disable-next-line no-control-regex
+  if (/[\u0000-\u001f\u007f]/.test(p)) return false;
+  if (p.includes("\\\\") || p.includes("//")) return false;
+  const rest = p.slice(3);
+  if (!rest || !rest.toLowerCase().endsWith(".exe")) return false;
+  return rest.split(/[\\/]/).every((seg) => seg !== "" && seg !== "." && seg !== "..");
+}
+
 /** Ports the sidecar may use: 1024-65535, API and node ports different. */
 export function portsOk(port: number, nodePort: number): boolean {
   const ok = (n: number) => Number.isInteger(n) && n >= 1024 && n <= 65535;
@@ -51,7 +63,7 @@ export function devorchProblem(
   const slots = slotsProblem(s.slots, pools);
   if (slots) return slots;
   if (s.program_path !== "" || s.program_sha256 !== "") {
-    if (!cleanAbs(s.program_path) || !sha256Ok(s.program_sha256)) return "pin the program with its absolute path and 64-digit SHA-256";
+    if (!cleanProgramAbs(s.program_path) || !sha256Ok(s.program_sha256)) return "pin the program with its absolute path and 64-digit SHA-256";
   }
   return "";
 }

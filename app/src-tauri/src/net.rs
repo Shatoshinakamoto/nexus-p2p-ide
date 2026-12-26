@@ -26,6 +26,7 @@
 //! Dependencies: keyring 4 (OS keychain, default "v1" stores), tauri, tauri-plugin-dialog, p2p-ide-core.
 
 use crate::{audit, AppState};
+use p2p_ide_core::bench_scores::Role;
 use p2p_ide_core::chats::{scope_for, Chat, ChatError, ChatHit, ChatStore, ChatSummary};
 use p2p_ide_core::client::{Client, Msg, NetError, StreamEnd};
 use p2p_ide_core::discovery::{self, DirError, DirectoryStore, PublicList};
@@ -224,9 +225,13 @@ fn client_for(app: &AppHandle, id: &str) -> Result<(Client, String), String> {
         (_, None) => Keychain.get(id).map_err(gw_err)?,
     };
     let name = gw.name.clone();
-    // I8a: the person's optional engine policy / route for this gateway (default: none; routing.rs re-checks it).
+    // I8a / ADR-056 P3: optional engine policy, route, and validated SPDX id for this open folder.
     let routing = RoutingStore::new(&data_dir(app)?).get(id);
-    Ok((Client::new(&gw, key).map_err(|e| e.message())?.with_routing(routing), name))
+    let spdx = app.try_state::<AppState>().and_then(|s| s.project_licence_spdx.lock().ok().and_then(|g| g.clone()));
+    Ok((
+        Client::new(&gw, key).map_err(|e| e.message())?.with_routing(routing).with_project_license(spdx.as_deref()),
+        name,
+    ))
 }
 
 /// A client for the active gateway (used by chat and by the agent turn in agent.rs).
@@ -239,6 +244,13 @@ pub(crate) fn active_gateway(app: &AppHandle) -> Result<(Client, String, String)
     let active = gw_store(app)?.load().map_err(gw_err)?.active.ok_or("add a gateway in the Gateways view first")?;
     let (c, name) = client_for(app, &active)?;
     Ok((c, active, name))
+}
+
+/// The saved entry of the active gateway (NBS-51: where its models run). No key in it.
+pub(crate) fn active_entry(app: &AppHandle) -> Result<gateways::Gateway, String> {
+    let list = gw_store(app)?.load().map_err(gw_err)?;
+    let active = list.active.ok_or("add a gateway in the Gateways view first")?;
+    list.gateways.into_iter().find(|g| g.id == active).ok_or_else(|| "add a gateway in the Gateways view first".into())
 }
 
 /// True when the active gateway was picked from the public list (someone else's sandbox; I8c confirmation).
@@ -509,24 +521,24 @@ pub async fn chat_send(
         return Err("a chat answer is still coming in; stop it first".into());
     }
     state.chat_stop.store(false, Ordering::SeqCst);
-    audit("chat", "sent");
     let stop = state.chat_stop.clone();
     let result = tauri::async_runtime::spawn_blocking(move || {
-        client.chat_stream(&model, &messages, &mut |t| {
-            if stop.load(Ordering::SeqCst) {
-                return false;
-            }
-            on_event.send(ChatEvent::Delta { text: t.to_string() }).is_ok()
-        })
+        // SECURITY: the person's minimum score is checked here, after the page and before anything is sent (NBS-51).
+        let client = crate::bench::admit(&app, Role::Chat, &model, client)?;
+        audit("chat", "sent");
+        client
+            .with_stop(stop.clone())
+            .chat_stream(&model, &messages, &mut |t| {
+                if stop.load(Ordering::SeqCst) {
+                    return false;
+                }
+                on_event.send(ChatEvent::Delta { text: t.to_string() }).is_ok()
+            })
+            .map_err(|e| e.message())
     })
     .await;
     state.chat_busy.store(false, Ordering::SeqCst);
-    match result {
-        Ok(Ok(end)) => Ok(end),
-        Ok(Err(NetError::Stopped)) => Err("stopped".into()),
-        Ok(Err(e)) => Err(e.message()),
-        Err(_) => Err("internal error".into()),
-    }
+    result.map_err(|_| "internal error".to_string())?
 }
 
 /// Stops the answer that is coming in.

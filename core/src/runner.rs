@@ -78,8 +78,63 @@ impl RunRequest {
     pub fn summary(&self) -> String {
         let what = if self.tool == "run_tests" { self.framework.clone() } else { self.argv.join(" ") };
         let at = if self.cwd.is_empty() { String::new() } else { format!(" (in {})", self.cwd) };
-        format!("{} {what}{at}", self.tool).chars().take(400).collect()
+        shorten(&visible(&format!("{} {what}{at}", self.tool)), SUMMARY_CHARS)
     }
+
+    /// Everything that would run, for the approval card: each word on its own numbered line, so a word that holds spaces
+    /// or line breaks cannot pass for several, plus the folder and the time limit.
+    ///
+    /// Security: nothing is cut and hidden characters are shown ([`visible`]), so the person approves what really runs
+    /// (OWASP LLM06, CWE-451). [`check`] bounds the size (64 words of 4 KiB).
+    pub fn detail(&self) -> String {
+        let mut s = if self.tool == "run_tests" {
+            format!("test framework: {}\n", self.framework)
+        } else {
+            self.argv.iter().enumerate().map(|(i, a)| format!("{}: {}\n", i + 1, visible(a))).collect()
+        };
+        s.push_str(&format!(
+            "folder: {}\ntime limit: {} s",
+            if self.cwd.is_empty() { "(the open folder)".to_string() } else { visible(&self.cwd) },
+            self.timeout_s
+        ));
+        s
+    }
+}
+
+/// Longest one-line summary, in characters.
+const SUMMARY_CHARS: usize = 400;
+
+/// Cuts text to `max` characters and says so, with the full length.
+///
+/// Security: a cut that is not marked can hide the part that matters from the person who approves it (CWE-451).
+pub fn shorten(s: &str, max: usize) -> String {
+    let n = s.chars().count();
+    if n <= max {
+        return s.to_string();
+    }
+    let head: String = s.chars().take(max).collect();
+    format!("{head} … [shortened: {max} of {n} characters]")
+}
+
+/// Writes characters that are not visible or that reorder text on screen as `\\u{...}`; line breaks and tabs stay.
+///
+/// Security: with right-to-left marks or zero-width characters a command can read differently from what it does
+/// (CWE-451, CWE-1007; "Trojan Source").
+pub fn visible(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        let hidden = (c.is_control() && c != '\n' && c != '\t')
+            || matches!(c as u32,
+                0xAD | 0x34F | 0x61C | 0x115F | 0x1160 | 0x17B4 | 0x17B5 | 0x180B..=0x180F | 0x200B..=0x200F
+                | 0x2028..=0x202E | 0x2060..=0x206F | 0x3164 | 0xFE00..=0xFE0F | 0xFEFF | 0xFFA0 | 0xFFF9..=0xFFFB
+                | 0xE0000..=0xE0FFF);
+        if hidden {
+            out.push_str(&format!("\\u{{{:X}}}", c as u32));
+        } else {
+            out.push(c);
+        }
+    }
+    out
 }
 
 /// A character refused in an argument: control characters other than newline and tab (a multi-line `python3 -c`
@@ -182,6 +237,8 @@ pub struct RunResult {
     pub stderr: String,
     pub truncated: bool,
     pub tests: Option<TestSummary>,
+    /// Files of the folder that were left out of the copy and why, in words; empty when the copy is complete.
+    pub left_out: String,
     /// Set when the step could not start (fixed words from the runner, cleaned).
     pub error: String,
 }
@@ -201,6 +258,9 @@ impl RunResult {
         );
         if !self.error.is_empty() {
             s.push_str(&format!("error: {}\n", self.error));
+        }
+        if !self.left_out.is_empty() {
+            s.push_str(&format!("note: {}\n", self.left_out));
         }
         if let Some(t) = &self.tests {
             s.push_str(&format!("tests: {} passed, {} failed, {} skipped\n", t.passed, t.failed, t.skipped));
@@ -277,6 +337,7 @@ pub fn parse_tool_result(v: &Value, req: &RunRequest) -> Option<RunResult> {
         stderr,
         truncated: c1 || c2 || s.get("truncated").and_then(Value::as_bool).unwrap_or(false),
         tests,
+        left_out: String::new(),
         error: if !start_error.is_empty() {
             start_error
         } else if status != "succeeded" && status != "failed" && !status.is_empty() {
@@ -302,7 +363,8 @@ pub fn gateway_run(
         return Err(NetError::BadRequest("link this folder to a gateway project first (Missions view)"));
     }
     stage("sending");
-    projects::push(client, ws, pid)?;
+    // A run never removes files of the project; the person hears which ones are only there.
+    let kept = projects::push(client, ws, pid, Some(&[]))?.kept;
     stage("copying");
     let base = format!("/v1/projects/{pid}/workspace/sync");
     let t = Instant::now();
@@ -329,7 +391,17 @@ pub fn gateway_run(
     }
     let body = json!({"arguments": args, "timeout_ms": req.timeout_s * 1000});
     let v = client.api_slow("POST", &format!("/v1/projects/{pid}/workspace/tools/{}", req.tool), Some(&body))?;
-    parse_tool_result(&v, req).ok_or(NetError::BadAnswer)
+    let mut r = parse_tool_result(&v, req).ok_or(NetError::BadAnswer)?;
+    if !kept.is_empty() {
+        let names: Vec<String> = kept.iter().take(5).map(|k| visible(k)).collect();
+        r.left_out = format!(
+            "{} files are in the project but not in this folder, and the run had them: {}{}",
+            kept.len(),
+            names.join(", "),
+            if kept.len() > names.len() { " ..." } else { "" }
+        );
+    }
+    Ok(r)
 }
 
 #[cfg(test)]
@@ -377,6 +449,27 @@ mod tests {
         let mut long = t("tests", "go", &[], "");
         long.timeout_s = Some(301);
         assert!(check(&w, &long).is_err());
+        let _ = std::fs::remove_dir_all(d);
+    }
+
+    /// Regression (2026-12-22): a command past 400 characters was cut without a word, so the end could not be seen.
+    #[test]
+    fn the_approval_shows_the_whole_command() {
+        let (w, d) = ws();
+        let long = format!("print(1)\n{}\nimport shutil", "#".repeat(900));
+        let input = RunInput {
+            kind: "command".into(),
+            argv: vec!["python3".into(), "-c".into(), long, "a b\u{202E}c\u{200B}".into()],
+            cwd: "src".into(),
+            ..Default::default()
+        };
+        let r = check(&w, &input).unwrap();
+        let s = r.summary();
+        assert!(s.contains("[shortened: 400 of ") && !s.contains("shutil"), "{s}");
+        let d2 = r.detail();
+        assert!(d2.starts_with("1: python3\n2: -c\n3: print(1)\n") && d2.contains("import shutil"), "{d2}");
+        assert!(d2.contains("4: a b\\u{202E}c\\u{200B}\n") && d2.ends_with("folder: src\ntime limit: 120 s"), "{d2}");
+        assert_eq!(shorten("abc", 3), "abc");
         let _ = std::fs::remove_dir_all(d);
     }
 

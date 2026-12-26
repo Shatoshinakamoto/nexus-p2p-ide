@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SLSA Provenance and SBOM · NEXUS P2P IDE</title>
+<meta name="description" content="Roadmap shard P12 (&quot;SLSA-Provenance-SBOM&quot;). Audit (2026-12-19) item #17 , previously MISSING , and the verification half of item #16 (&quot;Signed Release Checksums &amp; SBOMs&quot;). Module:…">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="SLSA Provenance and SBOM">
+<meta property="og:description" content="Roadmap shard P12 (&quot;SLSA-Provenance-SBOM&quot;). Audit (2026-12-19) item #17 , previously MISSING , and the verification half of item #16 (&quot;Signed Release Checksums &amp; SBOMs&quot;). Module:…">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/ide-extra.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../../reference/index.html">All documents</a>
+<details class="side-group"><summary>Project <span class="count">8</span></summary><ul><li><a href="../../reference/readme.html">P2P-AI IDE</a></li><li><a href="../../reference/credits.html">Credits and inspirations</a></li><li><a href="../../reference/document-index.html">P2P-AI IDE documentation</a></li><li><a href="../../reference/user-guide.html">P2P-AI IDE user guide: a screenshot tour</a></li><li><a href="../../reference/roadmap-checklist.html">P2P-AI IDE roadmap and checklist</a></li><li><a href="../../reference/changelog.html">Changelog</a></li><li><a href="../../reference/security-log.html">Security log</a></li><li><a href="../../reference/test-history-rules.html">HistoryTest: the record of every test run</a></li></ul></details>
+<details class="side-group" open><summary>Features <span class="count">63</span></summary><ul><li><a href="../../reference/features/a2a-dispatch.html">A2A dispatch from the Agent workspace (plan A2A-3)</a></li><li><a href="../../reference/features/account-sign-in.html">Sign in with a P2P-AI account (universal accounts, phase A3)</a></li><li><a href="../../reference/features/activity-audit-chain.html">Activity audit hash chain (core::audit_chain)</a></li><li><a href="../../reference/features/ade-board.html">ADE board and extension detail (hybrid IDE + ADE, batch 1)</a></li><li><a href="../../reference/features/agent-commits.html">Agent commits: commit an agent's checkpoint in your own repository</a></li><li><a href="../../reference/features/agent-loop-contract.html">Agent-loop contract shared with p2pai chat and the NEXUS CLI (roadmap I8f)</a></li><li><a href="../../reference/features/agent-path-locks.html">Agent path locks (SHP-1)</a></li><li><a href="../../reference/features/agent-tools.html">Chat tools on the open folder, with diff review (phase I3)</a></li><li><a href="../../reference/features/agent-worktrees.html">Agent worktrees (SHP-3)</a></li><li><a href="../../reference/features/benchmark-scores.html">Benchmark scores and minimum scores (NBS-51)</a></li><li><a href="../../reference/features/codex-local-sandbox.html">Codex sandbox on this computer and the macOS Seatbelt sandbox (PRC-F-25: M8 and M12, ADR-039)</a></li><li><a href="../../reference/features/command-risk-badges.html">Per-Command Risk Classification Badges</a></li><li><a href="../../reference/features/community-panel.html">Community panel (CSH-23)</a></li><li><a href="../../reference/features/container-runner.html">Local container runner: Docker or Podman (phase I5d)</a></li><li><a href="../../reference/features/context-ring.html">Context ring and fit prediction in Chat (HX-13)</a></li><li><a href="../../reference/features/develop-parity-contract.html">Develop parity contract: shared ids with NEXUS Develop (I8e, HX-2)</a></li><li><a href="../../reference/features/distribution-profile.html">Distribution profiles (I9 / owner goal G-12)</a></li><li><a href="../../reference/features/editor-shell.html">Editor shell (phase I1)</a></li><li><a href="../../reference/features/embedding-contract.html">Embedding contract: the IDE inside the NEXUS desktop's IDE/ADE tab (roadmap I8h)</a></li><li><a href="../../reference/features/engine-routing.html">Engine and route choice for P2P-AI gateways (roadmap I8a)</a></li><li><a href="../../reference/features/explain-folder.html">Explain this folder (HX-19)</a></li><li><a href="../../reference/features/extension-lockfile.html">Reproducible Extension Lockfiles</a></li><li><a href="../../reference/features/extensions.html">Extensions from Open VSX (phases I6a and I6b)</a></li><li><a href="../../reference/features/gateways-and-chat.html">Gateways and chat (phase I2a)</a></li><li><a href="../../reference/features/gitignore-file-index.html">Gitignore-Aware Fast File Indexing</a></li><li><a href="../../reference/features/ide-dev-orchestrator.html">IDE Dev-Orchestrator: sidecar, slot board, sandbox setup pages (PRC-F-23, ADR-039 M7)</a></li><li><a href="../../reference/features/ide-routing-pages.html">IDE Routing pages: combos, picker, decision model, dry run (PRC-F-24, ADR-039 M9/M10 IDE side)</a></li><li><a href="../../reference/features/installers.html">Installers and signed releases</a></li><li><a href="../../reference/features/licence-awareness.html">Licence awareness: refusals and model-licence receipts (I8b, HX-9)</a></li><li><a href="../../reference/features/local-sandbox.html">Local sandbox on this computer (phase I5c)</a></li><li><a href="../../reference/features/long-runs.html">Tool lane before a mission and the long-run view (roadmap I8c, I8d)</a></li><li><a href="../../reference/features/mcp-nx-tools.html">MCP tools in NEXUS Proxy (HX-17)</a></li><li><a href="../../reference/features/mission-snapshot-rollback.html">One-click mission snapshot rollback (core::mission_snapshot)</a></li><li><a href="../../reference/features/missions.html">Missions: Autopilot and Auto Improve from the IDE (phase I4)</a></li><li><a href="../../reference/features/nexus-engine.html">NEXUS Engine on this computer</a></li><li><a href="../../reference/features/nexus-node-status.html">NEXUS node status: "What this computer shares" (HX-14, HX-15)</a></li><li><a href="../../reference/features/nexus-shared-workflow-client.html">NEXUS Shared Workflow Client Integration</a></li><li><a href="../../reference/features/node-extensions-design.html">Node extensions (phase I6c): design</a></li><li><a href="../../reference/features/overlap-reports.html">Overlap reports (SHP-4)</a></li><li><a href="../../reference/features/per-hunk-accept-undo.html">Per-hunk edit acceptance &amp; undo-after-accept (core::edit_hunks)</a></li><li><a href="../../reference/features/precommit-secret-scan.html">Pre-Commit Secret &amp; Key Redaction Check</a></li><li><a href="../../reference/features/public-gateways.html">Public gateway list (phase I2b)</a></li><li><a href="../../reference/features/repository-memory.html">Repository memory: notes shared by all worktrees (SHP-5)</a></li><li><a href="../../reference/features/review-notes.html">Review notes into one prompt (SHP-6)</a></li><li><a href="../../reference/features/rewind-and-fork.html">Rewind and fork (SHP-9)</a></li><li><a href="../../reference/features/run-and-test.html">Run and test, and runs the assistant asks for (phase I5b)</a></li><li><a href="../../reference/features/settings-export.html">Move settings: export, import and share codes (HX-16)</a></li><li><a href="../../reference/features/signed-execution-receipts.html">Signed Execution Receipt Archival</a></li><li><a href="../../reference/features/site-pages.html">Pages of the documentation site</a></li><li><a href="../../reference/features/site-roadmap-page.html">Roadmap page of the documentation site</a></li><li><a href="../../reference/features/site-visual-flows.html">Visuals page of the documentation site</a></li><li><a href="../../reference/features/slsa-provenance-sbom.html" aria-current="page">SLSA Provenance and SBOM</a></li><li><a href="../../reference/features/source-control.html">Source Control view (phase I5a)</a></li><li><a href="../../reference/features/startup-integrity-check.html">Zero-Trust Startup Integrity Self-Check</a></li><li><a href="../../reference/features/supply-chain-cve-gate.html">Supply-chain &amp; CVE diff gate (core::supply_chain_gate)</a></li><li><a href="../../reference/features/symbol-outline.html">Symbol Outline (lexical)</a></li><li><a href="../../reference/features/tandemforge-engine.html">TandemForge on this computer as a model engine (phase I7)</a></li><li><a href="../../reference/features/task-budgets.html">Task budgets with one root ledger (SHP-14)</a></li><li><a href="../../reference/features/test-rail.html">Test rail (SHP-8)</a></li><li><a href="../../reference/features/transcript-secret-redactor.html">Transcript secret &amp; API-key redactor (core::secret_redactor)</a></li><li><a href="../../reference/features/turn-checkpoints.html">Turn checkpoints (SHP-2)</a></li><li><a href="../../reference/features/vscode-extension.html">P2P-AI extension for VS Code and VSCodium (side track X)</a></li><li><a href="../../reference/features/workspace-lease.html">Per-Workspace Lock &amp; Multi-Window Lease</a></li></ul></details>
+<details class="side-group"><summary>Commands <span class="count">20</span></summary><ul><li><a href="../../reference/commands/app-scripts.html">App scripts (app/package.json)</a></li><li><a href="../../reference/commands/build-node-host.html">scripts/build_node_host.py - build the Node extension host server</a></li><li><a href="../../reference/commands/docs-screenshots.html">Documentation screenshots: app/tests/docs-shots.mjs</a></li><li><a href="../../reference/commands/electron-host-e2e.html">app/tests/electron-host-e2e.sh</a></li><li><a href="../../reference/commands/history-test.html">scripts/history_test.py - record and check test runs in HistoryTest/</a></li><li><a href="../../reference/commands/live-accounts-e2e.html">scripts/live_accounts_e2e.mjs: live check of "Sign in with a P2P-AI account"</a></li><li><a href="../../reference/commands/live-gateway-e2e.html">scripts/live_gateway_e2e.py: live check of missions and runs against a real gateway</a></li><li><a href="../../reference/commands/live-nexus-e2e.html">scripts/live_nexus_e2e.py: live check against real NEXUS Proxy and NEXUS Runtime</a></li><li><a href="../../reference/commands/local-containers.html">cargo run --example local_containers: live check of the container runner, and the engine commands it uses</a></li><li><a href="../../reference/commands/local-toolchains.html">cargo run --example local_toolchains: live check of real toolchains in the local sandbox</a></li><li><a href="../../reference/commands/mend-conflicts.html">scripts/mend_conflicts.py - mend merge conflicts in the project logs</a></li><li><a href="../../reference/commands/nexus-sbom.html">nexus-sbom command</a></li><li><a href="../../reference/commands/npm-audit-gate.html">scripts/npm_audit_gate.py and app/npm-audit-exceptions.json: the npm audit gate</a></li><li><a href="../../reference/commands/settings-share-checks.html">Gateway, runtime and proxy check scripts (HX-16, HX-9, HX-13, HX-17, NBS-51)</a></li><li><a href="../../reference/commands/site-browse.html">site/tools/browse.mjs: open the site in a real browser</a></li><li><a href="../../reference/commands/site-check-ecosystem.html">site/tools/check-ecosystem.mjs: check the links between the NEXUS sites</a></li><li><a href="../../reference/commands/site-check-flows.html">site/tools/check-flows.mjs</a></li><li><a href="../../reference/commands/site-tools.html">Commands of the documentation site</a></li><li><a href="../../reference/commands/universal-roadmap-inventory.html">scripts/universal_roadmap_inventory.py: universal roadmap census</a></li><li><a href="../../reference/commands/vscode-extension.html">vscode-extension/ npm scripts</a></li></ul></details>
+<details class="side-group"><summary>Configuration <span class="count">7</span></summary><ul><li><a href="../../reference/configuration/bench-scores.html">bench-scores.json - benchmark files and minimum scores</a></li><li><a href="../../reference/configuration/community-publish.html">community-publish.json - the program the Publish tab uses</a></li><li><a href="../../reference/configuration/release-signing.html">Release signing configuration</a></li><li><a href="../../reference/configuration/site-live-workflow.html">.github/workflows/site-live.yml: publish the site only when it changed</a></li><li><a href="../../reference/configuration/site-tools-package.html">site/tools/package.json and package-lock.json: packages of the site builder</a></li><li><a href="../../reference/configuration/site-vercel.html">site/vercel.json: how the public site is deployed and which headers it sends</a></li><li><a href="../../reference/configuration/tauri-conf.html">app/src-tauri/tauri.conf.json and capabilities/default.json</a></li></ul></details>
+<details class="side-group"><summary>Files and formats <span class="count">13</span></summary><ul><li><a href="../../reference/files/advisory-db.html">Advisory database (supply-chain CVE gate)</a></li><li><a href="../../reference/files/app-data.html">The IDE's own data files (app data folder)</a></li><li><a href="../../reference/files/app-icons.html">App icons (app/src-tauri/icons/)</a></li><li><a href="../../reference/files/discovery-vectors.html">Shared advert vectors (core/tests/vectors/discovery-vectors.json)</a></li><li><a href="../../reference/files/ide-profile-v1.html">Distribution profile format p2p-ide-profile/v1</a></li><li><a href="../../reference/files/ide-settings-v1.html">IDE settings file p2p-ide-settings/v1</a></li><li><a href="../../reference/files/jschardet-stub.html">app/stubs/jschardet/ — stand-in for an unused LGPL library</a></li><li><a href="../../reference/files/npm-audit-exceptions.html">app/npm-audit-exceptions.json</a></li><li><a href="../../reference/files/site-documents.html">Documents of this repository on the public site</a></li><li><a href="../../reference/files/site-ecosystem.html">site/tools/ecosystem.json: the list of public NEXUS sites</a></li><li><a href="../../reference/files/site-example-files.html">Files behind the examples of the documentation site</a></li><li><a href="../../reference/files/site-visual-flows.html">Flow files of the Visuals page</a></li><li><a href="../../reference/files/third-party-notices.html">app/src-tauri/THIRD-PARTY-NOTICES.txt</a></li></ul></details>
+<details class="side-group"><summary>Plans <span class="count">7</span></summary><ul><li><a href="../../reference/roadmap/hybrid-ide-ade-plan.html">Hybrid IDE + ADE plan (HX ids)</a></li><li><a href="../../reference/roadmap/sheprd-concepts-plan.html">Sheprd concepts for NEXUS, P2P-AI-IDE and TandemForge (SHP ids)</a></li><li><a href="../../reference/roadmap/community-sharing-hub.html">Community sharing hub: IDE side (CSH rows)</a></li><li><a href="../../reference/roadmap/network-benchmark-scoring.html">Network benchmark scoring: IDE side (NBS rows)</a></li><li><a href="../../reference/roadmap/ltx-concepts-plan.html">LTX Desktop and Lightricks concepts for NEXUS, P2P-AI-IDE and TandemForge (LTX ids)</a></li><li><a href="../../reference/roadmap/focusqueue-kairos-concepts-plan.html">FocusQueue and Kairos-IDE concepts for NEXUS, P2P-AI-IDE and TandemForge (FQK ids)</a></li><li><a href="../../reference/roadmap/omasheet-concepts.html">Omasheet concepts: rows for nexus-p2p-ide (OMS plan)</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><span>Features</span></p>
+<article class="content prose">
+<h1 id="slsa-provenance-and-sbom">SLSA Provenance and SBOM</h1>
+<p>Roadmap shard <strong>P12</strong> (&quot;SLSA-Provenance-SBOM&quot;). Audit (2026-12-19) item <strong>#17</strong>, previously <strong>MISSING</strong>, and the verification half of item <strong>#16</strong> (&quot;Signed Release Checksums &amp; SBOMs&quot;). Module: <code>core/src/sbom.rs</code> (<code>p2p-ide-core</code>).</p>
+<h2 id="1-overview">1. Overview</h2>
+<p>The release workflow tarred source and attached unsigned archives: there was no machine-checkable inventory of what the product is composed of, and no signed, tamper-evident link between a published artifact and the build that produced it. A consumer could not answer &quot;is this the file the project actually built, and does it contain only components I can account for?&quot;</p>
+<p>This feature adds two documents and the code to produce and verify them:</p>
+<ul>
+<li>A <strong>CycloneDX 1.5 SBOM</strong> (JSON) listing each component (name, exact version, package URL, SHA-256, publisher, and whether the publisher was registry-verified), built from the installed-extension inventory or from any explicit component list.</li>
+<li>A signed <strong>SLSA provenance v1</strong> attestation, carried in an <strong>in-toto Statement v1</strong> envelope, that names the release artifacts and the SBOM as <em>subjects</em> (each pinned by SHA-256), records <em>how</em> and <em>by whom</em> they were built, and is <strong>Ed25519-signed</strong>.</li>
+</ul>
+<p>Verification is <strong>zero-trust and fails closed</strong>: it requires both that the signature verifies against the public key the consumer <em>expected</em> (the key embedded in the attestation must equal that key) <strong>and</strong> that every subject file on disk still re-hashes to the attested digest.</p>
+<h2 id="2-how-it-works">2. How it works</h2>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/44374a954db0b6b0-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/44374a954db0b6b0-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/44374a954db0b6b0-light.svg" title="Open the diagram at full size"><img src="../../diagrams/44374a954db0b6b0-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<p>Key components:</p>
+<ul>
+<li><code>Sbom::from_installed_extensions(&amp;[Installed])</code> / <code>Sbom::new(Vec&lt;Component&gt;)</code> - validated, de-duplicated, <strong>sorted</strong> (deterministic, diffable) component set; <code>to_cyclonedx_json()</code> emits the SBOM; <code>digest()</code> is its content hash.</li>
+<li><code>Subject::for_file(root, rel)</code> - hashes a release artifact under a root (path-confined, symlink-refused, size-capped) into a <code>(name, sha256)</code> subject.</li>
+<li><code>ProvenanceBuilder::new(build_type, builder_id).invocation(id).param(k, v).build(subjects, resolved, finished_on)</code> - builds the in-toto/SLSA statement; refuses a statement with no subject.</li>
+<li><code>ProvenanceSigner::{generate, from_seed, load_or_create(data_dir)}</code> then <code>.sign(&amp;statement)</code> - Ed25519 identity (persisted owner-only) and the signed wrapper.</li>
+<li><code>SignedProvenance::verify_and_check(bytes, &amp;expected_pub, root)</code> - the one call a consumer makes: parse, verify the signature against the pinned key, then re-hash every subject.</li>
+</ul>
+<h2 id="3-how-it-is-secure">3. How it is secure</h2>
+<p>Threat model: an attacker who can replace a published artifact, swap in their own attestation signed by their own key, present a malformed or oversized attestation, or point a path at something outside the artifact root.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Control</th>
+<th>Standard / ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tampered artifact passed off as genuine</td>
+<td>every subject file is re-hashed against the attested SHA-256; <code>ok()</code> only when all match</td>
+<td>CWE-345; SLSA build provenance; NIST SI-7</td>
+</tr>
+<tr>
+<td>Forged attestation re-signed with attacker key</td>
+<td>the key embedded in the attestation must equal the consumer's expected key, <strong>and</strong> the signature must verify over a domain-separated, length-prefixed pre-image</td>
+<td>CWE-347, CWE-345; FIPS 186-5 (Ed25519)</td>
+</tr>
+<tr>
+<td>Floating / unpinned component version</td>
+<td><code>version</code> must be concrete; <code>&quot;latest&quot;</code> is rejected</td>
+<td>CWE-20; CycloneDX</td>
+</tr>
+<tr>
+<td>Local, unverified extension shown as trusted</td>
+<td>a local <code>.vsix</code> gets no purl, no hash and <code>verified_publisher = false</code> (truthful provenance)</td>
+<td>CWE-20; CISA Secure by Design</td>
+</tr>
+<tr>
+<td>Path traversal / symlink swap when hashing</td>
+<td>relative paths validated (no <code>..</code>, absolute, backslash, control chars); files read without following symlinks</td>
+<td>CWE-22, CWE-59</td>
+</tr>
+<tr>
+<td>Memory exhaustion on huge file / attestation</td>
+<td>streamed hashing with a byte cap; bounded parse size and component/subject counts</td>
+<td>CWE-400, CWE-770</td>
+</tr>
+<tr>
+<td>Weak key material</td>
+<td>seeds from the OS CSPRNG (<code>getrandom</code>)</td>
+<td>CWE-330; NIST SP 800-90A</td>
+</tr>
+<tr>
+<td>Secret or path leakage via errors</td>
+<td>errors are opaque enums; no path or key material embedded</td>
+<td>CWE-532, CWE-200, CWE-209</td>
+</tr>
+<tr>
+<td>Signing key readable by others</td>
+<td>key file written owner-only (0600 on Unix), atomically</td>
+<td>CWE-276, CWE-367; NIST SC-12</td>
+</tr>
+</tbody>
+</table></div>
+<p>Cryptography uses vetted libraries only: <code>ed25519-dalek</code> (EdDSA, FIPS 186-5 curve), <code>sha2</code> (FIPS 180-4 SHA-256). Writing code to these controls does not by itself make the product &quot;SLSA Level n&quot; or &quot;NIST-compliant&quot;; formal attestation of a build level requires an assessed, hardened build platform.</p>
+<h2 id="4-how-to-use-it">4. How to use it</h2>
+<p>Produce (at release time):</p>
+<div class="code" data-lang="rust" data-title="rust"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-keyword">use</span> p2p_ide_core::sbom::{Sbom, Subject, ProvenanceBuilder, ProvenanceSigner};
+
+<span class="hljs-comment">// 1. SBOM of what we ship, written next to the artifacts.</span>
+<span class="hljs-keyword">let</span> <span class="hljs-variable">sbom</span> = Sbom::<span class="hljs-title function_ invoke__">from_installed_extensions</span>(&amp;installed)?;
+std::fs::<span class="hljs-title function_ invoke__">write</span>(root.<span class="hljs-title function_ invoke__">join</span>(<span class="hljs-string">&quot;sbom.json&quot;</span>), sbom.<span class="hljs-title function_ invoke__">to_cyclonedx_json</span>()?)?;
+
+<span class="hljs-comment">// 2. Subjects: the SBOM plus each release artifact, pinned by digest.</span>
+<span class="hljs-keyword">let</span> <span class="hljs-variable">subjects</span> = <span class="hljs-built_in">vec!</span>[
+    Subject::<span class="hljs-title function_ invoke__">for_file</span>(root, <span class="hljs-string">&quot;sbom.json&quot;</span>)?,
+    Subject::<span class="hljs-title function_ invoke__">for_file</span>(root, <span class="hljs-string">&quot;dist/nexus-p2p-ide-core-linux-x86_64.tar.gz&quot;</span>)?,
+];
+<span class="hljs-keyword">let</span> <span class="hljs-variable">resolved</span> = sbom.<span class="hljs-title function_ invoke__">components</span>().<span class="hljs-title function_ invoke__">iter</span>()
+    .<span class="hljs-title function_ invoke__">filter</span>(|c| !c.sha256.<span class="hljs-title function_ invoke__">is_empty</span>())
+    .<span class="hljs-title function_ invoke__">map</span>(|c| Subject::<span class="hljs-title function_ invoke__">new</span>(&amp;c.name, &amp;c.sha256))
+    .collect::&lt;<span class="hljs-type">Result</span>&lt;_, _&gt;&gt;()?;
+
+<span class="hljs-comment">// 3. Signed SLSA provenance.</span>
+<span class="hljs-keyword">let</span> <span class="hljs-variable">stmt</span> = ProvenanceBuilder::<span class="hljs-title function_ invoke__">new</span>(
+        <span class="hljs-string">&quot;https://nexus/p2p-ide/release@v1&quot;</span>,
+        <span class="hljs-string">&quot;https://github.com/Shatoshinakamoto/nexus-p2p-ide/.github/workflows/release.yml&quot;</span>)
+    .<span class="hljs-title function_ invoke__">invocation</span>(&amp;run_id)
+    .<span class="hljs-title function_ invoke__">param</span>(<span class="hljs-string">&quot;ref&quot;</span>, &amp;git_ref)
+    .<span class="hljs-title function_ invoke__">build</span>(subjects, resolved, finished_on_unix)?;
+<span class="hljs-keyword">let</span> <span class="hljs-variable">signer</span> = ProvenanceSigner::<span class="hljs-title function_ invoke__">load_or_create</span>(&amp;data_dir)?; <span class="hljs-comment">// publish signer.verifying_key()</span>
+std::fs::<span class="hljs-title function_ invoke__">write</span>(root.<span class="hljs-title function_ invoke__">join</span>(<span class="hljs-string">&quot;provenance.json&quot;</span>), signer.<span class="hljs-title function_ invoke__">sign</span>(&amp;stmt)?.<span class="hljs-title function_ invoke__">to_json_bytes</span>()?)?;</code></pre></div>
+<p>Verify (consumer, with the project's published public key pinned):</p>
+<div class="code" data-lang="rust" data-title="rust"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-keyword">let</span> <span class="hljs-variable">bytes</span> = std::fs::<span class="hljs-title function_ invoke__">read</span>(<span class="hljs-string">&quot;provenance.json&quot;</span>)?;
+<span class="hljs-keyword">let</span> <span class="hljs-variable">report</span> = SignedProvenance::<span class="hljs-title function_ invoke__">verify_and_check</span>(&amp;bytes, &amp;expected_pub, download_root)?;
+<span class="hljs-built_in">assert!</span>(report.<span class="hljs-title function_ invoke__">ok</span>()); <span class="hljs-comment">// signature + every artifact digest verified</span></code></pre></div>
+<h3 id="41-from-the-command-line-nexus-sbom">4.1 From the command line (<code>nexus-sbom</code>)</h3>
+<p>The same primitives are exposed as a tested CLI so CI and operators need no Rust glue. See <a href="../commands/nexus-sbom.html"><code>commands/nexus-sbom.md</code></a> for every flag.</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-comment"># Build the tool (GUI-free core crate):</span>
+cargo build --manifest-path core/Cargo.toml --release --bin nexus-sbom
+
+<span class="hljs-comment"># Attest a directory of release assets; prints &quot;signed; public_key=&lt;base64&gt;&quot;.</span>
+./core/target/release/nexus-sbom attest \
+  --root release-assets --tag v1.2.3 \
+  --builder <span class="hljs-string">&quot;github-actions://OWNER/REPO/.github/workflows/release.yml@SHA&quot;</span> \
+  --invocation <span class="hljs-string">&quot;https://github.com/OWNER/REPO/actions/runs/RUN_ID&quot;</span> \
+  --key-dir <span class="hljs-string">&quot;<span class="hljs-variable">$RUNNER_TEMP</span>/provkeys&quot;</span> \
+  --out-sbom release-assets/sbom.cyclonedx.json \
+  --out-prov release-assets/provenance.intoto.json \
+  app-linux.tar.gz app-win.zip SHA256SUMS.txt
+
+<span class="hljs-comment"># Verify against the pinned public key (exit 0 ok, 3 on any mismatch).</span>
+./core/target/release/nexus-sbom verify \
+  --root release-assets --prov release-assets/provenance.intoto.json \
+  --pub <span class="hljs-string">&quot;<span class="hljs-subst">$(cat release-assets/provenance-public-key.txt)</span>&quot;</span></code></pre></div>
+<h3 id="42-release-workflow-wiring">4.2 Release-workflow wiring</h3>
+<p><code>.github/workflows/release.yml</code> (<code>attach-release</code> job) now builds <code>nexus-sbom</code> from the just-tested checkout and, when the repository secret <code>PROVENANCE_SIGNING_SEED_B64</code> is set, attests every published asset and uploads <code>sbom.cyclonedx.json</code>, <code>provenance.intoto.json</code> and <code>provenance-public-key.txt</code> alongside the archives. When the secret is unset (forks, unconfigured repos) the step skips signing with a notice and the release still ships <code>SHA256SUMS.txt</code>. The secret and the key file are documented in <a href="../configuration/release-signing.html"><code>configuration/release-signing.md</code></a>.</p>
+<p>The workflow is <strong>tag-triggered</strong> (<code>on: push: tags: v*</code>), so the signing path is not exercised by pull-request CI; the CLI it calls, however, is fully unit-tested in the <code>core</code> gate (see §8) and was smoke-tested end-to-end (attest -&gt; verify -&gt; tamper-detect) before merge.</p>
+<h2 id="5-dependencies">5. Dependencies</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Version</th>
+<th>Purpose</th>
+<th>CVE check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sha2</td>
+<td>workspace-pinned (0.10.x)</td>
+<td>SHA-256 content digests</td>
+<td>see §2 of the root scan; no new dependency added</td>
+</tr>
+<tr>
+<td>ed25519-dalek</td>
+<td>workspace-pinned (3.0.x)</td>
+<td>Ed25519 signatures</td>
+<td>&quot;</td>
+</tr>
+<tr>
+<td>base64</td>
+<td>workspace-pinned (0.22.x)</td>
+<td>key/signature transport</td>
+<td>&quot;</td>
+</tr>
+<tr>
+<td>serde / serde_json</td>
+<td>workspace-pinned (1.x)</td>
+<td>JSON (de)serialization</td>
+<td>&quot;</td>
+</tr>
+<tr>
+<td>getrandom</td>
+<td>workspace-pinned (0.2.x)</td>
+<td>CSPRNG key seeds</td>
+<td>&quot;</td>
+</tr>
+</tbody>
+</table></div>
+<p>No dependency was added. Verify with <code>cargo tree -p p2p-ide-core</code> and <code>cargo audit</code> / <code>osv-scanner --lockfile core/Cargo.lock</code>.</p>
+<h2 id="6-limitations-and-known-risks">6. Limitations and known risks</h2>
+<ul>
+<li>The SLSA <em>level</em> this attestation can claim depends on the build platform's isolation; this module provides the signed provenance and SBOM, not a hardened builder. The release-workflow wiring (generate at build, publish the signer's public key) is now in place (§4.2); verifying the attestation inside the installer/updater is the remaining follow-up.</li>
+<li>The provenance is only as trustworthy as the signing key. <code>PROVENANCE_SIGNING_SEED_B64</code> must be a real repository secret with restricted access; a leaked seed lets an attacker mint attestations that verify. Rotate by setting a new seed and re-publishing the new public key.</li>
+<li>Provenance binds artifacts to a <em>key</em>, not to an identity; trust in the key is established out of band (pin the published key, or anchor it to a keyless/OIDC identity later).</li>
+<li>The SBOM currently enumerates installed extensions and any explicit components; it does not yet walk the Rust dependency graph (that needs a lockfile parser, a contained follow-up).</li>
+</ul>
+<h2 id="7-troubleshooting">7. Troubleshooting</h2>
+<ul>
+<li><code>BadSignature</code> from <code>verify_and_check</code>: either the attestation was signed by a different key than the one you pinned, the statement was altered after signing, or a subject file on disk no longer matches its attested digest. Re-download the artifacts and confirm you pinned the project's current public key.</li>
+<li><code>BadPath</code>: a subject name was absolute or contained <code>..</code>/backslash; artifact names must be relative paths under the download root.</li>
+<li><code>Malformed</code>: wrong schema, not JSON, or larger than the 4 MiB attestation cap.</li>
+</ul>
+<h2 id="8-test-evidence">8. Test evidence</h2>
+<ul>
+<li>Run (commit <code>b8d309f</code>): <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-20_160032Z_sbom_b8d309f/RUN.md" rel="noopener noreferrer" class="src-link">core sbom unit tests</a> - 16 passed, 0 failed.</li>
+</ul>
+
+</article>
+<p class="page-source">This is the document <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/docs/features/slsa-provenance-sbom.md"><code>docs/features/slsa-provenance-sbom.md</code></a> of the repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/features/site-visual-flows.html"><span>Previous</span>Visuals page of the documentation site</a><a class="pager-next" href="../../reference/features/source-control.html"><span>Next</span>Source Control view (phase I5a)</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-overview">1. Overview</a></li><li class="toc-l2"><a href="#2-how-it-works">2. How it works</a></li><li class="toc-l2"><a href="#3-how-it-is-secure">3. How it is secure</a></li><li class="toc-l2"><a href="#4-how-to-use-it">4. How to use it</a></li><li class="toc-l3"><a href="#41-from-the-command-line-nexus-sbom">4.1 From the command line (nexus-sbom)</a></li><li class="toc-l3"><a href="#42-release-workflow-wiring">4.2 Release-workflow wiring</a></li><li class="toc-l2"><a href="#5-dependencies">5. Dependencies</a></li><li class="toc-l2"><a href="#6-limitations-and-known-risks">6. Limitations and known risks</a></li><li class="toc-l2"><a href="#7-troubleshooting">7. Troubleshooting</a></li><li class="toc-l2"><a href="#8-test-evidence">8. Test evidence</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../reference/index.html">Repository documents</a><a href="../../reference/changelog.html">Changelog</a><a href="../../reference/security-log.html">Security log</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+{
+  "id": "strict-webview-csp",
+  "order": 25,
+  "title": "Rules for what the app window may load",
+  "summary": "The window of the IDE shows a web page. A fixed list of rules, called a Content Security Policy, says which scripts, images and connections it may use. No website is on the list. It is not the strictest possible list: inline styles are allowed, for example.",
+  "cat": "security",
+  "status": "on",
+  "statusNote": "No switch is needed in the installed app. The changes of steps 2 and 3 are made when the app is built, so the server that developers use while they work runs without them.",
+  "zones": ["App settings file", "App build", "Rust core"],
+  "stages": [
+    {
+      "node": "Rule list",
+      "title": "The list names what is allowed",
+      "body": "Scripts may come from the app's own files, plus one inline script known by its checksum. No website is allowed for scripts, images or connections. Connections to this computer are allowed, because the server for Node extensions runs there. Running code from text is allowed too, because web extensions need it, and so is WebAssembly, a compiled code format.",
+      "kind": "check",
+      "path": "app/src-tauri/tauri.conf.json",
+      "symbols": ["security", "csp"]
+    },
+    {
+      "node": "Main page",
+      "title": "The main page gets a stricter copy",
+      "body": "When the app is built, the main page gets its own copy of the list, without the permission to run code from text. WebAssembly stays allowed. The part of the system that shows the page applies both lists, so the stricter one counts. If the permission were still in the copy, the build would stop.",
+      "kind": "refuse",
+      "path": "app/vite.config.ts",
+      "symbols": ["pageCsp", "ide-page-csp"]
+    },
+    {
+      "node": "Extension page",
+      "title": "The extension page loses local addresses",
+      "body": "Web extensions start from a hidden page in the app. That page has rules of its own, which would let them reach servers on your computer. The build takes these addresses out. If one is left, or the page is not found, the build stops. Running code from text stays allowed here.",
+      "kind": "refuse",
+      "path": "app/vite.config.ts",
+      "symbols": ["iframeCsp", "ide-iframe-csp"]
+    },
+    {
+      "node": "Core connects",
+      "title": "The Rust core goes online instead",
+      "body": "The page itself cannot connect to a website, so it asks the Rust core. For a chat, the core sends the conversation to the gateway you chose and hands the answer back to the page. The rules of this list do not apply to the core, or to the separate server for Node extensions.",
+      "kind": "send",
+      "path": "app/src-tauri/src/net.rs",
+      "symbols": ["chat_send", "client_for"]
+    }
+  ]
+}

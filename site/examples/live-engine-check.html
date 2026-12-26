@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check the editor against a real engine · NEXUS P2P IDE</title>
+<meta name="description" content="The script that starts real NEXUS Engine programs and tests the editor&#39;s core against them.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Check the editor against a real engine">
+<meta property="og:description" content="The script that starts real NEXUS Engine programs and tests the editor&#39;s core against them.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/ide-extra.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="examples">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html" aria-current="true">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../examples/index.html">Overview</a>
+<details class="side-group" open><summary>Files you can use <span class="count">3</span></summary><ul><li><a href="../examples/settings-file.html">A settings file</a></li><li><a href="../examples/distribution-profile.html">A profile for your own edition</a></li><li><a href="../examples/project-notes-folder.html">Notes for a project</a></li></ul></details>
+<details class="side-group" open><summary>Programs <span class="count">2</span></summary><ul><li><a href="../examples/rust-core.html">Use the Rust core in a program</a></li><li><a href="../examples/live-engine-check.html" aria-current="page">Check the editor against a real engine</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../examples/index.html">Examples</a><span class="sep">/</span><span>Programs</span></p>
+<article class="content prose">
+<h1 id="check-the-editor-against-a-real-engine">Check the editor against a real engine</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="The code is on the main branch and tests or recorded runs cover the main parts.">built and tested</span> <span class="meta-note">The engine script and the toolchain check ran again on Linux in December 2026. The gateway script last ran in November 2026 and was not repeated for this page.</span></p><p class="meta-links"><a class="pill" href="../reference/commands/live-nexus-e2e.html">Full document: scripts/live_nexus_e2e.py: live check against real NEXUS Proxy and NEXUS Runtime</a><a class="pill" href="../reference/commands/live-gateway-e2e.html">Full document: scripts/live_gateway_e2e.py: live check of missions and runs against a real gateway</a><a class="pill" href="../reference/commands/local-toolchains.html">Full document: cargo run --example local_toolchains: live check of real toolchains in the local sandbox</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">A test drive instead of a drawing</p><div class="callout-body">
+<p>You can check a car on a drawing: do the wheels fit, is the door wide enough? That finds many mistakes. But whether it
+drives you learn on the road.</p>
+<p>Most tests of the editor work with stand-ins, small programs that answer like a real engine. They are fast and run
+everywhere. The scripts on this page are the test drive. They start the real programs, let the core of the editor talk to
+them, and stop them again.</p>
+</div></aside>
+<p>An engine is a program that runs AI models. NEXUS Engine has two parts that the editor can use: NEXUS Runtime runs a
+model itself, and NEXUS Proxy passes requests on to another program that runs one. These scripts are for people who
+change the editor. They are not a part of the app.</p>
+<h2 id="the-three-checks">The three checks</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it starts</th>
+<th>What you need</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/scripts/live_nexus_e2e.py" rel="noopener noreferrer" class="src-link">scripts/live_nexus_e2e.py</a></td>
+<td>NEXUS Proxy and NEXUS Runtime</td>
+<td>Rust, Python 3, the source code of NEXUS Engine</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/scripts/live_gateway_e2e.py" rel="noopener noreferrer" class="src-link">scripts/live_gateway_e2e.py</a></td>
+<td>A gateway, a node and a sandbox in a container</td>
+<td>Linux, Docker, Go, Node.js, Python 3, Rust, the source code of the NEXUS P2P Network, and a container image that you build first</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/examples/local_toolchains.rs" rel="noopener noreferrer" class="src-link">core/examples/local_toolchains.rs</a></td>
+<td>The real programs cargo, go, npm, make and Python, in the local sandbox</td>
+<td>Linux, Rust, and the tools you want to check</td>
+</tr>
+</tbody>
+</table></div>
+<p>A node is a computer that does the work for a gateway. A sandbox is a closed-off space for a program.</p>
+<h2 id="the-engine-check-step-by-step">The engine check, step by step</h2>
+<p>This is what the script does:</p>
+<ol>
+<li>It builds both programs from the source code that you name.</li>
+<li>It starts NEXUS Runtime with an empty folder for models, and NEXUS Proxy with built-in test answers.</li>
+<li>It runs a test of the core: find both programs, save them without a key, list the models, and receive a chat answer
+piece by piece.</li>
+<li>It starts a second NEXUS Proxy. Behind it is a small model server with fixed answers, which is a part of the script.
+This server first asks to read a file and then to change it.</li>
+<li>It runs the test again. Now the core does a whole turn with tools. The test checks that the edit waits in the list
+and that the file on disk is still the old one.</li>
+<li>The test folder also has a file <code>.env</code> with a made-up secret. If this secret reaches the model server, the script
+fails.</li>
+<li>It stops all programs and deletes its folder.</li>
+</ol>
+<p>This is the part of the test that checks the edit and the file on disk:</p>
+<div class="code" data-lang="rust" data-title="rust"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-keyword">let</span> <span class="hljs-variable">edit</span> = pending.files.<span class="hljs-title function_ invoke__">get</span>(<span class="hljs-string">&quot;app.py&quot;</span>).<span class="hljs-title function_ invoke__">expect</span>(<span class="hljs-string">&quot;pending edit for app.py&quot;</span>);
+<span class="hljs-built_in">assert!</span>(edit.after.<span class="hljs-title function_ invoke__">contains</span>(<span class="hljs-string">&quot;fixed&quot;</span>), <span class="hljs-string">&quot;expected fixed content in pending edit: {:?}&quot;</span>, edit.after);
+<span class="hljs-comment">// Workspace on disk must still be untouched before Accept.</span>
+<span class="hljs-built_in">assert_eq!</span>(std::fs::<span class="hljs-title function_ invoke__">read_to_string</span>(ws_dir.<span class="hljs-number">0</span>.<span class="hljs-title function_ invoke__">join</span>(<span class="hljs-string">&quot;app.py&quot;</span>)).<span class="hljs-title function_ invoke__">unwrap</span>(), <span class="hljs-string">&quot;def greeting():\n    return \&quot;old\&quot;\n&quot;</span>);</code></pre></div>
+<h2 id="run-it">Run it</h2>
+<p>The script takes the engine from a folder on your computer. The engine itself needs the folder <code>nexus-database</code> beside
+it, so fetch both. Start in the folder that holds <code>nexus-p2p-ide</code>:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">git <span class="hljs-built_in">clone</span> https://github.com/Shatoshinakamoto/nexus-engine.git
+git <span class="hljs-built_in">clone</span> https://github.com/Shatoshinakamoto/nexus-database.git
+<span class="hljs-built_in">cd</span> nexus-p2p-ide
+python3 scripts/live_nexus_e2e.py --nexus-engine ../nexus-engine</code></pre></div>
+<p>With the option <code>--keep</code> the folder with the logs stays for you to read.</p>
+<p>The first build of the engine is long. It took 19 minutes on four processor cores that had other work too, one step used
+5 GB of memory, and the result took about 13 GB on the disk. After that the test itself takes seconds.</p>
+<p>This is the result of a run on 22 December 2026. Lines of the build are left out:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">nexus-runtime ready at http://127.0.0.1:49961
+nexus-proxy (mock mode) ready at http://127.0.0.1:42525
+PASS runtime health &amp; /v1/models (models=[], simd=Some("avx2"))
+PASS proxy health &amp; /v1/models (5 ms, models=["llama3.2:latest", "nomic-embed-text:latest"])
+PASS proxy SSE chat_stream (26 chars)
+nexus-proxy (live upstream tool forwarding) ready at http://127.0.0.1:41605
+PASS runtime health &amp; /v1/models (models=[], simd=Some("avx2"))
+PASS proxy health &amp; /v1/models (12 ms, models=["nexus-e2e-coder"])
+PASS proxy SSE chat_stream (28 chars)
+PASS proxy agent tool turn (steps=3, tool_calls=2, pending=1)</code></pre></div>
+<p>The exit code is 0 when everything passed. The two model names in the third line come from the test answers of the proxy.
+No such model was loaded.</p>
+<p>The repository keeps an earlier run of the same script:
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-23_114348Z_live-nexus_dc07c54/RUN.md" rel="noopener noreferrer" class="src-link">23 November 2026, passed</a>. The folder <code>HistoryTest</code>
+is the archive of test runs. Each run has a description, the command and the full output.</p>
+<h2 id="the-gateway-check">The gateway check</h2>
+<p>The second script does the same with a gateway. It makes a project, sends a folder, starts a mission and approves its
+steps. A mission is a longer task that runs on the gateway. Then it brings the changed file back and accepts it. The
+model behind the gateway is again a part of the script with fixed answers.</p>
+<p>The gateway runs the tests of the project in a container. You have to build the image for it once, before the first
+start. The <a href="../reference/commands/live-gateway-e2e.html">description of the command</a> has the line for that.</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">python3 scripts/live_gateway_e2e.py --p2p-ai PATH-TO-THE-NETWORK-SOURCE</code></pre></div>
+<p>It was not repeated for this page. The archived run of
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_085225Z_live-gateway_bfae51f/RUN.md" rel="noopener noreferrer" class="src-link">17 November 2026</a> ended with
+<code>SUMMARY: 19 passed, 0 failed</code>.</p>
+<h2 id="the-toolchain-check">The toolchain check</h2>
+<p>This one needs no other source code. For each tool it makes a tiny project with one test that passes and one that fails,
+and runs it in the local sandbox:</p>
+<div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-built_in">cd</span> core
+cargo run --example local_toolchains</code></pre></div>
+<p>The result on Linux, in December 2026:</p>
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">PASS cargo tests run in the local sandbox and the failing test is found
+INFO cargo run times: first 672 ms, second 610 ms
+PASS cargo's build output is kept in the per-folder cache, outside the copy
+PASS go tests run in the local sandbox and the failing test is found
+PASS npm tests run in the local sandbox and the failing test is found
+PASS make tests run in the local sandbox and the failing test is found
+PASS unittest tests run in the local sandbox and the failing test is found
+{"failed":0,"passed":6,"skipped":0}</code></pre></div>
+<p>A tool that is not installed gives a line with <code>SKIP</code>. On a Windows PC the same check passed for cargo, go and Python in
+November 2026. There npm could not run in the sandbox, and make was not installed.</p>
+<aside class="callout secure"><p class="callout-title">How this is kept safe</p><div class="callout-body">
+<ul>
+<li>All programs of the engine check listen on 127.0.0.1 only, that is your own computer (CWE-918).</li>
+<li>Programs are started with fixed lists of arguments and without a shell (CWE-78).</li>
+<li>Both Python scripts keep their logs in a new folder that only your account can read on Linux. They delete it at the
+end, unless you use <code>--keep</code>.</li>
+<li>No real key is needed. The secrets in these checks are made up or made at random for one run.</li>
+</ul>
+</div></aside>
+<aside class="callout warn"><p class="callout-title">Do not copy the settings of the gateway check</p><div class="callout-body">
+<p>It switches on running programs and Autopilot for everyone who can reach its gateway. That is fine for a gateway that
+lives for a minute on your own computer. Never use these settings on a gateway that others can reach.</p>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What these checks do not show</p><div class="callout-body">
+<ul>
+<li>No real AI model answers. The answers are fixed, so the checks say nothing about how good a model is.</li>
+<li>They test the core. Nobody clicks in the window of the app.</li>
+<li>They run by hand. The automatic checks of the repository do not start them.</li>
+<li>They were run on Linux. The engine script has code for Windows, but there is no record of a run there.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where it is in the code</p><div class="callout-body">
+<ul>
+<li>The test: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/tests/nexus_engine.rs" rel="noopener noreferrer" class="src-link">core/tests/nexus_engine.rs</a></li>
+<li>The part that finds and saves the engines: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/nexus.rs" rel="noopener noreferrer" class="src-link">core/src/nexus.rs</a></li>
+<li>The example for missions: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/examples/live_missions.rs" rel="noopener noreferrer" class="src-link">core/examples/live_missions.rs</a></li>
+<li>The descriptions of the commands: <a href="../reference/commands/live-nexus-e2e.html">engine</a>,
+<a href="../reference/commands/live-gateway-e2e.html">gateway</a>, <a href="../reference/commands/local-toolchains.html">toolchains</a></li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../docs/nexus-engine.html">NEXUS Engine on this computer</a></li>
+<li><a href="../docs/local-sandbox.html">The sandbox on this computer</a></li>
+<li><a href="rust-core.html">Use the Rust core in a program</a></li>
+</ul>
+
+</article>
+<p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/examples/live-engine-check.page"><code>site/content/examples/live-engine-check.page</code></a>.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../examples/rust-core.html"><span>Previous</span>Use the Rust core in a program</a><span></span></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#the-three-checks">The three checks</a></li><li class="toc-l2"><a href="#the-engine-check-step-by-step">The engine check, step by step</a></li><li class="toc-l2"><a href="#run-it">Run it</a></li><li class="toc-l2"><a href="#the-gateway-check">The gateway check</a></li><li class="toc-l2"><a href="#the-toolchain-check">The toolchain check</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

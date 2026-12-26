@@ -48,6 +48,15 @@ flowchart LR
 
 Relative paths always use `/`. The full folder path stays in Rust; the webview only learns the folder's name.
 
+**Window layout.** The shell fills the window and the window itself never scrolls: the title bar, the view rail, the
+side bar, the editor and the status bar keep their places, and each panel scrolls by itself. Three rules in
+`app/src/styles.css` and `app/src/App.tsx` keep that true for every view, old and new: the page cannot scroll
+(`html, body { overflow: hidden }`), every scrolling panel holds what is positioned inside it (hidden labels for screen
+readers are positioned elements and were once laid out against the page), and the side bar scrolls a view that has
+no scrolling of its own. The page declares the dark colour scheme, so the parts the browser draws itself (scroll
+bars, select lists, check boxes) are dark too; the scroll bar thumb uses the colour token `--color-ide-scroll`.
+ui-smoke walks all views at two window heights and fails when the window can be scrolled.
+
 ## 3. How it is secure
 
 Threat model (STRIDE, brief): the webview renders untrusted file contents (and later model output), so it is treated as
@@ -62,6 +71,9 @@ untrusted input to every command. Assets: the user's files and, later, gateway k
 | Too-broad scope | a drive or filesystem root cannot be opened as a workspace | NIST AC-6 |
 | Lost update or half-written file | saves carry the loaded SHA-256 version and are refused on mismatch; writes go to a `create_new` temp file in the same folder, are flushed, then renamed | CWE-367, CWE-362 |
 | Resource exhaustion | 5 MiB per file, 5000 entries per folder, search 200 matches / 20,000 files / 1 MiB per file / 256-byte query | CWE-400, CWE-770 |
+| Saving changes who may read a file | the new file gets the Unix mode of the old one before it takes its name; until then only the owner can read it | CWE-732, CWE-281 |
+| A named pipe, device or socket in the folder makes a call wait for ever | files are opened without waiting, and only regular files are read | CWE-400, CWE-834 |
+| Unsaved text is lost without a question | Open folder, a worktree and the Node extensions reload ask first (Save all, Discard, Go back); closing the window asks in a dialog of the operating system, so a hanging page cannot keep the window open. Text typed during a save stays marked unsaved | data loss, no security control |
 | ReDoS | search is a plain substring, not a regular expression | CWE-1333 |
 | XSS in the webview | React and Monaco render text, never HTML; strict CSP (`script-src 'self'`, no remote sources); Monaco's vendored DOMPurify replaced by the patched 3.4.18 | CWE-79, ASVS V14.4 |
 | Webview reaching OS APIs | no plugin permissions for the webview (`core:default` only); the dialog plugin is called from Rust | CWE-284, NIST AC-6 |
@@ -111,6 +123,8 @@ The same versions as the P2P-AI desktop app were chosen where both use a package
 
 * No network, chat, gateways, missions or extensions yet (phases I2 to I6).
 * Files over 5 MiB and non-UTF-8 files are not opened.
+* On Windows a saved file takes the permissions of its folder: special rights set on the single file are lost.
+* If the page crashes, unsaved text is lost; there is no recovery copy.
 * No file create, rename or delete from the explorer yet; no file watcher (use the refresh button).
 * Windows: built, tested and clicked through on a Windows 11 PC after the blank-window fix; macOS not checked yet.
 
@@ -138,3 +152,4 @@ The same versions as the P2P-AI desktop app were chosen where both use a package
 * [UI smoke with the prototype freeze applied when configured: 16/16 after the fix](../../HistoryTest/runs/2026-11-17_054404Z_ui-smoke_e30cb3e/RUN.md)
 * [Windows rebuild of the fix and manual click-through: 9/9](../../HistoryTest/runs/2026-11-17_054500Z_windows_e30cb3e/RUN.md)
 * [Type check, unit tests, build, UI smoke 17/17 with the tab-language check](../../HistoryTest/runs/2026-11-17_055129Z_ui-smoke_e428736/RUN.md)
+* [Window layout: no view lets the window scroll (13 views, two heights), dark scroll bars; ui-smoke 272 passed, 0 failed (Linux; the Windows window is PC check SHP-PC-6, recheck pending)](../../HistoryTest/runs/2026-12-22_133044Z_ide-app_8f42aef/RUN.md)

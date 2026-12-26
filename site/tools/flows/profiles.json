@@ -1,0 +1,44 @@
+{
+  "id": "profiles",
+  "order": 4,
+  "title": "Bring a saved setup to this computer",
+  "summary": "A setup is a list of gateways, routing choices and extension names. It can come from a file, a share code or a preset inside a custom build. All three get the same checks and the same preview. A setup has no field for a key.",
+  "cat": "extensions",
+  "status": "on",
+  "statusNote": "Move settings in the Gateways view needs no switch. Share codes work only if the owner of your gateway has switched settings shares on. The public build has no preset.",
+  "zones": ["App window", "Rust core", "Saved on this computer"],
+  "stages": [
+    {
+      "node": "Move settings",
+      "title": "You choose where the setup comes from",
+      "body": "In Move settings you pick a settings file or type a share code that someone gave you. A team can also build its own copy of the IDE with a preset inside, called a profile. Such a build shows one more button here.",
+      "kind": "input",
+      "path": "app/src/components/SettingsMove.tsx",
+      "symbols": ["settingsImportPreview", "settingsShareOpen", "profileGet"]
+    },
+    {
+      "node": "Strict check",
+      "title": "The core checks every entry",
+      "body": "The setup may be at most 256 KiB, and an unknown field is refused. Gateway addresses must use https, except for a gateway on your own computer. There is no field for a key or an account, so a file that carries one is refused.",
+      "kind": "refuse",
+      "path": "core/src/settings_io.rs",
+      "symbols": ["parse", "Bundle", "GatewayEntry", "MAX_BUNDLE"]
+    },
+    {
+      "node": "Preview",
+      "title": "You see what would change",
+      "body": "The preview lists the gateways that would be added, the ones you already have, and the extensions not installed here from Open VSX. Nothing on this computer has changed yet, and you can cancel. Opening a share code already uses it. A code made in the IDE works only once, even if you cancel here.",
+      "kind": "show",
+      "path": "core/src/settings_io.rs",
+      "symbols": ["preview", "Preview"]
+    },
+    {
+      "node": "Apply",
+      "title": "Apply adds the gateways without keys",
+      "body": "After you press Apply, the core saves the new gateways and their routing choices. They have no key; you add one or link an account later. Gateways you already have stay as they are. Extensions are only listed, so you install them yourself. Apply a setup only when you trust the person who made it.",
+      "kind": "store",
+      "path": "core/src/settings_io.rs",
+      "symbols": ["apply", "GatewayStore", "RoutingStore"]
+    }
+  ]
+}

@@ -12,9 +12,13 @@ app/ui-smoke-chat.png
 app/ui-smoke-diff.png
 app/ui-smoke-ext.png
 app/ui-smoke-tf.png
+app/ui-smoke-bench.png
 app/ui-smoke-accounts.png
 app/ui-smoke-publish.png
 app/ui-smoke-webext.png
 .vercel
 .env*
 __pycache__/
+# The example program on the documentation site is started with a copy of core/Cargo.lock beside it; the copy would fall
+# behind the real lock file, so it stays local (docs/files/site-example-files.md).
+site/examples/files/rust-core/Cargo.lock

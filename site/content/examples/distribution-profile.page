@@ -1,0 +1,141 @@
+---
+title: A profile for your own edition
+description: The file that gives a build its own name, links and gateway list.
+group: Files you can use
+order: 20
+status: partial
+status_note: The file was checked on Linux with the checker of the repository. No edition was built with it for this page.
+ref: docs/files/ide-profile-v1.md, docs/features/distribution-profile.md
+flow: i9-distro-profile-branding
+---
+# A profile for your own edition
+
+:::plain A note in the box
+A school buys the same calculator for everyone. Before it hands them out, it puts a note into each box: the name of the
+school, two useful addresses and a list of settings to try. The calculator itself is the same.
+
+A profile is such a note. A school or a team that builds the editor from the source can put one file into the build. The
+app then shows the name and the links, and offers a ready list of gateways. A gateway is a server that gives you access
+to AI models.
+:::
+
+## What you need
+
+- The source code of the editor, and the tools to build it. See
+  [Build the editor and open a folder](../tutorials/build-and-open.html).
+- Rust, for the program that checks the file.
+
+There is no way to add a profile to a finished program. The file becomes a part of it when it is built.
+
+## The file
+
+This is the profile of a made-up edition, with names and addresses that do not exist:
+
+```gen source path=site/examples/files/profile.json
+```
+
+## Every key
+
+| Key | Needed | Allowed |
+|---|---|---|
+| `schema` | yes | exactly `p2p-ide-profile/v1` |
+| `name` | no | Empty, or 1 to 40 characters on one line |
+| `settings` | no | `null`, or a complete settings file, see [A settings file](settings-file.html) |
+| `links` | no | At most 8 links |
+| `label` of a link | yes | 1 to 40 characters on one line |
+| `url` of a link | yes | At most 300 characters. Starts with `https://`. `http://` is allowed only for your own computer |
+
+After the host, a link may have a port and a path with the characters `A` to `Z`, `a` to `z`, `0` to `9`, `/`, `-`, `_`,
+`.` and `~`. Not allowed are two dots as a step, a question mark, `#`, `%` and a user name.
+
+Inside `settings` the rules of the settings file apply: at most 32 gateways, at most 200 extensions, and no key. The
+number `exported_at` has to be there, but the app does nothing with it. `0` is fine.
+
+The whole file may have 300 KiB, and the part `settings` 256 KiB. A key that is not in the table makes the whole file
+invalid, so nothing of it is used.
+
+These limits are numbers in the code:
+
+```gen consts names=MAX_PROFILE,MAX_LINKS,MAX_LABEL file=core/src/profile.rs
+```
+
+## Check the file
+
+The repository has a small program that runs the same check as the app does. Start it from the folder `core`:
+
+```bash
+cd core
+cargo run --example check_profile -- ../site/examples/files/profile.json
+```
+
+After the lines of the Rust compiler it prints:
+
+```text
+check_profile: ok name="Example School Edition" gateways=1 extensions=1 links=2
+```
+
+| What happens | Exit code |
+|---|---|
+| The file is valid | 0 |
+| The file has a mistake | 1 |
+| No file was named, or it cannot be read, or it is a link to another file | 2 |
+
+The message for a mistake does not say where it is. These texts are possible:
+
+- "the build's profile file is not valid": something in the profile itself, for example a name with 41 characters, a
+  ninth link, or a link with a question mark. A missing or unknown key gives this text too, also inside `settings`.
+- "this is not a P2P-AI IDE settings file (or it has a bad entry)": something in a value inside `settings`, for example a
+  gateway that starts with `http://`.
+- "the settings file lists too many gateways or extensions", or "the settings file is too large": `settings` is over one
+  of its limits.
+
+## Use it in a build
+
+1. Put your file in the place of [app/src-tauri/profile/profile.json](repo:app/src-tauri/profile/profile.json).
+2. Check it, as above.
+3. Build the app, as in the tutorial.
+4. Open the [[Gateways]] view. In the box [[Move settings]] there is now a part that starts with "This build", with the
+   name and the links as text to copy.
+5. The button [[Use this build's preset]] opens a preview. [[Apply]] adds the gateways without keys.
+
+The file in the repository is empty. A normal build therefore shows no such part:
+
+```gen source path=app/src-tauri/profile/profile.json
+```
+
+## How it works
+
+The build copies the bytes of the file into the program. When you open the Gateways view, the app checks them. It
+shows an error if the check fails, nothing if the profile is empty, and otherwise the box. The gateways go
+through the same preview as a settings file that you import.
+
+:::secure How this is kept safe
+- The profile has no field for a key, and unknown fields are refused (CWE-20).
+- Links have a strict form, so a link cannot hide its real host or start a script (CWE-601, CWE-79). The app shows them
+  as text and does not open them.
+- Nothing is added before the person presses Apply.
+- The checker does not repeat the content of the file in an error (CWE-209).
+:::
+
+:::honest What it does not do
+- It does not change the title of the window, the colours, the icon or the rules of the app.
+- The name is only a text. Anyone who builds the app can write any name there. It proves nothing about who built it.
+- Changing the profile takes a new build. An edition cannot fetch a new list from the internet.
+- Extensions are listed for the person to install. The app does not install them.
+- For this page only the check was run. The box in the window is covered by an automatic test of the interface, with a
+  stand-in for the Rust part.
+:::
+
+:::code Where it is in the code
+- The rules: [core/src/profile.rs](repo:core/src/profile.rs)
+- The checker: [core/examples/check_profile.rs](repo:core/examples/check_profile.rs)
+- Where the app reads it: `profile_get` in [app/src-tauri/src/settings_io.rs](repo:app/src-tauri/src/settings_io.rs)
+- The box: [app/src/components/SettingsMove.tsx](repo:app/src/components/SettingsMove.tsx)
+- The recorded test of the interface: [HistoryTest](repo:HistoryTest/runs/2026-12-08_111325Z_ui-smoke_6e09e26/RUN.md)
+:::
+
+## Next
+
+- [Move settings, or build your own edition](../docs/settings-and-profiles.html)
+- [A profile in four steps, as a picture](../visuals/index.html#flow-i9-distro-profile-branding)
+- [A settings file](settings-file.html)

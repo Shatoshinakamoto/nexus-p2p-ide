@@ -1,0 +1,92 @@
+---
+title: The extension for VS Code
+description: The same chat, review and missions inside VS Code or VSCodium.
+group: Extensions
+order: 30
+status: tested
+status_note: Built and used in VS Code 1.151 on Linux in December 2026. On Windows only the automatic tests of its parts ran. In VSCodium and on macOS nothing was tried. It is in no marketplace.
+ref: docs/features/vscode-extension.md, docs/commands/vscode-extension.md
+flow: i8a-vscode-companion
+tutorial: vscode-companion
+---
+# The extension for VS Code
+
+:::plain The same assistant at your old desk
+Maybe you like the assistant in NEXUS P2P IDE, but you do not want to change your editor. Then you do not have to move. You
+can invite the assistant to the desk where you already sit.
+
+This is a separate add-on for VS Code and VSCodium, two widespread code editors. It puts the chat into their side bar. It is
+its own program with its own settings: what you saved in the desktop app is not known here.
+:::
+
+## What it needs
+
+- VS Code or VSCodium 1.95 or newer.
+- A gateway with a key, or [NEXUS Engine](nexus-engine.html) on the same computer, which needs no key.
+- Node.js 22 to build it. It is not in the marketplace of Microsoft and not on Open VSX. You build one file, `p2p-ai.vsix`, and
+  install that. The [tutorial](../tutorials/vscode-companion.html) shows each step.
+
+## What you find in the window
+
+After the installation there is a new symbol, "P2P-AI", in the bar on the left. It opens two views.
+
+| View | What you can do |
+|---|---|
+| [[Chat]] | Choose gateway and model, ask, let the assistant read the folder, look at its changes |
+| [[Missions]] | Give a longer task to a gateway: choose a project there, send the folder, start, answer its questions, bring the changes back |
+
+The switch [[Tools]] is on when you start. With it, the assistant may list, read and search the files of the open folder, and
+propose changes to them. It has no way to run a command. The switch works only if you told VS Code that you trust the folder.
+
+Every proposed change waits under "Changes to review". [[Review]] opens a comparison of the old and the new text. [[Accept]] writes
+the file, [[Reject]] drops the proposal.
+
+## The commands
+
+Press Ctrl+Shift+P in VS Code and type "P2P-AI". You find:
+
+| Command | What it does |
+|---|---|
+| [[Add Gateway]] | Asks for name, address, key and, if needed, a certificate file |
+| [[Connect NEXUS Engine]] | Looks for the engine on this computer and connects it without a key |
+| [[Pick Gateway]], [[Pick Model]] | Chooses what the chat uses |
+| [[Set Gateway Key]] | Replaces the key |
+| [[Set Gateway Routing (engine and tier order)]] | Asks the gateway for a certain kind of engine |
+| [[Remove Gateway]] | Deletes the entry and its key |
+| [[Sign In with a P2P-AI Account]] | Signs in in the browser, for gateways with accounts. There are more commands to change the password, to sign out, and to choose between account and key |
+| [[New Chat]] | Starts again |
+
+There is no page of settings and no key combination of its own, except Ctrl+Enter, which sends the message.
+
+:::secure How it is kept safe
+- The key is stored in the secret storage of VS Code, not in a settings file. It is sent only to the gateway that it belongs to.
+- An address must begin with `https://`. Plain `http` is accepted only for a program on this computer, with a red warning.
+- Files whose names suggest secrets, such as `.env` or `.pem`, are not read for the assistant.
+- Before an accepted change is written, the extension checks that the file is still the one that the assistant read. If not, it
+  refuses.
+- In a folder that you do not trust, the tools and the missions are off.
+:::
+
+:::honest What it does not do
+- What the assistant reads is sent to the gateway that you chose. This is how it can answer.
+- Chats and open proposals live in memory only. When you close the window, they are gone.
+- With several folders in one window, only the first is used.
+- Missions need a gateway. They do not work with NEXUS Engine.
+- The secret storage of VS Code is as good as your system makes it. On Linux it needs a key store of the system, such as GNOME
+  Keyring, for full protection.
+- Lists of public gateways, project notes and the local sandbox exist only in the desktop app.
+:::
+
+:::code Where this lives in the code
+- Commands and start: [extension.ts](repo:vscode-extension/src/extension.ts), names and views:
+  [package.json](repo:vscode-extension/package.json)
+- Gateways and keys: [gateways.ts](repo:vscode-extension/src/gateways.ts)
+- What the assistant may do: [tools.ts](repo:vscode-extension/src/agent/tools.ts)
+- Review: [review.ts](repo:vscode-extension/src/review.ts)
+:::
+
+## Next
+
+- [Use the extension in VS Code](../tutorials/vscode-companion.html), step by step
+- [Gateways and chat](gateways-and-chat.html): the same thing in the desktop app
+- [Missions](missions.html)

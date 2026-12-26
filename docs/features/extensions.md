@@ -12,7 +12,7 @@ The Extensions view (the blocks icon in the activity bar) lets people add VS Cod
 [Open VSX](https://open-vsx.org), the registry VSCodium uses. Phase I6a covers extensions that only contribute files:
 
 * **Colour themes** and **icon themes** (for example Dracula, One Dark Pro, Material Theme).
-* **Language grammars** (TextMate), **snippets** and **language settings** (comments, brackets, indentation).
+* **Language grammars** (TextMate) and **language settings** (comments, brackets, indentation).
 
 Phase I6b adds **web extensions**: extensions with a `browser` entry (VS Code for the web runs the same ones), such as
 many formatters, snippets with logic, hover and completion providers, and language support written for vscode.dev.
@@ -151,7 +151,7 @@ markup into the page. A network attacker could swap the download.
 |---|---|---|
 | Swapped or corrupted download | SHA-256 must equal the value Open VSX publishes, **and** the Ed25519 signature in the `.sigzip` must verify with the public key Open VSX publishes for that version; unsigned extensions are refused | NIST SI-7, SSDF PS.2, CWE-494 |
 | Wrong package under a trusted name | `publisher` and `name` in the manifest must equal what was asked for | CWE-345 |
-| Node code from an extension runs | Node-only extensions (`main`, no `browser`) are refused at install; the webview checks again and never registers one, and never uses the Node (LocalProcess) host | CWE-94, NIST CM-7 |
+| Node code from an extension runs | Node-only extensions (`main`, no `browser`) can be installed, and are listed as Node extensions. Nothing of them runs in the page. Their code runs only in the local Node host, which starts when the person trusts the folder and presses Start; that code then has the person's own rights (see [node-extensions-design.md](node-extensions-design.md)) | CWE-94, NIST CM-7 |
 | A web extension reaches the network or the computer (I6b) | Its code runs only in a Web Worker in a sandboxed iframe; the policies of the app CSP and the iframe's own CSP both apply, so `connect-src` is only `'self' data:`: https (also by XMLHttpRequest), `ipc:` and `http://ipc.localhost` are blocked; a worker has no DOM and no Tauri bridge. The UI test proves each from inside a running extension | NIST SC-7, AC-4, CWE-918 |
 | Internet without the person's say | Only `fetch` to https is carried, through the page and the core, and only for extensions the person allowed (asked once, shown and revocable in Extensions); calls with no extension code on the stack refused | NIST AC-3, CWE-862 |
 | An allowed extension reaches the local network, the gateway, TandemForge or cloud metadata | The core accepts public https hosts only and checks the resolved address at connect time; redirects checked again | CWE-918, CWE-601 |
@@ -216,6 +216,9 @@ host, in a folder you trusted (Extensions view > **Node extensions**, see
 
 ## 6. Limitations and known risks
 
+* **Languages:** a file type that only an extension knows gets its language and colours as soon as the extension is on, also in
+  open tabs. For file types the IDE knows, the built-in language stays.
+* **Snippets and icon themes do nothing:** the editor services for them are not part of the IDE.
 * Node extensions (most language servers, linters, Git tools) run only while the Node extension host runs for a
   trusted folder; they have your own rights there.
 * A web extension sees and can change the text of files open in the editor, as any editor extension does (that is

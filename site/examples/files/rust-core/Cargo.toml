@@ -1,0 +1,20 @@
+# site/examples/files/rust-core/Cargo.toml -- build file of the example program "use the Rust core without the window".
+#
+# What it does: names the example and points it at the core of this repository. The page that explains the program is
+# site/content/examples/rust-core.page.
+# SECURITY: the only dependency is the core itself, taken from the folder next door and not from the internet, so the
+# example runs the code you can read in this checkout (CWE-1357, NIST SP 800-161). The core brings its own crates.
+[package]
+name = "rust-core-example"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Opens a folder with the core of the editor, searches in it, proposes one edit and writes it after a yes"
+publish = false # an example, never uploaded to a package registry
+
+[dependencies]
+# The path starts at this file: up through files, examples and site to the top of the repository, then into core.
+p2p-ide-core = { path = "../../../../core" }
+
+# An empty table on purpose: it makes this folder a workspace of its own, so Cargo does not look for one further up.
+[workspace]

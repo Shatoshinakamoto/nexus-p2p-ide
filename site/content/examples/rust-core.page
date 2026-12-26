@@ -1,0 +1,287 @@
+---
+title: Use the Rust core in a program
+description: A small Rust program that calls the core of the editor without the window.
+group: Programs
+order: 10
+status: tested
+status_note: Built and run on Linux. Not tried on Windows or macOS.
+ref: docs/features/editor-shell.md, docs/features/agent-tools.md
+---
+# Use the Rust core in a program
+
+:::plain The kitchen behind the counter
+In a bakery you see the counter. The bread is made in the kitchen behind it. Another shop could use the same kitchen
+with a different counter.
+
+The editor is built like that. The window is the counter. Files, searches and proposed edits are handled by a part
+behind it, the core, written in the programming language Rust. This page has a small program that uses the core and has
+no window at all.
+:::
+
+The program opens a folder, searches in it, proposes one edit, shows the difference and writes it only after you say yes.
+Those are the same calls that the app makes when an assistant changes a file.
+
+## What you need
+
+- The source code of the editor on your computer. The core is not in a public package list, so the program takes it
+  from the folder next door.
+- Rust with its build tool Cargo.
+- An internet connection for the first build, because Cargo fetches the libraries that the core uses.
+
+## The build file
+
+This is the whole file [Cargo.toml](repo:site/examples/files/rust-core/Cargo.toml):
+
+```toml
+# site/examples/files/rust-core/Cargo.toml -- build file of the example program "use the Rust core without the window".
+#
+# What it does: names the example and points it at the core of this repository. The page that explains the program is
+# site/content/examples/rust-core.page.
+# SECURITY: the only dependency is the core itself, taken from the folder next door and not from the internet, so the
+# example runs the code you can read in this checkout (CWE-1357, NIST SP 800-161). The core brings its own crates.
+[package]
+name = "rust-core-example"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Opens a folder with the core of the editor, searches in it, proposes one edit and writes it after a yes"
+publish = false # an example, never uploaded to a package registry
+
+[dependencies]
+# The path starts at this file: up through files, examples and site to the top of the repository, then into core.
+p2p-ide-core = { path = "../../../../core" }
+
+# An empty table on purpose: it makes this folder a workspace of its own, so Cargo does not look for one further up.
+[workspace]
+```
+
+## The program
+
+This is the whole file [src/main.rs](repo:site/examples/files/rust-core/src/main.rs):
+
+```rust
+//! main.rs -- example: the core of the editor used from a small program, without the window.
+//!
+//! Purpose: shows the four calls that the app itself makes for a reviewed change: open a folder, search in it, keep a
+//! proposed edit in memory, and write it only after a yes. Page: site/content/examples/rust-core.page.
+//!
+//! Usage: `rust-core-example FOLDER OLD-TEXT NEW-TEXT`
+//!
+//! Inputs: three arguments and one line from the keyboard. Outputs: text on the terminal and, after `y`, one changed
+//! file inside FOLDER. Exit code 0: written, or left alone because you said no. 1: refused. 2: wrong use.
+//!
+//! Trust boundary: the files in FOLDER are not trusted. Their names and lines are only searched and printed.
+//!
+//! Security controls:
+//!   * Every file is opened by `Workspace`, which keeps all paths inside FOLDER (CWE-22, CWE-59).
+//!   * Names that often hold secrets, such as `.env`, are left out with the same rule as in the chat (CWE-200).
+//!   * Text from files loses its control characters before it is printed, so it cannot steer the terminal (CWE-150).
+//!     Characters that turn the reading direction are dropped too, so a line looks the way it is stored (CWE-1007).
+//!   * Nothing is written before `y`, and a file that changed meanwhile is not overwritten (CWE-367).
+//!   * Errors are the short fixed messages of the core (CWE-209).
+//!
+//! Dependencies: `p2p-ide-core` (this repository, folder `core`) and the standard library.
+
+use p2p_ide_core::agent::{denied, propose_external, Pending, PendingFile};
+use p2p_ide_core::workspace::Workspace;
+use std::io::{BufRead, Read, Write};
+use std::process::ExitCode;
+
+/// Most characters of one line that are printed; the rest is cut (CWE-400).
+const MAX_SHOWN: usize = 160;
+
+/// Makes one line from a file safe to print.
+///
+/// * `line` -- any text. Returns it without the characters described below and cut at [`MAX_SHOWN`] characters.
+///
+/// Security: an escape character in a file could move the cursor or hide text in a terminal (CWE-150). A character
+/// that turns the reading direction could make you agree to an edit that is not the one you see (CWE-1007).
+fn clean(line: &str) -> String {
+    let turns = |c: char| matches!(c, '\u{200e}' | '\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}');
+    line.chars().filter(|c| !c.is_control() && !turns(*c)).take(MAX_SHOWN).collect()
+}
+
+/// Prints the lines that differ, old lines with `-` and new lines with `+`.
+///
+/// The edit is in one place, so it is enough to skip the equal lines at the start and at the end.
+fn show_difference(f: &PendingFile) {
+    let old: Vec<&str> = f.before.lines().collect();
+    let new: Vec<&str> = f.after.lines().collect();
+    let shorter = old.len().min(new.len());
+    let start = old.iter().zip(&new).take_while(|(a, b)| a == b).count();
+    let end = old.iter().rev().zip(new.iter().rev()).take(shorter - start).take_while(|(a, b)| a == b).count();
+    println!("  line {}", start + 1);
+    for line in &old[start..old.len() - end] {
+        println!("  - {}", clean(line));
+    }
+    for line in &new[start..new.len() - end] {
+        println!("  + {}", clean(line));
+    }
+}
+
+/// Asks one question. Only `y` or `yes` counts as a yes; an empty line or closed input is a no (fails closed).
+fn yes(question: &str) -> bool {
+    print!("{question} [y/N] ");
+    let _ = std::io::stdout().flush();
+    let mut answer = String::new();
+    // SECURITY: at most 16 bytes are read, so endless input cannot fill the memory (CWE-400).
+    let read = std::io::stdin().lock().take(16).read_line(&mut answer);
+    read.is_ok() && matches!(answer.trim(), "y" | "yes")
+}
+
+/// Does the whole job. Returns the last line to print, or the reason why it stopped.
+fn run(folder: &str, old: &str, new: &str) -> Result<String, String> {
+    if old == new {
+        return Err("the old and the new text are the same".into());
+    }
+    // 1. Open the folder. The core wants a full path; it refuses a missing folder and a whole drive.
+    let full = std::path::absolute(folder).map_err(|_| "that folder name cannot be used".to_string())?;
+    let ws = Workspace::open(&full).map_err(|e| e.message().to_string())?;
+    println!("Opened {}", clean(&ws.name()));
+
+    // 2. Search. The core ignores upper and lower case and skips folders such as .git and node_modules.
+    let found = ws.search(old).map_err(|e| e.message().to_string())?;
+    // SECURITY: the search also finds text in files such as .env; those names are dropped before printing (CWE-200).
+    let places: Vec<_> = found.matches.iter().filter(|m| !denied(&m.rel)).collect();
+    println!("Found in {} {}", places.len(), if places.len() == 1 { "line" } else { "lines" });
+    for m in &places {
+        println!("  {}:{}: {}", clean(&m.rel), m.line, clean(&m.preview));
+    }
+
+    // 3. Take the first file with exactly this text and put the edit into the draft. The draft is in memory only.
+    let mut draft = Pending::default();
+    let mut chosen = None;
+    for m in &places {
+        let file = ws.read_text(&m.rel).map_err(|e| e.message().to_string())?;
+        if file.text.contains(old) {
+            let changed = file.text.replacen(old, new, 1);
+            // `file.version` is the SHA-256 of what was read. It is compared again when the edit is written.
+            propose_external(&ws, &mut draft, &m.rel, Some(file.version), changed)?;
+            chosen = Some(m.rel.clone());
+            break;
+        }
+    }
+    let Some(rel) = chosen else { return Err("no file has exactly this text".into()) };
+
+    // 4. Show the difference, ask, and only then write.
+    println!("Proposed edit in {} (not written yet)", clean(&rel));
+    show_difference(&draft.files[&rel]);
+    if !yes("Write it?") {
+        draft.reject(&rel);
+        return Ok("Nothing was written.".into());
+    }
+    // SECURITY: `accept` refuses when the file on disk is no longer the version that was read (CWE-367).
+    draft.accept(&ws, &rel).map_err(|e| e.message().to_string())?;
+    Ok(format!("Written to {}", clean(&rel)))
+}
+
+/// Reads the arguments and turns the result into an exit code.
+fn main() -> ExitCode {
+    // One argument that is not valid Unicode makes the whole list `None`: wrong use, and not a crash (CWE-248).
+    let args: Option<Vec<String>> = std::env::args_os().skip(1).map(|a| a.into_string().ok()).collect();
+    let Some([folder, old, new]) = args.as_deref() else {
+        eprintln!("usage: rust-core-example FOLDER OLD-TEXT NEW-TEXT");
+        return ExitCode::from(2);
+    };
+    match run(folder, old, new) {
+        Ok(line) => {
+            println!("{line}");
+            ExitCode::SUCCESS
+        }
+        Err(reason) => {
+            eprintln!("stopped: {reason}");
+            ExitCode::from(1)
+        }
+    }
+}
+```
+
+## How to use it
+
+The commands are for Linux. Go to the top folder of the repository, the one that holds `core` and `site`. There you make a
+small folder to try it on. It has the same number in a program and in a text, and one file that should stay private:
+
+```bash
+mkdir -p shop/src
+printf 'def price(net):\n    TAX_RATE = 0.07\n    return round(net * (1 + TAX_RATE), 2)\n' > shop/src/price.py
+printf '# Shop\n\nThe tax rate is the constant TAX_RATE = 0.07 in src/price.py.\n' > shop/README.md
+printf 'NOTE=TAX_RATE = 0.07\n' > shop/.env
+```
+
+Copy the list of library versions from the core, so that you build with the same versions. Then start the program, still
+from the top folder:
+
+```bash
+cp core/Cargo.lock site/examples/files/rust-core/
+cargo run --manifest-path site/examples/files/rust-core/Cargo.toml -- shop "TAX_RATE = 0.07" "TAX_RATE = 0.19"
+```
+
+After the lines of the compiler you see this. The answer `y` was typed at the question:
+
+```text
+Opened shop
+Found in 2 lines
+  README.md:3: The tax rate is the constant TAX_RATE = 0.07 in src/price.py.
+  src/price.py:2: TAX_RATE = 0.07
+Proposed edit in README.md (not written yet)
+  line 3
+  - The tax rate is the constant TAX_RATE = 0.07 in src/price.py.
+  + The tax rate is the constant TAX_RATE = 0.19 in src/price.py.
+Write it? [y/N] y
+Written to README.md
+```
+
+The file `.env` holds the text too, but it is not in the list. Run the command a second time, and the program proposes
+the edit in `src/price.py`.
+
+| Situation | What it prints | Exit code |
+|---|---|---|
+| You press Enter at the question | `Nothing was written.` | 0 |
+| Another program changed the file while you were reading | `stopped: the file changed on disk since you opened it; reload it before saving` | 1 |
+| No file has the text | `stopped: no file has exactly this text` | 1 |
+| The text you look for is empty, has a line break or is longer than 256 characters | `stopped: enter 1 to 256 characters to search` | 1 |
+| The folder does not exist, or is the top of a drive such as `/` | `stopped: choose an existing folder (not a whole drive)` | 1 |
+| A word is missing after the program name | `usage: rust-core-example FOLDER OLD-TEXT NEW-TEXT` | 2 |
+
+Building makes a folder `target` beside the program. When you are done, you can delete it, the copied `Cargo.lock` and the
+folder `shop`.
+
+## How it works
+
+1. `Workspace::open` takes hold of the folder. Every later path is looked up from there.
+2. `search` goes through the text files. It skips links, files over 1 MiB and folders such as `.git` and
+   `node_modules`, and it stops after 200 hits.
+3. `propose_external` puts the new text into a `Pending` list in memory, together with a code made from the old text.
+4. `accept` compares this code with the file on disk and writes the file. `reject` drops the proposal.
+
+:::secure How this is kept safe
+- A path cannot leave the folder, also not through a link (CWE-22, CWE-59).
+- Names that often hold secrets are left out with the rule that the chat uses, the function `denied` (CWE-200).
+- A file that changed meanwhile is not overwritten (CWE-367).
+- Only `y` or `yes` counts as a yes. Closed input is a no.
+- Characters that could steer the terminal, or turn the reading direction, are removed before a line is printed
+  (CWE-150, CWE-1007).
+:::
+
+:::honest What it does not do
+- The core is not a finished library for other people. Its functions can change with every version of the editor, and
+  there is no promise that this program will still build with a later one.
+- It changes the first place only, in the first file that has exactly this text. The search ignores upper and lower
+  case, the edit does not. A text that comes after the first 200 hits is not found.
+- No AI model is involved. A program that talks to a model would use `client.rs` and `agent.rs` of the core.
+- A program that uses the core has all the rights of the person who starts it. The limits above are in the functions of
+  the core, not around the program.
+:::
+
+:::code Where it is in the code
+- Opening, searching, writing: [core/src/workspace.rs](repo:core/src/workspace.rs)
+- The list of proposed edits: [core/src/agent.rs](repo:core/src/agent.rs)
+- All parts of the core: [core/src/lib.rs](repo:core/src/lib.rs)
+- Programs of the repository that use the core in the same way: [core/examples](repo:core/examples)
+:::
+
+## Next
+
+- [What the assistant can read and do](../docs/assistant-tools.html)
+- [How the parts of the editor work together](../docs/architecture.html)
+- [Check the editor against a real engine](live-engine-check.html)

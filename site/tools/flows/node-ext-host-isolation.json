@@ -1,0 +1,44 @@
+{
+  "id": "node-ext-host-isolation",
+  "order": 14,
+  "title": "Node extensions run in a separate process",
+  "summary": "Some extensions need Node.js, which runs JavaScript outside a browser. The IDE runs them in a separate server on your computer, and only for folders you trust. This is not a sandbox: they can read and change the same files as you.",
+  "cat": "extensions",
+  "status": "opt-in",
+  "statusNote": "In the Extensions view, press Trust this folder for Node extensions, then start them. Works on Windows and Linux with a 64-bit Intel or AMD processor, not on macOS.",
+  "zones": ["App window", "Rust core", "Back in the app"],
+  "stages": [
+    {
+      "node": "Trust question",
+      "title": "You decide for each folder",
+      "body": "The panel says that Node extensions run with your own rights and can change any of your files and run programs. You trust the open folder with one click and start the extensions with another. If a download is needed, its size is named first.",
+      "kind": "ask",
+      "path": "app/src/components/NodeHostPanel.tsx",
+      "symbols": ["NodeHostPanel", "nodeHostTrust", "nodeHostStart"]
+    },
+    {
+      "node": "Server download",
+      "title": "The first start downloads the server",
+      "body": "The server is built from the open source code of VS Code and comes from this project's releases on GitHub. The file must match the SHA-256 value (a file fingerprint) written in the app, or it is not unpacked. Other systems have no entry and get nothing.",
+      "kind": "check",
+      "path": "core/src/node_host.rs",
+      "symbols": ["PINS", "pin_for", "ensure_installed"]
+    },
+    {
+      "node": "Local server",
+      "title": "The server starts with fewer variables",
+      "body": "The core checks again that you trust the folder. The server listens only on this computer and asks for a random token. It gets environment variables from a short list only, so a key kept in another variable is not passed on. Your files are not hidden from it.",
+      "kind": "run",
+      "path": "core/src/node_host.rs",
+      "symbols": ["start", "TrustStore", "scrubbed_env", "ENV_ALLOW"]
+    },
+    {
+      "node": "Editor connects",
+      "title": "The window reloads and connects",
+      "body": "The editor connects only if the server is running, the folder is trusted and both were built from the same VS Code minor version. If one of these is not true, the editor starts without Node extensions. While it is connected, web extensions can reach files through the server too, also outside the folder.",
+      "kind": "check",
+      "path": "app/src/nodeHost.ts",
+      "symbols": ["resolveNodeHost", "hostMatchesEditor", "reloadForNodeHost"]
+    }
+  ]
+}

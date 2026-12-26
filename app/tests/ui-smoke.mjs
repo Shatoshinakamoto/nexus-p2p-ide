@@ -163,6 +163,28 @@ const fake = () => {
     return { entries, truncated: false };
   };
   // Gateways and chats of the fake core. Keys are kept apart, as the OS keychain would, and never returned.
+  // NBS-51: benchmark files, minimum scores and hand-picked entries. The rules live in core/src/bench_scores.rs and are
+  // tested there; this fake keeps the shapes and decides type minimums only.
+  const bench = { files: { scores: false, hardware: false }, cls: null, floors: {}, picks: {}, damaged: false, cancel: false };
+  window.__bench = bench;
+  const benchEntries = [
+    { entry: "bafytiny", name: "tiny-model", score: 412, provisional: true, imported: 1000 },
+    { entry: "bafybig", name: "big-model", score: 801, provisional: false, imported: 0 },
+    { entry: "bafyodd", name: "<img src=x onerror=window.__xss_bench=1>tiny-model Q4", score: 655, provisional: false, imported: 250 },
+  ];
+  const benchEntry = (m) => benchEntries.find((e) => e.entry === (bench.picks[m] ?? benchEntries.find((x) => x.name === m)?.entry));
+  const benchWhy = (m, role) => (bench.floors[role] ?? []).flatMap((f) => {
+    if (!("type" in f)) return [];
+    const need = `text to text score at least ${f.min} of 1000`; const e = bench.files.scores ? benchEntry(m) : undefined;
+    return !e ? [`${need}: ${m}: no benchmark entry`] : e.score < f.min ? [`${need}: ${m} has ${e.score}`] : [];
+  });
+  const benchGate = (m, role, title) => { const w = benchWhy(m, role); if (w.length) throw `not sent, your minimum score for ${title} is not met. ${w.join(". ")}`; };
+  const benchFile = (kind, models) => (bench.files[kind] ? { path: `/home/smoke/${kind}.json`, state: "ok", message: "", models, created_at: "2026-12-22T10:58:42Z" } : { path: null, state: "off", message: "no benchmark file is chosen", models: 0, created_at: null });
+  const benchStatus = () => {
+    if (bench.damaged) throw "the saved benchmark settings are damaged; reset them in Gateways, Benchmark scores";
+    return { scores: benchFile("scores", benchEntries.length), hardware: benchFile("hardware", 1), hardware_class: bench.cls, classes: bench.files.hardware ? ["gpu-24g", "cpu-avx2-32g"] : [], admitted_only: false, floors: JSON.parse(JSON.stringify(bench.floors)),
+      measures: [...(bench.files.scores ? [{ kind: "type", id: "t2t", title: "text to text", unit: "milli" }] : []), ...(bench.files.hardware ? [{ kind: "benchmark", id: "humaneval-plus", title: "HumanEval+ <i>x</i>", unit: "fraction" }] : [])] };
+  };
   const gws = []; let active = null; let dirs = []; const pending = new Map(); const keys = new Map(); const chats = new Map(); let nextId = 1;
   const hex = () => (nextId++).toString(16).padStart(16, "0");
   const view = (g) => ({ id: g.id, name: g.name, url: g.url, kind: g.kind, dev: !["tandemforge", "nexus"].includes(g.kind) && g.url.startsWith("http://"), pinned: false, has_key: keys.has(g.id), account: g.account ?? null });
@@ -310,8 +332,26 @@ exports.activate = async (ctx) => {
           return { latency_ms: 12, models: ["tiny-model", "big-model"] };
         }
         // HX-13: tiny-model reports a 100-token window (so a short chat fills it), others say nothing.
+        case "bench_status": return benchStatus();
+        case "bench_models": return args.models.map((m) => {
+          benchStatus();
+          const e = bench.files.scores ? benchEntry(m) : undefined;
+          const roles = Object.keys(bench.floors);
+          return { model: m, matched: !bench.files.scores ? "off" : !e ? "none" : bench.picks[m] ? "picked" : "name", entry: e?.entry ?? null, name: e?.name ?? null, universal: null, imported_milli: e?.imported ?? 0,
+            types: e ? [{ signature: "t2t", title: "text to text", score: e.score, provisional: e.provisional }] : [],
+            measured: e && bench.files.hardware && bench.cls === "gpu-24g" ? [{ benchmark: "humaneval-plus", title: "HumanEval+ <i>x</i>", shown: "61.6 %", hosts: 3, items: 164, newest: "2026-12-20T00:00:00Z" }] : [],
+            refused: Object.fromEntries(roles.map((r) => [r, benchWhy(m, r)]).filter(([, w]) => w.length)),
+            gateway: Object.fromEntries(roles.map((r) => [r, bench.floors[r].filter((f) => "benchmark" in f).map((f) => `HumanEval+ at least ${Math.round(f.min * 1000) / 10} %`)]).filter(([, w]) => w.length)) };
+        });
+        case "bench_pick_file": if (bench.cancel) return null; bench.files[args.kind] = true; return benchStatus();
+        case "bench_clear_file": bench.files[args.kind] = false; return benchStatus();
+        case "bench_set_class": if (!/^[a-z0-9-]{0,48}$/.test(args.class.trim())) throw "a class is letters, digits and '-', like gpu-24g"; bench.cls = args.class.trim() || null; return benchStatus();
+        case "bench_set_floors": if (args.floors.length) bench.floors[args.role] = args.floors; else delete bench.floors[args.role]; return benchStatus();
+        case "bench_set_pick": if (args.entry === null) delete bench.picks[args.model]; else bench.picks[args.model] = args.entry; return benchStatus();
+        case "bench_search": return benchEntries.filter((e) => args.text.toLowerCase().split(/\s+/).filter(Boolean).every((w) => e.name.toLowerCase().includes(w))).map((e) => ({ entry: e.entry, name: e.name, text_score: e.score, imported: e.imported > 0 }));
+        case "bench_reset": Object.assign(bench, { files: { scores: false, hardware: false }, cls: null, floors: {}, picks: {}, damaged: false }); return benchStatus();
         case "settings_export": return true;
-        case "settings_import_preview": return { bundle: "{}", preview: { add: ["Team <b>gw</b>"], already_saved: ["Home"], extensions_to_install: ["redhat.java"] } };
+        case "settings_import_preview": return { bundle: "{}", preview: { add: ["Team <b>gw</b>"], already_saved: ["Home"], extensions_to_install: ["redhat.java"], own_ca: [{ name: "Team <b>gw</b>", url: "https://team.example.org", sha256: ["AA:BB:CC"] }] } };
         case "settings_import_apply": {
           if (args.bundle !== "{}") throw "bad bundle";
           gws.push({ id: hex(), name: "Team <b>gw</b>", url: "https://team.example.org", kind: "manual" });
@@ -329,11 +369,15 @@ exports.activate = async (ctx) => {
         case "project_licence": return { active: true, required_flags: ["commercial-allowed"], required_licences: [],
           accepted_licences: ["apache-2.0", "<b>mit</b>"], uses: ["train"], allow_unknown: false, redistribute: false,
           registry: [{ id: "apache-2.0", spdx: "Apache-2.0", flags: ["permissive", "attribution"] }] };
+        case "workspace_detect_licence": return { id: "mit", spdx: "MIT", preset: "permissive",
+          summary: "Simple permissive licence; attribution notice only.", sources: ["LICENSE"], conflict: false };
+        case "workspace_project_licence_header_set": return args.spdx ?? null;
         case "folder_explain": return { overview: { name: "demo", files: 3, truncated: false, languages: [["Python", 2]], folders: [["src", 2]], secret_like: 1 },
           prompt: "Explain this project folder to someone new to it.\n```text\nFolder: demo\n```" };
         case "chat_fit": return args.model === "tiny-model" ? { verdict: "tight", ram_needed_bytes: 6 * 1024 ** 3, ram_available_bytes: 8 * 1024 ** 3, ctx: 4096, basis: "gguf-header" } : null;
         case "chat_context_window": return args.model === "tiny-model" ? 100 : null;
         case "chat_send": {
+          benchGate(args.model, "chat", "chat");
           const cb = callbacks.get(args.onEvent.id);
           const pieces = ["Hello ", "from the gateway. ", "<img src=x onerror=\"window.__xss=1\">", "\n```js\nconst a = 1;\n```"];
           pieces.forEach((text, index) => cb({ index, message: { kind: "delta", text } }));
@@ -341,6 +385,7 @@ exports.activate = async (ctx) => {
           return { finish_reason: "stop", chars: pieces.join("").length, licence: { spdx: "Apache-2.0", obligations: ["attribution"] }, served_engine: "nexus-proxy" };
         }
         case "agent_send": {
+          benchGate(args.model, "agent", "agent work");
           const cb = callbacks.get(args.onEvent.id);
           if (bud) {
             // SHP-14: the shell reserves a turn BEFORE dispatch; a paused or spent budget refuses the turn.
@@ -355,7 +400,7 @@ exports.activate = async (ctx) => {
           if (args.nexusTools && !args.runs) {
             // HX-17: a read-only NEXUS tool call; nothing runs until agent_decide answers this id.
             const id = hex();
-            cb({ index: 0, message: { kind: "approval", id, summary: "fs:read_file {\"path\":\"<b>README.md</b>\"}", runner: "nexus" } });
+            cb({ index: 0, message: { kind: "approval", id, summary: "fs:read_file {\"path\":\"<b>README.md</b>\"}", detail: "fs:read_file\n{\"path\":\"<b>README.md</b>\"}", runner: "nexus" } });
             const allow = await new Promise((res) => { window.__decide = { id, res }; });
             cb({ index: 1, message: { kind: "tool", name: "nexus__fs__read_file", target: "fs:read_file", ok: !!allow } });
             cb({ index: 2, message: { kind: "delta", text: allow ? "The README says hello." : "OK, not using it." } });
@@ -365,10 +410,15 @@ exports.activate = async (ctx) => {
           if (args.runs) {
             // Phase I5b: the assistant asks to run; nothing runs until agent_decide answers this id.
             const id = hex();
-            cb({ index: 0, message: { kind: "approval", id, summary: "run_tests pytest <i>now</i>", runner: args.runner } });
+            const detail = window.__longRequest ? `run_code (python)\n${"x = 1\n".repeat(400)}print("the end")` : "run_tests pytest <i>now</i>";
+            cb({ index: 0, message: { kind: "approval", id, summary: "run_tests pytest <i>now</i>", detail, risk: { level: "high", reasons: ["Starts a shell or evaluates arbitrary code"] }, runner: window.__runnerWord ?? args.runner } });
+            // As in the shell: the pending changes are with the running turn until it ends.
+            window.__changesAway = true;
             const allow = await new Promise((res) => { window.__decide = { id, res }; });
+            if (window.__addPending) pending.set("src/later.py", { created: true, text: "x = 1\n" });
+            window.__changesAway = false;
             if (allow) {
-              cb({ index: 1, message: { kind: "run", id, result: { ...runResult, summary: "run_tests pytest", exit_code: 0, tests: { passed: 4, failed: 0, skipped: 0, total: 4, failures: [] } } } });
+              cb({ index: 1, message: { kind: "run", id, result: { ...runResult, left_out: "2 files were left out of the copy", summary: "run_tests pytest", exit_code: 0, tests: { passed: 4, failed: 0, skipped: 0, total: 4, failures: [] } } } });
               cb({ index: 2, message: { kind: "tool", name: "run_tests", target: "run_tests pytest", ok: true } });
             } else {
               cb({ index: 1, message: { kind: "tool", name: "run_tests", target: "run_tests pytest", ok: false } });
@@ -394,10 +444,28 @@ exports.activate = async (ctx) => {
           // I8b: a tools turn reports every distinct licence its steps were served under.
           return { steps: 2, tool_calls: 2, pending: pending.size, finish_reason: "stop", licences: [{ spdx: "Apache-2.0", obligations: ["attribution"] }, { spdx: "MIT", obligations: [] }], served_engines: ["nexus-proxy", "ollama"] };
         }
-        case "changes_list": return [...pending].map(([rel, c]) => ({ rel, created: c.created, added: 1, removed: c.created ? 0 : 1 }));
+        case "unsaved_set": return null;
+        case "changes_list": if (window.__changesAway) throw "the assistant is still working on these changes"; return [...pending].map(([rel, c]) => ({ rel, created: c.created, added: 1, removed: c.created ? 0 : 1 }));
         case "change_get": { const c = pending.get(args.rel); if (!c) throw "that change is no longer pending"; return { rel: args.rel, ...c }; }
-        case "change_accept": { const c = pending.get(args.rel); files.set(args.rel, c.after); pending.delete(args.rel); return sha(c.after); }
-        case "change_reject": pending.delete(args.rel); return null;
+        case "change_accept": {
+          const c = pending.get(args.rel);
+          window.__undo = c.created ? window.__undo : { rel: args.rel, before: files.get(args.rel) };
+          files.set(args.rel, args.parts ? c.after.replace("fixed", "partly fixed") : c.after); pending.delete(args.rel);
+          if (window.__pulled) window.__written = [args.rel];
+          return sha(c.after);
+        }
+        // As in the core: a change of two parts; a created file is one piece.
+        case "change_parts": return [{ id: 0, before_start: 0, before_len: 1, before_lines: ["a"], after_lines: ["b"] }, { id: 1, before_start: 4, before_len: 0, before_lines: [], after_lines: ["c", "d"] }];
+        case "change_undo_next": return window.__undo?.rel ?? null;
+        case "change_undo": files.set(args.rel, window.__undo.before); window.__undo = null; return null;
+        case "mission_written": return window.__written ?? [];
+        case "mission_put_back": { const w = window.__written; window.__written = []; return { restored: w, recreated: [], unchanged: [], conflicts: [], created_since: ["src/<b>new</b>.py"], errors: [] }; }
+        case "symbol_outline": return args.rel.endsWith(".py") ? { symbols: [{ kind: "class", name: "<img src=x onerror=window.__xss_out=1>", line: 1, end_line: 2, children: [{ kind: "method", name: args.text.includes("renamed_now") ? "renamed_now" : "serve", line: 2, end_line: 2, children: [] }] }], truncated: false } : null;
+        case "folder_elsewhere": return !!window.__elsewhere;
+        case "records_get": return { files: 2, damaged: window.__damaged ? 1 : 0, events: 5, activity: [{ time: 1760000000, event: "workspace", kind: "opened" }], runs: 1, runs_ok: true, receipts: [{ time: 1760000000, command: "run_command echo <b>x</b>", cwd: "", exit_code: null, duration_ms: 1500 }], lost: 0 };
+        case "agent_commits_pending": return window.__agentCommit ? [{ id: "c".repeat(16), version: 3, subject: "Add config", message: "Add config" }] : [];
+        case "agent_commit_diff": return { diff: "+x", files: ["app.cfg"], found: [{ path: "app.cfg", line: 1, kinds: ["assignment"], redacted_preview: "+token=[hidden]" }] };
+        case "change_reject": if (window.__changesAway || !pending.delete(args.rel)) throw "that change is no longer pending"; return null;
         // ---- Phase I4: a gateway project with missions, held in memory like the Go gateway would.
         case "mission_project": return mp.linked
           ? { gateway_name: "Home", project_id: "prj_1", project_name: mp.name, switches: mp.sw, sync: mp.sync, note: "", no_projects: false }
@@ -405,10 +473,11 @@ exports.activate = async (ctx) => {
         case "projects_list": return [{ id: "prj_1", name: "shop-api", role: "owner", version: 0, file_count: 0 }];
         case "project_create": if (!args.name) throw "a project name is 1 to 128 characters"; mp.linked = true; mp.name = args.name; return { id: "prj_1", name: args.name, role: "owner", version: 0, file_count: 0 };
         case "project_link": mp.linked = args.projectId !== null; return null;
-        case "project_push": mp.sync.state = "ready"; return { uploaded: 3, deleted: 0, unchanged: 0, skipped: [{ rel: ".env", reason: "may hold secrets, kept on this computer" }], version: 1, copy: "pending" };
+        case "project_push": if (window.__onlyThere && args.remove === null) return { uploaded: 0, deleted: 0, unchanged: 0, skipped: [], version: 0, copy: "", kept: window.__onlyThere }; mp.sync.state = "ready"; return { uploaded: 3, deleted: 0, unchanged: 0, skipped: [{ rel: ".env", reason: "may hold secrets, kept on this computer" }], version: 1, copy: "pending" };
         case "switches_set": mp.sw = { ...mp.sw, autopilot: args.autopilot, auto_improve: args.autoImprove }; return mp.sw;
         case "missions_list": return mp.missions;
         case "mission_start": {
+          benchGate(args.model, args.kind, args.kind === "autopilot" ? "Autopilot" : "Auto Improve");
           const m = { id: "msn_1", kind: args.kind, project_id: "prj_1", model: args.model, goal: args.goal, state: "running", reason: "", cycle: 1, max_cycles: 20, tokens: 1200,
             run_id: "run_1", waiting_approval: true, checks_passed: 0, checks_total: args.checks.length, tasks_done: 0, tasks_total: 1, proposals_created: 0, updated_at: 1,
             tasks: [{ title: "<img src=x onerror=\"window.__xss3=1\">Fix orders()", state: "working" }], checks: [] };
@@ -420,7 +489,7 @@ exports.activate = async (ctx) => {
         case "proposals_list": return mp.proposals;
         case "proposal_act": mp.proposals = mp.proposals.map((p) => (p.id === args.id ? { ...p, state: args.action === "accept" ? "accepted" : args.action } : p)); return null;
         case "project_collect": mp.sync = { ...mp.sync, delta_state: "committed", delta_version: 2, delta_added: 0, delta_modified: 1, delta_deleted: 0 }; return mp.sync;
-        case "project_pull": pending.set("src/orders.py", { before: files.get("src/orders.py"), after: "def orders():\n    return load()\n", created: false }); return { proposed: 1, same: 2, only_local: 0, skipped: [] };
+        case "project_pull": window.__pulled = true; pending.set("src/orders.py", { before: files.get("src/orders.py"), after: "def orders():\n    return load()\n", created: false }); return { proposed: 1, same: 2, only_local: 0, skipped: [] };
         case "scm_status":
           if (scm.refuse) { scm.refuse = false; return { available: false, reason: "this repository's own git settings name programs to run (filters, signing or includes), so source control is off for it", status: null }; }
           return { available: true, reason: "", status: { branch: "main", initial: false, ahead: 1, behind: 0, files: scmView(), truncated: false } };
@@ -528,8 +597,9 @@ exports.activate = async (ctx) => {
         case "scm_diff": return { rel: args.rel, before: "def orders():\n    return []\n", after: files.get(args.rel) ?? "", deleted: false };
         case "scm_commit": {
           if (scm.staged.size === 0) throw "stage at least one change before committing";
+          if (window.__secretStaged && !args.allowFound) return { id: null, found: [{ path: "src/<b>orders</b>.py", line: 7, kinds: ["assignment"], redacted_preview: "+API_KEY=[hidden]" }], truncated: false };
           scm.log.unshift({ id: "abc1234", subject: args.message, author: "Dev", time: 1 });
-          scm.files = scm.files.filter((f) => !scm.staged.has(f.rel)); scm.staged.clear(); return "abc1234";
+          scm.files = scm.files.filter((f) => !scm.staged.has(f.rel)); scm.staged.clear(); return { id: "abc1234", found: [], truncated: false };
         }
         case "agent_decide": {
           if (!window.__decide || window.__decide.id !== args.id) throw "that run request is no longer waiting";
@@ -622,6 +692,7 @@ exports.activate = async (ctx) => {
         case "list_dir": return list(args.rel);
         case "read_file": { const t = files.get(args.rel); if (t === undefined) throw "file or folder not found"; return { text: t, version: await sha(t) }; }
         case "write_file": {
+          if (window.__slowWrite) await new Promise((r) => setTimeout(r, window.__slowWrite));
           const cur = files.get(args.rel);
           if (cur !== undefined && args.baseVersion !== (await sha(cur))) throw "the file changed on disk since you opened it; reload it before saving";
           files.set(args.rel, args.text); return sha(args.text);
@@ -884,8 +955,50 @@ try {
   await page.getByText("Saved server.py").waitFor();
   const saved = await page.evaluate(() => window.__file("src/server.py"));
   const writeCall = await page.evaluate(() => window.__calls.find((c) => c.cmd === "write_file"));
+  await page.evaluate((t) => { window.__firstSaved = t; }, saved);
   check("Ctrl+S saves the edited text", saved.startsWith("# edited\nimport os"));
   check("save sends the loaded version (lost-update guard)", typeof writeCall.args.baseVersion === "string" && writeCall.args.baseVersion.length === 64);
+
+  // Text typed while a save is on its way is not in that save: the tab must stay unsaved.
+  await page.evaluate(() => { window.__slowWrite = 400; });
+  await page.keyboard.type("a");
+  await page.keyboard.press("Control+s");
+  await page.waitForTimeout(100);
+  await page.keyboard.type("b");
+  await page.waitForTimeout(600);
+  await page.evaluate(() => { window.__slowWrite = 0; });
+  check("text typed during a save stays marked unsaved", (await page.getByRole("button", { name: "Close server.py (unsaved)" }).count()) === 1 && /^# edited\naimport/.test(await page.evaluate(() => window.__file("src/server.py"))), JSON.stringify((await page.evaluate(() => window.__file("src/server.py"))).slice(0, 20)));
+  // A close that was asked for before a save must be asked again after new edits.
+  await page.getByRole("button", { name: "Close server.py (unsaved)" }).click();
+  await page.locator(".monaco-editor .view-lines").first().click();
+  await page.keyboard.press("Control+s");
+  await page.getByRole("button", { name: "Close server.py", exact: true }).waitFor();
+  await page.keyboard.type("c");
+  await page.getByRole("button", { name: "Close server.py (unsaved)" }).click();
+  await page.waitForTimeout(100);
+  check("one click does not close newly edited text after an earlier save", (await page.getByRole("button", { name: "Close server.py (unsaved)" }).count()) === 1);
+  // Opening another folder asks first. Go back keeps the text, Save all writes it and goes on.
+  const unsavedDlg = page.getByRole("alertdialog", { name: /unsaved changes/ });
+  const picks = async () => (await page.evaluate(() => window.__calls)).filter((c) => c.cmd === "pick_folder").length;
+  const picksBefore = await picks();
+  await page.locator("header").getByRole("button", { name: "Open folder" }).click();
+  await unsavedDlg.waitFor();
+  check("opening a folder over unsaved text asks and names the file", /src\/server\.py/.test(await unsavedDlg.innerText()) && (await picks()) === picksBefore);
+  await page.keyboard.press("Escape");
+  await unsavedDlg.waitFor({ state: "detached" });
+  check("Escape goes back and keeps the text", (await picks()) === picksBefore && (await page.getByRole("button", { name: "Close server.py (unsaved)" }).count()) === 1);
+  check("the shell is told how many files are unsaved", window_calls(await page.evaluate(() => window.__calls), "unsaved_set")?.count === 1);
+  await page.locator("header").getByRole("button", { name: "Open folder" }).click();
+  await unsavedDlg.getByRole("button", { name: "Save all" }).click();
+  await unsavedDlg.waitFor({ state: "detached" });
+  await page.waitForTimeout(300);
+  check("Save all writes the text and then opens the folder", (await picks()) === picksBefore + 1 && (await page.evaluate(() => window.__file("src/server.py"))).includes("c") && window_calls(await page.evaluate(() => window.__calls), "unsaved_set")?.count === 0);
+  // Start again from the text that the next checks expect.
+  await page.evaluate(() => window.__outsideEdit("src/server.py", window.__firstSaved));
+  if ((await page.getByRole("navigation", { name: "Files" }).getByText("server.py").count()) === 0) await page.getByRole("navigation", { name: "Files" }).getByText("src").click();
+  await page.getByRole("navigation", { name: "Files" }).getByText("server.py").click();
+  await page.locator(".monaco-editor .view-lines").getByText("REQUEST_TIMEOUT").waitFor({ timeout: 10000 });
+  await page.locator(".monaco-editor .view-lines").click();
 
   // Multi-cursor: add a cursor on the next line (VS Code's "Add Cursor Below": Shift+Alt+Down on Linux,
   // Ctrl+Alt+Down on Windows) and type on both lines at once.
@@ -948,11 +1061,29 @@ try {
   check("SHP-4 staged files that another agent plans to touch are reported as text", /src\/orders\.py: agent:ann in <img src=x onerror/.test(ovText) && (await page.evaluate(() => window.__xss_ov)) === undefined, ovText.slice(0, 120));
   await page.getByLabel("Commit message").fill("Fix orders <b>now</b>");
   check("SHP-4 an overlap never disables Commit", await page.getByRole("button", { name: /^Commit 1 staged/ }).isEnabled());
+  // A likely secret stops the commit until the person decides (docs/features/precommit-secret-scan.md).
+  await page.evaluate(() => { window.__secretStaged = true; });
   await page.getByRole("button", { name: /^Commit 1 staged/ }).click();
+  const leak = page.getByRole("alertdialog", { name: "Likely secrets in this commit" });
+  await leak.waitFor();
+  check("a likely secret stops the commit and is shown masked, as text", /src\/<b>orders<\/b>\.py, line 7/.test(await leak.innerText()) && (await leak.locator("b").count()) === 0 && !(await page.getByRole("region", { name: "History" }).innerText()).includes("abc1234"));
+  await leak.getByRole("button", { name: "Go back" }).click();
+  await leak.waitFor({ state: "detached" });
+  check("Go back keeps the message and commits nothing", (await page.getByLabel("Commit message").inputValue()) === "Fix orders <b>now</b>" && (await page.evaluate(() => window.__calls)).filter((c) => c.cmd === "scm_commit").length === 1);
+  await page.getByRole("button", { name: /^Commit 1 staged/ }).click();
+  await leak.getByRole("button", { name: "Commit anyway" }).click();
   await page.getByRole("region", { name: "History" }).getByText("abc1234").waitFor();
   const commitCall = (await page.evaluate(() => window.__calls)).find((c) => c.cmd === "scm_commit");
   check("Commit sends the message and the history shows it as text", commitCall?.args.message === "Fix orders <b>now</b>" && /Fix orders <b>now<\/b>/.test(await page.getByRole("region", { name: "History" }).innerText()));
+  check("only Commit anyway sends the person's decision", JSON.stringify((await page.evaluate(() => window.__calls)).filter((c) => c.cmd === "scm_commit").map((c) => c.args.allowFound)) === "[false,false,true]");
+  await page.evaluate(() => { window.__secretStaged = false; window.__agentCommit = true; });
+  await page.getByRole("button", { name: "Refresh", exact: true }).first().click();
   await page.getByRole("region", { name: "Staged changes" }).getByText("Staged (0)").waitFor();
+  const ag = page.getByRole("region", { name: "Commits from the agent" });
+  await ag.getByText("Add config").click();
+  await ag.getByRole("button", { name: "Commit anyway" }).waitFor();
+  check("an agent's commit with a likely secret warns before Commit", /look like secrets/.test(await ag.getByRole("alert").innerText()) && (await ag.innerText()).includes("+token=[hidden]"));
+  await page.evaluate(() => { window.__agentCommit = false; });
   check("after the commit the message box is empty and Staged is empty", (await page.getByLabel("Commit message").inputValue()) === "");
   await ovBox.getByRole("list", { name: "Staged overlaps" }).waitFor({ state: "detached" });
   // SHP-4: announce, see the clash, withdraw; drop another's plans with a second click.
@@ -1218,7 +1349,14 @@ try {
   check("SHP-6 a batch for a busy agent is held and can be withdrawn", window_calls(await page.evaluate(() => window.__calls), "review_note_add")?.side === "file");
   await page.evaluate(() => { window.__reviewDelivery = "now"; });
   await page.screenshot({ path: process.env.SHOT_DIFF ?? join(here, "..", "ui-smoke-diff.png") });
-  await dlg.getByRole("button", { name: "Accept and save" }).click();
+  // Part by part: untick one part, then take the saved change back (docs/features/per-hunk-accept-undo.md).
+  await dlg.getByRole("checkbox", { name: "line 5: +2 -0" }).uncheck();
+  await dlg.getByRole("checkbox", { name: "line 1: +1 -1" }).uncheck();
+  check("a review with no part left cannot be accepted", await dlg.getByRole("button", { name: "Accept 0 of 2 parts" }).isDisabled());
+  await dlg.getByRole("checkbox", { name: "line 1: +1 -1" }).check();
+  await dlg.getByRole("button", { name: "Accept 1 of 2 parts" }).click();
+  await dlg.waitFor({ state: "detached" });
+  check("only the ticked part is sent", JSON.stringify(window_calls(await page.evaluate(() => window.__calls), "change_accept")) === '{"rel":"src/orders.py","parts":[0]}' && (await page.evaluate(() => window.__file("src/orders.py"))).includes("partly fixed"));
   await dlg.waitFor({ state: "detached" });
   check("Accept writes the reviewed file", (await page.evaluate(() => window.__file("src/orders.py"))).includes("fixed"));
   await page.locator(".view-lines").getByText("fixed").waitFor({ timeout: 5000 });
@@ -1284,7 +1422,9 @@ try {
   const rwNotice = await page.getByText(/the files are back as they were/).innerText();
   check("SHP-9 a confirmed rewind sends the typed words and names the safety checkpoint and the files left alone, as text",
     rw2?.restoreFiles === true && rw2.confirm === "rewind files" && rw2.index === 5 && rwNotice.includes("before restore") && rwNotice.includes("keys/<i>x</i>.pem"), rwNotice);
-  await msgBox.fill("");
+  // Text typed but not sent stays in the box while the fork is made (PC check 2026-12-22: it was carried into the
+  // fork's new chat).
+  await msgBox.fill("not sent yet: <b>ask about retries</b>");
   // Fork: the excerpt is shown for review and editing; an oversized one cannot be sent; nothing is run or sent.
   const sendsBeforeFork = await sendCount();
   await page.getByRole("button", { name: "Fork from answer 5" }).click();
@@ -1312,12 +1452,31 @@ try {
   await msgLog.getByText(/Below is an excerpt of an earlier conversation/).waitFor();
   check("SHP-9 Open the fork opens the worktree by id and shows its chat with the excerpt; still nothing was sent",
     window_calls(await page.evaluate(() => window.__calls), "agent_worktree_open")?.id === "forker-0000000f" && /My note: keep it\./.test(await msgLog.innerText()) && (await sendCount()) === sendsBeforeFork);
+  const heldBar = page.getByRole("group", { name: "Unsent text from another folder" });
+  check("SHP-9 unsent text is not carried into the fork's chat: the box is empty and the text is kept aside, not sent",
+    (await msgBox.inputValue()) === "" && (await heldBar.count()) === 1 && /38 characters/.test(await heldBar.innerText()) && (await sendCount()) === sendsBeforeFork, await msgBox.inputValue());
   // Back to the main folder and the chat from before, for the checks that follow. (The tree is folded again here.)
   await page.getByRole("button", { name: "Source control", exact: true }).click();
   await wtBox.getByRole("button", { name: "Back to main folder" }).click();
   await page.locator("header").getByText("shop-api").waitFor();
   await page.getByRole("navigation", { name: "Files" }).getByText("src").click();
   await page.getByRole("button", { name: "Agent chat", exact: true }).click();
+  // The kept text is still offered after another change of folder, and comes back as text with one click.
+  const boxBack = await msgBox.inputValue();
+  await heldBar.getByRole("button", { name: "Put it in the message box" }).click();
+  check("SHP-9 the kept text comes back only when asked, as text, and the offer is gone afterwards",
+    boxBack === "" && (await msgBox.inputValue()) === "not sent yet: <b>ask about retries</b>" && (await heldBar.count()) === 0 && (await sendCount()) === sendsBeforeFork, await msgBox.inputValue());
+  await msgBox.fill("more for later");
+  await page.getByRole("button", { name: "Source control", exact: true }).click();
+  await wtBox.getByRole("button", { name: /^Open worktree of forker/ }).click();
+  await page.locator("header").getByText("forker-0000000f").waitFor();
+  await page.getByRole("button", { name: "Source control", exact: true }).click();
+  await wtBox.getByRole("button", { name: "Back to main folder" }).click();
+  await page.locator("header").getByText("shop-api").waitFor();
+  await page.getByRole("navigation", { name: "Files" }).getByText("src").click();
+  await page.getByRole("button", { name: "Agent chat", exact: true }).click();
+  await heldBar.getByRole("button", { name: "Discard" }).click();
+  check("SHP-9 kept text can be discarded: the box stays empty and nothing was sent", (await msgBox.inputValue()) === "" && (await heldBar.count()) === 0 && (await sendCount()) === sendsBeforeFork);
   await page.getByRole("button", { name: "Chat history" }).click();
   await page.getByRole("list", { name: "Saved chats" }).getByText("Explain the timeout").click();
   await msgLog.getByText(/from the gateway/).waitFor();
@@ -1385,7 +1544,13 @@ try {
   // ---- Phase I4: Missions on a gateway project.
   await page.getByRole("button", { name: "Missions: Autopilot and Auto Improve", exact: true }).click();
   await page.getByRole("button", { name: "Create project and link" }).click();
+  await page.evaluate(() => { window.__onlyThere = ["made/<b>by</b>_mission.py"]; });
   await page.getByRole("button", { name: /Send folder to the project/ }).click();
+  const there = page.getByRole("alertdialog", { name: "Files only in the project" });
+  await there.getByText("made/<b>by</b>_mission.py").waitFor();
+  await there.getByRole("button", { name: "Send and keep them" }).click();
+  await there.waitFor({ state: "detached" });
+  check("files that only the project has are removed only on the person's word", JSON.stringify((await page.evaluate(() => window.__calls)).filter((c) => c.cmd === "project_push").map((c) => c.args.remove)) === "[null,[]]");
   const lastSend = page.getByLabel("Last send");
   await lastSend.waitFor();
   check("sending the folder reports what was sent and what stayed home", /3 sent/.test(await lastSend.innerText()) && /1 kept on this computer/.test(await lastSend.innerText()));
@@ -1400,6 +1565,11 @@ try {
   check("HX-9 project licences show accepted set, required flags, uses and unknown policy as text, no switches",
     /<b>mit<\/b>/.test(licText) && /Must allow: commercial-allowed/.test(licText) && /Unknown licences: refused/.test(licText) &&
     (await lic.locator("b, input").count()) === 0, licText.replace(/\s+/g, " "));
+  const wsLic = page.getByRole("region", { name: "Workspace project licence" });
+  await wsLic.getByRole("button", { name: "Detect folder" }).click();
+  await wsLic.getByText(/MIT \(Simple & permissive\)/).waitFor();
+  await wsLic.getByRole("checkbox", { name: "Send only SPDX id with chat" }).check();
+  check("ADR-056 P3 workspace detection sends only canonical SPDX id", window_calls(await page.evaluate(() => window.__calls), "workspace_project_licence_header_set")?.spdx === "MIT");
   await page.getByLabel("Mission goal").fill("Make the tests pass");
   await page.getByRole("button", { name: "Start Autopilot" }).click();
   await page.getByRole("list", { name: "Missions" }).getByText("Make the tests pass").waitFor();
@@ -1429,10 +1599,40 @@ try {
   await page.getByRole("button", { name: "Review changes" }).click();
   await page.getByText("src/orders.py").first().waitFor();
   check("pulled files wait in Changes to review and are not written", (await page.evaluate(() => window.__file("src/orders.py"))).includes("fixed") && !(await page.evaluate(() => window.__file("src/orders.py"))).includes("load()"));
+  await page.getByRole("button", { name: "Accept src/orders.py" }).click();
+  const back = page.getByRole("group", { name: "Take back a change" });
+  await back.getByText("src/orders.py").waitFor();
+  check("an accepted file of the project is written", (await page.evaluate(() => window.__file("src/orders.py"))).includes("load()"));
+  await back.getByRole("button", { name: "Take it back" }).click();
+  await back.waitFor({ state: "detached" });
+  check("Take it back restores the text from before the change", (await page.evaluate(() => window.__file("src/orders.py"))).includes("fixed"));
+  await page.getByRole("button", { name: "Missions: Autopilot and Auto Improve" }).click();
+  const putBack = page.getByRole("group", { name: "Put files back" });
+  await putBack.getByText("You accepted 1 file from the project: src/orders.py").waitFor();
+  await putBack.getByRole("button", { name: "Put them back as they were" }).click();
+  await putBack.waitFor({ state: "detached" });
+  const putText = await page.getByText(/1 files put back/).first().innerText();
+  check("putting a mission's files back names the new files it leaves, as text", putText.includes("src/<b>new</b>.py"), putText);
 
   await page.getByRole("button", { name: "Explorer" }).click();
   // The tree kept its expanded folders while other views were shown.
   await page.getByRole("navigation", { name: "Files" }).getByText("server.py").click({ timeout: 5000 });
+  // The outline of the active file (docs/features/symbol-outline.md).
+  const outline = page.getByRole("region", { name: "Outline" });
+  await outline.getByRole("button", { name: "Outline" }).click();
+  await outline.getByText("serve", { exact: true }).waitFor();
+  check("the outline lists names from the file as text", (await outline.locator("img").count()) === 0 && (await page.evaluate(() => window.__xss_out)) === undefined);
+  await outline.getByText("serve", { exact: true }).click();
+  await page.getByText(/Ln 2, Col 1/).waitFor();
+  check("a click in the outline goes to the line", true);
+  await page.keyboard.type("renamed_now ");
+  await outline.getByText("renamed_now").waitFor();
+  check("the outline follows unsaved edits", window_calls(await page.evaluate(() => window.__calls), "symbol_outline")?.text.includes("renamed_now"));
+  // The editor undoes the space and the word as two steps.
+  await page.keyboard.press("Control+z");
+  await page.keyboard.press("Control+z");
+  await outline.getByText("serve", { exact: true }).waitFor();
+  await outline.getByRole("button", { name: "Outline" }).click();
   check("explorer keeps expanded folders across views", true);
   const saves = (await page.evaluate(() => window.__calls)).filter((c) => c.cmd === "chat_save").map((c) => c.args.chat.id);
   // Five saves: the first turn, the second turn of the SHP-9 rewind checks, the two SHP-14 budget turns and the plain
@@ -1546,20 +1746,34 @@ try {
   const card = page.getByRole("alertdialog", { name: "Run request" });
   await card.waitFor();
   check("SHP-9 rewind and fork are not offered while an answer is coming in", (await page.getByRole("button", { name: /^(Rewind to before prompt|Fork from answer)/ }).count()) === 0);
+  check("the card gives the risk of the command and why", /Risk: high \(Starts a shell/.test(await card.getByLabel("Risk").innerText()));
   check("a run request shows exactly what would run and where, as text", (await card.locator("pre").innerText()) === "run_tests pytest <i>now</i>" && (await card.locator("i").count()) === 0 && /local sandbox on this computer/.test(await card.innerText()));
   check("nothing runs before Allow", window_calls(await page.evaluate(() => window.__calls), "agent_send")?.runs === true && !(await page.evaluate(() => window.__calls)).some((c) => c.cmd === "agent_decide"));
+  await page.evaluate(() => { window.__addPending = true; });
   await card.getByRole("button", { name: "Allow run" }).click();
   await page.getByRole("log", { name: "Messages" }).getByText("All 4 tests pass.").waitFor();
   const dec1 = window_calls(await page.evaluate(() => window.__calls), "agent_decide");
   check("Allow answers the request's own id", dec1?.allow === true && typeof dec1.id === "string" && dec1.id.length > 8, JSON.stringify(dec1));
   check("the chat's runs use the runner chosen in Run and test", window_calls(await page.evaluate(() => window.__calls), "agent_send")?.runner === "local-os");
   check("the chat shows the run and its result", /ran run_tests pytest: exit code 0, tests 4 passed, 0 failed/.test(await page.getByRole("log", { name: "Messages" }).innerText()));
+  check("the chat says when files were left out of a run", /2 files were left out of the copy/.test(await page.getByRole("log", { name: "Messages" }).innerText()));
+  await page.evaluate(() => { window.__longRequest = true; window.__runnerWord = "codex-local"; });
   await page.getByLabel("Message", { exact: true }).fill("again");
   await page.keyboard.press("Control+Enter");
   await card.waitFor();
+  const longPre = await card.locator("pre").evaluate((e) => ({ all: e.textContent.endsWith('print("the end")'), scrolls: e.scrollHeight > e.clientHeight && getComputedStyle(e).overflowY === "auto" }));
+  check("a long run request is on the card in full, scrolls and says so", longPre.all && longPre.scrolls && /Scroll through all of it/.test(await card.innerText()), JSON.stringify(longPre));
+  const later = (n) => page.getByRole("button", { name: `${n} src/later.py` });
+  check("pending changes stay listed while an answer comes in, and cannot be answered then", (await later("Reject").isDisabled()) && (await later("Accept").isDisabled()) && (await later("Review").isDisabled()) && /when the answer has ended/.test(await page.getByRole("region", { name: "Changes", exact: true }).innerText()));
+  check("the card names the Codex sandbox as the place", /Codex sandbox on this computer/.test(await card.innerText()));
+  await page.evaluate(() => { window.__longRequest = false; window.__runnerWord = undefined; });
   await card.getByRole("button", { name: "Decline" }).click();
   await page.getByRole("log", { name: "Messages" }).getByText("OK, not running it.").waitFor();
   check("Decline answers no and the card goes away", window_calls(await page.evaluate(() => window.__calls), "agent_decide")?.allow === false && (await card.count()) === 0);
+  await page.evaluate(() => { window.__addPending = false; });
+  await later("Reject").click();
+  await later("Reject").waitFor({ state: "detached" });
+  check("Reject works again when the answer has ended", true);
   await page.screenshot({ path: process.env.SHOT_RUN ?? join(here, "..", "ui-smoke-run.png") });
   // HX-17: NEXUS tools are off by default; with them on, each read-only NEXUS tool call needs Allow first.
   await runsBtn.click();
@@ -1571,7 +1785,7 @@ try {
   const nxCard = page.getByRole("alertdialog", { name: "NEXUS tool request" });
   await nxCard.waitFor();
   check("HX-17 the NEXUS tool card shows the tool id and arguments as text before anything runs",
-    (await nxCard.locator("pre").innerText()) === 'fs:read_file {"path":"<b>README.md</b>"}' && (await nxCard.locator("b").count()) === 0 &&
+    (await nxCard.locator("pre").innerText()) === 'fs:read_file\n{"path":"<b>README.md</b>"}' && (await nxCard.locator("b").count()) === 0 &&
     /read-only NEXUS Proxy tool/.test(await nxCard.innerText()) && window_calls(await page.evaluate(() => window.__calls), "agent_send")?.nexusTools === true);
   await nxCard.getByRole("button", { name: "Allow tool" }).click();
   await page.getByRole("log", { name: "Messages" }).getByText("The README says hello.").waitFor();
@@ -1724,11 +1938,133 @@ try {
   check("the loopback TandemForge entry is not marked INSECURE and has no key or CA buttons", !/INSECURE/.test(tfText) && (await tfRow.getByRole("button", { name: /key|CA/i }).count()) === 0, tfText.replace(/\s+/g, " "));
   await page.screenshot({ path: process.env.SHOT_TF ?? join(here, "..", "ui-smoke-tf.png") });
 
+  // NBS-51: benchmark files, minimum scores per kind of work, entries picked by hand; then the model lists.
+  const views = page.getByRole("navigation", { name: "Views" });
+  const bp = page.getByRole("region", { name: "Benchmark scores" });
+  const benchCall = async (cmd) => window_calls(await page.evaluate(() => window.__calls), cmd);
+  await bp.getByText("Choose a file first; it says what a minimum can be set on.").waitFor();
+  check("NBS-51 nothing is asked of a model until the person sets a minimum", /None\. Every model may do every kind of work\./.test(await bp.innerText()) && (await bp.getByText("none chosen").count()) === 2);
+  await page.evaluate(() => { window.__bench.cancel = true; });
+  await bp.getByRole("button", { name: "Choose file: Scores" }).click();
+  await page.waitForFunction(() => window.__calls.some((c) => c.cmd === "bench_pick_file"));
+  await page.evaluate(() => { window.__bench.cancel = false; });
+  check("NBS-51 closing the file dialog changes nothing", (await bp.getByText("none chosen").count()) === 2 && Object.keys(await benchCall("bench_pick_file")).join() === "kind");
+  await bp.getByRole("button", { name: "Choose file: Results per kind of computer" }).click();
+  await bp.getByText("Choose the scores file too").waitFor();
+  await bp.getByRole("button", { name: "Choose file: Scores" }).click();
+  await bp.getByText("3 models, made 2026-12-22").waitFor();
+  check("NBS-51 both files show their size and date, and that any computer may have signed the results", /1 model, made 2026-12-22/.test(await bp.innerText()) && /not only from admitted ones/.test(await bp.innerText()) && (await bp.getByText("Choose the scores file too").count()) === 0);
+  const cls = bp.getByLabel("This computer is");
+  await cls.fill("GPU 24");
+  await bp.getByRole("button", { name: "Save class" }).click();
+  await page.getByText(/a class is letters, digits and '-'/).first().waitFor();
+  await cls.fill("gpu-24g");
+  await cls.press("Enter");
+  await page.getByText("Saved this computer's class").first().waitFor();
+  check("NBS-51 this computer's class is checked and saved, and the file's classes are offered", (await benchCall("bench_set_class")).class === "gpu-24g" && (await bp.locator("datalist option").count()) === 2 && (await bp.getByRole("button", { name: "Save class" }).isDisabled()));
+  // A type minimum (0 to 1000). The number is checked before it is sent; the core checks it again.
+  const add = bp.getByRole("form", { name: "Add a minimum score" });
+  await add.getByLabel("Minimum", { exact: true }).fill("600.5");
+  await add.getByRole("button", { name: "Add minimum" }).click();
+  await page.getByText("a type score is a whole number from 0 to 1000").first().waitFor();
+  check("NBS-51 a number that is no score is refused before it is sent", (await benchCall("bench_set_floors")) === undefined);
+  await add.getByLabel("Minimum", { exact: true }).fill("600");
+  await add.getByLabel("Minimum", { exact: true }).press("Enter");
+  const floors = bp.getByRole("list", { name: "Minimum scores" });
+  await floors.getByText("text to text score at least 600 of 1000").waitFor();
+  check("NBS-51 a minimum is saved for one kind of work", JSON.stringify(await benchCall("bench_set_floors")) === '{"role":"agent","floors":[{"type":"t2t","min":600,"view":"all"}]}', JSON.stringify(await benchCall("bench_set_floors")));
+  await add.getByLabel("Benchmark or type").selectOption("benchmark:humaneval-plus");
+  await add.getByLabel("Minimum", { exact: true }).fill("58.2");
+  await add.getByRole("button", { name: "Add minimum" }).click();
+  await floors.getByText("at least 58.2 %").waitFor();
+  check("NBS-51 a benchmark minimum is typed in percent and stored as a share, beside the first one", JSON.stringify((await benchCall("bench_set_floors")).floors[1]) === '{"benchmark":"humaneval-plus","min":0.582}' && (await floors.locator("li").count()) === 2 && (await bp.locator("i").count()) === 0);
+  await add.getByLabel("Kind of work").selectOption("autopilot");
+  const offered = await add.getByLabel("Benchmark or type").locator("option").allInnerTexts();
+  check("NBS-51 missions can only have a type score as minimum, and the panel says why", offered.join() === "score: text to text" && /which check no benchmark for them/.test(await bp.innerText()), offered.join());
+  await add.getByLabel("Minimum", { exact: true }).fill("500");
+  await add.getByLabel("published results don't count").check();
+  await add.getByRole("button", { name: "Add minimum" }).click();
+  await floors.getByText("Autopilot missions:").waitFor();
+  check("NBS-51 published results can be left out", (await benchCall("bench_set_floors")).floors[0].view === "network" && /at least 500 of 1000, published results don't count/.test(await floors.innerText()));
+  await page.screenshot({ path: process.env.SHOT_BENCH ?? join(here, "..", "ui-smoke-bench.png") });
+  // The chat's model list: agent work is refused for tiny-model (412), chat is not.
+  await views.getByRole("button", { name: "Agent chat", exact: true }).click();
+  await page.getByLabel("Model").locator("option", { hasText: "big-model" }).waitFor({ state: "attached" });
+  const chatTools = page.getByRole("button", { name: "Tools", exact: true });
+  if ((await chatTools.getAttribute("aria-pressed")) !== "true") await chatTools.click();
+  const scoreLine = page.getByRole("status", { name: "Benchmark scores" });
+  await scoreLine.getByText("text to text score at least 600 of 1000: tiny-model has 412").waitFor();
+  const lineText = (await scoreLine.innerText()).replace(/\s+/g, " ");
+  const optionTexts = (await page.getByLabel("Model").locator("option").allInnerTexts()).join();
+  check("NBS-51 the model list marks a model below the minimum and says why, with its scores and where they come from",
+    optionTexts === "tiny-model (below your minimum),big-model" && /text to text 412 of 1000 \(few benchmarks\) · published by others, not measured · on this kind of computer: HumanEval\+ <i>x<\/i> 61\.6 %/.test(lineText) && /The gateway checks: HumanEval\+ at least/.test(lineText) && (await scoreLine.locator("i").count()) === 0, `${optionTexts} | ${lineText}`);
+  await page.getByRole("button", { name: "New chat" }).click();
+  await page.getByLabel("Message", { exact: true }).fill("fix it");
+  await page.keyboard.press("Control+Enter");
+  await page.getByRole("log", { name: "Messages" }).getByText(/not sent, your minimum score for agent work is not met/).waitFor();
+  check("NBS-51 a refused turn says so in the chat, and the message stays there", (await page.getByRole("log", { name: "Messages" }).getByText("fix it").count()) === 1);
+  await chatTools.click();
+  await page.waitForFunction(() => !/below your minimum/.test(document.querySelector('select[aria-label="Model"]')?.textContent ?? ""));
+  check("NBS-51 the same model may still chat with Tools off", !/Below your minimum/.test(await scoreLine.innerText()));
+  await chatTools.click();
+  await page.getByLabel("Model").selectOption("big-model");
+  await scoreLine.getByText("text to text 801 of 1000").waitFor();
+  check("NBS-51 a model above the minimum has no warning", !/Below your minimum/.test(await scoreLine.innerText()));
+  // Pick an entry by hand: the gateway's short name belongs to a file with a longer name.
+  await views.getByRole("button", { name: "Gateways", exact: true }).click();
+  await bp.getByRole("button", { name: "List this gateway's models" }).click();
+  await bp.getByLabel("Model to match").waitFor();
+  await bp.getByLabel("Search benchmark entries").fill("no such words");
+  await bp.getByLabel("Search benchmark entries").press("Enter");
+  await bp.getByText("No entry has all of these words.").waitFor();
+  await bp.getByLabel("Search benchmark entries").fill("tiny q4");
+  await bp.getByRole("button", { name: "Search entries" }).click();
+  const found = bp.getByRole("list", { name: "Benchmark entries found" });
+  await found.locator("li").waitFor();
+  const foundText = await found.innerText();
+  await found.getByRole("button", { name: /^Use the entry/ }).click();
+  await bp.getByRole("button", { name: "Match by name again" }).waitFor();
+  check("NBS-51 an entry is found by its words and picked by hand; its name is text", /<img src=x/.test(foundText) && /655 of 1000, published by others/.test(foundText) && JSON.stringify(await benchCall("bench_set_pick")) === '{"model":"tiny-model","entry":"bafyodd"}' && (await bp.locator("img").count()) === 0 && (await page.evaluate(() => window.__xss_bench)) === undefined, foundText.replace(/\s+/g, " "));
+  await bp.getByText(/text to text 655 of 1000/).waitFor();
+  await bp.getByRole("button", { name: "Match by name again" }).click();
+  await bp.getByText(/text to text 412 of 1000/).waitFor();
+  check("NBS-51 matching by name again brings the first entry back", (await benchCall("bench_set_pick")).entry === null);
+  await floors.getByRole("button", { name: /^Remove minimum for Agent work.*58\.2 %$/ }).click();
+  await floors.getByText("at least 58.2 %").waitFor({ state: "detached" });
+  check("NBS-51 one minimum can be removed and the others stay", JSON.stringify((await benchCall("bench_set_floors")).floors) === '[{"type":"t2t","min":600,"view":"all"}]' && (await floors.locator("li").count()) === 2);
+  // Every field and button of the panel has a name, and the keyboard reaches them all.
+  const unnamed = await bp.locator("button, input, select").evaluateAll((els) => els.filter((e) => !(e.getAttribute("aria-label") || e.textContent?.trim() || e.closest("label")?.textContent?.trim())).length);
+  const skipped = await bp.locator("button, input, select").evaluateAll((els) => els.filter((e) => e.tabIndex < 0).length);
+  check("NBS-51 every control has a name and can be reached with the keyboard", unnamed === 0 && skipped === 0, `${unnamed} without a name, ${skipped} skipped`);
+  // Damaged settings: nothing can be sent, the panel says so and Reset is the way out.
+  await page.evaluate(() => { window.__bench.damaged = true; window.dispatchEvent(new Event("focus")); }); // back in the window
+  await views.getByRole("button", { name: "Agent chat", exact: true }).click();
+  await page.getByRole("status", { name: "Benchmark scores" }).getByText(/saved benchmark settings are damaged/).waitFor();
+  await views.getByRole("button", { name: "Gateways", exact: true }).click();
+  await bp.getByRole("alert").getByText(/saved benchmark settings are damaged/).waitFor();
+  await bp.getByRole("button", { name: "Reset benchmark settings" }).click();
+  await bp.getByText("None. Every model may do every kind of work.").waitFor();
+  check("NBS-51 damaged settings are said in the chat and in the panel, and Reset forgets them all", (await bp.getByRole("alert").count()) === 0 && (await bp.getByText("none chosen").count()) === 2);
+
   // NEXUS Engine on this computer: Proxy + Runtime, XSS-safe telemetry, custom port check, Chat & Missions UX.
   const nx = page.getByRole("region", { name: "NEXUS Engine on this computer" });
   await nx.getByText(/airlock 250 tok/).waitFor();
   check("NEXUS telemetry shows as text (no element from simd string)", (await nx.locator("b").count()) === 0 && /avx2<b>probe<\/b>/.test(await nx.innerText()));
   // HX-16: Move settings: export, then import preview and apply (adds a gateway without a key).
+  const recs = page.getByRole("region", { name: "Records on this computer" });
+  await recs.getByRole("button", { name: "Show the records" }).click();
+  await recs.getByText("5 events and 1 runs checked. No record was changed.").waitFor();
+  await recs.getByText("Runs (1 newest)").click();
+  check("the records show runs as text, also one without an exit code", /echo <b>x<\/b> no exit code, 1\.5 s/.test((await recs.getByRole("list", { name: "Run receipts" }).innerText()).replace(/\s+/g, " ")));
+  await page.evaluate(() => { window.__damaged = true; });
+  await recs.getByRole("button", { name: "Look again" }).click();
+  await recs.getByText("Changed or damaged: 1 of 2 activity files.").waitFor();
+  check("a changed record is reported", true);
+  await page.evaluate(() => { window.__elsewhere = true; });
+  await page.getByText(/also open in another window/).waitFor({ timeout: 15000 });
+  await page.evaluate(() => { window.__elsewhere = false; });
+  await page.getByText(/also open in another window/).waitFor({ state: "detached", timeout: 15000 });
+  check("the window says when the folder is open in another window, and stops saying it", true);
   const mv = page.getByRole("region", { name: "Move settings" });
   await mv.getByRole("button", { name: "Export to file" }).click();
   await page.getByText("Settings saved (no keys in the file).").waitFor();
@@ -1738,6 +2074,7 @@ try {
   const pvText = await pvw.innerText();
   check("HX-16 import preview lists new, existing and extensions as text, warns no key",
     /Will add: Team <b>gw<\/b>/.test(pvText) && /Already saved: Home/.test(pvText) && /redhat\.java/.test(pvText) && /no key/.test(pvText) && (await pvw.locator("b").count()) === 0, pvText.replace(/\s+/g, " "));
+  check("the import preview names a gateway that brings its own CA certificate, with its fingerprint", /brings its own CA certificate/.test(await pvw.getByRole("alert").innerText()) && /AA:BB:CC/.test(pvText));
   await pvw.getByRole("button", { name: "Apply" }).click();
   await page.getByText("Added 1 gateway.").waitFor();
   check("HX-16 Apply adds the gateway and closes the preview", (await mv.getByLabel("Import preview").count()) === 0);
@@ -2199,6 +2536,55 @@ try {
   const det = page.getByRole("region", { name: "Details of Night Theme" });
   await det.getByText("MIT").waitFor();
   check("extension detail shows licence and rating as text, links not clickable", (await page.evaluate(() => window.__xss9)) === undefined && /4\.5 \/ 5/.test(await det.innerText()) && (await det.locator("a").count()) === 0);
+
+  // The window itself never scrolls, in any view (PC window check 2026-12-22: in Agent workspace the whole window
+  // got a second scroll bar and scrolling it left empty space below the status bar). Cause then: `sr-only` labels are
+  // position: absolute, and inside a scrolling panel that is not a positioned element they are laid out against the
+  // page, far below the window. Measured for every view, at two window heights.
+  const viewNames = await page.getByRole("navigation", { name: "Views" }).getByRole("button").evaluateAll((bs) => bs.map((b) => b.getAttribute("aria-label")));
+  for (const height of [900, 520]) {
+    await page.setViewportSize({ width: 1400, height });
+    const grown = [];
+    for (const name of viewNames) {
+      await page.getByRole("navigation", { name: "Views" }).getByRole("button", { name, exact: true }).click();
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const m = await page.evaluate(() => {
+        const d = document.scrollingElement;
+        const over = { h: d.scrollHeight - window.innerHeight, w: d.scrollWidth - window.innerWidth };
+        window.scrollTo(0, 100000); // what dragging the window's scroll bar would do
+        const moved = Math.round(window.scrollY);
+        window.scrollTo(0, 0);
+        const bar = document.querySelector("footer")?.getBoundingClientRect();
+        // When it fails, name what sticks out of the window: an element below or right of it that no scrolling or
+        // clipping ancestor holds back.
+        let what = "";
+        if (over.h > 0 || over.w > 0) {
+          for (const c of document.body.querySelectorAll("*")) {
+            const r = c.getBoundingClientRect();
+            if (r.bottom <= window.innerHeight + 0.5 && r.right <= window.innerWidth + 0.5) continue;
+            // Which ancestors can hold an element back depends on its position: an absolute one is only clipped by
+            // ancestors from its containing block (the nearest positioned ancestor) upwards.
+            let held = false, abs = getComputedStyle(c).position === "absolute";
+            for (let p = c.parentElement; p && p !== document.body; p = p.parentElement) {
+              const st = getComputedStyle(p);
+              if (abs && st.position === "static") continue;
+              abs = st.position === "absolute";
+              if (st.overflowY !== "visible" || st.overflowX !== "visible") { held = true; break; }
+            }
+            if (!held) { what = `${c.tagName.toLowerCase()}.${String(c.className).slice(0, 60)} "${(c.textContent ?? "").slice(0, 30)}"`; break; }
+          }
+        }
+        return { ...over, moved, bar: bar ? Math.round(window.innerHeight - bar.bottom) : null, what };
+      });
+      if (m.h > 0 || m.w > 0 || m.moved !== 0 || (m.bar !== null && m.bar !== 0)) grown.push(`${name}: ${JSON.stringify(m)}`);
+    }
+    check(`the window never scrolls in any of the ${viewNames.length} views at ${height} px high`, viewNames.length >= 10 && grown.length === 0, grown.join(" | ").slice(0, 600));
+  }
+  await page.setViewportSize({ width: 1400, height: 900 });
+  // Native scroll bars and form controls follow the dark theme (PC window check 2026-12-22: the side panel's scroll
+  // bar track was bright white).
+  const scheme = await page.evaluate(() => ({ root: getComputedStyle(document.documentElement).colorScheme, side: getComputedStyle(document.querySelector('aside[aria-label="Side bar"]')).colorScheme, bars: getComputedStyle(document.querySelector('aside[aria-label="Side bar"]')).scrollbarColor }));
+  check("scroll bars and form controls are drawn for a dark theme", scheme.root === "dark" && scheme.side === "dark" && /rgb/.test(scheme.bars ?? ""), JSON.stringify(scheme));
 
   // The failed connections are expected (nothing listens on the host port in this test); keep any other error.
   const nodeErrs = errors.splice(errBefore);

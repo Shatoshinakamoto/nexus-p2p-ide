@@ -39,6 +39,8 @@ const COLUMNS: { state: AdeState; label: string }[] = [
 
 export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props) {
   const [running, setRunning] = useState<string | null>(null);
+  // The record whose bin was pressed once.
+  const [armed, setArmed] = useState<string | null>(null);
   const [on, setOn] = useState(adeEnabled());
   const [board, setBoard] = useState<AdeBoard | null>(null);
   const [title, setTitle] = useState("");
@@ -95,6 +97,12 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
 
   const checkById = (id: string) => board.checks.find((c) => c.id === id);
   const move = (it: AdeItem, state: AdeState) => void act("itemMove", { id: it.id, state });
+  // Removing takes a second click: a removed item or check does not come back.
+  const remove = (action: "itemRemove" | "checkRemove", id: string, title: string) => {
+    if (armed !== id) { setArmed(id); onNotice(`Press the bin again to remove "${title}"`); return; }
+    setArmed(null);
+    void act(action, { id });
+  };
   // Shell-like splitting on spaces only; quotes are not interpreted, so what you see is exactly the argv (CWE-78).
   const argvOf = (s: string) => s.trim().split(/\s+/).filter(Boolean).slice(0, 64);
 
@@ -126,7 +134,7 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
                     <div className="break-words text-ide-bright">{it.title}</div>
                     <div className="text-xs text-ide-dim">{it.kind} · by {it.by}{it.checks.length ? ` · checks: ${it.checks.map((c) => checkById(c)?.last || "not run").join(", ")}` : ""}</div>
                   </div>
-                  <button type="button" aria-label={`Remove ${it.title}`} onClick={() => void act("itemRemove", { id: it.id })} className="rounded p-1 hover:bg-ide-hover"><Trash2 size={12} aria-hidden /></button>
+                  <button type="button" aria-label={armed === it.id ? `Confirm remove ${it.title}` : `Remove ${it.title}`} title={armed === it.id ? "Press again to remove it" : "Remove"} onClick={() => remove("itemRemove", it.id, it.title)} className={`rounded p-1 hover:bg-ide-hover ${armed === it.id ? "text-[#f48771]" : ""}`}><Trash2 size={12} aria-hidden /></button>
                 </div>
                 <div className="mt-1 flex flex-wrap gap-1 text-xs">
                   {col.state !== "focus" && col.state !== "done" && <button type="button" onClick={() => move(it, "focus")} className="rounded border border-ide-line px-1.5 hover:bg-ide-hover">Focus</button>}
@@ -153,6 +161,7 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
             <div className="flex items-center gap-1 text-ide-bright">
               {c.last === "pass" ? <Check size={13} aria-label="passed" /> : c.last === "fail" ? <X size={13} aria-label="failed" /> : <CircleDot size={13} aria-label="not run" />}
               <span className="min-w-0 flex-1 truncate">{c.title}</span>
+              <button type="button" aria-label={armed === c.id ? `Confirm remove check ${c.title}` : `Remove check ${c.title}`} title={armed === c.id ? "Press again to remove it" : "Remove"} onClick={() => remove("checkRemove", c.id, c.title)} className={`rounded p-1 hover:bg-ide-hover ${armed === c.id ? "text-[#f48771]" : ""}`}><Trash2 size={12} aria-hidden /></button>
             </div>
             <pre className="mt-1 whitespace-pre-wrap break-all rounded bg-ide-bg p-1 font-mono text-xs">{c.argv.join(" ")}{c.workdir ? `   (in ${c.workdir})` : ""}</pre>
             <div className="mt-1 flex flex-wrap gap-1 text-xs">
@@ -160,7 +169,7 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
               {!c.approved && <button type="button" onClick={() => void act("checkApprove", { id: c.id }, `Approved ${c.title}`)} className="rounded border border-ide-line px-1.5 hover:bg-ide-hover">Approve this command</button>}
               {c.approved && (
                 <button type="button" disabled={running !== null} onClick={() => { setRunning(c.id); void adeCheckRun(c.id, runner, image).then((r) => onNotice(`${c.title}: ${r.exit_code === 0 && !r.error && !r.timed_out ? "passed" : "failed"} (exit ${r.exit_code ?? "none"})`)).catch((e: Error) => onNotice(e.message)).finally(() => { setRunning(null); void load(); }); }} className="rounded bg-ide-accent px-1.5 text-white disabled:opacity-50">
-                  {running === c.id ? "Running…" : `Run (${runner === "local-os" ? "local sandbox" : runner === "container" ? "container" : "gateway sandbox"})`}
+                  {running === c.id ? "Running…" : `Run (${runner === "local-os" ? "local sandbox" : runner === "container" ? "container" : runner === "codex-local" ? "Codex sandbox" : "gateway sandbox"})`}
                 </button>
               )}
               {c.approved && <button type="button" onClick={() => void act("checkRecord", { id: c.id, passed: true })} className="rounded border border-ide-line px-1.5 hover:bg-ide-hover">Record pass</button>}
@@ -189,6 +198,7 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
       <section aria-label="Instructions" className="flex flex-col gap-1">
         <h2 className="text-xs uppercase tracking-wide text-ide-dim">Instructions for agents (only you can change these)</h2>
         <label htmlFor="ade-instr" className="sr-only">Instructions</label>
+        <p className="text-xs text-ide-dim">While this view is on, they go with every message you send with Tools on, together with the titles on the board.</p>
         <textarea id="ade-instr" rows={3} maxLength={16384} value={instr ?? board.instructions} onChange={(e) => setInstr(e.target.value)} className="rounded border border-ide-line bg-ide-bg p-1 text-ide-bright" />
         {instr !== null && instr !== board.instructions && <button type="button" onClick={() => void act("instructionsSet", { text: instr }, "Saved instructions").then(() => setInstr(null))} className="self-start rounded bg-ide-accent px-2 py-0.5 text-white">Save instructions</button>}
       </section>

@@ -1,0 +1,44 @@
+{
+  "id": "served-engine-attribution",
+  "order": 59,
+  "title": "The chat shows which kind of engine answered",
+  "summary": "An engine is the program that runs the model. If the gateway reports which kind of engine made an answer, the chat shows it. The app cannot check the report. The label gives no machine name, no fingerprint of the model file and no compression setting.",
+  "cat": "gateway",
+  "status": "on",
+  "statusNote": "No switch is needed in the app. The label appears only when the gateway or engine sends the field served_model_engine with its answer.",
+  "zones": ["App window", "Rust core", "Back in the chat"],
+  "stages": [
+    {
+      "node": "Chat message",
+      "title": "You send a message",
+      "body": "You write in Agent chat and press Send. With a folder open and Tools on, one message can lead to several requests to the model, because the model may look at files in between. Otherwise it is one request.",
+      "kind": "input",
+      "path": "app/src/components/ChatView.tsx",
+      "symbols": ["agentSend", "chatSend", "useTools"]
+    },
+    {
+      "node": "End of the answer",
+      "title": "Rust reads the engine kind",
+      "body": "The answer arrives in small parts. Rust looks for the field served_model_engine in the part that ends the answer. It accepts three values: ollama, nexus-proxy and nexus-native. Any other value is dropped, so a machine name in this field would not reach the screen.",
+      "kind": "check",
+      "path": "core/src/client.rs",
+      "symbols": ["served_engine_of", "SERVED_ENGINES", "read_stream_calls"]
+    },
+    {
+      "node": "Collect the kinds",
+      "title": "Each kind is kept once per message",
+      "body": "When a message leads to several requests, different engines can answer them. Rust keeps each reported kind once, in memory, until the assistant is done. Then the list goes back to the chat together with the number of steps.",
+      "kind": "store",
+      "path": "core/src/agent.rs",
+      "symbols": ["served_engines", "TurnEnd", "run_turn_seams"]
+    },
+    {
+      "node": "Served by label",
+      "title": "The label is shown under the message box",
+      "body": "The chat shows, for example, served by Ollama, or several names joined by and. The label is about the last finished answer only and is not saved with the chat. It repeats what the gateway said. If the gateway said nothing, no label is shown.",
+      "kind": "show",
+      "path": "app/src/components/ChatView.tsx",
+      "symbols": ["servedLabel", "servedText"]
+    }
+  ]
+}

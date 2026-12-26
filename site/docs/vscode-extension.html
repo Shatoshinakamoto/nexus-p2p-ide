@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The extension for VS Code · NEXUS P2P IDE</title>
+<meta name="description" content="The same chat, review and missions inside VS Code or VSCodium.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="The extension for VS Code">
+<meta property="og:description" content="The same chat, review and missions inside VS Code or VSCodium.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/ide-extra.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../docs/index.html" aria-current="true">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../docs/index.html">Overview</a>
+<details class="side-group" open><summary>Start here <span class="count">3</span></summary><ul><li><a href="../docs/architecture.html">How the editor is built</a></li><li><a href="../docs/editing.html">Open a folder, edit, search and save</a></li><li><a href="../docs/settings-and-profiles.html">Move settings, or build your own edition</a></li></ul></details>
+<details class="side-group" open><summary>Working with an assistant <span class="count">7</span></summary><ul><li><a href="../docs/gateways-and-chat.html">Gateways and chat</a></li><li><a href="../docs/benchmark-scores.html">Benchmark scores and minimum scores</a></li><li><a href="../docs/assistant-tools.html">What the assistant can read and do</a></li><li><a href="../docs/reviewing-changes.html">Review a proposed change</a></li><li><a href="../docs/project-notes.html">Notes about a project</a></li><li><a href="../docs/limits-and-budgets.html">Limits on what an assistant may use</a></li><li><a href="../docs/missions.html">Missions: a goal that a gateway works on</a></li></ul></details>
+<details class="side-group" open><summary>Running code <span class="count">4</span></summary><ul><li><a href="../docs/running-code.html">Run commands and tests</a></li><li><a href="../docs/local-sandbox.html">The sandbox on this computer</a></li><li><a href="../docs/containers.html">Runs in a container</a></li><li><a href="../docs/test-results.html">Test results while they run</a></li></ul></details>
+<details class="side-group" open><summary>Several agents <span class="count">4</span></summary><ul><li><a href="../docs/agents-side-by-side.html">Several agents in one project</a></li><li><a href="../docs/agent-workspace.html">The agent workspace board</a></li><li><a href="../docs/checkpoints-and-rewind.html">Checkpoints, rewind and fork</a></li><li><a href="../docs/source-control.html">Source control</a></li></ul></details>
+<details class="side-group" open><summary>Engines and gateways <span class="count">5</span></summary><ul><li><a href="../docs/nexus-engine.html">NEXUS Engine on this computer</a></li><li><a href="../docs/tandemforge.html">TandemForge on this computer</a></li><li><a href="../docs/public-gateways-and-accounts.html">Public gateways and accounts</a></li><li><a href="../docs/community.html">The community view</a></li><li><a href="../docs/gateway-owner-pages.html">Pages for the owner of a gateway</a></li></ul></details>
+<details class="side-group" open><summary>Extensions <span class="count">3</span></summary><ul><li><a href="../docs/extensions.html">Extensions from Open VSX</a></li><li><a href="../docs/node-extensions.html">Extensions that need Node</a></li><li><a href="../docs/vscode-extension.html" aria-current="page">The extension for VS Code</a></li></ul></details>
+<details class="side-group" open><summary>Safety <span class="count">3</span></summary><ul><li><a href="../docs/safety.html">What protects you, and what does not</a></li><li><a href="../docs/keys-and-privacy.html">Your keys and what leaves your computer</a></li><li><a href="../docs/built-not-connected.html">Parts that are built but not used yet</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Extensions</span></p>
+<article class="content prose">
+<h1 id="the-extension-for-vs-code">The extension for VS Code</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="The code is on the main branch and tests or recorded runs cover the main parts.">built and tested</span> <span class="meta-note">Built and used in VS Code 1.151 on Linux in December 2026. On Windows only the automatic tests of its parts ran. In VSCodium and on macOS nothing was tried. It is in no marketplace.</span></p><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-i8a-vscode-companion">See it step by step: The chat as an extension for VS Code and VSCodium</a><a class="pill" href="../tutorials/vscode-companion.html">Follow along: Use the extension in VS Code</a><a class="pill" href="../reference/features/vscode-extension.html">Full document: P2P-AI extension for VS Code and VSCodium</a><a class="pill" href="../reference/commands/vscode-extension.html">Full document: vscode-extension/ npm scripts</a></p></div>
+
+<aside class="callout plain"><p class="callout-title">The same assistant at your old desk</p><div class="callout-body">
+<p>Maybe you like the assistant in NEXUS P2P IDE, but you do not want to change your editor. Then you do not have to move. You
+can invite the assistant to the desk where you already sit.</p>
+<p>This is a separate add-on for VS Code and VSCodium, two widespread code editors. It puts the chat into their side bar. It is
+its own program with its own settings: what you saved in the desktop app is not known here.</p>
+</div></aside>
+<h2 id="what-it-needs">What it needs</h2>
+<ul>
+<li>VS Code or VSCodium 1.95 or newer.</li>
+<li>A gateway with a key, or <a href="nexus-engine.html">NEXUS Engine</a> on the same computer, which needs no key.</li>
+<li>Node.js 22 to build it. It is not in the marketplace of Microsoft and not on Open VSX. You build one file, <code>p2p-ai.vsix</code>, and
+install that. The <a href="../tutorials/vscode-companion.html">tutorial</a> shows each step.</li>
+</ul>
+<h2 id="what-you-find-in-the-window">What you find in the window</h2>
+<p>After the installation there is a new symbol, &quot;P2P-AI&quot;, in the bar on the left. It opens two views.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>View</th>
+<th>What you can do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b class="ui-label">Chat</b></td>
+<td>Choose gateway and model, ask, let the assistant read the folder, look at its changes</td>
+</tr>
+<tr>
+<td><b class="ui-label">Missions</b></td>
+<td>Give a longer task to a gateway: choose a project there, send the folder, start, answer its questions, bring the changes back</td>
+</tr>
+</tbody>
+</table></div>
+<p>The switch <b class="ui-label">Tools</b> is on when you start. With it, the assistant may list, read and search the files of the open folder, and
+propose changes to them. It has no way to run a command. The switch works only if you told VS Code that you trust the folder.</p>
+<p>Every proposed change waits under &quot;Changes to review&quot;. <b class="ui-label">Review</b> opens a comparison of the old and the new text. <b class="ui-label">Accept</b> writes
+the file, <b class="ui-label">Reject</b> drops the proposal.</p>
+<h2 id="the-commands">The commands</h2>
+<p>Press Ctrl+Shift+P in VS Code and type &quot;P2P-AI&quot;. You find:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b class="ui-label">Add Gateway</b></td>
+<td>Asks for name, address, key and, if needed, a certificate file</td>
+</tr>
+<tr>
+<td><b class="ui-label">Connect NEXUS Engine</b></td>
+<td>Looks for the engine on this computer and connects it without a key</td>
+</tr>
+<tr>
+<td><b class="ui-label">Pick Gateway</b>, <b class="ui-label">Pick Model</b></td>
+<td>Chooses what the chat uses</td>
+</tr>
+<tr>
+<td><b class="ui-label">Set Gateway Key</b></td>
+<td>Replaces the key</td>
+</tr>
+<tr>
+<td><b class="ui-label">Set Gateway Routing (engine and tier order)</b></td>
+<td>Asks the gateway for a certain kind of engine</td>
+</tr>
+<tr>
+<td><b class="ui-label">Remove Gateway</b></td>
+<td>Deletes the entry and its key</td>
+</tr>
+<tr>
+<td><b class="ui-label">Sign In with a P2P-AI Account</b></td>
+<td>Signs in in the browser, for gateways with accounts. There are more commands to change the password, to sign out, and to choose between account and key</td>
+</tr>
+<tr>
+<td><b class="ui-label">New Chat</b></td>
+<td>Starts again</td>
+</tr>
+</tbody>
+</table></div>
+<p>There is no page of settings and no key combination of its own, except Ctrl+Enter, which sends the message.</p>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li>The key is stored in the secret storage of VS Code, not in a settings file. It is sent only to the gateway that it belongs to.</li>
+<li>An address must begin with <code>https://</code>. Plain <code>http</code> is accepted only for a program on this computer, with a red warning.</li>
+<li>Files whose names suggest secrets, such as <code>.env</code> or <code>.pem</code>, are not read for the assistant.</li>
+<li>Before an accepted change is written, the extension checks that the file is still the one that the assistant read. If not, it
+refuses.</li>
+<li>In a folder that you do not trust, the tools and the missions are off.</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
+<ul>
+<li>What the assistant reads is sent to the gateway that you chose. This is how it can answer.</li>
+<li>Chats and open proposals live in memory only. When you close the window, they are gone.</li>
+<li>With several folders in one window, only the first is used.</li>
+<li>Missions need a gateway. They do not work with NEXUS Engine.</li>
+<li>The secret storage of VS Code is as good as your system makes it. On Linux it needs a key store of the system, such as GNOME
+Keyring, for full protection.</li>
+<li>Lists of public gateways, project notes and the local sandbox exist only in the desktop app.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where this lives in the code</p><div class="callout-body">
+<ul>
+<li>Commands and start: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/vscode-extension/src/extension.ts" rel="noopener noreferrer" class="src-link">extension.ts</a>, names and views:
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/vscode-extension/package.json" rel="noopener noreferrer" class="src-link">package.json</a></li>
+<li>Gateways and keys: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/vscode-extension/src/gateways.ts" rel="noopener noreferrer" class="src-link">gateways.ts</a></li>
+<li>What the assistant may do: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/vscode-extension/src/agent/tools.ts" rel="noopener noreferrer" class="src-link">tools.ts</a></li>
+<li>Review: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/vscode-extension/src/review.ts" rel="noopener noreferrer" class="src-link">review.ts</a></li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../tutorials/vscode-companion.html">Use the extension in VS Code</a>, step by step</li>
+<li><a href="gateways-and-chat.html">Gateways and chat</a>: the same thing in the desktop app</li>
+<li><a href="missions.html">Missions</a></li>
+</ul>
+
+</article>
+<p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/vscode-extension.page"><code>site/content/docs/vscode-extension.page</code></a>.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/node-extensions.html"><span>Previous</span>Extensions that need Node</a><a class="pager-next" href="../docs/safety.html"><span>Next</span>What protects you, and what does not</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#what-it-needs">What it needs</a></li><li class="toc-l2"><a href="#what-you-find-in-the-window">What you find in the window</a></li><li class="toc-l2"><a href="#the-commands">The commands</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

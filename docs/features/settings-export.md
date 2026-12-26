@@ -29,6 +29,7 @@ flowchart LR
 | Keys or tokens leak through the file | The bundle type has no key/account/id field; test asserts a saved key is absent | CWE-312, CWE-522 |
 | A crafted file adds a bad gateway | Same checks as typing it in (`check_name`, `check_url` https-only except loopback dev, `check_ca`, `check_prefs`); unknown fields refused; schema tag must match | CWE-20, CWE-918, CWE-295, CWE-113 |
 | A file turns a public gateway into a private-address one | `public` stays `public` (public addresses only); everything else is `manual` | CWE-918 |
+| A file or preset brings its own CA, whose owner could read the traffic to that gateway | the preview names the gateway, its address and the SHA-256 of each certificate, and says that the IDE would trust only that one for it | CWE-295, CWE-451 |
 | Silent changes | Preview first; Apply only adds new URLs, never edits or replaces; webview copy re-validated in Rust | CWE-602, NIST CM-3 |
 | Code arrives through the file | Extension ids are only listed; install stays in Extensions with Open VSX checks | CWE-494 |
 | Big files | 256 KiB, 32 gateways, 200 extension ids | CWE-400 |

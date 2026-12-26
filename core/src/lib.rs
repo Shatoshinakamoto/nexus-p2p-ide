@@ -25,6 +25,8 @@ pub mod agent_worktrees;
 pub mod audit_chain;
 /// Bandwidth-over-capacity fit advisor (Video 26oVpZpUFmg).
 pub mod bandwidth_fit_advisor;
+/// NBS-51: benchmark scores for the model picker, and minimum scores per kind of work (chat, agent, missions).
+pub mod bench_scores;
 /// SHP-14: task budgets (turns, tokens, seconds) with one root ledger shared by delegated child agents.
 pub mod budgets;
 pub mod chats;
@@ -59,6 +61,7 @@ pub mod extensions;
 pub mod file_index;
 pub mod folder_explain;
 pub mod gateways;
+pub mod guarded;
 pub mod gwapi;
 /// Local JARVIS/OpenSky voice + live captions + Air-Touch & OpenBot/NuboBot staff slots.
 pub mod jarvis_and_openbot_ide;
@@ -70,6 +73,7 @@ pub mod mcp_tools;
 pub mod mission_snapshot;
 pub mod nexus;
 pub mod nexus_node;
+pub mod nexus_workflow;
 pub mod node_host;
 /// SHP-4: announced plans (path, optional symbol) of agents and the person, shared by a repository's worktrees; hints.
 pub mod overlap;
@@ -78,8 +82,10 @@ pub mod polyglot_lan_and_autopilot;
 pub mod precommit_secret_scan;
 pub mod profile;
 pub mod projects;
+pub mod real_path;
 /// SHP-5: Markdown notes of a repository, shared by its worktrees; given to the chat assistant as labelled data within
 /// two separate budgets (index note, per-turn recall); the assistant may only propose a note.
+pub mod records;
 pub mod repo_memory;
 /// SHP-6: line-anchored review notes on an agent's changes, sent to the agent as one prompt (new or edited only).
 pub mod review_notes;
@@ -98,6 +104,8 @@ pub mod settings_io;
 pub mod settings_share;
 /// D08: zero-trust startup integrity self-check (signed baseline of critical files, fail-closed verify).
 pub mod startup_integrity;
+/// RSCode-inspired startup milestones & ignore-aware bounded file watcher planner (IDE-PERF-01..04).
+pub mod startup_perf;
 pub mod store;
 /// Pillar B.5: Custom STUN collaborative IDE room protocol & merge-approval modes.
 pub mod stun_collab;

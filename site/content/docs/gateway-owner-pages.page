@@ -1,0 +1,116 @@
+---
+title: Pages for the owner of a gateway
+description: The board of development sandboxes and the routing pages. Both are off until you set them up.
+group: Engines and gateways
+order: 50
+status: partial
+status_note: The board starts with the real gateway program on Linux; the views themselves were clicked with a stand-in. Nobody has tried them on Windows or macOS, and other computers cannot connect to the board yet.
+ref: docs/features/ide-dev-orchestrator.md, docs/features/ide-routing-pages.md
+---
+# Pages for the owner of a gateway
+
+:::plain A desk plan and a switchboard
+Imagine a small office where friends lend you a desk now and then. You need two things. A plan on the wall shows which
+desks are free, and which friend sits where. And a switchboard decides which desk gets the next call.
+
+The two views on this page are the plan and the switchboard for people who run their own gateway. A gateway is a server that
+passes requests to AI models. If you only use a gateway of somebody else, you do not need this page.
+:::
+
+| View in the bar on the left | What it shows | Can it change something? |
+|---|---|---|
+| "Dev-Orchestrator (opt-in)" | A board of places ("slots") that other computers fill: some run models, some lend a sandbox, a closed-off space for test runs | Yes: free a place, unblock a computer, lower the limits |
+| "Routing pages (opt-in)" | Which model gets a request, and which one is next if the first is busy | Yes: it saves the rules in the gateway |
+
+Both are off until you set them up. Both talk only to a gateway program that the editor itself starts on this computer, never
+to a gateway on the internet.
+
+:::warn What works today
+On Linux, [[Start]] runs the gateway program from the public source and the board shows its places. No other computer can take
+a place yet, because the program listens only on this computer. So the board stays empty, and the routing is useful for the
+models that you set up in that gateway yourself.
+:::
+
+## The key
+
+You type no key in these views. At each start the editor makes a new random key for the owner's functions. It keeps the key in
+memory and hands it only to the program that it starts. When you press [[Stop]] or close the editor, the program ends and the key is gone.
+
+## Set up the board
+
+1. Get the gateway program. It is in the public repository
+   [nexus-p2p-network](https://github.com/Shatoshinakamoto/nexus-p2p-network), in the folder `P2P-AI-Gateways/Go`. It needs Go
+   1.27.4 or newer:
+
+   ```bash
+   go build -o gateway ./cmd/gateway
+   chmod 755 gateway
+   sha256sum gateway
+   ```
+
+   The second command makes sure that other accounts cannot change the file, or the editor refuses it. The third prints the
+   fingerprint of the file, 64 signs long.
+2. Open the view "Dev-Orchestrator (opt-in)" and tick [[Turn the Dev-Orchestrator on]].
+3. Type the full path of the program and its fingerprint. The program must not lie in the open folder. If you build it again,
+   the fingerprint changes and you type the new one.
+4. Leave the two ports, 18080 and 18090, or choose free ones.
+5. If you like, open [[Slot caps (lower only)]] and allow fewer places. More than the built-in number is refused.
+6. Press [[Save]]. Only now the tick counts, and [[Start]] is no longer grey. If you take the tick away, a
+   running program is stopped at once.
+
+When the program runs, the view shows [[Slot board]] with the places in use, [[My sandboxes]] with the computers that lend a
+sandbox, and [[Recent refusals]]. With the number of a computer you can use [[Release slots]] or [[Unblock]].
+
+## Command lines for other computers
+
+Type the name of your server under [[Setup command lines]] and press [[Show command lines]]. You get three lines: for the server,
+for a helper, and for your own sandbox computer. The first looks like this:
+
+```text
+deploy/volunteer/setup.sh --role dev-orchestrator --public-host orch.example.org
+```
+
+The script is in the repository named above. The editor only shows the lines and never runs them.
+
+## Set up the routing
+
+While no program runs, this view says "the Dev-Orchestrator is not running". You can look at the examples, but not check or save.
+
+A combo is a list of models in an order: the first is asked first, the next one takes over if it cannot. The view offers three
+examples to start from: `ollama-fallback`, `nexus-first` and `smart-decision`. You can remove combos, add your own with
+[[Add combo]] and pick a [[Default combo]].
+
+[[Check]] asks the gateway if the rules are valid. [[Save]] stores them there. Under [[Dry run]] you type a test question and see
+which model would get it, without an answer from a model.
+
+:::secure How it is kept safe
+- The fingerprint of the program is checked at every start. A changed file does not run (CWE-494).
+- The program does not get the environment variables of your account, where keys often lie. It gets settings that close it: no
+  links to other gateways, no open registration, only `127.0.0.1`.
+- The limits for places can only go down.
+- Rules for the routing are checked in the editor before they are sent, up to 64 KiB.
+:::
+
+:::honest What it does not do
+- Start is written for Linux, macOS and Windows. On Windows the program must be an `.exe` file on a drive of the computer, not on a
+  network share, and it ends together with the editor. Nobody has tried the view by hand on Windows or macOS yet.
+- Because the program listens only on this computer, helpers on other computers cannot connect to it yet.
+- Not every rule can be changed in the form. How `combo:auto` decides, and limits per combo, come from the example or from a file.
+- For this page the views were clicked with a stand-in. The part behind them was tried on Linux with the real gateway: the start and the board by the editor's own code, and the check,
+  saving and the dry run with a gateway that we had started by hand. No real computer filled a place
+  on the board.
+:::
+
+:::code Where this lives in the code
+- Start, board and command lines: [core/src/dev_orch.rs](repo:core/src/dev_orch.rs)
+- Routing rules: [core/src/routing_pages.rs](repo:core/src/routing_pages.rs)
+- The commands of the window: [devorch.rs](repo:app/src-tauri/src/devorch.rs)
+- Views: [DevOrchView.tsx](repo:app/src/components/DevOrchView.tsx),
+  [RoutingPagesView.tsx](repo:app/src/components/RoutingPagesView.tsx)
+:::
+
+## Next
+
+- [Gateways and chat](gateways-and-chat.html): the engine wishes that a user of a gateway can send
+- [Run commands and tests](running-code.html): the sandbox of a gateway, seen from the user
+- [Built, but not connected](built-not-connected.html)

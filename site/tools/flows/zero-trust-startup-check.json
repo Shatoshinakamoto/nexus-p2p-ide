@@ -1,0 +1,44 @@
+{
+  "id": "zero-trust-startup-check",
+  "order": 60,
+  "title": "A start-up file check that the app does not run yet",
+  "summary": "The Rust core has code that compares important files with a signed list of their fingerprints. The app does not call it when it starts. The code looks only at files. It does not check the keychain or the settings profile.",
+  "cat": "security",
+  "status": "planned",
+  "statusNote": "The code exists in the Rust core, but nothing in the app uses it yet. Missing: the choice of files, a signed list made for each release, the public key in the app, and the call at start.",
+  "zones": ["Release build, not used yet", "At start, not used yet", "The app as it runs today"],
+  "stages": [
+    {
+      "node": "Signed list",
+      "title": "A release would list and sign its files",
+      "body": "For each chosen file the code stores the path, the length and a SHA-256 hash, a short fingerprint of the content. Paths that leave the folder, links in place of files, and files over 64 MiB are refused. The list is then signed with a private key.",
+      "kind": "store",
+      "path": "core/src/startup_integrity.rs",
+      "symbols": ["build", "hash_file", "sign"]
+    },
+    {
+      "node": "Signature check",
+      "title": "The list itself is checked first",
+      "body": "The app would bring along the matching public key. If the list was signed with another key, or was changed after signing, the check ends with an error. This way a new list made by someone else is not accepted.",
+      "kind": "refuse",
+      "path": "core/src/startup_integrity.rs",
+      "symbols": ["verify", "BadSignature", "decode_pub"]
+    },
+    {
+      "node": "File check",
+      "title": "Every listed file is compared",
+      "body": "Each file is read again and compared with the list. The report names files that are missing, changed or not readable, and a single one makes the result not ok. Files that are not on the list are not looked at. The code only reports. It does not stop the app or repair a file.",
+      "kind": "check",
+      "path": "core/src/startup_integrity.rs",
+      "symbols": ["verify_files", "IntegrityReport", "missing", "unreadable"]
+    },
+    {
+      "node": "Today",
+      "title": "The app starts without this check",
+      "body": "The start function of the app sets up its state, registers its commands and opens the window. It does not load a signed list and does not call the check, so no file is compared with a list at start.",
+      "kind": "run",
+      "path": "app/src-tauri/src/main.rs",
+      "symbols": ["main", "Builder", "AppState"]
+    }
+  ]
+}

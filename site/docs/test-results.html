@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test results while they run · NEXUS P2P IDE</title>
+<meta name="description" content="The list that shows each test as it runs, the test programs it understands, and what decides pass or fail.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Test results while they run">
+<meta property="og:description" content="The list that shows each test as it runs, the test programs it understands, and what decides pass or fail.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/ide-extra.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body data-root="../" data-section="docs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../docs/index.html" aria-current="true">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a><a href="../reference/index.html">Reference</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../docs/index.html">Overview</a>
+<details class="side-group" open><summary>Start here <span class="count">3</span></summary><ul><li><a href="../docs/architecture.html">How the editor is built</a></li><li><a href="../docs/editing.html">Open a folder, edit, search and save</a></li><li><a href="../docs/settings-and-profiles.html">Move settings, or build your own edition</a></li></ul></details>
+<details class="side-group" open><summary>Working with an assistant <span class="count">7</span></summary><ul><li><a href="../docs/gateways-and-chat.html">Gateways and chat</a></li><li><a href="../docs/benchmark-scores.html">Benchmark scores and minimum scores</a></li><li><a href="../docs/assistant-tools.html">What the assistant can read and do</a></li><li><a href="../docs/reviewing-changes.html">Review a proposed change</a></li><li><a href="../docs/project-notes.html">Notes about a project</a></li><li><a href="../docs/limits-and-budgets.html">Limits on what an assistant may use</a></li><li><a href="../docs/missions.html">Missions: a goal that a gateway works on</a></li></ul></details>
+<details class="side-group" open><summary>Running code <span class="count">4</span></summary><ul><li><a href="../docs/running-code.html">Run commands and tests</a></li><li><a href="../docs/local-sandbox.html">The sandbox on this computer</a></li><li><a href="../docs/containers.html">Runs in a container</a></li><li><a href="../docs/test-results.html" aria-current="page">Test results while they run</a></li></ul></details>
+<details class="side-group" open><summary>Several agents <span class="count">4</span></summary><ul><li><a href="../docs/agents-side-by-side.html">Several agents in one project</a></li><li><a href="../docs/agent-workspace.html">The agent workspace board</a></li><li><a href="../docs/checkpoints-and-rewind.html">Checkpoints, rewind and fork</a></li><li><a href="../docs/source-control.html">Source control</a></li></ul></details>
+<details class="side-group" open><summary>Engines and gateways <span class="count">5</span></summary><ul><li><a href="../docs/nexus-engine.html">NEXUS Engine on this computer</a></li><li><a href="../docs/tandemforge.html">TandemForge on this computer</a></li><li><a href="../docs/public-gateways-and-accounts.html">Public gateways and accounts</a></li><li><a href="../docs/community.html">The community view</a></li><li><a href="../docs/gateway-owner-pages.html">Pages for the owner of a gateway</a></li></ul></details>
+<details class="side-group" open><summary>Extensions <span class="count">3</span></summary><ul><li><a href="../docs/extensions.html">Extensions from Open VSX</a></li><li><a href="../docs/node-extensions.html">Extensions that need Node</a></li><li><a href="../docs/vscode-extension.html">The extension for VS Code</a></li></ul></details>
+<details class="side-group" open><summary>Safety <span class="count">3</span></summary><ul><li><a href="../docs/safety.html">What protects you, and what does not</a></li><li><a href="../docs/keys-and-privacy.html">Your keys and what leaves your computer</a></li><li><a href="../docs/built-not-connected.html">Parts that are built but not used yet</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Running code</span></p>
+<article class="content prose">
+<h1 id="test-results-while-they-run">Test results while they run</h1>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="The code is on the main branch and tests or recorded runs cover the main parts.">built and tested</span> <span class="meta-note">Tried on Linux in the local sandbox with real pytest, unittest, go, cargo, make and Node.js test projects; the list was not run on Windows, on macOS or with a container, and jest, vitest and mocha were only read from sample text.</span></p><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-pytest-jest-parser">See it step by step: How pytest and npm test results are read</a><a class="pill pill-lab" href="../visuals/index.html#flow-cargo-test-parser">See it step by step: How Rust test results are read</a><a class="pill" href="../tutorials/run-tests-in-a-sandbox.html">Follow along: Run tests in a sandbox</a><a class="pill" href="../reference/features/test-rail.html">Full document: Test rail</a><a class="pill" href="../reference/features/run-and-test.html">Full document: Run and test, and runs the assistant asks for</a></p></div>
+
+<p>A test is a small program that checks one thing: &quot;three tickets at 5 cost 15&quot;. A project can have thousands of them.
+While they run, a list at the right side of the window shows which ones passed and which ones failed.</p>
+<aside class="callout plain"><p class="callout-title">The score board at a sports day</p><div class="callout-body">
+<p>Every runner who reaches the finish appears on the board. You need not wait for the last race to see that something went
+wrong. But the board only shows what is called out at the finish line. Whether the day counts as a success is decided
+by the jury at the end. Here the jury is one number that the test program ends with.</p>
+</div></aside>
+<h2 id="where-you-find-it">Where you find it</h2>
+<p>Open <b class="ui-label">Run and test</b>, choose <b class="ui-label">Tests</b>, a <b class="ui-label">Test framework</b> and press the blue button. The list opens beside the
+editor. It shows the counts. Below them stand the failed tests, in red with a cross, and then all others, the newest
+first. The cross at the top closes the list; the run goes on.</p>
+<p>If you run a <b class="ui-label">Command</b> instead, the list opens only when the first test is recognised. Runs that the assistant asked
+for have no such list. There the chat shows the exit code and the counts.</p>
+<h2 id="which-test-programs-are-understood">Which test programs are understood</h2>
+<p>The app starts a fixed command and reads the lines it prints. In the local sandbox and in a container these are the
+commands for a run you start yourself:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You choose</th>
+<th>What is started</th>
+<th>Lines it knows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pytest</code></td>
+<td><code>python3 -m pytest -v -p no:cacheprovider</code></td>
+<td><code>tests/test_a.py::test_total PASSED</code></td>
+</tr>
+<tr>
+<td><code>unittest</code></td>
+<td><code>python3 -m unittest discover -v</code></td>
+<td><code>test_total (test_a.TestTotal.test_total) ... ok</code></td>
+</tr>
+<tr>
+<td><code>cargo</code></td>
+<td><code>cargo test --offline</code></td>
+<td><code>test total ... ok</code></td>
+</tr>
+<tr>
+<td><code>go</code></td>
+<td><code>go test -v ./...</code></td>
+<td><code>--- PASS: TestTotal (0.00s)</code></td>
+</tr>
+<tr>
+<td><code>npm</code></td>
+<td><code>npm test --silent</code></td>
+<td>all of these, <code>ok 1 - total</code> and marks such as <code>✓ total</code></td>
+</tr>
+<tr>
+<td><code>make</code></td>
+<td><code>make test</code></td>
+<td>all of these, <code>ok 1 - total</code> and marks such as <code>✓ total</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>For <code>npm</code> and <code>make</code> your project decides which test program runs. The app tries every form it knows. Lines like
+<code>ok 1 - total</code> are a common format called TAP. The test runner of Node.js prints it. The marks are those of jest, vitest
+and mocha. Jest prints single tests only for one test file or with its option <code>--verbose</code>.</p>
+<p>The test program has to be on your computer, or in the image if you use a container. The app does not install it.</p>
+<h2 id="what-decides-pass-or-fail">What decides pass or fail</h2>
+<p>Only the <strong>exit code</strong>, the number a program gives back at its end. Zero means <b class="ui-label">Passed (exit code 0)</b>. Every other
+number means failed, and so does a run that was stopped at its time limit. The list never changes that, because the program under test prints those lines itself and could
+print anything. If the two do not agree, the list says so, for example:</p>
+<ul>
+<li><b class="ui-label">No test results were recognised in the output. The exit code decides.</b></li>
+<li>[[The output names failed tests, but the command ended with exit code 0. The exit code decides.]]</li>
+</ul>
+<h2 id="an-example">An example</h2>
+<p>This is a Rust project with a good test, a bad one and one that is skipped. It ran in the local sandbox. The output,
+shortened:</p>
+<div class="code" data-lang="text" data-title="Output"><div class="code-title">Output</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">running 3 tests
+test later ... ignored
+test good ... ok
+test bad ... FAILED
+
+test result: FAILED. 1 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s</code></pre></div>
+<p>The list has <code>bad</code> under the failed tests, and <code>good</code> and <code>later</code> below. The view on the left says
+<code>Failed (exit code 101)</code> and <code>Tests: 1 passed, 1 failed, 1 skipped</code>.</p>
+<h2 id="two-counts-that-can-differ">Two counts that can differ</h2>
+<p>The list counts the lines it saw. The view on the left counts from the <strong>summary</strong> the test program prints at its end.</p>
+<ul>
+<li>For <code>go</code> the view counts packages, and the list counts single tests.</li>
+<li>For <code>make</code>, or if there is no summary, the view shows no counts. The list may still have some.</li>
+<li>For jest the view shows the counts but no names of failed tests.</li>
+<li>A <code>unittest</code> test with a description can stand in the list twice: once with the description, and once with its name
+when it failed.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<div class="table-wrap"><table><thead><tr><th>Limit in the code</th><th>Value</th><th>Meaning (comment in the source)</th></tr></thead><tbody><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/test_rail.rs#L30"><code>MAX_LINE</code></a></td><td><code>16 &lt;&lt; 10</code></td><td>Longest line that is read; a longer one is skipped to its end.</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/test_rail.rs#L32"><code>MAX_TESTS</code></a></td><td><code>5000</code></td><td>Most tests listed and counted per run.</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/test_rail.rs#L34"><code>MAX_BYTES</code></a></td><td><code>64 &lt;&lt; 20</code></td><td>Output read per run; the program's later output is still kept or drained by the runner, but not parsed.</td></tr></tbody></table></div>
+<ul>
+<li>The list shows at most 200 failed and 200 other tests, and says how many more there are.</li>
+<li>The view on the left keeps up to 50 names of failed tests.</li>
+<li>If there are more tests or more output than that, the list says that its counts are not complete. A line that is too
+long is left out without a note.</li>
+</ul>
+<aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
+<ul>
+<li>The output comes from code that may be wrong or hostile. It is read line by line and never started or followed.</li>
+<li>Control characters are removed, names are cut to 200 characters, and everything is shown as plain text.</li>
+<li>The result comes from the exit code alone, never from a line a program printed.</li>
+</ul>
+</div></aside>
+<aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
+<ul>
+<li>A click on a test does nothing. It does not open the file or the line.</li>
+<li>There is no button to run one single test or only the failed ones. With <b class="ui-label">Command</b> you can name one test yourself, as
+the test program allows it.</li>
+<li>A run on the gateway sends its output when it is over, so the tests appear at the end. The gateway also uses the short
+form of the commands. For <code>pytest</code>, <code>unittest</code> and <code>go</code> the list then names only the tests that failed, and for <code>cargo</code>
+none. The counts in the view on the left are still there.</li>
+<li>Compiler errors are not turned into a list. You read them in the output.</li>
+<li>The list is gone when you start the next run, open another folder or close the app. Old results are not kept.</li>
+<li><code>pytest</code> is missing in the Python image for containers and must be in the project's <code>.venv</code>, see <a href="containers.html">runs in a container</a>.</li>
+</ul>
+</div></aside>
+<aside class="callout source"><p class="callout-title">Where it lives</p><div class="callout-body">
+<ul>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/test_rail.rs" rel="noopener noreferrer" class="src-link"><code>core/src/test_rail.rs</code></a>: reads the lines while the program runs.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/testparse.rs" rel="noopener noreferrer" class="src-link"><code>core/src/testparse.rs</code></a>: the commands (<code>framework_command</code>, <code>rail_command</code>) and the counts.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/lib/testRail.ts" rel="noopener noreferrer" class="src-link"><code>app/src/lib/testRail.ts</code></a>: the result in words (<code>verdictOf</code>) and the notes (<code>railNote</code>).</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/TestRail.tsx" rel="noopener noreferrer" class="src-link"><code>app/src/components/TestRail.tsx</code></a>: the list.</li>
+</ul>
+</div></aside>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="../tutorials/run-tests-in-a-sandbox.html">Run tests in a sandbox</a>: see the list with a project of your own.</li>
+<li><a href="running-code.html">Run commands and tests</a>: the places and the limits.</li>
+</ul>
+
+</article>
+<p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/test-results.page"><code>site/content/docs/test-results.page</code></a>.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/containers.html"><span>Previous</span>Runs in a container</a><a class="pager-next" href="../docs/agents-side-by-side.html"><span>Next</span>Several agents in one project</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#where-you-find-it">Where you find it</a></li><li class="toc-l2"><a href="#which-test-programs-are-understood">Which test programs are understood</a></li><li class="toc-l2"><a href="#what-decides-pass-or-fail">What decides pass or fail</a></li><li class="toc-l2"><a href="#an-example">An example</a></li><li class="toc-l2"><a href="#two-counts-that-can-differ">Two counts that can differ</a></li><li class="toc-l2"><a href="#limits">Limits</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

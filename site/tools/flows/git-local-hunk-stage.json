@@ -1,0 +1,44 @@
+{
+  "id": "git-local-hunk-stage",
+  "order": 15,
+  "title": "Stage and commit whole files with your own Git",
+  "summary": "The Source Control view shows changed files and lets you stage, unstage and commit them with the Git program on your computer. It works on whole files and never fetches, pulls or pushes.",
+  "cat": "editor",
+  "status": "on",
+  "statusNote": "No switch is needed. Git must be installed, and the open folder must be the top folder of a repository. Staging single parts (hunks) of a file is not built.",
+  "zones": ["App window", "Rust core and your Git", "Your repository"],
+  "stages": [
+    {
+      "node": "Source Control",
+      "title": "You pick a changed file",
+      "body": "The view lists staged files and other changes. A click on a file shows a read-only comparison of the last commit and the file on disk. The plus button stages the file, which means it will be part of the next commit. The minus button takes it out again.",
+      "kind": "input",
+      "path": "app/src/components/SourceControlView.tsx",
+      "symbols": ["scmStatus", "scmDiff", "scmStage", "scmUnstage"]
+    },
+    {
+      "node": "Settings check",
+      "title": "Risky repository settings are refused",
+      "body": "A repository can carry settings that make Git start other programs. The core reads them before every action. It refuses a repository that sets filters (except the standard Git LFS ones), a signing program or further settings files. Your personal Git settings still apply. A git program inside the open folder is never used.",
+      "kind": "refuse",
+      "path": "core/src/scm.rs",
+      "symbols": ["check_config", "risky", "find_git", "Unsafe"]
+    },
+    {
+      "node": "Git call",
+      "title": "Git runs without a shell and with limits",
+      "body": "Git is started directly with a list of arguments. Most environment variables are removed, and its password questions in a terminal are switched off. Hooks, scripts that Git starts by itself around a commit, are off, also your own. These calls are stopped after 60 seconds, and output over 8 MiB is refused.",
+      "kind": "run",
+      "path": "core/src/scm.rs",
+      "symbols": ["run_env", "GIT_TERMINAL_PROMPT", "GIT_TIMEOUT", "MAX_OUTPUT"]
+    },
+    {
+      "node": "Stage and commit",
+      "title": "The change is recorded on your computer",
+      "body": "Stage adds the whole file to the next commit. Unstage takes it out and leaves the file on disk as it is. Commit needs a message and at least one staged file. The commit stays on this computer until you push it with another tool.",
+      "kind": "store",
+      "path": "core/src/scm.rs",
+      "symbols": ["stage", "unstage", "commit", "NothingStaged"]
+    }
+  ]
+}

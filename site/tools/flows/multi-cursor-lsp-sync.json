@@ -1,0 +1,44 @@
+{
+  "id": "multi-cursor-lsp-sync",
+  "order": 34,
+  "title": "Several cursors, and error marks from extensions",
+  "summary": "You can type at several places in a file at once. The editor itself has no code checker. Error marks come from extensions. Most language servers, the programs that check code, are Node extensions. They run only after you trust the folder and start them.",
+  "cat": "extensions",
+  "status": "opt-in",
+  "statusNote": "Several cursors work without a switch. For Node extensions open Extensions, press \"Trust this folder for Node extensions\", then start them. Linux and Windows on x86-64 only.",
+  "zones": ["App window", "Rust side and Node server", "App window again"],
+  "stages": [
+    {
+      "node": "Trust and start",
+      "title": "You trust the folder first",
+      "body": "Node extensions run with your own rights. They can read and change any of your files and run programs. The panel says so and asks you to trust the folder. Starting is a second click, and the first start downloads a server of about 90 MB.",
+      "kind": "ask",
+      "path": "app/src/components/NodeHostPanel.tsx",
+      "symbols": ["nodeHostTrust", "nodeHostStart", "needDownload"]
+    },
+    {
+      "node": "Server check",
+      "title": "The download is checked, then extensions are copied",
+      "body": "A folder that is not trusted is refused first. The downloaded file must match a SHA-256, a code made from the content, that is written in the source code. If not, it is not used. Then the Node extensions you installed and turned on are copied into a fresh folder. The server also brings its own, for example for TypeScript and JSON.",
+      "kind": "check",
+      "path": "core/src/node_host.rs",
+      "symbols": ["ensure_installed", "PINS", "stage_extensions", "TrustStore"]
+    },
+    {
+      "node": "Node server",
+      "title": "The server runs on your computer",
+      "body": "The server accepts connections only from this computer, and it asks for a random token. It gets only a short list of environment variables, so keys stored in others are not passed on. This is not a sandbox: the extensions keep your rights to your files.",
+      "kind": "run",
+      "path": "core/src/node_host.rs",
+      "symbols": ["start", "scrubbed_env", "ENV_ALLOW", "token"]
+    },
+    {
+      "node": "Editor",
+      "title": "The editor shows what extensions report",
+      "body": "The window reloads and connects to the server. Save your files first. A file you open now has an address on the server, so extensions can check it. The editor library, taken from VS Code, draws the marks. The IDE has no list of all problems. Alt+click adds a cursor, also without any of this.",
+      "kind": "show",
+      "path": "app/src/components/Editor.tsx",
+      "symbols": ["uriFor", "nodeHost", "multiCursorModifier"]
+    }
+  ]
+}

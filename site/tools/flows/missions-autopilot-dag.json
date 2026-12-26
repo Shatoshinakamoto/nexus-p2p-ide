@@ -1,0 +1,44 @@
+{
+  "id": "missions-autopilot-dag",
+  "order": 9,
+  "title": "Missions: the gateway works on a goal, you review the result",
+  "summary": "You write a goal, and Autopilot works toward it on your gateway and runs the checks you chose. Auto Improve looks for ideas and lists them. The IDE starts the mission, shows its state, asks for your approval and brings changes back for review. The planning itself happens on the gateway.",
+  "cat": "gateway",
+  "status": "experimental",
+  "statusNote": "The gateway offers these missions as experimental, if it offers them at all. They are off until the project owner ticks Autopilot or Auto Improve in the Missions view.",
+  "zones": ["App window", "Rust core and gateway", "Rust core, then your review"],
+  "stages": [
+    {
+      "node": "Goal and checks",
+      "title": "You write a goal and say when it is done",
+      "body": "In the Missions view you link the folder to a gateway project, send the folder, write a goal and pick a model. Autopilot also needs 1 to 8 checks, such as the pytest tests or a command, that say when the work is done. Auto Improve takes no checks.",
+      "kind": "input",
+      "path": "app/src/components/MissionsView.tsx",
+      "symbols": ["projectPush", "missionStart", "CheckInput"]
+    },
+    {
+      "node": "Start check",
+      "title": "Autopilot needs a gateway that can run commands",
+      "body": "The core reads the gateway's tool list. If it shows no command tool, Autopilot does not start. If the list cannot be read, this check is skipped. On a gateway from the public list you also tick a box for this one mission, because your files and checks go to a computer of someone else.",
+      "kind": "refuse",
+      "path": "core/src/long_run.rs",
+      "symbols": ["tool_lane", "tool_plan", "check_start"]
+    },
+    {
+      "node": "Your approval",
+      "title": "Waiting calls need your yes or no",
+      "body": "The gateway plans tasks and works on a copy of the project. When it reports a waiting call, press Review approval to see the tool and its arguments, then Approve or Reject. The IDE sends back the SHA-256 that came with the call, a code made from its arguments. With it the gateway can refuse a call that changed.",
+      "kind": "ask",
+      "path": "app/src-tauri/src/missions.rs",
+      "symbols": ["approvals_list", "approval_decide", "arguments_sha256"]
+    },
+    {
+      "node": "Changes to review",
+      "title": "The work comes back as proposals",
+      "body": "You press Collect changes and then Review changes. The core fetches up to 50 changed files and compares each one with the SHA-256 the gateway listed. Files that are not text are left out. The rest wait in Changes to review, and a file is written only when you accept it. A file the mission deleted stays on your computer.",
+      "kind": "show",
+      "path": "core/src/projects.rs",
+      "symbols": ["pull", "check_download", "propose_external", "MAX_PULL_FILES"]
+    }
+  ]
+}

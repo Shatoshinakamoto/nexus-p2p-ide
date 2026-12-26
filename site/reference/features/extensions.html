@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-layout="doc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extensions from Open VSX (phases I6a and I6b) · NEXUS P2P IDE</title>
+<meta name="description" content="Status: I6a (declarative extensions) and I6b (web extensions) built 2026-11-21, see ROADMAP.md . Requested by Pheonix (&quot;finish the IDE and check off its roadmap&quot;). Decision D1 of…">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:title" content="Extensions from Open VSX (phases I6a and I6b)">
+<meta property="og:description" content="Status: I6a (declarative extensions) and I6b (web extensions) built 2026-11-21, see ROADMAP.md . Requested by Pheonix (&quot;finish the IDE and check off its roadmap&quot;). Decision D1 of…">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.png" type="image/png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/ide-extra.css">
+<script src="../../assets/theme.js"></script>
+</head>
+<body data-root="../../" data-section="reference">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../../index.html"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"><span class="brand-name">NEXUS <span>P2P IDE</span></span></a>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="primary" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="primary" id="primary" aria-label="Primary"><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a><a href="../../reference/index.html" aria-current="true">Reference</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits</a></nav>
+    <div class="top-tools">
+      <button class="search-btn" type="button" data-search-open aria-label="Search the site"><span class="search-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="search-txt">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between dark and light theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+      <a class="gh" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">GitHub</a>
+    </div>
+  </div>
+</header>
+<nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../../index.html">IDE</a></div></nav>
+<div class="shell">
+<nav class="side" id="side" aria-label="Section"><a class="side-link" href="../../reference/index.html">All documents</a>
+<details class="side-group"><summary>Project <span class="count">8</span></summary><ul><li><a href="../../reference/readme.html">P2P-AI IDE</a></li><li><a href="../../reference/credits.html">Credits and inspirations</a></li><li><a href="../../reference/document-index.html">P2P-AI IDE documentation</a></li><li><a href="../../reference/user-guide.html">P2P-AI IDE user guide: a screenshot tour</a></li><li><a href="../../reference/roadmap-checklist.html">P2P-AI IDE roadmap and checklist</a></li><li><a href="../../reference/changelog.html">Changelog</a></li><li><a href="../../reference/security-log.html">Security log</a></li><li><a href="../../reference/test-history-rules.html">HistoryTest: the record of every test run</a></li></ul></details>
+<details class="side-group" open><summary>Features <span class="count">63</span></summary><ul><li><a href="../../reference/features/a2a-dispatch.html">A2A dispatch from the Agent workspace (plan A2A-3)</a></li><li><a href="../../reference/features/account-sign-in.html">Sign in with a P2P-AI account (universal accounts, phase A3)</a></li><li><a href="../../reference/features/activity-audit-chain.html">Activity audit hash chain (core::audit_chain)</a></li><li><a href="../../reference/features/ade-board.html">ADE board and extension detail (hybrid IDE + ADE, batch 1)</a></li><li><a href="../../reference/features/agent-commits.html">Agent commits: commit an agent's checkpoint in your own repository</a></li><li><a href="../../reference/features/agent-loop-contract.html">Agent-loop contract shared with p2pai chat and the NEXUS CLI (roadmap I8f)</a></li><li><a href="../../reference/features/agent-path-locks.html">Agent path locks (SHP-1)</a></li><li><a href="../../reference/features/agent-tools.html">Chat tools on the open folder, with diff review (phase I3)</a></li><li><a href="../../reference/features/agent-worktrees.html">Agent worktrees (SHP-3)</a></li><li><a href="../../reference/features/benchmark-scores.html">Benchmark scores and minimum scores (NBS-51)</a></li><li><a href="../../reference/features/codex-local-sandbox.html">Codex sandbox on this computer and the macOS Seatbelt sandbox (PRC-F-25: M8 and M12, ADR-039)</a></li><li><a href="../../reference/features/command-risk-badges.html">Per-Command Risk Classification Badges</a></li><li><a href="../../reference/features/community-panel.html">Community panel (CSH-23)</a></li><li><a href="../../reference/features/container-runner.html">Local container runner: Docker or Podman (phase I5d)</a></li><li><a href="../../reference/features/context-ring.html">Context ring and fit prediction in Chat (HX-13)</a></li><li><a href="../../reference/features/develop-parity-contract.html">Develop parity contract: shared ids with NEXUS Develop (I8e, HX-2)</a></li><li><a href="../../reference/features/distribution-profile.html">Distribution profiles (I9 / owner goal G-12)</a></li><li><a href="../../reference/features/editor-shell.html">Editor shell (phase I1)</a></li><li><a href="../../reference/features/embedding-contract.html">Embedding contract: the IDE inside the NEXUS desktop's IDE/ADE tab (roadmap I8h)</a></li><li><a href="../../reference/features/engine-routing.html">Engine and route choice for P2P-AI gateways (roadmap I8a)</a></li><li><a href="../../reference/features/explain-folder.html">Explain this folder (HX-19)</a></li><li><a href="../../reference/features/extension-lockfile.html">Reproducible Extension Lockfiles</a></li><li><a href="../../reference/features/extensions.html" aria-current="page">Extensions from Open VSX (phases I6a and I6b)</a></li><li><a href="../../reference/features/gateways-and-chat.html">Gateways and chat (phase I2a)</a></li><li><a href="../../reference/features/gitignore-file-index.html">Gitignore-Aware Fast File Indexing</a></li><li><a href="../../reference/features/ide-dev-orchestrator.html">IDE Dev-Orchestrator: sidecar, slot board, sandbox setup pages (PRC-F-23, ADR-039 M7)</a></li><li><a href="../../reference/features/ide-routing-pages.html">IDE Routing pages: combos, picker, decision model, dry run (PRC-F-24, ADR-039 M9/M10 IDE side)</a></li><li><a href="../../reference/features/installers.html">Installers and signed releases</a></li><li><a href="../../reference/features/licence-awareness.html">Licence awareness: refusals and model-licence receipts (I8b, HX-9)</a></li><li><a href="../../reference/features/local-sandbox.html">Local sandbox on this computer (phase I5c)</a></li><li><a href="../../reference/features/long-runs.html">Tool lane before a mission and the long-run view (roadmap I8c, I8d)</a></li><li><a href="../../reference/features/mcp-nx-tools.html">MCP tools in NEXUS Proxy (HX-17)</a></li><li><a href="../../reference/features/mission-snapshot-rollback.html">One-click mission snapshot rollback (core::mission_snapshot)</a></li><li><a href="../../reference/features/missions.html">Missions: Autopilot and Auto Improve from the IDE (phase I4)</a></li><li><a href="../../reference/features/nexus-engine.html">NEXUS Engine on this computer</a></li><li><a href="../../reference/features/nexus-node-status.html">NEXUS node status: "What this computer shares" (HX-14, HX-15)</a></li><li><a href="../../reference/features/nexus-shared-workflow-client.html">NEXUS Shared Workflow Client Integration</a></li><li><a href="../../reference/features/node-extensions-design.html">Node extensions (phase I6c): design</a></li><li><a href="../../reference/features/overlap-reports.html">Overlap reports (SHP-4)</a></li><li><a href="../../reference/features/per-hunk-accept-undo.html">Per-hunk edit acceptance &amp; undo-after-accept (core::edit_hunks)</a></li><li><a href="../../reference/features/precommit-secret-scan.html">Pre-Commit Secret &amp; Key Redaction Check</a></li><li><a href="../../reference/features/public-gateways.html">Public gateway list (phase I2b)</a></li><li><a href="../../reference/features/repository-memory.html">Repository memory: notes shared by all worktrees (SHP-5)</a></li><li><a href="../../reference/features/review-notes.html">Review notes into one prompt (SHP-6)</a></li><li><a href="../../reference/features/rewind-and-fork.html">Rewind and fork (SHP-9)</a></li><li><a href="../../reference/features/run-and-test.html">Run and test, and runs the assistant asks for (phase I5b)</a></li><li><a href="../../reference/features/settings-export.html">Move settings: export, import and share codes (HX-16)</a></li><li><a href="../../reference/features/signed-execution-receipts.html">Signed Execution Receipt Archival</a></li><li><a href="../../reference/features/site-pages.html">Pages of the documentation site</a></li><li><a href="../../reference/features/site-roadmap-page.html">Roadmap page of the documentation site</a></li><li><a href="../../reference/features/site-visual-flows.html">Visuals page of the documentation site</a></li><li><a href="../../reference/features/slsa-provenance-sbom.html">SLSA Provenance and SBOM</a></li><li><a href="../../reference/features/source-control.html">Source Control view (phase I5a)</a></li><li><a href="../../reference/features/startup-integrity-check.html">Zero-Trust Startup Integrity Self-Check</a></li><li><a href="../../reference/features/supply-chain-cve-gate.html">Supply-chain &amp; CVE diff gate (core::supply_chain_gate)</a></li><li><a href="../../reference/features/symbol-outline.html">Symbol Outline (lexical)</a></li><li><a href="../../reference/features/tandemforge-engine.html">TandemForge on this computer as a model engine (phase I7)</a></li><li><a href="../../reference/features/task-budgets.html">Task budgets with one root ledger (SHP-14)</a></li><li><a href="../../reference/features/test-rail.html">Test rail (SHP-8)</a></li><li><a href="../../reference/features/transcript-secret-redactor.html">Transcript secret &amp; API-key redactor (core::secret_redactor)</a></li><li><a href="../../reference/features/turn-checkpoints.html">Turn checkpoints (SHP-2)</a></li><li><a href="../../reference/features/vscode-extension.html">P2P-AI extension for VS Code and VSCodium (side track X)</a></li><li><a href="../../reference/features/workspace-lease.html">Per-Workspace Lock &amp; Multi-Window Lease</a></li></ul></details>
+<details class="side-group"><summary>Commands <span class="count">20</span></summary><ul><li><a href="../../reference/commands/app-scripts.html">App scripts (app/package.json)</a></li><li><a href="../../reference/commands/build-node-host.html">scripts/build_node_host.py - build the Node extension host server</a></li><li><a href="../../reference/commands/docs-screenshots.html">Documentation screenshots: app/tests/docs-shots.mjs</a></li><li><a href="../../reference/commands/electron-host-e2e.html">app/tests/electron-host-e2e.sh</a></li><li><a href="../../reference/commands/history-test.html">scripts/history_test.py - record and check test runs in HistoryTest/</a></li><li><a href="../../reference/commands/live-accounts-e2e.html">scripts/live_accounts_e2e.mjs: live check of "Sign in with a P2P-AI account"</a></li><li><a href="../../reference/commands/live-gateway-e2e.html">scripts/live_gateway_e2e.py: live check of missions and runs against a real gateway</a></li><li><a href="../../reference/commands/live-nexus-e2e.html">scripts/live_nexus_e2e.py: live check against real NEXUS Proxy and NEXUS Runtime</a></li><li><a href="../../reference/commands/local-containers.html">cargo run --example local_containers: live check of the container runner, and the engine commands it uses</a></li><li><a href="../../reference/commands/local-toolchains.html">cargo run --example local_toolchains: live check of real toolchains in the local sandbox</a></li><li><a href="../../reference/commands/mend-conflicts.html">scripts/mend_conflicts.py - mend merge conflicts in the project logs</a></li><li><a href="../../reference/commands/nexus-sbom.html">nexus-sbom command</a></li><li><a href="../../reference/commands/npm-audit-gate.html">scripts/npm_audit_gate.py and app/npm-audit-exceptions.json: the npm audit gate</a></li><li><a href="../../reference/commands/settings-share-checks.html">Gateway, runtime and proxy check scripts (HX-16, HX-9, HX-13, HX-17, NBS-51)</a></li><li><a href="../../reference/commands/site-browse.html">site/tools/browse.mjs: open the site in a real browser</a></li><li><a href="../../reference/commands/site-check-ecosystem.html">site/tools/check-ecosystem.mjs: check the links between the NEXUS sites</a></li><li><a href="../../reference/commands/site-check-flows.html">site/tools/check-flows.mjs</a></li><li><a href="../../reference/commands/site-tools.html">Commands of the documentation site</a></li><li><a href="../../reference/commands/universal-roadmap-inventory.html">scripts/universal_roadmap_inventory.py: universal roadmap census</a></li><li><a href="../../reference/commands/vscode-extension.html">vscode-extension/ npm scripts</a></li></ul></details>
+<details class="side-group"><summary>Configuration <span class="count">7</span></summary><ul><li><a href="../../reference/configuration/bench-scores.html">bench-scores.json - benchmark files and minimum scores</a></li><li><a href="../../reference/configuration/community-publish.html">community-publish.json - the program the Publish tab uses</a></li><li><a href="../../reference/configuration/release-signing.html">Release signing configuration</a></li><li><a href="../../reference/configuration/site-live-workflow.html">.github/workflows/site-live.yml: publish the site only when it changed</a></li><li><a href="../../reference/configuration/site-tools-package.html">site/tools/package.json and package-lock.json: packages of the site builder</a></li><li><a href="../../reference/configuration/site-vercel.html">site/vercel.json: how the public site is deployed and which headers it sends</a></li><li><a href="../../reference/configuration/tauri-conf.html">app/src-tauri/tauri.conf.json and capabilities/default.json</a></li></ul></details>
+<details class="side-group"><summary>Files and formats <span class="count">13</span></summary><ul><li><a href="../../reference/files/advisory-db.html">Advisory database (supply-chain CVE gate)</a></li><li><a href="../../reference/files/app-data.html">The IDE's own data files (app data folder)</a></li><li><a href="../../reference/files/app-icons.html">App icons (app/src-tauri/icons/)</a></li><li><a href="../../reference/files/discovery-vectors.html">Shared advert vectors (core/tests/vectors/discovery-vectors.json)</a></li><li><a href="../../reference/files/ide-profile-v1.html">Distribution profile format p2p-ide-profile/v1</a></li><li><a href="../../reference/files/ide-settings-v1.html">IDE settings file p2p-ide-settings/v1</a></li><li><a href="../../reference/files/jschardet-stub.html">app/stubs/jschardet/ — stand-in for an unused LGPL library</a></li><li><a href="../../reference/files/npm-audit-exceptions.html">app/npm-audit-exceptions.json</a></li><li><a href="../../reference/files/site-documents.html">Documents of this repository on the public site</a></li><li><a href="../../reference/files/site-ecosystem.html">site/tools/ecosystem.json: the list of public NEXUS sites</a></li><li><a href="../../reference/files/site-example-files.html">Files behind the examples of the documentation site</a></li><li><a href="../../reference/files/site-visual-flows.html">Flow files of the Visuals page</a></li><li><a href="../../reference/files/third-party-notices.html">app/src-tauri/THIRD-PARTY-NOTICES.txt</a></li></ul></details>
+<details class="side-group"><summary>Plans <span class="count">7</span></summary><ul><li><a href="../../reference/roadmap/hybrid-ide-ade-plan.html">Hybrid IDE + ADE plan (HX ids)</a></li><li><a href="../../reference/roadmap/sheprd-concepts-plan.html">Sheprd concepts for NEXUS, P2P-AI-IDE and TandemForge (SHP ids)</a></li><li><a href="../../reference/roadmap/community-sharing-hub.html">Community sharing hub: IDE side (CSH rows)</a></li><li><a href="../../reference/roadmap/network-benchmark-scoring.html">Network benchmark scoring: IDE side (NBS rows)</a></li><li><a href="../../reference/roadmap/ltx-concepts-plan.html">LTX Desktop and Lightricks concepts for NEXUS, P2P-AI-IDE and TandemForge (LTX ids)</a></li><li><a href="../../reference/roadmap/focusqueue-kairos-concepts-plan.html">FocusQueue and Kairos-IDE concepts for NEXUS, P2P-AI-IDE and TandemForge (FQK ids)</a></li><li><a href="../../reference/roadmap/omasheet-concepts.html">Omasheet concepts: rows for nexus-p2p-ide (OMS plan)</a></li></ul></details></nav>
+<main id="main" class="main">
+<button class="btn side-toggle" type="button" aria-expanded="false" aria-controls="side">Pages in this section</button>
+<p class="crumbs"><a href="../../reference/index.html">Reference</a><span class="sep">/</span><span>Features</span></p>
+<article class="content prose">
+<h1 id="extensions-from-open-vsx-phases-i6a-and-i6b">Extensions from Open VSX (phases I6a and I6b)</h1>
+<ul>
+<li><strong>Status:</strong> I6a (declarative extensions) and I6b (web extensions) built 2026-11-21, see <a href="../roadmap-checklist.html">ROADMAP.md</a>. Requested by Pheonix (&quot;finish the IDE and
+check off its roadmap&quot;). Decision D1 of ADR-029 (P2P-AI repository): VS Code extensions come from Open VSX only.</li>
+<li><strong>Code:</strong> <code>core/src/extensions.rs</code> (search, verified install, store), <code>app/src-tauri/src/ext.rs</code> (commands),
+<code>app/src/extensions.ts</code> (hands files to the editor), <code>app/src/components/ExtensionsView.tsx</code> (the view),
+<code>app/src/monaco.ts</code> (editor services and the web worker extension host), <code>app/vite.config.ts</code> (the page's own CSP).</li>
+</ul>
+<h2 id="1-overview">1. Overview</h2>
+<p>The Extensions view (the blocks icon in the activity bar) lets people add VS Code extensions from
+<a href="https://open-vsx.org" rel="noopener noreferrer" class="ext">Open VSX</a>, the registry VSCodium uses. Phase I6a covers extensions that only contribute files:</p>
+<ul>
+<li><strong>Colour themes</strong> and <strong>icon themes</strong> (for example Dracula, One Dark Pro, Material Theme).</li>
+<li><strong>Language grammars</strong> (TextMate) and <strong>language settings</strong> (comments, brackets, indentation).</li>
+</ul>
+<p>Phase I6b adds <strong>web extensions</strong>: extensions with a <code>browser</code> entry (VS Code for the web runs the same ones), such as
+many formatters, snippets with logic, hover and completion providers, and language support written for vscode.dev.
+Their code runs in VS Code's <strong>web worker extension host</strong>, a Web Worker inside a hidden, sandboxed iframe, where it
+can use the VS Code API for the files open in the editor but has <strong>no network, no Node, no access to other files and
+no Tauri commands</strong>. On 2026-11-21 Pheonix chose <strong>&quot;Plus internet, asked per extension&quot;</strong>: an extension may reach
+public https sites after the person allows it once (see <a href="#internet-for-web-extensions">Internet for web extensions</a>).</p>
+<p>Extensions with only Node code (a <code>main</code> entry and no <code>browser</code> entry: most language servers, linters, Git tools)
+install as <strong>Node extensions</strong> (phase I6c). They run only in the local VS Code server (our own build) the IDE starts for a folder
+the person trusts; see <a href="node-extensions-design.html">node-extensions-design.md</a>. Extensions that ask for proposed VS Code
+APIs (<code>enabledApiProposals</code>) are refused, because those APIs are unstable and not offered.</p>
+<p>To make this possible the editor moved from plain <code>monaco-editor</code> to <code>@codingame/monaco-vscode-api</code>, which is VS Code's
+own editor services packaged for the web. The IDE now:</p>
+<ul>
+<li>colours code with VS Code's <strong>TextMate grammars</strong> (the same colours as VS Code) for about 20 built-in languages;</li>
+<li>opens with VS Code's <strong>Dark Modern</strong> theme and offers Light Modern and every installed theme;</li>
+<li>registers installed extensions exactly as VS Code registers its built-in ones.</li>
+</ul>
+<h2 id="2-how-it-works">2. How it works</h2>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/50ab899d1bd154a9-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/50ab899d1bd154a9-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/50ab899d1bd154a9-light.svg" title="Open the diagram at full size"><img src="../../diagrams/50ab899d1bd154a9-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Arguments</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ext_search</code></td>
+<td><code>query</code> (1-100 characters), <code>offset</code></td>
+<td>up to 20 results: namespace, name, version, display name, description, downloads</td>
+</tr>
+<tr>
+<td><code>ext_install</code></td>
+<td><code>namespace</code>, <code>name</code>, <code>version</code> (<code>latest</code> or an exact version)</td>
+<td>the installed entry</td>
+</tr>
+<tr>
+<td><code>ext_list</code></td>
+<td>none</td>
+<td>every installed extension</td>
+</tr>
+<tr>
+<td><code>ext_set_enabled</code></td>
+<td><code>id</code>, <code>enabled</code></td>
+<td>the entry</td>
+</tr>
+<tr>
+<td><code>ext_uninstall</code></td>
+<td><code>id</code></td>
+<td>nothing</td>
+</tr>
+<tr>
+<td><code>ext_manifest</code></td>
+<td><code>id</code></td>
+<td><code>package.json</code> of an enabled extension</td>
+</tr>
+<tr>
+<td><code>ext_file</code></td>
+<td><code>id</code>, <code>path</code></td>
+<td>the file's bytes (raw IPC response, not JSON)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The webview keeps one registration per enabled extension (<code>syncExtensions</code>). Turning an extension off or removing it
+unregisters it and revokes its <code>blob:</code> URLs. If the theme in use belongs to that extension, the view first switches
+back to Dark Modern and waits until the editor shows it.</p>
+<h3 id="web-extensions-i6b">Web extensions (I6b)</h3>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/e280bb598954a020-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/e280bb598954a020-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/e280bb598954a020-light.svg" title="Open the diagram at full size"><img src="../../diagrams/e280bb598954a020-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<ul>
+<li><code>monaco.ts</code> turns on the worker host (<code>enableWorkerExtensionHost</code>) and serves its bundled worker
+(<code>extensionHost.worker?worker&amp;url</code>) as an ES module (<code>getWorkerOptions</code> returns <code>type: &quot;module&quot;</code>). The package
+emits its iframe page (<code>webWorkerExtensionHostIframe-*.html</code>) into <code>dist/assets/</code>.</li>
+<li><code>extensions.ts</code> registers a web extension with <code>ExtensionHostKind.LocalWebWorker</code> (never the Node host). The
+<code>browser</code> entry file (with <code>.js</code> added when it has no extension, as VS Code does) and the contributed files become
+<code>data:</code> URLs, because the iframe's own CSP allows <code>data:</code> but not <code>blob:</code> for fetches.</li>
+<li>The worker fetches the entry and runs it with <code>new Function</code> (VS Code's CommonJS loader for web extensions), so the
+documents that host it need <code>'unsafe-eval'</code>; see the CSP below.</li>
+<li>An activated extension can't be dropped while its host runs (VS Code's rule), so turning a web extension off or
+removing it stops the extension hosts, unregisters it and starts them again: its code, providers and timers go away
+with the old worker.</li>
+</ul>
+<h3 id="internet-for-web-extensions">Internet for web extensions</h3>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/a14842fc3ff4c3e0-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/a14842fc3ff4c3e0-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/a14842fc3ff4c3e0-light.svg" title="Open the diagram at full size"><img src="../../diagrams/a14842fc3ff4c3e0-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<ul>
+<li>The worker's CSP is unchanged: it still allows no network. <code>extHostWorker.ts</code> loads <code>extNetShim.ts</code> before VS
+Code's worker, so <code>fetch</code> is replaced before any extension code runs. <code>data:</code> URLs and the app's own files go to
+the real <code>fetch</code> (VS Code loads extension code that way); <code>http://</code> is refused; <code>https://</code> goes to the page.</li>
+<li>The shim announces a random private channel name once, at worker start, on a public <code>BroadcastChannel</code>. The page
+accepts only the first announcement after it (re)starts the host. Extension code loads later, so it can't know the
+private name, forge requests on it or read answers.</li>
+<li>Every extension whose code is on the call stack (VS Code marks extension code with <code>extension-file://&lt;id&gt;/</code>) must be
+allowed. A call with no extension code on the stack, such as <code>Promise.resolve(url).then(fetch)</code> with nothing
+awaiting it, is refused.</li>
+<li>The first request of an extension without internet shows the card <strong>&quot;Allow internet for X?&quot;</strong>, naming the site.
+<strong>Allow internet</strong> saves the grant in the Rust core (<code>installed.json</code>, <code>network: true</code>); <strong>Not now</strong> refuses until
+the IDE restarts. The Extensions view shows &quot;internet allowed&quot; or &quot;no internet&quot;, with <strong>Allow internet</strong> and
+<strong>Stop internet</strong> buttons. A new or reinstalled copy starts without internet.</li>
+<li>The core (<code>core/src/ext_net.rs</code>) checks and makes each request:</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who</td>
+<td>an enabled web extension whose saved entry says internet allowed; otherwise nothing is made</td>
+</tr>
+<tr>
+<td>URL</td>
+<td><code>https://</code> only, at most 4 KiB, no user info, no IPv6 literals; not <code>localhost</code>, <code>.local</code>, <code>.internal</code>, <code>.lan</code>, <code>.home.arpa</code>, bare names, private or special IPv4, or numeric IPv4 tricks; names that resolve to a private address are refused at connect time</td>
+</tr>
+<tr>
+<td>Method</td>
+<td>GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS</td>
+</tr>
+<tr>
+<td>Headers</td>
+<td>at most 64, names are HTTP tokens, values at most 8 KiB with no CR, LF or NUL; <code>Cookie</code>, <code>Host</code>, <code>Proxy-*</code>, <code>Sec-*</code> and hop-by-hop headers are dropped; no cookie jar</td>
+</tr>
+<tr>
+<td>Redirects</td>
+<td>followed by the core, at most 3, each one checked again; <code>http://</code> and <code>//host</code> redirects refused</td>
+</tr>
+<tr>
+<td>Sizes and time</td>
+<td>request body 4 MiB, answer 16 MiB, 30 s, at most 8 requests at once</td>
+</tr>
+<tr>
+<td>Answer</td>
+<td>status, headers without <code>Set-Cookie</code>, final URL, body</td>
+</tr>
+<tr>
+<td>Log</td>
+<td><code>extension network request id &lt;id&gt; host &lt;host&gt;</code>: never the path or query</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-how-it-is-secure">3. How it is secure</h2>
+<p>Threat model (STRIDE): the registry, the CDN and every extension author are untrusted. A hostile or compromised
+extension could try to run code, escape its folder on disk (zip slip), exhaust memory or disk (zip bomb), or carry
+markup into the page. A network attacker could swap the download.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Control</th>
+<th>Standard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Swapped or corrupted download</td>
+<td>SHA-256 must equal the value Open VSX publishes, <strong>and</strong> the Ed25519 signature in the <code>.sigzip</code> must verify with the public key Open VSX publishes for that version; unsigned extensions are refused</td>
+<td>NIST SI-7, SSDF PS.2, CWE-494</td>
+</tr>
+<tr>
+<td>Wrong package under a trusted name</td>
+<td><code>publisher</code> and <code>name</code> in the manifest must equal what was asked for</td>
+<td>CWE-345</td>
+</tr>
+<tr>
+<td>Node code from an extension runs</td>
+<td>Node-only extensions (<code>main</code>, no <code>browser</code>) can be installed, and are listed as Node extensions. Nothing of them runs in the page. Their code runs only in the local Node host, which starts when the person trusts the folder and presses Start; that code then has the person's own rights (see <a href="node-extensions-design.html">node-extensions-design.md</a>)</td>
+<td>CWE-94, NIST CM-7</td>
+</tr>
+<tr>
+<td>A web extension reaches the network or the computer (I6b)</td>
+<td>Its code runs only in a Web Worker in a sandboxed iframe; the policies of the app CSP and the iframe's own CSP both apply, so <code>connect-src</code> is only <code>'self' data:</code>: https (also by XMLHttpRequest), <code>ipc:</code> and <code>http://ipc.localhost</code> are blocked; a worker has no DOM and no Tauri bridge. The UI test proves each from inside a running extension</td>
+<td>NIST SC-7, AC-4, CWE-918</td>
+</tr>
+<tr>
+<td>Internet without the person's say</td>
+<td>Only <code>fetch</code> to https is carried, through the page and the core, and only for extensions the person allowed (asked once, shown and revocable in Extensions); calls with no extension code on the stack refused</td>
+<td>NIST AC-3, CWE-862</td>
+</tr>
+<tr>
+<td>An allowed extension reaches the local network, the gateway, TandemForge or cloud metadata</td>
+<td>The core accepts public https hosts only and checks the resolved address at connect time; redirects checked again</td>
+<td>CWE-918, CWE-601</td>
+</tr>
+<tr>
+<td>Header injection, cookies</td>
+<td>Header allow-list, CR/LF refused, <code>Cookie</code>/<code>Host</code>/proxy headers dropped, no cookie jar, <code>Set-Cookie</code> never returned</td>
+<td>CWE-113, CWE-565</td>
+</tr>
+<tr>
+<td>Forged requests on the channel</td>
+<td>Private channel name announced once before extension code exists; later announcements ignored (UI test forges one)</td>
+<td>CWE-345</td>
+</tr>
+<tr>
+<td>Secrets in logs</td>
+<td>Only the extension id and host are logged</td>
+<td>CWE-532</td>
+</tr>
+<tr>
+<td>A web extension opens a link to leak data</td>
+<td><code>vscode.env.openExternal</code> is refused and no window opens (UI test)</td>
+<td>CWE-201</td>
+</tr>
+<tr>
+<td>Eval in the IDE page</td>
+<td><code>'unsafe-eval'</code> is in the header CSP only for the iframe's sake; the page's own meta CSP (built from the same string without it) takes it away again. The UI test checks a string timer does not run in the page</td>
+<td>CWE-95, ASVS V14.4</td>
+</tr>
+<tr>
+<td>Unstable proposed APIs</td>
+<td>Web extensions with <code>enabledApiProposals</code> are refused at install</td>
+<td>CWE-693</td>
+</tr>
+<tr>
+<td>A removed extension keeps running</td>
+<td>Turning off or removing restarts the worker host without it (UI test)</td>
+<td>NIST CM-7</td>
+</tr>
+<tr>
+<td>Zip slip, links</td>
+<td>Only <code>extension/</code> entries; every path part allow-listed (no <code>..</code>, absolute or drive paths, backslashes, control characters); links never created; writes through a cap-std handle</td>
+<td>CWE-22, CWE-59</td>
+</tr>
+<tr>
+<td>Zip bomb, huge answers</td>
+<td>At most 10,000 files, 50 MiB each, 300 MiB total, counted on bytes actually read; caps on metadata 1 MiB, <code>.vsix</code> 50 MiB, signature 1 MiB, key 4 KiB</td>
+<td>CWE-409, CWE-400</td>
+</tr>
+<tr>
+<td>SSRF, open redirect</td>
+<td>https only, Mozilla roots, no proxy from the environment, public addresses only; at most one redirect, only to <code>open-vsx.org</code> or <code>openvsx.eclipsecontent.org</code>; no user info or port in the host</td>
+<td>CWE-918, CWE-601</td>
+</tr>
+<tr>
+<td>Markup from the registry</td>
+<td>Names and descriptions are rendered by React as text (UI test injects an <code>&lt;img onerror&gt;</code>)</td>
+<td>CWE-79, ASVS V5.3</td>
+</tr>
+<tr>
+<td>Reading other files</td>
+<td><code>ext_file</code> serves only enabled extensions and only paths inside their folder</td>
+<td>CWE-22, deny by default</td>
+</tr>
+<tr>
+<td>Installs without consent</td>
+<td>Only the Install button calls <code>ext_install</code>; one install at a time</td>
+<td>NIST AC-3, CWE-400</td>
+</tr>
+<tr>
+<td>Error details leak</td>
+<td>Fixed messages per error kind</td>
+<td>CWE-209</td>
+</tr>
+<tr>
+<td>Audit</td>
+<td><code>extension install_started / installed / refused &lt;kind&gt; / enabled / disabled / removed</code>, fixed words and the allow-listed id only</td>
+<td>NIST AU-2, AU-3, CWE-117</td>
+</tr>
+</tbody>
+</table></div>
+<p>Content-Security-Policy changes (<a href="../configuration/tauri-conf.html">configuration/tauri-conf.md</a>):
+<code>'wasm-unsafe-eval'</code> in <code>script-src</code> (WebAssembly compilation for the TextMate regex engine, not JavaScript <code>eval</code>);
+<code>'self' data: blob:</code> in <code>connect-src</code> and <code>blob:</code> in <code>img-src</code>/<code>font-src</code> (files made inside the page). No remote host
+was added: the page still cannot reach the network.</p>
+<p>I6b changes: <code>'unsafe-eval'</code> and the hash of the iframe's one inline script (<code>'sha256-2EBQn…'</code>, monaco-vscode-api
+39.0.5) in <code>script-src</code>, <code>frame-src 'self'</code>, and <code>frame-ancestors 'self'</code> (was <code>'none'</code>) so the app can frame its
+own iframe page; other sites still can't frame the app. The IDE page gets a stricter <code>&lt;meta&gt;</code> CSP without
+<code>'unsafe-eval'</code> (<code>vite.config.ts</code>, build only). A browser applies every policy a document has, so eval is possible
+only in the extension host iframe and its worker, whose own CSP has no <code>ipc:</code> and whose intersection with the app CSP
+has no remote host.</p>
+<p>Licences: <code>@codingame/monaco-vscode-api</code> depends on <code>jschardet</code> (LGPL-2.1+), which VS Code uses to guess file
+encodings. The IDE never opens files through VS Code's file service, so an npm override replaces it with a stand-in
+(<a href="../files/jschardet-stub.html">files/jschardet-stub.md</a>); every shipped package stays on the licence allow-list.</p>
+<h2 id="4-how-to-use-it">4. How to use it</h2>
+<ol>
+<li>Click the <strong>Extensions</strong> icon (blocks) in the activity bar.</li>
+<li>Type a search, for example <code>dracula</code>, and press Enter.</li>
+<li>Click <strong>Install</strong> on a result. The IDE downloads it, checks the hash and signature, and lists it under
+<strong>Installed</strong> (a badge marks a verified publisher).</li>
+<li>Pick the theme under <strong>Colour theme</strong>. The choice is remembered.</li>
+<li>Use <strong>On</strong> to turn an extension off without removing it, or the bin icon to remove it.</li>
+</ol>
+<p>A web extension is listed with &quot;web extension (runs in the editor sandbox, no network)&quot; and starts when the editor
+needs it (its activation events, for example opening a file of its language).</p>
+<p>An extension with Node code (a <code>main</code> entry) is listed as a Node extension. It runs only in the local Node extension
+host, in a folder you trusted (Extensions view &gt; <strong>Node extensions</strong>, see
+<a href="node-extensions-design.html">node-extensions-design.md</a>).</p>
+<h2 id="5-dependencies">5. Dependencies</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Version</th>
+<th>Purpose</th>
+<th>CVE check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@codingame/monaco-vscode-api</code> and its <code>-editor-api</code>, extensions, textmate, theme, languages and configuration service overrides</td>
+<td>39.0.5 (exact)</td>
+<td>VS Code's editor services for the web</td>
+<td><code>npm audit</code> via <code>scripts/npm_audit_gate.py app</code>, 2026-11-21: passed</td>
+</tr>
+<tr>
+<td><code>@codingame/monaco-vscode-*-default-extension</code> (theme-defaults and 19 languages)</td>
+<td>39.0.5 (exact)</td>
+<td>Built-in themes and grammars</td>
+<td>same</td>
+</tr>
+<tr>
+<td><code>dompurify</code> (override)</td>
+<td>3.5.1</td>
+<td>Used by the editor services' markdown rendering; replaces the old patched copy (3.4.18 until 2026-12-05, GHSA-hrxw-jjj6-2g2j)</td>
+<td>npm audit 2026-12-05: clean</td>
+</tr>
+<tr>
+<td><code>zip</code></td>
+<td>9.8.1, only <code>deflate-flate2</code></td>
+<td>Reads <code>.vsix</code> archives</td>
+<td><code>cargo audit</code> 2026-11-21: no advisories (2026-11-21_173522Z_security-scan_848b60e)</td>
+</tr>
+<tr>
+<td><code>flate2</code></td>
+<td>1.1.11, <code>rust_backend</code></td>
+<td>Pure-Rust deflate for <code>zip</code></td>
+<td>same scan: no advisories</td>
+</tr>
+<tr>
+<td><code>ureq</code>, <code>sha2</code>, <code>ed25519-dalek</code>, <code>base64</code>, <code>cap-std</code></td>
+<td>unchanged</td>
+<td>Already used by the core</td>
+<td>unchanged</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6-limitations-and-known-risks">6. Limitations and known risks</h2>
+<ul>
+<li><strong>Languages:</strong> a file type that only an extension knows gets its language and colours as soon as the extension is on, also in
+open tabs. For file types the IDE knows, the built-in language stays.</li>
+<li><strong>Snippets and icon themes do nothing:</strong> the editor services for them are not part of the IDE.</li>
+<li>Node extensions (most language servers, linters, Git tools) run only while the Node extension host runs for a
+trusted folder; they have your own rights there.</li>
+<li>A web extension sees and can change the text of files open in the editor, as any editor extension does (that is
+how formatters work). It has no network to send them anywhere, but a hostile one could change an open file's
+text; the person still saves and reviews changes. Only install extensions you trust.</li>
+<li>A web extension can fetch the IDE's own bundled files (<code>'self'</code>); they are public and read-only.</li>
+<li><strong>Extensions share one sandbox.</strong> The per-extension grant shows who goes online and stops well-meaning extensions
+from reaching out unasked, but it is not a wall between extensions: a hostile extension installed next to one you
+allowed could borrow its access (for example by having it make the call, or by forging stack traces through
+<code>Error.prepareStackTrace</code>, which VS Code lets extensions set). While any extension has internet, install only
+extensions you trust. An allowed extension can send what it sees in the editor to the sites it reaches.</li>
+<li>Only <code>fetch</code> is carried. <code>XMLHttpRequest</code>, <code>WebSocket</code> and <code>EventSource</code> stay blocked by the CSP, so extensions that
+use them fail their requests.</li>
+<li>The iframe hash pins monaco-vscode-api 39.0.5: an upgrade that changes the iframe page needs the new hash (the UI
+smoke test fails with a CSP report if it is missing).</li>
+<li>Checked in headless Chromium with the shipped CSP. Still to check on the PC: WebView2 (Windows) and WebKitGTK
+in the real desktop app, with a live install of a web extension from open-vsx.org.</li>
+<li>Open VSX is trusted to publish the right hash and key. A compromise of open-vsx.org itself would pass the check;
+the verified-publisher badge and the person's choice are the remaining controls.</li>
+<li>Extensions are not updated automatically; installing again replaces the old copy.</li>
+<li>Product icon themes and localisation packs are accepted by the core but not tested in this phase.</li>
+</ul>
+<h2 id="7-troubleshooting">7. Troubleshooting</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;Open VSX could not be reached or refused the request&quot;</td>
+<td>No internet, a firewall, or a proxy (the IDE does not use system proxies)</td>
+<td>Check the connection; proxies are not supported yet</td>
+</tr>
+<tr>
+<td>&quot;the extension has no valid Open VSX signature; nothing was installed&quot;</td>
+<td>Unsigned extension, or a changed file</td>
+<td>Choose another extension; report it to Open VSX if it should be signed</td>
+</tr>
+<tr>
+<td>A Node extension does nothing</td>
+<td>The Node extension host is not running for this folder</td>
+<td>Extensions &gt; <strong>Node extensions</strong>: trust the folder, then start</td>
+</tr>
+<tr>
+<td>The Node extensions panel says they can't run with this version of the IDE</td>
+<td>The available Node extension host is built from another VS Code version than the editor; a mismatched pair would connect but never start an extension</td>
+<td>Nothing to do on your side; web extensions still work. See <a href="node-extensions-design.html">node-extensions-design.md</a> section 7</td>
+</tr>
+<tr>
+<td>&quot;this extension uses proposed VS Code APIs, which the IDE does not offer; nothing was installed&quot;</td>
+<td><code>enabledApiProposals</code> in its manifest</td>
+<td>Choose another extension</td>
+</tr>
+<tr>
+<td>A web extension does nothing</td>
+<td>It needs a Node API, its activation event has not happened, or it uses <code>XMLHttpRequest</code>/<code>WebSocket</code></td>
+<td>Open a file of its language; allow internet if it asks; Node extensions need the Node extension host</td>
+</tr>
+<tr>
+<td>&quot;internet is not allowed for this extension&quot;</td>
+<td>You chose Not now, or stopped its internet</td>
+<td>Extensions &gt; the extension &gt; <strong>Allow internet</strong></td>
+</tr>
+<tr>
+<td>&quot;extensions may reach public https sites only&quot;</td>
+<td>It tried http, a local address or a private network</td>
+<td>Nothing to fix: those stay closed</td>
+</tr>
+<tr>
+<td>&quot;network requests must come from an extension&quot;</td>
+<td>The call had no extension code on the stack</td>
+<td>Report it to the extension's author</td>
+</tr>
+<tr>
+<td>&quot;another extension is being installed; wait for it to finish&quot;</td>
+<td>One install at a time</td>
+<td>Wait for the first one</td>
+</tr>
+<tr>
+<td>Theme does not change</td>
+<td>The extension was turned off</td>
+<td>Turn it on again</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-test-evidence">8. Test evidence</h2>
+<ul>
+<li>Core unit tests with 9 new extension tests: <a href="#">2026-11-21_173347Z_core_848b60e</a>.</li>
+<li>Real install path on Open VSX files cached with curl (Dracula 2.25.1 installed with a verified signature;
+material-icon-theme and redhat.vscode-yaml refused as Node extensions): <a href="#">2026-11-21_173357Z_ovsx-cached_848b60e</a>.</li>
+<li>UI smoke test, 87 of 87 (search results as text, refused code extension, install, theme switch, removing the theme
+in use): <a href="#">2026-11-21_173412Z_ui_848b60e</a>.</li>
+<li>Static checks and scans: <a href="#">2026-11-21_173522Z_security-scan_848b60e</a>.</li>
+<li>Not yet run: a live install from open-vsx.org on the PC (the cloud container reaches the internet only through a
+proxy, which the IDE's client deliberately does not use).</li>
+<li>Phase I6b: core unit tests 83 passed <a href="#">2026-11-21_215005Z_core_fd65ba7</a>; UI smoke test 98 of 98 with the web
+extension checks (runs in the worker, hover shows; https, <code>ipc:</code>, Tauri bridge, DOM and links blocked; page
+can't eval; removal stops its code) <a href="#">2026-11-21_215016Z_ui_fd65ba7</a>; app unit tests
+<a href="#">2026-11-21_215028Z_app-unit_fd65ba7</a>; static checks and scans <a href="#">2026-11-21_215028Z_security-scan_fd65ba7</a>.</li>
+<li>Internet for web extensions: core unit tests 87 passed, with 4 new request-check tests
+<a href="#">2026-11-21_231802Z_core_caf40d4</a>; UI smoke test 105 of 105 (consent card names the site, nothing made before
+the answer, Not now, Allow and Stop internet, request carried with its headers, no-extension-frame call refused,
+forged channel ignored) <a href="#">2026-11-21_231813Z_ui_caf40d4</a>; app unit tests
+<a href="#">2026-11-21_231829Z_app-unit_caf40d4</a>; static checks <a href="#">2026-11-21_231829Z_security-scan_caf40d4</a>.</li>
+</ul>
+<h2 id="browse-suggestions-and-install-from-file-hx-7-hx-8-2026-12-08">Browse, suggestions and install from file (HX-7, HX-8; 2026-12-08)</h2>
+<p>Part of the hybrid IDE + ADE plan (<a href="../roadmap/hybrid-ide-ade-plan.html">roadmap/HYBRID-IDE-ADE-PLAN.md</a>).</p>
+<ul>
+<li><strong>Browse (HX-7):</strong> the Extensions view has a <strong>Category</strong> filter (Open VSX's categories, allow-listed in
+<code>core/src/ext_detail.rs</code> <code>CATEGORIES</code>), a <strong>Sort</strong> (relevance, most downloads, rating, newest) and <strong>More results</strong>
+(pages of 20, up to offset 10,000). A category alone is enough to browse. Command <code>ext_browse(query, category, sort, offset)</code>; the core builds the URL from allow-listed parts only (CWE-74), and still contacts only open-vsx.org.</li>
+<li><strong>Suggestions (HX-7):</strong> &quot;For this folder&quot; chips come from the file types in the folder's root and first-level folders
+(<code>ext_recommend</code>, names only, nothing sent). Clicking one searches Open VSX.</li>
+<li><strong>Details (HX-6):</strong> the (i) button shows licence, publisher, verified flag, rating, categories, VS Code range,
+dependencies, pack members and links as text (<a href="ade-board.html">ade-board.md</a>).</li>
+<li><strong>Install from file (HX-8):</strong> <strong>Install from .vsix file…</strong> opens the OS file dialog (the path never comes from the
+webview). The file (≤ 50 MiB, regular file) goes through the same archive, manifest, proposed-API and unpack checks
+as a registry install, but there is <strong>no Open VSX hash or signature</strong> to check, so the entry is marked
+<code>local: true</code> and shown as &quot;from file, not verified&quot;. An extension that runs code (web or Node) installs only when
+the person ticks <strong>I trust this file to run code</strong>; the tick resets after each install.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Threat</th>
+<th>Control</th>
+<th>Standard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tampered or malicious local file</td>
+<td>no code without a second explicit confirmation; same zip-slip and manifest checks; marked unverified</td>
+<td>CWE-494, NIST CM-11, SI-7</td>
+</tr>
+<tr>
+<td>Query-string injection via category or sort</td>
+<td>closed lists; text is percent-encoded</td>
+<td>CWE-74, CWE-20</td>
+</tr>
+<tr>
+<td>Folder contents leaking to the registry</td>
+<td>suggestions use file-type names only, offline</td>
+<td>NIST AC-4</td>
+</tr>
+</tbody>
+</table></div>
+<p>Marketplace note: the IDE never contacts the Visual Studio Marketplace (its terms limit use to Microsoft products);
+a <code>.vsix</code> downloaded elsewhere by the person is their choice and is labelled unverified.</p>
+
+</article>
+<p class="page-source">This is the document <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/docs/features/extensions.md"><code>docs/features/extensions.md</code></a> of the repository.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../../reference/features/extension-lockfile.html"><span>Previous</span>Reproducible Extension Lockfiles</a><a class="pager-next" href="../../reference/features/gateways-and-chat.html"><span>Next</span>Gateways and chat (phase I2a)</a></nav>
+</main>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#1-overview">1. Overview</a></li><li class="toc-l2"><a href="#2-how-it-works">2. How it works</a></li><li class="toc-l3"><a href="#web-extensions-i6b">Web extensions (I6b)</a></li><li class="toc-l3"><a href="#internet-for-web-extensions">Internet for web extensions</a></li><li class="toc-l2"><a href="#3-how-it-is-secure">3. How it is secure</a></li><li class="toc-l2"><a href="#4-how-to-use-it">4. How to use it</a></li><li class="toc-l2"><a href="#5-dependencies">5. Dependencies</a></li><li class="toc-l2"><a href="#6-limitations-and-known-risks">6. Limitations and known risks</a></li><li class="toc-l2"><a href="#7-troubleshooting">7. Troubleshooting</a></li><li class="toc-l2"><a href="#8-test-evidence">8. Test evidence</a></li><li class="toc-l2"><a href="#browse-suggestions-and-install-from-file-hx-7-hx-8-2026-12-08">Browse, suggestions and install from file (HX-7, HX-8; 2026-12-08)</a></li></ul></nav>
+</div>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
+      <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+    <div class="foot-col"><p class="foot-h">Learn</p><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a></div>
+    <div class="foot-col"><p class="foot-h">Project</p><a href="../../reference/index.html">Repository documents</a><a href="../../reference/changelog.html">Changelog</a><a href="../../reference/security-log.html">Security log</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
+    <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
+  </div>
+</footer>
+<dialog class="search-dialog" id="search-dialog" aria-label="Search">
+  <form method="dialog" class="search-form"><input type="search" id="search-input" placeholder="Search guides, features, commands…" autocomplete="off" spellcheck="false" aria-label="Search text"><button class="btn btn-small" type="submit">Close</button></form>
+  <div class="search-results" id="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-hint">Type at least two letters. Enter opens the first result. The search runs in your browser on an index of this site.</p>
+</dialog>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

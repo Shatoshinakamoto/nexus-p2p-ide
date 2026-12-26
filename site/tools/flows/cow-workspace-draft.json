@@ -1,0 +1,44 @@
+{
+  "id": "cow-workspace-draft",
+  "order": 32,
+  "title": "Edits to many files wait in one draft",
+  "summary": "When the assistant changes several files, the core keeps a draft copy of each one in memory. Your files stay as they are until you accept them. You accept file by file, not all at once.",
+  "cat": "editor",
+  "status": "on",
+  "statusNote": "Works when Tools is on in Agent chat, which is the default once a folder is open. Applying all files of a draft in one step is not built.",
+  "zones": ["Your files, only read", "Draft in memory", "Your disk, file by file"],
+  "stages": [
+    {
+      "node": "First edit",
+      "title": "The first edit copies the file",
+      "body": "When the assistant first changes a file, the core reads it and keeps two texts in memory: the one from disk and the proposed one. The file itself is not changed. A proposed file can be 5 MiB at most, and a draft can hold 50 files.",
+      "kind": "store",
+      "path": "core/src/agent.rs",
+      "symbols": ["propose", "before", "after", "MAX_PROPOSED_BYTES"]
+    },
+    {
+      "node": "Next edits",
+      "title": "Later edits build on the draft",
+      "body": "If the assistant reads or edits the same file again, it gets the draft text, so several edits add up. Search, folder lists and test runs do not see the draft. They use the files on disk. Text you typed in the editor but did not save is not seen either.",
+      "kind": "check",
+      "path": "core/src/agent.rs",
+      "symbols": ["current_text", "run_tool"]
+    },
+    {
+      "node": "One folder only",
+      "title": "The draft belongs to the open folder",
+      "body": "Opening another folder empties the draft. If you switch folders while the assistant is still answering, its new proposals are dropped, so they cannot end up in the wrong folder. The draft is never saved to disk, so closing the app loses it.",
+      "kind": "check",
+      "path": "core/src/agent_turn.rs",
+      "symbols": ["switch_folder", "return_pending"]
+    },
+    {
+      "node": "Accept a file",
+      "title": "Each file is written on its own",
+      "body": "Accept writes one file and takes it out of the draft. Before that, the core checks that the file on disk is still the one the draft started from. Files are not tied together: if you accept some and reject others, a change that needs all of them is only half done.",
+      "kind": "store",
+      "path": "core/src/agent.rs",
+      "symbols": ["accept", "write_text", "reject"]
+    }
+  ]
+}

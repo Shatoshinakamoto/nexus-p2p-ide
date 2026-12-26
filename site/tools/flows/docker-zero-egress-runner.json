@@ -1,0 +1,44 @@
+{
+  "id": "docker-zero-egress-runner",
+  "order": 16,
+  "title": "Test runs in a Docker or Podman container without network",
+  "summary": "Tests and commands can run in a container on your own computer. A container is a closed-off space for a program. This one gets a copy of your folder and no network. On Linux it still shares the kernel, the core of the system, with your other programs, so a flaw there is not covered.",
+  "cat": "sandbox",
+  "status": "opt-in",
+  "statusNote": "Choose \"Local container, Docker or Podman\" in Run and test. Podman or Docker must be installed and running, else the choice is greyed out. If both are there, the app uses Podman.",
+  "zones": ["App window", "Rust core and container", "Rust core, then the app"],
+  "stages": [
+    {
+      "node": "Get image",
+      "title": "You choose the container and get an image",
+      "body": "An image is the set of files a container starts from. If the one you need is not on this computer, the run button stays off. Press Get image to download it, or to build the one for Rust. A run itself never downloads an image.",
+      "kind": "input",
+      "path": "app/src/components/RunView.tsx",
+      "symbols": ["getImage", "containerPrepare", "imageFor"]
+    },
+    {
+      "node": "Image list",
+      "title": "Only four images can be used",
+      "body": "The list has Red Hat images for Python, Node.js and Go, and one for Rust. The first three are named by digest, a code made from their content, so a changed image does not match. The Rust image is built on your computer from a fixed base, but its added packages are not fixed one by one.",
+      "kind": "refuse",
+      "path": "core/src/container.rs",
+      "symbols": ["IMAGES", "image_for", "prepare"]
+    },
+    {
+      "node": "Closed container",
+      "title": "The container starts with little access",
+      "body": "The core copies the folder and leaves out files that often hold secrets, such as .env and key files. The container can write to that copy, a build cache and a small temporary folder. It has no network, no special system rights, and limits of 1024 processes and 8 GiB of memory.",
+      "kind": "run",
+      "path": "core/src/container.rs",
+      "symbols": ["snapshot", "run_args", "user_flags"]
+    },
+    {
+      "node": "Result",
+      "title": "You get the result, the copy is deleted",
+      "body": "At the time limit the core stops the container itself. The limit is 120 seconds unless you change it, and 300 at most. You see the exit code, the output and, if they were found, the test counts. The copy is deleted, so file changes made by the run are lost. The build cache stays for the next run.",
+      "kind": "show",
+      "path": "core/src/container.rs",
+      "symbols": ["run_rail", "JobDir", "RunResult"]
+    }
+  ]
+}

@@ -316,3 +316,28 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_115010Z_site_74ec0ce,2026-12-22T11:50:10Z,site,74ec0ce,PR-50,cloud container,pass,,,,Site checks after merging main into the site branch
 2026-12-22_115740Z_docs_c926435,2026-12-22T11:57:40Z,docs,c926435,,cloud container,pass,3,0,0,Docs checks after adding the FocusQueue and Kairos-IDE concepts plan (FQK)
 2026-12-22_120510Z_docs_d6e022a,2026-12-22T12:05:10Z,docs,d6e022a,,cloud container,pass,4,0,0,Docs checks after merging main into the FocusQueue and Kairos-IDE plan branch (FQK)
+2026-12-22_120925Z_site_9a20216,2026-12-22T12:09:25Z,site,9a20216,claude/project-thread-y2fgpw,cloud container,pass,8,0,0,site-live workflow script tests and site checks
+2026-12-22_121201Z_tools-mender_3f9d90a,2026-12-22T12:12:01Z,tools-mender,3f9d90a,,cloud container,pass,30,0,0,"Conflict mender fix: an old entry that only gained a blank line is edited, not removed (28 tests, marker check, replay o"
+2026-12-22_130554Z_site_79ee0b3,2026-12-22T13:05:54Z,site,79ee0b3,claude/project-thread-s298rl,cloud container,pass,4,0,0,Site and docs checks after the FocusQueue credits row fix and the FQK plan refresh
+2026-12-22_133044Z_ide-app_8f42aef,2026-12-22T13:30:44Z,ide-app,8f42aef,,cloud container,pass,23,0,0,"Third PC pass fixes: window scrolling, dark scroll bars, unsent text and forks, repo_memory test"
+2026-12-22_133045Z_site_92d0f97,2026-12-22T13:30:45Z,site,92d0f97,claude/project-thread-y2fgpw,cloud container,pass,21,0,0,Visuals page rules: flow files checked against the code (13 tests) plus site checks
+2026-12-22_140359Z_docs_785480e,2026-12-22T14:03:59Z,docs,785480e,,cloud container,pass,4,0,0,Docs checks after the FocusQueue row correction and the licence decision (FQK)
+2026-12-22_141051Z_site_362212e,2026-12-22T14:10:51Z,site,362212e,claude/project-thread-y2fgpw,cloud container,pass,36,0,0,"Site: roadmap page from the plan files, goal totals removed, private name rule (36 tests) plus site checks"
+2026-12-22_145626Z_site_bc397e9,2026-12-22T14:56:26Z,site,bc397e9,,cloud container,pass,36,0,0,"Documentation site: every visual checked against the code, strict mode"
+2026-12-22_145735Z_docs_1df044c,2026-12-22T14:57:35Z,docs,1df044c,,cloud container,pass,4,0,0,Docs checks after refreshing the FocusQueue and Kairos-IDE plan (FQK-43)
+2026-12-22_145828Z_site_17f6b35,2026-12-22T14:58:28Z,site,17f6b35,,cloud container,pass,36,0,0,Documentation site: checks after rewording nine visuals
+2026-12-22_174035Z_docs-shots_562eb95,2026-12-22T17:40:35Z,docs-shots,562eb95,,cloud container,pass,10,0,0,IDE documentation screenshots (10) from the built webview with the ui-smoke fake bridge
+2026-12-22_175141Z_site_1ba38af,2026-12-22T17:51:41Z,site,1ba38af,,cloud container,pass,48,0,0,"Documentation site: page, link, flow and diagram checks after the guides were rewritten"
+2026-12-22_181426Z_core_f0afe60,2026-12-22T18:14:26Z,core,f0afe60,,cloud container,pass,595,0,7,"IDE core: format, lint, all tests with minimum benchmark scores (NBS-51)"
+2026-12-22_181427Z_shell_f0afe60,2026-12-22T18:14:27Z,shell,f0afe60,,cloud container,pass,,,,IDE shell: format and lint with the nine bench commands (NBS-51)
+2026-12-22_181445Z_ui_f0afe60,2026-12-22T18:14:45Z,ui,f0afe60,,cloud container,pass,320,0,0,"IDE window: unit tests, build, window checks, pictures (NBS-51)"
+2026-12-22_181446Z_core_f0afe60,2026-12-22T18:14:46Z,core,f0afe60,,cloud container,pass,6,0,0,"Minimum scores behind two real gateways, a real node and a real model (NBS-51)"
+2026-12-22_181447Z_core_f0afe60,2026-12-22T18:14:47Z,core,f0afe60,,cloud container,pass,10,0,0,Do the tests notice a missing check of the minimum scores (NBS-51)?
+2026-12-22_181849Z_security-scan_f440241,2026-12-22T18:18:49Z,security-scan,f440241,,cloud container,pass,90,0,0,"Dependency audits, marker check, census and site checks for the benchmark score panel (NBS-51)"
+2026-12-22_184741Z_docs_12d9a4e,2026-12-22T18:47:41Z,docs,12d9a4e,,cloud container,fail,4,0,0,Docs checks after refreshing the FocusQueue and Kairos-IDE plan
+2026-12-22_184801Z_site_90ffe1b,2026-12-22T18:48:01Z,site,90ffe1b,,cloud container,pass,54,0,0,"Documentation site: every page opened in a real browser, page checks, site tools"
+2026-12-22_184813Z_docs_8990f23,2026-12-22T18:48:13Z,docs,8990f23,,cloud container,pass,,,,Site check repeated with the build packages installed (FocusQueue and Kairos-IDE plan refresh)
+2026-12-26_125045Z_ide-app_3291fb7,2026-12-26T12:50:45Z,ide-app,3291fb7,,cloud container,pass,31,0,0,IDE safety faults: full CI replay
+2026-12-26_125239Z_core_496a72b,2026-12-26T12:52:39Z,core,496a72b,,cloud container,pass,528,0,2,"Rust core library tests, for the guide pages on licences, the orchestrator and the parts that are not connected yet"
+2026-12-26_125240Z_site_496a72b,2026-12-26T12:52:40Z,site,496a72b,,cloud container,pass,56,0,0,"Documentation site: every page opened in a real browser, page checks, site tools"
+2026-12-26_132042Z_ide-app_644e31b,2026-12-26T13:20:42Z,ide-app,644e31b,,cloud container,pass,32,0,0,"Finished protections connected to the window, and smaller faults: core, shell and webview jobs"

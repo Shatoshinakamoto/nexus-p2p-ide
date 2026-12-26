@@ -319,7 +319,8 @@ fn accepting_a_change_claims_the_path_for_the_write() {
     e.turn(&c, &Mutex::new(None), &mut |_| true).unwrap().unwrap();
     e.other_takes("src/a.py"); // after the turn, before the person's review
     let locks = e.locks("ide-review:test");
-    let err = accept_change(&e.ws, &mut e.pending, "src/a.py", &locks, |_, _| {}).unwrap_err();
+    let err =
+        accept_change(&e.ws, &mut e.pending, "src/a.py", None, &mut Default::default(), &locks, |_, _| {}).unwrap_err();
     assert!(err.contains("agent:bob"), "{err}");
     assert_eq!(std::fs::read_to_string(e.dir.join("ws/src/a.py")).unwrap(), "one\n");
     assert_eq!(e.pending.files.len(), 1, "the change still waits for review");
@@ -327,10 +328,13 @@ fn accepting_a_change_claims_the_path_for_the_write() {
     let mut t = e.table();
     t.force_unlock(p2p_ide_core::agent_locks::Actor::Person, &["src/a.py"], 0).unwrap();
     save(&e.table, &t).unwrap();
-    accept_change(&e.ws, &mut e.pending, "src/a.py", &locks, |_, _| {}).unwrap();
+    accept_change(&e.ws, &mut e.pending, "src/a.py", None, &mut Default::default(), &locks, |_, _| {}).unwrap();
     assert_eq!(std::fs::read_to_string(e.dir.join("ws/src/a.py")).unwrap(), "two\n");
     assert!(e.table().leases.is_empty(), "the write's lock is released");
-    assert!(accept_change(&e.ws, &mut e.pending, "src/a.py", &locks, |_, _| {}).is_err(), "no longer pending");
+    assert!(
+        accept_change(&e.ws, &mut e.pending, "src/a.py", None, &mut Default::default(), &locks, |_, _| {}).is_err(),
+        "no longer pending"
+    );
 }
 
 #[test]
@@ -341,7 +345,7 @@ fn a_damaged_lock_table_does_not_stop_the_work() {
     let (c, _) = gateway(vec![edit(), text("done")]);
     e.turn(&c, &Mutex::new(None), &mut |_| true).unwrap().unwrap();
     let locks = e.locks("ide-review:test");
-    accept_change(&e.ws, &mut e.pending, "src/a.py", &locks, |_, _| {}).unwrap();
+    accept_change(&e.ws, &mut e.pending, "src/a.py", None, &mut Default::default(), &locks, |_, _| {}).unwrap();
     // Since the SHP-PC-2 fix a table that cannot be read is set aside, byte for byte, and a fresh one takes its
     // place, so nobody has to delete a file by hand. Nothing from the damaged file is used.
     let bad = e.table.with_extension("json.bad");

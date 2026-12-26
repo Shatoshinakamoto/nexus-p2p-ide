@@ -10,6 +10,7 @@
  * Phase A3: a gateway can instead be linked to a P2P-AI account (AccountsPanel.tsx): the card then shows the account
  * and the core asks the account service for a short token before each call. The link holds no secret.
  * I8a: "Routing" opens RoutingPanel.tsx, an optional engine policy / route per gateway (default: none sent).
+ * NBS-51: BenchScoresPanel.tsx sets benchmark files and minimum scores for the models of any gateway.
  */
 import { useEffect, useState } from "react";
 import { CheckCircle2, KeyRound, Lock, Plus, RefreshCw, ShieldAlert, Trash2, UserRound } from "lucide-react";
@@ -18,7 +19,9 @@ import {
   gatewaySetAccount, gatewaySetKey, gatewaysList, type AccountHome, type GatewayCheck, type GatewayList,
 } from "../ipc.ts";
 import { AccountsPanel } from "./AccountsPanel.tsx";
+import { BenchScoresPanel } from "./BenchScoresPanel.tsx";
 import { PublicGateways } from "./PublicGateways.tsx";
+import { RecordsPanel } from "./RecordsPanel.tsx";
 import { SettingsMove } from "./SettingsMove.tsx";
 import { NexusConnect } from "./NexusConnect.tsx";
 import { TandemForgeConnect } from "./TandemForgeConnect.tsx";
@@ -210,7 +213,9 @@ export function NetworkView({ onChanged, onNotice }: Props) {
       <AccountsPanel onChanged={setHomes} onNotice={onNotice} />
       <TandemForgeConnect onPaired={() => void refresh()} onNotice={onNotice} />
       <NexusConnect onConnected={() => void refresh()} onNotice={onNotice} />
+      <BenchScoresPanel active={list.active} onNotice={onNotice} />
       <SettingsMove onDone={() => void refresh()} onNotice={onNotice} />
+      <RecordsPanel onNotice={onNotice} />
       {adding ? (
         <form className="flex flex-col gap-2 rounded border border-ide-line p-2" onSubmit={(e) => { e.preventDefault(); void add(false); }}>
           <label className="text-xs text-ide-dim">Name<input aria-label="Gateway name" value={name} onChange={(e) => setName(e.target.value)} className={input} placeholder="My gateway" /></label>

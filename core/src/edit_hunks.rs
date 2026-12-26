@@ -294,6 +294,28 @@ impl SnapshotStore {
         s.prev_content.as_ref().map(|c| c.len()).unwrap_or(0) + s.rel.len()
     }
 
+    /// Forgets everything (another folder was opened).
+    pub fn clear(&mut self) {
+        self.entries.clear();
+        self.bytes = 0;
+    }
+
+    /// Forgets the newest snapshot, when it cannot be taken back (a created file, or a file edited since).
+    pub fn forget_last(&mut self) {
+        if let Some(s) = self.entries.pop_back() {
+            self.bytes = self.bytes.saturating_sub(Self::snap_bytes(&s));
+        }
+    }
+
+    /// The file whose accepted change [`SnapshotStore::undo_last`] would take back. Created files are skipped and
+    /// forgotten: taking them back would mean deleting a file, which the IDE leaves to the person.
+    pub fn next_rel(&mut self) -> Option<String> {
+        while self.entries.back().is_some_and(|s| s.prev_content.is_none()) {
+            self.forget_last();
+        }
+        self.entries.back().map(|s| s.rel.clone())
+    }
+
     fn record(&mut self, snap: AcceptSnapshot) {
         self.bytes += Self::snap_bytes(&snap);
         self.entries.push_back(snap);
@@ -372,7 +394,7 @@ pub fn accept_hunks(
 ) -> Result<String, WsError> {
     let hunks = compute_hunks(change.before, change.after);
     let merged = apply_selected(change.before, &hunks, accepted_ids);
-    let new_version = ws.write_text(change.rel, &merged, change.base_version)?;
+    let new_version = ws.guarded(crate::agent::denied).write_text(change.rel, &merged, change.base_version)?;
     store.record(AcceptSnapshot {
         rel: change.rel.to_string(),
         // Only snapshot a real prior content; a created file (base_version None) is not undoable here.
@@ -389,6 +411,25 @@ pub fn accept_hunks(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_created_file_does_not_block_taking_back_the_change_before_it() {
+        let snap = |rel: &str, prev: Option<&str>| AcceptSnapshot {
+            rel: rel.into(),
+            prev_content: prev.map(String::from),
+            prev_version: None,
+            new_version: "v".into(),
+            accepted_hunks: 1,
+            total_hunks: 1,
+            time_unix: 0,
+        };
+        let mut s = SnapshotStore::default();
+        s.record(snap("a.txt", Some("a")));
+        s.record(snap("new.txt", None));
+        assert_eq!(s.next_rel().as_deref(), Some("a.txt"));
+        s.forget_last();
+        assert_eq!((s.next_rel(), s.bytes), (None, 0));
+    }
 
     #[test]
     fn split_keep_is_lossless() {
