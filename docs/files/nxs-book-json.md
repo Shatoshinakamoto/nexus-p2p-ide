@@ -1,7 +1,7 @@
 # `nxs-book-v1`: a calculated sheet as JSON
 
 What the core gives to the window for one `.nxs` text (`sheet_book`). It is made by `core/nexus-sheet/src/inspect.rs`,
-the same code as `nexus-sheet print --json` in nexus-engine. It is never saved. Every text in it comes from the file:
+the same code as `nexus-sheet print --json` in nexus-engine. It is never saved. The window gets at most 50 `diagnostics`. Every text in it comes from the file:
 **show it as text, never as HTML** (CWE-79).
 
 | Key | Type | Meaning |

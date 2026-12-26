@@ -8,9 +8,9 @@
 //! without private names (CWE-22, CWE-200). Work runs off the UI thread. Dependencies: tauri, serde_json, p2p-ide-core.
 
 use crate::AppState;
-use p2p_ide_core::checkers::{self, Problem};
+use p2p_ide_core::checkers::{self, OnDisk, Problem};
 use p2p_ide_core::sheets::{self, Edit, Page};
-use p2p_ide_core::{agent::denied, store};
+use p2p_ide_core::store;
 use serde_json::Value;
 use std::collections::HashMap;
 use tauri::State;
@@ -66,25 +66,31 @@ pub async fn page_preview(
 /// What the checker of the file `rel` says about `text`; null when no checker covers it.
 #[tauri::command]
 pub async fn file_check(rel: String, text: String) -> Result<Option<Vec<Problem>>, String> {
+    // First the name: a large log or program file has no checker, so its size is not a problem.
+    if checkers::checker_for(&rel).is_none() {
+        return Ok(None);
+    }
     sized(&text)?;
     work(move || checkers::check_text(&rel, &text)).await
 }
 
-/// The problems of files as they are on disk, for the files of a board item. A file that can't be read is left out.
+/// The problems of files as they are on disk, for the files of a board item. Null when the file is gone; a file that
+/// can't be read or has no checker is left out.
 #[tauri::command]
 pub async fn files_check(
     state: State<'_, AppState>,
     rels: Vec<String>,
-) -> Result<HashMap<String, Vec<Problem>>, String> {
+) -> Result<HashMap<String, Option<Vec<Problem>>>, String> {
     if rels.len() > MAX_OPEN {
         return Err("too many files".into());
     }
     let ws = state.workspace.lock().map_err(|_| "internal error".to_string())?.clone().ok_or("open a folder first")?;
     work(move || {
         rels.into_iter()
-            .filter_map(|rel| {
-                let text = ws.guarded(denied).read_text(&rel).ok()?.text;
-                checkers::check_text(&rel, &text).map(|p| (rel, p))
+            .filter_map(|rel| match checkers::on_disk(&ws, &rel) {
+                OnDisk::Checked(p) => Some((rel, Some(p))),
+                OnDisk::Gone => Some((rel, None)),
+                OnDisk::Unknown => None,
             })
             .collect()
     })

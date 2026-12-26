@@ -12,6 +12,7 @@
 //! taken out of messages, which are shortened (CWE-117, CWE-150). NIST SI-10, SSDF PW.8.
 //! Dependencies: nexus-sheet (the engine's own reader, copied unchanged), serde_json.
 
+use crate::workspace::{Workspace, WsError};
 use serde::Serialize;
 
 /// Largest text that is checked.
@@ -95,6 +96,30 @@ pub fn check_text(rel: &str, text: &str) -> Option<Vec<Problem>> {
     let mut found = (c.run)(text.strip_prefix('\u{feff}').unwrap_or(text));
     found.truncate(MAX_PROBLEMS);
     Some(found)
+}
+
+/// What is known about a saved file of the open folder.
+#[derive(Debug, PartialEq)]
+pub enum OnDisk {
+    /// Its checker ran; an empty list means that the file is clean.
+    Checked(Vec<Problem>),
+    /// The file no longer exists.
+    Gone,
+    /// It is there, but can't be read, is no text, is private, or has no checker.
+    Unknown,
+}
+
+/// Reads `rel` from the open folder and checks it. The board card and the rule for "done" both ask here, so that they
+/// can't disagree.
+///
+/// Security: the confined read of the workspace with the deny list (CWE-22, CWE-59, CWE-200); the text on disk counts,
+/// not what a model says about it (NIST SA-11).
+pub fn on_disk(ws: &Workspace, rel: &str) -> OnDisk {
+    match ws.guarded(crate::agent::denied).read_text(rel) {
+        Ok(f) => check_text(rel, &f.text).map_or(OnDisk::Unknown, OnDisk::Checked),
+        Err(WsError::NotFound) => OnDisk::Gone,
+        Err(_) => OnDisk::Unknown,
+    }
 }
 
 /// The problems as text for a model or a log: `line:column: message` and the hint, at most `max` of them.

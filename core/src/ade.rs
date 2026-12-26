@@ -512,16 +512,14 @@ fn evidence(b: &Board, id: &str, clean: &dyn Fn(&str) -> bool) -> R<()> {
     Ok(())
 }
 
-/// Reads the linked files from the open folder: clean means that the saved file has no problem. A file that is gone has
-/// none; one that can't be read, or is no text, is not clean.
-///
-/// Security: the confined read of the workspace with the deny list (CWE-22, CWE-59); the text on disk counts, not what a
-/// model says about it (NIST SA-11).
+/// Whether a linked file lets its card close: the saved file has no problem, or it is gone, because then nothing is left
+/// to be wrong. One that can't be read, or is no text, does not ([`crate::checkers::on_disk`], NIST SA-11).
 pub fn clean_on_disk(ws: &crate::workspace::Workspace, rel: &str) -> bool {
-    use crate::workspace::WsError;
-    match ws.guarded(crate::agent::denied).read_text(rel) {
-        Ok(f) => crate::checkers::check_text(rel, &f.text).is_some_and(|p| p.is_empty()),
-        Err(e) => matches!(e, WsError::NotFound),
+    use crate::checkers::{on_disk, OnDisk};
+    match on_disk(ws, rel) {
+        OnDisk::Checked(p) => p.is_empty(),
+        OnDisk::Gone => true,
+        OnDisk::Unknown => false,
     }
 }
 
@@ -1460,6 +1458,10 @@ mod tests {
         // Not text is not clean; a file that is gone has no problems.
         std::fs::write(dir.join("r.nxs"), [0xff, 0xfe, 0]).unwrap();
         assert!(!clean("r.nxs") && clean("gone.nxs"));
+        // The card shows what the rule above goes by.
+        use crate::checkers::{on_disk, OnDisk};
+        assert_eq!((on_disk(&ws, "r.nxs"), on_disk(&ws, "gone.nxs")), (OnDisk::Unknown, OnDisk::Gone));
+        assert_eq!(on_disk(&ws, ".ssh/r.json"), OnDisk::Unknown, "a private name says nothing about the file");
         // With two items in focus the board can't know, so it links nothing.
         for t in ["a", "b"] {
             let x = add(&mut b, Actor::Person, "todo", t);

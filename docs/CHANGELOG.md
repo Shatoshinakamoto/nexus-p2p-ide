@@ -2,6 +2,21 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-26 - Sheets: corrections after a reading of the code
+
+### Fixed
+- **Preview:** a click on a problem opens the sheet the page reads. For a page in a subfolder, a file of the same name in the top
+  folder opened instead.
+- An open sheet gets at most 50 problem marks, as documented. Before, every bad row made one (CWE-400).
+- Files between 4 and 5 MiB without a checker, such as logs, no longer get the mark "not checked: that file is too large".
+- A board card says "deleted" about a linked file that is gone. It said "can't be read" in red, although the card could be done.
+  The card and the rule for done now ask the same function.
+- `scripts/sync_nexus_sheet.py` stops before the first write when the engine checkout lacks files of the copy. Removing them needs
+  `--remove` ([sync-nexus-sheet](commands/sync-nexus-sheet.md)).
+
+### Added
+- The [user guide](user-guide.md) names sheets, the grid, the preview, file checks and spec changes.
+
 ## 2026-12-26 - Sheets in the editor, file checkers, spec-change cards (OMS-I1 to I4)
 
 ### Added

@@ -768,7 +768,7 @@ exports.activate = async (ctx) => {
         case "sheet_edit": { const x = known(window.__sheets.steps, (e) => e.text === args.text && JSON.stringify(Object.entries(e.edit).sort()) === JSON.stringify(Object.entries(args.edit).sort())); if (x.error) throw x.error; return x.after; }
         case "page_preview": return known(window.__sheets.pages, (x) => x.text === args.text && x.sheet === args.open["runs.nxs"]).page;
         case "file_check": return problemsOf(args.rel, args.text);
-        case "files_check": return Object.fromEntries(args.rels.filter((r) => files.has(r)).map((r) => [r, problemsOf(r, files.get(r))]));
+        case "files_check": return Object.fromEntries(args.rels.map((r) => [r, files.has(r) ? problemsOf(r, files.get(r)) : null]));
         case "ade_get": return JSON.parse(JSON.stringify(ade));
         case "ade_check_run": { const c = ade.checks.find((x) => x.id === args.id); if (!c?.approved) throw "approve this check's command first"; c.last = "pass"; return { runner: args.runner, place: "this computer", summary: c.argv.join(" "), exit_code: 0, timed_out: false, duration_ms: 5, stdout: "", stderr: "", truncated: false, tests: null, error: "" }; }
         case "ade_export_develop": if (!/^pj_[0-9a-f]{16}$/.test(args.projectId)) throw "that value is not allowed"; return { schema: "develop-export/v1", items: ade.items.map((i) => ({ id: `it_${i.id}`, state: i.state === "focus" ? "now" : i.state })), checks: ade.checks.map((c) => ({ id: `ck_${c.id}`, approvedDigest: null })), notes: [] };
@@ -2650,6 +2650,13 @@ try {
   await cardOf("measure decode").getByRole("button", { name: "Done", exact: true }).click();
   await page.getByRole("region", { name: "Done", exact: true }).getByText("measure decode").waitFor();
   check("OMS-I3 with a clean file the card can be done", true);
+  await cardOf("send to gateway").getByRole("button", { name: "Link a file to send to gateway" }).click();
+  await page.getByLabel("File for send to gateway").fill("gone.nxs");
+  await page.getByRole("button", { name: "Link", exact: true }).click();
+  await cardOf("send to gateway").getByText("deleted, doesn't hold the card open").waitFor();
+  check("OMS-I3 a deleted file is named as deleted, not as unreadable", (await cardOf("send to gateway").getByText("can't be read").count()) === 0);
+  await cardOf("send to gateway").getByRole("button", { name: "Take gone.nxs off send to gateway" }).click();
+  await cardOf("send to gateway").getByText("gone.nxs").waitFor({ state: "detached" });
   await cardOf("send to gateway").getByRole("button", { name: "Link a file to send to gateway" }).click();
   await page.getByLabel("File for send to gateway").fill("runs.nxs");
   await page.getByRole("button", { name: "Link", exact: true }).click();

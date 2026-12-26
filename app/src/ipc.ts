@@ -865,7 +865,7 @@ export const pagePreview = (rel: string, text: string, open: Record<string, stri
 /** What the file's checker says; null when no checker covers it. */
 export const fileCheck = (rel: string, text: string) => call<FileProblem[] | null>("file_check", { rel, text });
 /** Problems of saved files, by path. */
-export const filesCheck = (rels: string[]) => call<Record<string, FileProblem[]>>("files_check", { rels });
+export const filesCheck = (rels: string[]) => call<Record<string, FileProblem[] | null>>("files_check", { rels });
 
 // ---- FQK-6/8/42: hand-off folders (src-tauri/src/exchange.rs, docs/features/project-handoff.md). All imported text is
 // untrusted: render it as text only (CWE-79). Only call these from the person's click.

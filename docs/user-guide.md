@@ -52,6 +52,14 @@ When no folder is open, the Explorer offers **Open folder**:
 
 ![Editing a file](images/editor.png)
 
+**Sheets and pages.** A `.nxs` file is a spreadsheet written as text. Its calculated values stand in grey behind the cells.
+Press **Grid** above the text to change cells in a table. A Markdown page can take numbers from a sheet: press **Preview** to
+see the finished page.
+
+**File checks.** Sheets and JSON files are checked while you type. A red line marks a problem; press **Ctrl+.** on it for the
+hint. A file on a board card must be free of problems before the card can be done, and a larger change can be planned as a
+**spec change** card. More: [sheets and checkers](features/sheets-and-checkers.md), [the board](features/ade-board.md).
+
 ## 3. Search
 
 Click the magnifier, type a word and press **Enter**. Results are grouped by file with the line number; click one to

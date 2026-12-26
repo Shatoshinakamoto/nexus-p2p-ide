@@ -60,9 +60,8 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
   // I8e: export to NEXUS Develop. The JSON is shown as text for the person to copy; nothing is sent anywhere.
   const [pj, setPj] = useState("");
   const [exported, setExported] = useState("");
-  // OMS-I4: a Develop export pasted by the person.
-  // OMS-I3: problems of the files on the cards, by path, as they are on disk. A file that is missing here can't be read.
-  const [problems, setProblems] = useState<Record<string, FileProblem[]>>({});
+  // OMS-I3: problems of the files on the cards, by path, as they are on disk. Null: the file is gone. Not in the list: it can't be read.
+  const [problems, setProblems] = useState<Record<string, FileProblem[] | null>>({});
   // HX-11: the credits ledger (what this work borrowed and under which licence).
   const [cWhat, setCWhat] = useState("");
   const [cLic, setCLic] = useState("");
@@ -163,9 +162,9 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
                     <span className="min-w-0 flex-1 break-all text-ide-dim">{f}</span>
                     {col.state === "done" ? null : (
                       <>
-                        {!problems[f] ? <span className="text-[#f48771]">can't be read</span> : problems[f].length === 0 ? <span className="text-[#89d185]">no problems</span> : null}
+                        <FileState problems={problems[f]} />
                         <button type="button" aria-label={`Take ${f} off ${it.title}`} title="Take this file off the card" onClick={() => void act("itemUnlinkFile", { id: it.id, path: f })} className="rounded p-0.5 hover:bg-ide-hover"><X size={11} aria-hidden /></button>
-                        {problems[f]?.length ? <ProblemList name={f} problems={problems[f]} /> : null}
+                        {problems[f]?.length ? <ProblemList name={f} problems={problems[f] ?? []} /> : null}
                       </>
                     )}
                   </div>
@@ -285,6 +284,13 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
 }
 
 /** OMS-I3: puts a structured file (sheet, model file, JSON) on a card. The core checks the path and the kind. */
+/** What the saved file on a card says about closing the card; the same answer as the core's rule for "done". */
+function FileState({ problems }: { problems: FileProblem[] | null | undefined }) {
+  if (problems === undefined) return <span className="text-[#f48771]">can't be read</span>;
+  if (problems === null) return <span className="text-ide-dim">deleted, doesn't hold the card open</span>;
+  return problems.length === 0 ? <span className="text-[#89d185]">no problems</span> : null;
+}
+
 function LinkFile({ title, link }: { title: string; link: (path: string) => Promise<boolean> }) {
   const [path, setPath] = useState<string | null>(null);
   if (path === null) return <button type="button" aria-label={`Link a file to ${title}`} onClick={() => setPath("")} className="rounded border border-ide-line px-1.5 hover:bg-ide-hover">Link file…</button>;
