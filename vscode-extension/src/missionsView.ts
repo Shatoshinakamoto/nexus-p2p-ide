@@ -16,6 +16,9 @@
  *  - Missions need a trusted local folder (Workspace Trust), because a push sends the folder's files (CWE-200).
  *  - Approvals: the decision carries the SHA-256 of the arguments this extension fetched and showed, never a digest
  *    sent by the webview, so the person approves exactly what was shown (CWE-345, OWASP LLM06).
+ *  - A push that would remove files from the project, and a push or collect that would change files which steer the
+ *    project's later runs, asks in a VS Code dialog first. The question is the extension's own, so the webview cannot
+ *    answer it (CWE-451, OWASP LLM06).
  *  - One push, collect or pull at a time; ids pass the id pattern before they go into a URL (CWE-74, CWE-918).
  *  - Audit lines with fixed words only (no paths, goals or ids) in the "P2P-AI" output channel (NIST AU-3,
  *    CWE-117, CWE-532).
@@ -199,6 +202,34 @@ export class MissionsViewProvider implements vscode.WebviewViewProvider {
     this.post(state);
   }
 
+  /**
+   * Asks what to do with files that only the project has. Returns the files to remove (none: keep them), or null when
+   * the person cancels. The names are untrusted text and are shown as text by VS Code.
+   */
+  private async askRemove(files: string[]): Promise<string[] | null> {
+    const keep = "Send and keep them";
+    const drop = "Send and remove them";
+    const what = files.length === 1 ? "One file is" : `${files.length} files are`;
+    const a = await vscode.window.showWarningMessage(
+      `${what} in the project but not in this folder. Nothing was sent yet.`,
+      { modal: true, detail: `A mission may have made them: then use "Review changes" first.\n\n${listed(files)}` },
+      keep,
+      drop,
+    );
+    return a === drop ? files : a === keep ? [] : null;
+  }
+
+  /** Asks before files change that steer the project's later runs. True only for a clear yes. */
+  private async askFlow(files: string[]): Promise<boolean> {
+    const yes = "Change them";
+    const a = await vscode.window.showWarningMessage(
+      "This changes files that steer what the project's later runs do.",
+      { modal: true, detail: `Read them first: they tell later missions and flows what to do.${files.length ? `\n\n${listed(files)}` : ""}` },
+      yes,
+    );
+    return a === yes;
+  }
+
   /** Runs one push, collect or pull at a time. */
   private async exclusive(f: () => Promise<void>): Promise<void> {
     if (this.busy) return void this.post({ type: "error", text: "a send, collect or pull is already running" });
@@ -267,7 +298,20 @@ export class MissionsViewProvider implements vscode.WebviewViewProvider {
       case "push": {
         let report: unknown;
         await this.exclusive(async () => {
-          report = await push(client, ws, pid);
+          let r = await push(client, ws, pid, null);
+          let remove: string[] | null = null;
+          if (r.kept.length > 0) {
+            remove = await this.askRemove(r.kept);
+            if (remove) r = await push(client, ws, pid, remove);
+          }
+          // Cancelled: nothing was sent.
+          if (r.kept.length > 0 && remove === null) return void this.audit("folder", "push_cancelled");
+          if (r.asksFlow) {
+            if (!(await this.askFlow(r.flowFiles))) return void this.audit("folder", "push_cancelled");
+            this.audit("folder", "flow_change_confirmed");
+            r = await push(client, ws, pid, remove ?? [], true);
+          }
+          report = r;
           this.audit("folder", "pushed");
           this.post({ type: "pushed", report });
         });
@@ -276,7 +320,13 @@ export class MissionsViewProvider implements vscode.WebviewViewProvider {
       }
       case "collect": {
         await this.exclusive(async () => {
-          await client.api("POST", `/v1/projects/${pid}/workspace/sync/delta`, {});
+          const sync = `/v1/projects/${pid}/workspace/sync`;
+          // The gateway collects in the background, so its question shows only in the state of the last collection.
+          // SECURITY: read again here and asked in a dialog; the webview only says "collect" (OWASP LLM06).
+          const ask = syncView(await client.api("GET", sync)).delta_asks_flow;
+          if (ask && !(await this.askFlow([]))) return;
+          if (ask) this.audit("folder", "flow_change_confirmed");
+          await client.api("POST", `${sync}/delta`, ask ? { confirm_flow_change: true } : {});
         });
         return this.refresh();
       }
@@ -406,6 +456,11 @@ export class MissionsViewProvider implements vscode.WebviewViewProvider {
 </body>
 </html>`;
   }
+}
+
+/** At most 30 names, one per line, for a dialog. */
+function listed(files: string[]): string {
+  return files.slice(0, 30).join("\n") + (files.length > 30 ? `\nand ${files.length - 30} more` : "");
 }
 
 /** A person-facing message for any error (fixed texts only, CWE-209). */

@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "0b09afe2dd5ea284263af8c58dbdeca541276fdc44ba4fcfecab257659ff60a7",
+   "size": 1491
+  },
+  "command.txt": {
+   "sha256": "2c358ce98d4a1872a17d0e5ce7ef90ffcd285f3d7eb7df5222ebf9c0f458070a",
+   "size": 85
+  },
+  "environment.md": {
+   "sha256": "1d85db7e6f7726589ff489520612bb542e1b75ea97d8981ea39b636d3d925ef2",
+   "size": 198
+  },
+  "logs/output.log": {
+   "sha256": "726a646471cb077e56ef5610126fcb78e5ac9139d63e95554c88f07c448fc57f",
+   "size": 52506
+  },
+  "results/summary.txt": {
+   "sha256": "8e300630066795b256e5d90d2badbd4b0255e924224cc1aba52c87a1721b4fb4",
+   "size": 290
+  }
+ },
+ "previous": {
+  "manifest_sha256": "411f347e94c939447ee108ff9df2ff8004f53070a767d2084dce4786069c391b",
+  "run_id": "2026-12-26_184113Z_ide-app_f3862e6"
+ },
+ "run": {
+  "area": "ide-core",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "f3862e6efdf3e1f1cb6573b3daf9a2ce8c58b4af",
+  "count_unit": "",
+  "date_utc": "2026-12-26T19:09:12Z",
+  "dirty": false,
+  "duration_s": 114.5,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_190912Z_ide-core_f3862e6",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 38
+   }
+  },
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "IDE core tests again after one speed test ran out of time on a busy machine (joined with main #71)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

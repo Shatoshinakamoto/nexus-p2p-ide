@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "2a0f5c2fe28ce0b59ba5594b4967d212d19bc215f968ca1e27f9d11d5b1d8d49",
+   "size": 1580
+  },
+  "command.txt": {
+   "sha256": "73e24ff1caae35390eec5e344b5f4e7463e6eecef5431c3babd113892f5b4733",
+   "size": 349
+  },
+  "environment.md": {
+   "sha256": "d9094143707c9b0f9884aafe36e25693ff8e6633356f1e63958982d1d014aeaf",
+   "size": 206
+  },
+  "logs/output.log": {
+   "sha256": "19b5dc49f9a5f1164ed59b4c1e259e8f65f1cd5811e8a38b3a975f9077c851a4",
+   "size": 13779
+  },
+  "results/summary.txt": {
+   "sha256": "baac788b4139066dc66bec561766af3b746c998c13cd16a26d57d9f7bd20f10f",
+   "size": 261
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b786c2831281996dab7f05545a06448d2e559cf1a6b11ddab1eb658bcdd75f45",
+  "run_id": "2026-12-26_151351Z_ide-app_5cf025a"
+ },
+ "run": {
+  "area": "vscode-extension",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "5cf025aff2d4ea995dd96778c37cd1bd7b59913e",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T15:18:14Z",
+  "dirty": true,
+  "duration_s": 10.8,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_151814Z_vscode-extension_5cf025a",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 71,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Claude (Sheprd thread)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "VS Code extension with minimatch 11.0.10",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

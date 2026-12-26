@@ -1,0 +1,11 @@
+id: 2026-12-26_184113Z_ide-app_f3862e6
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: 114
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 1
+duration_s: 1241.3
+commit: f3862e6efdf3e1f1cb6573b3daf9a2ce8c58b4af
+machine: cloud

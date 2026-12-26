@@ -48,6 +48,8 @@ const COLUMNS: { state: AdeState; label: string }[] = [
 
 export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props) {
   const [running, setRunning] = useState<string | null>(null);
+  // Which files the last run of a check did not get, in the core's words.
+  const [leftOut, setLeftOut] = useState<Record<string, string>>({});
   // The record whose bin was pressed once.
   const [armed, setArmed] = useState<string | null>(null);
   const [on, setOn] = useState(adeEnabled());
@@ -201,11 +203,12 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
               <button type="button" aria-label={armed === c.id ? `Confirm remove check ${c.title}` : `Remove check ${c.title}`} title={armed === c.id ? "Press again to remove it" : "Remove"} onClick={() => remove("checkRemove", c.id, c.title)} className={`rounded p-1 hover:bg-ide-hover ${armed === c.id ? "text-[#f48771]" : ""}`}><Trash2 size={12} aria-hidden /></button>
             </div>
             <pre className="mt-1 whitespace-pre-wrap break-all rounded bg-ide-bg p-1 font-mono text-xs">{c.argv.join(" ")}{c.workdir ? `   (in ${c.workdir})` : ""}</pre>
+            {leftOut[c.id] ? <p className="mt-1 break-words text-xs text-[#cca700]">{leftOut[c.id]}</p> : null}
             <div className="mt-1 flex flex-wrap gap-1 text-xs">
               <span className="text-ide-dim">{c.approved ? "approved" : "not approved"}{cameFrom(c)}</span>
               {!c.approved && <button type="button" onClick={() => void act("checkApprove", { id: c.id }, `Approved ${c.title}`)} className="rounded border border-ide-line px-1.5 hover:bg-ide-hover">Approve this command</button>}
               {c.approved && (
-                <button type="button" disabled={running !== null} onClick={() => { setRunning(c.id); void adeCheckRun(c.id, runner, image).then((r) => onNotice(`${c.title}: ${r.exit_code === 0 && !r.error && !r.timed_out ? "passed" : "failed"} (exit ${r.exit_code ?? "none"})`)).catch((e: Error) => onNotice(e.message)).finally(() => { setRunning(null); void load(); }); }} className="rounded bg-ide-accent px-1.5 text-white disabled:opacity-50">
+                <button type="button" disabled={running !== null} onClick={() => { setRunning(c.id); void adeCheckRun(c.id, runner, image).then((r) => { setLeftOut((x) => ({ ...x, [c.id]: r.left_out ?? "" })); onNotice(`${c.title}: ${r.exit_code === 0 && !r.error && !r.timed_out ? "passed" : "failed"} (exit ${r.exit_code ?? "none"})`); }).catch((e: Error) => onNotice(e.message)).finally(() => { setRunning(null); void load(); }); }} className="rounded bg-ide-accent px-1.5 text-white disabled:opacity-50">
                   {running === c.id ? "Running…" : `Run (${runner === "local-os" ? "local sandbox" : runner === "container" ? "container" : runner === "codex-local" ? "Codex sandbox" : "gateway sandbox"})`}
                 </button>
               )}

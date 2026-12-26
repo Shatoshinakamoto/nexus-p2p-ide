@@ -512,14 +512,22 @@ impl Workspace {
     }
 
     /// Lists every file under the root (path and size), skipping build and dependency folders and symlinks, as
-    /// search does. Stops after `max_files` and reports `true` when it did.
+    /// search does. The second value is true when the list is not complete: there are more than `max_files` files, or a
+    /// folder has more entries than that, or a folder could not be read. A file that is missing from an incomplete list
+    /// may still exist; ask [`Workspace::is_gone`].
     ///
     /// Security: symlinks are never followed (CWE-59); the walk is iterative and capped (CWE-400).
     pub fn all_files(&self, max_files: usize) -> (Vec<(String, u64)>, bool) {
         let mut out = Vec::new();
+        let mut cut = false;
         let mut stack: Vec<String> = vec![String::new()];
         while let Some(dir_rel) = stack.pop() {
-            let Ok(listing) = self.list_dir(&dir_rel) else { continue };
+            let listing = self.open_dir(&dir_rel).and_then(|d| list_open(&d, &dir_rel, max_files.max(MAX_DIR_ENTRIES)));
+            let Ok(listing) = listing else {
+                cut = true;
+                continue;
+            };
+            cut |= listing.truncated;
             for e in listing.entries {
                 match e.kind {
                     EntryKind::Dir if !SEARCH_SKIP_DIRS.contains(&e.name.as_str()) => stack.push(e.rel),
@@ -534,7 +542,21 @@ impl Workspace {
             }
         }
         out.sort();
-        (out, false)
+        (out, cut)
+    }
+
+    /// True only when nothing exists at `rel` (no file, folder or link). Any doubt, such as a folder that may not be
+    /// read or a name that is not allowed, is `false`.
+    ///
+    /// Security: used before a file is treated as deleted by the person, so a wrong "gone" cannot cause a removal
+    /// elsewhere (fail safe, CWE-636). The last part is not followed when it is a link (CWE-59).
+    pub fn is_gone(&self, rel: &str) -> bool {
+        let Ok(path) = self.join_checked(rel) else { return false };
+        match self.dir.symlink_metadata(&path) {
+            // NotADirectory: a part of the path is a file now, so nothing can be below it.
+            Err(e) => matches!(e.kind(), std::io::ErrorKind::NotFound | std::io::ErrorKind::NotADirectory),
+            Ok(_) => false,
+        }
     }
 
     /// Saves a text file atomically.

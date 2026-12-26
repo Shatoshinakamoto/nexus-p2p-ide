@@ -64,13 +64,23 @@ sequenceDiagram
 * **Push:** reads the project's version and file list (path, size, SHA-256), hashes the eligible local files, uploads
   those whose SHA-256 differs, and commits all changes with `base_version` in chunks of at most 1000. Files that
   only the project has are listed first, and nothing is sent before you choose "Send and keep them" or "Send and remove them"
-  (a mission may have made them); a gateway run never removes files; files the IDE refuses to send are never deleted there. Each file is read and
+  (a mission may have made them). Only files that are really gone here are listed: one that is still on the disk but was not
+  sent (too large, in a build folder, beyond the limits of the scan) keeps its copy in the project and is named as skipped. A
+  gateway run never removes files; files the IDE refuses to send are never deleted there. Each file is read and
   hashed again just before upload, so a file changed meanwhile is skipped ("changed while sending; push again").
   Quarantined uploads (malware scan) are waited on for up to 60 seconds. Then the copy to a node is requested; when the
   gateway has that off, the report says the copy is "off".
+* **Files that steer later runs:** `P2P-AI.md`, `AGENTS.md`, everything under `.p2p-ai/` and files that a flow names tell the
+  project's later missions and flows what to do. A gateway that knows this rule refuses such a change
+  (`flow_change_needs_confirmation`); the view then says so and names the files it knows by name. Only after **Change them**
+  (or **Collect them too**, for a mission's own changes) is the request repeated with `confirm_flow_change: true`. The field is
+  never sent before the gateway asked, so an older gateway does not see it. Only the project's owner may do this
+  (`flow_change_needs_owner`). A run in the gateway sandbox never answers for the person: it stops and points to this view.
 * **Pull:** compares the gateway's list with the folder; each differing text file is downloaded, its SHA-256 checked
   against the list, and handed to `propose_external`, which refuses denied names and files changed locally since the
-  pull was planned. Files only on this computer are counted, never deleted (no delete-back).
+  pull was planned. Files only on this computer are counted, never deleted (no delete-back). A file that is here
+  but cannot be read (a hard link, over 5 MiB, no permission) is left out with that reason. When files were left out, the
+  Missions view stays open with the list, and a button leads to the files that wait for review.
 * **Folder links:** `links.json` in the app data folder maps a folder (by a hash of its path) and a gateway to a
   project; see [files/app-data.md](../files/app-data.md).
 * **Errors:** the gateway's `error.code` is mapped to a fixed message (`gwapi::code_message`); the gateway's own
@@ -82,8 +92,8 @@ sequenceDiagram
 | `projects_list` | none | `[{id, name, role}]` |
 | `project_create` | `name` | the project, and links it |
 | `project_link` | `projectId` (or null to unlink), `projectName` | nothing |
-| `project_push` | `remove`: list of agreed files, or null to ask | `{uploaded, deleted, unchanged, skipped[], kept[], version, copy}`; with null and a filled `kept`, nothing was sent |
-| `project_collect` | none | sync state `{state, version, delta}` |
+| `project_push` | `remove`: list of agreed files, or null to ask; `confirmFlow` (false) | `{uploaded, deleted, unchanged, skipped[], kept[], version, copy, asks_flow, flow_files[]}`; with null and a filled `kept`, or with `asks_flow`, nothing was committed |
+| `project_collect` | `confirmFlow` (false) | sync state `{state, version, delta_*}`; `delta_error` is a fixed sentence, `delta_asks_flow` says that a yes is needed |
 | `project_pull` | none | `{proposed, same, only_local, skipped[]}` |
 | `switches_set` | `autopilot`, `autoImprove` | switches |
 | `missions_list` / `mission_get` | none / `id` | missions of the linked project / one with tasks and checks |
@@ -105,6 +115,8 @@ was prompt-injected, another writer on the same project, hostile text in gateway
 | Tampered or swapped download | the downloaded bytes must match the SHA-256 the gateway listed; a mismatch is refused | CWE-345, CWE-494 |
 | Lost update on the gateway | every commit carries `base_version`; a project changed meanwhile is refused (409), never overwritten | CWE-362, CWE-367 |
 | Lost update locally | `propose_external` checks the local version the pull was planned against; accept checks it again | CWE-367 |
+| A file is removed from the project because the scan of the folder did not see it | the disk is asked for each file (`Workspace::is_gone`); any doubt keeps the file | CWE-636, CWE-451 |
+| A changed instruction file steers later runs without the owner noticing | the gateway refuses it until the owner agrees; the IDE asks with the names and sends the yes only for that request | CWE-862, CWE-15, OWASP LLM06 |
 | Approving something other than what was shown | the decision carries the SHA-256 of the arguments the person saw; the gateway refuses it if they changed | CWE-345, OWASP LLM06 |
 | Path tricks from gateway paths | gateway paths pass an ASCII grammar (no `..`, absolute paths, backslashes, Windows device names, trailing dot or space) and then the workspace's own confinement | CWE-22, CWE-73 |
 | Request forgery to other hosts | `Client::api` only takes `/v1/` paths on the active gateway; ids are allow-listed; file paths are percent-encoded | CWE-918, CWE-20 |
@@ -156,6 +168,9 @@ cargo audit (core 71 crates, shell 529 crates) and npm audit on 2026-11-17: 0 vu
 | "link this folder to a gateway project first" | pick or create a project in the Missions view |
 | "... is a model endpoint without projects (for example Ollama)" | the gateway answered 404 to `GET /v1/experimental`: it only chats. Use Agent chat with it, or add a P2P-AI gateway for missions |
 | "the gateway project changed meanwhile; try again" | someone else (or a mission) committed; send again |
+| "this changes files that steer what the project's later runs do; confirm it first" | read the files, then press **Change them** or **Collect them too** |
+| "... only the project's owner can do that" | ask the project's owner to send or collect these files |
+| "the file here has a second name (a hard link); not brought back" | make a real copy of the file here, then press **Review changes** again |
 | "a file is still being scanned on the gateway; try again shortly" | the malware scan took over 60 s; send again |
 | "the gateway does not accept this file type" | the gateway's upload allow-list; the file stays local |
 | "no node holds a copy of this project yet; send the folder first" | send the folder, then collect |

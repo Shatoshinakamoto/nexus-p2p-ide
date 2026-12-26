@@ -744,6 +744,10 @@ fn scan_assignments(input: &str, out: &mut Vec<Hit>) {
         }
         let end = floor(input, end); // the cap may cut a multi-byte character
         let value = &input[vstart..end];
+        // `pass: 2` and `pass=320` count tests; a short number is a password only under a longer name.
+        if name.eq_ignore_ascii_case("pass") && value.len() <= 3 && value.bytes().all(|b| b.is_ascii_digit()) {
+            continue;
+        }
         let quoted = opened.is_some();
         let counts = |v: &str| secretish(v) && !is_placeholder(v) && (quoted || !is_code(v));
         let alone = matches!(at(end), 0 | b'\n' | b'\r' | b'"' | b'\'' | b'`' | b'\\');
@@ -1246,6 +1250,12 @@ mod tests {
 
     #[test]
     fn short_lookalikes_are_not_masked() {
+        for t in ["pass: 2, fail: 0", "pass=320", "Pass: 7"] {
+            assert_eq!(redact(t).total(), 0, "{t}");
+        }
+        for t in ["DB_PASS=123", "pass=1234", "pass: x9!"] {
+            assert_eq!(redact(t).total(), 1, "{t}");
+        }
         // Too-short tails must not trip the prefixed scanners.
         assert_eq!(redact("sk-short").total(), 0);
         assert_eq!(redact("ghp_tiny").total(), 0);
