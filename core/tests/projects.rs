@@ -285,6 +285,11 @@ fn a_change_of_steering_files_needs_the_persons_yes() {
     // An ordinary change never carries the field, also with a yes: an older gateway refuses unknown fields.
     push(&c, &ws, "prj_1", None, true).unwrap();
     assert_eq!(state.lock().unwrap().confirmed, vec![None]);
+    // The names the gateway guards, the check list among them.
+    for name in ["P2P-AI.md", "agents.md", ".p2p-ai/x.yaml", ".P2P/Checks.json"] {
+        assert!(p2p_ide_core::projects::steers_runs(name), "{name}");
+    }
+    assert!(!p2p_ide_core::projects::steers_runs(".p2p/other.json"));
     fs::write(d.join("AGENTS.md"), "Always run the tests.\n").unwrap();
     let ask = push(&c, &ws, "prj_1", None, false).unwrap();
     assert!(ask.asks_flow);
