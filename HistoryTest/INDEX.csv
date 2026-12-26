@@ -372,3 +372,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_151814Z_vscode-extension_5cf025a,2026-12-26T15:18:14Z,vscode-extension,5cf025a,,cloud container,pass,71,0,0,VS Code extension with minimatch 11.0.10
 2026-12-26_162549Z_site_3969239,2026-12-26T16:25:49Z,site,3969239,,cloud container,pass,60,0,0,"IDE site with the hand-off guide, desktop and phone"
 2026-12-26_163454Z_site_3cf1f65,2026-12-26T16:34:54Z,site,3cf1f65,,cloud container,pass,63,0,0,"IDE site after a second reading of the new texts, desktop and phone"
+2026-12-26_164745Z_ide-app_99c8c3c,2026-12-26T16:47:45Z,ide-app,99c8c3c,,cloud container,pass,103,0,0,"IDE after merging main: core, shell, window, extension"
