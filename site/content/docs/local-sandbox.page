@@ -95,7 +95,8 @@ hard link), and a file that cannot be read. The result names the first ten with 
 
 If a test fails because a file is missing, look there first. A file over the limit for one file still counts toward the
 limit for the whole folder. For files in `node_modules`, `.venv` and `venv`, a second name alone is no reason to leave
-them out. What step 1 names, such as `.env`, links and build folders, is left out without a note.
+them out. What step 1 names, such as `.env`, links and build folders, is left out without a note. In `node_modules`, `.venv` and
+`venv`, this holds for files that lie directly in the folder, not for files deeper inside a package.
 
 ## What you may have to know about your tools
 

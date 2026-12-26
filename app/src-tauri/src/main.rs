@@ -213,24 +213,31 @@ fn unsaved_set(state: State<AppState>, count: u32) {
     state.unsaved.store(count, Ordering::SeqCst);
 }
 
+/// The question for closing the window with `n` changed files, or None when nothing would be lost.
+fn close_question(n: u32) -> Option<String> {
+    let files = match n {
+        0 => return None,
+        1 => "1 file has".to_string(),
+        n => format!("{n} files have"),
+    };
+    Some(format!("{files} unsaved changes. If you close now, they are lost."))
+}
+
 /// Closing the window with unsaved edits: keeps it open and asks in a native dialog. "Close without saving" closes it.
 ///
 /// The question is asked here and not in the webview, so it also works when the page hangs: the person can always close.
 fn ask_before_close(window: &tauri::Window, api: &tauri::CloseRequestApi) {
     let state = window.state::<AppState>();
     let n = state.unsaved.load(Ordering::SeqCst);
-    if n == 0 {
-        return;
-    }
+    let Some(question) = close_question(n) else { return };
     api.prevent_close();
     if state.close_asked.swap(true, Ordering::SeqCst) {
         return; // already on screen
     }
-    let files = if n == 1 { "1 file has".to_string() } else { format!("{n} files have") };
     let w = window.clone();
     window
         .dialog()
-        .message(format!("{files} unsaved changes. If you close now, they are lost."))
+        .message(question)
         .title("Unsaved changes")
         .kind(MessageDialogKind::Warning)
         // Escape and the dialog's own close button count as the second answer, which keeps the window open.
@@ -588,9 +595,23 @@ fn main() {
             nodehost::stop_all();
             // SECURITY: the Dev-Orchestrator sidecar never outlives the app.
             devorch::stop_all();
+            // Another window with this folder stops saying that it is open here.
+            lease::release();
             if let Some(watch) = watch.take() {
                 watch.end();
             }
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn closing_asks_only_when_something_would_be_lost() {
+        assert_eq!(close_question(0), None);
+        assert!(close_question(1).unwrap().starts_with("1 file has unsaved changes."));
+        assert!(close_question(3).unwrap().starts_with("3 files have unsaved changes."));
+    }
 }

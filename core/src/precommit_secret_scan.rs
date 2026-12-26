@@ -241,11 +241,11 @@ fn flush_group(path: &str, group: &mut Vec<(u32, String)>, report: &mut ScanRepo
 /// what was overridden. Returns `Err(ScmError::SecretsStaged)` when `Block` and a secret is present; the scan report
 /// is available via a prior `scan_repo` call for the UI to show.
 ///
-/// Security: fail-closed -- a scan error (e.g. git failure) propagates and the commit does not happen; only an empty
-/// report, or an explicit `AllowWithOverride`, proceeds to `Repo::commit` (CWE-693).
+/// Security: fail-closed -- a scan error (e.g. git failure) propagates and the commit does not happen; only an empty and
+/// complete report, or an explicit `AllowWithOverride`, proceeds to `Repo::commit` (CWE-693).
 pub fn guarded_commit(repo: &Repo, message: &str, policy: SecretPolicy) -> Result<(String, ScanReport), ScmError> {
     let report = scan_repo(repo)?;
-    if report.has_secrets() && policy == SecretPolicy::Block {
+    if (report.has_secrets() || report.truncated) && policy == SecretPolicy::Block {
         return Err(ScmError::SecretsStaged);
     }
     let id = repo.commit(message)?;
@@ -253,9 +253,15 @@ pub fn guarded_commit(repo: &Repo, message: &str, policy: SecretPolicy) -> Resul
 }
 
 /// Scans the repo's current staged diff without committing (for the UI to show findings before the person decides).
+///
+/// A staged change that is too large to read gives an empty report marked `truncated`: the person is told that it was not
+/// looked through, and may still commit it.
 pub fn scan_repo(repo: &Repo) -> Result<ScanReport, ScmError> {
-    let diff = repo.staged_diff()?;
-    Ok(scan_diff(&diff))
+    match repo.staged_diff() {
+        Ok(diff) => Ok(scan_diff(&diff)),
+        Err(ScmError::TooLarge) => Ok(ScanReport { findings: vec![], truncated: true }),
+        Err(e) => Err(e),
+    }
 }
 
 /// Extracts the path from a `+++ ` header value: strips a leading `b/` (or `a/`), handles `/dev/null`.
@@ -497,6 +503,27 @@ diff --git a/src/main.rs b/src/main.rs
         let (id, overridden) = guarded_commit(&repo, "add config", SecretPolicy::AllowWithOverride).unwrap();
         assert!(!id.is_empty());
         assert!(overridden.has_secrets()); // the report is still returned so the override can be logged
+    }
+
+    /// Regression (2026-12-26): a staged change over the output limit could not be committed at all.
+    #[test]
+    fn a_change_too_large_to_look_through_needs_the_persons_yes() {
+        let t = temp("large");
+        let d = &t.0;
+        let Some(git) = find_git(d) else { return };
+        for args in [&["init", "-q"][..], &["config", "user.name", "T"], &["config", "user.email", "t@example.invalid"]]
+        {
+            Command::new(&git).arg("-C").arg(d).args(args).output().unwrap();
+        }
+        std::fs::write(d.join("big.txt"), "one more line of text\n".repeat(420_000)).unwrap(); // over 8 MiB
+        let ws = Workspace::open(d).unwrap();
+        let repo = Repo::open(&ws).unwrap();
+        repo.stage(&ws, Some("big.txt")).unwrap();
+        let r = scan_repo(&repo).unwrap();
+        assert!(r.truncated && !r.has_secrets());
+        assert!(guarded_commit(&repo, "add", SecretPolicy::Block).is_err(), "not without the yes");
+        let (id, r) = guarded_commit(&repo, "add", SecretPolicy::AllowWithOverride).unwrap();
+        assert!(!id.is_empty() && r.truncated);
     }
 
     #[test]

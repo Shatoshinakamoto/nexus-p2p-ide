@@ -83,9 +83,10 @@ export function App() {
   const [changesTick, setChangesTick] = useState(0);
   const [switches, setSwitches] = useState<Switches | null>(null);
   const onSwitches = useCallback((s: Switches | null) => setSwitches(s), []);
-  const onPulled = useCallback((n: number) => {
+  // `stay`: the Missions view has something to say first (files that were not brought back), so it stays open.
+  const onPulled = useCallback((n: number, stay: boolean) => {
     setChangesTick((t) => t + 1);
-    if (n > 0) setView("chat");
+    if (n > 0 && !stay) setView("chat");
   }, []);
 
   // After a webview reload the Rust side may still have a workspace open; saved gateways come from the core too.

@@ -129,7 +129,7 @@ export function NetworkView({ onChanged, onNotice }: Props) {
                     account {homes.find((h) => h.issuer === g.account?.home)?.email || g.account.home}
                     {homes.find((h) => h.issuer === g.account?.home && h.signed_in) ? null : <span className="text-[#cca700]">(sign in)</span>}
                   </span>
-                ) : g.kind === "nexus" ? <span className="flex items-center gap-1 text-ide-dim">local engine (no key needed)</span> : g.has_key ? <span className="flex items-center gap-1 text-ide-dim"><KeyRound size={12} aria-hidden />{g.kind === "tandemforge" ? "paired (code in keychain)" : "key in keychain"}</span> : <span className="text-[#cca700]">no key</span>}
+                ) : g.kind === "nexus" ? <span className="flex items-center gap-1 text-ide-dim">local engine (no key needed)</span> : g.has_key ? <span className="flex items-center gap-1 text-ide-dim"><KeyRound size={12} aria-hidden />{g.kind === "tandemforge" ? "paired (code in keychain)" : "key in keychain"}</span> : g.dev ? <span className="text-ide-dim">no key (this computer needs none)</span> : <span className="text-[#cca700]">no key</span>}
               </div>
               {c ? (
                 <div className="pl-5 pt-1 text-xs" role="status">

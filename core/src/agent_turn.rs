@@ -273,6 +273,75 @@ impl Drop for BudgetTurn<'_> {
     }
 }
 
+/// Claims `rel` for a write that the person asked for, or says who holds it. `again` is the verb of the button to press
+/// later. The caller releases the lock after the write.
+fn claim_for_person(locks: &TurnLocks, rel: &str, again: &str, audit: AuditFn) -> Result<(), String> {
+    match locks.claim(rel) {
+        WriteClaim::Granted => Ok(()),
+        WriteClaim::Held(by) => {
+            audit("agent-lock", "write_refused");
+            Err(format!(
+                "another agent ({}) is working on {}; wait for it, or unlock the file in Agent workspace, Path locks, \
+                 then {again} again",
+                names(&by),
+                if again == "accept" { "this file" } else { rel },
+            ))
+        }
+        // Locks are an agreement between agents, not a boundary; a broken table must not stop the person's own work.
+        WriteClaim::Unavailable => {
+            audit("agent-lock", "unavailable");
+            Ok(())
+        }
+    }
+}
+
+/// Takes back the newest accepted change while holding its path lock. Returns the file's version now.
+///
+/// * `rel` -- the file the person saw on the button; refused when another change was accepted since.
+///
+/// Security: only while the file still is what the accept wrote; a later edit is never overwritten (CWE-367).
+pub fn undo_change(
+    ws: &Workspace,
+    undo: &mut crate::edit_hunks::SnapshotStore,
+    rel: &str,
+    locks: &TurnLocks,
+    audit: AuditFn,
+) -> Result<String, String> {
+    if undo.next_rel().as_deref() != Some(rel) {
+        return Err("that change can no longer be taken back".into());
+    }
+    claim_for_person(locks, rel, "take it back", audit)?;
+    let r = undo.undo_last(ws);
+    locks.release();
+    match r {
+        Ok((version, _)) => Ok(version),
+        Err(WsError::Conflict) => {
+            undo.forget_last();
+            Err(format!("{rel} was changed after you accepted the change, so it is left as it is"))
+        }
+        Err(e) => Err(e.message().to_string()),
+    }
+}
+
+/// Puts back all files that changed since the snapshot ([`crate::mission_snapshot::restore_captured`]) while holding
+/// their path locks. When another agent holds one of them, nothing is written and the snapshot stays usable.
+pub fn put_back(
+    ws: &Workspace,
+    snap: &crate::mission_snapshot::MissionSnapshot,
+    locks: &TurnLocks,
+    audit: AuditFn,
+) -> Result<crate::mission_snapshot::RestoreReport, String> {
+    for rel in snap.written() {
+        if let Err(e) = claim_for_person(locks, &rel, "put the files back", audit) {
+            locks.release();
+            return Err(e);
+        }
+    }
+    let r = crate::mission_snapshot::restore_captured(ws, snap);
+    locks.release();
+    Ok(r)
+}
+
 /// Writes one reviewed change to disk while holding its path lock, then releases the lock. The person already pressed
 /// Accept; this is the only moment an agent's change reaches the folder.
 ///
@@ -293,18 +362,7 @@ pub fn accept_change(
     if !pending.files.contains_key(rel) {
         return Err(WsError::NotFound.message().to_string());
     }
-    match locks.claim(rel) {
-        WriteClaim::Granted => {}
-        WriteClaim::Held(by) => {
-            audit("agent-lock", "write_refused");
-            return Err(format!(
-                "another agent ({}) is working on this file; wait for it, or unlock the file in Agent workspace, Path \
-                 locks, then accept again",
-                names(&by)
-            ));
-        }
-        WriteClaim::Unavailable => audit("agent-lock", "unavailable"),
-    }
+    claim_for_person(locks, rel, "accept", audit)?;
     let r = pending.accept_parts(ws, rel, chosen, undo, crate::store::now_s().max(0) as u64);
     locks.release();
     match r {

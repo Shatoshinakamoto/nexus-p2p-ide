@@ -40,7 +40,7 @@ The round button on a card chooses the gateway that the chat uses. The first one
 Plain `http://` is accepted only for this computer (`localhost`, `127.0.0.1` or `[::1]`), because everyone on the way could read it. Such a card has a red warning label.
 
 :::note A local server that needs no key
-Each gateway that you add by address needs a key or an account before you can chat, also one on your own computer. If your local server does not ask for a key, type any text of 8 or more characters without spaces into the key field.
+A gateway on another computer needs a key or an account before you can chat. A plain `http://` address on this computer works without one: leave the key field empty. Then every program on this computer can use that server too.
 :::
 
 ![The Gateways view with one saved gateway, its delay and its number of models. The picture shows sample data.](../screenshots/gateways.png)

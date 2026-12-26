@@ -62,6 +62,8 @@ If the project has files that your folder does not have, nothing is sent at firs
 - [[Send and remove them]] also removes the listed files from the project.
 - [[Cancel]] sends nothing.
 
+Some files tell later missions and flows of the project what to do: `P2P-AI.md`, `AGENTS.md` and everything in the folder `.p2p-ai`. If the gateway asks for it, the app stops before it changes them, names them, and sends them only after you press [[Change them]]. If a mission changed such a file, [[Collect changes]] stops in the same way, and [[Collect them too]] is your yes. Read the file first. Only the owner of the project can agree.
+
 | Left out | Why |
 |---|---|
 | Names that often hold secrets, such as `.env`, `*.pem`, `id_rsa` | the same list as for the [assistant](assistant-tools.html) |
@@ -77,11 +79,11 @@ The rule looks at names. A password inside an ordinary file is sent.
 
 ## What comes back
 
-At most 50 files at a time. Each one is compared with the SHA-256 value, a code made from its content, that the gateway listed. Files that are not text are left out. The message at the bottom gives the number of files left out and names the first one with the reason. If no file came back, the Missions view lists all of them with their reasons. A file that the mission deleted stays on your computer.
+At most 50 files at a time. Each one is compared with the SHA-256 value, a code made from its content, that the gateway listed. Files that are not text are left out. The message at the bottom gives the number of files left out and names the first one with the reason. Then the Missions view stays open and lists all of them with their reasons. If other files did come back, a button below the list leads to them. A file that the mission deleted stays on your computer.
 
 If a new file belongs in a folder that you do not have, Accept fails with "file or folder not found". Create the folder and accept again.
 
-After you accepted files, the Missions view lists them, and [[Put them back as they were]] gives them their old text again in one step. A file that you changed since then is left as it is. A new file stays too, and the message names it, so that you can delete it yourself.
+After you accepted files, the Missions view lists them, and [[Put them back as they were]] gives them their old text again in one step. A file that you changed or deleted since then is left as it is. A new file stays too, and the message names it, so that you can delete it yourself.
 
 :::secure How it is kept safe
 - Your folder is only read when you send it. It is written only when you press Accept, one file at a time, or when you take back what you accepted.

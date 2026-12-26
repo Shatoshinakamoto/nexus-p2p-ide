@@ -4,7 +4,8 @@
  * (with their own git identity) or rejects it. Nothing happens to the repository without the Commit click.
  *
  * Trust boundary: the message and the diff come from the gateway (untrusted). They are rendered by React as text in
- * <pre> blocks, never as HTML or links (CWE-79). The Rust side checks the patch again right before applying it.
+ * <pre> blocks, never as HTML or links (CWE-79). The Rust side checks the patch again right before applying it, and
+ * refuses when it is not the one that was shown (CWE-367, CWE-345).
  * Dependencies: React, lucide-react icons.
  */
 import { useCallback, useEffect, useState } from "react";
@@ -46,11 +47,13 @@ export function AgentCommits({ refreshTick, onNotice, onCommitted }: Props) {
     try { setDiff(await agentCommitDiff(c.id)); } catch (e) { onNotice((e as Error).message); }
   };
 
+  const warned = Boolean(diff && (diff.found?.length || diff.truncated));
   const decide = async (c: AgentCheckpoint, yes: boolean) => {
     setBusy(true);
     try {
       if (yes) {
-        const id = await agentCommitApply(c.id);
+        if (!diff) return;
+        const id = await agentCommitApply(c.id, c.message, diff.sha256, warned);
         onNotice(`Committed the agent's change as ${id.slice(0, 12)}`);
         onCommitted();
       } else {
@@ -92,6 +95,7 @@ export function AgentCommits({ refreshTick, onNotice, onCommitted }: Props) {
                         <SecretFindings found={diff.found} />
                       </div>
                     ) : null}
+                    {diff.truncated ? <p role="alert" className="rounded border border-[#cca700] bg-[#3a3000] p-1 text-xs text-ide-bright">This change is so large that not all of it was looked through for secrets. Read it yourself before you commit.</p> : null}
                     <p className="text-xs text-ide-dim">{diff.files.length} file(s): {diff.files.join(", ")}</p>
                     <pre aria-label="Diff" className="max-h-72 overflow-auto rounded bg-[#1e1e1e] p-1 text-xs">{diff.diff}</pre>
                   </>
@@ -99,7 +103,7 @@ export function AgentCommits({ refreshTick, onNotice, onCommitted }: Props) {
                 <div className="flex gap-2">
                   <button type="button" disabled={busy || !diff} onClick={() => void decide(c, true)}
                     className="flex items-center gap-1 rounded bg-ide-accent px-2 py-1 text-white disabled:opacity-50">
-                    <Check size={14} aria-hidden />{diff?.found?.length ? "Commit anyway" : "Commit"}
+                    <Check size={14} aria-hidden />{warned ? "Commit anyway" : "Commit"}
                   </button>
                   <button type="button" disabled={busy} onClick={() => void decide(c, false)}
                     className="flex items-center gap-1 rounded border border-ide-line px-2 py-1 hover:bg-ide-hover disabled:opacity-50">

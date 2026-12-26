@@ -97,6 +97,8 @@ lucide-react (already pinned). cargo audit and npm audit on 2026-11-17 (run link
 ## 6. Limitations and known risks
 
 * No fetch, pull, push, branch switching, discard or merge-conflict tools yet; use a terminal or another git client.
+* A staged change of more than 8 MiB cannot be looked through for keys. It is refused with that reason and can be committed
+  with **Commit anyway**.
 * Submodule folders cannot be opened as the repository; submodule entries are listed without actions.
 * Some repositories are refused on purpose (a local filter other than git-lfs, signing settings, includes). The
   message says so; the person can still use git outside the IDE.

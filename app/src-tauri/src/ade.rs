@@ -233,10 +233,13 @@ pub async fn ade_check_run(
     let req = p2p_ide_core::runner::check(&ws, &input).map_err(str::to_string)?;
     let mut run = crate::run::run_on(&app, &state, &runner, image.as_deref().unwrap_or("python"), None)?;
     let busy = crate::run::RunBusy::take(&state.sync_busy)?;
+    let dir = crate::net::data_dir(&app)?;
     audit("ade_check", "started");
     tauri::async_runtime::spawn_blocking(move || {
         let _busy = busy;
         let result = run(&req, &mut |_| {})?;
+        // Like every other run, it leaves a signed receipt (NIST AU-10).
+        crate::records::receipt(&dir, &req, &result);
         let payload = serde_json::json!({"id": check.id, "passed": result.ok(), "digest": digest});
         store.act(&key, Actor::Person, "checkRecord", &payload).map_err(|e| e.message().to_string())?;
         audit("ade_check", if result.ok() { "passed" } else { "failed" });
