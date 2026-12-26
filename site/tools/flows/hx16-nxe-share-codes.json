@@ -35,7 +35,7 @@
     {
       "node": "Preview and Apply",
       "title": "You see a preview before anything changes",
-      "body": "On the other computer, with the same gateway active, you type the code. This counts as its one use, even if you then cancel. A wrong code or changed data is refused, and every field is checked. The preview shows what is new. Apply adds the new gateways without keys and changes no saved one. Extensions are only listed for you to install.",
+      "body": "On the other computer, with the same gateway active, you type the code. This counts as its one use, even if you then cancel. A wrong code or changed data is refused, and every field is checked. The preview names new gateways, their address and own certificate. Apply adds the new gateways without keys and changes no saved one. Extensions are only listed.",
       "kind": "ask",
       "path": "app/src-tauri/src/settings_io.rs",
       "symbols": ["settings_share_open", "settings_import_apply"]

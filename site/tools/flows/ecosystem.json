@@ -27,7 +27,7 @@
     {
       "node": "NEXUS tool card",
       "title": "Each NEXUS tool call waits for your answer",
-      "body": "With the NEXUS button on, Rust offers the model only tools that NEXUS Proxy lists as read-only, at most 24. Each call shows a card with the tool's name and the start of its inputs. It runs only after you allow it. No answer within five minutes counts as no. The result goes to the model, so also to the gateway or engine you use.",
+      "body": "With the NEXUS button on, Rust offers the model only tools that NEXUS Proxy lists as read-only, at most 24. Each call shows a card with the tool's name and all its inputs. It runs only after you allow it. No answer within five minutes counts as no. The result goes to the model, so also to the gateway or engine you use.",
       "kind": "ask",
       "path": "app/src-tauri/src/agent.rs",
       "symbols": ["ask_person", "nexus_tools", "agent_defs", "execute_on"]

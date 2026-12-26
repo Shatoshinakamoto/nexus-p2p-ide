@@ -75,12 +75,13 @@ fn run(folder: &str, old: &str, new: &str) -> Result<String, String> {
     // 1. Open the folder. The core wants a full path; it refuses a missing folder and a whole drive.
     let full = std::path::absolute(folder).map_err(|_| "that folder name cannot be used".to_string())?;
     let ws = Workspace::open(&full).map_err(|e| e.message().to_string())?;
+    // SECURITY: the folder as the assistant of the app may see it. Files that usually hold secrets, such as .env, stay
+    // hidden, also when a link or a second name leads to them (CWE-59, CWE-200).
+    let safe = ws.guarded(denied);
     println!("Opened {}", clean(&ws.name()));
 
     // 2. Search. The core ignores upper and lower case and skips folders such as .git and node_modules.
-    let found = ws.search(old).map_err(|e| e.message().to_string())?;
-    // SECURITY: the search also finds text in files such as .env; those names are dropped before printing (CWE-200).
-    let places: Vec<_> = found.matches.iter().filter(|m| !denied(&m.rel)).collect();
+    let places = safe.search(old).map_err(|e| e.message().to_string())?.matches;
     println!("Found in {} {}", places.len(), if places.len() == 1 { "line" } else { "lines" });
     for m in &places {
         println!("  {}:{}: {}", clean(&m.rel), m.line, clean(&m.preview));
@@ -90,7 +91,7 @@ fn run(folder: &str, old: &str, new: &str) -> Result<String, String> {
     let mut draft = Pending::default();
     let mut chosen = None;
     for m in &places {
-        let file = ws.read_text(&m.rel).map_err(|e| e.message().to_string())?;
+        let file = safe.read_text(&m.rel).map_err(|e| e.message().to_string())?;
         if file.text.contains(old) {
             let changed = file.text.replacen(old, new, 1);
             // `file.version` is the SHA-256 of what was read. It is compared again when the edit is written.

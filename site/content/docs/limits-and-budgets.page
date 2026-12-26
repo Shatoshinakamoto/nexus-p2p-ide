@@ -40,7 +40,7 @@ With NEXUS Runtime on this computer, started with `NEXUS_FIT_ROUTE=1`, a word st
 
 ## The step limit
 
-With Tools on, the model works in steps: it reads a file, then searches, then proposes an edit. After 12 steps the turn ends, even if the work is not done. Send another message, for example "go on", to continue.
+With Tools on, the model works in steps: it reads a file, then searches, then proposes an edit. After 12 steps the turn ends, even if the work is not done. The chat then says so. Send another message, for example "go on", to continue.
 
 One step may ask for 8 tools at most, and all the texts read in one turn end at about 1 MiB. The full list is on the page [What the assistant can read and do](assistant-tools.html).
 

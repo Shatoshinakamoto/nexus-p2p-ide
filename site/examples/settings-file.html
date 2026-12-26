@@ -121,7 +121,7 @@ This one was written by the same part of the program. The names and addresses ar
 </tr>
 <tr>
 <td><code>ca_pem</code></td>
-<td>A certificate that you pinned for this gateway. Not in this file</td>
+<td>A certificate that you pinned for this gateway. Not in this file. If it is there, the preview in the editor shows its fingerprint, so that you can compare it with the owner of the gateway</td>
 <td>certificates only, up to 64 KiB</td>
 </tr>
 <tr>
@@ -380,7 +380,7 @@ starts with <code>http://</code>:</p>
 <div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">not a valid settings file: gateways[1].url must use https</code></pre></div>
 <p>When you are content with the file, press <b class="ui-label">Import from file</b> in the editor and choose it. For the same file and the
 same gateway the editor showed this preview:</p>
-<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">Will add: Study group
+<div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">Will add: Study group (https://study.example.org:8443)
 Already saved: Team gateway
 Install these from Extensions yourself: redhat.java, rust-lang.rust-analyzer
 New gateways have no key: add one or link an account afterwards.</code></pre></div>
@@ -406,9 +406,9 @@ New gateways have no key: add one or link an account afterwards.</code></pre></d
 <li>A valid file is not a trustworthy file. The program cannot know who runs the gateway behind an address. Read the
 address, and ask the person who sent the file.</li>
 <li>The rules stand in two programs now. When the format changes, this one has to be changed too. The editor decides.</li>
-<li>For 631 of 635 test files both gave the same verdict. The checker accepted a time written as <code>-0</code>, which the editor
-refuses. It refused three files with plain lists in the place of named entries, which the editor accepts. The editor
-never writes such files.</li>
+<li>We compared both on 635 test files with an older version of the editor. For 631 they gave the same verdict. Three of the
+others had plain lists in the place of named entries. The checker refused them, and now the editor refuses them too. The
+checker accepts a time written as <code>-0</code>, which the editor refuses. The editor never writes such files.</li>
 <li>The file is not encrypted. It shows the addresses of your gateways to everyone who can read it.</li>
 <li>Entries for NEXUS Engine and TandemForge on your own computer are left out of an export.</li>
 </ul>
@@ -438,7 +438,7 @@ never writes such files.</li>
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>b11f188</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

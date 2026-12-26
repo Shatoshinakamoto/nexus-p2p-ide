@@ -121,6 +121,10 @@ browser loads none of them.
 
 - [2026-12-26_125240Z_site_496a72b](../../HistoryTest/runs/2026-12-26_125240Z_site_496a72b/RUN.md): 56 tests of the site tools, the link and page
   checks, and all 168 pages opened in a browser at desktop and phone size, without a problem.
+- [2026-12-26_142640Z_site_b11f188](../../HistoryTest/runs/2026-12-26_142640Z_site_b11f188/RUN.md): site tests, all pages and step
+  pictures against the code, and every page in a browser at desktop and phone size, after the changes of 26 December.
+- [2026-12-26_142437Z_ide-app_b11f188](../../HistoryTest/runs/2026-12-26_142437Z_ide-app_b11f188/RUN.md): the CI jobs webview and supply
+  chain on the same commit.
 - [2026-12-26_125239Z_core_496a72b](../../HistoryTest/runs/2026-12-26_125239Z_core_496a72b/RUN.md): the core library tests the guides cite (528 passed, 2 left out).
 - [2026-12-22_184801Z_site_90ffe1b](../../HistoryTest/runs/2026-12-22_184801Z_site_90ffe1b/RUN.md): the same checks, and every page opened in a browser at desktop and phone size
   with [`browse.mjs`](../commands/site-browse.md).

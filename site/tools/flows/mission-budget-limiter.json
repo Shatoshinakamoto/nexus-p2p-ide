@@ -27,7 +27,7 @@
     {
       "node": "Step limit",
       "title": "One turn has at most 12 steps",
-      "body": "In a step the model answers or asks for tools, such as reading a file. After 12 steps the turn ends, even if the work is not done. Tool results are cut off at about 1 MiB per turn. The budget itself is not checked during a turn, so a turn that has started can go over it.",
+      "body": "In a step the model answers or asks for tools, such as reading a file. After 12 steps the turn ends. If the work is not done, the chat says so and you can write \"go on\". Tool results are cut off at about 1 MiB per turn. The budget itself is not checked during a turn, so a turn that has started can go over it.",
       "kind": "check",
       "path": "core/src/agent.rs",
       "symbols": ["run_turn_seams", "MAX_STEPS", "MAX_TURN_RESULT_BYTES"]

@@ -4,7 +4,7 @@ description: Search, checks before an install, themes and languages, and extensi
 group: Extensions
 order: 10
 status: partial
-status_note: Installing, the checks, colour themes and web extensions work. New languages, snippets and icon themes from extensions had no visible effect when we tried the built window on Linux in December 2026.
+status_note: Installing, the checks, colour themes and web extensions work. New languages from extensions have automatic tests only. Snippets and icon themes from extensions had no visible effect when we tried the built window on Linux in December 2026.
 ref: docs/features/extensions.md, docs/features/extension-lockfile.md
 flow: extensions, extension-sha256-verify, wasm-plugin-sandbox, proxy-ssrf-cidr-block
 tutorial: install-an-extension
@@ -46,7 +46,7 @@ What an extension may do depends on what is inside.
 | Kind | What it is | State |
 |---|---|---|
 | Files only | Colour themes | works: choose it under [[Colour theme]] |
-| Files only | Colours for a new language | works, also in tabs that are open. For file types that the editor knows, its own language stays |
+| Files only | Colours for a new language | used for file types that the editor does not know, also in tabs that are open. For the others the editor keeps its own language |
 | Files only | Snippets, short texts that complete what you type | installs, but they did not appear in the suggestions |
 | Files only | Icon themes | installs, but the file list keeps its own icons |
 | Web extension | A program that can run in a browser | works in part, inside the window, see below |
@@ -109,7 +109,7 @@ with [[Stop internet]] in the list. Addresses in your own network and on your ow
   [core/src/ext_detail.rs](repo:core/src/ext_detail.rs)
 - Internet for web extensions: [core/src/ext_net.rs](repo:core/src/ext_net.rs) and
   [extNet.ts](repo:app/src/extNet.ts)
-- How the window loads them: [extensions.ts](repo:app/src/extensions.ts), and the fixed list of languages:
+- How the window loads them: [extensions.ts](repo:app/src/extensions.ts), and which language a file gets:
   [paths.ts](repo:app/src/lib/paths.ts)
 - The view: [ExtensionsView.tsx](repo:app/src/components/ExtensionsView.tsx)
 - The lock file that is not in use: [core/src/extension_lockfile.rs](repo:core/src/extension_lockfile.rs)

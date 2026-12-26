@@ -2,7 +2,7 @@
   "id": "rollback-snapshot-stack",
   "order": 52,
   "title": "Undo the file changes of a mission",
-  "summary": "When you accept files from a mission, a longer task on a gateway, the app keeps their old text. One button puts them back. This works until you close the app. Nothing is rolled back by itself when checks fail.",
+  "summary": "When files come back from a mission, a longer task on a gateway, the app keeps the old text of your files. If you accepted some and change your mind, one button puts them back. This works once. Nothing is rolled back by itself when checks fail.",
   "cat": "editor",
   "status": "on",
   "statusNote": "The old text is only in memory: it is gone when you close the app or open another folder. New files are not deleted.",
@@ -10,19 +10,19 @@
   "stages": [
     {
       "node": "Copy of the files",
-      "title": "The old text of accepted files is kept",
-      "body": "When you accept a file that a mission changed, the app keeps the text that it had before. The core can also copy a whole folder, up to 5,000 files or 64 MiB, but the app does not use that part. Files that are not plain text cannot be kept.",
+      "title": "The old text of your files is kept",
+      "body": "When you press Review changes and new files arrive, the app keeps the text that these files have in your folder. The next Review changes that brings files takes the place of this copy. Files that are not plain text cannot be kept.",
       "kind": "store",
       "path": "core/src/mission_snapshot.rs",
-      "symbols": ["capture_paths", "capture_tree", "MAX_SNAPSHOT_FILES", "MAX_SNAPSHOT_BYTES"]
+      "symbols": ["capture_paths", "note_written", "MAX_SNAPSHOT_FILES", "MAX_SNAPSHOT_BYTES"]
     },
     {
       "node": "Put files back",
       "title": "One button puts the text back",
-      "body": "In the Missions view, Put them back as they were compares each file with the text that the mission brought. A file that you changed since is left alone and named. The others get their old text again. A change that happens during the restore is noticed and left as it is.",
+      "body": "In the Missions view, Put them back as they were compares each file with the version that you accepted. A file that was changed since is left alone and named. The others get their old text again. A change that happens during the restore is noticed and left as it is.",
       "kind": "store",
       "path": "core/src/mission_snapshot.rs",
-      "symbols": ["restore", "RestoreReport"]
+      "symbols": ["seal", "restore", "RestoreReport"]
     },
     {
       "node": "New files",
@@ -30,7 +30,7 @@
       "body": "This code does not delete files. New files that came with the mission stay in your folder, and the message names them, so you can remove them yourself.",
       "kind": "show",
       "path": "core/src/mission_snapshot.rs",
-      "symbols": ["created_files", "restore_with_created", "created_since"]
+      "symbols": ["restore_captured", "created_since"]
     },
     {
       "node": "Checkpoints",

@@ -126,9 +126,12 @@ In the first window, in [[Source control]], press [[Finish]] in the row of `gree
 [[Nothing is lost: every change is committed and on another branch.]] Tick the box to delete the branch as well and press
 [[Yes, remove]].
 
-In the second window press [[Back to main folder]], then [[Finish]] in the row of `timekeeper`. This time the report names
-`welcome.txt` as lost, because the line about the hours is not committed. Here you may let it go: tick the box for the
-branch and press [[Yes, remove]]. With [[Keep it]] everything would stay as it is.
+In the second window press [[Back to main folder]]. Now both windows show `guestbook`, and a yellow line at the top
+of the second one says that the folder is also open in another window. That is only a notice. You can close the first window.
+
+Then press [[Finish]] in the row of `timekeeper`. This time the report names `welcome.txt` as lost, because the line about
+the hours is not committed. Here you may let it go: tick the box for the branch and press [[Yes, remove]]. With [[Keep it]]
+everything would stay as it is.
 
 `git worktree list` in the terminal now shows your project only, and `git branch` only `main` if you ticked both boxes.
 ::::

@@ -77,7 +77,7 @@ export function ProjectLicencePanel() {
       </section>
       <section aria-label="Workspace project licence" className="flex flex-col gap-1 text-xs">
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-ide-bright">Workspace licence (local, ADR-056 P3)</span>
+          <span className="font-semibold text-ide-bright">Workspace licence (checked on this computer)</span>
           <button type="button" className={`ml-auto ${btn}`} disabled={busy} onClick={() => void detect()}>Detect folder</button>
         </div>
         {det ? (

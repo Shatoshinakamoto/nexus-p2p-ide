@@ -57,7 +57,7 @@
 <li>Press <b class="ui-label">Export to file</b> and choose a place. The suggested name is <code>p2p-ide-settings.json</code>.</li>
 <li>Take the file to the other computer.</li>
 <li>There, press <b class="ui-label">Import from file</b> and choose it.</li>
-<li>Read the preview. It names the gateways that are new, those that are already saved, and the extensions you can install yourself.</li>
+<li>Read the preview. It names the gateways that are new, each with its address, those that are already saved, and the extensions you can install yourself. Your key and your messages will go to such an address, so check that you know it. If a new gateway brings its own certificate, a yellow box says so, see below.</li>
 <li>Press <b class="ui-label">Apply</b> or <b class="ui-label">Cancel</b>. Nothing changes before you press Apply. If no gateway is new, Apply stays grey.</li>
 <li>Add a key to each new gateway with <b class="ui-label">Add key</b>.</li>
 </ol>
@@ -98,6 +98,7 @@
 </tbody>
 </table></div>
 <p>The format has no field for a key. If someone adds one by hand, the whole file is refused: &quot;this is not a settings file of the IDE (or it has a bad entry)&quot;.</p>
+<p><strong>A gateway with its own certificate.</strong> A certificate is a kind of identity card of a server. If you import one with a gateway, the app trusts only this certificate for the gateway. Whoever made the certificate can then read what you send there. The yellow box shows the name and the address of the gateway and the fingerprint of the certificate, a long code that starts with SHA-256. Ask the owner of the gateway for the fingerprint in another way, for example by phone. Press <b class="ui-label">Apply</b> only if both are the same.</p>
 <p>An import only adds. If a gateway with the same address is already saved, yours stays as it is. Extensions are listed for you and never installed by the import.</p>
 <h2 id="move-your-settings-with-a-short-code">Move your settings with a short code</h2>
 <p>A share code does the same without a file. It needs a gateway that keeps such shares. On both computers this gateway must be saved, chosen with the round button on its card, and have a key or an account.</p>
@@ -118,12 +119,13 @@ cargo run --example check_profile -- ../app/src-tauri/profile/profile.json</code
 <div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">check_profile: ok name="" gateways=0 extensions=0 links=0</code></pre></div>
 <p>A profile with a mistake, for example a link that starts with <code>http://</code>, gives &quot;the build's profile file is not valid&quot; and exit code 1. The page <a href="../examples/distribution-profile.html">A profile for your own build</a> has a filled-in file.</p>
 <aside class="callout note"><p class="callout-title">If somebody gives you a build with a profile</p><div class="callout-body">
-<p>The name in the box is only what the builder typed. It proves nothing. Ask who made the build and where it comes from. Before you add a key to a new gateway, read the address on its card, because your key and your messages go there.</p>
+<p>The name in the box is only what the builder typed. It proves nothing. Ask who made the build and where it comes from. Before you press <b class="ui-label">Apply</b>, read the address of each new gateway in the preview, because your key and your messages go there. If the preview shows a yellow box about a certificate, compare the fingerprint first, as described above.</p>
 </div></aside>
 <aside class="callout secure"><p class="callout-title">How this is kept safe</p><div class="callout-body">
 <ul>
 <li>The file has no place for a key, and unknown fields are refused.</li>
-<li>Import, share code and profile all pass the same checks, and nothing is added before you press Apply.</li>
+<li>Import, share code and profile all pass the same checks and show the same preview. Nothing is added before you press Apply.</li>
+<li>The preview names each new gateway with its address. If one brings its own certificate, the fingerprint is there too (CWE-295).</li>
 <li>A share is encrypted on your computer (AES-256-GCM, with a key made from the code). The gateway gets the encrypted copy and a lookup id, but not the code.</li>
 <li>The file is chosen in the dialog of your system. The page of the app cannot name a path.</li>
 </ul>
@@ -163,7 +165,7 @@ cargo run --example check_profile -- ../app/src-tauri/profile/profile.json</code
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>b11f188</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

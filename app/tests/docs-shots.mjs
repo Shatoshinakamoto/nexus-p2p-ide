@@ -60,10 +60,10 @@ function tidy() {
     ["requirements.txt", "pytest==9.1.1\n"],
   ]);
   // What `python3 -m pytest -v -p no:cacheprovider` (the command of the app, core/src/testparse.rs) printed for exactly
-  // these files with the accepted change, on 2026-12-22 with pytest 9.1.1. The three lines about the computer are left out.
+  // these files with the accepted change, on 2026-12-26 with pytest 9.1.1. The three lines about the computer are left out.
   const tests = ["tests/test_orders.py::test_list_orders", "tests/test_orders.py::test_unknown_path", "tests/test_timeout.py::test_timeout_default", "tests/test_timeout.py::test_timeout_from_environment"];
   const stdout = [`${"=".repeat(29)} test session starts ${"=".repeat(30)}`, "collecting ... collected 4 items", "",
-    ...tests.map((t, i) => `${t} PASSED`.padEnd(73) + `[${String(25 * (i + 1)).padStart(3)}%]`), "", `${"=".repeat(30)} 4 passed in 0.03s ${"=".repeat(31)}`].join("\n");
+    ...tests.map((t, i) => `${t} PASSED`.padEnd(73) + `[${String(25 * (i + 1)).padStart(3)}%]`), "", `${"=".repeat(30)} 4 passed in 0.02s ${"=".repeat(31)}`].join("\n");
   window.__rail = {
     updates: [{ tests: tests.map((name, id) => ({ id, name, state: "passed" })), passed: 4, failed: 0, skipped: 0, more: false }],
     result: { exit_code: 0, stdout, stderr: "", tests: { passed: 4, failed: 0, skipped: 0, total: 4, failures: [] } },
@@ -91,6 +91,8 @@ function tidy() {
       if (v === "HumanEval+ <i>x</i>") return "HumanEval+"; // NBS-51
       return v.replace(/<script>.*?<\/script>/g, "").replace(/<img[^>]*>/g, "").replace(/<[^>]*>/g, "");
     }
+    // The card of a test run, as core/src/runner.rs (detail) and core/src/command_risk.rs answer for `pytest`.
+    if (v && v.kind === "approval" && v.summary === "run_tests pytest <i>now</i>") return { ...v, summary: "run_tests pytest", detail: "test framework: pytest\nfolder: (the open folder)\ntime limit: 120 s", risk: { level: "low", reasons: [] } };
     if (Array.isArray(v)) return v.filter((x) => !(typeof x === "string" && /^<img/.test(x))).map(clean);
     if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).filter(([, x]) => !(typeof x === "object" && x && typeof x.rel === "string" && x.rel.startsWith("<img"))).map(([k, x]) => [k, clean(x)]));
     return v;
@@ -130,10 +132,15 @@ function tidy() {
         evs.forEach((message, index) => cb({ index, message }));
         cb({ index: evs.length, end: true });
         const before = files.get("src/server.py");
-        pending.set("src/server.py", { before, after: before.replace("REQUEST_TIMEOUT = 5  # seconds", "# Seconds; set SHOP_TIMEOUT to change it.\nREQUEST_TIMEOUT = float(os.environ.get(\"SHOP_TIMEOUT\", \"5\"))"), created: false });
+        pending.set("src/server.py", { before, after: before.replace("REQUEST_TIMEOUT = 5  # seconds", "# Seconds; set SHOP_TIMEOUT to change it.\nREQUEST_TIMEOUT = float(os.environ.get(\"SHOP_TIMEOUT\", \"5\"))").replace("Fetch a URL with the shop's timeout.", "Fetch a URL and wait at most REQUEST_TIMEOUT seconds."), created: false });
         return { steps: 3, tool_calls: 2, pending: pending.size, finish_reason: "stop" };
       }
-      case "changes_list": return [...pending].map(([rel, c]) => ({ rel, created: c.created, added: 2, removed: 1 }));
+      case "changes_list": return [...pending].map(([rel, c]) => ({ rel, created: c.created, added: 3, removed: 2 }));
+      // What core/src/edit_hunks.rs (compute_hunks) and core/src/symbol_outline.rs answer for src/server.py, 2026-12-26.
+      case "change_parts": return [
+        { id: 0, before_start: 5, before_len: 1, before_lines: ["REQUEST_TIMEOUT = 5  # seconds\n"], after_lines: ["# Seconds; set SHOP_TIMEOUT to change it.\n", "REQUEST_TIMEOUT = float(os.environ.get(\"SHOP_TIMEOUT\", \"5\"))\n"] },
+        { id: 1, before_start: 9, before_len: 1, before_lines: ["    \"\"\"Fetch a URL with the shop's timeout.\"\"\"\n"], after_lines: ["    \"\"\"Fetch a URL and wait at most REQUEST_TIMEOUT seconds.\"\"\"\n"] }];
+      case "symbol_outline": return args.rel === "src/server.py" ? { symbols: [{ kind: "function", name: "fetch", line: 9, end_line: 15, children: [] }, { kind: "function", name: "handle", line: 16, end_line: 20, children: [] }], truncated: false } : null;
       case "change_get": { const c = pending.get(args.rel); if (!c) throw "that change is no longer pending"; return { rel: args.rel, ...c }; }
       case "change_accept": { const c = pending.get(args.rel); files.set(args.rel, c.after); pending.delete(args.rel); return sha(c.after); }
       case "change_reject": pending.delete(args.rel); return null;
@@ -166,7 +173,11 @@ await files.getByText("src").click();
 await files.getByText("orders.py").click();
 await files.getByText("server.py").click();
 await page.locator(".monaco-editor .view-lines").getByText("REQUEST_TIMEOUT").first().waitFor({ timeout: 10000 });
+const outline = page.getByRole("region", { name: "Outline" });
+await outline.getByRole("button", { name: "Outline" }).click();
+await outline.getByText("handle", { exact: true }).waitFor();
 await shot("editor");
+await outline.getByRole("button", { name: "Outline" }).click(); // closed again for the other pictures
 
 await page.getByRole("button", { name: "Search" }).click();
 await page.getByLabel("Search in workspace (plain text)").fill("timeout");
@@ -205,6 +216,7 @@ await shot("agent-chat");
 await page.getByRole("button", { name: "Review src/server.py" }).click();
 const dlg = page.getByRole("dialog", { name: "Review change to src/server.py" });
 await dlg.locator(".monaco-diff-editor").waitFor();
+await dlg.getByText("line 10: +1 -1").waitFor(); // both parts of the change are listed
 await page.setViewportSize({ width: 1760, height: 1081 }); // the editor shows two columns only when it is wide enough
 await shot("review-change");
 await page.setViewportSize({ width: 1400, height: 860 });

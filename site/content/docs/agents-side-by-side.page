@@ -83,6 +83,7 @@ the files of its proposed changes by itself. All worktrees of the repository on 
 | Two plans meet | Only a hint |
 | You commit a file somebody else plans to change | Only a warning |
 | You save a file in the editor that an assistant has locked | Nothing. The lock does not stop you or other programs |
+| The same folder is open in two windows of the app | Only a notice, a yellow line at the top of the window that opened it later |
 
 ## Clean up
 

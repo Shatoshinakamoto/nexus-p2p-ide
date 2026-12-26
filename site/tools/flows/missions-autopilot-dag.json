@@ -11,7 +11,7 @@
     {
       "node": "Goal and checks",
       "title": "You write a goal and say when it is done",
-      "body": "In the Missions view you link the folder to a gateway project, send the folder, write a goal and pick a model. Autopilot also needs 1 to 8 checks, such as the pytest tests or a command, that say when the work is done. Auto Improve takes no checks.",
+      "body": "In the Missions view you link the folder to a gateway project and send the folder. If only the project has some files, the app lists them and asks if they stay. Then you write a goal and pick a model. Autopilot also needs 1 to 8 checks, such as the pytest tests or a command, that say when the work is done. Auto Improve takes no checks.",
       "kind": "input",
       "path": "app/src/components/MissionsView.tsx",
       "symbols": ["projectPush", "missionStart", "CheckInput"]
@@ -35,7 +35,7 @@
     {
       "node": "Changes to review",
       "title": "The work comes back as proposals",
-      "body": "You press Collect changes and then Review changes. The core fetches up to 50 changed files and compares each one with the SHA-256 the gateway listed. Files that are not text are left out. The rest wait in Changes to review, and a file is written only when you accept it. A file the mission deleted stays on your computer.",
+      "body": "You press Collect changes and then Review changes. The core fetches up to 50 changed files and compares each one with the SHA-256 the gateway listed. A message counts files left out, such as pictures, and names the first with the reason. The rest wait in Changes to review. A file is written only when you accept it. A file the mission deleted stays here.",
       "kind": "show",
       "path": "core/src/projects.rs",
       "symbols": ["pull", "check_download", "propose_external", "MAX_PULL_FILES"]

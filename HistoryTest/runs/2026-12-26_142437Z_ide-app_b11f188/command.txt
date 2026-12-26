@@ -1,0 +1,2 @@
+# run in repository folder `app`, as an argument list (no shell)
+bash -c set -e; export NODE_PATH="$(npm root -g)"; cd ..; git diff --exit-code --stat origin/main -- core app/src-tauri; cd app; npm ci --ignore-scripts; npm test; npm run build; npm run ui-smoke; cd ..; python3 -I -m unittest discover -s scripts -p test_npm_audit_gate.py; python3 -I scripts/npm_audit_gate.py app; python3 -I -m unittest discover -s scripts -p test_mend_conflicts.py; python3 -I scripts/mend_conflicts.py --check; cargo audit --file core/Cargo.lock; cargo audit --file app/src-tauri/Cargo.lock

@@ -126,7 +126,9 @@ shell in between, so signs such as <code>;</code>, <code>|</code>, <code>*</code
 <li>Set <b class="ui-label">Time limit (s)</b> if you need more or less than 120 seconds. The range is 10 to 300.</li>
 <li>Press the blue button. Because you press it yourself, there is no further question.</li>
 <li>The app copies the folder as it is <strong>on disk</strong>. Save your tabs first. Files whose names say that they hold secrets,
-such as <code>.env</code> or key files, are left out.</li>
+such as <code>.env</code> or key files, are left out. On your own computer, a run is refused if the folder is too large. If only a
+single file is too large or cannot be read, it is left out and the result names it. See
+<a href="local-sandbox.html">the sandbox on this computer</a>.</li>
 <li>For tests, a <a href="test-results.html">list of tests</a> fills while the run goes on. At the end you see the result line, for
 example <b class="ui-label">Passed (exit code 0)</b>, the counts, the output and the errors.</li>
 </ol>
@@ -134,7 +136,19 @@ example <b class="ui-label">Passed (exit code 0)</b>, the counts, the output and
 see <b class="ui-label">Stopped: the time limit was reached</b>.</p>
 <h2 id="when-the-assistant-wants-to-run-something">When the assistant wants to run something</h2>
 <p>This is off when the app starts. In Agent chat press <b class="ui-label">Runs</b>; the button <b class="ui-label">Tools</b> beside it has to be on, too. From
-then on the assistant may ask for a run in the place you chose in Run and test. A yellow card asks you first.</p>
+then on the assistant may ask for a run in the place you chose in Run and test. A yellow card asks you first. It names
+the place and shows the whole request:</p>
+<ul>
+<li>For a command, the program and each of its words stand on a line of their own, with a number. So you see where one word
+ends and the next begins.</li>
+<li>For tests, it shows the test framework.</li>
+<li>Then come the folder and the time limit.</li>
+<li>Below the request a line says &quot;Risk: low&quot;, &quot;medium&quot; or &quot;high&quot;, often with a reason, for example &quot;Reaches the network&quot;.
+The app takes this from the words of the command. It is a hint and decides nothing.</li>
+</ul>
+<p>Signs that you normally cannot see are written out, for example as <code>\u{200B}</code>. A long request stands in a box that
+scrolls, and the card tells you to go through all of it first. The line in the chat above is short and marks what it left
+out. Decide by the card, not by that line.</p>
 <ul>
 <li><b class="ui-label">Allow run</b> starts this one run. The next request brings a new card. There is no button that says yes for good.</li>
 <li><b class="ui-label">Decline</b> tells the assistant no. No answer within five minutes counts as no, and so does <b class="ui-label">Stop</b>.</li>
@@ -154,14 +168,17 @@ first 16 KiB and the end are kept. For a run the assistant asked for, only the f
 <li>The program is started without a shell in between. It can still be a shell itself if somebody asks for one. Then the
 box around it is what protects you.</li>
 <li>The folder for the run must be inside the open folder and not on the list of secret places.</li>
+<li>The card shows the request without cutting it, so nothing can hide behind the end of a line (CWE-451).</li>
 <li>Output is shown as plain text, without control characters.</li>
 <li>Only one run at a time. The switch <b class="ui-label">Runs</b> is off after each start of the app.</li>
 </ul>
 </div></aside>
 <aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
 <ul>
-<li>There is no button that stops a run from this view. It ends by itself or at its time limit. <b class="ui-label">Stop</b> in the chat ends
-the answer, not a program that already runs.</li>
+<li>There is no button that stops a run from this view. It ends by itself or at its time limit. <b class="ui-label">Stop</b> in the chat
+does not end a program that already runs. The answer ends when that run is over.</li>
+<li>For a run in the gateway sandbox the app first sends your changed files to the project. It never removes a file there.
+If the project has files that your folder does not have, the run has them too, and the result says so.</li>
 <li>Nothing you change in a run comes back. A formatter or a code generator prints its text, but your files stay as they were.</li>
 <li>Tests that need the internet fail. In the local sandbox, tests that start a small server on the same computer fail too.</li>
 <li>There is no terminal, a window where you type commands into a shell.</li>
@@ -171,7 +188,7 @@ the answer, not a program that already runs.</li>
 </div></aside>
 <aside class="callout source"><p class="callout-title">Where it lives</p><div class="callout-body">
 <ul>
-<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/runner.rs" rel="noopener noreferrer" class="src-link"><code>core/src/runner.rs</code></a>: the check of a request, the limits, the gateway run and the text for the model.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/runner.rs" rel="noopener noreferrer" class="src-link"><code>core/src/runner.rs</code></a>: the check of a request, the text on the card, the limits, the gateway run and the text for the model.</li>
 <li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/run.rs" rel="noopener noreferrer" class="src-link"><code>app/src-tauri/src/run.rs</code></a>: picks the place and allows one run at a time.</li>
 <li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/agent.rs" rel="noopener noreferrer" class="src-link"><code>app/src-tauri/src/agent.rs</code></a>: the card and the five minutes (<code>ask_person</code>, <code>DECIDE_WAIT</code>).</li>
 <li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/RunView.tsx" rel="noopener noreferrer" class="src-link"><code>app/src/components/RunView.tsx</code></a>: the view.</li>
@@ -195,7 +212,7 @@ the answer, not a program that already runs.</li>
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>b11f188</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

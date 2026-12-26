@@ -6,10 +6,10 @@
     "deploymentEnabled": { "**": false, "site-live": true, "site-preview/**": true }
   },
   "redirects": [
-    { "source": "/screenshots(\\.html)?", "destination": "/gallery/", "permanent": false },
-    { "source": "/visualizers(\\.html)?", "destination": "/visuals/", "permanent": false },
-    { "source": "/lab(\\.html)?", "destination": "/visuals/", "permanent": false },
-    { "source": "/architecture(\\.html)?", "destination": "/docs/", "permanent": false },
+    { "source": "/screenshots(\\.html|/)?", "destination": "/gallery/", "permanent": false },
+    { "source": "/visualizers(\\.html|/)?", "destination": "/visuals/", "permanent": false },
+    { "source": "/lab(\\.html|/)?", "destination": "/visuals/", "permanent": false },
+    { "source": "/architecture(\\.html|/)?", "destination": "/docs/", "permanent": false },
     { "source": "/(docs|tutorials|examples|visuals|gallery|credits|reference|roadmap)\\.html", "destination": "/$1/", "permanent": false }
   ],
   "headers": [

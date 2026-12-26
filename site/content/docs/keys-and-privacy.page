@@ -47,11 +47,12 @@ tried it: the status line said "the system keychain could not store or read the 
 | Chat with Tools off | Your messages and the answers of this chat so far |
 | Chat with [[Tools]] on | The same, a fixed text with rules, the list of tools, and the text of each file or search that the assistant asks for |
 | Project notes, if you allowed them | The [notes](project-notes.html) that are chosen for your message |
+| The [agent workspace](agent-workspace.html), if you turned it on, with Tools on | Your instructions for agents and the titles on the board |
 | A run that you allowed | The output of the program, so that the model can read it |
 | A tool of NEXUS Proxy that you allowed | What the tool answered |
 
 Tools are on as soon as a folder is open. The assistant does not ask before it reads. Files with names such as `.env` or
-`id_rsa` stay hidden from it, but a password in an ordinary file does not. See
+`id_rsa` stay hidden from it, also when it asks for them through a link. A password in an ordinary file is not hidden. See
 [What the assistant can do](assistant-tools.html).
 
 Nothing is masked on the way to the gateway. It gets your message as you typed it. What it stores is up to the people who
@@ -62,10 +63,10 @@ run it. A gateway on your own computer can also pass your text on, so look at it
 A mission is a longer task that runs on a gateway. For this the files of your open folder are copied to a project there:
 up to 2,000 files and 100 MiB. This happens when you press [[Send folder to the project]], not before.
 
-Files with secret names, such as `.env`, `*.pem` and the folder `.git`, stay at home. So do files over 5 MiB, links,
-folders with build results or fetched packages such as `node_modules`, and files with unusual characters in the name. If
-there are more files than allowed, only the first ones go. A run in the [gateway sandbox](running-code.html) also sends
-the files that changed, by the same rules.
+Files with secret names, such as `.env`, `*.pem` and the folder `.git`, stay at home. So do files over 5 MiB, links, files
+with a second name on the disk (hard links), folders with build results or fetched packages such as `node_modules`, and
+files with unusual characters in the name. If there are more files than allowed, only the first ones go. A run in the
+[gateway sandbox](running-code.html) also sends the files that changed, by the same rules.
 
 ## What a saved chat contains
 
@@ -83,8 +84,8 @@ not encrypted. You can delete a chat in the history list of the chat view.
 
 ### What is masked before saving
 
-Before a chat is written to disk, the Rust core looks for text in the form of a key and puts a label in its place, for
-example `[REDACTED:github-token]`. It knows these forms:
+Before a chat is written to disk, the Rust core looks for text in the form of a key or a password and puts a label in its
+place, for example `[REDACTED:github-token]`. It knows these forms:
 
 | Form | How it is recognised |
 |---|---|
@@ -97,9 +98,13 @@ example `[REDACTED:github-token]`. It knows these forms:
 | DigitalOcean | starts with `dop_v1_` |
 | Sign-in tokens | the word `Bearer` with a token, or a JSON Web Token (three parts with dots) |
 | Private keys | the text between the BEGIN and END lines |
-| Written with a name | exactly one of these words, then `=` or `:` and a value of 8 or more characters: `password`, `passwd`, `token`, `access_token`, `refresh_token`, `secret`, `client_secret`, `api_key`, `apikey`, `api-key`, `authorization` |
+| Written with a name | a name that ends in a word such as `password`, `passwd`, `pwd`, `passphrase`, `secret`, `token`, `credentials` or `authorization`, or in `api_key`, `access_key`, `private_key` and the like. Something may stand in front: `DB_PASSWORD`, `stripeApiKey`. Only the value is masked, as `[REDACTED:assigned-secret]`. This works in `.env` files, in JSON and YAML, and for options such as `--password x` |
+| Inside an address | the password in `https://name:password@server` |
 
-Each form also needs a minimum length, so a short piece is not masked.
+The keys and tokens at the top of the table need a minimum length, so a short piece is not masked. A value with a name is
+masked from 8 characters on. A shorter one is masked if it is in quotes, follows directly after `=`, or has a digit.
+Pointers to a value, such as `${DB_PASSWORD}` or `os.environ["DB_PASSWORD"]`, stay readable. Now and then a harmless value
+is masked too, because the app goes by the name and the form and cannot know what a value is for.
 
 We tried it in the real app: a message with a made-up GitHub token was saved with the label, in the text and in the title
 of the chat. The same message reached our test gateway with the token in it. An e-mail address in it was not masked.
@@ -107,7 +112,9 @@ of the chat. The same message reached our test gateway with the token in it. An 
 :::honest Masking is a help, not a lock
 - Only the forms in the table are found. Other forms are saved as you typed them. "My password is ..." is not found.
 - File paths, names and e-mail addresses are never masked.
-- Chats from an older version stay as they are until they are saved again.
+- Chats that were saved before 26 December 2026 can still hold passwords, because older versions knew fewer forms. The app
+  does not go back and change them. A chat is masked again only when you go on with it. If an old chat may hold a password,
+  delete it in the history list and change the password.
 - So do not paste passwords into a chat. If you did, change the password.
 :::
 

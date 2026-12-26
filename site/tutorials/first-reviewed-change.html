@@ -104,8 +104,9 @@ read_file basket.py
 edit_file basket.py</code></pre></div>
 <p>It listed the folder, read the file and proposed an edit. Then came the answer in words. The words are only a
 description. What counts is the proposal below them.</p>
-<p>The list <b class="ui-label">Changes to review</b> now has one entry, <code>basket.py</code>, with <code>+1 -1</code>: one line added and one removed. Run
-<code>python3 basket.py</code> again if you like. It still prints <code>5</code>, because nothing has been written yet.</p>
+<p>The list <b class="ui-label">Changes to review</b> now has one entry, <code>basket.py</code>, with <code>+1 -1</code>: one line added and one removed. Its
+three small buttons work as soon as the answer has ended. Run <code>python3 basket.py</code> again if you like. It still prints <code>5</code>,
+because nothing has been written yet.</p>
 </div></section>
 <section class="step" id="step-5" data-step="5"><h3 class="step-title"><span class="step-num">5</span>Compare the two versions<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
 <p>Press the eye beside the file. The comparison opens in the big area. Red is the line that goes away, green is the line
@@ -117,7 +118,8 @@ that comes in:</p>
 </div></section>
 <section class="step" id="step-6" data-step="6"><h3 class="step-title"><span class="step-num">6</span>Accept it<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
 <p>Press <b class="ui-label">Accept and save</b>. The bar at the bottom says &quot;Saved the change to basket.py&quot;, and the entry leaves the list. If
-you do not like the change, press <b class="ui-label">Reject</b> instead. The file then stays as it is.</p>
+you do not like the change, press <b class="ui-label">Reject</b> instead. The file then stays as it is. If you change your mind after you
+accepted, press <b class="ui-label">Take it back</b> above the message box.</p>
 <p>Now check the result yourself:</p>
 <div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">python3 basket.py</code></pre></div>
 <p>It prints <code>10</code>.</p>
@@ -143,7 +145,8 @@ overlook, because the text sounds as if the work were done. What helps:</p>
 <aside class="callout honest"><p class="callout-title">What to keep in mind</p><div class="callout-body">
 <ul>
 <li>A change that looks right can be wrong. Run the program or its tests before you trust it.</li>
-<li>You can take over only some parts of a file: take the tick away from the others in the comparison.</li>
+<li>If a change has several parts, you can take over only some of them: take the tick away from the others in the comparison.
+Those are dropped.</li>
 <li>The list of proposals is kept in memory. It is gone when you close the app or open another folder.</li>
 <li>If the file changes on disk after the change was proposed, Accept writes nothing and tells you so. Press <b class="ui-label">Reject</b>
 and ask again.</li>
@@ -168,7 +171,7 @@ and ask again.</li>
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>b11f188</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

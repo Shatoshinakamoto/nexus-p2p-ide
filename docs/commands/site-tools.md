@@ -83,7 +83,7 @@ node site/tools/serve.mjs [--port 8080] [--host 127.0.0.1]
 ```
 
 Shows the built site at `http://localhost:8080/` with the headers and redirects of `site/vercel.json`, so that a page that works
-here works on the public site.
+here works on the public site. Like Vercel, it puts the missing slash behind a folder address before it looks at the redirects.
 
 | Flag | Allowed | Default | Security note |
 |---|---|---|---|

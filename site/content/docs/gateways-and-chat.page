@@ -40,7 +40,7 @@ The round button on a card chooses the gateway that the chat uses. The first one
 Plain `http://` is accepted only for this computer (`localhost`, `127.0.0.1` or `[::1]`), because everyone on the way could read it. Such a card has a red warning label.
 
 :::note A local server that needs no key
-A gateway on another computer needs a key or an account before you can chat. One on this computer with an address that starts with `http://` does not: if you save no key, none is sent.
+Each gateway that you add by address needs a key or an account before you can chat, also one on your own computer. If your local server does not ask for a key, type any text of 8 or more characters without spaces into the key field.
 :::
 
 ![The Gateways view with one saved gateway, its delay and its number of models. The picture shows sample data.](../screenshots/gateways.png)
@@ -55,9 +55,9 @@ The key is sent to the address on the card and to no other.
 
 Open [[Agent chat]], pick a model and write. [[Send]] or Ctrl+Enter sends the message. The answer appears bit by bit.
 
-- [[Stop]] ends the answer, sometimes with a delay. The text so far stays, and the line "Stopped." appears.
+- [[Stop]] ends the answer at once, also while the gateway sends nothing. The text so far stays, and the line "Stopped." appears. If a program is just running for the assistant, the answer ends when that run is over.
 - [[New chat]] starts again. [[Chat history]] lists the chats of this folder. You can search and delete them.
-- Chats are saved as files on this computer, up to 500 for each folder. Some well-known forms of keys are blanked out in them. This does not catch every secret, so do not paste keys or passwords into a chat.
+- Chats are saved as files on this computer, up to 500 for each folder. Some well-known forms of keys and passwords are blanked out in them. This does not catch every secret, so do not paste keys or passwords into a chat. Chats from before 26 December 2026 can hold more, see [what a saved chat contains](keys-and-privacy.html#what-is-masked-before-saving).
 - With a folder open, the switch [[Tools]] is on and the model can look at your files. [What the assistant can read and do](assistant-tools.html) explains it. NEXUS Runtime can only chat, without tools.
 
 At most 200 messages go to the model, 256 KiB in one message and 2 MiB in total. A saved chat holds 400 lines, the lines about tools included. After that, start a new chat. An answer may take 10 minutes.

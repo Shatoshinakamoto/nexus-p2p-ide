@@ -100,7 +100,8 @@ Press the bin beside "Dracula Theme Official". The editor goes back to the theme
 :::honest What this does not show
 - The checks prove that you got the file that Open VSX published. They do not prove that an extension is harmless. Install only what
   you need.
-- An extension that adds a new language colours its files too. Extensions with snippets or icons install, but do nothing.
+- An extension can also add a language for file types that the editor does not know. Then such files get colours. Extensions
+  with snippets or icons install, but do nothing.
 - Larger extensions need a separate process, see [Extensions that need Node](../docs/node-extensions.html).
 - The app does not use the proxy server of your system. In a network that needs one, the search fails.
 :::
