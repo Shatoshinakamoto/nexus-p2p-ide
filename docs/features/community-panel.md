@@ -50,6 +50,25 @@ neither a document nor a record under `evidence/`. A package with two content fi
 of them. The command `community_scores` fetches and verifies the manifest again. `CommunityScores.tsx` and
 `lib/communityScores.ts` say with every number whose it is. An item without scores can still be read and installed.
 
+### Who taught an adapter (DST-11)
+
+nexus-engine lets one model teach another when benchmarks prove that it is better at something, and writes signed records of it.
+If the active gateway carries these records (training board, `GATEWAY_TRAIN_BOARD=on` in nexus-p2p-network), an opened `lora`
+or `model` item has a section **Training**:
+
+| Line | From the signed record |
+|---|---|
+| who taught whom, which skill, how much better the teacher was and on how many questions | plan |
+| right answers and loss on held-out rows, before and after; whether the difference is clear | result |
+| benchmarks without and with the adapter | effect |
+| how many other keys measured the lesson again, and whether they agree | checks |
+| the key that signed the lesson, and whether it is the key that published the package | result |
+
+`core/src/training_lineage.rs` looks for the content id of the package's one weights file (same rule as for scores), then
+fetches each record and checks its content id, signature and kind. The gateway's list only says where to look. At most 3 lessons
+are shown. The command is `community_lineage`; `CommunityLineage.tsx` and `lib/communityLineage.ts` write the lines. The IDE
+only reads: it neither trains nor signs.
+
 Workspace kinds: `skill`, `prompt`, `workflow`, `quorum`, `router`, `mcp`. They install to
 `.nexus/community/<kind>/<name>-<version>/` in the open folder.
 
@@ -100,6 +119,7 @@ is `manifest.json` + `content.car`.
 | Log leaks | Audit lines use fixed words only (`install_started`, `installed`, `install_refused`) | NIST AU-2, CWE-117, CWE-532 |
 | A package borrows the score of a better one | Benchmark scores are found by content id, never by the name or title the publisher chose; the base is labelled as the one the publisher names; a pack row for another item is ignored | CWE-345 |
 | A gateway sends nonsense as a score | Whole counts up to 1,000,000,000, scores 0 to 1, at most 20 rows, control characters and marks that turn the reading direction removed; anything else is "no score" | CWE-20, CWE-451, CWE-636, CWE-770 |
+| A false story about where an adapter comes from | Everything shown comes from a record whose content id, signature and kind were checked and that names exactly this file. Anybody can sign a record, so the key is shown with whether it is the publisher's; nobody counts as a check of their own lesson; a lesson without checks says so | CWE-345, CWE-347, NIST AU-10 |
 | Revoked items | The gateway drops items on the Private master's signed revocation list (P2P-AI CSH-18 reader) | NIST SI-3 |
 
 Publishing adds:
@@ -166,6 +186,8 @@ and `tauri`, `tauri-plugin-dialog` in `app/src-tauri/Cargo.lock`. `cargo audit` 
 - The post-quantum half of a hybrid signature is not checked in the IDE (see above); the Ed25519 half is.
 - The IDE does not fetch package bytes itself; it installs from the folder NEXUS fetched, after checking every hash.
 - Votes and replay scores are the gateway's counts. The IDE does not check the signatures of single votes; NEXUS Desktop does.
+- A training record is its signer's word. The IDE does not recompute the benchmarks behind it; `nexus-distil audit` does. Records
+  of plain LoRA jobs without a teacher are not shown.
 - The scores file holds no links to the sources of published results, so the view states their share only. You vote in NEXUS Desktop.
 - Trust in a publisher key is the person's choice; "verified" means the key is bound to a contributor account.
 
@@ -186,6 +208,8 @@ and `tauri`, `tauri-plugin-dialog` in `app/src-tauri/Cargo.lock`. `cargo audit` 
 | `No benchmark scores: choose a scores file ...` | Choose the file of `nexus-bench export` in **Gateways > Benchmark scores**. |
 | `Your scores file has no entry for exactly this package` | Nobody benchmarked these exact files, or your file is older; write it again. |
 | `Scores could not be read: ...` | The gateway did not answer or has no page for this. The item itself is not affected. |
+| `The active gateway keeps no training records.` | Its operator has not switched the training board on. |
+| `No training record about exactly this file ...` | It was not made in such a lesson, or nobody posted the records to this gateway (`p2pai train push`). |
 | `another install is running` | Wait for the first install to finish. |
 
 ## 8. Test evidence

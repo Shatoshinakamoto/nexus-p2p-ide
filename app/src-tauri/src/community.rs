@@ -21,6 +21,7 @@ use crate::{audit, AppState};
 use p2p_ide_core::bench_scores::BenchStore;
 use p2p_ide_core::community::{self, HubItem, InstallPlan, Installed, Search, VerifiedManifest};
 use p2p_ide_core::community_scores::{self, ItemScores, Source};
+use p2p_ide_core::training_lineage::{self, Lineage};
 use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{AppHandle, State};
@@ -97,6 +98,21 @@ pub async fn community_scores(app: AppHandle, cid: String) -> Result<ItemScores,
     })
     .await
     .map_err(|_| "internal error".to_string())?
+}
+
+/// Which model taught an adapter, and who measured it again (DST-11), from the active gateway's training board.
+///
+/// Security: only the CID comes from the webview; the manifest is fetched and verified here again (CWE-345).
+#[tauri::command]
+pub async fn community_lineage(app: AppHandle, cid: String) -> Result<Lineage, String> {
+    let client = crate::net::active_client(&app)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let (m, _) = community::fetch_manifest(&client, &cid)?;
+        training_lineage::lineage(&client, &m)
+    })
+    .await
+    .map_err(|_| "internal error".to_string())?
+    .map_err(|e| e.message())
 }
 
 /// Installs a text package into the open folder from a package folder the person picks. `None` when the dialog was

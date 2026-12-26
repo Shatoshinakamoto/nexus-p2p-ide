@@ -136,7 +136,7 @@ fn is_doc(path: &str) -> bool {
 ///
 /// Security: with a second weights file, a config or a tokenizer there is no such file, because a score of one file
 /// would then not be about everything in the package (CWE-345).
-fn one_file(m: &VerifiedManifest) -> Option<&str> {
+pub(crate) fn one_file(m: &VerifiedManifest) -> Option<&str> {
     let mut l = m.files.iter().filter(|f| m.files.len() == 1 || !(is_doc(&f.path) || f.path.starts_with("evidence/")));
     match (l.next(), l.next()) {
         (Some(f), None) => f.cid.as_deref(),
@@ -202,7 +202,7 @@ pub fn benchmarks(book: &Book, m: &VerifiedManifest) -> ItemScores {
 
 /// Characters a row may show: no control characters and no marks that turn the reading direction, which could make a
 /// model's name swallow the numbers beside it (CWE-451).
-fn shown(c: char) -> bool {
+pub(crate) fn shown(c: char) -> bool {
     !c.is_control() && !matches!(c, '\u{200e}' | '\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
 }
 

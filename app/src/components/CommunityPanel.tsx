@@ -15,6 +15,7 @@
  *   - Mature items stay hidden unless the person turns the switch on (owner rule D10).
  */
 import { useState } from "react";
+import { CommunityLineage } from "./CommunityLineage.tsx";
 import { CommunityScores } from "./CommunityScores.tsx";
 import { PublishPanel } from "./PublishPanel.tsx";
 import { communityInstall, communityItem, communitySearch, type CommunityItem, type HubItem } from "../ipc.ts";
@@ -97,6 +98,7 @@ export function CommunityPanel({ hasFolder, onNotice }: { hasFolder: boolean; on
           <p>{open.manifest.summary}</p>
           <p className="text-ide-dim">{open.manifest.kind} · {open.manifest.licence} · publisher {open.manifest.publisher.slice(0, 16)}… · {open.manifest.hybrid ? "hybrid signature (post-quantum half checked by NEXUS)" : "Ed25519 signature"} checked</p>
           <CommunityScores cid={open.manifest.cid} kind={open.manifest.kind} />
+          {(open.manifest.kind === "lora" || open.manifest.kind === "model") && <CommunityLineage cid={open.manifest.cid} />}
           {open.plan.warnings.map((w) => <p key={w} className="text-amber-400">{w}</p>)}
           {open.plan.opens_in === "workspace" ? (
             <>

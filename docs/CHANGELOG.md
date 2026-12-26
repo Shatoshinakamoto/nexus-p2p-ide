@@ -2,6 +2,13 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-26 - Community view shows who taught an adapter (DST-11)
+
+### Added
+- Community hub: an opened adapter or model shows which model taught it, how much better the teacher was, what the lesson changed,
+  who measured it again and which key signed that. The signed records come from the active gateway's training board
+  ([features/community-panel.md](features/community-panel.md#who-taught-an-adapter-dst-11)).
+
 ## 2026-12-26 - Community view shows scores and knows collections (CSH-33, CSH-53, NBS-29)
 
 ### Added
