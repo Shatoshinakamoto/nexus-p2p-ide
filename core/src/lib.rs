@@ -42,6 +42,8 @@ pub mod command_risk;
 pub mod community;
 /// CSH-23: publish a folder or files of the workspace as a signed community package through `nexus-share`.
 pub mod community_publish;
+/// CSH-33: the scores shown on a community item (benchmarks, replays of packs, votes).
+pub mod community_scores;
 pub mod container;
 pub mod context;
 pub mod dev_orch;

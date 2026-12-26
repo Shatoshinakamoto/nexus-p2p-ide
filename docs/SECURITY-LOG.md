@@ -2,6 +2,16 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-26 — Scores on community items (CSH-33)
+- **Type:** hardening (with a new feature that shows numbers from outside)
+- **CVE / CWE / advisory:** none. CWE-345 (whose number it is), CWE-20, CWE-451, CWE-636, CWE-770, CWE-918, CWE-79
+- **Severity:** not scored; new code, no known attack
+- **Affected:** `core/src/{community_scores,community,bench_scores}.rs`, `app/src-tauri/src/community.rs`, `app/src/components/{CommunityScores,CommunityPanel}.tsx`, `app/src/lib/communityScores.ts`. No package was added
+- **What changed:** the item view reads benchmark scores from the local scores file, or replay scores and vote counts from the active gateway
+- **Why it is secure now:** benchmark scores are found by content id, so a package cannot borrow a score by its name; answers of a gateway are checked for shape and range, and a wrong one gives no score; request paths hold a checked content id only (NIST SI-10)
+- **Accepted risk:** votes and replay scores are the gateway's own count, which the page says; single votes are not verified in the IDE
+- **Verification:** IDE-RUNS
+
 ## 2026-12-26 — Secrets are refused where text is saved, masked where it leaves, and files from another program change nothing by themselves (FQK-6, 8, 13, 41, 42)
 - **Type:** hardening (with new features that read files from outside)
 - **CVE / CWE / advisory:** none. CWE-312, CWE-532, CWE-200, CWE-201 (secrets and personal data in stored and sent text); CWE-22, CWE-59, CWE-367, CWE-345, CWE-400, CWE-770, CWE-20 (hand-off folders); CWE-362 (two windows, one board); CWE-407 (scan time); CWE-88, CWE-306 (command line, second start)

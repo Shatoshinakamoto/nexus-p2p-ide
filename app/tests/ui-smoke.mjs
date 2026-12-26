@@ -886,6 +886,14 @@ exports.activate = async (ctx) => {
           return { latency_ms: 2, models: args.role === "runtime" ? ["nexus-native-3b"] : ["nexus-proxy-model"] };
         }
         // CSH-23 publish: a stand-in for the core. `window.__pub` lets the test change what it answers.
+        // CSH-33: one listed adapter and its scores. The names carry HTML, which must stay text.
+        case "community_search": return [{ cid: "bafkscore", kind: "lora", name: "tuned", version: "1.0.0", title: "Tuned", summary: "s", licence: "MIT", bytes: 1, categories: [], tags: [], publisher: "ab", pq: false, verified_publisher: false, mature: false, contains_scripts: false, providers: 1 }];
+        case "community_item": return { manifest: { cid: args.cid, kind: "lora", name: "tuned", version: "1.0.0", title: "Tuned", summary: "s", licence: "MIT", publisher: "ab".repeat(32), hybrid: false, pq_checked: false, contains_scripts: false, mature: false, pointer_only: false, files: [{ path: "adapter.nxu", bytes: 1, sha256: "00" }], readme: null }, plan: { opens_in: "nexus", target: null, warnings: [], needs_script_ok: false } };
+        case "community_scores": {
+          if (window.__scoresFail) throw "the gateway has no such page";
+          const evil = "<img src=x onerror=\"window.__xss_score=1\">";
+          return { state: "benchmarks", replays: null, votes: [], benchmarks: { name: evil, universal: 640, universal_network: null, imported_milli: 250, created_at: "2026-12-26T00:00:00Z", types: [{ title: "text to text", score: 640, provisional: false, versus_base: 40 }], base: { name: evil, universal: 600 }, nearest: [{ name: "Other", universal: 630 }] } };
+        }
         case "community_publish_status": return window.__pub.status();
         case "community_publish_tool": window.__pub.tool = { path: "/opt/nexus/nexus-share", origin: "setting" }; return window.__pub.status();
         case "community_publish_pick": return args.files ? ["skills/lint/SKILL.md"] : ["skills/lint"];
@@ -2553,6 +2561,22 @@ try {
   await mine.getByRole("button", { name: "List on Other hub" }).click();
   await mine.getByText("Listed on the hub.").waitFor();
   check("listing is its own click and names the gateway shown on the button (CSH-23)", JSON.stringify((await pubCalls("community_publish_list")).map((c) => c.args)) === JSON.stringify([{ cid: "bafkpub", gateway: "g1" }, { cid: "bafkpub", gateway: "g2" }]));
+
+  // CSH-33: the item view shows the item's one score and whose number it is; without a score the item can still be read.
+  await page.getByRole("group", { name: "Community sections" }).getByRole("button", { name: "Browse", exact: true }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).last().click();
+  await page.getByRole("list", { name: "Results" }).getByRole("button").first().click();
+  const scores = page.getByRole("region", { name: "Scores" });
+  await scores.getByText(/Universal Score 640 of 1000/).waitFor();
+  const scoreText = await scores.innerText();
+  check("an adapter's scores name the base, the source and the published share (CSH-33)", /\+40 against/.test(scoreText) && /From your scores file of 2026-12-26, not measured by this app\. 25 %/.test(scoreText), scoreText);
+  check("only the content id is sent for scores (CSH-33)", JSON.stringify((await pubCalls("community_scores")).at(-1).args) === JSON.stringify({ cid: "bafkscore" }));
+  check("names of scored models are text, never HTML (CSH-33)", (await page.evaluate(() => window.__xss_score)) === undefined && (await scores.locator("img").count()) === 0);
+  await page.evaluate(() => { window.__scoresFail = true; });
+  await page.getByRole("button", { name: "Back to results" }).click();
+  await page.getByRole("list", { name: "Results" }).getByRole("button").first().click();
+  await scores.getByText(/Scores could not be read/).waitFor();
+  check("an item without scores can still be read (CSH-33)", (await page.getByText("adapter.nxu").count()) === 1);
 
   await page.getByRole("button", { name: "Extensions", exact: true }).click();
   await page.getByLabel("Search Open VSX").fill("night");

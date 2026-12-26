@@ -2,9 +2,12 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
-## 2026-12-26 - Community view knows collections (CSH-53)
+## 2026-12-26 - Community view shows scores and knows collections (CSH-33, CSH-53, NBS-29)
 
 ### Added
+- Community hub: an opened item shows how good it is: benchmark scores from your scores file for models and adapters (with the
+  difference to the base model and the closest models), the replay score for packs, and votes for everything else. Each line says
+  whose number it is ([features/community-panel.md](features/community-panel.md)). Runs: IDE-RUNS
 - Community hub: the kind `collection` (a signed list of community items) can be searched and opened. Like adapters and models it
   opens in NEXUS, which shows what is in it ([features/community-panel.md](features/community-panel.md)).
 

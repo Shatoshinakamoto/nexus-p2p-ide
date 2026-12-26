@@ -18,7 +18,9 @@
 //! Dependencies: tauri, tauri-plugin-dialog, p2p-ide-core.
 
 use crate::{audit, AppState};
+use p2p_ide_core::bench_scores::BenchStore;
 use p2p_ide_core::community::{self, HubItem, InstallPlan, Installed, Search, VerifiedManifest};
+use p2p_ide_core::community_scores::{self, ItemScores, Source};
 use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{AppHandle, State};
@@ -73,6 +75,28 @@ pub async fn community_item(app: AppHandle, cid: String) -> Result<ItemView, Str
         .map_err(|e| e.message())?;
     let plan = community::install_plan(&manifest);
     Ok(ItemView { manifest, plan })
+}
+
+/// How good an item is, as far as anybody knows (CSH-33): benchmark scores from the person's scores file, the replay
+/// score of a pack, or the gateway's vote counts.
+///
+/// Security: only the CID comes from the webview; the manifest is fetched and verified here again, so a score is never
+/// shown for another item than the one named (CWE-345).
+#[tauri::command]
+pub async fn community_scores(app: AppHandle, cid: String) -> Result<ItemScores, String> {
+    let client = crate::net::active_client(&app)?;
+    let store = BenchStore::new(&crate::net::data_dir(&app)?);
+    tauri::async_runtime::spawn_blocking(move || {
+        let (m, _) = community::fetch_manifest(&client, &cid).map_err(|e| e.message())?;
+        match community_scores::source(&m.kind) {
+            Source::Benchmarks => {
+                store.book().map(|b| community_scores::benchmarks(&b, &m)).map_err(|e| e.message().to_string())
+            }
+            _ => community_scores::from_gateway(&client, &m).map_err(|e| e.message()),
+        }
+    })
+    .await
+    .map_err(|_| "internal error".to_string())?
 }
 
 /// Installs a text package into the open folder from a package folder the person picks. `None` when the dialog was

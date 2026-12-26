@@ -292,6 +292,9 @@ pub struct ManifestFile {
     pub path: String,
     pub bytes: u64,
     pub sha256: String,
+    /// The file's content id, which benchmark scores of one bare file are kept under (CSH-33). Not sent to the page.
+    #[serde(skip)]
+    pub cid: Option<String>,
 }
 
 /// A manifest checked by [`verify_manifest`].
@@ -314,6 +317,9 @@ pub struct VerifiedManifest {
     pub pointer_only: bool,
     pub files: Vec<ManifestFile>,
     pub readme: Option<String>,
+    /// The base model an adapter names (`compat.base.name`): the publisher's claim (CSH-33). Not sent to the page.
+    #[serde(skip)]
+    pub base_name: Option<String>,
 }
 
 /// RFC 8785 canonical JSON for integer-only documents with ASCII keys (byte order equals UTF-16 order for them): keys
@@ -469,7 +475,8 @@ pub fn verify_manifest(text: &str, expected_cid: &str) -> Result<VerifiedManifes
         if !rel_path_ok(path) || hex_bytes(sha, 32).is_none() {
             return Err(CommunityError::BadManifest("bad file entry"));
         }
-        files.push(ManifestFile { path: path.to_string(), bytes, sha256: sha.to_string() });
+        let cid = f.get("cid").and_then(Value::as_str).filter(|c| cid_ok(c)).map(str::to_string);
+        files.push(ManifestFile { path: path.to_string(), bytes, sha256: sha.to_string(), cid });
     }
     let labels = obj.get("labels");
     let flag = |k: &str| labels.and_then(|l| l.get(k)).and_then(Value::as_bool).unwrap_or(false);
@@ -489,6 +496,8 @@ pub fn verify_manifest(text: &str, expected_cid: &str) -> Result<VerifiedManifes
         pointer_only: obj.get("pointer_only").and_then(Value::as_bool).unwrap_or(false),
         files,
         readme: obj.get("readme").and_then(Value::as_str).filter(|p| rel_path_ok(p)).map(str::to_string),
+        base_name: Some(plain(obj.get("compat").and_then(|c| c.get("base")).and_then(|b| b.get("name")), 200))
+            .filter(|n| !n.is_empty()),
     })
 }
 
