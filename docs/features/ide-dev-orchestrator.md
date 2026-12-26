@@ -1,8 +1,8 @@
 # IDE Dev-Orchestrator: sidecar, slot board, sandbox setup pages (PRC-F-23, ADR-039 M7)
 
 Status 2026-12-12: **core, Tauri commands and the page built and tested in the cloud** (`core/src/dev_orch.rs`, 6 tests;
-`app/src-tauri/src/devorch.rs`; `app/src/components/DevOrchView.tsx`); opt-in, off by default. Not built: a live run
-against the real Go gateway (section 6). Gateway side:
+`app/src-tauri/src/devorch.rs`; `app/src/components/DevOrchView.tsx`); opt-in, off by default. Since 2026-12-26 it also starts the real Go gateway, tried on
+Linux (section 6). Gateway side:
 P2P-AI `docs/features/dev-orchestrator.md`.
 
 ## 1. Overview
@@ -54,7 +54,9 @@ No new crates (serde, getrandom, libc, sha2 already locked). No live CVE lookup 
 ## 6. Limitations and known risks
 
 * **Start works with the real gateway since 2026-12-26**, tried on Linux with the public source: the IDE now makes the
-  enrolment token and the node key that the gateway asks for, new at each start and only in memory (CWE-798). The test needs
+  enrolment token that the gateway asks for, once, from 256 random bits, and names the file in which the gateway makes its own
+  node key. Both stay the same between starts, because attached nodes hold them, and lie in files that only the owner can read,
+  in the sidecar's data folder (CWE-798, CWE-732). Only the admin key is new at each start and only in memory. The test needs
   the program: `P2PIDE_REAL_GATEWAY=<path> cargo test --lib real_gateway -- --ignored`.
 * **PC/HW:** start it on Windows, attach a real node, watch the board; "Run and test on My Dev-Orchestrator" end to end.
 * **Done 2026-12-12:** Tauri commands (`devorch_get/set/start/stop/board/peer_action/setup_steps`) and the page (activity bar

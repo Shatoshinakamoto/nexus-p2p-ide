@@ -193,7 +193,7 @@ const fake = () => {
   const callbacks = new Map(); let cbId = 1;
   const mp = { linked: false, name: "", missions: [],
     sw: { autopilot_available: true, improve_available: true, disabled: false, autopilot: false, auto_improve: false, resource_scope: "own" },
-    sync: { state: "none", version: 0, delta_state: "", delta_version: 0, delta_added: 0, delta_modified: 0, delta_deleted: 0, delta_conflicts: [] },
+    sync: { state: "none", version: 0, delta_state: "", delta_version: 0, delta_added: 0, delta_modified: 0, delta_deleted: 0, delta_conflicts: [], delta_error: "", delta_asks_flow: false },
     proposals: [{ id: "prp_1", title: "Add CI", kind: "integration", rationale: "<b>bold</b> idea", effort: "small", steps: [], sources: ["https://example.org/docs"], state: "new" }] };
   // Phase I5: the fake repository. The first status is refused (as for a repository with a filter program).
   const scm = { refuse: true, staged: new Set(), log: [], cps: [],
@@ -341,7 +341,7 @@ exports.activate = async (ctx) => {
         case "gateway_remove": { const i = gws.findIndex((g) => g.id === args.id); gws.splice(i, 1); keys.delete(args.id); if (active === args.id) active = gws[0]?.id ?? null; return null; }
         case "gateway_check": {
           const g = gws.find((x) => x.id === args.id);
-          if (!g || (!keys.has(args.id) && !g.account && g.kind !== "nexus")) throw "this gateway has no key yet; add one in the Gateways view";
+          if (!g || (!keys.has(args.id) && !g.account && g.kind !== "nexus" && !view(g).dev)) throw "this gateway has no key yet; add one in the Gateways view";
           if (g.kind === "nexus") return { latency_ms: 2, models: g.name.startsWith("NEXUS Runtime") ? ["nexus-native-3b"] : ["nexus-proxy-model"] };
           return { latency_ms: 12, models: ["tiny-model", "big-model"] };
         }
@@ -478,7 +478,8 @@ exports.activate = async (ctx) => {
         case "folder_elsewhere": return !!window.__elsewhere;
         case "records_get": return { files: 2, damaged: window.__damaged ? 1 : 0, events: 5, activity: [{ time: 1760000000, event: "workspace", kind: "opened" }], runs: 1, runs_ok: true, receipts: [{ time: 1760000000, command: "run_command echo <b>x</b>", cwd: "", exit_code: null, duration_ms: 1500 }], lost: 0 };
         case "agent_commits_pending": return window.__agentCommit ? [{ id: "c".repeat(16), version: 3, subject: "Add config", message: "Add config" }] : [];
-        case "agent_commit_diff": return { diff: "+x", files: ["app.cfg"], found: [{ path: "app.cfg", line: 1, kinds: ["assignment"], redacted_preview: "+token=[hidden]" }] };
+        case "agent_commit_diff": return { diff: "+x", files: ["app.cfg"], found: window.__agentCommit === "large" ? [] : [{ path: "app.cfg", line: 1, kinds: ["assignment"], redacted_preview: "+token=[hidden]" }], truncated: window.__agentCommit === "large", sha256: "d".repeat(64) };
+        case "agent_commit_apply": window.__agentCommit = false; return "e".repeat(40);
         case "change_reject": if (window.__changesAway || !pending.delete(args.rel)) throw "that change is no longer pending"; return null;
         // ---- Phase I4: a gateway project with missions, held in memory like the Go gateway would.
         case "mission_project": return mp.linked
@@ -487,7 +488,7 @@ exports.activate = async (ctx) => {
         case "projects_list": return [{ id: "prj_1", name: "shop-api", role: "owner", version: 0, file_count: 0 }];
         case "project_create": if (!args.name) throw "a project name is 1 to 128 characters"; mp.linked = true; mp.name = args.name; return { id: "prj_1", name: args.name, role: "owner", version: 0, file_count: 0 };
         case "project_link": mp.linked = args.projectId !== null; return null;
-        case "project_push": if (window.__onlyThere && args.remove === null) return { uploaded: 0, deleted: 0, unchanged: 0, skipped: [], version: 0, copy: "", kept: window.__onlyThere }; mp.sync.state = "ready"; return { uploaded: 3, deleted: 0, unchanged: 0, skipped: [{ rel: ".env", reason: "may hold secrets, kept on this computer" }], version: 1, copy: "pending" };
+        case "project_push": if (window.__onlyThere && args.remove === null) return { uploaded: 0, deleted: 0, unchanged: 0, skipped: [], version: 0, copy: "", kept: window.__onlyThere }; if (window.__flowAsk && !args.confirmFlow) return { uploaded: 0, deleted: 0, unchanged: 0, skipped: [], version: 0, copy: "", kept: [], asks_flow: true, flow_files: ["AGENTS.md", ".p2p-ai/<b>flow</b>.json"] }; mp.sync.state = "ready"; return { uploaded: 3, deleted: 0, unchanged: 0, skipped: [{ rel: ".env", reason: "may hold secrets, kept on this computer" }], version: 1, copy: "pending" };
         case "switches_set": mp.sw = { ...mp.sw, autopilot: args.autopilot, auto_improve: args.autoImprove }; return mp.sw;
         case "missions_list": return mp.missions;
         case "mission_start": {
@@ -502,8 +503,8 @@ exports.activate = async (ctx) => {
         case "approval_decide": mp.missions = mp.missions.map((m) => ({ ...m, waiting_approval: false })); return null;
         case "proposals_list": return mp.proposals;
         case "proposal_act": mp.proposals = mp.proposals.map((p) => (p.id === args.id ? { ...p, state: args.action === "accept" ? "accepted" : args.action } : p)); return null;
-        case "project_collect": mp.sync = { ...mp.sync, delta_state: "committed", delta_version: 2, delta_added: 0, delta_modified: 1, delta_deleted: 0 }; return mp.sync;
-        case "project_pull": window.__pulled = true; pending.set("src/orders.py", { before: files.get("src/orders.py"), after: "def orders():\n    return load()\n", created: false }); return { proposed: 1, same: 2, only_local: 0, skipped: [] };
+        case "project_collect": if (window.__flowAsk && !args.confirmFlow) { mp.sync = { ...mp.sync, delta_state: "failed", delta_error: "this changes files that steer what the project's later runs do; confirm it first", delta_asks_flow: true }; return mp.sync; } mp.sync = { ...mp.sync, delta_state: "committed", delta_version: 2, delta_added: 0, delta_modified: 1, delta_deleted: 0, delta_error: "", delta_asks_flow: false }; return mp.sync;
+        case "project_pull": window.__pulled = true; pending.set("src/orders.py", { before: files.get("src/orders.py"), after: "def orders():\n    return load()\n", created: false }); return { proposed: 1, same: 2, only_local: 0, skipped: window.__pullSkips ?? [] };
         case "scm_status":
           if (scm.refuse) { scm.refuse = false; return { available: false, reason: "this repository's own git settings name programs to run (filters, signing or includes), so source control is off for it", status: null }; }
           return { available: true, reason: "", status: { branch: "main", initial: false, ahead: 1, behind: 0, files: scmView(), truncated: false } };
@@ -770,7 +771,7 @@ exports.activate = async (ctx) => {
         case "file_check": return problemsOf(args.rel, args.text);
         case "files_check": return Object.fromEntries(args.rels.filter((r) => files.has(r)).map((r) => [r, problemsOf(r, files.get(r))]));
         case "ade_get": return JSON.parse(JSON.stringify(ade));
-        case "ade_check_run": { const c = ade.checks.find((x) => x.id === args.id); if (!c?.approved) throw "approve this check's command first"; c.last = "pass"; return { runner: args.runner, place: "this computer", summary: c.argv.join(" "), exit_code: 0, timed_out: false, duration_ms: 5, stdout: "", stderr: "", truncated: false, tests: null, error: "" }; }
+        case "ade_check_run": { const c = ade.checks.find((x) => x.id === args.id); if (!c?.approved) throw "approve this check's command first"; c.last = "pass"; return { runner: args.runner, place: "this computer", summary: c.argv.join(" "), exit_code: 0, timed_out: false, duration_ms: 5, stdout: "", stderr: "", truncated: false, tests: null, error: "", left_out: "not in the copy: <b>big</b>.bin (larger than the limit)" }; }
         case "ade_export_develop": if (!/^pj_[0-9a-f]{16}$/.test(args.projectId)) throw "that value is not allowed"; return { schema: "develop-export/v1", items: ade.items.map((i) => ({ id: `it_${i.id}`, state: i.state === "focus" ? "now" : i.state })), checks: ade.checks.map((c) => ({ id: `ck_${c.id}`, approvedDigest: null })), notes: [] };
         // FQK-6/8/42: a hand-off out (the shown texts) and one in (a new, a different and a deleted record).
         case "ade_handoff_preview": if (!/^pj_[0-9a-f]{16}$/.test(args.projectId)) throw "that value is not allowed"; ade.develop_project = args.projectId; return { files: [{ path: "board.json", text: '{"items":["<img src=x onerror=window.__xss_ho=1>"]}' }, { path: "HANDOFF.md", text: "# Project hand-off" }], redactions: { email: 2, "home-path": 1 } };
@@ -1126,7 +1127,15 @@ try {
   await ag.getByText("Add config").click();
   await ag.getByRole("button", { name: "Commit anyway" }).waitFor();
   check("an agent's commit with a likely secret warns before Commit", /look like secrets/.test(await ag.getByRole("alert").innerText()) && (await ag.innerText()).includes("+token=[hidden]"));
-  await page.evaluate(() => { window.__agentCommit = false; });
+  // A change too large to be looked through asks for the same second yes, and Commit names what was on the screen.
+  await ag.getByRole("button", { name: "Add config" }).click();
+  await page.evaluate(() => { window.__agentCommit = "large"; });
+  await ag.getByRole("button", { name: "Add config" }).click();
+  await ag.getByRole("alert").getByText(/not all of it was looked through/).waitFor();
+  await ag.getByRole("button", { name: "Commit anyway" }).click();
+  await ag.waitFor({ state: "detached" });
+  const agCall = window_calls(await page.evaluate(() => window.__calls), "agent_commit_apply");
+  check("committing an agent's change names the message and the diff that were shown", agCall?.message === "Add config" && agCall.sha256 === "d".repeat(64) && agCall.allowFound === true, JSON.stringify(agCall));
   check("after the commit the message box is empty and Staged is empty", (await page.getByLabel("Commit message").inputValue()) === "");
   await ovBox.getByRole("list", { name: "Staged overlaps" }).waitFor({ state: "detached" });
   // SHP-4: announce, see the clash, withdraw; drop another's plans with a second click.
@@ -1269,6 +1278,16 @@ try {
   await page.getByRole("button", { name: "Add by address" }).click();
   await page.getByRole("list", { name: "Saved gateways" }).getByText("INSECURE — DEV ONLY").waitFor();
   check("a plain-http loopback gateway is marked INSECURE — DEV ONLY", true);
+  // Such a gateway needs no key: its models load and the chat can be used.
+  const savedGws = page.getByRole("list", { name: "Saved gateways" });
+  await savedGws.getByText("no key (this computer needs none)").waitFor();
+  await savedGws.getByText("Dev", { exact: true }).click();
+  await page.getByRole("button", { name: "Agent chat", exact: true }).click();
+  await page.getByLabel("Model").locator("option", { hasText: "tiny-model" }).waitFor({ state: "attached" });
+  check("a gateway on this computer works in the chat without a key", true);
+  await page.getByRole("button", { name: /^Gateways/ }).first().click();
+  await savedGws.getByText("Home", { exact: true }).click();
+  await page.getByRole("button", { name: /^Home/ }).waitFor();
   await page.getByRole("button", { name: "Remove Dev" }).click();
   await page.getByRole("button", { name: "Click again to remove Dev" }).click();
   await page.getByRole("list", { name: "Saved gateways" }).getByText("Dev").waitFor({ state: "detached" });
@@ -1616,6 +1635,17 @@ try {
   await there.getByRole("button", { name: "Send and keep them" }).click();
   await there.waitFor({ state: "detached" });
   check("files that only the project has are removed only on the person's word", JSON.stringify((await page.evaluate(() => window.__calls)).filter((c) => c.cmd === "project_push").map((c) => c.args.remove)) === "[null,[]]");
+  // Files that steer later runs: the gateway asks, nothing is sent without the click, and the names are text.
+  await page.evaluate(() => { window.__onlyThere = null; window.__flowAsk = true; });
+  await page.getByRole("button", { name: /Send folder to the project/ }).click();
+  const flow = page.getByRole("alertdialog", { name: "Files that steer later runs" });
+  await flow.getByText(".p2p-ai/<b>flow</b>.json").waitFor();
+  await flow.getByRole("button", { name: "Cancel" }).click();
+  await flow.waitFor({ state: "detached" });
+  await page.getByRole("button", { name: /Send folder to the project/ }).click();
+  await flow.getByRole("button", { name: "Change them" }).click();
+  await flow.waitFor({ state: "detached" });
+  check("steering files are sent only after a click on the question", JSON.stringify((await page.evaluate(() => window.__calls)).filter((c) => c.cmd === "project_push").map((c) => c.args.confirmFlow)) === "[false,false,false,false,true]");
   const lastSend = page.getByLabel("Last send");
   await lastSend.waitFor();
   check("sending the folder reports what was sent and what stayed home", /3 sent/.test(await lastSend.innerText()) && /1 kept on this computer/.test(await lastSend.innerText()));
@@ -1659,9 +1689,16 @@ try {
   check("stopping a mission takes two clicks", true);
   check("task titles from the gateway are shown as text", (await page.evaluate(() => window.__xss3)) === undefined);
   await page.getByRole("button", { name: "Collect changes" }).click();
+  await page.getByLabel("Last collect").getByText(/failed: this changes files that steer/).waitFor();
+  await page.getByRole("button", { name: "Collect them too" }).click();
+  check("collecting steering files needs its own click", JSON.stringify((await page.evaluate(() => window.__calls)).filter((c) => c.cmd === "project_collect").map((c) => c.args.confirmFlow)) === "[false,true]");
+  await page.evaluate(() => { window.__flowAsk = false; window.__pullSkips = [{ rel: "data/<b>big</b>.bin", reason: "larger than 5 MiB" }]; });
   await page.getByLabel("Last collect").getByText(/committed/).waitFor();
   check("Collect changes shows the new version", true);
   await page.getByRole("button", { name: "Review changes" }).click();
+  await page.getByText("data/<b>big</b>.bin: larger than 5 MiB", { exact: true }).waitFor();
+  check("a list of files that were not brought back stays on the screen", await page.getByRole("button", { name: "Collect changes" }).isVisible());
+  await page.getByRole("button", { name: "Go to the 1 file to review" }).click();
   await page.getByText("src/orders.py").first().waitFor();
   check("pulled files wait in Changes to review and are not written", (await page.evaluate(() => window.__file("src/orders.py"))).includes("fixed") && !(await page.evaluate(() => window.__file("src/orders.py"))).includes("load()"));
   await page.getByRole("button", { name: "Accept src/orders.py" }).click();
@@ -2312,8 +2349,23 @@ try {
   await compatBox.check();
   await np.getByText(/Electron 43\.8\.3 \(about 150 MB\) once/).waitFor();
   check("turning compatibility on is one call from the click, and the start names both downloads", (await nodeCalls()).filter((c) => c.cmd === "node_host_electron").map((c) => c.args.enabled).join() === "true" && /about 90 MB\) and Electron 43\.8\.3/.test(await np.innerText()));
+  // The start reloads the window, which drops open files: with unsaved text it asks before anything is started.
+  await page.getByRole("button", { name: "Explorer" }).click();
+  const tree = page.getByRole("navigation", { name: "Files" });
+  if ((await tree.getByText("server.py").count()) === 0) await tree.getByText("src", { exact: true }).click();
+  await tree.getByText("server.py").click();
+  await page.locator(".monaco-editor .view-lines").first().click();
+  await page.keyboard.type("zz");
+  await page.getByRole("button", { name: "Close server.py (unsaved)" }).waitFor();
+  await page.getByRole("button", { name: "Extensions", exact: true }).click();
+  await np.getByRole("button", { name: "Download and start Node extensions" }).click();
+  const leaveDlg = page.getByRole("alertdialog", { name: /unsaved changes/ });
+  await leaveDlg.getByRole("button", { name: "Go back" }).click();
+  await leaveDlg.waitFor({ state: "detached" });
+  check("the reload for Node extensions asks about unsaved text first, and Go back starts nothing", !(await nodeCalls()).some((c) => c.cmd === "node_host_start") && (await page.getByRole("button", { name: "Close server.py (unsaved)" }).count()) === 1);
   const errBefore = errors.length;
-  await Promise.all([page.waitForEvent("load"), np.getByRole("button", { name: "Download and start Node extensions" }).click()]);
+  await np.getByRole("button", { name: "Download and start Node extensions" }).click();
+  await Promise.all([page.waitForEvent("load"), leaveDlg.getByRole("button", { name: "Discard changes" }).click()]);
   await page.getByRole("button", { name: "Extensions", exact: true }).waitFor();
   await page.waitForTimeout(2500);
   const hostPort = port + 2;
@@ -2456,6 +2508,7 @@ try {
   await checksRegion.getByRole("button", { name: "Approve this command" }).click();
   await checksRegion.getByRole("button", { name: /^Run \(/ }).click();
   await page.getByText(/unit tests: passed \(exit 0\)/).waitFor();
+  check("a check says which files its run did not get, as text", (await checksRegion.innerText()).includes("not in the copy: <b>big</b>.bin"));
   check("an approved check runs on the chosen runner and records its result (HX-10)", window_calls(await page.evaluate(() => window.__calls), "ade_check_run")?.id !== undefined);
   await page.waitForTimeout(200);
   await queue.getByRole("button", { name: "Done" }).click();

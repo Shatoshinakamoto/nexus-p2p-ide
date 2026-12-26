@@ -46,7 +46,7 @@
     /** @type {HTMLInputElement} */ ($("sw-improve")).checked = !!(sw && sw.auto_improve);
     $("switchnote").textContent = !sw ? "" : sw.disabled ? "The gateway's administrator has switched missions off." : !sw.autopilot_available ? "This gateway does not offer Autopilot." : "";
     const s = m.sync;
-    $("sync").textContent = !s ? "" : s.state === "off" ? "Node copy: off on this gateway." : "Node copy: " + String(s.state || "none") + (s.delta_state ? "; last collect: " + String(s.delta_state) + " (+" + Number(s.delta_added) + " ~" + Number(s.delta_modified) + " −" + Number(s.delta_deleted) + ")" : "");
+    $("sync").textContent = !s ? "" : s.state === "off" ? "Node copy: off on this gateway." : "Node copy: " + String(s.state || "none") + (s.delta_state ? "; last collect: " + String(s.delta_state) + " (+" + Number(s.delta_added) + " ~" + Number(s.delta_modified) + " −" + Number(s.delta_deleted) + ")" : "") + (s.delta_error ? "; " + String(s.delta_error) : "") + (s.delta_asks_flow ? ". Press Collect changes to answer." : "");
     drawMissions(Array.isArray(m.missions) ? m.missions : []);
     drawProposals(Array.isArray(m.proposals) ? m.proposals : []);
   }
@@ -175,7 +175,7 @@
       }
       case "pushed": {
         const r = m.report || {};
-        drawReport("Sent " + Number(r.uploaded) + ", deleted " + Number(r.deleted) + ", unchanged " + Number(r.unchanged) + "; version " + Number(r.version) + "; node copy: " + String(r.copy), r.skipped);
+        drawReport("Sent " + Number(r.uploaded) + ", deleted " + Number(r.deleted) + ", unchanged " + Number(r.unchanged) + "; version " + Number(r.version) + "; node copy: " + String(r.copy) + (Array.isArray(r.kept) && r.kept.length ? "; " + r.kept.length + " kept in the project only" : ""), r.skipped);
         break;
       }
       case "pulled": {

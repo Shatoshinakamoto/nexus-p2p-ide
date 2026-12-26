@@ -1,0 +1,66 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "5fed314c7e40d8a67fab743d6b4d52ce4343a8bf0bb7ba284111c1f5756a6905",
+   "size": 1486
+  },
+  "artifacts/ide-part.sh": {
+   "sha256": "32a940ef31fe1a45ca7a137dee62cf3d353443525f8dc13e9bd713e438920094",
+   "size": 766
+  },
+  "command.txt": {
+   "sha256": "c07d6a84d1c32590a771372c965a32a6658498c033d0b202e6a4d3268ad844ce",
+   "size": 87
+  },
+  "environment.md": {
+   "sha256": "abd7ebf0d2d8af0d55a0cb5bb0bf4d604df09db75e4ffedaca6a3c7836d07676",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "1ed06be019e33977ea0e5a40e5cb235a61c604a1d230a75fb17d1e5a08ad3074",
+   "size": 65058
+  },
+  "results/summary.txt": {
+   "sha256": "68a79f159a1dc71b22908f32698d69e6f414de788e0ff783dbd7fbee33f12c56",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "344dccc5e0082867ff50097e1793d798a6ddb7275f945aa6b1e3d956166a788a",
+  "run_id": "2026-12-26_201442Z_ide-app_68246a4"
+ },
+ "run": {
+  "area": "ide-app",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "85597e0d46a4d2f8cd11669aa29662f3370cc0e6",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T20:23:36Z",
+  "dirty": false,
+  "duration_s": 183.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_202336Z_ide-app_85597e0",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 71,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 38
+   }
+  },
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "IDE batch: core, desktop shell lint and extension tests after the repair",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

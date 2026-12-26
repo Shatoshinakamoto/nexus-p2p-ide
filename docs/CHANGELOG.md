@@ -16,6 +16,70 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 - Community hub: the kind `collection` (a signed list of community items) can be searched and opened. Like adapters and models it
   opens in NEXUS, which shows what is in it ([features/community-panel.md](features/community-panel.md)).
 
+## 2026-12-26 - The board and the hand-off keep their word
+
+### Fixed
+- **Imports:** a spec change that a file calls "built" arrives open in Review instead of Done; nobody had checked its tasks, checks
+  or files here. The preview shows the whole card with its linked files, not only the title. A file cannot delete an archived card
+  ([project-handoff](features/project-handoff.md)).
+- **The assistant can work on cards that exist.** It got titles without ids, so it could only propose new ones
+  ([ade-board](features/ade-board.md)).
+
+### Added
+- **Checkpoints of NEXUS** (Desktop and `nexus checkpoint`) of the same repository are listed, compared and restored in Source Control,
+  marked "from NEXUS". The IDE never removes one ([turn-checkpoints](features/turn-checkpoints.md)).
+- **Missions:** when the project's files come back for review, agents in the repository's other worktrees see which files are about to
+  change, and with automatic checkpoints on, the state before is kept first ([overlap-reports](features/overlap-reports.md),
+  [turn-checkpoints](features/turn-checkpoints.md)).
+
+### Documentation
+- The user guide tells about sheets, the grid, the preview, file marks and spec changes.
+
+## 2026-12-26 - Public site: a guide for sheets, the preview and the file checkers
+
+### Added
+- Guide "Sheets and file checkers" (`site/content/docs/sheets-and-checkers.page`): write a sheet, use the Grid, read numbers from
+  it in a Markdown page, and let the IDE check sheets, JSON and model files. The example was calculated with this
+  repository's own sheet reader.
+
+### Changed
+- Nine guides and three step-by-step flows follow the sheets, the file checkers and the spec-change cards (OMS-I1 to I4): the
+  board with its rule for "done", the hand-off folder, the review of proposed changes, the editor and the assistant's tools. A
+  second reader compared them with the source.
+
+## 2026-12-26 - Second list of faults: the VS Code extension, missions, commits and copies
+
+### Added
+- **A question before files change that steer later runs.** `P2P-AI.md`, `AGENTS.md` and `.p2p-ai/` tell a project's later missions
+  and flows what to do. When the gateway asks, the app and the VS Code extension ask you, for a folder that you send and for
+  changes of a mission that you collect ([missions](features/missions.md)).
+- A run of a check on the board leaves a signed receipt too, and the board shows which files its copy did not get.
+
+### Fixed
+- **Files could be taken for deleted.** A folder with more than 5,000 entries, or more than 8,000 files in all, was looked at only
+  in part, and "Send folder to the project" took the rest for deleted. Each file is now looked up on the disk first.
+- **VS Code extension:** a hard link could lead the assistant to a hidden file; a saved file lost its Unix permissions; a pipe
+  in the folder could block it; a push removed files from the project without asking
+  ([vscode-extension](features/vscode-extension.md)).
+- **Community packages:** files with hidden names other than those that begin with a dot (`id_rsa`, `server.pem`), and hard links,
+  are not taken into a package ([community-panel](features/community-panel.md)).
+- **Local sandbox:** a file such as `node_modules/.npmrc` could be read by the run. One file over 512 MiB stopped the whole run
+  although it would have been left out ([local-sandbox](features/local-sandbox.md)).
+- **Commits of the agent:** the commit is refused when it is not the change or the message that you saw. A change too large to be
+  looked through for keys says so ([agent-commits](features/agent-commits.md)). A staged change over 8 MiB can be committed.
+- "Take it back" and "Put them back as they were" respect files that another agent has claimed. A file that you deleted yourself is
+  not made again.
+- "Review changes" names a file that cannot be read here, in place of a change that then failed. The list of files that were not
+  brought back stays on the screen.
+- A gateway on this computer without a key now also works in the window: its models load and the chat can send.
+- The notice about a second window goes away as soon as the other app is closed.
+- A settings file in which a name stands twice is refused. `pass: 2` is no longer taken for a password. `unittest` is a known test
+  program for the risk mark.
+- A test of the core failed on Windows because of a ":" in a folder name; the fault was in the test.
+- `minimatch` in the packer of the VS Code extension is raised past a low `npm audit` finding (not shipped).
+- Documents that said something else than the code: parts of a change, records, the keys of the Dev-Orchestrator, settings export,
+  container runner.
+
 ## 2026-12-26 - Sheets in the editor, file checkers, spec-change cards (OMS-I1 to I4)
 
 ### Added
@@ -192,12 +256,12 @@ Before that, on this change alone:
 ## 2026-12-26 - Finished protections are connected to the window, and smaller faults
 
 ### Added
-- **Accept parts of a change:** a tick for each part in "Review changes"; the others stay proposed. **Undo** takes accepted
+- **Accept parts of a change:** a tick for each part in "Review changes"; the others are dropped. **Take it back** takes accepted
   changes back, one after the other ([per-hunk-accept-undo](features/per-hunk-accept-undo.md)).
 - **Check for keys before a commit**, for your commits and for those of the agent. The value is never shown
   ([precommit-secret-scan](features/precommit-secret-scan.md)).
 - **Risk mark** with reasons on the card for a command of the assistant ([command-risk-badges](features/command-risk-badges.md)).
-- **Records** in the settings: the linked activity log and the signed receipts of all runs, with the result of checking them
+- **Records** at the end of the Gateways view: the linked activity log and the signed receipts of the runs (of checks on the board since the next entry above), with the result of checking them
   ([activity-audit-chain](features/activity-audit-chain.md), [signed-execution-receipts](features/signed-execution-receipts.md)).
 - **Put a mission's files back** with one button ([mission-snapshot-rollback](features/mission-snapshot-rollback.md)).
 - **Outline** of the open file below the file tree ([symbol-outline](features/symbol-outline.md)).

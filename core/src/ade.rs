@@ -983,12 +983,13 @@ impl AdeStore {
 }
 
 /// A short, capped text summary of the queue for a model's context. Excludes instructions' injection risk by
-/// printing only titles and states, and labels person-written and model-written items.
+/// printing only ids, titles and states, and labels person-written and model-written items.
 pub fn summary_for_model(b: &Board, max_chars: usize) -> String {
-    let mut s = String::from("ADE queue (titles only):\n");
+    let mut s = String::from("ADE queue (id, title, kind, author):\n");
     for st in STATES {
         for i in b.items.iter().filter(|i| i.state == st && i.kind != "note") {
-            let line = format!("- [{st}] {} ({}, by {})\n", i.title.replace('\n', " "), i.kind, i.by);
+            let end = if i.spec.as_ref().is_some_and(|s| s.archived()) { ", archived" } else { "" };
+            let line = format!("- [{st}] {} {} ({}, by {}{end})\n", i.id, i.title.replace('\n', " "), i.kind, i.by);
             if s.chars().count() + line.chars().count() > max_chars {
                 return s;
             }
@@ -1027,7 +1028,10 @@ pub fn for_turn(b: &Board, history: &[crate::client::Msg]) -> (Vec<crate::client
         head.push_str(
             "To propose a change to the board, add a fenced block marked ade with one JSON object, for example \
              {\"action\":\"itemAdd\",\"kind\":\"todo\",\"title\":\"...\"} (kinds: goal, plan, todo, spec for a change to a \
-             specification). The user decides whether to apply it.\n",
+             specification). For an item of the list give its id, for example \
+             {\"action\":\"itemMove\",\"id\":\"<id>\",\"state\":\"review\"} (states: queued, focus, review), itemLinkFile \
+             with id and path, or for a spec specSet with id, proposal and delta, and specTaskAdd or specDecide with id and \
+             text. An archived item does not change. The user decides whether to apply it.\n",
         );
     }
     if secret_redactor::contains_secret(&head) {
@@ -1311,11 +1315,14 @@ mod tests {
     }
 
     #[test]
-    fn model_summary_has_titles_only() {
+    fn model_summary_has_ids_and_titles_only() {
         let mut b = Board::default();
         apply(&mut b, Actor::Person, "instructionsSet", &json!({"text": "SECRET-INSTR"}), 1).unwrap();
         add(&mut b, Actor::Person, "goal", "ship v1");
+        b.items[0].body = "SECRET-BODY".into();
         let s = summary_for_model(&b, 1000);
+        // Without the id no action on an item that exists could be proposed.
+        assert!(s.contains(&format!("{} ship v1", b.items[0].id)) && !s.contains("SECRET-BODY"));
         assert!(s.contains("ship v1") && !s.contains("SECRET-INSTR"));
         assert!(summary_for_model(&b, 30).chars().count() <= 60);
     }
@@ -1467,6 +1474,7 @@ mod tests {
         }
         assert!(apply(&mut b, Actor::Person, "fileWritten", &json!({"path": "s.nxs"}), 3).unwrap()["linked"].is_null());
         assert!(validate(&b).is_ok());
+        drop(ws); // Windows removes no folder that is still open.
         std::fs::remove_dir_all(dir).unwrap();
     }
 

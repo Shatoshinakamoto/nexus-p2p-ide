@@ -19,10 +19,10 @@
     {
       "node": "Waiting list",
       "title": "The edit is kept in memory",
-      "body": "The core stores the text before and the text after for each file, up to 50 files. The list is kept in memory only: it is gone when you close the app or open another folder. Files brought back from a gateway mission wait in the same list.",
+      "body": "The core stores the text before and after for each file, up to 50 files. A sheet, JSON or model file is checked at once: the assistant gets its problems, and the list shows them. The list is in memory only and is gone when you close the app or open another folder. Files brought back from a gateway mission wait in the same list.",
       "kind": "store",
       "path": "core/src/agent.rs",
-      "symbols": ["propose", "PendingFile", "MAX_PENDING_FILES"]
+      "symbols": ["propose", "PendingFile", "MAX_PENDING_FILES", "with_problems"]
     },
     {
       "node": "Diff view",

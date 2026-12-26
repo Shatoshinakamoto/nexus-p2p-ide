@@ -33,7 +33,7 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../index.html">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><a class="side-link" href="../docs/index.html">Overview</a>
-<details class="side-group" open><summary>Start here <span class="count">3</span></summary><ul><li><a href="../docs/architecture.html">How the editor is built</a></li><li><a href="../docs/editing.html">Open a folder, edit, search and save</a></li><li><a href="../docs/settings-and-profiles.html">Move settings, or build your own edition</a></li></ul></details>
+<details class="side-group" open><summary>Start here <span class="count">4</span></summary><ul><li><a href="../docs/architecture.html">How the editor is built</a></li><li><a href="../docs/editing.html">Open a folder, edit, search and save</a></li><li><a href="../docs/sheets-and-checkers.html">Sheets that calculate, and checks for files</a></li><li><a href="../docs/settings-and-profiles.html">Move settings, or build your own edition</a></li></ul></details>
 <details class="side-group" open><summary>Working with an assistant <span class="count">7</span></summary><ul><li><a href="../docs/gateways-and-chat.html">Gateways and chat</a></li><li><a href="../docs/benchmark-scores.html">Benchmark scores and minimum scores</a></li><li><a href="../docs/assistant-tools.html">What the assistant can read and do</a></li><li><a href="../docs/reviewing-changes.html">Review a proposed change</a></li><li><a href="../docs/project-notes.html">Notes about a project</a></li><li><a href="../docs/limits-and-budgets.html">Limits on what an assistant may use</a></li><li><a href="../docs/missions.html">Missions: a goal that a gateway works on</a></li></ul></details>
 <details class="side-group" open><summary>Running code <span class="count">4</span></summary><ul><li><a href="../docs/running-code.html">Run commands and tests</a></li><li><a href="../docs/local-sandbox.html">The sandbox on this computer</a></li><li><a href="../docs/containers.html">Runs in a container</a></li><li><a href="../docs/test-results.html">Test results while they run</a></li></ul></details>
 <details class="side-group" open><summary>Several agents <span class="count">5</span></summary><ul><li><a href="../docs/agents-side-by-side.html">Several agents in one project</a></li><li><a href="../docs/agent-workspace.html" aria-current="page">The agent workspace board</a></li><li><a href="../docs/hand-off-folder.html">Pass a board to NEXUS Desktop and back</a></li><li><a href="../docs/checkpoints-and-rewind.html">Checkpoints, rewind and fork</a></li><li><a href="../docs/source-control.html">Source control</a></li></ul></details>
@@ -45,13 +45,13 @@
 <p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Several agents</span></p>
 <article class="content prose">
 <h1 id="the-agent-workspace-board">The agent workspace board</h1>
-<div class="page-meta"><p class="meta-status"><span class="status status-partial" title="Some of it works. The note says what is missing.">partly built</span> <span class="meta-note">The board, its checks and the text export were used in the real window on Linux; sending a task to an outside agent was tested only with small test agents on the same computer, and a switch that takes the whole app offline does not exist.</span></p><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-g20-ade-board-sync">See it step by step: Agent task board for one folder, with exports</a><a class="pill pill-lab" href="../visuals/index.html#flow-offline-first-airgap">See it step by step: Offline Mode keeps tasks away from outside agents</a><a class="pill" href="../reference/features/ade-board.html">Full document: ADE board and extension detail</a><a class="pill" href="../reference/features/project-handoff.html">Full document: Project hand-off with NEXUS</a><a class="pill" href="../reference/features/a2a-dispatch.html">Full document: A2A dispatch from the Agent workspace</a></p></div>
+<div class="page-meta"><p class="meta-status"><span class="status status-partial" title="Some of it works. The note says what is missing.">partly built</span> <span class="meta-note">The board, its checks and the text export were used in the real window on Linux. Spec-change cards and files on cards have automated tests on Linux only. Sending a task to an outside agent was tested only with small test agents on the same computer. A switch that takes the whole app offline does not exist.</span></p><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-g20-ade-board-sync">See it step by step: Agent task board for one folder, with exports</a><a class="pill pill-lab" href="../visuals/index.html#flow-offline-first-airgap">See it step by step: Offline Mode keeps tasks away from outside agents</a><a class="pill" href="../reference/features/ade-board.html">Full document: ADE board and extension detail</a><a class="pill" href="../reference/features/project-handoff.html">Full document: Project hand-off with NEXUS</a><a class="pill" href="../reference/features/sheets-and-checkers.html">Full document: Sheets, page previews and file checkers</a><a class="pill" href="../reference/features/a2a-dispatch.html">Full document: A2A dispatch from the Agent workspace</a></p></div>
 
 <p>The Agent workspace is a board for the open folder: goals, plans and tasks, with checks that prove that a task is done.
-An assistant may add tasks and move them. Only you decide that a check counts.</p>
+An assistant may propose tasks. Only you decide that a check counts.</p>
 <aside class="callout plain"><p class="callout-title">A board in a workshop</p><div class="callout-body">
-<p>On the wall hangs a board with cards: today, waiting, please look, finished. An apprentice may put up new cards and move
-them. But a card goes to &quot;finished&quot; only when the measurement on its back was made, and only the master says which
+<p>On the wall hangs a board with cards: today, waiting, please look, finished. An apprentice may write new cards, and you put
+them up. But a card goes to &quot;finished&quot; only when the measurement on its back was made, and only the master says which
 measurement counts. The board hangs in this one workshop. If another workshop should see it, you copy it out and bring
 it there yourself.</p>
 </div></aside>
@@ -69,6 +69,16 @@ it there yourself.</p>
 <td>Board with tasks and checks</td>
 <td>Built, off at first</td>
 <td><b class="ui-label">Agent workspace (opt-in)</b> in the bar on the left, then <b class="ui-label">Turn on Agent workspace</b></td>
+</tr>
+<tr>
+<td>Files that must be clean</td>
+<td>Built</td>
+<td><b class="ui-label">Link file…</b> on an item</td>
+</tr>
+<tr>
+<td>Spec changes: a proposal, tasks and decisions on one card</td>
+<td>Built</td>
+<td>Choose <b class="ui-label">Spec change</b> when you add an item</td>
 </tr>
 <tr>
 <td>Notes</td>
@@ -111,7 +121,7 @@ it there yourself.</p>
 <a href="project-notes.html">project notes</a>. These two work without the board.</p>
 <h2 id="tasks-and-checks">Tasks and checks</h2>
 <ol>
-<li>Choose <b class="ui-label">Goal</b>, <b class="ui-label">Plan</b> or <b class="ui-label">Todo</b>, write a title and press <b class="ui-label">Add</b>. The item lands in <b class="ui-label">Queue</b>.</li>
+<li>Choose <b class="ui-label">Goal</b>, <b class="ui-label">Plan</b>, <b class="ui-label">Todo</b> or <b class="ui-label">Spec change</b>, write a title and press <b class="ui-label">Add</b>. The item lands in <b class="ui-label">Queue</b>.</li>
 <li>Move it with the buttons: <b class="ui-label">Focus</b> puts it into <b class="ui-label">Today's focus</b>, <b class="ui-label">Done</b> into the finished ones.</li>
 <li>A <strong>check</strong> is a command that proves something, for example <code>cargo test</code>. Write a name and the command and press
 <b class="ui-label">Add check</b>. The command is split at spaces, there is no shell and quotes have no effect.</li>
@@ -124,25 +134,65 @@ code 0.</li>
 app says so and the item stays where it is. If you ran an approved check elsewhere, you can also write down the result by
 hand with <b class="ui-label">Record pass</b> or <b class="ui-label">Record fail</b>.</p>
 <p>The bin beside an item or a check removes it. It needs a second press. A removed check is also taken off its items.</p>
+<h2 id="files-that-must-be-clean">Files that must be clean</h2>
+<p>An item can carry files for which the app has a <a href="sheets-and-checkers.html">checker</a>: sheets, JSON files and model files. Press
+<b class="ui-label">Link file…</b> and type the path, for example <code>bench/runs.nxs</code>. The item shows <b class="ui-label">no problems</b> or how many there are. It can go to
+<b class="ui-label">Done</b> only when each file, as it is saved on the disk, has no problems. A file that was deleted does not hold it back. The
+cross beside a file takes it off the item.</p>
+<p>If you accept a sheet or a JSON file from the assistant, and exactly one item is in <b class="ui-label">Today's focus</b>, the file joins that
+item by itself.</p>
+<h2 id="spec-changes">Spec changes</h2>
+<p>A <strong>specification</strong> says what a program should do. A card of the kind <b class="ui-label">Spec change</b> is the record of one change to it. It
+holds four things:</p>
+<ul>
+<li>the <strong>proposal</strong>: why something should change,</li>
+<li>the <strong>change to the specification</strong>: what is added, changed or removed,</li>
+<li><strong>tasks</strong> that you tick,</li>
+<li><strong>decisions</strong>. The app numbers them D1, D2 and so on, and notes whether you or a model wrote them. They can only be added.</li>
+</ul>
+<p>Such a card has no button <b class="ui-label">Done</b>. You end it in one of two ways:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Button</th>
+<th>When it works</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><b class="ui-label">Archive as built</b></td>
+<td>Each task is ticked, each linked check has passed and each linked file is clean</td>
+</tr>
+<tr>
+<td><b class="ui-label">Archive as superseded</b></td>
+<td>Always. You can name another spec card that replaces it</td>
+</tr>
+</tbody>
+</table></div>
+<p>After that the card can only be read. The bin still removes it.</p>
 <h2 id="what-the-assistant-may-do">What the assistant may do</h2>
 <p>While the workspace is turned on, each message that you send with <b class="ui-label">Tools</b> on carries your instructions for agents. If an
 item is not done yet, the message also carries the titles on the board, up to 4,000 characters, and tells the assistant how
-to propose a change. The text of an item, the notes and the checks do not go along. All this goes to the gateway of the
-chat, but the saved chat does not show it. If you do not want it, press <b class="ui-label">Turn off Agent workspace</b> at the end of the view.</p>
+to propose a change. The text of an item, the inside of a spec change, the notes and the checks do not go along. All this
+goes to the gateway of the chat, but the saved chat does not show it. If you do not want it, press
+<b class="ui-label">Turn off Agent workspace</b> at the end of the view.</p>
 <p>The assistant proposes a change with a block in this form. The block starts with three backquotes and the word <code>ade</code> and
 holds one change. You can also ask for such a block in the chat.</p>
 <div class="code" data-lang="text" data-title="In the answer of the assistant"><div class="code-title">In the answer of the assistant</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">```ade
 {"action":"itemAdd","kind":"todo","title":"fix the parser"}
 ```</code></pre></div>
 <p>Under such an answer stands the button <b class="ui-label">Apply to Agent workspace</b>, if the workspace is on. Nothing changes before you
-press it. The assistant can add items, move them, write notes, propose checks, connect a check with an item and add
-credits. It cannot approve a check, write down its result, remove an item or a check, or change the instructions. If it
-calls a task done without a passed check, the task goes to <b class="ui-label">Needs your review</b>. One answer can hold at most 8 blocks.</p>
+press it. The assistant can add items, also spec changes, and it can propose notes, checks and credits. The rules also let it
+move an item, link a check or a file, or fill in a spec change. But for that it needs the internal number of the item, and
+the message carries only titles. So you do these steps yourself. It cannot approve a check, write down its result, remove
+an item or a check, take a file off, archive a card, or change the instructions. A task that it calls done without a
+passed check, or with a broken file, goes to <b class="ui-label">Needs your review</b>. One answer can hold at most 8 blocks.</p>
 <h2 id="take-the-board-elsewhere">Take the board elsewhere</h2>
 <p>Under <b class="ui-label">Share with NEXUS Develop</b> you type a project id and press <b class="ui-label">Export</b>. NEXUS Develop is the task board in a
-separate program, NEXUS Desktop. The app shows the items, notes and checks as text in a box, and you copy it. It writes
-no file and sends nothing. Your approvals are left out, so every command has to be approved again on the other side.
-Passwords and keys of a known form, paths with your name and mail addresses are hidden in it.</p>
+separate program, NEXUS Desktop. The app shows the items, notes and checks as text in a box, and you copy it. Spec changes
+and the paths of linked files are in it too. The app writes no file and sends nothing. Your approvals are left out, so every
+command has to be approved again on the other side. Passwords and keys of a known form, paths with your name and mail
+addresses are hidden in it.</p>
 <p>To take a board back as well, use the <a href="hand-off-folder.html">hand-off folder</a>.</p>
 <h2 id="give-a-task-to-an-outside-agent">Give a task to an outside agent</h2>
 <p>An outside agent is an AI program that runs somewhere else and takes tasks over a common language called A2A. This part
@@ -154,9 +204,9 @@ start only shows the window that is already there.</li>
 <li>You added the agent under <b class="ui-label">Outside agents (A2A)</b>: a short name, the address of its card, and the key of the card. The
 card is a signed description of the agent. You get the key from its owner, in a way you trust.</li>
 </ul>
-<p>Then you choose an item and press <b class="ui-label">Send</b>. The title and the text of the item go to the agent, nothing else. The answer
-comes back as plain text and is kept as a note. If the agent asks to write or run something on its side, you see the
-request and press <b class="ui-label">Approve this write</b> or <b class="ui-label">Reject</b>.</p>
+<p>Then you choose an item and press <b class="ui-label">Send</b>. The title and the text of the item go to the agent, nothing else. The proposal,
+the tasks and the decisions of a spec change stay here. The answer comes back as plain text and is kept as a note. If the
+agent asks to write or run something on its side, you see the request and press <b class="ui-label">Approve this write</b> or <b class="ui-label">Reject</b>.</p>
 <h2 id="offline-mode-what-it-stops-and-what-not">Offline Mode: what it stops and what not</h2>
 <p>Offline Mode belongs to NEXUS Runtime, not to this app. The app asks about it in one place only: before it contacts an
 outside agent. If the answer is not clearly &quot;off&quot;, or if the Runtime does not answer, no agent is contacted.</p>
@@ -165,11 +215,14 @@ nothing at all, disconnect the computer.</p>
 <h2 id="where-it-is-stored-and-the-limits">Where it is stored, and the limits</h2>
 <p>Each folder has one file in the data folder of the app, under <code>ade</code>. Its name is made from the path of the folder. If
 you move or rename the folder, you start with an empty board. A damaged file gives an error and is not overwritten.</p>
-<div class="table-wrap"><table><thead><tr><th>Limit in the code</th><th>Value</th><th>Meaning (comment in the source)</th></tr></thead><tbody><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/ade.rs#L61"><code>MAX_BOARD_BYTES</code></a></td><td><code>16 &lt;&lt; 20</code></td><td>Largest board file read or written, in bytes (CWE-400).</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/ade.rs#L64"><code>MAX_ITEMS</code></a></td><td><code>2_000</code></td><td>Record caps (CWE-770). Checks, links and the text caps below are at least as large as NEXUS Develop's, so what the other app holds fits here.</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/ade.rs#L65"><code>MAX_CHECKS</code></a></td><td><code>500</code></td><td></td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/ade.rs#L66"><code>MAX_NOTES</code></a></td><td><code>2_000</code></td><td></td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Limit in the code</th><th>Value</th><th>Meaning (comment in the source)</th></tr></thead><tbody><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/ade.rs#L62"><code>MAX_BOARD_BYTES</code></a></td><td><code>16 &lt;&lt; 20</code></td><td>Largest board file read or written, in bytes (CWE-400).</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/ade.rs#L65"><code>MAX_ITEMS</code></a></td><td><code>2_000</code></td><td>Record caps (CWE-770). Checks, links and the text caps below are at least as large as NEXUS Develop's, so what the other app holds fits here.</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/ade.rs#L66"><code>MAX_CHECKS</code></a></td><td><code>500</code></td><td></td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/ade.rs#L67"><code>MAX_NOTES</code></a></td><td><code>2_000</code></td><td></td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/ade.rs#L79"><code>MAX_FILES</code></a></td><td><code>64</code></td><td>Structured files of one item, and the longest path.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Limit in the code</th><th>Value</th><th>Meaning (comment in the source)</th></tr></thead><tbody><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/ade_spec.rs#L22"><code>MAX_TASKS</code></a></td><td><code>100</code></td><td>Most tasks and decisions of one card (CWE-770).</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/ade_spec.rs#L23"><code>MAX_DECISIONS</code></a></td><td><code>100</code></td><td></td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/ade_spec.rs#L25"><code>MAX_DECISION</code></a></td><td><code>2_000</code></td><td>Longest decision, in characters.</td></tr></tbody></table></div>
 <aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
 <ul>
 <li>An approval is tied to a fingerprint of the exact command and its folder (CWE-345).</li>
-<li>Text from a model or an outside agent is shown as plain text.</li>
+<li>The core reads each linked file itself and does not ask the model whether it is clean.</li>
+<li>An archived spec change cannot be changed, also not by an import.</li>
+<li>Text from a model or an outside agent is shown as plain text (CWE-79).</li>
 <li>The card of an outside agent must be signed with the key you typed. Only encrypted connections are used, apart from
 agents on this computer. The token is read from an environment variable and not stored.</li>
 </ul>
@@ -180,6 +233,7 @@ agents on this computer. The token is read from an environment variable and not 
 <li>You cannot write a note yourself. The view has no field for it.</li>
 <li>You cannot change the command of a check, or take a check off one item only. Remove the check and add a new one. An item
 in Done has no button back.</li>
+<li>Spec changes and files on cards were clicked by a test in a browser on Linux, not in the real window and not on Windows.</li>
 <li>A2A was never tried with a foreign agent on another computer. Answers do not arrive by themselves: you press
 <b class="ui-label">Refresh</b>.</li>
 <li>The board was not tried on macOS.</li>
@@ -187,11 +241,14 @@ in Done has no button back.</li>
 </div></aside>
 <aside class="callout source"><p class="callout-title">Where it lives</p><div class="callout-body">
 <ul>
-<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/ade.rs" rel="noopener noreferrer" class="src-link"><code>core/src/ade.rs</code></a>: the rules of the board, the file and the export (<code>export_develop</code>).</li>
-<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/AgentWorkspaceView.tsx" rel="noopener noreferrer" class="src-link"><code>app/src/components/AgentWorkspaceView.tsx</code></a>: the view.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/ade.rs" rel="noopener noreferrer" class="src-link"><code>core/src/ade.rs</code></a>: the rules of the board, the file and the export (<code>export_develop</code>).
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/ade_spec.rs" rel="noopener noreferrer" class="src-link"><code>core/src/ade_spec.rs</code></a>: the rules of spec changes.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/AgentWorkspaceView.tsx" rel="noopener noreferrer" class="src-link"><code>app/src/components/AgentWorkspaceView.tsx</code></a>: the view.
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/SpecCard.tsx" rel="noopener noreferrer" class="src-link"><code>SpecCard.tsx</code></a>: the inside of a spec change.</li>
 <li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/a2a.rs" rel="noopener noreferrer" class="src-link"><code>core/src/a2a.rs</code></a> and <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/a2a.rs" rel="noopener noreferrer" class="src-link"><code>app/src-tauri/src/a2a.rs</code></a>: outside
 agents, and the question about Offline Mode (<code>require_online</code>).</li>
-<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/tests/a2a.rs" rel="noopener noreferrer" class="src-link"><code>core/tests/a2a.rs</code></a>: the tests with small agents on this computer.</li>
+<li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/tests/a2a.rs" rel="noopener noreferrer" class="src-link"><code>core/tests/a2a.rs</code></a>: the tests with small agents on this computer. The
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-26_170815Z_sheets_79e5c6c/RUN.md" rel="noopener noreferrer" class="src-link">run of 26 December 2026</a> covers files on cards and spec changes.</li>
 </ul>
 </div></aside>
 <h2 id="next">Next</h2>
@@ -206,13 +263,13 @@ agents, and the question about Offline Mode (<code>require_online</code>).</li>
 <p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/agent-workspace.page"><code>site/content/docs/agent-workspace.page</code></a>.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/agents-side-by-side.html"><span>Previous</span>Several agents in one project</a><a class="pager-next" href="../docs/hand-off-folder.html"><span>Next</span>Pass a board to NEXUS Desktop and back</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#overview">Overview</a></li><li class="toc-l2"><a href="#tasks-and-checks">Tasks and checks</a></li><li class="toc-l2"><a href="#what-the-assistant-may-do">What the assistant may do</a></li><li class="toc-l2"><a href="#take-the-board-elsewhere">Take the board elsewhere</a></li><li class="toc-l2"><a href="#give-a-task-to-an-outside-agent">Give a task to an outside agent</a></li><li class="toc-l2"><a href="#offline-mode-what-it-stops-and-what-not">Offline Mode: what it stops and what not</a></li><li class="toc-l2"><a href="#where-it-is-stored-and-the-limits">Where it is stored, and the limits</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#overview">Overview</a></li><li class="toc-l2"><a href="#tasks-and-checks">Tasks and checks</a></li><li class="toc-l2"><a href="#files-that-must-be-clean">Files that must be clean</a></li><li class="toc-l2"><a href="#spec-changes">Spec changes</a></li><li class="toc-l2"><a href="#what-the-assistant-may-do">What the assistant may do</a></li><li class="toc-l2"><a href="#take-the-board-elsewhere">Take the board elsewhere</a></li><li class="toc-l2"><a href="#give-a-task-to-an-outside-agent">Give a task to an outside agent</a></li><li class="toc-l2"><a href="#offline-mode-what-it-stops-and-what-not">Offline Mode: what it stops and what not</a></li><li class="toc-l2"><a href="#where-it-is-stored-and-the-limits">Where it is stored, and the limits</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>3cf1f65</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>c80653b</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

@@ -25,7 +25,8 @@ flowchart LR
   touch files outside its declared plan.
 - **`restore(ws, &snap) -> RestoreReport`** — for each snapshotted file: identical now → `unchanged`;
   still as the mission left it (see `seal`) → the snapshot content is written back → `restored`; changed after the
-  mission → left alone → `conflicts`; present in snapshot but gone now → `recreated`; a race during the restore →
+  mission → left alone → `conflicts`; present in snapshot but gone now → `recreated`, unless the file was still there when the
+  mission ended: then the person deleted it, and it stays deleted (`conflicts`); a race during the restore →
   `conflicts` (left as-is, **not** overwritten).
 - **`created_files` / `restore_with_created`** — lists files that exist now but weren't in the snapshot
   (mission-created). Core has no delete API, so these are **reported** (`created_since`) for the person to

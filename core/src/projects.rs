@@ -26,7 +26,7 @@ use crate::agent::{denied, propose_external, Pending};
 use crate::client::{Client, NetError};
 use crate::gwapi::encode_path;
 use crate::store::{self, StoreError};
-use crate::workspace::{version_of, Workspace};
+use crate::workspace::{version_of, Workspace, WsError};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};
@@ -288,6 +288,17 @@ pub struct PushReport {
     /// State of the copy to a node after asking for one (`pending`, `ready`, ...), or `off` when the gateway does
     /// not copy projects to nodes (then Autopilot cannot run there).
     pub copy: String,
+    /// The gateway wants the person's yes first, because the change touches files that steer later runs. Nothing was
+    /// committed; push again with `confirm_flow`.
+    pub asks_flow: bool,
+    /// Those of the changed files that are known by name ([`steers_runs`]); empty when it is a file that a flow names.
+    pub flow_files: Vec<String>,
+}
+
+/// Whether a project file decides by its name what later runs do (the gateway's list, `flow_guard.go`).
+pub fn steers_runs(rel: &str) -> bool {
+    let l = rel.to_ascii_lowercase();
+    l == "p2p-ai.md" || l == "agents.md" || l.starts_with(".p2p-ai/")
 }
 
 /// What a pull did.
@@ -314,6 +325,27 @@ fn file_reason(e: &NetError) -> &'static str {
     match e {
         NetError::Gateway(m) | NetError::BadRequest(m) => m,
         _ => "the gateway refused this file",
+    }
+}
+
+/// Whether the gateway refused because files that steer the project's later runs (P2P-AI.md, AGENTS.md, .p2p-ai/, or a
+/// file they name) would change and the person has not agreed yet.
+pub fn asks_flow(e: &NetError) -> bool {
+    matches!(e, NetError::Gateway(m) if *m == crate::gwapi::FLOW_ASK)
+}
+
+/// Posts a change to a project; with `confirm_flow` it says that the person agreed to change the steering files.
+///
+/// Security: the field is sent only after the gateway asked for it, so the person's yes covers a request that really
+/// changes such files, and an older gateway, which refuses unknown fields, never sees it. The gateway checks on its
+/// own that the key belongs to the project's owner (CWE-862, CWE-15, OWASP LLM06).
+pub fn commit_confirmed(client: &Client, path: &str, mut body: Value, confirm_flow: bool) -> Result<Value, NetError> {
+    match client.api("POST", path, Some(&body)) {
+        Err(e) if confirm_flow && asks_flow(&e) => {
+            body["confirm_flow_change"] = Value::Bool(true);
+            client.api("POST", path, Some(&body))
+        }
+        r => r,
     }
 }
 
@@ -346,7 +378,14 @@ fn wait_scanned(client: &Client, ids: &[String]) -> Result<(), NetError> {
 ///
 /// Security: [`eligible`] keeps secrets and odd names home; each file is re-read and re-hashed right before it is
 /// sent; the commit carries `base_version`, so a concurrent change on the gateway is never overwritten (CWE-362).
-pub fn push(client: &Client, ws: &Workspace, pid: &str, remove: Option<&[String]>) -> Result<PushReport, NetError> {
+/// * `confirm_flow` -- the person agreed that files which steer the project's later runs change ([`commit_confirmed`]).
+pub fn push(
+    client: &Client,
+    ws: &Workspace,
+    pid: &str,
+    remove: Option<&[String]>,
+    confirm_flow: bool,
+) -> Result<PushReport, NetError> {
     if !id_ok(pid) {
         return Err(NetError::BadRequest("pick a gateway project first"));
     }
@@ -358,7 +397,7 @@ pub fn push(client: &Client, ws: &Workspace, pid: &str, remove: Option<&[String]
     if truncated {
         skipped.push(Skipped {
             rel: "(rest of the folder)".into(),
-            reason: "the folder has too many files; only the first are sent",
+            reason: "too many files, or a folder that cannot be read; not everything was looked at",
         });
     }
     let mut local = Vec::new();
@@ -369,6 +408,18 @@ pub fn push(client: &Client, ws: &Workspace, pid: &str, remove: Option<&[String]
         }
     }
     let mut plan = plan_push(&local, &remote, &skipped);
+    // SECURITY: "not found by the scan" is not "deleted": the scan has limits and leaves build folders out. Only a file
+    // that is really not on the disk may be offered for removal (CWE-636).
+    plan.delete.retain(|d| {
+        let gone = ws.is_gone(d);
+        if !gone {
+            skipped.push(Skipped {
+                rel: d.clone(),
+                reason: "is in this folder but was not sent; the project keeps its copy",
+            });
+        }
+        gone
+    });
     // SECURITY: a file that a mission made would be lost for good here, so only named files are removed (CWE-451).
     let agreed = remove.unwrap_or_default();
     let kept: Vec<String> = plan.delete.iter().filter(|d| !agreed.contains(d)).cloned().collect();
@@ -412,7 +463,13 @@ pub fn push(client: &Client, ws: &Workspace, pid: &str, remove: Option<&[String]
     wait_scanned(client, &ids)?;
     for chunk in changes.chunks(MAX_COMMIT_CHANGES) {
         let body = serde_json::json!({"base_version": version, "changes": chunk});
-        let r = client.api("POST", &format!("/v1/projects/{pid}/workspace/commit"), Some(&body))?;
+        let r = match commit_confirmed(client, &format!("/v1/projects/{pid}/workspace/commit"), body, confirm_flow) {
+            Err(e) if asks_flow(&e) => {
+                let named = plan.upload.iter().map(|(rel, _)| rel).chain(&plan.delete).filter(|r| steers_runs(r));
+                return Ok(PushReport { asks_flow: true, flow_files: named.cloned().collect(), version, ..report });
+            }
+            r => r?,
+        };
         version = num(&r, "version");
     }
     report.version = version;
@@ -442,12 +499,26 @@ pub fn pull(client: &Client, ws: &Workspace, pending: &mut Pending, pid: &str) -
     }
     let remote = parse_remote_files(&client.api("GET", &files_path(pid), None)?);
     let mut local = Vec::new();
+    let mut unreadable: Vec<Skipped> = Vec::new();
     for r in &remote {
-        if let Ok((_, v)) = ws.guarded(denied).read_bytes(&r.path, MAX_PUSH_FILE) {
-            local.push((r.path.clone(), v));
-        }
+        // A file that is here but cannot be read is not a new file: say why instead of offering a change that must fail.
+        let reason = match ws.guarded(denied).read_bytes(&r.path, MAX_PUSH_FILE) {
+            Ok((_, v)) => {
+                local.push((r.path.clone(), v));
+                continue;
+            }
+            // `plan_pull` names the reason for a private name.
+            _ if denied(&r.path) || ws.is_gone(&r.path) => continue,
+            Err(WsError::SecondName) => "the file here has a second name (a hard link); not brought back",
+            Err(WsError::TooLarge) => "the file here is larger than 5 MiB; not brought back",
+            Err(_) => "the file here cannot be read; not brought back",
+        };
+        unreadable.push(Skipped { rel: r.path.clone(), reason });
     }
-    let mut plan = plan_pull(&local, &remote);
+    let blocked: HashSet<&str> = unreadable.iter().map(|s| s.rel.as_str()).collect();
+    let usable: Vec<RemoteFile> = remote.iter().filter(|r| !blocked.contains(r.path.as_str())).cloned().collect();
+    let mut plan = plan_pull(&local, &usable);
+    plan.skipped.append(&mut unreadable);
     let (all, _) = ws.all_files(MAX_PUSH_FILES * 4);
     let (ok, _) = eligible(&all);
     let remote_set: HashSet<&str> = remote.iter().map(|r| r.path.as_str()).collect();
@@ -603,6 +674,11 @@ pub struct SyncView {
     pub delta_modified: i64,
     pub delta_deleted: i64,
     pub delta_conflicts: Vec<String>,
+    /// Why the last collection failed, in fixed words, or empty.
+    pub delta_error: String,
+    /// The last collection stopped because it would change files that steer later runs; it can be repeated with the
+    /// person's yes.
+    pub delta_asks_flow: bool,
 }
 
 pub fn sync_view(v: &Value) -> SyncView {
@@ -622,6 +698,9 @@ pub fn sync_view(v: &Value) -> SyncView {
                 a.iter().take(20).filter_map(Value::as_str).filter(|p| gateway_path_ok(p)).map(String::from).collect()
             })
             .unwrap_or_default(),
+        // Only the fixed table's words are shown, never the gateway's text (CWE-79, CWE-209).
+        delta_error: crate::gwapi::code_message(&clean(&d, "error", 64)).unwrap_or_default().into(),
+        delta_asks_flow: clean(&d, "error", 64) == "flow_change_needs_confirmation",
     }
 }
 

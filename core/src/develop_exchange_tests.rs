@@ -834,6 +834,37 @@ fn an_import_does_not_change_an_archived_card() {
     assert_eq!(home, was);
 }
 
+/// A file that calls a card built is not believed: the card waits in Review, open, and the person reads all of it first.
+/// A deletion in a file does not take an archived card away, whatever the person ticks.
+#[test]
+fn a_file_cannot_vouch_for_a_built_card_or_delete_a_record() {
+    let (b, i, old) = board_with_cards();
+    let mut doc = out(&b);
+    doc["items"][0]["spec"]["record"]["outcome"] = json!("built");
+    doc["items"][0]["state"] = json!("done");
+    let mut there = Board::default();
+    let r = get(&mut there, &doc).unwrap();
+    let card = there.items.iter().find(|x| x.id == i).unwrap();
+    assert_eq!((card.state.as_str(), card.spec.as_ref().unwrap().archived(), r.to_review), ("review", false, 1));
+    let shown = &r.added.iter().find(|a| a.id.ends_with(&i)).unwrap().text;
+    for part in
+        ["own text", "calls this card built", "Show a grid.", "+ no formula edits", "write the panel", "docs/r.nxs"]
+    {
+        assert!(shown.contains(part), "{part}: {shown}");
+    }
+    let built = json!({"id": i, "outcome": "built"});
+    assert_eq!(apply(&mut there, Actor::Person, "specArchive", &built, 5), Err(AdeError::OpenTasks));
+    // The record that was replaced arrives as it is, and stays.
+    assert!(there.items.iter().any(|x| x.id == old && x.state == "done" && x.spec.as_ref().unwrap().archived()));
+    let mut gone = there.clone();
+    apply(&mut gone, Actor::Person, "itemRemove", &json!({"id": old}), 9).unwrap();
+    let id = json!(format!("it_{old}"));
+    let choices = Choices { delete: [id.as_str().unwrap().to_string()].into(), ..Choices::default() };
+    let r = import(&mut there, &out(&gone), "x", &choices, &[], NOW).unwrap();
+    assert_eq!((r.deleted, r.deletions.len(), r.kept_mine), (0, 0, 1));
+    assert!(there.items.iter().any(|x| x.id == old));
+}
+
 /// A card larger than what other programs accept as unknown data goes as text, and coming back it loses nothing.
 #[test]
 fn a_very_large_card_goes_as_text_only() {

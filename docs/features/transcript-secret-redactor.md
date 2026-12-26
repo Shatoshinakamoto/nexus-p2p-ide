@@ -86,6 +86,8 @@ flowchart LR
   F --> G[write transcript to disk]
 ```
 
+The bare word `pass` followed by one to three digits (`pass: 2`, a test count) is not masked; longer values after it are.
+
 ## 3. How it is secure
 
 | Threat | Control | Standard |

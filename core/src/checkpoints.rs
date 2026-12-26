@@ -50,6 +50,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 /// Ref namespace for checkpoints. Not under `refs/heads` or `refs/tags`, so normal pushes and fetches ignore it.
 pub const REF_PREFIX: &str = "refs/p2p-ide/checkpoints/";
+/// Where NEXUS (Desktop and the `nexus` command) keeps its checkpoints of the same repository, in the same record format.
+/// They are read and can be restored here; the IDE never writes or removes one.
+pub const NEXUS_PREFIX: &str = "refs/nexus/checkpoints/";
 /// Checkpoints kept per branch; older ones are deleted after each new checkpoint.
 pub const KEEP_PER_BRANCH: usize = 50;
 /// Most untracked, not-ignored files a checkpoint will record (CWE-400).
@@ -65,6 +68,8 @@ pub const AUTO_TURN_START: &str = "agent turn start";
 pub const AUTO_TURN_END: &str = "agent turn end";
 /// Taken when the last proposed change was reviewed: that is when an agent turn's changes reach the disk.
 pub const AUTO_REVIEWED: &str = "agent changes reviewed";
+/// Before the changed files of a project (the work of missions on the gateway) arrive for review.
+pub const AUTO_PROJECT: &str = "before the project's files";
 /// Automatic checkpoints beyond this many are pruned before any of the person's own.
 pub const KEEP_AUTO: usize = 10;
 /// Most file names a checkpoint records or a call returns per list; the real number is always given beside it.
@@ -156,6 +161,8 @@ pub struct Checkpoint {
     pub included: Names,
     /// False for a checkpoint of an older version, which recorded nothing and may hold such files.
     pub skip_recorded: bool,
+    /// Who took it: `ide` or `nexus` (from the ref it is stored under, not from its text).
+    pub by: &'static str,
 }
 
 /// A capped list of file names and how many there really are.
@@ -576,7 +583,18 @@ impl Checkpoints {
         // `update-ref <ref> <new> ""` creates only: it fails if the ref already exists (no silent overwrite).
         self.git(&["update-ref", &refname, &commit, ""])?;
         self.prune(&branch)?;
-        Ok(Checkpoint { id, commit, head, branch, label, created_ms, skipped, included, skip_recorded: true })
+        Ok(Checkpoint {
+            id,
+            commit,
+            head,
+            branch,
+            label,
+            created_ms,
+            skipped,
+            included,
+            skip_recorded: true,
+            by: "ide",
+        })
     }
 
     fn prune(&self, branch: &str) -> Result<(), CheckpointError> {
@@ -592,6 +610,7 @@ impl Checkpoints {
         Ok(())
     }
 
+    /// The IDE's own checkpoints of one branch; only these are ever removed.
     fn list_branch_key(&self, key: &str) -> Result<Vec<Checkpoint>, CheckpointError> {
         self.list_prefix(&format!("{REF_PREFIX}{key}/"))
     }
@@ -610,6 +629,7 @@ impl Checkpoints {
                 continue;
             };
             let id = refname.rsplit('/').next().unwrap_or("");
+            let by = if refname.starts_with(NEXUS_PREFIX) { "nexus" } else { "ide" };
             if !id_ok(id) || !hex_ok(commit) || !hex_ok(parent) || !body.starts_with(MAGIC) {
                 continue;
             }
@@ -627,20 +647,29 @@ impl Checkpoints {
                 skip_recorded: !skipped.is_empty(),
                 skipped: Names::parse(&skipped),
                 included: Names::parse(&field("included")),
+                by,
             });
         }
         v.sort_by(|a, b| b.id.cmp(&a.id));
         Ok(v)
     }
 
+    /// The IDE's checkpoints and those of NEXUS whose refs end in `rest`, newest first.
+    fn list_both(&self, rest: &str) -> Result<Vec<Checkpoint>, CheckpointError> {
+        let mut v = self.list_prefix(&format!("{REF_PREFIX}{rest}"))?;
+        v.extend(self.list_prefix(&format!("{NEXUS_PREFIX}{rest}"))?);
+        v.sort_by(|a, b| b.id.cmp(&a.id));
+        Ok(v)
+    }
+
     /// Lists the checkpoints of the branch checked out now, newest first.
     pub fn list(&self) -> Result<Vec<Checkpoint>, CheckpointError> {
-        self.list_branch_key(&branch_key(&self.branch()))
+        self.list_both(&format!("{}/", branch_key(&self.branch())))
     }
 
     /// Lists the checkpoints of every branch, newest first.
     pub fn list_all(&self) -> Result<Vec<Checkpoint>, CheckpointError> {
-        self.list_prefix(REF_PREFIX)
+        self.list_both("")
     }
 
     /// Finds one checkpoint by id on any branch.
@@ -810,7 +839,7 @@ fn holds_files(dir: &Path, depth: usize) -> bool {
 }
 
 fn is_auto(label: &str) -> bool {
-    [AUTO_TURN_START, AUTO_TURN_END, AUTO_REVIEWED].contains(&label)
+    [AUTO_TURN_START, AUTO_TURN_END, AUTO_REVIEWED, AUTO_PROJECT].contains(&label)
 }
 
 /// The person's switch for one folder: `<data_dir>/checkpoint-auto/<folder key>` exists when it is on.
@@ -837,7 +866,7 @@ pub fn set_auto(data_dir: &Path, root: &Path, on: bool) -> Result<(), Checkpoint
 pub enum AutoOutcome {
     /// The person has not switched automatic checkpoints on for this folder.
     Off,
-    Taken(Checkpoint),
+    Taken(Box<Checkpoint>),
     /// The newest checkpoint already holds these files, or the caller stopped waiting.
     Unchanged,
     /// Not possible now (no git repository, no commit yet, a merge under way, too many files, git failed). Never an
@@ -874,7 +903,7 @@ pub fn auto_held(ws: &Workspace, data_dir: &Path, label: &str, cancel: &AtomicBo
     match Checkpoints::open(ws, data_dir).and_then(|c| c.create_or_same(label, cancel)) {
         Ok(Held::New(c)) => {
             let id = c.id.clone();
-            (AutoOutcome::Taken(c), Some(id))
+            (AutoOutcome::Taken(Box::new(c)), Some(id))
         }
         Ok(Held::Same(id)) => (AutoOutcome::Unchanged, Some(id)),
         Ok(Held::Cancelled) => (AutoOutcome::Unchanged, None),
@@ -1170,6 +1199,30 @@ mod tests {
         let c = cp.get(id).unwrap();
         assert!(!c.skip_recorded && c.skipped.total == 0);
         c
+    }
+
+    /// Checkpoints of NEXUS are listed and restored beside the IDE's own, and pruning never takes one away.
+    #[test]
+    fn checkpoints_of_nexus_are_read_and_never_removed() {
+        let (d, data) = repo("nexus");
+        let cp = open(&d, &data);
+        std::fs::write(d.join("a.txt"), "from nexus\n").unwrap();
+        let mine = cp.create("mine").unwrap();
+        // The same commit under the other program's ref, as `nexus checkpoint` stores it.
+        let id = "1734000000000-0a1b2c3d";
+        let theirs = format!("{NEXUS_PREFIX}{}/{id}", branch_key(&mine.branch));
+        git(&d, &["update-ref", &theirs, &mine.commit]);
+        assert_eq!(cp.list().unwrap().iter().map(|c| c.by).collect::<Vec<_>>(), ["ide", "nexus"]);
+        for n in 0..=KEEP_PER_BRANCH {
+            std::fs::write(d.join("a.txt"), format!("{n}\n")).unwrap();
+            cp.create("more").unwrap();
+        }
+        assert!(cp.get(&mine.id).is_err(), "the oldest of the IDE's own is gone");
+        assert_eq!(cp.get(id).unwrap().by, "nexus");
+        cp.restore(id).unwrap();
+        assert_eq!(std::fs::read_to_string(d.join("a.txt")).unwrap().trim(), "from nexus");
+        assert!(git(&d, &["for-each-ref", NEXUS_PREFIX]).contains(id));
+        let _ = (std::fs::remove_dir_all(&d), std::fs::remove_dir_all(&data));
     }
 
     #[test]

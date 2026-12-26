@@ -87,7 +87,7 @@ export function HandoffPanel({ project, onNotice, onChanged }: Props) {
   return (
     <section aria-label="Hand-off folder" className="flex flex-col gap-1">
       <h2 className="text-xs uppercase tracking-wide text-ide-dim">Hand-off folder</h2>
-      <p className="text-xs text-ide-dim">Give this board to NEXUS Develop or take one back, as a folder of plain files. Nothing is sent anywhere. Approvals never travel, and nothing arrives as done.</p>
+      <p className="text-xs text-ide-dim">Give this board to NEXUS Develop or take one back, as a folder of plain files. Nothing is sent anywhere. Approvals never travel, and finished work arrives in Review.</p>
       <form className="flex gap-1" onSubmit={(e) => { e.preventDefault(); void look(); }}>
         <label htmlFor="ade-handoff-pj" className="sr-only">NEXUS project for the hand-off</label>
         <input id="ade-handoff-pj" value={typed ?? project} maxLength={19} onChange={(e) => setTyped(e.target.value)} placeholder="pj_… project id" className={field} />

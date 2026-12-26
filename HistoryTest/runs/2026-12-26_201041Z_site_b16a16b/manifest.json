@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "50386b5d18bd73a4832d77766c542fb30bfde989209f12b6f4bf9770c2b81aa9",
+   "size": 1607
+  },
+  "command.txt": {
+   "sha256": "f66874f81663a930db00d46224842d2c8ff0e68683c3db2ed03cd5e891d17394",
+   "size": 571
+  },
+  "environment.md": {
+   "sha256": "0d43f4935205e979637aa590fc058b17005b3c63f15d5ee7b77c6871c97b6fdb",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "64ae853ce30a08b054b58d0ca10fd61024e0b26baa56fd6165e3058f0a7d6cf8",
+   "size": 12872
+  },
+  "results/summary.txt": {
+   "sha256": "dcc54047a88aac517bd5d690b1ed7a13154748fd3cfaa5fc3a85ba51bb57cb77",
+   "size": 246
+  }
+ },
+ "previous": {
+  "manifest_sha256": "6ebc399a5c73c5df76f6f4a24f321f9c2ec377107c3581f101fd730d4030aa55",
+  "run_id": "2026-12-26_170815Z_sheets_79e5c6c"
+ },
+ "run": {
+  "area": "site",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "b16a16ba56152125b9167181f6a08103126d29b0",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T20:10:41Z",
+  "dirty": false,
+  "duration_s": 43.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_201041Z_site_b16a16b",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 58,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "Update all project sites and visual labs",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Whole IDE site after the comparison with main of 26 December, 20:00 UTC",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

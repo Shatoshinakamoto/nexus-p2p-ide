@@ -41,13 +41,13 @@ use crate::net::active_client;
 use crate::run::{run_on, RunBusy};
 use crate::{audit, AppState};
 use p2p_ide_core::agent::{self, AgentEvent, ChangeView, TurnEnd};
-use p2p_ide_core::agent_turn::{accept_change, return_pending, BudgetTurn, TurnCall};
+use p2p_ide_core::agent_turn::{accept_change, return_pending, undo_change, BudgetTurn, TurnCall};
 use p2p_ide_core::bench_scores::Role;
 use p2p_ide_core::checkpoints::{AUTO_REVIEWED, AUTO_TURN_END};
 use p2p_ide_core::client::{Msg, NetError};
 use p2p_ide_core::command_risk::{classify, RiskNote};
 use p2p_ide_core::runner::{shorten, visible, RunRequest, RunResult};
-use p2p_ide_core::workspace::{Workspace, WsError};
+use p2p_ide_core::workspace::Workspace;
 use p2p_ide_core::{codexbox, container, localbox};
 use serde::Serialize;
 use std::sync::atomic::Ordering;
@@ -457,25 +457,21 @@ pub fn change_undo_next(state: State<AppState>) -> Option<String> {
 ///
 /// * `rel` -- the file the person saw on the button; refused when another change was accepted since.
 ///
-/// Security: only while the file still is what the accept wrote; a later edit is never overwritten (CWE-367).
+/// Security: only while the file still is what the accept wrote (CWE-367), and only while no other agent holds it.
 #[tauri::command]
-pub fn change_undo(state: State<AppState>, rel: String) -> Result<(), String> {
+pub fn change_undo(app: AppHandle, state: State<AppState>, rel: String) -> Result<(), String> {
     let ws = workspace(&state)?;
-    let mut undo = state.undo.lock().map_err(|_| "internal error".to_string())?;
-    if undo.next_rel().as_deref() != Some(rel.as_str()) {
-        return Err("that change can no longer be taken back".into());
+    let locks = crate::locks::turn_locks(&app, &state, ws.root(), "ide-review")?;
+    let version = {
+        let mut undo = state.undo.lock().map_err(|_| "internal error".to_string())?;
+        undo_change(&ws, &mut undo, &rel, &locks, audit)?
+    };
+    // The file is as it was, so "Put them back as they were" has nothing left to do for it.
+    if let Some(snap) = state.before_mission.lock().ok().as_mut().and_then(|s| s.as_mut()) {
+        p2p_ide_core::mission_snapshot::note_written(snap, &rel, &version);
     }
-    match undo.undo_last(&ws) {
-        Ok(_) => {
-            audit("change", "undone");
-            Ok(())
-        }
-        Err(WsError::Conflict) => {
-            undo.forget_last();
-            Err(format!("{rel} was changed after you accepted the change, so it is left as it is"))
-        }
-        Err(e) => Err(e.message().to_string()),
-    }
+    audit("change", "undone");
+    Ok(())
 }
 
 /// Drops one pending change (the person pressed Reject).

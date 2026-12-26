@@ -4,6 +4,7 @@
 // (CWE-20), lost-update checks (CWE-367), budgets (CWE-400) and that nothing is written without an accept (OWASP LLM06).
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
@@ -159,6 +160,47 @@ test("edits stay pending until accepted; secrets stay hidden", () => {
   assert.throws(() => p.accept(ws, "src/new.py"), (e: unknown) => e instanceof WsError && e.kind === "conflict", "a file that appeared meanwhile is not replaced");
   assert.ok(p.reject("src/new.py"));
   assert.equal(p.files.size, 0);
+  rm(dir);
+});
+
+test("a second name does not open a hidden file", () => {
+  const { ws, dir } = tmp("plain\n");
+  fs.writeFileSync(path.join(dir, ".env"), "HIDDEN_WORD=1\n");
+  fs.linkSync(path.join(dir, ".env"), path.join(dir, "notes.txt"));
+  fs.mkdirSync(path.join(dir, "node_modules/pkg"), { recursive: true });
+  fs.linkSync(path.join(dir, ".env"), path.join(dir, "node_modules/pkg/stolen.js"));
+  fs.writeFileSync(path.join(dir, "store.js"), "ok\n");
+  fs.linkSync(path.join(dir, "store.js"), path.join(dir, "node_modules/pkg/index.js"));
+  const kind = (rel: string, k: string): void => assert.throws(() => ws.readText(rel), (e: unknown) => e instanceof WsError && e.kind === k, rel);
+  kind(".env", "hidden");
+  kind("notes.txt", "second_name");
+  kind("node_modules/pkg/stolen.js", "second_name");
+  assert.equal(ws.readText("node_modules/pkg/index.js").text, "ok\n", "a package manager's hard link still reads");
+  const p = new Pending();
+  const r = runTool(ws, p, call("read_file", { path: "notes.txt" }));
+  assert.equal(r.ok, false);
+  assert.ok(!r.result.includes("HIDDEN_WORD"));
+  assert.equal(runTool(ws, p, call("search", { query: "hidden_word" })).result, "no matches");
+  assert.throws(() => ws.writeText("notes.txt", "x", "v"), (e: unknown) => e instanceof WsError && e.kind === "second_name");
+  assert.throws(() => ws.writeText(".npmrc", "x", undefined), (e: unknown) => e instanceof WsError && e.kind === "hidden");
+  rm(dir);
+});
+
+test("a pipe cannot block a read, and a saved file keeps its mode", { skip: process.platform === "win32" }, () => {
+  const { ws, dir } = tmp("#!/bin/sh\n");
+  execFileSync("mkfifo", [path.join(dir, "pipe")]);
+  assert.throws(() => ws.readText("pipe"), (e: unknown) => e instanceof WsError && e.kind === "wrong_kind");
+  for (const mode of [0o600, 0o755, 0o664]) {
+    fs.chmodSync(path.join(dir, "f.txt"), mode);
+    ws.writeText("f.txt", `mode ${mode}\n`, ws.readText("f.txt").version);
+    assert.equal(fs.statSync(path.join(dir, "f.txt")).mode & 0o777, mode);
+  }
+  rm(dir);
+});
+
+test("isGone is true only when nothing is there", () => {
+  const { ws, dir } = tmp("x");
+  assert.deepEqual(["f.txt", "no.txt", "no/x.txt", "f.txt/x", "../f.txt"].map((r) => ws.isGone(r)), [false, true, true, true, false]);
   rm(dir);
 });
 

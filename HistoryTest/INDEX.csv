@@ -367,10 +367,13 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_150532Z_security-scan_d596c4c,2026-12-26T15:05:32Z,security-scan,d596c4c,,cloud container,invalid,42,0,0,INVALID (gitleaks stopped on an ordinary sentence in a new test (the words after 'token:' looked random to it; no secret). The sentence was changed; repeated in a later run of the same day.): Supply c
 2026-12-26_150617Z_core_5a3fa31,2026-12-26T15:06:17Z,core,5a3fa31,,cloud container,pass,683,0,8,"IDE core, final code: format, lint, all tests (FQK-6/8/13/42)"
 2026-12-26_150839Z_security-scan_5a3fa31,2026-12-26T15:08:39Z,security-scan,5a3fa31,,cloud container,pass,42,0,0,"Supply chain, secret scan and website check, final code (FQK-6/8/13/41/42)"
+2026-12-26_151351Z_ide-app_5cf025a,2026-12-26T15:13:51Z,ide-app,5cf025a,,cloud container,pass,103,0,0,Full replay: second fault list and the question before steering files change
 2026-12-26_151404Z_core_6d81d5c,2026-12-26T15:14:04Z,core,6d81d5c,,cloud container,pass,,,,"Core: format, clippy and all tests of the hand-off branch"
 2026-12-26_151429Z_ide-app_5e1be66,2026-12-26T15:14:29Z,ide-app,5e1be66,,cloud container,pass,1028,0,8,"OMS-I1..I4: sheets, file checkers and specification cards"
+2026-12-26_151814Z_vscode-extension_5cf025a,2026-12-26T15:18:14Z,vscode-extension,5cf025a,,cloud container,pass,71,0,0,VS Code extension with minimatch 11.0.10
 2026-12-26_162549Z_site_3969239,2026-12-26T16:25:49Z,site,3969239,,cloud container,pass,60,0,0,"IDE site with the hand-off guide, desktop and phone"
 2026-12-26_163454Z_site_3cf1f65,2026-12-26T16:34:54Z,site,3cf1f65,,cloud container,pass,63,0,0,"IDE site after a second reading of the new texts, desktop and phone"
+2026-12-26_164745Z_ide-app_99c8c3c,2026-12-26T16:47:45Z,ide-app,99c8c3c,,cloud container,pass,103,0,0,"IDE after merging main: core, shell, window, extension"
 2026-12-26_170815Z_sheets_79e5c6c,2026-12-26T17:08:15Z,sheets,79e5c6c,,cloud container,pass,1044,0,8,"Sheets, checkers and spec cards after merging main"
 2026-12-26_173018Z_app_7394e05,2026-12-26T17:30:18Z,app,7394e05,claude/project-thread-1v2ag8,cloud container,pass,32,0,0,IDE window: unit tests and type check
 2026-12-26_173018Z_core_7394e05,2026-12-26T17:30:18Z,core,7394e05,claude/project-thread-1v2ag8,cloud container,pass,,,,Community hub reader accepts collections
@@ -378,5 +381,11 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_174637Z_community_6ca8f6e,2026-12-26T17:46:37Z,community,6ca8f6e,claude/project-thread-1v2ag8,cloud container,pass,,,,"Publish, list, vote and read scores with the real nexus-share and a real gateway hub"
 2026-12-26_174647Z_core_6ca8f6e,2026-12-26T17:46:47Z,core,6ca8f6e,claude/project-thread-1v2ag8,cloud container,pass,,,,"Core: format, clippy, all tests"
 2026-12-26_174805Z_app_6ca8f6e,2026-12-26T17:48:05Z,app,6ca8f6e,claude/project-thread-1v2ag8,cloud container,pass,72,0,0,"Shell, window, real browser and script checks"
+2026-12-26_184113Z_ide-app_f3862e6,2026-12-26T18:41:13Z,ide-app,f3862e6,,cloud container,fail,114,0,0,IDE findings joined with main (#71): local replay of the GitHub jobs
+2026-12-26_190912Z_ide-core_f3862e6,2026-12-26T19:09:12Z,ide-core,f3862e6,,cloud container,pass,,,,IDE core tests again after one speed test ran out of time on a busy machine (joined with main #71)
 2026-12-26_192702Z_core_09216d4,2026-12-26T19:27:02Z,core,09216d4,claude/project-thread-1v2ag8,cloud container,pass,,,,"Core: format, lint and all tests after the merge with #71"
 2026-12-26_192703Z_app_09216d4,2026-12-26T19:27:03Z,app,09216d4,claude/project-thread-1v2ag8,cloud container,pass,72,0,0,"Window: lint, tests, build and browser check after the merge with #71"
+2026-12-26_201041Z_site_b16a16b,2026-12-26T20:10:41Z,site,b16a16b,,cloud container,pass,58,0,0,"Whole IDE site after the comparison with main of 26 December, 20:00 UTC"
+2026-12-26_201442Z_ide-app_68246a4,2026-12-26T20:14:42Z,ide-app,68246a4,,cloud container,fail,114,0,0,"Board, hand-off, missions and NEXUS checkpoints: full local replay"
+2026-12-26_202336Z_ide-app_85597e0,2026-12-26T20:23:36Z,ide-app,85597e0,,cloud container,pass,71,0,0,"IDE batch: core, desktop shell lint and extension tests after the repair"
+2026-12-26_202801Z_site_c80653b,2026-12-26T20:28:01Z,site,c80653b,,cloud container,pass,58,0,0,"Whole IDE site after the comparison with main of 26 December, 20:30 UTC"
