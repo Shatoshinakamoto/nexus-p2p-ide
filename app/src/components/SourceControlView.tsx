@@ -17,8 +17,9 @@ import { Check, GitBranch, Minus, Plus, RefreshCw } from "lucide-react";
 import { AgentCommits } from "./AgentCommits.tsx";
 import { CheckpointsSection } from "./CheckpointsSection.tsx";
 import { OverlapSection } from "./OverlapSection.tsx";
+import { SecretFindings } from "./SecretFindings.tsx";
 import { WorktreesSection } from "./WorktreesSection.tsx";
-import { scmCommit, scmDiff, scmLog, scmStage, scmStatus, scmUnstage, type ScmCommit, type ScmDiff, type ScmFile, type ScmState } from "../ipc.ts";
+import { scmCommit, scmDiff, scmLog, scmStage, scmStatus, scmUnstage, type CommitResult, type ScmCommit, type ScmDiff, type ScmFile, type ScmState } from "../ipc.ts";
 
 interface Props {
   /** Bumped when another view wrote files, so the list reloads. */
@@ -49,6 +50,8 @@ export function SourceControlView({ refreshTick, onNotice, onDiff, onOpenWorktre
   const [log, setLog] = useState<ScmCommit[]>([]);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  // Likely secrets that stopped the last commit, until the person decides.
+  const [stopped, setStopped] = useState<CommitResult | null>(null);
 
   const reload = useCallback(async () => {
     try {
@@ -79,10 +82,17 @@ export function SourceControlView({ refreshTick, onNotice, onDiff, onOpenWorktre
     try { onDiff(await scmDiff(f.rel)); } catch (e) { onNotice((e as Error).message); }
   };
 
-  const commit = () => act(async () => {
-    const id = await scmCommit(message);
+  // SECURITY: `anyway` comes only from the button beside the findings (CWE-312, NIST AC-3).
+  const commit = (anyway: boolean) => act(async () => {
+    setStopped(null);
+    const r = await scmCommit(message, anyway);
+    if (r.id === null) {
+      setStopped(r);
+      onNotice("Not committed: the staged change may hold secrets");
+      return;
+    }
     setMessage("");
-    onNotice(`Committed ${id}`);
+    onNotice(`Committed ${r.id}`);
   });
 
   if (!state) return <p className="px-3 text-ide-dim">Reading the repository…</p>;
@@ -133,10 +143,21 @@ export function SourceControlView({ refreshTick, onNotice, onDiff, onOpenWorktre
       <textarea id="scm-msg" value={message} maxLength={5000} rows={3} onChange={(e) => setMessage(e.target.value)}
         placeholder={st.initial ? "First commit" : "Describe the change"}
         className="shrink-0 rounded border border-[#3c3c3c] bg-[#313131] px-2 py-1 text-ide-bright outline-none focus:border-ide-focus" />
-      <button type="button" disabled={busy || message.trim() === "" || staged.length === 0} onClick={() => void commit()}
+      <button type="button" disabled={busy || message.trim() === "" || staged.length === 0} onClick={() => void commit(false)}
         className="flex items-center justify-center gap-1 rounded bg-ide-accent px-3 py-1 text-white disabled:opacity-50">
         <Check size={14} aria-hidden />Commit{staged.length ? ` ${staged.length} staged` : ""}
       </button>
+      {stopped ? (
+        <div role="alertdialog" aria-label="Likely secrets in this commit" className="flex flex-col gap-1 rounded border border-[#cca700] bg-[#3a3000] p-2">
+          <div className="text-xs font-semibold text-ide-bright">Nothing was committed. {stopped.found.length ? "These added lines look like secrets:" : ""}</div>
+          <SecretFindings found={stopped.found} truncated={stopped.truncated} />
+          <p className="text-xs">A secret in a commit stays in the history, also when you remove it later. Take it out of the file and stage the file again.</p>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setStopped(null)} className="rounded bg-ide-accent px-2 py-1 text-xs text-white">Go back</button>
+            <button type="button" disabled={busy} onClick={() => void commit(true)} className="rounded border border-ide-line px-2 py-1 text-xs text-ide-bright">Commit anyway</button>
+          </div>
+        </div>
+      ) : null}
       <p className="text-xs text-ide-dim">Commits stay on this computer. Hooks in the repository are not run.</p>
       <OverlapSection refreshTick={refreshTick} stagedKey={staged.map((f) => f.rel).join("\u0000")} onNotice={onNotice} />
 

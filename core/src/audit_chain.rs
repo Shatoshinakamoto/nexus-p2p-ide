@@ -246,7 +246,7 @@ impl AuditChain {
 }
 
 /// Reads and parses every record line from a log file, bounded for safety (CWE-400).
-fn read_records(path: impl AsRef<Path>) -> Result<Vec<AuditRecord>, AuditError> {
+pub(crate) fn read_records(path: impl AsRef<Path>) -> Result<Vec<AuditRecord>, AuditError> {
     let file = std::fs::File::open(path.as_ref()).map_err(|e| AuditError::Io(e.kind().to_string()))?;
     let reader = BufReader::new(file);
     let mut out = Vec::new();

@@ -527,6 +527,7 @@ pub async fn chat_send(
         let client = crate::bench::admit(&app, Role::Chat, &model, client)?;
         audit("chat", "sent");
         client
+            .with_stop(stop.clone())
             .chat_stream(&model, &messages, &mut |t| {
                 if stop.load(Ordering::SeqCst) {
                     return false;

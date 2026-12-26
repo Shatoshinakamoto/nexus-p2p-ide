@@ -84,7 +84,7 @@ If a new file belongs in a folder that you do not have, Accept fails with "file 
 
 :::honest What does not work, and what was not tried
 - Missions are experimental. The gateway decides what it offers.
-- There is no undo for a whole mission. Code for it exists (`mission_snapshot.rs`). It would put back only the files that nobody changed after the mission. But nothing in the app uses it yet. Commit your work in Git before you accept files.
+- [[Put them back as they were]] restores the files that you accepted from a mission. It leaves files alone that you changed since, and names new files that stay. It works until you close the editor or open another folder.
 - The budget from the chat does not count here. A mission has the limits of the gateway.
 - The recorded run used the core, a real gateway and a scripted model on one computer. The views were tested with a stand-in for the gateway. Nobody has clicked through a mission on Windows or macOS.
 :::
@@ -93,7 +93,7 @@ If a new file belongs in a folder that you do not have, Accept fails with "file 
 - What is sent and brought back: [core/src/projects.rs](repo:core/src/projects.rs)
 - Calls to the gateway: [core/src/gwapi.rs](repo:core/src/gwapi.rs), check before the start: [long_run.rs](repo:core/src/long_run.rs)
 - The view: [MissionsView.tsx](repo:app/src/components/MissionsView.tsx)
-- Built, not connected: [core/src/mission_snapshot.rs](repo:core/src/mission_snapshot.rs)
+- Putting files back: [core/src/mission_snapshot.rs](repo:core/src/mission_snapshot.rs)
 - Record of the run with a real gateway: [HistoryTest](repo:HistoryTest/runs/2026-11-17_085225Z_live-gateway_bfae51f/RUN.md)
 :::
 

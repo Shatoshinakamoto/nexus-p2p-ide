@@ -411,7 +411,7 @@ exports.activate = async (ctx) => {
             // Phase I5b: the assistant asks to run; nothing runs until agent_decide answers this id.
             const id = hex();
             const detail = window.__longRequest ? `run_code (python)\n${"x = 1\n".repeat(400)}print("the end")` : "run_tests pytest <i>now</i>";
-            cb({ index: 0, message: { kind: "approval", id, summary: "run_tests pytest <i>now</i>", detail, runner: window.__runnerWord ?? args.runner } });
+            cb({ index: 0, message: { kind: "approval", id, summary: "run_tests pytest <i>now</i>", detail, risk: { level: "high", reasons: ["Starts a shell or evaluates arbitrary code"] }, runner: window.__runnerWord ?? args.runner } });
             // As in the shell: the pending changes are with the running turn until it ends.
             window.__changesAway = true;
             const allow = await new Promise((res) => { window.__decide = { id, res }; });
@@ -447,7 +447,24 @@ exports.activate = async (ctx) => {
         case "unsaved_set": return null;
         case "changes_list": if (window.__changesAway) throw "the assistant is still working on these changes"; return [...pending].map(([rel, c]) => ({ rel, created: c.created, added: 1, removed: c.created ? 0 : 1 }));
         case "change_get": { const c = pending.get(args.rel); if (!c) throw "that change is no longer pending"; return { rel: args.rel, ...c }; }
-        case "change_accept": { const c = pending.get(args.rel); files.set(args.rel, c.after); pending.delete(args.rel); return sha(c.after); }
+        case "change_accept": {
+          const c = pending.get(args.rel);
+          window.__undo = c.created ? window.__undo : { rel: args.rel, before: files.get(args.rel) };
+          files.set(args.rel, args.parts ? c.after.replace("fixed", "partly fixed") : c.after); pending.delete(args.rel);
+          if (window.__pulled) window.__written = [args.rel];
+          return sha(c.after);
+        }
+        // As in the core: a change of two parts; a created file is one piece.
+        case "change_parts": return [{ id: 0, before_start: 0, before_len: 1, before_lines: ["a"], after_lines: ["b"] }, { id: 1, before_start: 4, before_len: 0, before_lines: [], after_lines: ["c", "d"] }];
+        case "change_undo_next": return window.__undo?.rel ?? null;
+        case "change_undo": files.set(args.rel, window.__undo.before); window.__undo = null; return null;
+        case "mission_written": return window.__written ?? [];
+        case "mission_put_back": { const w = window.__written; window.__written = []; return { restored: w, recreated: [], unchanged: [], conflicts: [], created_since: ["src/<b>new</b>.py"], errors: [] }; }
+        case "symbol_outline": return args.rel.endsWith(".py") ? { symbols: [{ kind: "class", name: "<img src=x onerror=window.__xss_out=1>", line: 1, end_line: 2, children: [{ kind: "method", name: args.text.includes("renamed_now") ? "renamed_now" : "serve", line: 2, end_line: 2, children: [] }] }], truncated: false } : null;
+        case "folder_elsewhere": return !!window.__elsewhere;
+        case "records_get": return { files: 2, damaged: window.__damaged ? 1 : 0, events: 5, activity: [{ time: 1760000000, event: "workspace", kind: "opened" }], runs: 1, runs_ok: true, receipts: [{ time: 1760000000, command: "run_command echo <b>x</b>", cwd: "", exit_code: null, duration_ms: 1500 }], lost: 0 };
+        case "agent_commits_pending": return window.__agentCommit ? [{ id: "c".repeat(16), version: 3, subject: "Add config", message: "Add config" }] : [];
+        case "agent_commit_diff": return { diff: "+x", files: ["app.cfg"], found: [{ path: "app.cfg", line: 1, kinds: ["assignment"], redacted_preview: "+token=[hidden]" }] };
         case "change_reject": if (window.__changesAway || !pending.delete(args.rel)) throw "that change is no longer pending"; return null;
         // ---- Phase I4: a gateway project with missions, held in memory like the Go gateway would.
         case "mission_project": return mp.linked
@@ -456,7 +473,7 @@ exports.activate = async (ctx) => {
         case "projects_list": return [{ id: "prj_1", name: "shop-api", role: "owner", version: 0, file_count: 0 }];
         case "project_create": if (!args.name) throw "a project name is 1 to 128 characters"; mp.linked = true; mp.name = args.name; return { id: "prj_1", name: args.name, role: "owner", version: 0, file_count: 0 };
         case "project_link": mp.linked = args.projectId !== null; return null;
-        case "project_push": mp.sync.state = "ready"; return { uploaded: 3, deleted: 0, unchanged: 0, skipped: [{ rel: ".env", reason: "may hold secrets, kept on this computer" }], version: 1, copy: "pending" };
+        case "project_push": if (window.__onlyThere && args.remove === null) return { uploaded: 0, deleted: 0, unchanged: 0, skipped: [], version: 0, copy: "", kept: window.__onlyThere }; mp.sync.state = "ready"; return { uploaded: 3, deleted: 0, unchanged: 0, skipped: [{ rel: ".env", reason: "may hold secrets, kept on this computer" }], version: 1, copy: "pending" };
         case "switches_set": mp.sw = { ...mp.sw, autopilot: args.autopilot, auto_improve: args.autoImprove }; return mp.sw;
         case "missions_list": return mp.missions;
         case "mission_start": {
@@ -472,7 +489,7 @@ exports.activate = async (ctx) => {
         case "proposals_list": return mp.proposals;
         case "proposal_act": mp.proposals = mp.proposals.map((p) => (p.id === args.id ? { ...p, state: args.action === "accept" ? "accepted" : args.action } : p)); return null;
         case "project_collect": mp.sync = { ...mp.sync, delta_state: "committed", delta_version: 2, delta_added: 0, delta_modified: 1, delta_deleted: 0 }; return mp.sync;
-        case "project_pull": pending.set("src/orders.py", { before: files.get("src/orders.py"), after: "def orders():\n    return load()\n", created: false }); return { proposed: 1, same: 2, only_local: 0, skipped: [] };
+        case "project_pull": window.__pulled = true; pending.set("src/orders.py", { before: files.get("src/orders.py"), after: "def orders():\n    return load()\n", created: false }); return { proposed: 1, same: 2, only_local: 0, skipped: [] };
         case "scm_status":
           if (scm.refuse) { scm.refuse = false; return { available: false, reason: "this repository's own git settings name programs to run (filters, signing or includes), so source control is off for it", status: null }; }
           return { available: true, reason: "", status: { branch: "main", initial: false, ahead: 1, behind: 0, files: scmView(), truncated: false } };
@@ -580,8 +597,9 @@ exports.activate = async (ctx) => {
         case "scm_diff": return { rel: args.rel, before: "def orders():\n    return []\n", after: files.get(args.rel) ?? "", deleted: false };
         case "scm_commit": {
           if (scm.staged.size === 0) throw "stage at least one change before committing";
+          if (window.__secretStaged && !args.allowFound) return { id: null, found: [{ path: "src/<b>orders</b>.py", line: 7, kinds: ["assignment"], redacted_preview: "+API_KEY=[hidden]" }], truncated: false };
           scm.log.unshift({ id: "abc1234", subject: args.message, author: "Dev", time: 1 });
-          scm.files = scm.files.filter((f) => !scm.staged.has(f.rel)); scm.staged.clear(); return "abc1234";
+          scm.files = scm.files.filter((f) => !scm.staged.has(f.rel)); scm.staged.clear(); return { id: "abc1234", found: [], truncated: false };
         }
         case "agent_decide": {
           if (!window.__decide || window.__decide.id !== args.id) throw "that run request is no longer waiting";
@@ -1043,11 +1061,29 @@ try {
   check("SHP-4 staged files that another agent plans to touch are reported as text", /src\/orders\.py: agent:ann in <img src=x onerror/.test(ovText) && (await page.evaluate(() => window.__xss_ov)) === undefined, ovText.slice(0, 120));
   await page.getByLabel("Commit message").fill("Fix orders <b>now</b>");
   check("SHP-4 an overlap never disables Commit", await page.getByRole("button", { name: /^Commit 1 staged/ }).isEnabled());
+  // A likely secret stops the commit until the person decides (docs/features/precommit-secret-scan.md).
+  await page.evaluate(() => { window.__secretStaged = true; });
   await page.getByRole("button", { name: /^Commit 1 staged/ }).click();
+  const leak = page.getByRole("alertdialog", { name: "Likely secrets in this commit" });
+  await leak.waitFor();
+  check("a likely secret stops the commit and is shown masked, as text", /src\/<b>orders<\/b>\.py, line 7/.test(await leak.innerText()) && (await leak.locator("b").count()) === 0 && !(await page.getByRole("region", { name: "History" }).innerText()).includes("abc1234"));
+  await leak.getByRole("button", { name: "Go back" }).click();
+  await leak.waitFor({ state: "detached" });
+  check("Go back keeps the message and commits nothing", (await page.getByLabel("Commit message").inputValue()) === "Fix orders <b>now</b>" && (await page.evaluate(() => window.__calls)).filter((c) => c.cmd === "scm_commit").length === 1);
+  await page.getByRole("button", { name: /^Commit 1 staged/ }).click();
+  await leak.getByRole("button", { name: "Commit anyway" }).click();
   await page.getByRole("region", { name: "History" }).getByText("abc1234").waitFor();
   const commitCall = (await page.evaluate(() => window.__calls)).find((c) => c.cmd === "scm_commit");
   check("Commit sends the message and the history shows it as text", commitCall?.args.message === "Fix orders <b>now</b>" && /Fix orders <b>now<\/b>/.test(await page.getByRole("region", { name: "History" }).innerText()));
+  check("only Commit anyway sends the person's decision", JSON.stringify((await page.evaluate(() => window.__calls)).filter((c) => c.cmd === "scm_commit").map((c) => c.args.allowFound)) === "[false,false,true]");
+  await page.evaluate(() => { window.__secretStaged = false; window.__agentCommit = true; });
+  await page.getByRole("button", { name: "Refresh", exact: true }).first().click();
   await page.getByRole("region", { name: "Staged changes" }).getByText("Staged (0)").waitFor();
+  const ag = page.getByRole("region", { name: "Commits from the agent" });
+  await ag.getByText("Add config").click();
+  await ag.getByRole("button", { name: "Commit anyway" }).waitFor();
+  check("an agent's commit with a likely secret warns before Commit", /look like secrets/.test(await ag.getByRole("alert").innerText()) && (await ag.innerText()).includes("+token=[hidden]"));
+  await page.evaluate(() => { window.__agentCommit = false; });
   check("after the commit the message box is empty and Staged is empty", (await page.getByLabel("Commit message").inputValue()) === "");
   await ovBox.getByRole("list", { name: "Staged overlaps" }).waitFor({ state: "detached" });
   // SHP-4: announce, see the clash, withdraw; drop another's plans with a second click.
@@ -1313,7 +1349,14 @@ try {
   check("SHP-6 a batch for a busy agent is held and can be withdrawn", window_calls(await page.evaluate(() => window.__calls), "review_note_add")?.side === "file");
   await page.evaluate(() => { window.__reviewDelivery = "now"; });
   await page.screenshot({ path: process.env.SHOT_DIFF ?? join(here, "..", "ui-smoke-diff.png") });
-  await dlg.getByRole("button", { name: "Accept and save" }).click();
+  // Part by part: untick one part, then take the saved change back (docs/features/per-hunk-accept-undo.md).
+  await dlg.getByRole("checkbox", { name: "line 5: +2 -0" }).uncheck();
+  await dlg.getByRole("checkbox", { name: "line 1: +1 -1" }).uncheck();
+  check("a review with no part left cannot be accepted", await dlg.getByRole("button", { name: "Accept 0 of 2 parts" }).isDisabled());
+  await dlg.getByRole("checkbox", { name: "line 1: +1 -1" }).check();
+  await dlg.getByRole("button", { name: "Accept 1 of 2 parts" }).click();
+  await dlg.waitFor({ state: "detached" });
+  check("only the ticked part is sent", JSON.stringify(window_calls(await page.evaluate(() => window.__calls), "change_accept")) === '{"rel":"src/orders.py","parts":[0]}' && (await page.evaluate(() => window.__file("src/orders.py"))).includes("partly fixed"));
   await dlg.waitFor({ state: "detached" });
   check("Accept writes the reviewed file", (await page.evaluate(() => window.__file("src/orders.py"))).includes("fixed"));
   await page.locator(".view-lines").getByText("fixed").waitFor({ timeout: 5000 });
@@ -1501,7 +1544,13 @@ try {
   // ---- Phase I4: Missions on a gateway project.
   await page.getByRole("button", { name: "Missions: Autopilot and Auto Improve", exact: true }).click();
   await page.getByRole("button", { name: "Create project and link" }).click();
+  await page.evaluate(() => { window.__onlyThere = ["made/<b>by</b>_mission.py"]; });
   await page.getByRole("button", { name: /Send folder to the project/ }).click();
+  const there = page.getByRole("alertdialog", { name: "Files only in the project" });
+  await there.getByText("made/<b>by</b>_mission.py").waitFor();
+  await there.getByRole("button", { name: "Send and keep them" }).click();
+  await there.waitFor({ state: "detached" });
+  check("files that only the project has are removed only on the person's word", JSON.stringify((await page.evaluate(() => window.__calls)).filter((c) => c.cmd === "project_push").map((c) => c.args.remove)) === "[null,[]]");
   const lastSend = page.getByLabel("Last send");
   await lastSend.waitFor();
   check("sending the folder reports what was sent and what stayed home", /3 sent/.test(await lastSend.innerText()) && /1 kept on this computer/.test(await lastSend.innerText()));
@@ -1550,10 +1599,40 @@ try {
   await page.getByRole("button", { name: "Review changes" }).click();
   await page.getByText("src/orders.py").first().waitFor();
   check("pulled files wait in Changes to review and are not written", (await page.evaluate(() => window.__file("src/orders.py"))).includes("fixed") && !(await page.evaluate(() => window.__file("src/orders.py"))).includes("load()"));
+  await page.getByRole("button", { name: "Accept src/orders.py" }).click();
+  const back = page.getByRole("group", { name: "Take back a change" });
+  await back.getByText("src/orders.py").waitFor();
+  check("an accepted file of the project is written", (await page.evaluate(() => window.__file("src/orders.py"))).includes("load()"));
+  await back.getByRole("button", { name: "Take it back" }).click();
+  await back.waitFor({ state: "detached" });
+  check("Take it back restores the text from before the change", (await page.evaluate(() => window.__file("src/orders.py"))).includes("fixed"));
+  await page.getByRole("button", { name: "Missions: Autopilot and Auto Improve" }).click();
+  const putBack = page.getByRole("group", { name: "Put files back" });
+  await putBack.getByText("You accepted 1 file from the project: src/orders.py").waitFor();
+  await putBack.getByRole("button", { name: "Put them back as they were" }).click();
+  await putBack.waitFor({ state: "detached" });
+  const putText = await page.getByText(/1 files put back/).first().innerText();
+  check("putting a mission's files back names the new files it leaves, as text", putText.includes("src/<b>new</b>.py"), putText);
 
   await page.getByRole("button", { name: "Explorer" }).click();
   // The tree kept its expanded folders while other views were shown.
   await page.getByRole("navigation", { name: "Files" }).getByText("server.py").click({ timeout: 5000 });
+  // The outline of the active file (docs/features/symbol-outline.md).
+  const outline = page.getByRole("region", { name: "Outline" });
+  await outline.getByRole("button", { name: "Outline" }).click();
+  await outline.getByText("serve", { exact: true }).waitFor();
+  check("the outline lists names from the file as text", (await outline.locator("img").count()) === 0 && (await page.evaluate(() => window.__xss_out)) === undefined);
+  await outline.getByText("serve", { exact: true }).click();
+  await page.getByText(/Ln 2, Col 1/).waitFor();
+  check("a click in the outline goes to the line", true);
+  await page.keyboard.type("renamed_now ");
+  await outline.getByText("renamed_now").waitFor();
+  check("the outline follows unsaved edits", window_calls(await page.evaluate(() => window.__calls), "symbol_outline")?.text.includes("renamed_now"));
+  // The editor undoes the space and the word as two steps.
+  await page.keyboard.press("Control+z");
+  await page.keyboard.press("Control+z");
+  await outline.getByText("serve", { exact: true }).waitFor();
+  await outline.getByRole("button", { name: "Outline" }).click();
   check("explorer keeps expanded folders across views", true);
   const saves = (await page.evaluate(() => window.__calls)).filter((c) => c.cmd === "chat_save").map((c) => c.args.chat.id);
   // Five saves: the first turn, the second turn of the SHP-9 rewind checks, the two SHP-14 budget turns and the plain
@@ -1667,6 +1746,7 @@ try {
   const card = page.getByRole("alertdialog", { name: "Run request" });
   await card.waitFor();
   check("SHP-9 rewind and fork are not offered while an answer is coming in", (await page.getByRole("button", { name: /^(Rewind to before prompt|Fork from answer)/ }).count()) === 0);
+  check("the card gives the risk of the command and why", /Risk: high \(Starts a shell/.test(await card.getByLabel("Risk").innerText()));
   check("a run request shows exactly what would run and where, as text", (await card.locator("pre").innerText()) === "run_tests pytest <i>now</i>" && (await card.locator("i").count()) === 0 && /local sandbox on this computer/.test(await card.innerText()));
   check("nothing runs before Allow", window_calls(await page.evaluate(() => window.__calls), "agent_send")?.runs === true && !(await page.evaluate(() => window.__calls)).some((c) => c.cmd === "agent_decide"));
   await page.evaluate(() => { window.__addPending = true; });
@@ -1971,6 +2051,20 @@ try {
   await nx.getByText(/airlock 250 tok/).waitFor();
   check("NEXUS telemetry shows as text (no element from simd string)", (await nx.locator("b").count()) === 0 && /avx2<b>probe<\/b>/.test(await nx.innerText()));
   // HX-16: Move settings: export, then import preview and apply (adds a gateway without a key).
+  const recs = page.getByRole("region", { name: "Records on this computer" });
+  await recs.getByRole("button", { name: "Show the records" }).click();
+  await recs.getByText("5 events and 1 runs checked. No record was changed.").waitFor();
+  await recs.getByText("Runs (1 newest)").click();
+  check("the records show runs as text, also one without an exit code", /echo <b>x<\/b> no exit code, 1\.5 s/.test((await recs.getByRole("list", { name: "Run receipts" }).innerText()).replace(/\s+/g, " ")));
+  await page.evaluate(() => { window.__damaged = true; });
+  await recs.getByRole("button", { name: "Look again" }).click();
+  await recs.getByText("Changed or damaged: 1 of 2 activity files.").waitFor();
+  check("a changed record is reported", true);
+  await page.evaluate(() => { window.__elsewhere = true; });
+  await page.getByText(/also open in another window/).waitFor({ timeout: 15000 });
+  await page.evaluate(() => { window.__elsewhere = false; });
+  await page.getByText(/also open in another window/).waitFor({ state: "detached", timeout: 15000 });
+  check("the window says when the folder is open in another window, and stops saying it", true);
   const mv = page.getByRole("region", { name: "Move settings" });
   await mv.getByRole("button", { name: "Export to file" }).click();
   await page.getByText("Settings saved (no keys in the file).").waitFor();

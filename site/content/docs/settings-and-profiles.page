@@ -48,7 +48,7 @@ The file is plain text (JSON), so you can read it before you pass it on. This is
 | Your choices for engine and route | Entries for TandemForge and NEXUS Engine on this computer |
 | The ids of extensions from the public site Open VSX | Extensions installed from a file |
 
-The format has no field for a key. If someone adds one by hand, the whole file is refused: "this is not a P2P-AI IDE settings file (or it has a bad entry)".
+The format has no field for a key. If someone adds one by hand, the whole file is refused: "this is not a settings file of the IDE (or it has a bad entry)".
 
 **A gateway with its own certificate.** A certificate is a kind of identity card of a server. If you import one with a gateway, the app trusts only this certificate for the gateway. Whoever made the certificate can then read what you send there. The yellow box shows the name and the address of the gateway and the fingerprint of the certificate, a long code that starts with SHA-256. Ask the owner of the gateway for the fingerprint in another way, for example by phone. Press [[Apply]] only if both are the same.
 

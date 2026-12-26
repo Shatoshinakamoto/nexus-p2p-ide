@@ -19,6 +19,10 @@ import { ExtensionHostKind, registerExtension, type IExtensionManifest, type Reg
 import { getService, IExtensionService } from "@codingame/monaco-vscode-api/services";
 import { extFile, extList, extManifest } from "./ipc.ts";
 import { armExtensionNet } from "./extNet.ts";
+import { setExtensionLanguages } from "./lib/paths.ts";
+
+/** Sent after the installed extensions were synced; the editor then gives open files their language again. */
+export const EXTENSIONS_SYNCED = "ide-extensions-synced";
 
 type Registered = { dispose(): Promise<void>; urls: string[]; web: boolean };
 const active = new Map<string, Registered>();
@@ -73,11 +77,9 @@ async function registerOne(id: string): Promise<void> {
   // relative path; the core refuses both at install, this is defence in depth (CWE-94).
   if (manifest.browser !== undefined && !entry) return;
   if (!entry && manifest.main) return;
-  // Web extensions go to the web worker host only (never LocalProcess); declarative ones get no host, as the
-  // built-in extensions do, and still serve their files.
-  const reg = (entry
-    ? registerExtension(manifest as unknown as IExtensionManifest, ExtensionHostKind.LocalWebWorker, { system: false })
-    : registerExtension(manifest as unknown as IExtensionManifest, undefined, { system: false })) as RegisterLocalExtensionResult;
+  // The files are read first: the editor asks for them as soon as the extension is registered, and a file without an
+  // address then failed with "Failed to fetch".
+  const ready: { path: string; url: string; size: number }[] = [];
   const urls: string[] = [];
   const files = contributedFiles(manifest);
   if (entry) files.unshift(entry);
@@ -88,19 +90,27 @@ async function registerOne(id: string): Promise<void> {
       // data: but not blob: (connect-src), so those files are data: URLs; declarative files stay page-owned blobs.
       const url = entry ? await dataUrl(bytes, mimeFor(path)) : URL.createObjectURL(new Blob([bytes], { type: mimeFor(path) }));
       if (!entry) urls.push(url);
-      reg.registerFileUrl(path, url, { mimeType: mimeFor(path), size: bytes.byteLength });
+      ready.push({ path, url, size: bytes.byteLength });
     } catch {
       /* not in the package (for example no package.nls.json) */
     }
   }
+  // Web extensions go to the web worker host only (never LocalProcess); declarative ones get no host, as the
+  // built-in extensions do, and still serve their files.
+  const reg = (entry
+    ? registerExtension(manifest as unknown as IExtensionManifest, ExtensionHostKind.LocalWebWorker, { system: false })
+    : registerExtension(manifest as unknown as IExtensionManifest, undefined, { system: false })) as RegisterLocalExtensionResult;
+  for (const f of ready) reg.registerFileUrl(f.path, f.url, { mimeType: mimeFor(f.path), size: f.size });
   active.set(id, { dispose: () => reg.dispose(), urls, web: entry !== null });
   await reg.whenReady();
+  setExtensionLanguages(id, (manifest.contributes as { languages?: unknown } | undefined)?.languages);
 }
 
 async function unregisterOne(id: string): Promise<void> {
   const r = active.get(id);
   if (!r) return;
   active.delete(id);
+  setExtensionLanguages(id, null);
   // SECURITY: an activated web extension keeps running in the worker, and VS Code won't drop an activated extension
   // while its host runs. So removing or turning one off stops the extension hosts, unregisters it, and starts them
   // again without it: its code, providers and timers go away with the old worker.
@@ -129,4 +139,5 @@ export async function syncExtensions(): Promise<void> {
       /* a broken extension must not stop the others */
     }
   }
+  window.dispatchEvent(new Event(EXTENSIONS_SYNCED));
 }

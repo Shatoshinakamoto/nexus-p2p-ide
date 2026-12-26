@@ -2,8 +2,8 @@
 
 Roadmap shards **D01** ("AST / Symbol-Outline") and **D09** ("Interactive AST Symbol Outline Navigator"). Audit (2026-12-19) item **#14**, previously **MISSING**. Module: `core/src/symbol_outline.rs` (`p2p-ide-core`). This also backs the `outline.rs` source the site's visualizer already advertised.
 
-> **Status (2026-12-26):** library code with tests. No panel or search of the IDE calls it yet, so there is no outline in
-> the window. The connection is an open task.
+> **In the window since 2026-12-26:** the section "Outline" below the file tree. It follows the active file and the text you
+> type, also before a save; a click goes to the line. A search over the symbols of all files does not exist.
 
 ## 1. Overview
 

@@ -4,9 +4,9 @@ description: Pieces of the Rust core that have tests but that the app does not c
 group: Safety
 order: 30
 status: planned
-status_note: The code and its tests exist, and all 152 tests of these parts passed on Linux. No part of the app calls it, so nothing here protects or helps you today.
-ref: docs/ROADMAP.md, docs/features/activity-audit-chain.md, docs/features/startup-integrity-check.md, docs/features/command-risk-badges.md
-flow: audit-hash-chain, zero-trust-startup-check
+status_note: The code and its tests exist, and all 61 tests of these parts passed on Linux. No part of the app calls it, so nothing here protects or helps you today.
+ref: docs/ROADMAP.md, docs/features/startup-integrity-check.md, docs/features/supply-chain-cve-gate.md
+flow: zero-trust-startup-check
 ---
 # Parts that are built but not used yet
 
@@ -32,23 +32,15 @@ app uses it.
 
 | Piece | What it would do | What you have today |
 |---|---|---|
-| [`audit_chain`](repo:core/src/audit_chain.rs) | Keep a log of what happened, where each record is tied to the one before, so that most later changes can be noticed | Short lines on the error output, not saved |
 | [`startup_integrity`](repo:core/src/startup_integrity.rs) | Compare important files with a signed list when the app starts | No check at the start |
-| [`exec_receipt`](repo:core/src/exec_receipt.rs) | Save a signed record of each run of a program | The result on the screen. A run from the chat also leaves a line in the saved chat |
-| [`command_risk`](repo:core/src/command_risk.rs) | Mark a command as low, medium or high risk, with reasons. Advice only | A card without a mark. You judge the command |
 | [`supply_chain_gate`](repo:core/src/supply_chain_gate.rs) | Look through a proposed change for risky patterns and for packages with known faults | You read the change yourself |
-| [`precommit_secret_scan`](repo:core/src/precommit_secret_scan.rs) | Look for keys in the marked changes before a commit | No check for keys before a commit |
 | [`extension_lockfile`](repo:core/src/extension_lockfile.rs) | Write down the exact version and fingerprint of each extension, to get the same ones on another computer | [Settings export](settings-and-profiles.html) with names only |
-| [`workspace_lock`](repo:core/src/workspace_lock.rs) | Warn when a second window opens the same folder | No warning. A save is refused if the file on disk changed |
 
 ## Pieces that would make work easier
 
 | Piece | What it would do | What you have today |
 |---|---|---|
-| [`edit_hunks`](repo:core/src/edit_hunks.rs) | Accept only some parts of a proposed file, and take back an accepted one | Accept or reject a whole file |
-| [`mission_snapshot`](repo:core/src/mission_snapshot.rs) | Copy files before a mission and put them back with one step. Files that somebody changed after the mission are left alone and listed | [Checkpoints](checkpoints-and-rewind.html) in a Git repository |
 | [`file_index`](repo:core/src/file_index.rs) | List the files of a project and leave out what Git ignores | The file tree and the search |
-| [`symbol_outline`](repo:core/src/symbol_outline.rs) | List functions and classes of a file, for Rust, JavaScript, TypeScript, Python and Go | No outline from the core |
 | [`swarm_arena`](repo:core/src/swarm_arena.rs) | Put several proposed changes in an order: tests passed, few risky patterns, small change | You compare them yourself |
 | [`startup_perf`](repo:core/src/startup_perf.rs) | Plan which folders the editor watches for changes, leave out folders such as `node_modules`, and note how long the start takes | The file tree as described under [Edit files](editing.html) |
 | [`time_travel_bisector`](repo:core/src/time_travel_bisector.rs) | Find the first failing run in a row of saved runs. The same file also has a list of rights for an extension | Nothing for runs. For extensions, see [Extensions](extensions.html) |
@@ -66,6 +58,10 @@ app uses it.
 
 Some pieces of this page use each other: `universal_matrix` calls `supply_chain_gate`, `swarm_arena` and `stun_collab`,
 and `swarm_arena` calls `supply_chain_gate`. The app itself reaches none of them.
+
+On 26 December 2026 eight pieces left this list, because the app uses them now: the activity log, the receipts of runs, the risk
+mark of commands, the key check before a commit, the note about a second window, accepting parts of a file, putting back the
+files of a mission, and the outline.
 
 ## How we checked
 
@@ -94,7 +90,7 @@ cargo test --lib file_index::
 
 ## What this means for you
 
-- Do not count on a piece of this page. For example, look at your changes for keys yourself before a commit.
+- Do not count on a piece of this page. For example, read a proposed change for risky code yourself.
 - For what does work, read [What protects you, and what does not](safety.html).
 - If you write programs, these pieces are a good place to help. Each has a small set of functions and its own tests.
 
@@ -116,5 +112,4 @@ cargo test --lib file_index::
 
 - [What protects you, and what does not](safety.html)
 - [How the editor is built](architecture.html)
-- [The activity log that is not used yet, as a picture](../visuals/index.html#flow-audit-hash-chain)
 - [Use the Rust core in a program](../examples/rust-core.html)

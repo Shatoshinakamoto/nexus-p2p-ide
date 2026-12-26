@@ -35,7 +35,7 @@
     {
       "node": "Accept or reject",
       "title": "Only Accept writes the file",
-      "body": "Accept writes that one file, as a whole, after checking that it did not change on disk. Reject drops the proposal and leaves your file as it is. While an answer comes in, Review, Accept and Reject are off. Code to accept single parts of a file exists in the core (edit_hunks.rs), but nothing in the app uses it yet.",
+      "body": "Accept writes the ticked parts of that one file, after checking that it did not change on disk. Reject drops the proposal and leaves your file as it is. While an answer comes in, Review, Accept and Reject are off. Undo takes the last accepted change back if the file did not change since.",
       "kind": "store",
       "path": "app/src-tauri/src/agent.rs",
       "symbols": ["change_accept", "change_reject"]

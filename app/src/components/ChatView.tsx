@@ -25,9 +25,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Eye, FileDiff, FlaskConical, GitFork, History, Plus, Search, Send, Square, Trash2, Undo2, Wrench, X } from "lucide-react";
 import {
-  agentDecide, agentSend, changeAccept, changeGet, changeReject, changesList, chatDelete, chatLoad, chatSave, chatSend, chatsList,
+  agentDecide, agentSend, changeAccept, changeGet, changeReject, changeUndo, changeUndoNext, changesList, chatDelete, chatLoad, chatSave, chatSend, chatsList,
   chatsSearch, chatStop, gatewayCheck, routingGet,
-  type ChangeText, type ChangeView, type Chat, type ChatHit, type ChatMessage, type ChatSummary, type GatewayView, type Msg, adeApplyReply, adeEnabled, chatContextWindow, chatFit, estimateTokens, folderExplain, licenceText, servedText, type ModelFit, CHAT_DRAFT_EVENT, chatRewindUndo, chatTurnCheckpoint, type Forked, type Rewound } from "../ipc.ts";
+  type ChangeText, type ChangeView, type Chat, type ChatHit, type ChatMessage, type ChatSummary, type GatewayView, type Msg, type RiskNote, adeApplyReply, adeEnabled, chatContextWindow, chatFit, estimateTokens, folderExplain, licenceText, servedText, type ModelFit, CHAT_DRAFT_EVENT, chatRewindUndo, chatTurnCheckpoint, type Forked, type Rewound } from "../ipc.ts";
 import { ForkPanel, RewindPanel } from "./RewindFork.tsx";
 import { ContextRing } from "./ContextRing.tsx";
 import { BudgetBar } from "./BudgetBar.tsx";
@@ -35,7 +35,7 @@ import { ModelScores, useBenchModels } from "./ModelScores.tsx";
 import { optionText } from "../lib/benchScores.ts";
 
 /** A change open in the diff view, with what Accept and Reject do. */
-export interface Review { change: ChangeText; accept: () => void; reject: () => void }
+export interface Review { change: ChangeText; accept: (parts: number[] | null) => void; reject: () => void }
 
 interface Props {
   /** The active gateway, or null when none is set. */
@@ -97,7 +97,9 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
   const [runs, setRuns] = useState(false);
   // HX-17: offer the local NEXUS Proxy's read-only MCP-NX tools to the agent (off by default; each call approved).
   const [nexusTools, setNexusTools] = useState(false);
-  const [ask, setAsk] = useState<{ id: string; summary: string; detail: string; runner: string } | null>(null);
+  const [ask, setAsk] = useState<{ id: string; summary: string; detail: string; risk: RiskNote | null; runner: string } | null>(null);
+  // The file whose accepted change can be taken back.
+  const [undoRel, setUndoRel] = useState<string | null>(null);
   const [changes, setChanges] = useState<ChangeView[]>([]);
   const [models, setModels] = useState<string[]>([]);
   const [model, setModel] = useState("");
@@ -170,6 +172,7 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
   const refreshChanges = useCallback(async () => {
     // While an answer comes in, the changes are with it and the core says so: keep showing what was there.
     try { setChanges(await changesList()); } catch { /* the list on screen stays */ }
+    setUndoRel(await changeUndoNext().catch(() => null));
   }, []);
 
   // A different folder has a different history and no pending changes: start fresh.
@@ -200,12 +203,22 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
     if (changesTick > 0) void refreshChanges();
   }, [changesTick, refreshChanges]);
 
-  const accept = async (rel: string) => {
+  const accept = async (rel: string, parts: number[] | null = null) => {
     try {
-      await changeAccept(rel);
+      await changeAccept(rel, parts);
       onFileWritten(rel);
       onReview(null);
-      onNotice(`Saved the change to ${rel}`);
+      onNotice(parts ? `Saved ${parts.length} chosen parts to ${rel}` : `Saved the change to ${rel}`);
+    } catch (e) {
+      onNotice((e as Error).message);
+    }
+    await refreshChanges();
+  };
+  const takeBack = async (rel: string) => {
+    try {
+      await changeUndo(rel);
+      onFileWritten(rel);
+      onNotice(`Took the change to ${rel} back`);
     } catch (e) {
       onNotice((e as Error).message);
     }
@@ -218,7 +231,7 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
   const review = async (rel: string) => {
     try {
       const change = await changeGet(rel);
-      onReview({ change, accept: () => void accept(rel), reject: () => void reject(rel) });
+      onReview({ change, accept: (parts) => void accept(rel, parts), reject: () => void reject(rel) });
     } catch (e) {
       onNotice((e as Error).message);
       await refreshChanges();
@@ -270,6 +283,7 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
     show();
     setBusy(true);
     let failed: string | null = null;
+    let unfinished = false;
     try {
       if (useTools) {
         const tend = await agentSend(model, wire, (e) => {
@@ -286,7 +300,7 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
               turn[turn.length - 1] = { ...last, content: cps.slice(0, Math.max(0, cps.length - e.chars)).join(""), at: now() };
             }
           } else if (e.kind === "approval") {
-            setAsk({ id: e.id, summary: e.summary, detail: e.detail, runner: e.runner });
+            setAsk({ id: e.id, summary: e.summary, detail: e.detail, risk: e.risk ?? null, runner: e.runner });
             turn.push({ role: "tool", content: `${e.runner === "nexus" ? "asks to use NEXUS tool" : "asks to run"}: ${e.summary}`, at: now() });
           } else if (e.kind === "run") {
             setAsk(null);
@@ -300,10 +314,11 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
             turn.push({ role: "tool", content: line.trim(), at: now() });
           }
           show();
-        }, useRuns, runner, image, nexusTools);
+        }, useRuns, runner, image, nexusTools, adeEnabled());
         // I8b: a tools turn makes several model calls; show every distinct licence the gateway reported for them.
         setLicenceLabel(licenceText(tend.licences ?? []));
         setServedLabel(servedText(tend.served_engines ?? []));
+        unfinished = tend.out_of_steps === true;
       } else {
         const end = await chatSend(model, wire, (t) => {
           turn[0] = { ...turn[0], content: turn[0].content + t, at: now() };
@@ -321,6 +336,7 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
     }
     const kept = turn.filter((m) => !(m.role === "assistant" && m.content === ""));
     if (failed) kept.push({ role: "error", content: failed === "stopped" ? "Stopped." : failed, at: now() });
+    if (unfinished) kept.push({ role: "error", content: "The assistant used all 12 steps of one answer and stopped before it was finished. Write \"go on\" to continue.", at: now() });
     // SHP-9: keep the id of this turn's start checkpoint (none unless the person switched them on) with its prompt.
     const held = useTools ? await chatTurnCheckpoint().catch(() => null) : null;
     const prompt: ChatMessage = held ? { ...userMsg, checkpoint: held } : userMsg;
@@ -522,6 +538,12 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
           <div className="text-xs font-semibold text-ide-bright">{ask.runner === "nexus" ? "The assistant asks to use this read-only NEXUS Proxy tool (tool id, then its arguments):" : `The assistant asks to run this ${RUN_PLACE[ask.runner] ?? "in a place the IDE does not know; decline it"}:`}</div>
           {/* SECURITY: the request is model output; shown as text, exactly as it would run. */}
           <pre tabIndex={0} aria-label="Full request" className="max-h-60 overflow-auto whitespace-pre-wrap break-all rounded bg-ide-bg p-1 font-mono text-xs text-ide-bright">{ask.detail}</pre>
+          {/* A hint from the command's words, never a decision (OWASP LLM06). */}
+          {ask.risk ? (
+            <div aria-label="Risk" className={`text-xs ${ask.risk.level === "high" ? "font-semibold text-[#f48771]" : ask.risk.level === "medium" ? "text-[#cca700]" : "text-ide-dim"}`}>
+              Risk: {ask.risk.level}{ask.risk.reasons.length ? ` (${ask.risk.reasons.join("; ")})` : ""}
+            </div>
+          ) : null}
           {ask.detail.length > LONG_REQUEST ? <div className="text-xs font-semibold text-[#cca700]">This request is long ({ask.detail.length.toLocaleString("en-US")} characters). Scroll through all of it before you allow it.</div> : null}
           <div className="text-xs text-ide-dim">{ask.runner === "nexus" ? "NEXUS lists it as reads only and applies its own policy; the result goes to the model." : "It runs on a copy of the files on disk (not the pending changes), with no network; its changes are not kept."}</div>
           <div className="flex gap-2">
@@ -555,6 +577,12 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
             ))}
           </ul>
         </section>
+      ) : null}
+      {undoRel && !busy ? (
+        <div role="group" aria-label="Take back a change" className="flex shrink-0 items-center gap-2 border-t border-ide-line px-3 py-1 text-xs text-ide-dim">
+          <span className="min-w-0 flex-1 truncate" title={undoRel}>Last saved change: {undoRel}</span>
+          <button type="button" onClick={() => void takeBack(undoRel)} className="rounded border border-ide-line px-2 py-0.5 text-ide-bright hover:bg-ide-hover">Take it back</button>
+        </div>
       ) : null}
       {held ? (
         <div role="group" aria-label="Unsent text from another folder" className="flex shrink-0 flex-wrap items-center gap-2 border-t border-ide-line px-3 py-1 text-xs text-ide-dim">

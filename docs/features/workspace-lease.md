@@ -2,8 +2,9 @@
 
 Roadmap domain **D01**. Audit (2026-12-19) item **#12**, previously **MISSING** — two IDE windows could open the same folder and both write to it, so an agent edit in one and a hand edit in the other could silently clobber each other.
 
-> **Status (2026-12-26):** library code with tests. The IDE does not take a lease when a folder opens yet, so two windows on
-> one folder are not noticed. The save check (the file changed on disk) still protects single files.
+> **In the app since 2026-12-26:** a window takes the lease when a folder opens and renews it every 10 seconds
+> (`app/src-tauri/src/lease.rs`). A second window on the same folder gets a yellow line that says so. Nothing is blocked, and
+> each save still checks that the file on disk did not change.
 
 ## 1. Overview
 

@@ -75,7 +75,9 @@ pub enum CbError {
 impl CbError {
     pub fn message(&self) -> &'static str {
         match self {
-            CbError::Off => "the Codex sandbox on this computer is off; turn it on in the Run view first",
+            CbError::Off => {
+                "the Codex sandbox on this computer is off; turn it on in the view \"Codex sandbox (opt-in)\" first"
+            }
             CbError::NoHelper => "choose the Codex sandbox helper file and its SHA-256 first",
             CbError::BadHelperPath => "the helper must be a full path to a file, with a 64-digit SHA-256",
             CbError::HelperChanged => "the helper file does not match its SHA-256; it was not started",

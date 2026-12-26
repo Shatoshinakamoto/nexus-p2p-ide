@@ -2,6 +2,9 @@
 
 Roadmap domain **D02**. Audit (2026-12-19) item **#6**, previously **MISSING** — the IDE could commit a secret straight into git history. `supply_chain_gate` had a lone `-----BEGIN PRIVATE KEY-----` substring rule, but it was written for the *agent-edit pre-accept* path, not for the Source Control commit button, so a person or an agent checkpoint could stage and commit an API key, token or private key with nothing to stop it.
 
+> **In the app since 2026-12-26:** both commit buttons ("Source control" and the agent's own commits) run this check. With a
+> finding nothing is committed; the view lists file, line and kind with the value hidden, and offers "Commit anyway".
+
 ## 1. Overview
 
 `core/src/precommit_secret_scan.rs` scans exactly what is about to be committed — the **staged diff** — for secrets, and refuses the commit **fail-closed** unless the person explicitly overrides after seeing the findings. Detection reuses the merged transcript redactor (`core::secret_redactor`), so there is one place that knows what a secret looks like.

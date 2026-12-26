@@ -163,9 +163,17 @@ fn push_sends_the_folder_without_secrets_and_pull_brings_changes_for_review() {
     let d = folder();
     let ws = Workspace::open(&d).unwrap();
 
-    let r = push(&c, &ws, "prj_1").unwrap();
+    // Regression (2026-12-26): files that were only in the project were removed without a question.
+    let ask = push(&c, &ws, "prj_1", None).unwrap();
+    assert_eq!((ask.kept.as_slice(), ask.uploaded, ask.deleted), (&["old.txt".to_string()][..], 0, 0));
+    assert_eq!(state.lock().unwrap().files.len(), 1, "nothing is sent before the answer");
+    let keep = push(&c, &ws, "prj_1", Some(&[])).unwrap();
+    assert_eq!((keep.uploaded, keep.deleted, keep.kept.len()), (2, 0, 1));
+    assert!(state.lock().unwrap().files.contains_key("old.txt"));
+    state.lock().unwrap().files.retain(|k, _| k == "old.txt");
+    let r = push(&c, &ws, "prj_1", Some(&ask.kept)).unwrap();
     assert_eq!((r.uploaded, r.deleted, r.unchanged), (2, 1, 0), "{r:?}");
-    assert_eq!(r.version, 1);
+    assert_eq!(r.version, 2);
     assert_eq!(r.copy, "pending");
     assert!(r.skipped.iter().any(|s| s.rel == ".env"), "{r:?}");
     {
@@ -176,7 +184,7 @@ fn push_sends_the_folder_without_secrets_and_pull_brings_changes_for_review() {
         assert_eq!(st.files["src/calc.py"], b"def add(a, b):\n    return a - b\n");
     }
     // A second push changes nothing.
-    let r2 = push(&c, &ws, "prj_1").unwrap();
+    let r2 = push(&c, &ws, "prj_1", None).unwrap();
     assert_eq!((r2.uploaded, r2.deleted, r2.unchanged), (0, 0, 2));
 
     // The mission fixed the file on the gateway, added one, and something tried to plant .env.
@@ -212,7 +220,7 @@ fn a_commit_on_a_changed_project_is_refused_not_overwritten() {
     let c = client(&url);
     let d = folder();
     let ws = Workspace::open(&d).unwrap();
-    let e = push(&c, &ws, "prj_1").unwrap_err();
+    let e = push(&c, &ws, "prj_1", None).unwrap_err();
     assert_eq!(e.message(), "the gateway project changed meanwhile; try again");
     // SECURITY: the other writer's version stands; nothing of ours was committed (CWE-362).
     assert!(state.lock().unwrap().files.is_empty());

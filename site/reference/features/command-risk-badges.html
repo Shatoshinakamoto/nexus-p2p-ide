@@ -104,7 +104,7 @@
 <span class="hljs-keyword">for</span> <span class="hljs-variable">reason</span> <span class="hljs-keyword">in</span> &amp;report.reasons {
     <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;- {}&quot;</span>, reason.<span class="hljs-title function_ invoke__">message</span>()); <span class="hljs-comment">// &quot;Deletes, overwrites or wipes files or devices&quot;</span>
 }</code></pre></div>
-<p>The UI shows <code>report.badge()</code> as the colour/label and <code>reason.message()</code> for each entry in the tooltip, next to the command, on the approval prompt.</p>
+<p>The request card shows <code>report.badge()</code> as the label and every <code>reason.message()</code> as text below it (<code>RiskNote</code>).</p>
 <h2 id="5-dependencies">5. Dependencies</h2>
 <p><code>serde</code> only (to serialise <code>RiskReport</code> for the webview) — already a core dependency. <strong>No new dependency.</strong> No live CVE scan was run as part of this change (no new dependency surface); verify with <code>cargo audit</code> on <code>Cargo.lock</code>.</p>
 <h2 id="6-limitations--known-risks">6. Limitations &amp; known risks</h2>
@@ -112,7 +112,7 @@
 <li><strong>Advisory, best-effort.</strong> The tables cover common tools; an obscure destructive tool may be classified only as <code>UnknownProgram</code> (medium). It is designed to over-flag rather than under-flag, but it is not exhaustive and must not be treated as an allow/deny decision.</li>
 <li><strong>No argument-value analysis beyond known shapes.</strong> It does not parse every tool's grammar; e.g. a destructive action expressed through an unusual flag of a build tool may not be caught. The human gate remains.</li>
 <li><strong>Program spoofing.</strong> Classification is by basename, so a dangerous tool renamed to <code>ls</code> would read as <code>low</code>. The runner's no-shell contract limits what this enables, and renamed binaries are out of scope for an advisory hint.</li>
-<li><strong>Not wired into the app yet.</strong> Showing the badge on the Tauri approval prompt lives in <code>app/src-tauri</code> (cannot build in the headless CI container) and is a follow-up; the classification library is verified here.</li>
+<li><strong>On the request card since 2026-12-26.</strong> The card for a command of the assistant shows &quot;Risk: low / medium / high&quot; with the reasons. Low does not mean safe. Commands you type yourself in &quot;Run and test&quot; get no mark.</li>
 </ul>
 <h2 id="7-troubleshooting">7. Troubleshooting</h2>
 <div class="table-wrap"><table>
@@ -151,7 +151,7 @@
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>496a72b</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../../reference/index.html">Repository documents</a><a href="../../reference/changelog.html">Changelog</a><a href="../../reference/security-log.html">Security log</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

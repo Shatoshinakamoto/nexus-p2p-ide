@@ -102,10 +102,10 @@ fn main() {
     let pid = p.unwrap().id;
 
     // 2. Send the folder (project_push).
-    let r = push(&c, &ws, &pid);
+    let r = push(&c, &ws, &pid, None);
     let ok = r.as_ref().is_ok_and(|r| r.uploaded == 4 && r.skipped.iter().any(|s| s.rel == ".env"));
     k.check(ok, "send the folder: 4 files, .env kept on this computer", &format!("{r:?}"));
-    let again = push(&c, &ws, &pid);
+    let again = push(&c, &ws, &pid, None);
     k.check(
         again.as_ref().is_ok_and(|r| r.uploaded == 0 && r.unchanged == 4),
         "a second send changes nothing",

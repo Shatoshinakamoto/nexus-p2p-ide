@@ -54,7 +54,7 @@ for reason in &report.reasons {
 }
 ```
 
-The UI shows `report.badge()` as the colour/label and `reason.message()` for each entry in the tooltip, next to the command, on the approval prompt.
+The request card shows `report.badge()` as the label and every `reason.message()` as text below it (`RiskNote`).
 
 ## 5. Dependencies
 
@@ -65,7 +65,7 @@ The UI shows `report.badge()` as the colour/label and `reason.message()` for eac
 - **Advisory, best-effort.** The tables cover common tools; an obscure destructive tool may be classified only as `UnknownProgram` (medium). It is designed to over-flag rather than under-flag, but it is not exhaustive and must not be treated as an allow/deny decision.
 - **No argument-value analysis beyond known shapes.** It does not parse every tool's grammar; e.g. a destructive action expressed through an unusual flag of a build tool may not be caught. The human gate remains.
 - **Program spoofing.** Classification is by basename, so a dangerous tool renamed to `ls` would read as `low`. The runner's no-shell contract limits what this enables, and renamed binaries are out of scope for an advisory hint.
-- **Not wired into the app yet.** Showing the badge on the Tauri approval prompt lives in `app/src-tauri` (cannot build in the headless CI container) and is a follow-up; the classification library is verified here.
+- **On the request card since 2026-12-26.** The card for a command of the assistant shows "Risk: low / medium / high" with the reasons. Low does not mean safe. Commands you type yourself in "Run and test" get no mark.
 
 ## 7. Troubleshooting
 

@@ -80,8 +80,9 @@ the Missions view.</p>
 <code>/v1/experimental</code>, <code>/v1/projects/{id}/experimental</code>, <code>/v1/missions[/{id}[/pause|resume|stop]]</code>,
 <code>/v1/agents/runs/{run}/approvals</code>, <code>/v1/projects/{id}/proposals[/{pid}/accept|dismiss|snooze]</code>).</li>
 <li><strong>Push:</strong> reads the project's version and file list (path, size, SHA-256), hashes the eligible local files, uploads
-those whose SHA-256 differs, and commits all changes with <code>base_version</code> in chunks of at most 1000. Files deleted
-locally are deleted on the gateway; files the IDE refuses to send are never deleted there. Each file is read and
+those whose SHA-256 differs, and commits all changes with <code>base_version</code> in chunks of at most 1000. Files that
+only the project has are listed first, and nothing is sent before you choose &quot;Send and keep them&quot; or &quot;Send and remove them&quot;
+(a mission may have made them); a gateway run never removes files; files the IDE refuses to send are never deleted there. Each file is read and
 hashed again just before upload, so a file changed meanwhile is skipped (&quot;changed while sending; push again&quot;).
 Quarantined uploads (malware scan) are waited on for up to 60 seconds. Then the copy to a node is requested; when the
 gateway has that off, the report says the copy is &quot;off&quot;.</li>
@@ -124,8 +125,8 @@ message text is never shown.</li>
 </tr>
 <tr>
 <td><code>project_push</code></td>
-<td>none</td>
-<td><code>{uploaded, deleted, unchanged, skipped[], version, copy}</code></td>
+<td><code>remove</code>: list of agreed files, or null to ask</td>
+<td><code>{uploaded, deleted, unchanged, skipped[], kept[], version, copy}</code>; with null and a filled <code>kept</code>, nothing was sent</td>
 </tr>
 <tr>
 <td><code>project_collect</code></td>
@@ -357,7 +358,7 @@ it cannot work on the code.</li>
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>496a72b</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../../reference/index.html">Repository documents</a><a href="../../reference/changelog.html">Changelog</a><a href="../../reference/security-log.html">Security log</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

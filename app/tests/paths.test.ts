@@ -3,7 +3,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { baseName, crumbs, dirName, languageFor, sizeLabel } from "../src/lib/paths.ts";
+import { baseName, crumbs, dirName, languageFor, setExtensionLanguages, sizeLabel } from "../src/lib/paths.ts";
 
 test("baseName and dirName split on /", () => {
   assert.equal(baseName("src/a/main.py"), "main.py");
@@ -33,4 +33,16 @@ test("sizeLabel", () => {
   assert.equal(sizeLabel(10), "10 B");
   assert.equal(sizeLabel(2048), "2.0 KiB");
   assert.equal(sizeLabel(5 * 1024 * 1024), "5.0 MiB");
+});
+
+test("languages of an extension fill gaps, never replace a built-in one, and leave with it", () => {
+  setExtensionLanguages("a.b", [{ id: "zig", extensions: [".zig", ".ts"], filenames: ["Zigfile"] }, { id: "<x>", extensions: [".bad"] }, null, { id: "blade", extensions: [".blade.zz"] }]);
+  assert.equal(languageFor("src/main.zig"), "zig");
+  assert.equal(languageFor("Zigfile"), "zig");
+  assert.equal(languageFor("v/x.blade.zz"), "blade");
+  assert.equal(languageFor("x.ts"), "typescript");
+  assert.equal(languageFor("x.bad"), "plaintext");
+  setExtensionLanguages("a.b", null);
+  assert.equal(languageFor("src/main.zig"), "plaintext");
+  setExtensionLanguages("a.b", "hostile");
 });

@@ -99,7 +99,8 @@ CVE status: dependencies were not newly introduced, so no new supply-chain surfa
 ## 6. Limitations & known risks
 
 - **Key custody.** Non-repudiation is only as strong as the private key's protection. The key file is owner-only; on a shared machine, OS-level access control and (ideally) full-disk encryption are assumed. Rotating to a hardware-backed key is a possible follow-up.
-- **Not yet wired into the app.** `ExecOutcome`/`ReceiptArchive` are a library primitive. Having `core::runner`/the Tauri shell append a receipt after every run, and a drawer to view receipts, live in `app/src-tauri` (which cannot build in the headless CI container) and are a follow-up — same scoping as the activity-audit-chain and redactor features.
+- **Used by the app since 2026-12-26.** Every run from "Run and test", from a check of the board and from the assistant adds a receipt to `run-receipts.jsonl` in the app's data folder; Settings → "Records" checks the chain and shows the newest 50. A receipt that cannot be added does not stop the run; the view counts it as lost.
+- **The signing key lies on the same computer.** The receipts show a change by a program or person that cannot read that key. They prove nothing to somebody who does not trust this computer.
 - **Command redaction is best-effort.** `secret_redactor` masks known secret shapes; an unusual secret passed as an argument may not match. Output is never stored, which bounds the exposure.
 - **Archive is local.** Anchoring the tip to an external, independently held log (so even wholesale archive replacement is detectable) is out of scope here; `tip()` is exposed for that purpose.
 

@@ -81,7 +81,7 @@ a hostile gateway answer.
 | Lost update | accept carries the version the proposal was based on; a changed file is refused | CWE-367 |
 | Malformed or hostile tool calls | strict argument objects (only the tool's keys, right types); unknown tools answered with an error, never run; ids and names capped | CWE-20 |
 | A call written as reply text (some local models, e.g. qwen2.5-coder through Ollama) | read as a call only when the **whole** reply (after `<tool_call>` tags or one code fence are taken off) is one JSON object or an array of at most 8, at most 64 KiB, each naming a tool offered this turn with an object of arguments; any prose around it, or an unknown name, and the text stays a plain answer that is never run. Such a call then goes through the same argument checks and pending-change review as a real one | CWE-20, CWE-77, OWASP LLM01 |
-| Resource exhaustion | 12 steps per turn, 8 calls per step, 1 MiB arguments per call, 64 KiB per tool result, 1 MiB of results per turn, 2 MiB request, 50 pending files, 5 MiB per proposed file, one turn at a time, Stop | CWE-400, CWE-770 |
+| Resource exhaustion | 12 steps per turn (the chat says when all were used), 8 calls per step, 1 MiB arguments per call, 64 KiB per tool result, 1 MiB of results per turn, 2 MiB request, 50 pending files, 5 MiB per proposed file, one turn at a time, Stop | CWE-400, CWE-770 |
 | Hostile text in the UI | answers, tool targets and diff texts are React text or read-only Monaco models; links off | CWE-79 |
 | Logs | fixed audit words only: agent turn, change accepted, change rejected; no paths, tool names or text | NIST AU-3, CWE-117, CWE-532 |
 

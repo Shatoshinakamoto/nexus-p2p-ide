@@ -140,7 +140,7 @@ overlook, because the text sounds as if the work were done. What helps:
 
 :::honest What to keep in mind
 - A change that looks right can be wrong. Run the program or its tests before you trust it.
-- You accept or reject a whole file. Taking over only some lines of it is not possible in the app.
+- You can take over only some parts of a file: take the tick away from the others in the comparison.
 - The list of proposals is kept in memory. It is gone when you close the app or open another folder.
 - If the file changes on disk after the change was proposed, Accept writes nothing and tells you so. Press [[Reject]]
   and ask again.

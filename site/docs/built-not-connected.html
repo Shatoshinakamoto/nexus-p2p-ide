@@ -45,7 +45,7 @@
 <p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Safety</span></p>
 <article class="content prose">
 <h1 id="parts-that-are-built-but-not-used-yet">Parts that are built but not used yet</h1>
-<div class="page-meta"><p class="meta-status"><span class="status status-planned" title="Not built yet.">planned</span> <span class="meta-note">The code and its tests exist, and all 151 tests of these parts passed on Linux. No part of the app calls it, so nothing here protects or helps you today.</span></p><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-audit-hash-chain">See it step by step: A linked activity log that the app does not use yet</a><a class="pill pill-lab" href="../visuals/index.html#flow-zero-trust-startup-check">See it step by step: A start-up file check that the app does not run yet</a><a class="pill" href="../reference/roadmap-checklist.html">Full document: P2P-AI IDE roadmap and checklist</a><a class="pill" href="../reference/features/activity-audit-chain.html">Full document: Activity audit hash chain</a><a class="pill" href="../reference/features/startup-integrity-check.html">Full document: Zero-Trust Startup Integrity Self-Check</a><a class="pill" href="../reference/features/command-risk-badges.html">Full document: Per-Command Risk Classification Badges</a></p></div>
+<div class="page-meta"><p class="meta-status"><span class="status status-planned" title="Not built yet.">planned</span> <span class="meta-note">The code and its tests exist, and all 61 tests of these parts passed on Linux. No part of the app calls it, so nothing here protects or helps you today.</span></p><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-zero-trust-startup-check">See it step by step: A start-up file check that the app does not run yet</a><a class="pill" href="../reference/roadmap-checklist.html">Full document: P2P-AI IDE roadmap and checklist</a><a class="pill" href="../reference/features/startup-integrity-check.html">Full document: Zero-Trust Startup Integrity Self-Check</a><a class="pill" href="../reference/features/supply-chain-cve-gate.html">Full document: Supply-chain &amp; CVE diff gate</a></p></div>
 
 <aside class="callout plain"><p class="callout-title">Lamps in a box</p><div class="callout-body">
 <p>Think of a new house. In the cellar there is a box with lamps. Each lamp was tested in the shop and it works. But nobody
@@ -71,24 +71,9 @@ app uses it.</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/audit_chain.rs" rel="noopener noreferrer" class="src-link"><code>audit_chain</code></a></td>
-<td>Keep a log of what happened, where each record is tied to the one before, so that most later changes can be noticed</td>
-<td>Short lines on the error output, not saved</td>
-</tr>
-<tr>
 <td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/startup_integrity.rs" rel="noopener noreferrer" class="src-link"><code>startup_integrity</code></a></td>
 <td>Compare important files with a signed list when the app starts</td>
 <td>No check at the start</td>
-</tr>
-<tr>
-<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/exec_receipt.rs" rel="noopener noreferrer" class="src-link"><code>exec_receipt</code></a></td>
-<td>Save a signed record of each run of a program</td>
-<td>The result on the screen. A run from the chat also leaves a line in the saved chat</td>
-</tr>
-<tr>
-<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/command_risk.rs" rel="noopener noreferrer" class="src-link"><code>command_risk</code></a></td>
-<td>Mark a command as low, medium or high risk, with reasons. Advice only</td>
-<td>A card without a mark. You judge the command</td>
 </tr>
 <tr>
 <td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/supply_chain_gate.rs" rel="noopener noreferrer" class="src-link"><code>supply_chain_gate</code></a></td>
@@ -96,19 +81,9 @@ app uses it.</p>
 <td>You read the change yourself</td>
 </tr>
 <tr>
-<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/precommit_secret_scan.rs" rel="noopener noreferrer" class="src-link"><code>precommit_secret_scan</code></a></td>
-<td>Look for keys in the marked changes before a commit</td>
-<td>No check for keys before a commit</td>
-</tr>
-<tr>
 <td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/extension_lockfile.rs" rel="noopener noreferrer" class="src-link"><code>extension_lockfile</code></a></td>
 <td>Write down the exact version and fingerprint of each extension, to get the same ones on another computer</td>
 <td><a href="settings-and-profiles.html">Settings export</a> with names only</td>
-</tr>
-<tr>
-<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/workspace_lock.rs" rel="noopener noreferrer" class="src-link"><code>workspace_lock</code></a></td>
-<td>Warn when a second window opens the same folder</td>
-<td>No warning. A save is refused if the file on disk changed</td>
 </tr>
 </tbody>
 </table></div>
@@ -123,24 +98,9 @@ app uses it.</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/edit_hunks.rs" rel="noopener noreferrer" class="src-link"><code>edit_hunks</code></a></td>
-<td>Accept only some parts of a proposed file, and take back an accepted one</td>
-<td>Accept or reject a whole file</td>
-</tr>
-<tr>
-<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/mission_snapshot.rs" rel="noopener noreferrer" class="src-link"><code>mission_snapshot</code></a></td>
-<td>Copy files before a mission and put them back with one step</td>
-<td><a href="checkpoints-and-rewind.html">Checkpoints</a> in a Git repository</td>
-</tr>
-<tr>
 <td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/file_index.rs" rel="noopener noreferrer" class="src-link"><code>file_index</code></a></td>
 <td>List the files of a project and leave out what Git ignores</td>
 <td>The file tree and the search</td>
-</tr>
-<tr>
-<td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/symbol_outline.rs" rel="noopener noreferrer" class="src-link"><code>symbol_outline</code></a></td>
-<td>List functions and classes of a file, for Rust, JavaScript, TypeScript, Python and Go</td>
-<td>No outline from the core</td>
 </tr>
 <tr>
 <td><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/swarm_arena.rs" rel="noopener noreferrer" class="src-link"><code>swarm_arena</code></a></td>
@@ -196,6 +156,9 @@ app uses it.</p>
 </table></div>
 <p>Some pieces of this page use each other: <code>universal_matrix</code> calls <code>supply_chain_gate</code>, <code>swarm_arena</code> and <code>stun_collab</code>,
 and <code>swarm_arena</code> calls <code>supply_chain_gate</code>. The app itself reaches none of them.</p>
+<p>On 26 December 2026 eight pieces left this list, because the app uses them now: the activity log, the receipts of runs, the risk
+mark of commands, the key check before a commit, the note about a second window, accepting parts of a file, putting back the
+files of a mission, and the outline.</p>
 <h2 id="how-we-checked">How we checked</h2>
 <p>We took the names of all public functions of each piece and searched for them in the core, the window, the VS Code
 extension and the scripts. A piece is in the table when only its own file, its own tests or another piece of this page
@@ -210,7 +173,7 @@ piece:</p>
 <div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">cargo <span class="hljs-built_in">test</span> --lib file_index::</code></pre></div>
 <h2 id="what-this-means-for-you">What this means for you</h2>
 <ul>
-<li>Do not count on a piece of this page. For example, look at your changes for keys yourself before a commit.</li>
+<li>Do not count on a piece of this page. For example, read a proposed change for risky code yourself.</li>
 <li>For what does work, read <a href="safety.html">What protects you, and what does not</a>.</li>
 <li>If you write programs, these pieces are a good place to help. Each has a small set of functions and its own tests.</li>
 </ul>
@@ -233,7 +196,6 @@ piece:</p>
 <ul>
 <li><a href="safety.html">What protects you, and what does not</a></li>
 <li><a href="architecture.html">How the editor is built</a></li>
-<li><a href="../visuals/index.html#flow-audit-hash-chain">The activity log that is not used yet, as a picture</a></li>
 <li><a href="../examples/rust-core.html">Use the Rust core in a program</a></li>
 </ul>
 
@@ -247,7 +209,7 @@ piece:</p>
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>496a72b</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

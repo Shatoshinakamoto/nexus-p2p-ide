@@ -73,11 +73,12 @@ branch of its own.
 
 ## Is there a check for secrets before a commit?
 
-**No.** The code has a check that looks for keys and passwords in staged text and would stop the commit. It is written and
-has tests, but the button [[Commit]] does not use it yet. In a trial, a file with an example key was committed without a
-warning.
+**Yes.** When you press [[Commit]], the app looks through the added lines of the staged text for keys and passwords. If it finds
+some, nothing is committed. You see the file, the line and the kind, with the value hidden, and can take the file out or press
+[[Commit anyway]]. The same check stands before a commit from the agent.
 
-So look at the list before you commit. [[Stage all]] takes new files too, also a `.env`, unless your `.gitignore` names
+The check knows common forms of keys. It can miss one, and it does not read binary files or older commits. So look at the list
+before you commit. [[Stage all]] takes new files too, also a `.env`, unless your `.gitignore` names
 it.
 
 ## The limits
@@ -99,7 +100,7 @@ it.
 :::honest What it does not do
 - No push, no pull, no merge, no branches, no undo of a change. Use your own Git for that.
 - No staging of single lines.
-- No check for secrets before a commit, see above.
+- The check for secrets knows patterns, not meaning, see above.
 - Repositories inside a repository (submodules) are not supported. The open folder must be the top folder.
 - If your Git signs commits with a program that asks for a password in a terminal, it cannot ask here.
 - Files that are larger than 5 MiB or are not text cannot be compared.
@@ -117,4 +118,4 @@ it.
 
 - [Two agents in two worktrees](../tutorials/two-agents-two-worktrees.html): stage, commit and merge in a small project.
 - [Checkpoints, rewind and fork](checkpoints-and-rewind.html): go back without a commit.
-- [Built, not connected](built-not-connected.html): more code that waits for its button.
+- [What protects you, and what does not](safety.html)

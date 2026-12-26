@@ -78,7 +78,7 @@
     </li>
     <li class="viz-step" data-node="Accept" data-kind="store">
       <h3 class="viz-step-title">4. Accept writes the file <span class="viz-kind viz-kind-store">Stores</span></h3>
-      <p>You can compare the old and the new text of each file, then accept or reject it. Accept writes the whole file, but only if it did not change on disk since the assistant first suggested an edit to it. If another agent has claimed that file, the write is refused and the edit keeps waiting.</p>
+      <p>You can compare the old and the new text of each file, then accept or reject it. Accept writes the parts you ticked, but only if it did not change on disk since the assistant first suggested an edit to it. If another agent has claimed that file, the write is refused and the edit keeps waiting.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/agent_turn.rs" rel="noopener"><code>core/src/agent_turn.rs</code></a> · <code>accept_change</code>, <code>WriteClaim</code></p>
     </li>
   </ol>
@@ -246,7 +246,7 @@
     </li>
     <li class="viz-step" data-node="Accept or reject" data-kind="store">
       <h3 class="viz-step-title">4. Only Accept writes the file <span class="viz-kind viz-kind-store">Stores</span></h3>
-      <p>Accept writes that one file, as a whole, after checking that it did not change on disk. Reject drops the proposal and leaves your file as it is. Both work only while no answer is coming in. Code to accept single parts of a file exists in the core (edit_hunks.rs), but nothing in the app uses it yet.</p>
+      <p>Accept writes the ticked parts of that one file, after checking that it did not change on disk. Reject drops the proposal and leaves your file as it is. Both work only while no answer is coming in. Undo takes the last accepted change back if the file did not change since.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/agent.rs" rel="noopener"><code>app/src-tauri/src/agent.rs</code></a> · <code>change_accept</code>, <code>change_reject</code></p>
     </li>
   </ol>
@@ -841,10 +841,10 @@
 </section>
 
 <section class="viz-panel" id="flow-audit-hash-chain" data-viz-flow="audit-hash-chain" data-viz-cat="security">
-  <div class="viz-head"><h2>29. A linked activity log that the app does not use yet</h2><span class="viz-head-pills"><span class="viz-cat-pill">Security &amp; Confinement</span><span class="chip chip-req">Partly built</span></span></div>
-  <p>The Rust core has code for an activity log in which each record is tied to the one before it, so that most later changes can be found. No part of the app calls this code yet. Today the app only prints short activity lines and does not save them.</p>
-  <p class="viz-status-note">The code exists in the Rust core, but nothing in the app uses it yet. Missing: the call from the app, a log file in the app&#39;s data folder, and a way to check the log in the app.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="Rust core, not used yet" data-zone-b="Log file, not used yet" data-zone-c="The app as it runs today">
+  <div class="viz-head"><h2>29. A linked activity log</h2><span class="viz-head-pills"><span class="viz-cat-pill">Security &amp; Confinement</span><span class="chip chip-real">On by default</span></span></div>
+  <p>The app writes down what it does in a log on your computer, as fixed words and times. Each record is tied to the one before it, so that most later changes can be found. You can look at the log and its check in the settings.</p>
+  <p class="viz-status-note">The log is written and can be checked in the app. Records cut off at the end and a deleted file are not noticed, because nothing about the log is kept in a second place.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Rust core" data-zone-b="Log file on your computer" data-zone-c="Settings">
     <li class="viz-step" data-node="Event labels" data-kind="check">
       <h3 class="viz-step-title">1. An event is two short labels <span class="viz-kind viz-kind-check">Checks</span></h3>
       <p>The code takes two labels, such as scm and committed, and a time. An empty label, one over 64 bytes or one with a control character, such as a line break, is refused. A record has no field for a path, a command or file text.</p>
@@ -860,10 +860,10 @@
       <p>The next time the log is opened, every record is checked. If one was changed, moved or taken out of the middle, the log is refused. Not noticed are records cut off at the end, a deleted log, and a log rewritten as a whole, because no secret key is involved.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/audit_chain.rs" rel="noopener"><code>core/src/audit_chain.rs</code></a> · <code>AuditChain</code>, <code>verify_records</code>, <code>BrokenChain</code></p>
     </li>
-    <li class="viz-step" data-node="Today" data-kind="show">
-      <h3 class="viz-step-title">4. The app prints lines and does not save them <span class="viz-kind viz-kind-show">Shows</span></h3>
-      <p>For events such as an accepted edit or a run you allowed, the app prints the time and two fixed words to its error output. It does not write these lines to a file and does not link them, so nobody can check them later.</p>
-      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/main.rs" rel="noopener"><code>app/src-tauri/src/main.rs</code></a> · <code>audit</code>, <code>eprintln</code></p>
+    <li class="viz-step" data-node="Records view" data-kind="show">
+      <h3 class="viz-step-title">4. The settings show the result of the check <span class="viz-kind viz-kind-show">Shows</span></h3>
+      <p>For events such as an accepted edit or a run you allowed, the app adds the time and two fixed words to its log file. Each start of the app has its own file, and the newest 50 stay. In the settings, Records checks all of them and shows the last 50 lines and any damaged file.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/records.rs" rel="noopener"><code>app/src-tauri/src/records.rs</code></a> · <code>records_get</code>, <code>note</code></p>
     </li>
   </ol>
 </section>
@@ -1121,10 +1121,10 @@
 </section>
 
 <section class="viz-panel" id="flow-symbol-outline-slicer" data-viz-flow="symbol-outline-slicer" data-viz-cat="editor">
-  <div class="viz-head"><h2>39. A code outline that the app does not use yet</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-req">Partly built</span></span></div>
-  <p>The Rust core can list the functions, classes and types of a source file with their line numbers. It looks for keywords and does not truly understand the code. No screen shows this list, and it is not sent to a model.</p>
-  <p class="viz-status-note">The code and its tests exist in the Rust core, but nothing in the app calls it. An outline panel and the use for the assistant are missing. The assistant still reads files, or lines of files, as text.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="Rust core: the input" data-zone-b="Rust core: the scan" data-zone-c="Rust core: not used yet">
+  <div class="viz-head"><h2>39. A code outline below the file tree</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-real">On by default</span></span></div>
+  <p>The app lists the functions, classes and types of the open file with their line numbers. The Rust core looks for keywords and does not truly understand the code. The list is not sent to a model.</p>
+  <p class="viz-status-note">The panel works for the open file in five languages. A search over the names of all files does not exist, and the assistant does not get the outline.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Rust core: the input" data-zone-b="Rust core: the scan" data-zone-c="Explorer">
     <li class="viz-step" data-node="Language" data-kind="check">
       <h3 class="viz-step-title">1. The file ending picks the language <span class="viz-kind viz-kind-check">Checks</span></h3>
       <p>The function takes a file name and its text. It knows Rust, JavaScript and TypeScript, Python and Go. For any other file ending it returns nothing. Only the first 4 MiB of the text are looked at. It opens no files itself.</p>
@@ -1140,10 +1140,10 @@
       <p>The code looks for words such as fn, class or def and takes the name after them. Curly brackets, or the indent in Python, tell what belongs inside what. It can miss names or list too many when code is written in an unusual way. It keeps 20,000 names at most.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/symbol_outline.rs" rel="noopener"><code>core/src/symbol_outline.rs</code></a> · <code>scan_braces</code>, <code>scan_indent</code>, <code>detect_decl</code>, <code>MAX_SYMBOLS</code></p>
     </li>
-    <li class="viz-step" data-node="Outline" data-kind="run">
-      <h3 class="viz-step-title">4. The result is a tree of names <span class="viz-kind viz-kind-run">Runs</span></h3>
-      <p>Each entry has a kind, a name, a first line and an estimated last line. Entries inside a class or module sit below it. A flag says when a size or count limit cut the list. The tree goes back to the caller, but so far only the tests call this code.</p>
-      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/symbol_outline.rs" rel="noopener"><code>core/src/symbol_outline.rs</code></a> · <code>build_tree</code>, <code>Symbol</code>, <code>Outline</code>, <code>truncated</code></p>
+    <li class="viz-step" data-node="Outline panel" data-kind="show">
+      <h3 class="viz-step-title">4. The panel shows a tree of names <span class="viz-kind viz-kind-show">Shows</span></h3>
+      <p>Each entry has a kind, a name, a first line and an estimated last line. Entries inside a class or module sit below it. The panel stands below the file tree, follows what you type, and a click goes to the line. It says when a limit cut the list.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/OutlinePanel.tsx" rel="noopener"><code>app/src/components/OutlinePanel.tsx</code></a> · <code>OutlinePanel</code>, <code>symbolOutline</code>, <code>truncated</code></p>
     </li>
   </ol>
 </section>
@@ -1429,27 +1429,27 @@
 </section>
 
 <section class="viz-panel" id="flow-rollback-snapshot-stack" data-viz-flow="rollback-snapshot-stack" data-viz-cat="editor">
-  <div class="viz-head"><h2>50. Undo the file changes of a mission (not connected yet)</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-req">Partly built</span></span></div>
-  <p>The core has code that copies files before a mission, a longer task on a gateway, and puts them back in one call. The app does not use it yet, and nothing is rolled back by itself when checks fail. What you can use today are checkpoints in Source Control.</p>
-  <p class="viz-status-note">The snapshot code exists, but nothing in the app uses it yet: there is no button and no setting. Checkpoints, which do work, need a folder that is a Git repository with at least one commit.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="Rust core, not used yet" data-zone-b="Same code, not used yet" data-zone-c="Source Control view">
+  <div class="viz-head"><h2>50. Undo the file changes of a mission</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-real">On by default</span></span></div>
+  <p>When you accept files from a mission, a longer task on a gateway, the app keeps their old text. One button puts them back. This works until you close the app. Nothing is rolled back by itself when checks fail.</p>
+  <p class="viz-status-note">The old text is only in memory: it is gone when you close the app or open another folder. New files are not deleted.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="Before you accept" data-zone-b="Missions view" data-zone-c="Source Control view">
     <li class="viz-step" data-node="Copy of the files" data-kind="store">
-      <h3 class="viz-step-title">1. The code would copy the files first <span class="viz-kind viz-kind-store">Stores</span></h3>
-      <p>The code reads a list of files, or every file in the folder except folders such as .git and node_modules, and keeps the text. It stops at 5,000 files or 64 MiB and marks the copy as incomplete. Files over 5 MiB are left out, which marks it as incomplete too. Files that are not plain text are only named.</p>
+      <h3 class="viz-step-title">1. The old text of accepted files is kept <span class="viz-kind viz-kind-store">Stores</span></h3>
+      <p>When you accept a file that a mission changed, the app keeps the text that it had before. The core can also copy a whole folder, up to 5,000 files or 64 MiB, but the app does not use that part. Files that are not plain text cannot be kept.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/mission_snapshot.rs" rel="noopener"><code>core/src/mission_snapshot.rs</code></a> · <code>capture_paths</code>, <code>capture_tree</code>, <code>MAX_SNAPSHOT_FILES</code>, <code>MAX_SNAPSHOT_BYTES</code></p>
     </li>
     <li class="viz-step" data-node="Put files back" data-kind="store">
-      <h3 class="viz-step-title">2. One call would put the text back <span class="viz-kind viz-kind-store">Stores</span></h3>
-      <p>Each copied file is compared with the file on disk. The same text is left alone, a different text is replaced by the copy, and a missing file is made again if its folder still exists. A change that happens during the restore is noticed and left as it is.</p>
+      <h3 class="viz-step-title">2. One button puts the text back <span class="viz-kind viz-kind-store">Stores</span></h3>
+      <p>In the Missions view, Put them back as they were compares each file with the text that the mission brought. A file that you changed since is left alone and named. The others get their old text again. A change that happens during the restore is noticed and left as it is.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/mission_snapshot.rs" rel="noopener"><code>core/src/mission_snapshot.rs</code></a> · <code>restore</code>, <code>RestoreReport</code></p>
     </li>
     <li class="viz-step" data-node="New files" data-kind="show">
       <h3 class="viz-step-title">3. New files are listed, not deleted <span class="viz-kind viz-kind-show">Shows</span></h3>
-      <p>This code does not delete files. It lists files in the folder that are not in the copy, up to a limit, so you could remove the ones the mission made. The list can also name files the mission never touched, for example if only some files were copied.</p>
+      <p>This code does not delete files. New files that came with the mission stay in your folder, and the message names them, so you can remove them yourself.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/mission_snapshot.rs" rel="noopener"><code>core/src/mission_snapshot.rs</code></a> · <code>created_files</code>, <code>restore_with_created</code>, <code>created_since</code></p>
     </li>
     <li class="viz-step" data-node="Checkpoints" data-kind="store">
-      <h3 class="viz-step-title">4. What works today: checkpoints <span class="viz-kind viz-kind-store">Stores</span></h3>
+      <h3 class="viz-step-title">4. For everything else: checkpoints <span class="viz-kind viz-kind-store">Stores</span></h3>
       <p>In Source Control, Take checkpoint saves the folder in its Git repository on your computer. Restore, after a second click, saves the current state first. Then it puts files and branch back and removes newer files, except ones that look like secrets. Files that Git ignores are not saved. New files that look like secrets are saved only if you include them.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/checkpoints.rs" rel="noopener"><code>app/src-tauri/src/checkpoints.rs</code></a> · <code>checkpoint_create</code>, <code>checkpoint_restore</code></p>
     </li>
@@ -1513,29 +1513,29 @@
 </section>
 
 <section class="viz-panel" id="flow-multi-window-workspace-lock" data-viz-flow="multi-window-workspace-lock" data-viz-cat="editor">
-  <div class="viz-head"><h2>53. A claim on a folder for one IDE window</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-req">Partly built</span></span></div>
-  <p>The core can give one IDE window a short-lived claim on a folder, called a lease, so a second window could warn you. The app does not use it yet, so opening a folder takes no lease and checks none.</p>
-  <p class="viz-status-note">The lease code exists in the core, but nothing in the app uses it yet. Taking and renewing the lease while a folder is open, and showing the warning, are still missing. There is no setting for it.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="App data folder" data-zone-b="Rust core" data-zone-c="App, not connected yet">
+  <div class="viz-head"><h2>53. A claim on a folder for one IDE window</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-real">On by default</span></span></div>
+  <p>Each IDE window takes a short-lived claim on the folder it opens, called a lease. A second window on the same folder tells you that the folder is open twice. Nothing is blocked.</p>
+  <p class="viz-status-note">The notice works between IDE windows of the same account on one computer. It was tested on Linux; two real windows were not tried by hand yet.</p>
+  <ol class="viz-steps" data-viz-steps data-zone-a="App data folder" data-zone-b="Rust core" data-zone-c="The open folder">
     <li class="viz-step" data-node="Lease file" data-kind="store">
       <h3 class="viz-step-title">1. One window writes the lease file <span class="viz-kind viz-kind-store">Stores</span></h3>
       <p>The function acquire writes a small file into the app&#39;s data folder, not into your project. The file is created only if it does not exist yet, so one window wins. It holds a hash of the folder path, a random window id, a process number and two times.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/workspace_lock.rs" rel="noopener"><code>core/src/workspace_lock.rs</code></a> · <code>acquire</code>, <code>LeaseRecord</code>, <code>folder_key</code></p>
     </li>
     <li class="viz-step" data-node="Busy answer" data-kind="refuse">
-      <h3 class="viz-step-title">2. A second window would be told it is busy <span class="viz-kind viz-kind-refuse">Refuses</span></h3>
-      <p>If the file is there and was renewed in the last 30 seconds, the core answers that the folder is open in another window. No screen shows this message yet. The lease is only a notice between IDE windows and does not stop other programs from writing.</p>
+      <h3 class="viz-step-title">2. A second window is told it is busy <span class="viz-kind viz-kind-refuse">Refuses</span></h3>
+      <p>If the file is there and was renewed in the last 30 seconds, the core answers that the folder is open in another window. The second window then shows a yellow line that says so. It is only a notice between IDE windows and does not stop other programs from writing.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/workspace_lock.rs" rel="noopener"><code>core/src/workspace_lock.rs</code></a> · <code>LockError</code>, <code>Busy</code>, <code>read_record</code></p>
     </li>
     <li class="viz-step" data-node="Renew or expire" data-kind="check">
       <h3 class="viz-step-title">3. The lease runs out after a crash <span class="viz-kind viz-kind-check">Checks</span></h3>
-      <p>The holder must renew the lease within 30 seconds. A window that crashed stops renewing, so another window may take over. Renewing first checks that the file still belongs to this window. In a rare race two windows can both go on until the next renewal.</p>
+      <p>The window renews its lease every 10 seconds. A window that crashed stops renewing, and after 30 seconds another window may take over. Renewing first checks that the file still belongs to this window. In a rare race two windows can both go on until the next renewal.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/workspace_lock.rs" rel="noopener"><code>core/src/workspace_lock.rs</code></a> · <code>renew</code>, <code>LEASE_TTL_SECS</code></p>
     </li>
     <li class="viz-step" data-node="Open folder" data-kind="run">
-      <h3 class="viz-step-title">4. Opening a folder does not use it yet <span class="viz-kind viz-kind-run">Runs</span></h3>
-      <p>Today the app opens the folder you choose without taking or checking a lease. A second IDE window with the same folder gets no warning from this code. Connecting the two is the part that is still missing.</p>
-      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/main.rs" rel="noopener"><code>app/src-tauri/src/main.rs</code></a> · <code>pick_folder</code>, <code>open_workspace</code></p>
+      <h3 class="viz-step-title">4. Opening a folder takes the lease <span class="viz-kind viz-kind-run">Runs</span></h3>
+      <p>When you open a folder, the app asks for its lease. If another window has it, you see the notice and can go on working. When the other window closes, this one takes the lease by itself. Each save still checks that the file on disk did not change.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/lease.rs" rel="noopener"><code>app/src-tauri/src/lease.rs</code></a> · <code>take</code>, <code>release</code>, <code>keep_renewing</code></p>
     </li>
   </ol>
 </section>
@@ -1633,7 +1633,7 @@
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>496a72b</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

@@ -2,6 +2,43 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-26 - Finished protections are connected to the window, and smaller faults
+
+### Added
+- **Accept parts of a change:** a tick for each part in "Review changes"; the others stay proposed. **Undo** takes accepted
+  changes back, one after the other ([per-hunk-accept-undo](features/per-hunk-accept-undo.md)).
+- **Check for keys before a commit**, for your commits and for those of the agent. The value is never shown
+  ([precommit-secret-scan](features/precommit-secret-scan.md)).
+- **Risk mark** with reasons on the card for a command of the assistant ([command-risk-badges](features/command-risk-badges.md)).
+- **Records** in the settings: the linked activity log and the signed receipts of all runs, with the result of checking them
+  ([activity-audit-chain](features/activity-audit-chain.md), [signed-execution-receipts](features/signed-execution-receipts.md)).
+- **Put a mission's files back** with one button ([mission-snapshot-rollback](features/mission-snapshot-rollback.md)).
+- **Outline** of the open file below the file tree ([symbol-outline](features/symbol-outline.md)).
+- A notice when the same folder is open in a second window ([workspace-lease](features/workspace-lease.md)).
+- The board: remove a check; removing an item or a check takes two clicks. Its titles and your standing instructions now
+  go to the assistant with Tools on ([ade-board](features/ade-board.md)).
+
+### Changed
+- "Send folder to the project" removed files that only the project had, without a question. Now it lists them, sends nothing,
+  and asks. A gateway run never removes files and names those that are only in the project.
+- A gateway on this computer (`http://` on loopback, typed in) can be used without a key.
+- The import preview shows the address of each gateway. A settings file that uses lists in place of named fields is refused.
+
+### Fixed
+- **Stop** works at once, also while the gateway is silent. Before, it waited for the next piece of text, up to 10 minutes.
+- The Dev-Orchestrator starts the real gateway program: it now gives it the enrolment token and node key it needs. Tried on Linux.
+- `pytest` from the project's own `.venv` works in the Python container.
+- A model without tools: the message for error 400 says to turn Tools off. An answer that used all 12 steps says so.
+- File types that only an extension knows get their language, also in open tabs; "Failed to fetch" at the start of an extension.
+- "END PRIVATE KEY-----" stayed in masked text after a key. Removing a NEXUS Engine entry no longer asks the key store.
+- The table of file claims is readable by its owner only, from the moment it is made.
+- Texts that said something wrong: the reason why an item cannot be done, the comparison, review notes, the community list,
+  the Codex sandbox, and the files that a mission's result left out (all are listed now).
+
+### Not connected
+- `startup_integrity`: it needs a list signed with a release key, and there is no release yet. The guide "Parts that are built
+  but not used yet" names the 13 parts that are left. Extensions with snippets or icon themes still do nothing.
+
 ## 2026-12-26 - Safety faults in the IDE core and window
 
 ### Fixed

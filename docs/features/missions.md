@@ -62,8 +62,9 @@ sequenceDiagram
   `/v1/experimental`, `/v1/projects/{id}/experimental`, `/v1/missions[/{id}[/pause|resume|stop]]`,
   `/v1/agents/runs/{run}/approvals`, `/v1/projects/{id}/proposals[/{pid}/accept|dismiss|snooze]`).
 * **Push:** reads the project's version and file list (path, size, SHA-256), hashes the eligible local files, uploads
-  those whose SHA-256 differs, and commits all changes with `base_version` in chunks of at most 1000. Files deleted
-  locally are deleted on the gateway; files the IDE refuses to send are never deleted there. Each file is read and
+  those whose SHA-256 differs, and commits all changes with `base_version` in chunks of at most 1000. Files that
+  only the project has are listed first, and nothing is sent before you choose "Send and keep them" or "Send and remove them"
+  (a mission may have made them); a gateway run never removes files; files the IDE refuses to send are never deleted there. Each file is read and
   hashed again just before upload, so a file changed meanwhile is skipped ("changed while sending; push again").
   Quarantined uploads (malware scan) are waited on for up to 60 seconds. Then the copy to a node is requested; when the
   gateway has that off, the report says the copy is "off".
@@ -81,7 +82,7 @@ sequenceDiagram
 | `projects_list` | none | `[{id, name, role}]` |
 | `project_create` | `name` | the project, and links it |
 | `project_link` | `projectId` (or null to unlink), `projectName` | nothing |
-| `project_push` | none | `{uploaded, deleted, unchanged, skipped[], version, copy}` |
+| `project_push` | `remove`: list of agreed files, or null to ask | `{uploaded, deleted, unchanged, skipped[], kept[], version, copy}`; with null and a filled `kept`, nothing was sent |
 | `project_collect` | none | sync state `{state, version, delta}` |
 | `project_pull` | none | `{proposed, same, only_local, skipped[]}` |
 | `switches_set` | `autopilot`, `autoImprove` | switches |

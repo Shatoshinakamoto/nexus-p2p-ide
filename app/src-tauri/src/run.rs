@@ -176,12 +176,15 @@ pub async fn run_start(
     let mut run = run_on(&app, &state, &runner, image.as_deref().unwrap_or("python"), Some(rail))?;
     let busy = RunBusy::take(&state.sync_busy)?;
     audit("run", "started");
+    let dir = data_dir(&app)?;
     tauri::async_runtime::spawn_blocking(move || {
         let _busy = busy;
         let _rail_end = rail_end;
-        run(&req, &mut |s| {
+        let r = run(&req, &mut |s| {
             let _ = on_stage.send(s.to_string());
-        })
+        })?;
+        crate::records::receipt(&dir, &req, &r);
+        Ok(r)
     })
     .await
     .map_err(|_| "internal error".to_string())?
