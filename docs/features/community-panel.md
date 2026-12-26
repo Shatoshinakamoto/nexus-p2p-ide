@@ -1,4 +1,4 @@
-# Community panel (CSH-23)
+# Community panel (CSH-23, CSH-33)
 
 Status: **Done** (2026-12-22). Browse, search, item view, workspace install, and publishing from the workspace with a
 redaction review. Not yet looked at in the desktop window on a PC. Plan: nexus-engine `docs/roadmap/COMMUNITY-SHARING-HUB-PLAN.md`;
@@ -10,7 +10,7 @@ The **Community hub** view (activity bar, share icon) lists items shared on the 
 skills, prompts, workflows, quorums, MoE router setups, MCP toolkits, LoRA adapters, packs and models. You can search
 by text, kind and category, keep to verified publishers, and turn mature (18+) items on. Opening an item shows its
 signed manifest: summary, licence, publisher, signature type, files with sizes and the README as plain text. Text
-kinds install into the open folder; LoRA adapters, models and packs open in NEXUS (Swarm page > Community share).
+kinds install into the open folder; LoRA adapters, models, packs and collections open in NEXUS (Swarm page > Community share).
 
 The **Publish** tab goes the other way: it makes a signed package from a folder or files of the open workspace, shows
 what was cleaned out of it first, and can then list it on the active gateway's hub.
@@ -34,6 +34,21 @@ flowchart LR
   `install_into_workspace` copies files.
 - `app/src-tauri/src/community.rs`: Tauri commands `community_search`, `community_item`, `community_install`.
 - `app/src/components/CommunityPanel.tsx` and `app/src/ipc.ts` wrappers.
+
+### Scores of an item (CSH-33)
+
+Opening an item shows the one kind of score it has. The same rule as in NEXUS Desktop: packs take no votes.
+
+| Kind | Score | Read from |
+|---|---|---|
+| `model`, `lora` | Universal Score and one score per type of model (0 to 1000), the share published elsewhere, up to 3 models with the closest Universal Score; for an adapter the difference to the base model its publisher names | your scores file ([benchmark-scores.md](benchmark-scores.md)) |
+| `embodied-pack`, `nxdb-pack` | replay score, how many replays worked and failed, a warning when a newer version of the app breaks it | `GET /v1/embodied/hub?cid=` on the active gateway |
+| all others | "It works here" votes, alone and per model the voters used it with (at most 20 rows) | `GET /v1/hub/listings/{cid}/votes` on the active gateway |
+
+`core/src/community_scores.rs` finds benchmark scores by content id only: the package's own, or that of its one file that is
+neither a document nor a record under `evidence/`. A package with two content files has no such file and shows no score of one
+of them. The command `community_scores` fetches and verifies the manifest again. `CommunityScores.tsx` and
+`lib/communityScores.ts` say with every number whose it is. An item without scores can still be read and installed.
 
 Workspace kinds: `skill`, `prompt`, `workflow`, `quorum`, `router`, `mcp`. They install to
 `.nexus/community/<kind>/<name>-<version>/` in the open folder.
@@ -83,6 +98,8 @@ is `manifest.json` + `content.car`.
 | Script injection in the view | All values are React text; README shown as plain preformatted text; no remote images or links | CWE-79, ASVS V5.3 |
 | Oversized answers or packages | 2 MiB answer cap, manifest cap 256 KiB, file count and size caps, one install at a time | CWE-400, CWE-770 |
 | Log leaks | Audit lines use fixed words only (`install_started`, `installed`, `install_refused`) | NIST AU-2, CWE-117, CWE-532 |
+| A package borrows the score of a better one | Benchmark scores are found by content id, never by the name or title the publisher chose; the base is labelled as the one the publisher names; a pack row for another item is ignored | CWE-345 |
+| A gateway sends nonsense as a score | Whole counts up to 1,000,000,000, scores 0 to 1, at most 20 rows, control characters and marks that turn the reading direction removed; anything else is "no score" | CWE-20, CWE-451, CWE-636, CWE-770 |
 | Revoked items | The gateway drops items on the Private master's signed revocation list (P2P-AI CSH-18 reader) | NIST SI-3 |
 
 Publishing adds:
@@ -148,6 +165,8 @@ and `tauri`, `tauri-plugin-dialog` in `app/src-tauri/Cargo.lock`. `cargo audit` 
 - On Windows the program's file rights are not checked (its place is).
 - The post-quantum half of a hybrid signature is not checked in the IDE (see above); the Ed25519 half is.
 - The IDE does not fetch package bytes itself; it installs from the folder NEXUS fetched, after checking every hash.
+- Votes and replay scores are the gateway's counts. The IDE does not check the signatures of single votes; NEXUS Desktop does.
+- The scores file holds no links to the sources of published results, so the view states their share only. You vote in NEXUS Desktop.
 - Trust in a publisher key is the person's choice; "verified" means the key is bound to a contributor account.
 
 ## 7. Troubleshooting
@@ -164,9 +183,14 @@ and `tauri`, `tauri-plugin-dialog` in `app/src-tauri/Cargo.lock`. `cargo audit` 
 | `A key or token is still in the files` | Remove it from your file (the review names file and line), and replace the key if it was real. |
 | `you already made a package with this name and version` | Raise the version, or delete the folder shown under My packages. |
 | the hub refused it (already listed a different package) | Raise the version and make the package again. |
+| `No benchmark scores: choose a scores file ...` | Choose the file of `nexus-bench export` in **Gateways > Benchmark scores**. |
+| `Your scores file has no entry for exactly this package` | Nobody benchmarked these exact files, or your file is older; write it again. |
+| `Scores could not be read: ...` | The gateway did not answer or has no page for this. The item itself is not affected. |
 | `another install is running` | Wait for the first install to finish. |
 
 ## 8. Test evidence
+
+Scores (CSH-33) and collections (CSH-53), 2026-12-26: [2026-12-26_174647Z_core_6ca8f6e](../../HistoryTest/runs/2026-12-26_174647Z_core_6ca8f6e/RUN.md) (core, 685 tests); [2026-12-26_174805Z_app_6ca8f6e](../../HistoryTest/runs/2026-12-26_174805Z_app_6ca8f6e/RUN.md) (shell, 35 window tests, 333 browser checks, scripts); [2026-12-26_174637Z_community_6ca8f6e](../../HistoryTest/runs/2026-12-26_174637Z_community_6ca8f6e/RUN.md) (real `nexus-share` and a real hub: list, vote, read the count).
 
 `core/tests/community.rs` (real signed vectors from nexus-share, tamper, CID mismatch, link refusal, signed skill
 install) and lib tests in `core/src/community.rs`; ui-smoke.

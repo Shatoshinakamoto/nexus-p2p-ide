@@ -2,6 +2,21 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-26 - Community view shows scores and knows collections (CSH-33, CSH-53, NBS-29)
+
+### Added
+- Community hub: an opened item shows how good it is: benchmark scores from your scores file for models and adapters (with the
+  difference to the base model and the closest models), the replay score for packs, and votes for everything else. Each line says
+  whose number it is ([features/community-panel.md](features/community-panel.md)). Runs: [2026-12-26_174647Z_core_6ca8f6e](../HistoryTest/runs/2026-12-26_174647Z_core_6ca8f6e/RUN.md) (core, 685 tests); again after the merge with #71:
+  [core](../HistoryTest/runs/2026-12-26_192702Z_core_09216d4/RUN.md), [window](../HistoryTest/runs/2026-12-26_192703Z_app_09216d4/RUN.md);
+  and with #73, #77 and #78: [core](../HistoryTest/runs/2026-12-26_205326Z_core_8ba7f87/RUN.md), [window](../HistoryTest/runs/2026-12-26_205327Z_app_8ba7f87/RUN.md); [2026-12-26_174805Z_app_6ca8f6e](../HistoryTest/runs/2026-12-26_174805Z_app_6ca8f6e/RUN.md) (shell, 35 window tests, 333 browser checks, scripts); [2026-12-26_174637Z_community_6ca8f6e](../HistoryTest/runs/2026-12-26_174637Z_community_6ca8f6e/RUN.md) (real `nexus-share` and a real hub: list, vote, read the count).
+
+### Fixed
+- Community hub, Publish: since the stricter secret check, a line that was already cleaned (`export DB_PASSWORD=[REDACTED]`) was
+  listed once more as "read this yourself". Text right behind a cleaned value is still named.
+- Community hub: the kind `collection` (a signed list of community items) can be searched and opened. Like adapters and models it
+  opens in NEXUS, which shows what is in it ([features/community-panel.md](features/community-panel.md)).
+
 ## 2026-12-26 - The board and the hand-off keep their word
 
 ### Fixed

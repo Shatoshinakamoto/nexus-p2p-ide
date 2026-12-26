@@ -2,6 +2,16 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-26 — Scores on community items (CSH-33)
+- **Type:** hardening (with a new feature that shows numbers from outside)
+- **CVE / CWE / advisory:** none. CWE-345 (whose number it is), CWE-20, CWE-451, CWE-636, CWE-770, CWE-918, CWE-79
+- **Severity:** not scored; new code, no known attack
+- **Affected:** `core/src/{community_scores,community,bench_scores}.rs`, `app/src-tauri/src/community.rs`, `app/src/components/{CommunityScores,CommunityPanel}.tsx`, `app/src/lib/communityScores.ts`. No package was added
+- **What changed:** the item view reads benchmark scores from the local scores file, or replay scores and vote counts from the active gateway
+- **Why it is secure now:** benchmark scores are found by content id, so a package cannot borrow a score by its name; answers of a gateway are checked for shape and range, and a wrong one gives no score; request paths hold a checked content id only (NIST SI-10)
+- **Accepted risk:** votes and replay scores are the gateway's own count, which the page says; single votes are not verified in the IDE
+- **Verification:** [2026-12-26_174647Z_core_6ca8f6e](../HistoryTest/runs/2026-12-26_174647Z_core_6ca8f6e/RUN.md) (core, 685 tests); [2026-12-26_174805Z_app_6ca8f6e](../HistoryTest/runs/2026-12-26_174805Z_app_6ca8f6e/RUN.md) (shell, 35 window tests, 333 browser checks, scripts); [2026-12-26_174637Z_community_6ca8f6e](../HistoryTest/runs/2026-12-26_174637Z_community_6ca8f6e/RUN.md) (real `nexus-share` and a real hub: list, vote, read the count).
+
 ## 2026-12-26 — An imported card no longer counts as finished work
 - **Type:** patch
 - **CVE / CWE / advisory:** none; CWE-345, NIST SP 800-53 SA-11, AU-10

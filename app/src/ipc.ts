@@ -1019,6 +1019,20 @@ export interface Installed { target: string; files: string[]; skipped_binary: st
 export const communitySearch = (args: CommunitySearch) => call<HubItem[]>("community_search", { args });
 /** Fetches and verifies one item's signed manifest (CID + signature checked in Rust). */
 export const communityItem = (cid: string) => call<CommunityItem>("community_item", { cid });
+/** What is known about how good an item is (CSH-33). One source per kind; `state` says which, or why there is none. */
+export interface ItemScores {
+  state: "benchmarks" | "replays" | "votes" | "no_file" | "bad_file" | "none";
+  benchmarks: null | {
+    name: string; universal: number | null; universal_network: number | null; imported_milli: number;
+    types: { title: string; score: number; provisional: boolean; versus_base: number | null }[];
+    base: OtherModel | null; nearest: OtherModel[]; created_at: string;
+  };
+  replays: null | { percent: number; ok: number; fail: number; reporters: number; warning: boolean };
+  votes: { with: string | null; works: number; broken: number }[];
+}
+export interface OtherModel { name: string; universal: number | null }
+/** Scores of one item; the core fetches and verifies the manifest again and reads the person's scores file or the gateway. */
+export const communityScores = (cid: string) => call<ItemScores>("community_scores", { cid });
 /** Installs a text package into the open folder from a folder picked in the OS dialog; null when cancelled. */
 export const communityInstall = (cid: string, scriptsOk: boolean) => call<Installed | null>("community_install", { cid, scriptsOk });
 

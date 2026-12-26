@@ -403,6 +403,29 @@ fn real_nexus_share_end_to_end() {
             assert!(search(&c, &s).unwrap().iter().any(|i| i.cid == p.cid && i.pq == pq));
             let (m, text) = fetch_manifest(&c, &p.cid).unwrap();
             assert_eq!((m.cid.as_str(), cid_of(text.as_bytes())), (p.cid.as_str(), p.cid.clone()));
+            // CSH-33: the real hub's vote page is understood; nobody has voted for a package listed a moment ago.
+            assert_eq!(p2p_ide_core::community_scores::from_gateway(&c, &m).unwrap().state, "none");
+            // Another key votes with the real program; the count comes back through the same call.
+            let vote = t.root.join(format!("vote-{pq}.json"));
+            let ran = std::process::Command::new(&tool.path)
+                .args(["vote", "--works", "--with", "qwen2.5"])
+                .arg("--manifest")
+                .arg(Path::new(&p.folder).join("manifest.json"))
+                .arg("--key-dir")
+                .arg(t.root.join("voter"))
+                .arg("--out")
+                .arg(&vote)
+                .status()
+                .unwrap();
+            assert!(ran.success());
+            let body = json!({ "vote": fs::read_to_string(&vote).unwrap() });
+            c.api("POST", "/v1/hub/votes", Some(&body)).unwrap();
+            let got = p2p_ide_core::community_scores::from_gateway(&c, &m).unwrap();
+            assert_eq!((got.state, got.votes.len()), ("votes", 1));
+            assert_eq!(
+                (got.votes[0].with.as_deref(), got.votes[0].works, got.votes[0].broken),
+                (Some("qwen2.5"), 1, 0)
+            );
             std::thread::sleep(Duration::from_millis(2100)); // the hub takes one listing per key per 2 s
         }
         // The IDE can install what it published: the loop is closed.
