@@ -185,11 +185,16 @@ fn auto_now(app: &AppHandle, ws: &Workspace, label: &'static str, cancel: &Atomi
 /// Returns the id of the checkpoint that holds the files as they were when the turn started, or `None` (switched off,
 /// too late, stopped, or not possible). SHP-9 keeps it with the turn's prompt for a later rewind.
 pub(crate) fn auto_start(app: &AppHandle, ws: &Workspace, stop: &AtomicBool) -> Option<String> {
+    auto_before(app, ws, checkpoints::AUTO_TURN_START, stop)
+}
+
+/// [`auto_start`] for anything that is about to bring changes; `label` is one of the `AUTO_*` labels.
+pub(crate) fn auto_before(app: &AppHandle, ws: &Workspace, label: &'static str, stop: &AtomicBool) -> Option<String> {
     let cancel = Arc::new(AtomicBool::new(false));
     let (tx, rx) = mpsc::channel::<Option<String>>();
     let (app, ws, cancel2) = (app.clone(), ws.clone(), cancel.clone());
     std::thread::spawn(move || {
-        let _ = tx.send(auto_now(&app, &ws, checkpoints::AUTO_TURN_START, &cancel2));
+        let _ = tx.send(auto_now(&app, &ws, label, &cancel2));
     });
     let t = Instant::now();
     loop {

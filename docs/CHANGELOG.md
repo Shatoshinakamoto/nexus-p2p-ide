@@ -11,6 +11,11 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 - **The assistant can work on cards that exist.** It got titles without ids, so it could only propose new ones
   ([ade-board](features/ade-board.md)).
 
+### Added
+- **Missions:** when the project's files come back for review, agents in the repository's other worktrees see which files are about to
+  change, and with automatic checkpoints on, the state before is kept first ([overlap-reports](features/overlap-reports.md),
+  [turn-checkpoints](features/turn-checkpoints.md)).
+
 ### Documentation
 - The user guide tells about sheets, the grid, the preview, file marks and spec changes.
 

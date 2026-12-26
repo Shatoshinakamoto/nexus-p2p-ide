@@ -126,6 +126,7 @@ commands `checkpoint_list`, `checkpoint_secrets`, `checkpoint_create` (`label`, 
 **Automatic checkpoints (2026-12-22, off by default):** tick **Take checkpoints automatically around agent turns** in the
 same section. The switch is per folder (`checkpoint_auto_get` / `checkpoint_auto_set`; stored as
 `<data_dir>/checkpoint-auto/<folder key>`). When it is on, the IDE takes a checkpoint:
+Since 2026-12-26 one is also taken before the changed files of a project come back from the gateway for review (missions).
 
 | Label | When | Waits |
 |---|---|---|

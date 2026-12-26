@@ -65,6 +65,8 @@ pub const AUTO_TURN_START: &str = "agent turn start";
 pub const AUTO_TURN_END: &str = "agent turn end";
 /// Taken when the last proposed change was reviewed: that is when an agent turn's changes reach the disk.
 pub const AUTO_REVIEWED: &str = "agent changes reviewed";
+/// Before the changed files of a project (the work of missions on the gateway) arrive for review.
+pub const AUTO_PROJECT: &str = "before the project's files";
 /// Automatic checkpoints beyond this many are pruned before any of the person's own.
 pub const KEEP_AUTO: usize = 10;
 /// Most file names a checkpoint records or a call returns per list; the real number is always given beside it.
@@ -810,7 +812,7 @@ fn holds_files(dir: &Path, depth: usize) -> bool {
 }
 
 fn is_auto(label: &str) -> bool {
-    [AUTO_TURN_START, AUTO_TURN_END, AUTO_REVIEWED].contains(&label)
+    [AUTO_TURN_START, AUTO_TURN_END, AUTO_REVIEWED, AUTO_PROJECT].contains(&label)
 }
 
 /// The person's switch for one folder: `<data_dir>/checkpoint-auto/<folder key>` exists when it is on.
