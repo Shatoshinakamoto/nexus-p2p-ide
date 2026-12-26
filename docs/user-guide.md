@@ -32,12 +32,15 @@ If you have used VS Code, you will feel at home:
   **Node extensions** panel and start the Node extension host (downloaded once, about 90 MB; optional
   Electron compatibility host in I6d on Windows x64 and Linux x64 — macOS & Linux arm64 hosts wait for a builder; see
   [features/node-extensions-design.md](features/node-extensions-design.md)).
+  Four optional views (Agent workspace, Dev-Orchestrator, Routing pages, Codex sandbox) appear with the double arrow at
+  the end of the bar.
+- **Go to…** in the title bar, or **Ctrl+Shift+P**: type what you want to do, for example "commit", and press Enter.
 - **Side panel** next to it shows the view you picked.
 - **Editor** in the middle, with tabs.
 - **Status bar** at the bottom: the active gateway, where tools run (Tools: Local), the latest message, the
   **Autopilot** and **Auto Improve** switches, the cursor position and the file's language.
 
-When no folder is open, the Explorer offers **Open folder**:
+When no file is open, the middle shows what you can do next. Without a folder, start with **Pick the project to work on**:
 
 ![The IDE with no folder open](images/welcome.png)
 
@@ -51,6 +54,9 @@ When no folder is open, the Explorer offers **Open folder**:
    does not overwrite it: a banner offers **Reload from disk** instead.
 
 ![Editing a file](images/editor.png)
+
+Many fields have a small arrow: press it, or the Down key, to pick from what the IDE already knows. You can always type your
+own value. More: [features/easy-use-interface.md](features/easy-use-interface.md).
 
 ## 3. Search
 

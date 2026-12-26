@@ -7,7 +7,7 @@
  * through the Rust core with the version the file was loaded at, so an outside change is never overwritten silently
  * (CWE-367); on a conflict the person chooses to reload or keep editing.
  */
-import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
 import { Circle, X } from "lucide-react";
 import { monaco } from "../monaco.ts";
 import { readFile, writeFile } from "../ipc.ts";
@@ -49,6 +49,8 @@ interface Props {
   onUnsaved?: (count: number) => void;
   /** Told when the text of an open file changes. */
   onEdit?: () => void;
+  /** Shown while no file is open. */
+  start: ReactNode;
 }
 
 /**
@@ -62,7 +64,7 @@ const uriFor = (rel: string) => {
   return monaco.Uri.from({ scheme: "vscode-remote", authority: authorityOf(node), path: `${remotePath(node.folder).replace(/\/$/, "")}/${rel}` });
 };
 
-export function Editor({ ref, onActiveChange, onCursor, onNotice, onUnsaved, onEdit }: Props) {
+export function Editor({ ref, onActiveChange, onCursor, onNotice, onUnsaved, onEdit, start }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const editor = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const savedAlt = useRef<Map<string, number>>(new Map());
@@ -286,7 +288,7 @@ export function Editor({ ref, onActiveChange, onCursor, onNotice, onUnsaved, onE
       <div className="relative min-h-0 flex-1">
         <div ref={host} className="absolute inset-0" />
         {!active ? (
-          <div className="absolute inset-0 flex items-center justify-center text-ide-dim">Open a file from the Explorer. Ctrl+S saves.</div>
+          <div className="absolute inset-0 flex items-center justify-center bg-ide-bg text-ide-text">{start}</div>
         ) : null}
       </div>
     </div>

@@ -53,6 +53,7 @@ check). Writing to these standards does not make the IDE "certified"; that needs
 
 Core API (the Run view wiring is open, section 6): `codexbox::save(dir, &Settings{enabled:true, helper_path, helper_sha256})`,
 `codexbox::availability(dir, std::env::consts::OS, Some(root))`, `codexbox::run(&ws, &req, dir, OS, Path::new(SANDBOX_EXEC), &mut stage)`.
+In the window: **Browse…** picks the helper and shows its SHA-256; compare it, then **Pin this file** and **Save**.
 Get the helper's SHA-256 from the P2P-AI release notes or `sha256sum p2p-codexbox-linux` on a build you trust.
 
 ## 5. Dependencies

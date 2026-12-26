@@ -2,6 +2,19 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-26 - Easier to start, easier to find, less to type (UIX-31)
+
+### Added
+- **Start page** with goals in plain words, and **Go to…** (`Ctrl+Shift+P`), which finds every view by what it does.
+- **Choices in the fields** that only took typed text: folders, models, agents, branches, licences, limits, node ids. Your own
+  value still works ([easy-use-interface](features/easy-use-interface.md)).
+- **Browse…** for the pinned programs of the Codex sandbox and the Dev-Orchestrator. The SHA-256 is shown and taken only with a
+  second click.
+- A test that stops new text boxes without choices or a written reason.
+
+### Changed
+- The bar on the left leaves out the four opt-in views while they are off. "Show all views" brings them back.
+
 ## 2026-12-26 - Public site follows the changed program
 
 ### Changed

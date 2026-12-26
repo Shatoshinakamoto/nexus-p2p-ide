@@ -229,11 +229,33 @@ pub fn verify_helper(s: &Settings, ws_root: &Path) -> Result<PathBuf, CbError> {
 /// The same check for any program the person pins by path and SHA-256 (the sandbox helper here, the Dev-Orchestrator
 /// gateway program in [`crate::dev_orch`]).
 pub fn verify_pinned(path: &str, sha256: &str, ws_root: &Path) -> Result<PathBuf, CbError> {
-    let p = PathBuf::from(path);
     if path.is_empty() {
         return Err(CbError::NoHelper);
     }
-    if !clean_program_abs(&p) || !sha256_ok(sha256) {
+    if !sha256_ok(sha256) {
+        return Err(CbError::BadHelperPath);
+    }
+    let p = plain_program(Path::new(path), Some(ws_root))?;
+    if hash_file(&p)? != sha256 {
+        return Err(CbError::HelperChanged);
+    }
+    Ok(p)
+}
+
+/// Path and SHA-256 of a program the person just picked, for the two fields of a pin (UIX-31). Starts and saves nothing.
+///
+/// Security: only files that could pass [`verify_pinned`] get a digest (CWE-59, CWE-732, CWE-426), and the digest is of the
+/// file as it is now; the run compares it again (CWE-494).
+pub fn pin_of(path: &Path, ws_root: Option<&Path>) -> Result<(String, String), CbError> {
+    let p = plain_program(path, ws_root)?;
+    let digest = hash_file(&p)?;
+    Ok((p.to_str().ok_or(CbError::BadHelperPath)?.to_string(), digest))
+}
+
+/// The rules of a program file apart from its digest: clean absolute path, `.exe` on Windows, regular file (a link is
+/// refused), not writable by group or others, not inside the open folder.
+fn plain_program(p: &Path, ws_root: Option<&Path>) -> Result<PathBuf, CbError> {
+    if !clean_program_abs(p) {
         return Err(CbError::BadHelperPath);
     }
     #[cfg(windows)]
@@ -241,13 +263,18 @@ pub fn verify_pinned(path: &str, sha256: &str, ws_root: &Path) -> Result<PathBuf
         // SECURITY: refuse batch/script extensions on Windows to avoid cmd.exe argument parsing bugs (CWE-78).
         return Err(CbError::BadHelperPath);
     }
-    let meta = std::fs::symlink_metadata(&p).map_err(|_| CbError::HelperUnsafe)?;
-    if !meta.is_file() || p.starts_with(ws_root) {
+    let meta = std::fs::symlink_metadata(p).map_err(|_| CbError::HelperUnsafe)?;
+    if !meta.is_file() {
         return Err(CbError::HelperUnsafe);
     }
-    if let (Ok(pc), Ok(wc)) = (std::fs::canonicalize(&p), std::fs::canonicalize(ws_root)) {
-        if pc.starts_with(&wc) {
+    if let Some(root) = ws_root {
+        if p.starts_with(root) {
             return Err(CbError::HelperUnsafe);
+        }
+        if let (Ok(pc), Ok(wc)) = (std::fs::canonicalize(p), std::fs::canonicalize(root)) {
+            if pc.starts_with(&wc) {
+                return Err(CbError::HelperUnsafe);
+            }
         }
     }
     #[cfg(unix)]
@@ -257,10 +284,7 @@ pub fn verify_pinned(path: &str, sha256: &str, ws_root: &Path) -> Result<PathBuf
             return Err(CbError::HelperUnsafe);
         }
     }
-    if hash_file(&p)? != sha256 {
-        return Err(CbError::HelperChanged);
-    }
-    Ok(p)
+    Ok(p.to_path_buf())
 }
 
 /// Limits passed to the helper (`--mem-mb` and friends); `None` leaves the helper's default.
@@ -892,6 +916,13 @@ mod tests {
         assert_eq!(verify_helper(&sl, &ws_root), Err(CbError::HelperUnsafe));
         // Inside the open folder.
         assert_eq!(verify_helper(&s, &d), Err(CbError::HelperUnsafe));
+        // UIX-31: what the file window offers to pin is exactly what a run accepts, and nothing a run would refuse.
+        let (path, digest) = pin_of(&h, Some(&ws_root)).unwrap();
+        assert!(verify_pinned(&path, &digest, &ws_root).is_ok());
+        assert_eq!(pin_of(&h, Some(&d)), Err(CbError::HelperUnsafe));
+        assert_eq!(pin_of(&link, None), Err(CbError::HelperUnsafe));
+        assert_eq!(pin_of(&d, None), Err(CbError::HelperUnsafe));
+        assert_eq!(pin_of(Path::new("rel/helper"), None), Err(CbError::BadHelperPath));
         // Missing / empty.
         assert_eq!(verify_helper(&Settings::default(), &ws_root), Err(CbError::NoHelper));
     }

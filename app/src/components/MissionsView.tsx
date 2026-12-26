@@ -26,6 +26,8 @@ import { LongRunPanel } from "./LongRunPanel.tsx";
 import { ProjectLicencePanel } from "./ProjectLicencePanel.tsx";
 import { ModelScores, useBenchModels } from "./ModelScores.tsx";
 import { optionText } from "../lib/benchScores.ts";
+import { ComboInput } from "./pickers.tsx";
+import { CHECK_COMMANDS, CHECK_IDS } from "../lib/easy.ts";
 
 interface Props {
   gateway: GatewayView | null;
@@ -300,7 +302,7 @@ export function MissionsView({ gateway, folderName, onNotice, onOpenGateways, on
             <span className="text-xs text-ide-dim">Done when these checks pass (run by the gateway, not the model):</span>
             {checks.map((c, i) => (
               <div key={i} className="flex items-center gap-1">
-                <input aria-label="Check name" value={c.id} onChange={(e) => setChecks(checks.map((x, j) => (j === i ? { ...x, id: e.target.value } : x)))} className="w-16 rounded border border-ide-line bg-ide-bg px-1" />
+                <ComboInput choices={CHECK_IDS} aria-label="Check name" value={c.id} onChange={(t) => setChecks(checks.map((x, j) => (j === i ? { ...x, id: t } : x)))} className="max-w-24" />
                 <select aria-label="Check type" value={c.kind} onChange={(e) => setChecks(checks.map((x, j) => (j === i ? { ...x, kind: e.target.value as CheckRow["kind"] } : x)))} className="rounded border border-ide-line bg-ide-bg">
                   <option value="tests">tests</option><option value="command">command</option>
                 </select>
@@ -309,7 +311,7 @@ export function MissionsView({ gateway, folderName, onNotice, onOpenGateways, on
                     {FRAMEWORKS.map((f) => <option key={f} value={f}>{f}</option>)}
                   </select>
                 ) : (
-                  <input aria-label="Check command" placeholder="ruff check ." value={c.command} onChange={(e) => setChecks(checks.map((x, j) => (j === i ? { ...x, command: e.target.value } : x)))} className="min-w-0 flex-1 rounded border border-ide-line bg-ide-bg px-1" />
+                  <ComboInput choices={CHECK_COMMANDS} aria-label="Check command" placeholder="ruff check ." value={c.command} onChange={(t) => setChecks(checks.map((x, j) => (j === i ? { ...x, command: t } : x)))} className="flex-1 font-mono" />
                 )}
                 <button type="button" aria-label="Remove check" className="rounded p-0.5 hover:bg-ide-hover" disabled={checks.length === 1} onClick={() => setChecks(checks.filter((_, j) => j !== i))}><X size={12} aria-hidden /></button>
               </div>

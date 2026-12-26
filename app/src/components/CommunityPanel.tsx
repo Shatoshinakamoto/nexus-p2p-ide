@@ -17,6 +17,8 @@
 import { useState } from "react";
 import { PublishPanel } from "./PublishPanel.tsx";
 import { communityInstall, communityItem, communitySearch, type CommunityItem, type HubItem } from "../ipc.ts";
+import { ComboInput } from "./pickers.tsx";
+import { HUB_CATEGORIES } from "../lib/easy.ts";
 
 const btn = "rounded border border-ide-line px-2 py-0.5 text-[11px] hover:bg-ide-hover disabled:opacity-50";
 const KINDS = ["", "quorum", "lora", "skill", "router", "settings", "mcp", "prompt", "runtime", "embodied-pack", "nxdb-pack", "model", "workflow", "dataset"];
@@ -82,7 +84,7 @@ export function CommunityPanel({ hasFolder, onNotice }: { hasFolder: boolean; on
           <select aria-label="Kind" value={kind} onChange={(e) => setKind(e.target.value)} className="flex-1 rounded border border-ide-line bg-ide-bg px-1">
             {KINDS.map((k) => <option key={k} value={k}>{k === "" ? "All kinds" : k}</option>)}
           </select>
-          <input aria-label="Category" value={category} maxLength={64} onChange={(e) => setCategory(e.target.value)} placeholder="category" className="w-24 rounded border border-ide-line bg-ide-bg px-1" />
+          <ComboInput choices={HUB_CATEGORIES} aria-label="Category" value={category} maxLength={64} onChange={setCategory} placeholder="category" className="max-w-40" />
         </div>
         <label className="flex items-center gap-1"><input type="checkbox" checked={verifiedOnly} onChange={(e) => setVerifiedOnly(e.target.checked)} />Verified publishers only</label>
         <label className="flex items-center gap-1"><input type="checkbox" checked={mature} onChange={(e) => setMature(e.target.checked)} />Show mature (18+) items</label>

@@ -53,6 +53,7 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [SECURITY-LOG.md](SECURITY-LOG.md) | Security fixes, hardening and accepted risks |
 | [security-audit-2026-12-05.md](security-audit-2026-12-05.md) | Security and source audit of 2026-12-05: scanners, findings AUD-IDE-01..02, open checklist |
 | [features/editor-shell.md](features/editor-shell.md) | Phase I1: open a folder, explorer, Monaco tabs, save with conflict check, search; threat model and controls |
+| [features/easy-use-interface.md](features/easy-use-interface.md) | Start page, short view bar, search over views and goals, choices in place of bare text boxes, Browse and pin for programs |
 | [features/gateways-and-chat.md](features/gateways-and-chat.md) | Phase I2a: saved gateways (local and manual), keys in the OS keychain, streamed chat, chat history; threat model and controls |
 | [features/engine-routing.md](features/engine-routing.md) | I8a: optional engine policy and route per gateway (Ollama or NEXUS lanes, tier order), read-only status and refusals; threat model and controls |
 | [features/transcript-secret-redactor.md](features/transcript-secret-redactor.md) | D05: `core::secret_redactor` masks secrets/API keys in saved chat transcripts (ReDoS-free scanners); shapes table, threat model and controls |

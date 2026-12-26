@@ -45,6 +45,12 @@ export async function pickFolder(): Promise<WorkspaceInfo | null> {
   try { return await invoke<WorkspaceInfo | null>("pick_folder"); } catch (e) { throw msg(e); }
 }
 
+/**
+ * Lets the person pick a program in the system's file window and reads its SHA-256; null when cancelled. Nothing is saved.
+ * @param name what the program is, from a fixed list in the shell ("Program" or "Helper"); it only chooses the window's title
+ */
+export const pickProgram = (name: string) => call<{ path: string; sha256: string } | null>("pick_program", { name });
+
 /** Tells the shell how many files have unsaved edits, so that closing the window asks first. */
 export const unsavedSet = (count: number) => call<void>("unsaved_set", { count });
 /** The open workspace, if any (after a reload of the webview). */
