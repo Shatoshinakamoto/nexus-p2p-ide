@@ -181,6 +181,7 @@ mod tests {
         assert!(page(&ws, "docs/a.md", md, &open, "2026-12-26").text.unwrap().contains("12 s"));
         let p = page(&ws, "docs/a.md", "x {{ Nope }}\n", &open, "2026-12-26");
         assert_eq!((p.text, p.problems[0].problem.line), (None, 1));
+        drop(ws); // Windows does not remove a folder that is still open.
         std::fs::remove_dir_all(dir).unwrap();
     }
 
@@ -193,6 +194,7 @@ mod tests {
         let p = page(&ws, "sub/a.md", md, &HashMap::new(), "2026-12-26");
         assert!(p.problems.iter().any(|x| x.file == "sub/bad.nxs"), "{p:?}");
         assert!(p.problems.iter().all(|x| x.file != "bad.nxs"), "{p:?}");
+        drop(ws); // Windows does not remove a folder that is still open.
         std::fs::remove_dir_all(dir).unwrap();
     }
 
@@ -212,6 +214,7 @@ mod tests {
             let p = page(&ws, "docs/a.md", &format!("<!-- nxs: {file} -->\n"), &HashMap::new(), "2026-12-26");
             assert!(p.text.is_none() && !p.problems.is_empty(), "{file}");
         }
+        drop(ws); // Windows does not remove a folder that is still open.
         std::fs::remove_dir_all(dir).unwrap();
     }
 
