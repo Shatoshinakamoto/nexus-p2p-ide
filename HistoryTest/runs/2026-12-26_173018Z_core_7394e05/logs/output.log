@@ -1,0 +1,99 @@
+    Finished `test` profile [unoptimized] target(s) in 0.06s
+     Running unittests src/lib.rs (target/debug/deps/p2p_ide_core-34e04fd26d588b68)
+
+running 8 tests
+test community::tests::search_paths_are_encoded_and_checked ... ok
+test community_publish::tests::findings_are_placed_by_line_without_text ... ok
+test community_publish::tests::path_lookup_skips_relative_entries_and_reports_missing ... ok
+test community::tests::listings_keep_allow_listed_fields_only ... ok
+test community_publish::tests::names_that_look_like_options_or_escape_are_refused ... ok
+test community_publish::tests::form_fields_are_allow_listed ... ok
+test community_publish::tests::tool_errors_become_fixed_text ... ok
+test community_publish::tests::second_look_blocks_known_shapes_and_ignores_markers ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 593 filtered out; finished in 0.00s
+
+     Running unittests src/bin/nexus-sbom.rs (target/debug/deps/nexus_sbom-4ad9b3823b1b7437)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/a2a.rs (target/debug/deps/a2a-b2da97cbdb624f48)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/agent_turn.rs (target/debug/deps/agent_turn-0652ae9b2f7e3010)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+     Running tests/agent_worktrees.rs (target/debug/deps/agent_worktrees-db5b795287648a73)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+
+     Running tests/bench_scores.rs (target/debug/deps/bench_scores-ce33e337600c119b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.00s
+
+     Running tests/community.rs (target/debug/deps/community-cb386d745a7e4e5c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/community_publish.rs (target/debug/deps/community_publish-f1c71056e4910ea0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+     Running tests/discovery.rs (target/debug/deps/discovery-8f3b35ccee7097f8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running tests/nexus_engine.rs (target/debug/deps/nexus_engine-63b97638103f1d9c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/node_host_real.rs (target/debug/deps/node_host_real-9631a67fb89b94d9)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/projects.rs (target/debug/deps/projects-62d8f493f5e82145)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/repo_memory.rs (target/debug/deps/repo_memory-e749573bc94076fb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/secret_canaries.rs (target/debug/deps/secret_canaries-de27db78d91447b4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running tests/tandemforge_engine.rs (target/debug/deps/tandemforge_engine-4873490faced3c04)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+

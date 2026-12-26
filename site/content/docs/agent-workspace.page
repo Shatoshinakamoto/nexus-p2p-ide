@@ -4,18 +4,18 @@ description: A board for tasks, notes and evidence of one folder, its export, an
 group: Several agents
 order: 20
 status: partial
-status_note: The board, its checks and the text export were used in the real window on Linux; sending a task to an outside agent was tested only with small test agents on the same computer, and a switch that takes the whole app offline does not exist.
-ref: docs/features/ade-board.md, docs/features/project-handoff.md, docs/features/a2a-dispatch.md
+status_note: The board, its checks and the text export were used in the real window on Linux. Spec-change cards and files on cards have automated tests on Linux only. Sending a task to an outside agent was tested only with small test agents on the same computer. A switch that takes the whole app offline does not exist.
+ref: docs/features/ade-board.md, docs/features/project-handoff.md, docs/features/sheets-and-checkers.md, docs/features/a2a-dispatch.md
 flow: g20-ade-board-sync, offline-first-airgap
 ---
 # The agent workspace board
 
 The Agent workspace is a board for the open folder: goals, plans and tasks, with checks that prove that a task is done.
-An assistant may add tasks and move them. Only you decide that a check counts.
+An assistant may propose tasks. Only you decide that a check counts.
 
 :::plain A board in a workshop
-On the wall hangs a board with cards: today, waiting, please look, finished. An apprentice may put up new cards and move
-them. But a card goes to "finished" only when the measurement on its back was made, and only the master says which
+On the wall hangs a board with cards: today, waiting, please look, finished. An apprentice may write new cards, and you put
+them up. But a card goes to "finished" only when the measurement on its back was made, and only the master says which
 measurement counts. The board hangs in this one workshop. If another workshop should see it, you copy it out and bring
 it there yourself.
 :::
@@ -25,6 +25,8 @@ it there yourself.
 | Part | State | How to use it |
 |---|---|---|
 | Board with tasks and checks | Built, off at first | [[Agent workspace (opt-in)]] in the bar on the left, then [[Turn on Agent workspace]] |
+| Files that must be clean | Built | [[Link file…]] on an item |
+| Spec changes: a proposal, tasks and decisions on one card | Built | Choose [[Spec change]] when you add an item |
 | Notes | Built. The assistant or an outside agent writes them, or they come with a [folder from NEXUS](hand-off-folder.html). You cannot type one here | They appear under `Notes` |
 | Credits: what the work borrowed, and its licence | Built | Fill in the fields and press [[Add credit]]. What the assistant adds stays "not confirmed" until you press [[Confirm]] |
 | Instructions for agents | Built. The assistant gets them with each message you send with [[Tools]] on | At the end of the board, [[Instructions for agents (only you can change these)]] |
@@ -38,7 +40,7 @@ In the same view you also find the [locks on files](agents-side-by-side.html) an
 
 ## Tasks and checks
 
-1. Choose [[Goal]], [[Plan]] or [[Todo]], write a title and press [[Add]]. The item lands in [[Queue]].
+1. Choose [[Goal]], [[Plan]], [[Todo]] or [[Spec change]], write a title and press [[Add]]. The item lands in [[Queue]].
 2. Move it with the buttons: [[Focus]] puts it into [[Today's focus]], [[Done]] into the finished ones.
 3. A **check** is a command that proves something, for example `cargo test`. Write a name and the command and press
    [[Add check]]. The command is split at spaces, there is no shell and quotes have no effect.
@@ -53,12 +55,42 @@ hand with [[Record pass]] or [[Record fail]].
 
 The bin beside an item or a check removes it. It needs a second press. A removed check is also taken off its items.
 
+## Files that must be clean
+
+An item can carry files for which the app has a [checker](sheets-and-checkers.html): sheets, JSON files and model files. Press
+[[Link file…]] and type the path, for example `bench/runs.nxs`. The item shows [[no problems]] or how many there are. It can go to
+[[Done]] only when each file, as it is saved on the disk, has no problems. A file that was deleted does not hold it back. The
+cross beside a file takes it off the item.
+
+If you accept a sheet or a JSON file from the assistant, and exactly one item is in [[Today's focus]], the file joins that
+item by itself.
+
+## Spec changes
+
+A **specification** says what a program should do. A card of the kind [[Spec change]] is the record of one change to it. It
+holds four things:
+
+- the **proposal**: why something should change,
+- the **change to the specification**: what is added, changed or removed,
+- **tasks** that you tick,
+- **decisions**. The app numbers them D1, D2 and so on, and notes whether you or a model wrote them. They can only be added.
+
+Such a card has no button [[Done]]. You end it in one of two ways:
+
+| Button | When it works |
+|---|---|
+| [[Archive as built]] | Each task is ticked, each linked check has passed and each linked file is clean |
+| [[Archive as superseded]] | Always. You can name another spec card that replaces it |
+
+After that the card can only be read. The bin still removes it.
+
 ## What the assistant may do
 
 While the workspace is turned on, each message that you send with [[Tools]] on carries your instructions for agents. If an
 item is not done yet, the message also carries the titles on the board, up to 4,000 characters, and tells the assistant how
-to propose a change. The text of an item, the notes and the checks do not go along. All this goes to the gateway of the
-chat, but the saved chat does not show it. If you do not want it, press [[Turn off Agent workspace]] at the end of the view.
+to propose a change. The text of an item, the inside of a spec change, the notes and the checks do not go along. All this
+goes to the gateway of the chat, but the saved chat does not show it. If you do not want it, press
+[[Turn off Agent workspace]] at the end of the view.
 
 The assistant proposes a change with a block in this form. The block starts with three backquotes and the word `ade` and
 holds one change. You can also ask for such a block in the chat.
@@ -70,16 +102,19 @@ holds one change. You can also ask for such a block in the chat.
 ````
 
 Under such an answer stands the button [[Apply to Agent workspace]], if the workspace is on. Nothing changes before you
-press it. The assistant can add items, move them, write notes, propose checks, connect a check with an item and add
-credits. It cannot approve a check, write down its result, remove an item or a check, or change the instructions. If it
-calls a task done without a passed check, the task goes to [[Needs your review]]. One answer can hold at most 8 blocks.
+press it. The assistant can add items, also spec changes, and it can propose notes, checks and credits. The rules also let it
+move an item, link a check or a file, or fill in a spec change. But for that it needs the internal number of the item, and
+the message carries only titles. So you do these steps yourself. It cannot approve a check, write down its result, remove
+an item or a check, take a file off, archive a card, or change the instructions. A task that it calls done without a
+passed check, or with a broken file, goes to [[Needs your review]]. One answer can hold at most 8 blocks.
 
 ## Take the board elsewhere
 
 Under [[Share with NEXUS Develop]] you type a project id and press [[Export]]. NEXUS Develop is the task board in a
-separate program, NEXUS Desktop. The app shows the items, notes and checks as text in a box, and you copy it. It writes
-no file and sends nothing. Your approvals are left out, so every command has to be approved again on the other side.
-Passwords and keys of a known form, paths with your name and mail addresses are hidden in it.
+separate program, NEXUS Desktop. The app shows the items, notes and checks as text in a box, and you copy it. Spec changes
+and the paths of linked files are in it too. The app writes no file and sends nothing. Your approvals are left out, so every
+command has to be approved again on the other side. Passwords and keys of a known form, paths with your name and mail
+addresses are hidden in it.
 
 To take a board back as well, use the [hand-off folder](hand-off-folder.html).
 
@@ -94,9 +129,9 @@ is off. It needs all of these:
 - You added the agent under [[Outside agents (A2A)]]: a short name, the address of its card, and the key of the card. The
   card is a signed description of the agent. You get the key from its owner, in a way you trust.
 
-Then you choose an item and press [[Send]]. The title and the text of the item go to the agent, nothing else. The answer
-comes back as plain text and is kept as a note. If the agent asks to write or run something on its side, you see the
-request and press [[Approve this write]] or [[Reject]].
+Then you choose an item and press [[Send]]. The title and the text of the item go to the agent, nothing else. The proposal,
+the tasks and the decisions of a spec change stay here. The answer comes back as plain text and is kept as a note. If the
+agent asks to write or run something on its side, you see the request and press [[Approve this write]] or [[Reject]].
 
 ## Offline Mode: what it stops and what not
 
@@ -111,12 +146,17 @@ nothing at all, disconnect the computer.
 Each folder has one file in the data folder of the app, under `ade`. Its name is made from the path of the folder. If
 you move or rename the folder, you start with an empty board. A damaged file gives an error and is not overwritten.
 
-```gen consts names=MAX_BOARD_BYTES,MAX_ITEMS,MAX_CHECKS,MAX_NOTES file=core/src/ade.rs
+```gen consts names=MAX_BOARD_BYTES,MAX_ITEMS,MAX_CHECKS,MAX_NOTES,MAX_FILES file=core/src/ade.rs
+```
+
+```gen consts names=MAX_TASKS,MAX_DECISIONS,MAX_DECISION file=core/src/ade_spec.rs
 ```
 
 :::secure How it is kept safe
 - An approval is tied to a fingerprint of the exact command and its folder (CWE-345).
-- Text from a model or an outside agent is shown as plain text.
+- The core reads each linked file itself and does not ask the model whether it is clean.
+- An archived spec change cannot be changed, also not by an import.
+- Text from a model or an outside agent is shown as plain text (CWE-79).
 - The card of an outside agent must be signed with the key you typed. Only encrypted connections are used, apart from
   agents on this computer. The token is read from an environment variable and not stored.
 :::
@@ -126,6 +166,7 @@ you move or rename the folder, you start with an empty board. A damaged file giv
 - You cannot write a note yourself. The view has no field for it.
 - You cannot change the command of a check, or take a check off one item only. Remove the check and add a new one. An item
   in Done has no button back.
+- Spec changes and files on cards were clicked by a test in a browser on Linux, not in the real window and not on Windows.
 - A2A was never tried with a foreign agent on another computer. Answers do not arrive by themselves: you press
   [[Refresh]].
 - The board was not tried on macOS.
@@ -133,10 +174,13 @@ you move or rename the folder, you start with an empty board. A damaged file giv
 
 :::code Where it lives
 - [`core/src/ade.rs`](repo:core/src/ade.rs): the rules of the board, the file and the export (`export_develop`).
+  [`core/src/ade_spec.rs`](repo:core/src/ade_spec.rs): the rules of spec changes.
 - [`app/src/components/AgentWorkspaceView.tsx`](repo:app/src/components/AgentWorkspaceView.tsx): the view.
+  [`SpecCard.tsx`](repo:app/src/components/SpecCard.tsx): the inside of a spec change.
 - [`core/src/a2a.rs`](repo:core/src/a2a.rs) and [`app/src-tauri/src/a2a.rs`](repo:app/src-tauri/src/a2a.rs): outside
   agents, and the question about Offline Mode (`require_online`).
-- [`core/tests/a2a.rs`](repo:core/tests/a2a.rs): the tests with small agents on this computer.
+- [`core/tests/a2a.rs`](repo:core/tests/a2a.rs): the tests with small agents on this computer. The
+  [run of 26 December 2026](repo:HistoryTest/runs/2026-12-26_170815Z_sheets_79e5c6c/RUN.md) covers files on cards and spec changes.
 :::
 
 ## Next

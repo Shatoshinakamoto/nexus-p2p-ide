@@ -762,10 +762,11 @@ fn second_look(path: &str, cleaned: &[u8], out: &mut Vec<Finding>) {
         out.push(f("private key", None, 1, "blocked"));
     }
     for (n, line) in text.split('\n').enumerate() {
-        // The cleaner's own markers are not findings.
+        // The cleaner's own markers are not findings. They get the form the scanner leaves alone: it reads any other
+        // text right after `NAME=` as a value.
         let mut l = line.to_string();
         for (m, _) in MARKERS {
-            l = l.replace(m, "-");
+            l = l.replace(m, "[REDACTED:marker]");
         }
         for (kind, count) in secret_redactor::redact(&l).counts {
             match kind {
@@ -1219,7 +1220,12 @@ mod tests {
     fn second_look_blocks_known_shapes_and_ignores_markers() {
         let mut out = Vec::new();
         second_look("a.md", b"password: [REDACTED]\ntoken = [REDACTED_TOKEN]\n", &mut out);
+        second_look("run.sh", b"export DB_PASSWORD=[REDACTED]\nPGPASSWORD=\"[REDACTED]\" psql\n", &mut out);
         assert!(out.is_empty(), "{out:?}");
+        // SECURITY: what stands right behind a marker is still read, so a half-cleaned value is named (CWE-200).
+        second_look("run.sh", b"export DB_PASSWORD=[REDACTED]hunter22x9\n", &mut out);
+        assert_eq!(out.len(), 1, "{out:?}");
+        out.clear();
         let t = format!("x\nuse {}{}\npassword: changeme-please\n", "glpat-", "abcdefghijklmnopqrst");
         second_look("a.md", t.as_bytes(), &mut out);
         assert_eq!(

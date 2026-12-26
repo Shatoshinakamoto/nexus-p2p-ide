@@ -359,6 +359,8 @@ fn main() {
             symbol_outline,
             community::community_search,
             community::community_item,
+            community::community_scores,
+            community::community_lineage,
             community::community_install,
             community_publish::community_publish_status,
             community_publish::community_publish_tool,

@@ -2,6 +2,37 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-26 — Training records on community items (DST-11)
+- **Type:** hardening (with a new feature that shows claims from outside)
+- **CVE / CWE / advisory:** none. CWE-345, CWE-347, CWE-20, CWE-400, CWE-451, CWE-918, CWE-79
+- **Severity:** not scored; new code, no known attack
+- **Affected:** `core/src/{training_lineage,community,community_scores}.rs`, `app/src-tauri/src/community.rs`, `app/src/components/{CommunityLineage,CommunityPanel}.tsx`, `app/src/lib/communityLineage.ts`. No package was added
+- **What changed:** the item view reads signed training records about the item's file from the active gateway
+- **Why it is secure now:** a record counts only when its content id, its signature for its own kind and the file it names fit; the gateway's list is a hint; request paths hold fixed words and checked content ids (NIST SI-10, AU-10)
+- **Accepted risk:** the ML-DSA-65 half of a hybrid signature is not checked here, as for manifests; a record proves who said something, not that it is true, and the page shows the key
+- **Verification:** [2026-12-26_222216Z_core_48b0660](../HistoryTest/runs/2026-12-26_222216Z_core_48b0660/RUN.md) (719 core tests, clippy of core and shell), [2026-12-26_222426Z_app_48b0660](../HistoryTest/runs/2026-12-26_222426Z_app_48b0660/RUN.md) (49 window tests, 362 browser checks); 0 failed
+
+## 2026-12-26 — Scores on community items (CSH-33)
+- **Type:** hardening (with a new feature that shows numbers from outside)
+- **CVE / CWE / advisory:** none. CWE-345 (whose number it is), CWE-20, CWE-451, CWE-636, CWE-770, CWE-918, CWE-79
+- **Severity:** not scored; new code, no known attack
+- **Affected:** `core/src/{community_scores,community,bench_scores}.rs`, `app/src-tauri/src/community.rs`, `app/src/components/{CommunityScores,CommunityPanel}.tsx`, `app/src/lib/communityScores.ts`. No package was added
+- **What changed:** the item view reads benchmark scores from the local scores file, or replay scores and vote counts from the active gateway
+- **Why it is secure now:** benchmark scores are found by content id, so a package cannot borrow a score by its name; answers of a gateway are checked for shape and range, and a wrong one gives no score; request paths hold a checked content id only (NIST SI-10)
+- **Accepted risk:** votes and replay scores are the gateway's own count, which the page says; single votes are not verified in the IDE
+- **Verification:** [2026-12-26_174647Z_core_6ca8f6e](../HistoryTest/runs/2026-12-26_174647Z_core_6ca8f6e/RUN.md) (core, 685 tests); [2026-12-26_174805Z_app_6ca8f6e](../HistoryTest/runs/2026-12-26_174805Z_app_6ca8f6e/RUN.md) (shell, 35 window tests, 333 browser checks, scripts); [2026-12-26_174637Z_community_6ca8f6e](../HistoryTest/runs/2026-12-26_174637Z_community_6ca8f6e/RUN.md) (real `nexus-share` and a real hub: list, vote, read the count).
+
+## 2026-12-26 — An imported card no longer counts as finished work
+- **Type:** patch
+- **CVE / CWE / advisory:** none; CWE-345, NIST SP 800-53 SA-11, AU-10
+- **Severity:** no CVSS score made; the person had to import the file, and nothing ran or was approved by it
+- **Affected:** `core/src/develop_exchange.rs`, `core/src/ade.rs`
+- **What changed:** a spec card that a file calls built comes to Review as an open card; the preview shows its whole text and linked
+  files; a deletion in a file leaves archived cards alone.
+- **Why it is secure now:** "built" is only given on this computer, by the person, with every task, check and file in order.
+- **Verification:** `cargo test --lib -- ade develop_exchange`; runs `HistoryTest/runs/2026-12-26_201442Z_ide-app_68246a4` (whole workflow; the core job
+  stopped at a lint) and `HistoryTest/runs/2026-12-26_202336Z_ide-app_85597e0` (core, shell lint and extension after the repair: pass).
+
 ## 2026-12-26 — Second list of faults: extension, missions, commits, packages and copies
 - **Type:** patch
 - **CVE / CWE / advisory:** no CVE. CWE-59 and CWE-200 (hidden files through a hard link or a dependency folder), CWE-636 and CWE-451 (files taken for deleted), CWE-862 and CWE-15 (files that steer later runs), CWE-367 and CWE-345 (another commit than the one shown), CWE-732 (permissions after a save), CWE-400 (waiting for a pipe), CWE-20 (a name that stands twice in a settings file)

@@ -45,11 +45,11 @@ card in focus), `specSet`, `specTaskAdd`, `specTaskSet`, `specDecide`, `specArch
 |---|---|---|
 | A model marks unverified work done | `done` needs every linked check to have passed with the digest the person approved; else `review` | NIST SA-11 |
 | A model marks a broken file as finished work | an item with linked files is `done` only when the saved files have no problems; the core reads them itself | NIST SA-11 |
-| The record of a decision is rewritten later | decisions are numbered and only added; an archived card refuses every change, and "built" needs all tasks, checks and files | NIST AU-10, CWE-345 |
+| The record of a decision is rewritten later | decisions are numbered and only added; an archived card refuses every change; only the person can take it off the board, by hand, and no import can; "built" needs all tasks, checks and files | NIST AU-10, CWE-345 |
 | An import brings approvals or hidden records | only the person imports; approvals and results never come in; the whole board is validated or nothing is taken | NIST AC-3, CWE-20, CWE-345 |
 | A model swaps an approved command | Approval and result are bound to SHA-256 of argv (length-prefixed) + workdir; any change no longer matches | CWE-284, CWE-345 |
 | A model vouches for a licence it guessed | model credits are unconfirmed until the person confirms; links https-only, shown as text | NIST SA-4, CWE-601 |
-| A model plants standing instructions | `instructionsSet`, approve, record, remove (items and checks) are person-only; model summaries print titles only | CWE-862, OWASP LLM01 |
+| A model plants standing instructions | `instructionsSet`, approve, record, remove (items and checks) are person-only; model summaries print ids, titles and states only | CWE-862, OWASP LLM01 |
 | Injection through titles | one line, no control or bidi characters, capped; closed enums; ids 16 hex | CWE-20, CWE-117, ASVS V5.1 |
 | Path traversal by workspace id | id must pass `store::id_ok` before it names a file | CWE-22 |
 | A password or key in a title, text, note or command is stored and later sent to a model | the whole change is refused, for the person and for a model, with a fixed message that does not repeat it (known shapes only) | CWE-312, CWE-532 |
@@ -80,14 +80,14 @@ Formal compliance with any framework needs an assessment; these are the controls
 
 ### 4a. Spec-change cards
 Pick **Spec change** as the kind when you add a card. It holds the proposal (why), the change to the specification, tasks
-and numbered decisions (D1, D2, ...). The assistant can propose such a card; you fill it in on the board. It ends in one of two ways,
+and numbered decisions (D1, D2, ...). The assistant can propose such a card, and later changes to it by its id; you apply or drop them. It ends in one of two ways,
 and then it can only be read:
 - **Archive as built:** needs every task ticked, every linked check passed and every linked file clean.
 - **Archive as superseded:** always possible, with the card that replaces it if there is one.
 
 Limits: 100 tasks and 100 decisions per card, 16 KiB each for proposal and change, 2,000 characters per decision.
 
-**Import:** cards and linked files travel with a hand-off folder and with an export file. No import changes an archived card ([develop-parity-contract.md](develop-parity-contract.md)).
+**Import:** cards and linked files travel with a hand-off folder and with an export file. No import changes or deletes an archived card, and one that the file calls built arrives open in Review: a file cannot vouch for finished work ([develop-parity-contract.md](develop-parity-contract.md)).
 
 Tauri commands: `ade_get()`, `ade_act(action, payload)` (person), `ade_apply_reply(reply)` (model, reply ≤ 256 KiB),
 `ade_check_run(id, runner, image)` (person; refuses an unapproved command), `ade_export_develop(project_id)`,

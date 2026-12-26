@@ -554,7 +554,7 @@ export const chatFork = (chatId: string, index: number, agent: string, excerpt: 
 // ---- Turn checkpoints (SHP-2): src-tauri/src/checkpoints.rs, docs/features/turn-checkpoints.md
 
 /** One checkpoint of the whole working tree, kept as a hidden Git ref. */
-export interface Checkpoint { id: string; commit: string; head: string; branch: string; label: string; created_ms: number; skipped: Names; included: Names; skip_recorded: boolean }
+export interface Checkpoint { id: string; commit: string; head: string; branch: string; label: string; created_ms: number; skipped: Names; included: Names; skip_recorded: boolean; by?: "ide" | "nexus" }
 /** A capped list of file names (untrusted text) and how many there really are. */
 export interface Names { names: string[]; total: number }
 /** What a restore did: the checkpoint of the state before it, and the files it left as they are. */
@@ -1019,6 +1019,34 @@ export interface Installed { target: string; files: string[]; skipped_binary: st
 export const communitySearch = (args: CommunitySearch) => call<HubItem[]>("community_search", { args });
 /** Fetches and verifies one item's signed manifest (CID + signature checked in Rust). */
 export const communityItem = (cid: string) => call<CommunityItem>("community_item", { cid });
+/** What is known about how good an item is (CSH-33). One source per kind; `state` says which, or why there is none. */
+export interface ItemScores {
+  state: "benchmarks" | "replays" | "votes" | "no_file" | "bad_file" | "none";
+  benchmarks: null | {
+    name: string; universal: number | null; universal_network: number | null; imported_milli: number;
+    types: { title: string; score: number; provisional: boolean; versus_base: number | null }[];
+    base: OtherModel | null; nearest: OtherModel[]; created_at: string;
+  };
+  replays: null | { percent: number; ok: number; fail: number; reporters: number; warning: boolean };
+  votes: { with: string | null; works: number; broken: number }[];
+}
+export interface OtherModel { name: string; universal: number | null }
+/** Scores of one item; the core fetches and verifies the manifest again and reads the person's scores file or the gateway. */
+export const communityScores = (cid: string) => call<ItemScores>("community_scores", { cid });
+/** Who taught a model or adapter and who measured it again (DST-11). Every value comes from a signed record. */
+export interface Lineage {
+  state: "found" | "none" | "no_board" | "not_one_file";
+  lessons: {
+    signer: string; by_publisher: boolean; created_at: string;
+    plan: null | { teacher: string; student: string; axis: string; gain_micro: number; items: number; network: boolean; generation: number };
+    loss_before_micro: number; loss_after_micro: number;
+    answers: null | { n: number; before: number; after: number; verdict: "better" | "worse" | "no_clear_difference" | "counts_only" };
+    agree: number; disagree: number;
+    effects: { signer: string; axis: string; change: "better" | "worse" | "no_clear_difference"; items: number; taught: boolean }[];
+  }[];
+}
+/** Lineage of one item; the core fetches and verifies the manifest again and checks the records on the active gateway. */
+export const communityLineage = (cid: string) => call<Lineage>("community_lineage", { cid });
 /** Installs a text package into the open folder from a folder picked in the OS dialog; null when cancelled. */
 export const communityInstall = (cid: string, scriptsOk: boolean) => call<Installed | null>("community_install", { cid, scriptsOk });
 

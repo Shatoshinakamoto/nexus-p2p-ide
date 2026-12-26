@@ -1,0 +1,11 @@
+id: 2026-12-26_222426Z_app_48b0660
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 30
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 125.1
+commit: 48b06608160d9d834ea8066081fffc8ba18e6365
+machine: cloud

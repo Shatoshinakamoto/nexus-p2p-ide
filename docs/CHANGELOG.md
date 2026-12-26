@@ -17,6 +17,59 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 ### Added
 - The [user guide](user-guide.md) names sheets, the grid, the preview, file checks and spec changes.
 
+## 2026-12-26 - Community view shows who taught an adapter (DST-11)
+
+### Added
+- Community hub: an opened adapter or model shows which model taught it, how much better the teacher was, what the lesson changed,
+  who measured it again and which key signed that. The signed records come from the active gateway's training board
+  ([features/community-panel.md](features/community-panel.md#who-taught-an-adapter-dst-11)).
+
+## 2026-12-26 - Community view shows scores and knows collections (CSH-33, CSH-53, NBS-29)
+
+### Added
+- Community hub: an opened item shows how good it is: benchmark scores from your scores file for models and adapters (with the
+  difference to the base model and the closest models), the replay score for packs, and votes for everything else. Each line says
+  whose number it is ([features/community-panel.md](features/community-panel.md)). Runs: [2026-12-26_174647Z_core_6ca8f6e](../HistoryTest/runs/2026-12-26_174647Z_core_6ca8f6e/RUN.md) (core, 685 tests); again after the merge with #71:
+  [core](../HistoryTest/runs/2026-12-26_192702Z_core_09216d4/RUN.md), [window](../HistoryTest/runs/2026-12-26_192703Z_app_09216d4/RUN.md);
+  and with #73, #77 and #78: [core](../HistoryTest/runs/2026-12-26_205326Z_core_8ba7f87/RUN.md), [window](../HistoryTest/runs/2026-12-26_205327Z_app_8ba7f87/RUN.md); [2026-12-26_174805Z_app_6ca8f6e](../HistoryTest/runs/2026-12-26_174805Z_app_6ca8f6e/RUN.md) (shell, 35 window tests, 333 browser checks, scripts); [2026-12-26_174637Z_community_6ca8f6e](../HistoryTest/runs/2026-12-26_174637Z_community_6ca8f6e/RUN.md) (real `nexus-share` and a real hub: list, vote, read the count).
+
+### Fixed
+- Community hub, Publish: since the stricter secret check, a line that was already cleaned (`export DB_PASSWORD=[REDACTED]`) was
+  listed once more as "read this yourself". Text right behind a cleaned value is still named.
+- Community hub: the kind `collection` (a signed list of community items) can be searched and opened. Like adapters and models it
+  opens in NEXUS, which shows what is in it ([features/community-panel.md](features/community-panel.md)).
+
+## 2026-12-26 - The board and the hand-off keep their word
+
+### Fixed
+- **Imports:** a spec change that a file calls "built" arrives open in Review instead of Done; nobody had checked its tasks, checks
+  or files here. The preview shows the whole card with its linked files, not only the title. A file cannot delete an archived card
+  ([project-handoff](features/project-handoff.md)).
+- **The assistant can work on cards that exist.** It got titles without ids, so it could only propose new ones
+  ([ade-board](features/ade-board.md)).
+
+### Added
+- **Checkpoints of NEXUS** (Desktop and `nexus checkpoint`) of the same repository are listed, compared and restored in Source Control,
+  marked "from NEXUS". The IDE never removes one ([turn-checkpoints](features/turn-checkpoints.md)).
+- **Missions:** when the project's files come back for review, agents in the repository's other worktrees see which files are about to
+  change, and with automatic checkpoints on, the state before is kept first ([overlap-reports](features/overlap-reports.md),
+  [turn-checkpoints](features/turn-checkpoints.md)).
+
+### Documentation
+- The user guide tells about sheets, the grid, the preview, file marks and spec changes.
+
+## 2026-12-26 - Public site: a guide for sheets, the preview and the file checkers
+
+### Added
+- Guide "Sheets and file checkers" (`site/content/docs/sheets-and-checkers.page`): write a sheet, use the Grid, read numbers from
+  it in a Markdown page, and let the IDE check sheets, JSON and model files. The example was calculated with this
+  repository's own sheet reader.
+
+### Changed
+- Nine guides and three step-by-step flows follow the sheets, the file checkers and the spec-change cards (OMS-I1 to I4): the
+  board with its rule for "done", the hand-off folder, the review of proposed changes, the editor and the assistant's tools. A
+  second reader compared them with the source.
+
 ## 2026-12-26 - Second list of faults: the VS Code extension, missions, commits and copies
 
 ### Added

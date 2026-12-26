@@ -46,6 +46,8 @@ pub mod command_risk;
 pub mod community;
 /// CSH-23: publish a folder or files of the workspace as a signed community package through `nexus-share`.
 pub mod community_publish;
+/// CSH-33: the scores shown on a community item (benchmarks, replays of packs, votes).
+pub mod community_scores;
 pub mod container;
 pub mod context;
 pub mod dev_orch;
@@ -131,6 +133,8 @@ pub mod test_rail;
 pub mod testparse;
 /// UIDE-3 & UIDE-6: Deterministic sandbox time-travel auto-bisector & zero-trust extension capability manifest.
 pub mod time_travel_bisector;
+/// DST-11: which model taught a community adapter, and who measured it again, from signed training records.
+pub mod training_lineage;
 /// Granular UACL (User Administration Control Level) Master Gateway Opt-In Policy.
 pub mod uacl_opt_in;
 /// Native 622,200-goal Universal Expansion Matrix contract verifier (10K + 100K + 500K).

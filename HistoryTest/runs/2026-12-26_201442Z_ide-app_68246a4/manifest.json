@@ -1,0 +1,67 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "7664bf679372ddf0113e67d0e5b7ecab353c07b111ae6c4e7403d0839bdf9eea",
+   "size": 1532
+  },
+  "artifacts/ide6.sh": {
+   "sha256": "212288de94fd9d475148753c8ba891771beac923a5c4e1c812506ff7abacd8f7",
+   "size": 1048
+  },
+  "command.txt": {
+   "sha256": "063c0c97f6475be735704d25cf79e015bf9e3ceddfb4498c77bbe161f107de61",
+   "size": 83
+  },
+  "environment.md": {
+   "sha256": "9ba4609c1434fe4b26bd7a26cb43dd89c84b74ba272df7f26585ad6ab96c2ff5",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "7f8a3270e2af4fa5bec05bd3bc14a0b2dfe378e7e670174d22a675123bd5e6e0",
+   "size": 82470
+  },
+  "results/summary.txt": {
+   "sha256": "40fad8c7b6849688b0e13a2574e82c717832011a67aef8964fa3ec83901a8f68",
+   "size": 254
+  }
+ },
+ "previous": {
+  "manifest_sha256": "f465e010909e14dbfe4ca1061c2be0f0b33d7bb79c60aacce15afb1a81cf3961",
+  "run_id": "2026-12-26_190912Z_ide-core_f3862e6"
+ },
+ "run": {
+  "area": "ide-app",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "68246a4a3209e063abe652773a19987ed11842ff",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T20:14:42Z",
+  "dirty": true,
+  "duration_s": 323.6,
+  "exit_code": 1,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_201442Z_ide-app_68246a4",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 114,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "keylike": 1,
+    "secret": 3
+   }
+  },
+  "requested_by": "",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Board, hand-off, missions and NEXUS checkpoints: full local replay",
+  "verdict": "fail",
+  "verdict_reason": "The command ended with exit code 1."
+ },
+ "schema": 1
+}
