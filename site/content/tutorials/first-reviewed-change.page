@@ -102,7 +102,8 @@ Ask yourself three questions. Is this the fault you described? Is anything else 
 
 ::::step Accept it
 Press [[Accept and save]]. The bar at the bottom says "Saved the change to basket.py", and the entry leaves the list. If
-you do not like the change, press [[Reject]] instead. The file then stays as it is.
+you do not like the change, press [[Reject]] instead. The file then stays as it is. If you change your mind after you
+accepted, press [[Take it back]] above the message box.
 
 Now check the result yourself:
 
@@ -140,7 +141,8 @@ overlook, because the text sounds as if the work were done. What helps:
 
 :::honest What to keep in mind
 - A change that looks right can be wrong. Run the program or its tests before you trust it.
-- You can take over only some parts of a file: take the tick away from the others in the comparison.
+- If a change has several parts, you can take over only some of them: take the tick away from the others in the comparison.
+  Those are dropped.
 - The list of proposals is kept in memory. It is gone when you close the app or open another folder.
 - If the file changes on disk after the change was proposed, Accept writes nothing and tells you so. Press [[Reject]]
   and ask again.

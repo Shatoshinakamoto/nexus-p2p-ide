@@ -119,6 +119,9 @@ folder: (the open folder)
 time limit: 120 s
 ```
 
+Below the box stands `Risk: medium (Program is not a recognised read-only or build tool)`. This is a hint that the app takes
+from the name of the program, and it does not know the name `unittest`. For your own tests this is no reason to decline.
+
 Nothing has run yet.
 ::::
 
@@ -137,8 +140,8 @@ brings a new card. If you do nothing for five minutes, that counts as no, too.
 - A model may ask for something else than you expect, or answer without a run. If you are not sure what a request does,
   decline it.
 - All steps were tried in the real window on Linux. For the last two, a small program played the part of the model. The
-  card showed less at that time. The folder and the time limit on it are newer. How well your model uses the tools
-  depends on the model.
+  card showed less at that time. The folder, the time limit and the line about the risk are newer. How well your model uses
+  the tools depends on the model.
 - On Windows a test project of the same kind ran in the sandbox, but these clicks were not repeated there.
 :::
 

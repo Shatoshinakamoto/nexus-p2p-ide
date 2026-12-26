@@ -27,7 +27,7 @@
     {
       "node": "Run request",
       "title": "A run waits for your answer",
-      "body": "With Runs on, the assistant may ask to run tests or one program. A card shows the whole request, and nothing runs before you press Allow run. No answer in five minutes counts as no. The run uses a copy of the saved files, without the waiting edits. By default it runs on the gateway, so changed files are sent there first.",
+      "body": "With Runs on, the assistant may ask to run tests or one program. A card shows the whole request and a hint how risky it looks, and nothing runs before you press Allow run. No answer in five minutes counts as no. The run uses a copy of the saved files, without the waiting edits. By default it runs on the gateway, so changed files are sent there first.",
       "kind": "ask",
       "path": "app/src-tauri/src/agent.rs",
       "symbols": ["agent_send", "ask_person", "DECIDE_WAIT"]
@@ -35,7 +35,7 @@
     {
       "node": "Accept",
       "title": "Accept writes the file",
-      "body": "When the answer has ended, you can compare the old and the new text of each file, then accept or reject it. Accept writes the parts you ticked, but only if it did not change on disk since the assistant first suggested an edit to it. If another agent has claimed that file, the write is refused and the edit keeps waiting.",
+      "body": "When the answer has ended, you can compare the old and the new text of each file, then accept or reject it. Accept writes the file, or only the parts you ticked, if the file did not change on disk since the assistant first suggested an edit to it. If another agent has claimed that file, the write is refused and the edit keeps waiting.",
       "kind": "store",
       "path": "core/src/agent_turn.rs",
       "symbols": ["accept_change", "WriteClaim"]

@@ -84,7 +84,7 @@ The message for a mistake does not say where it is. These texts are possible:
 
 - "the build's profile file is not valid": something in the profile itself, for example a name with 41 characters, a
   ninth link, or a link with a question mark. A missing or unknown key gives this text too, also inside `settings`.
-- "this is not a P2P-AI IDE settings file (or it has a bad entry)": something in a value inside `settings`, for example a
+- "this is not a settings file of the IDE (or it has a bad entry)": something in a value inside `settings`, for example a
   gateway that starts with `http://`.
 - "the settings file lists too many gateways or extensions", or "the settings file is too large": `settings` is over one
   of its limits.

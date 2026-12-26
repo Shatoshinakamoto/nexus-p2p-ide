@@ -27,7 +27,7 @@ You need an open folder, a [gateway](gateways-and-chat.html) and a model that ca
 | [[Runs]] | off | ask to run tests or one program |
 | [[NEXUS]] | off | ask to use read-only tools of NEXUS Proxy on this computer |
 
-If the gateway or the model cannot use tools, an error takes the place of the answer, for example "this gateway or model does not offer tools; turn Tools off to chat without them" or "the gateway answered with an error (HTTP 400)". Turn Tools off or take another model.
+If the gateway or the model cannot use tools, an error takes the place of the answer, for example "this gateway or model does not offer tools; turn Tools off to chat without them" or "the gateway refused the request (400); this often means that the model cannot use tools: turn Tools off or choose another model".
 
 Runs go to the place that you chose in [[Run and test]], always on a copy of your folder. At the start this is the gateway's sandbox, which works only with a folder [linked to a project](missions.html). [Run commands and tests](running-code.html) explains the other places.
 
@@ -45,7 +45,7 @@ Runs go to the place that you chose in [[Run and test]], always on a copy of you
 | `propose_note` | proposes a [note about the project](project-notes.html) | waits until you accept |
 | NEXUS tools | up to 24 tools that the proxy lists as read-only | a card asks you before each call |
 
-A card shows the whole request, so read it to the end before you allow it. The two run tools are offered only with Runs on. The note tool is offered only after you allowed it for this repository. The NEXUS tools need the NEXUS switch and a NEXUS Proxy that was started with `NEXUS_MCP_NX=1`.
+A card shows the whole request, so read it to the end before you allow it. For a run, a line below the request also says "Risk: low", "medium" or "high", often with a reason. The app takes this from the words of the command. It is a hint and decides nothing. The two run tools are offered only with Runs on. The note tool is offered only after you allowed it for this repository. The NEXUS tools need the NEXUS switch and a NEXUS Proxy that was started with `NEXUS_MCP_NX=1`.
 
 In the chat each tool call is one line, for example `read_file src/server.py`.
 
@@ -53,12 +53,12 @@ In the chat each tool call is one line, for example `read_file src/server.py`.
 
 A turn is one message from you and all the work that follows.
 
-1. The app sends your message, the chat so far and the list of tools to your gateway.
+1. The app sends your message, the chat so far and the list of tools to your gateway. If the [Agent workspace](agent-workspace.html) is turned on, your instructions for agents and the titles on its board go along.
 2. The model answers with text or asks for tools. The core runs them and sends the results back. That is one step.
 3. This repeats until the model has nothing more to ask, or until 12 steps are used.
 4. Proposed edits wait under [[Changes to review]]. See [Review a proposed change](reviewing-changes.html).
 
-After 12 steps a turn stops, even in the middle of the work. Write "go on" to start a new turn.
+After 12 steps a turn stops, even in the middle of the work. The chat then says that all 12 steps were used. Write "go on" to start a new turn.
 
 What the assistant reads is sent to your gateway. In the next turn it remembers only messages and answers, so it may read a file again.
 

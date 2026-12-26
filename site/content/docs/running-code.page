@@ -79,6 +79,8 @@ the place and shows the whole request:
   ends and the next begins.
 - For tests, it shows the test framework.
 - Then come the folder and the time limit.
+- Below the request a line says "Risk: low", "medium" or "high", often with a reason, for example "Reaches the network".
+  The app takes this from the words of the command. It is a hint and decides nothing.
 
 Signs that you normally cannot see are written out, for example as `\u{200B}`. A long request stands in a box that
 scrolls, and the card tells you to go through all of it first. The line in the chat above is short and marks what it left
@@ -114,8 +116,10 @@ Five minutes is the longest run here. Longer work belongs in a [mission](mission
 :::
 
 :::honest What it does not do
-- There is no button that stops a run from this view. It ends by itself or at its time limit. [[Stop]] in the chat ends
-  the answer, not a program that already runs.
+- There is no button that stops a run from this view. It ends by itself or at its time limit. [[Stop]] in the chat
+  does not end a program that already runs. The answer ends when that run is over.
+- For a run in the gateway sandbox the app first sends your changed files to the project. It never removes a file there.
+  If the project has files that your folder does not have, the run has them too, and the result says so.
 - Nothing you change in a run comes back. A formatter or a code generator prints its text, but your files stay as they were.
 - Tests that need the internet fail. In the local sandbox, tests that start a small server on the same computer fail too.
 - There is no terminal, a window where you type commands into a shell.

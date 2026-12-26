@@ -2,7 +2,7 @@
   "id": "sse-stream-cancel",
   "order": 37,
   "title": "Stop ends an answer that is still coming in",
-  "summary": "The Stop button sets a flag. The code that reads the answer checks the flag at each new piece of text. If the flag is set, it stops reading and drops the connection. The IDE does not send the gateway a separate cancel message.",
+  "summary": "The Stop button sets a flag. The code that waits for the answer looks at the flag about ten times a second, so the answer ends at once, also while the gateway is silent. The IDE does not send the gateway a separate cancel message.",
   "cat": "gateway",
   "status": "on",
   "statusNote": "No switch is needed. The Stop button is shown while an answer is coming in.",
@@ -26,11 +26,11 @@
     },
     {
       "node": "Stream reader",
-      "title": "The reader stops at the next piece of text",
-      "body": "The answer arrives as server-sent events, a stream of short text lines. At each new piece of text the flag is checked. If it is set, reading ends and the connection is dropped. If no text is arriving, Stop waits for the next piece, the end of the answer or the 10-minute limit.",
+      "title": "The reader looks at the flag all the time",
+      "body": "The answer arrives as server-sent events, a stream of short text lines. The core reads it in the background and checks the flag about ten times a second. If it is set, the answer ends and later text is not used. The connection closes at the next piece of text or after 10 minutes. If a program runs for the assistant, the answer ends after that run.",
       "kind": "check",
       "path": "core/src/client.rs",
-      "symbols": ["read_stream_calls", "on_delta", "Stopped"]
+      "symbols": ["with_stop", "STOP_CHECK", "read_stream_calls", "Stopped"]
     },
     {
       "node": "Partial answer",

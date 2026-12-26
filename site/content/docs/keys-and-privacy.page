@@ -47,6 +47,7 @@ tried it: the status line said "the system keychain could not store or read the 
 | Chat with Tools off | Your messages and the answers of this chat so far |
 | Chat with [[Tools]] on | The same, a fixed text with rules, the list of tools, and the text of each file or search that the assistant asks for |
 | Project notes, if you allowed them | The [notes](project-notes.html) that are chosen for your message |
+| The [agent workspace](agent-workspace.html), if you turned it on, with Tools on | Your instructions for agents and the titles on the board |
 | A run that you allowed | The output of the program, so that the model can read it |
 | A tool of NEXUS Proxy that you allowed | What the tool answered |
 

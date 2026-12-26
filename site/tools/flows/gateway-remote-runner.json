@@ -19,7 +19,7 @@
     {
       "node": "Send files",
       "title": "Changed files go to the gateway",
-      "body": "The core compares the folder with the project and sends the changes, deletions too. Files that often hold secrets, such as .env, key files and .git, stay here. A password inside an ordinary file is sent. Files over 5 MiB are left out, and Run and test does not list them.",
+      "body": "The core compares the folder with the project and sends new and changed files. It removes nothing there; the result names files that only the project has. Files that often hold secrets, such as .env, key files and .git, stay here. A password inside an ordinary file is sent. Files over 5 MiB are left out, and Run and test does not list them.",
       "kind": "send",
       "path": "core/src/projects.rs",
       "symbols": ["push", "eligible", "plan_push", "MAX_PUSH_FILE"]
@@ -35,7 +35,7 @@
     {
       "node": "Result",
       "title": "The answer is cleaned and shown",
-      "body": "You see the exit code, the test counts, the name of the node and the output. The core removes control characters and keeps at most 64 KiB of each output stream. The repository has code for signed records of runs, but nothing in the app uses it.",
+      "body": "You see the exit code, the test counts, the name of the node and the output. The core removes control characters and keeps at most 64 KiB of each output stream. It also adds a record of the run on your computer, signed with a key of this computer. The record does not prove that the gateway told the truth.",
       "kind": "show",
       "path": "core/src/runner.rs",
       "symbols": ["parse_tool_result", "clean_out", "MAX_STREAM"]

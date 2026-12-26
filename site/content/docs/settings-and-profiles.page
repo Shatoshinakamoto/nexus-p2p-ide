@@ -23,7 +23,7 @@ A gateway is a server that gives the editor access to AI models. All of this is 
 1. Press [[Export to file]] and choose a place. The suggested name is `p2p-ide-settings.json`.
 2. Take the file to the other computer.
 3. There, press [[Import from file]] and choose it.
-4. Read the preview. It names the gateways that are new, those that are already saved, and the extensions you can install yourself. If a new gateway brings its own certificate, a yellow box says so, see below.
+4. Read the preview. It names the gateways that are new, each with its address, those that are already saved, and the extensions you can install yourself. Your key and your messages will go to such an address, so check that you know it. If a new gateway brings its own certificate, a yellow box says so, see below.
 5. Press [[Apply]] or [[Cancel]]. Nothing changes before you press Apply. If no gateway is new, Apply stays grey.
 6. Add a key to each new gateway with [[Add key]].
 
@@ -88,13 +88,13 @@ check_profile: ok name="" gateways=0 extensions=0 links=0
 A profile with a mistake, for example a link that starts with `http://`, gives "the build's profile file is not valid" and exit code 1. The page [A profile for your own build](../examples/distribution-profile.html) has a filled-in file.
 
 :::note If somebody gives you a build with a profile
-The name in the box is only what the builder typed. It proves nothing. Ask who made the build and where it comes from. Before you add a key to a new gateway, read the address on its card, because your key and your messages go there. If the preview shows a yellow box about a certificate, compare the fingerprint first, as described above.
+The name in the box is only what the builder typed. It proves nothing. Ask who made the build and where it comes from. Before you press [[Apply]], read the address of each new gateway in the preview, because your key and your messages go there. If the preview shows a yellow box about a certificate, compare the fingerprint first, as described above.
 :::
 
 :::secure How this is kept safe
 - The file has no place for a key, and unknown fields are refused.
 - Import, share code and profile all pass the same checks and show the same preview. Nothing is added before you press Apply.
-- A new gateway that brings its own certificate is named in the preview, with the fingerprint (CWE-295).
+- The preview names each new gateway with its address. If one brings its own certificate, the fingerprint is there too (CWE-295).
 - A share is encrypted on your computer (AES-256-GCM, with a key made from the code). The gateway gets the encrypted copy and a lookup id, but not the code.
 - The file is chosen in the dialog of your system. The page of the app cannot name a path.
 :::

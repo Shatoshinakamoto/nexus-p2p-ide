@@ -54,7 +54,13 @@ Open [[Missions: Autopilot and Auto Improve]], the rocket in the left bar.
 
 ## Which files are sent
 
-The first time all allowed files go out, later only those that changed. After that the project looks like your folder: a file that is in the project but not in your folder is removed from the project. So bring back the result of a mission before you send the folder again.
+The first time all allowed files go out, later only those that changed. Your version of a file takes the place of the one in the project. So bring back the result of a mission before you send the folder again.
+
+If the project has files that your folder does not have, nothing is sent at first. The app lists these files, because a mission may have made them, and you choose:
+
+- [[Send and keep them]] sends your files and leaves the listed ones in the project.
+- [[Send and remove them]] also removes the listed files from the project.
+- [[Cancel]] sends nothing.
 
 | Left out | Why |
 |---|---|
@@ -71,12 +77,14 @@ The rule looks at names. A password inside an ordinary file is sent.
 
 ## What comes back
 
-At most 50 files at a time. Each one is compared with the SHA-256 value, a code made from its content, that the gateway listed. Files that are not text are left out. The message gives the number of files left out and names the first one. A file that the mission deleted stays on your computer.
+At most 50 files at a time. Each one is compared with the SHA-256 value, a code made from its content, that the gateway listed. Files that are not text are left out. The message at the bottom gives the number of files left out and names the first one with the reason. If no file came back, the Missions view lists all of them with their reasons. A file that the mission deleted stays on your computer.
 
 If a new file belongs in a folder that you do not have, Accept fails with "file or folder not found". Create the folder and accept again.
 
+After you accepted files, the Missions view lists them, and [[Put them back as they were]] gives them their old text again in one step. A file that you changed since then is left as it is. A new file stays too, and the message names it, so that you can delete it yourself.
+
 :::secure How it is kept safe
-- Your folder is only read when you send it. It is written only by your Accept, one file at a time.
+- Your folder is only read when you send it. It is written only when you press Accept, one file at a time, or when you take back what you accepted.
 - With an approval the editor sends back the SHA-256 value that came with the request. So the gateway can refuse a request that has changed since you read it.
 - The new version names the version it was made from. If someone else changes the project while you are sending, the gateway can refuse yours.
 - Checks are a list of words and never a line for a shell (CWE-78).
@@ -84,7 +92,7 @@ If a new file belongs in a folder that you do not have, Accept fails with "file 
 
 :::honest What does not work, and what was not tried
 - Missions are experimental. The gateway decides what it offers.
-- [[Put them back as they were]] restores the files that you accepted from a mission. It leaves files alone that you changed since, and names new files that stay. It works until you close the editor or open another folder.
+- [[Put them back as they were]] works once, for the last [[Review changes]] that brought files. The old text is only in memory. It is gone when you open another folder or close the app.
 - The budget from the chat does not count here. A mission has the limits of the gateway.
 - The recorded run used the core, a real gateway and a scripted model on one computer. The views were tested with a stand-in for the gateway. Nobody has clicked through a mission on Windows or macOS.
 :::

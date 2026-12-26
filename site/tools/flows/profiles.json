@@ -27,7 +27,7 @@
     {
       "node": "Preview",
       "title": "You see what would change",
-      "body": "The preview lists the gateways that would be added, the ones you already have, and the extensions not installed here from Open VSX. It marks a new gateway that brings its own certificate. Nothing has changed yet, and you can cancel. Opening a share code already uses it. A code made in the IDE works only once, even if you cancel here.",
+      "body": "The preview lists the gateways that would be added, with their address, the ones you already have, and the extensions not installed here from Open VSX. It marks a new gateway that brings its own certificate. Nothing has changed yet, and you can cancel. Opening a share code already uses it. A code made in the IDE works only once, even if you cancel here.",
       "kind": "show",
       "path": "core/src/settings_io.rs",
       "symbols": ["preview", "Preview"]

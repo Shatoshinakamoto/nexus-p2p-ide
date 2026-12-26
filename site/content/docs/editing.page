@@ -27,6 +27,10 @@ Everything on this page works without a gateway, a key or an internet connection
 
 A click on a folder unfolds it. A click on a file opens it. If another program adds files, press [[Refresh explorer]], because the editor does not watch the disk.
 
+[[Outline]] stands below the file list. Press it, and it lists the functions, types and classes of the open file. A click goes to the line. It knows Rust, JavaScript, TypeScript, Python and Go.
+
+If you open a folder that is already open in another window of the app, a yellow line at the top says so. Nothing is blocked, but work in one of them. When the other window is gone, the line goes away within a minute.
+
 :::warn Save before you leave
 The editor does not save by itself. If a file has text you have not saved, [[Open folder]] asks you first and lists the files:
 
@@ -116,6 +120,7 @@ At the bottom of the [[Extensions]] view is a list named [[Colour theme]]. Two t
 - Tabs, saving and the bar: [app/src/components/Editor.tsx](repo:app/src/components/Editor.tsx)
 - The question about unsaved text: [UnsavedDialog.tsx](repo:app/src/components/UnsavedDialog.tsx), and for closing the window [main.rs](repo:app/src-tauri/src/main.rs) (`ask_before_close`)
 - Files, limits and search: [core/src/workspace.rs](repo:core/src/workspace.rs)
+- Outline: [core/src/symbol_outline.rs](repo:core/src/symbol_outline.rs), the line about a second window: [app/src-tauri/src/lease.rs](repo:app/src-tauri/src/lease.rs)
 - Search view: [app/src/components/SearchView.tsx](repo:app/src/components/SearchView.tsx)
 - Record of the Windows run: [HistoryTest](repo:HistoryTest/runs/2026-11-17_054500Z_windows_e30cb3e/RUN.md)
 :::

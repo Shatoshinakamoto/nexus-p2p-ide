@@ -27,7 +27,7 @@
     {
       "node": "Approval card",
       "title": "The card waits for your answer",
-      "body": "A yellow card names the place and shows the whole request: each word of a command on its own line, the folder and the time limit. Signs that you cannot see are written out. Decline, Stop or no answer within five minutes all count as no. If you are not sure what a request does, decline it and ask the assistant to explain it.",
+      "body": "A yellow card names the place and shows the whole request: each word of a command on its own line, the folder and the time limit. Signs that you cannot see are written out. A line says if the risk looks low, medium or high. It is only a hint from the words. Decline, Stop or no answer within five minutes all count as no. If you are not sure, decline.",
       "kind": "ask",
       "path": "app/src-tauri/src/agent.rs",
       "symbols": ["ask_person", "DECIDE_WAIT", "agent_decide", "detail"]

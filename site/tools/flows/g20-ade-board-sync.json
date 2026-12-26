@@ -11,7 +11,7 @@
     {
       "node": "Agent workspace",
       "title": "You turn the board on and add tasks",
-      "body": "You open the Agent workspace view and turn it on. Goals, plans and todos of the open folder stand in four lists: Today's focus, Queue, Needs your review and Done. If a chat reply holds board changes, a button in the chat lets you apply them.",
+      "body": "You open the Agent workspace view and turn it on. Goals, plans and todos of the open folder stand in four lists: Today's focus, Queue, Needs your review and Done. With Tools on, your messages in the chat then carry the titles and your instructions for agents. If a reply holds board changes, a button lets you apply them.",
       "kind": "input",
       "path": "app/src/components/AgentWorkspaceView.tsx",
       "symbols": ["setAdeEnabled", "adeAct", "COLUMNS"]
@@ -19,7 +19,7 @@
     {
       "node": "Board rules",
       "title": "Some actions are yours alone",
-      "body": "The assistant's changes can add and move items, add notes and propose checks, which are commands that test the work. Only you can approve a check, record its result, remove an item or write instructions. An item with checks can move to Done only when each check has a recorded pass for the command you approved. You can also record a pass by hand.",
+      "body": "The assistant's changes can add and move items, add notes and propose checks, which are commands that test the work. Only you can approve a check, record its result, remove an item or a check, or write instructions. An item with checks can move to Done only when each check has a recorded pass for the command you approved. You can also record a pass by hand.",
       "kind": "check",
       "path": "core/src/ade.rs",
       "symbols": ["apply", "person_only", "check_passed", "Actor"]

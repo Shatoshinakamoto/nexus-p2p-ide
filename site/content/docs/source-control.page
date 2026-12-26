@@ -4,7 +4,7 @@ description: Changed files, differences, commits with your own Git, and commits 
 group: Several agents
 order: 40
 status: tested
-status_note: Changed files, comparing, staging and committing were used in the real window on Linux and passed the tests on one Windows PC; commits from an agent on a gateway were never tried by hand, and macOS was not tried.
+status_note: Changed files, comparing, staging and committing were used in the real window on Linux and passed the tests on one Windows PC; the check for secrets was tested on Linux only; commits from an agent on a gateway were never tried by hand, and macOS was not tried.
 ref: docs/features/source-control.md, docs/features/agent-commits.md, docs/features/precommit-secret-scan.md
 flow: git-local-hunk-stage
 tutorial: two-agents-two-worktrees
@@ -73,13 +73,16 @@ branch of its own.
 
 ## Is there a check for secrets before a commit?
 
-**Yes.** When you press [[Commit]], the app looks through the added lines of the staged text for keys and passwords. If it finds
-some, nothing is committed. You see the file, the line and the kind, with the value hidden, and can take the file out or press
-[[Commit anyway]]. The same check stands before a commit from the agent.
+**Yes.** When you press [[Commit]], the app looks through the added lines of the staged text for keys and passwords. If
+it finds some, or if the change is too large to look through completely, nothing is committed. You see the file, the
+line and the kind, with the value hidden. Press [[Go back]], take the value out and stage the file again. If the line is
+harmless, press [[Commit anyway]].
 
-The check knows common forms of keys. It can miss one, and it does not read binary files or older commits. So look at the list
-before you commit. [[Stage all]] takes new files too, also a `.env`, unless your `.gitignore` names
-it.
+When you open an entry under `From the agent`, the same check has already looked at it. What it found stands above the
+changes, and the button is then called [[Commit anyway]]. The changes below show the value in full.
+
+The check knows common forms of keys. It can miss one, and it does not read binary files or older commits. So look at
+the list before you commit. [[Stage all]] takes new files too, also a `.env`, unless your `.gitignore` names it.
 
 ## The limits
 
@@ -111,7 +114,7 @@ it.
 - [`core/src/scm.rs`](repo:core/src/scm.rs): all calls of Git and the check of the settings (`check_config`).
 - [`app/src-tauri/src/agent_commits.rs`](repo:app/src-tauri/src/agent_commits.rs): the commits from a gateway.
 - [`app/src/components/SourceControlView.tsx`](repo:app/src/components/SourceControlView.tsx): the view.
-- [`core/src/precommit_secret_scan.rs`](repo:core/src/precommit_secret_scan.rs): the check for secrets that nothing calls yet.
+- [`core/src/precommit_secret_scan.rs`](repo:core/src/precommit_secret_scan.rs): the check for secrets before a commit.
 :::
 
 ## Next

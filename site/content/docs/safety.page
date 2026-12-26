@@ -32,8 +32,9 @@ internet can do harm too. Most of the locks are there for these two cases.
 | Saving and accepting | Writing over a file that changed on disk since it was read | Fixed. You choose what to do next | All |
 | Text that you have not saved | Dropping it without a question when you open another folder, when the window reloads for Node extensions, and when you close the window | You, each time | All |
 | What the assistant asks to read | A file with a name such as `.env`, `id_rsa` or `*.pem`, and the folder `.git`. The file that is really opened counts too, so a link with a harmless name does not help. A file with a second name on the disk, a hard link, is refused as well | Fixed | All |
-| What the assistant or a mission changes | Writing into your folder without you. Each changed file waits in a list | You, for each file | All |
-| Runs that the assistant asks for | A run without your yes. The card shows the whole request. No answer in 5 minutes counts as no. Runs are off when the app starts | You, for each run | All |
+| What the assistant or a mission changes | Writing into your folder without you. Each changed file waits in a list | You, for each file, or for parts of it | All |
+| Sending the folder to a gateway project | Removing files that only the project has. The app lists them first | You, each time | All |
+| Runs that the assistant asks for | A run without your yes. The card shows the whole request and a hint how risky the command looks. No answer in 5 minutes counts as no. Runs are off when the app starts | You, for each run | All |
 | A run in the local sandbox | The network, and files outside the copy of your folder and a build cache. System, tool and library folders are open for reading | You choose this place | Windows and Linux. Not on macOS |
 | A run in a container | The network, and files outside the copy, a build cache and the container itself | You choose this place | Where Docker or Podman runs. Tried with Docker on Linux and Windows, never with Podman |
 | The page inside the window | Scripts, pictures and connections from websites | Fixed | All |
@@ -41,11 +42,11 @@ internet can do harm too. Most of the locks are there for these two cases.
 | Connections to a gateway | Plain `http` to another computer, a certificate that does not check out, and being sent on to another address | Fixed. You can also name the authority you accept, with [[Pin CA]] | All |
 | Keys | Writing a key to a file of the app. Without a password store of the system, a key is not saved | Fixed | All |
 | Saved chats | Known forms of keys and passwords are replaced by a label before the chat is written | Fixed | All |
-| Settings from a file or a share code | Adding anything before you saw a preview. The preview names a new gateway that brings its own certificate, with the fingerprint of the certificate | You, with [[Apply]] | All |
+| Settings from a file or a share code | Adding anything before you saw a preview. The preview names each new gateway with its address, and the fingerprint of a certificate that it brings along | You, with [[Apply]] | All |
 | Extensions from Open VSX | A download whose fingerprint or signature does not match | You install, the check is fixed | All |
 | Web extensions | The internet, until you allow it. Addresses on your computer and in a private network, also after that | You, for each extension | All |
 | Node extensions | Starting in a folder that you did not trust | You, for each folder | Windows and Linux with a 64-bit Intel or AMD processor. Not on macOS |
-| Before a commit | Known forms of keys in the staged text | You, after you saw the place | All |
+| Before a commit, also one from an agent | Known forms of keys and passwords in the added lines | You, after you saw the place | All |
 | Source control | Repository settings that would start other programs, except the usual ones of Git LFS, an add-on for large files. Git hooks | Fixed | All |
 | Public gateways | Entries of a list without a valid signature | You add the list, the check is fixed | All |
 | Tools of NEXUS Proxy | Tools that the proxy does not list as read-only | You, for each call. Off at the start | All |
@@ -91,10 +92,21 @@ A run can also take place on a gateway, or in a further sandbox that you have to
   a file yourself, the editor does not notice it.
 - Git and Node extensions open files in their own way, without the path check of the table.
 - The rules for the page are not the strictest possible. For example, connections to your own computer are allowed.
-- The log of what the app did holds fixed words and times. It lies on your computer, so a program with your rights can delete
-  it, and the app does not notice a missing file.
+- A program with your rights can delete the [records](#the-records-on-this-computer) or cut off their newest lines. The app
+  does not notice that.
 - The app does not check its own files when it starts, and there is no signed release yet.
 - There is no switch that takes the whole app offline.
+
+## The records on this computer
+
+The app writes down what it did, for example that a run started, and how each run from [[Run and test]] and each run of the
+assistant ended. At the end of the [[Gateways]] view, press [[Show the records]]. A line tells you whether a record was
+changed since it was written. Below it, [[Runs]] and [[Activity]] unfold and show the newest 50 lines each.
+
+A record of a run holds the time, the command with known forms of keys and passwords hidden, its folder inside the project,
+the exit code and the seconds. Of the output it holds only a SHA-256 value, a code made from it. The records hold no text of
+your files, and they are not sent anywhere. They lie in the app's data folder: the folder `activity` with one file for each
+start of the app, of which the newest 50 stay, and the file `run-receipts.jsonl`.
 
 ## How three of the locks work
 
@@ -129,6 +141,7 @@ A run can also take place on a gateway, or in a further sandbox that you have to
   [app/vite.config.ts](repo:app/vite.config.ts)
 - The list of commands: [app/src-tauri/src/main.rs](repo:app/src-tauri/src/main.rs), and the permission for the window:
   [capabilities/default.json](repo:app/src-tauri/capabilities/default.json)
+- The records: [core/src/records.rs](repo:core/src/records.rs)
 - Every security change, with its date: [the security log](doc:docs/SECURITY-LOG.md)
 :::
 
