@@ -46,6 +46,7 @@
 //! the review signal follows Hermes Agent Kanban (Nous Research); the board model follows NEXUS Develop
 //! (nexus-engine `develop.rs`). Ideas only, no code copied.
 
+use crate::ade_spec::{self, Spec};
 use crate::secret_redactor;
 use crate::store::{self, StoreError};
 use serde::{Deserialize, Serialize};
@@ -74,6 +75,9 @@ pub const MAX_ARGV: usize = 64;
 pub const MAX_ARG: usize = 4_096;
 pub const MAX_WORKDIR: usize = 512;
 pub const MAX_LINKS: usize = 64;
+/// Structured files of one item, and the longest path.
+pub const MAX_FILES: usize = 64;
+pub const MAX_PATH: usize = 1_024;
 pub const MAX_CREDITS: usize = 500;
 /// Largest `held` bag of one record, in bytes of JSON: as much as a file in a hand-off folder can hold.
 pub const MAX_HELD_BYTES: usize = 256 * 1024;
@@ -86,7 +90,7 @@ pub enum Actor {
 }
 
 impl Actor {
-    fn as_str(self) -> &'static str {
+    pub(crate) fn as_str(self) -> &'static str {
         match self {
             Actor::Person => "person",
             Actor::Model => "model",
@@ -101,6 +105,12 @@ pub enum AdeError {
     Denied,
     /// Done was asked for, but a linked check has not passed.
     Unchecked,
+    /// Done was asked for, but a structured file of the item has problems (OMS-I3).
+    Unclean,
+    /// A spec card was to be archived as built with open tasks.
+    OpenTasks,
+    /// An archived spec card never changes.
+    Archived,
     NotFound,
     Full,
     /// The text or command looks like it holds a password or key (FQK-13).
@@ -118,6 +128,11 @@ impl AdeError {
             AdeError::Unchecked => {
                 "a check of this item has not passed yet; run its checks first, or remove a check you do not need"
             }
+            AdeError::Unclean => {
+                "a file of this item has problems or could not be read; open it, fix what is marked and save it first"
+            }
+            AdeError::OpenTasks => "this card has open tasks; tick them first, or archive it as superseded",
+            AdeError::Archived => "this card is archived and does not change any more; start a new one",
             AdeError::NotFound => "that record does not exist",
             AdeError::Full => "the board is full",
             AdeError::Secret => "that looks like it holds a password or key, so it was not saved; leave it out",
@@ -127,9 +142,9 @@ impl AdeError {
     }
 }
 
-type R<T> = Result<T, AdeError>;
+pub(crate) type R<T> = Result<T, AdeError>;
 
-const KINDS: [&str; 4] = ["goal", "plan", "todo", "note"];
+const KINDS: [&str; 5] = ["goal", "plan", "todo", "note", "spec"];
 const STATES: [&str; 4] = ["queued", "focus", "review", "done"];
 /// Who a record can be by. `imported` came from a file: never the person, whatever the file says.
 const AUTHORS: [&str; 4] = ["person", "model", "imported", ""];
@@ -191,6 +206,12 @@ pub struct Item {
     pub body: String,
     /// Ids of checks that must pass before this item can be `done`.
     pub checks: Vec<String>,
+    /// Structured files (OMS-I3) that must be clean before this item can be `done`; boards from before load with none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub files: Vec<String>,
+    /// The record of a card of kind `spec` (OMS-I4), and only of those.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spec: Option<Spec>,
     pub by: String,
     pub at: i64,
     #[serde(flatten)]
@@ -350,7 +371,7 @@ pub fn check_passed(c: &Check) -> bool {
 }
 
 /// Validates a text field: capped, no control characters except newline and tab; titles must be one line.
-fn text(v: &Value, key: &str, max: usize, one_line: bool, required: bool) -> R<String> {
+pub(crate) fn text(v: &Value, key: &str, max: usize, one_line: bool, required: bool) -> R<String> {
     let s = match v.get(key) {
         None | Some(Value::Null) => "",
         Some(Value::String(s)) => s.as_str(),
@@ -407,7 +428,7 @@ pub(crate) fn argv_has_secret(argv: &[String]) -> bool {
         })
 }
 
-fn id_field(v: &Value, key: &str) -> R<String> {
+pub(crate) fn id_field(v: &Value, key: &str) -> R<String> {
     let s = v.get(key).and_then(Value::as_str).ok_or(AdeError::BadInput)?;
     if store::id_ok(s) {
         Ok(s.to_string())
@@ -416,7 +437,7 @@ fn id_field(v: &Value, key: &str) -> R<String> {
     }
 }
 
-fn closed(v: &Value, key: &str, list: &[&str]) -> R<String> {
+pub(crate) fn closed(v: &Value, key: &str, list: &[&str]) -> R<String> {
     let s = v.get(key).and_then(Value::as_str).ok_or(AdeError::BadInput)?;
     list.contains(&s).then(|| s.to_string()).ok_or(AdeError::BadInput)
 }
@@ -463,6 +484,47 @@ fn workdir_field(v: &Value) -> R<String> {
     }
 }
 
+/// The path of a structured file that a checker covers: relative, plain, not a private name (CWE-22, CWE-200).
+fn file_field(v: &Value) -> R<String> {
+    let s = text(v, "path", MAX_PATH, true, true)?;
+    file_ok(&s).then_some(s).ok_or(AdeError::BadInput)
+}
+
+pub(crate) fn file_ok(s: &str) -> bool {
+    let plain = s.split('/').all(|p| !p.is_empty() && p != "." && p != "..");
+    plain
+        && s.chars().count() <= MAX_PATH
+        && !s.chars().any(|c| c == '\\' || c == ':' || c.is_control())
+        && !crate::agent::denied(s)
+        && crate::checkers::checker_for(s).is_some()
+}
+
+/// Whether item `id` may be called done: every linked check passed with the approved command, and every linked file is
+/// clean.
+fn evidence(b: &Board, id: &str, clean: &dyn Fn(&str) -> bool) -> R<()> {
+    let it = b.items.iter().find(|i| i.id == id).ok_or(AdeError::NotFound)?;
+    if !it.checks.iter().all(|cid| b.checks.iter().find(|c| &c.id == cid).is_some_and(check_passed)) {
+        return Err(AdeError::Unchecked);
+    }
+    if !it.files.iter().all(|f| clean(f)) {
+        return Err(AdeError::Unclean);
+    }
+    Ok(())
+}
+
+/// Reads the linked files from the open folder: clean means that the saved file has no problem. A file that is gone has
+/// none; one that can't be read, or is no text, is not clean.
+///
+/// Security: the confined read of the workspace with the deny list (CWE-22, CWE-59); the text on disk counts, not what a
+/// model says about it (NIST SA-11).
+pub fn clean_on_disk(ws: &crate::workspace::Workspace, rel: &str) -> bool {
+    use crate::workspace::WsError;
+    match ws.guarded(crate::agent::denied).read_text(rel) {
+        Ok(f) => crate::checkers::check_text(rel, &f.text).is_some_and(|p| p.is_empty()),
+        Err(e) => matches!(e, WsError::NotFound),
+    }
+}
+
 /// True for a Develop project id: `pj_` + 16 lowercase hex.
 pub fn project_ok(id: &str) -> bool {
     id.strip_prefix("pj_").is_some_and(store::id_ok)
@@ -476,7 +538,7 @@ pub(crate) fn log(b: &mut Board, actor: Actor, what: &str, now: i64) {
     }
 }
 
-fn person_only(actor: Actor) -> R<()> {
+pub(crate) fn person_only(actor: Actor) -> R<()> {
     // SECURITY: deny by default; only the person may do these (NIST AC-6, CWE-862).
     if actor == Actor::Person {
         Ok(())
@@ -485,14 +547,29 @@ fn person_only(actor: Actor) -> R<()> {
     }
 }
 
-/// Applies one action to the board in memory. Does not touch the disk.
+/// [`apply_with`] for actions that don't close an item: a linked file counts as not clean, because nobody looked.
+pub fn apply(b: &mut Board, actor: Actor, action: &str, p: &Value, now: i64) -> R<Value> {
+    apply_with(b, actor, action, p, now, &|_| false)
+}
+
+/// Applies one action to the board in memory. Does not touch the disk itself; `clean` says whether a linked file has no
+/// problems ([`clean_on_disk`]) and is asked only when an item is to be closed.
 ///
 /// Actions: `itemAdd {kind,title,body?}`, `itemMove {id,state}`, `itemLinkCheck {id,check}`,
 /// `itemRemove {id}` (person), `checkRemove {id}` (person), `noteAdd {title,body}`, `checkAdd {title,argv,workdir?}`,
 /// `checkApprove {id}` (person), `checkRecord {id,passed,digest?}` (person), `instructionsSet {text}` (person),
+/// `itemLinkFile {id,path}`, `itemUnlinkFile {id,path}` (person), `fileWritten {path}` (person: links the file to the one
+/// item in focus), the `spec...` actions of [`crate::ade_spec::apply`],
 /// `creditAdd {what,licence,source?}` (model entries unconfirmed), `creditConfirm {id}` / `creditRemove {id}` (person),
 /// `developLink {project}` (person).
-pub fn apply(b: &mut Board, actor: Actor, action: &str, p: &Value, now: i64) -> R<Value> {
+pub fn apply_with(
+    b: &mut Board,
+    actor: Actor,
+    action: &str,
+    p: &Value,
+    now: i64,
+    clean: &dyn Fn(&str) -> bool,
+) -> R<Value> {
     let out = match action {
         "itemAdd" => {
             if b.items.len() >= MAX_ITEMS {
@@ -501,6 +578,8 @@ pub fn apply(b: &mut Board, actor: Actor, action: &str, p: &Value, now: i64) -> 
             let kind = closed(p, "kind", &KINDS)?;
             let item = Item {
                 id: store::new_id(),
+                spec: (kind == "spec").then(Spec::default),
+                files: vec![],
                 kind,
                 state: "queued".into(),
                 title: text(p, "title", MAX_TITLE, true, true)?,
@@ -516,22 +595,32 @@ pub fn apply(b: &mut Board, actor: Actor, action: &str, p: &Value, now: i64) -> 
         "itemMove" => {
             let id = id_field(p, "id")?;
             let to = closed(p, "state", &STATES)?;
-            let checks_ok = {
-                let it = b.items.iter().find(|i| i.id == id).ok_or(AdeError::NotFound)?;
-                // Evidence: every linked check passed with the approved digest.
-                it.checks.iter().all(|cid| b.checks.iter().find(|c| &c.id == cid).map(check_passed).unwrap_or(false))
-            };
+            // Evidence is looked for only when it is needed: it may read files.
+            let proof = if to == "done" { evidence(b, &id, clean) } else { Ok(()) };
             let it = b.items.iter_mut().find(|i| i.id == id).ok_or(AdeError::NotFound)?;
             let mut state = to;
-            if state == "done" && !it.checks.is_empty() && !checks_ok {
+            if let Some(s) = &it.spec {
+                if !s.outcome.is_empty() {
+                    return Err(AdeError::Archived);
+                }
+                // A spec card is closed by archiving it, which records how it ended; a model asks for a review.
+                if state == "done" && actor == Actor::Person {
+                    return Err(AdeError::BadInput);
+                }
+            }
+            if let (true, Err(e)) = (state == "done", proof) {
                 // SECURITY: no evidence, no done. A model's request becomes a review request; a person's is refused
-                // (they approve and run the checks first) (NIST SA-11).
+                // (they approve and run the checks, or fix the file, first) (NIST SA-11).
                 if actor == Actor::Person {
-                    return Err(AdeError::Unchecked);
+                    return Err(e);
                 }
                 state = "review".into();
             }
-            if state == "done" && it.checks.is_empty() && actor == Actor::Model && it.kind != "note" {
+            if state == "done"
+                && actor == Actor::Model
+                && it.kind != "note"
+                && (it.checks.is_empty() || it.spec.is_some())
+            {
                 // No checks to show evidence: a model asks for review, the person finishes it.
                 state = "review".into();
             }
@@ -556,6 +645,58 @@ pub fn apply(b: &mut Board, actor: Actor, action: &str, p: &Value, now: i64) -> 
                 it.ex.touch(now);
             }
             json!({"id": id})
+        }
+        "itemLinkFile" => {
+            let id = id_field(p, "id")?;
+            let path = file_field(p)?;
+            let it = b.items.iter_mut().find(|i| i.id == id).ok_or(AdeError::NotFound)?;
+            if link_file(it, path)? {
+                it.ex.touch(now);
+            }
+            json!({"id": id})
+        }
+        "itemUnlinkFile" => {
+            // SECURITY: a model could otherwise close an item by taking the broken file off it (NIST SA-11).
+            person_only(actor)?;
+            let id = id_field(p, "id")?;
+            let path = text(p, "path", MAX_PATH, true, true)?;
+            let it = b.items.iter_mut().find(|i| i.id == id).ok_or(AdeError::NotFound)?;
+            let n = it.files.len();
+            it.files.retain(|f| *f != path);
+            if it.files.len() == n {
+                return Err(AdeError::NotFound);
+            }
+            it.ex.touch(now);
+            json!({"id": id})
+        }
+        "fileWritten" => {
+            // The person accepted a change to a structured file. It belongs to the item in focus when there is exactly
+            // one; with none or several the board can't know, and nothing is linked.
+            person_only(actor)?;
+            let path = file_field(p)?;
+            let mut focus = b.items.iter_mut().filter(|i| i.state == "focus" && i.kind != "note");
+            let one = match (focus.next(), focus.next()) {
+                (Some(i), None) if !i.files.contains(&path) => i,
+                _ => return Ok(json!({"linked": null})),
+            };
+            link_file(one, path)?;
+            one.ex.touch(now);
+            json!({"linked": one.id})
+        }
+        a if a.starts_with("spec") => {
+            // The proof is made here, so an archive as built follows the same rule as any other item that is done.
+            let proof = match (a, id_field(p, "id")) {
+                ("specArchive", Ok(id)) if actor == Actor::Person => evidence(b, &id, clean),
+                _ => Err(AdeError::Unchecked),
+            };
+            let out = ade_spec::apply(b, actor, a, p, now, proof)?;
+            if let Some(it) = b.items.iter_mut().find(|i| out["id"] == i.id.as_str()) {
+                if a == "specArchive" {
+                    it.ex.held.remove("state"); // As in `itemMove`: its state was decided here.
+                }
+                it.ex.touch(now);
+            }
+            out
         }
         "itemRemove" => {
             person_only(actor)?;
@@ -684,6 +825,21 @@ pub fn apply(b: &mut Board, actor: Actor, action: &str, p: &Value, now: i64) -> 
     Ok(out)
 }
 
+/// Links a checked file to an item, once. Returns whether it is new there.
+fn link_file(it: &mut Item, path: String) -> R<bool> {
+    if it.spec.as_ref().is_some_and(|s| !s.outcome.is_empty()) {
+        return Err(AdeError::Archived);
+    }
+    if it.files.contains(&path) {
+        return Ok(false);
+    }
+    if it.files.len() >= MAX_FILES {
+        return Err(AdeError::Full);
+    }
+    it.files.push(path);
+    Ok(true)
+}
+
 /// Whether the exchange data of a record read from disk keeps its caps.
 fn exchange_ok(ex: &Exchange, by: &str) -> bool {
     AUTHORS.contains(&by)
@@ -715,10 +871,14 @@ pub fn validate(b: &Board) -> R<()> {
             || i.body.chars().count() > MAX_BODY
             || i.checks.len() > MAX_LINKS
             || i.checks.iter().any(|c| !store::id_ok(c))
+            || i.files.len() > MAX_FILES
+            || i.files.iter().any(|f| !file_ok(f))
+            || i.spec.is_some() != (i.kind == "spec")
             || !exchange_ok(&i.ex, &i.by)
         {
             return Err(AdeError::BadInput);
         }
+        i.spec.as_ref().map_or(Ok(()), ade_spec::validate)?;
     }
     for c in &b.checks {
         if !store::id_ok(&c.id)
@@ -777,8 +937,21 @@ impl AdeStore {
     }
 
     /// Loads, applies one action and saves atomically. Returns the result and the new revision.
+    /// Closing an item with linked files needs [`AdeStore::act_with`].
     pub fn act(&self, workspace: &str, actor: Actor, action: &str, p: &Value) -> R<(Value, u64)> {
-        self.change(workspace, |b| Ok((apply(b, actor, action, p, store::now_s())?, b.rev)))
+        self.act_with(workspace, actor, action, p, &|_| false)
+    }
+
+    /// As [`AdeStore::act`]; `clean` says whether a linked file has no problems (see [`apply_with`]).
+    pub fn act_with(
+        &self,
+        workspace: &str,
+        actor: Actor,
+        action: &str,
+        p: &Value,
+        clean: &dyn Fn(&str) -> bool,
+    ) -> R<(Value, u64)> {
+        self.change(workspace, |b| Ok((apply_with(b, actor, action, p, store::now_s(), clean)?, b.rev)))
     }
 
     /// Loads the board, lets `f` change it and saves it atomically; nothing is saved when `f` fails. `E` is the
@@ -853,7 +1026,8 @@ pub fn for_turn(b: &Board, history: &[crate::client::Msg]) -> (Vec<crate::client
         head.push_str(&summary_for_model(b, MAX_QUEUE_IN_TURN));
         head.push_str(
             "To propose a change to the board, add a fenced block marked ade with one JSON object, for example \
-             {\"action\":\"itemAdd\",\"kind\":\"todo\",\"title\":\"...\"}. The user decides whether to apply it.\n",
+             {\"action\":\"itemAdd\",\"kind\":\"todo\",\"title\":\"...\"} (kinds: goal, plan, todo, spec for a change to a \
+             specification). The user decides whether to apply it.\n",
         );
     }
     if secret_redactor::contains_secret(&head) {
@@ -933,10 +1107,23 @@ pub fn export_develop(b: &Board, project_id: &str, private: &[String]) -> R<Valu
             continue;
         }
         let state = if i.state == "focus" { "now" } else { i.state.as_str() };
-        items.push(json!({"id": format!("it_{}", i.id), "projectId": project_id, "kind": i.kind, "title": i.title,
-            "detail": i.body, "state": state, "priority": 1, "order": order as f64,
+        // Develop has no spec cards: there it is a plan whose detail is the card as text. The record itself travels too,
+        // so that a board in the IDE gets the card back (`develop_exchange::import`).
+        let (kind, detail) = match &i.spec {
+            Some(s) => ("plan", ade_spec::as_text(s).chars().take(MAX_BODY).collect()),
+            None => (i.kind.as_str(), i.body.clone()),
+        };
+        let mut item = json!({"id": format!("it_{}", i.id), "projectId": project_id, "kind": kind, "title": i.title,
+            "detail": detail, "state": state, "priority": 1, "order": order as f64,
             "checkIds": i.checks.iter().map(|c| format!("ck_{c}")).collect::<Vec<_>>(),
-            "author": author(&i.by), "createdAt": ms(i.at), "updatedAt": ms(i.at)}));
+            "author": author(&i.by), "createdAt": ms(i.at), "updatedAt": ms(i.at)});
+        if let Some(s) = &i.spec {
+            item["spec"] = ade_spec::to_wire(s, &i.body);
+        }
+        if !i.files.is_empty() {
+            item["files"] = json!(i.files);
+        }
+        items.push(item);
     }
     for n in &b.notes {
         notes.push(
@@ -1237,6 +1424,114 @@ mod tests {
         let old = r#"{"schema":"ade/v1","rev":0,"instructions":"","items":[],"checks":[],"notes":[],"activity":[]}"#;
         let ob: Board = serde_json::from_str(old).unwrap();
         assert!(validate(&ob).is_ok() && ob.credits.is_empty());
+    }
+
+    /// OMS-I3: an item with a broken structured file can't be closed, by nobody, until the file on disk is clean.
+    #[test]
+    fn an_item_with_a_broken_file_does_not_close() {
+        let dir = std::env::temp_dir().join(format!("ade-files-{}", store::new_id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let ws = crate::workspace::Workspace::open(&dir).unwrap();
+        let clean = |f: &str| clean_on_disk(&ws, f);
+        let mut b = Board::default();
+        let i = add(&mut b, Actor::Person, "todo", "results");
+        apply(&mut b, Actor::Person, "itemMove", &json!({"id": i, "state": "focus"}), 1).unwrap();
+        // Accepting a change links the file to the one item in focus; other files and private names are not linked.
+        std::fs::write(dir.join("r.nxs"), "const A = 5ms + 1GB\n").unwrap();
+        let v = apply(&mut b, Actor::Person, "fileWritten", &json!({"path": "r.nxs"}), 1).unwrap();
+        assert_eq!(v["linked"], i.as_str());
+        for bad in ["main.rs", "../r.nxs", "/r.nxs", "a\\r.nxs", "C:/r.nxs", ".ssh/r.json"] {
+            assert_eq!(
+                apply(&mut b, Actor::Person, "itemLinkFile", &json!({"id": i, "path": bad}), 1),
+                Err(AdeError::BadInput),
+                "{bad}"
+            );
+        }
+        let done = json!({"id": i, "state": "done"});
+        let close = |b: &mut Board, who| apply_with(b, who, "itemMove", &done, 2, &clean);
+        assert_eq!(close(&mut b, Actor::Person), Err(AdeError::Unclean));
+        assert_eq!(close(&mut b, Actor::Model).unwrap()["state"], "review");
+        // A model can't take the file off; without somebody who looks at the file nothing closes either.
+        let off = json!({"id": i, "path": "r.nxs"});
+        assert_eq!(apply(&mut b, Actor::Model, "itemUnlinkFile", &off, 2), Err(AdeError::Denied));
+        std::fs::write(dir.join("r.nxs"), "const A = 5ms + 1s\n").unwrap();
+        assert_eq!(apply(&mut b, Actor::Person, "itemMove", &done, 2), Err(AdeError::Unclean));
+        assert_eq!(close(&mut b, Actor::Person).unwrap()["state"], "done");
+        // Not text is not clean; a file that is gone has no problems.
+        std::fs::write(dir.join("r.nxs"), [0xff, 0xfe, 0]).unwrap();
+        assert!(!clean("r.nxs") && clean("gone.nxs"));
+        // With two items in focus the board can't know, so it links nothing.
+        for t in ["a", "b"] {
+            let x = add(&mut b, Actor::Person, "todo", t);
+            apply(&mut b, Actor::Person, "itemMove", &json!({"id": x, "state": "focus"}), 3).unwrap();
+        }
+        assert!(apply(&mut b, Actor::Person, "fileWritten", &json!({"path": "s.nxs"}), 3).unwrap()["linked"].is_null());
+        assert!(validate(&b).is_ok());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    fn spec_card(b: &mut Board) -> String {
+        let i = add(b, Actor::Model, "spec", "Sheets in the editor");
+        let set = json!({"id": i, "proposal": "Show sheets as a grid.", "delta": "+ The grid never edits formulas."});
+        apply(b, Actor::Model, "specSet", &set, 1).unwrap();
+        apply(b, Actor::Model, "specTaskAdd", &json!({"id": i, "text": "write the panel"}), 1).unwrap();
+        for (who, t) in [(Actor::Model, "Use the engine's reader"), (Actor::Person, "No new Markdown library")] {
+            apply(b, who, "specDecide", &json!({"id": i, "text": t}), 2).unwrap();
+        }
+        i
+    }
+
+    /// OMS-I4: the person ends a card; "built" needs every task and the evidence; an archived card never changes.
+    #[test]
+    fn a_spec_card_is_archived_by_the_person_and_then_frozen() {
+        let mut b = Board::default();
+        let i = spec_card(&mut b);
+        let built = json!({"id": i, "outcome": "built"});
+        assert_eq!(apply(&mut b, Actor::Model, "specArchive", &built, 3), Err(AdeError::Denied));
+        assert_eq!(apply(&mut b, Actor::Person, "specArchive", &built, 3), Err(AdeError::OpenTasks));
+        let done = json!({"id": i, "state": "done"});
+        assert!(apply(&mut b, Actor::Person, "itemMove", &done, 3).is_err());
+        assert_eq!(apply(&mut b, Actor::Model, "itemMove", &done, 3).unwrap()["state"], "review");
+        apply(&mut b, Actor::Model, "specTaskSet", &json!({"id": i, "n": 1, "done": true}), 3).unwrap();
+        assert_eq!(
+            apply(&mut b, Actor::Person, "specTaskSet", &json!({"id": i, "n": 0, "done": true}), 3),
+            Err(AdeError::NotFound)
+        );
+        let c = check(&mut b);
+        apply(&mut b, Actor::Model, "itemLinkCheck", &json!({"id": i, "check": c}), 3).unwrap();
+        assert_eq!(apply(&mut b, Actor::Person, "specArchive", &built, 3), Err(AdeError::Unchecked));
+        apply(&mut b, Actor::Person, "checkApprove", &json!({"id": c}), 3).unwrap();
+        apply(&mut b, Actor::Person, "checkRecord", &json!({"id": c, "passed": true}), 3).unwrap();
+        apply(&mut b, Actor::Person, "specArchive", &built, 4).unwrap();
+        let it = b.items[0].clone();
+        assert_eq!((it.state.as_str(), it.spec.unwrap().outcome.as_str()), ("done", "built"));
+        for (a, p) in [
+            ("specSet", json!({"id": i, "proposal": "x"})),
+            ("specDecide", json!({"id": i, "text": "x"})),
+            ("itemMove", json!({"id": i, "state": "queued"})),
+            ("itemLinkFile", json!({"id": i, "path": "a.nxs"})),
+            ("specArchive", json!({"id": i, "outcome": "superseded"})),
+        ] {
+            assert_eq!(apply(&mut b, Actor::Person, a, &p, 5), Err(AdeError::Archived), "{a}");
+        }
+        // Superseded: only by another spec card of this board.
+        let old = spec_card(&mut b);
+        for by in [old.clone(), c.clone(), "../x".into()] {
+            assert!(apply(
+                &mut b,
+                Actor::Person,
+                "specArchive",
+                &json!({"id": old, "outcome": "superseded", "by": by}),
+                6
+            )
+            .is_err());
+        }
+        apply(&mut b, Actor::Person, "specArchive", &json!({"id": old, "outcome": "superseded", "by": i}), 6).unwrap();
+        assert!(validate(&b).is_ok());
+        assert_eq!(
+            apply(&mut b, Actor::Person, "specSet", &json!({"id": c, "proposal": "x"}), 6),
+            Err(AdeError::NotFound)
+        );
     }
 
     #[test]

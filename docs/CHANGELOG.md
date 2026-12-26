@@ -15,6 +15,23 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 - Community hub: the kind `collection` (a signed list of community items) can be searched and opened. Like adapters and models it
   opens in NEXUS, which shows what is in it ([features/community-panel.md](features/community-panel.md)).
 
+## 2026-12-26 - Sheets in the editor, file checkers, spec-change cards (OMS-I1 to I4)
+
+### Added
+- **`.nxs` sheets:** colours, problems marked while you type with a hint, calculated values behind the text, and a **Grid** beside it.
+  A grid edit is an edit of the text, so undo and save work as usual.
+- **Preview** of Markdown pages, with `{{ }}` places filled from the sheets they name, unsaved numbers included.
+- **File checkers** for sheets, JSON and model files. The assistant gets the problems of a file it proposes in the same step, "Changes to
+  review" shows them, and a board card with a linked file can't be done until the file is clean
+  ([sheets-and-checkers](features/sheets-and-checkers.md)).
+- **Spec-change cards** on the board: proposal, change to the specification, tasks and numbered decisions, archived as built or as superseded
+  ([ade-board](features/ade-board.md)).
+- Spec-change cards and linked files travel in hand-off folders and export files ([develop-parity-contract](features/develop-parity-contract.md)).
+- `scripts/sync_nexus_sheet.py` keeps the copy of nexus-engine's sheet reader current ([sync-nexus-sheet](commands/sync-nexus-sheet.md)).
+
+### Changed
+- An accepted sheet or JSON file joins the card in Today's focus when there is exactly one and the Agent workspace is on.
+
 ## 2026-12-26 - Public site: a guide for the hand-off folder and the stricter secret check
 
 ### Added

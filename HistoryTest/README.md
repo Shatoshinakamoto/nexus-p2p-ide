@@ -157,8 +157,10 @@ This repository started on 2026-11-17; every run since then is here.
 | 2026-12-26 17:43:02 | core | `1689b5b` | pass | [Core: format, clippy, all tests](runs/2026-12-26_174302Z_core_1689b5b/RUN.md) |
 | 2026-12-26 17:30:18 | core | `7394e05` | pass | [Community hub reader accepts collections](runs/2026-12-26_173018Z_core_7394e05/RUN.md) |
 | 2026-12-26 17:30:18 | app | `7394e05` | pass | [IDE window: unit tests and type check](runs/2026-12-26_173018Z_app_7394e05/RUN.md) |
+| 2026-12-26 17:08:15 | sheets | `79e5c6c` | pass | [Sheets, checkers and spec cards after merging main](runs/2026-12-26_170815Z_sheets_79e5c6c/RUN.md) |
 | 2026-12-26 16:34:54 | site | `3cf1f65` | pass | [IDE site after a second reading of the new texts, desktop and phone](runs/2026-12-26_163454Z_site_3cf1f65/RUN.md) |
 | 2026-12-26 16:25:49 | site | `3969239` | pass | [IDE site with the hand-off guide, desktop and phone](runs/2026-12-26_162549Z_site_3969239/RUN.md) |
+| 2026-12-26 15:14:29 | ide-app | `5e1be66` | pass | [OMS-I1..I4: sheets, file checkers and specification cards](runs/2026-12-26_151429Z_ide-app_5e1be66/RUN.md) |
 | 2026-12-26 15:14:04 | core | `6d81d5c` | pass | [Core: format, clippy and all tests of the hand-off branch](runs/2026-12-26_151404Z_core_6d81d5c/RUN.md) |
 | 2026-12-26 15:08:39 | security-scan | `5a3fa31` | pass | [Supply chain, secret scan and website check, final code (FQK-6/8/13/41/42)](runs/2026-12-26_150839Z_security-scan_5a3fa31/RUN.md) |
 | 2026-12-26 15:06:17 | core | `5a3fa31` | pass | [IDE core, final code: format, lint, all tests (FQK-6/8/13/42)](runs/2026-12-26_150617Z_core_5a3fa31/RUN.md) |

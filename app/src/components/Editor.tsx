@@ -14,6 +14,9 @@ import { readFile, writeFile } from "../ipc.ts";
 import { EXTENSIONS_SYNCED } from "../extensions.ts";
 import { baseName, crumbs, languageFor } from "../lib/paths.ts";
 import { authorityOf, nodeHost, remotePath } from "../nodeHost.ts";
+import { sideOf } from "../lib/sheetText.ts";
+import { keepChecked, showValues } from "../nxs/live.ts";
+import { FileSide } from "./FileSide.tsx";
 
 /** One open file. `savedAltId` is the model's alternative version id at the last load or save (for dirty tracking). */
 interface Tab {
@@ -69,6 +72,8 @@ export function Editor({ ref, onActiveChange, onCursor, onNotice, onUnsaved, onE
   const [tabs, setTabs] = useState<Tab[]>([]);
   const [active, setActive] = useState<string | null>(null);
   const [conflict, setConflict] = useState<string | null>(null);
+  // OMS-I2: whether the grid or the page is shown beside the text of files that have one.
+  const [side, setSide] = useState(false);
   // Refs mirror state for Monaco callbacks, which are created once.
   const tabsRef = useRef<Tab[]>([]);
   const activeRef = useRef<string | null>(null);
@@ -97,7 +102,10 @@ export function Editor({ ref, onActiveChange, onCursor, onNotice, onUnsaved, onE
       const rel = activeRef.current;
       onCursor(e.position.lineNumber, e.position.column, rel ? languageFor(rel) : "plaintext");
     });
+    // OMS-I1: calculated values of `.nxs` sheets, shown behind what is written.
+    const values = showValues(ed);
     return () => {
+      values.dispose();
       ed.dispose();
       for (const m of monaco.editor.getModels()) m.dispose();
     };
@@ -150,6 +158,7 @@ export function Editor({ ref, onActiveChange, onCursor, onNotice, onUnsaved, onE
         const model = monaco.editor.createModel(f.text, languageFor(rel), uriFor(rel));
         savedAlt.current.set(rel, model.getAlternativeVersionId());
         trackDirty(rel, model);
+        keepChecked(rel, model); // OMS-I1: squiggles from the file's checker, until the model is closed
         setTabs((ts) => [...ts, { rel, version: f.version, dirty: false }]);
       } catch (e) {
         onNotice((e as Error).message);
@@ -258,6 +267,14 @@ export function Editor({ ref, onActiveChange, onCursor, onNotice, onUnsaved, onE
 
   useImperativeHandle(ref, () => ({ open, reset, fileWritten, hasUnsaved: () => unsaved().length > 0, unsaved, saveAll, text: (rel) => monaco.editor.getModel(uriFor(rel))?.getValue() ?? null }));
 
+  /** Open sheets by path, so that a page preview shows unsaved numbers. */
+  const openSheets = (): [string, monaco.editor.ITextModel][] =>
+    tabsRef.current.filter((t) => sideOf(t.rel) === "grid").flatMap((t) => {
+      const m = monaco.editor.getModel(uriFor(t.rel));
+      return m ? [[t.rel, m] as [string, monaco.editor.ITextModel]] : [];
+    });
+  const sideModel = side && active ? monaco.editor.getModel(uriFor(active)) : null;
+
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-ide-bg">
       <div role="tablist" aria-label="Open files" className="flex h-[35px] shrink-0 overflow-x-auto bg-ide-side">
@@ -273,7 +290,14 @@ export function Editor({ ref, onActiveChange, onCursor, onNotice, onUnsaved, onE
         ))}
       </div>
       {active ? (
-        <div className="shrink-0 border-b border-ide-line px-4 py-1 text-xs text-ide-dim">{crumbs(active).join(" › ")}</div>
+        <div className="flex shrink-0 items-center border-b border-ide-line px-4 py-1 text-xs text-ide-dim">
+          <span className="min-w-0 flex-1 truncate">{crumbs(active).join(" › ")}</span>
+          {sideOf(active) ? (
+            <button type="button" aria-pressed={side} onClick={() => setSide((s) => !s)} className={`rounded border border-ide-line px-2 hover:bg-ide-hover ${side ? "bg-ide-hover text-ide-bright" : ""}`}>
+              {sideOf(active) === "grid" ? "Grid" : "Preview"}
+            </button>
+          ) : null}
+        </div>
       ) : null}
       {conflict ? (
         <div role="alert" className="flex shrink-0 flex-wrap items-center gap-2 border-b border-[#3c3c3c] bg-[#3a2d1a] px-4 py-2 text-ide-bright">
@@ -283,11 +307,16 @@ export function Editor({ ref, onActiveChange, onCursor, onNotice, onUnsaved, onE
           <button type="button" onClick={() => setConflict(null)} className="rounded border border-[#3c3c3c] px-3 py-1">Keep editing</button>
         </div>
       ) : null}
-      <div className="relative min-h-0 flex-1">
+      <div className="flex min-h-0 flex-1">
+      <div className="relative min-h-0 min-w-0 flex-1">
         <div ref={host} className="absolute inset-0" />
         {!active ? (
           <div className="absolute inset-0 flex items-center justify-center text-ide-dim">Open a file from the Explorer. Ctrl+S saves.</div>
         ) : null}
+      </div>
+      {side && active && sideOf(active) && sideModel ? (
+        <FileSide key={active} rel={active} model={sideModel} kind={sideOf(active)!} openSheets={openSheets} onGo={(rel, line) => void open(rel, line)} onNotice={onNotice} />
+      ) : null}
       </div>
     </div>
   );

@@ -26,10 +26,14 @@
 //!   * The export is scrubbed of known secrets, personal paths, addresses and names (CWE-200, CWE-201).
 //!   * Messages are fixed words plus a checked record id, never text from the file (CWE-209).
 //!
+//! Spec cards and linked files (OMS-I3, OMS-I4) travel in the fields `spec` and `files`, which NEXUS does not know and
+//! keeps. NEXUS shows a card as a plan with the card as text. An archived card is a record: no import changes it.
+//!
 //! Dependencies: serde / serde_json (crate feature `float_roundtrip`, so held numbers come back exactly), `ade`,
 //! `secret_redactor`, `store`. Nothing new.
 
 use crate::ade::{self, AdeError, Board, Check, Exchange, Item, Note, Tombstone};
+use crate::ade_spec;
 use crate::secret_redactor::{contains_secret, named_secret, redact, redact_export};
 use crate::store;
 use serde::{Deserialize, Serialize};
@@ -136,9 +140,23 @@ fn tidy(r: &mut Rec) {
 fn item_wire(i: &Item, order: usize) -> Rec {
     let state = if i.state == "focus" { "now" } else { i.state.as_str() };
     let links: Vec<String> = i.checks.iter().map(|c| format!("ck_{c}")).collect();
-    let own = json!({"title": i.title, "detail": i.body, "checkIds": links});
+    let mut own = json!({"title": i.title, "detail": i.body, "checkIds": links});
+    let mut kind = i.kind.as_str();
+    if !i.files.is_empty() {
+        own["files"] = json!(i.files);
+    }
+    if let Some(s) = &i.spec {
+        kind = "plan";
+        own["detail"] = json!(ade_spec::as_text(s).chars().take(ade::MAX_BODY).collect::<String>());
+        let card = ade_spec::to_wire(s, &i.body);
+        // Programs refuse a file for a record with more unknown data than this. Such a card goes as text only, and an
+        // import leaves the card here as it is.
+        if card.to_string().len() + own["files"].to_string().len() < MAX_FOREIGN - 1_024 {
+            own["spec"] = card;
+        }
+    }
     // `kind` and `state` are defaults: a held one ("roadmap", "blocked") is what the other app has.
-    let defaults = json!({"kind": i.kind, "state": state, "priority": 1, "order": order as f64, "parentId": null,
+    let defaults = json!({"kind": kind, "state": state, "priority": 1, "order": order as f64, "parentId": null,
         "dependsOn": [], "threadIds": [], "checklist": [], "milestone": ""});
     wire(format!("it_{}", i.id), &i.by, i.at, &i.ex, own, defaults)
 }
@@ -265,7 +283,20 @@ fn mask_record(r: &mut Rec, private: Option<&[String]>, counts: &mut Counts) {
             cut(if l.is_string() { Some(l) } else { l.get_mut("text") }, ade::MAX_TITLE);
         }
     }
-    if let Some(Value::Array(links)) = r.get_mut("sources") {
+    if let Some(card) = r.get_mut("spec") {
+        cut(card.get_mut("body"), ade::MAX_BODY);
+        let record = &mut card["record"];
+        cut(record.get_mut("proposal"), ade::MAX_BODY);
+        cut(record.get_mut("delta"), ade::MAX_BODY);
+        for (list, max) in [("tasks", ade::MAX_TITLE), ("decisions", ade_spec::MAX_DECISION)] {
+            for x in record.get_mut(list).and_then(Value::as_array_mut).into_iter().flatten() {
+                cut(x.get_mut("text"), max);
+            }
+        }
+    }
+    // A link or a path with a masked part leads nowhere.
+    for key in ["sources", "files"] {
+        let Some(Value::Array(links)) = r.get_mut(key) else { continue };
         links.retain(|u| !u.as_str().is_some_and(|u| u.contains("[REDACTED:")));
     }
     // An empty folder would mean the project folder, so the command would run somewhere else.
@@ -560,27 +591,48 @@ impl Reader {
         })
     }
 
+    /// Checks every text inside a value of the file, and how deep it goes (CWE-400).
+    fn walk(&self, v: &Value, depth: usize) -> R<()> {
+        match v {
+            Value::String(s) => self.clean(s, false),
+            Value::Array(_) | Value::Object(_) if depth == 0 => self.refuse("is nested too deeply"),
+            Value::Array(a) => a.iter().try_for_each(|x| self.walk(x, depth - 1)),
+            Value::Object(m) => m.iter().try_for_each(|(k, x)| {
+                self.clean(k, true)?;
+                self.named(k, x)?;
+                self.walk(x, depth - 1)
+            }),
+            _ => Ok(()),
+        }
+    }
+
+    /// Takes the spec card (OMS-I4) and the item's own text, when the record has one this version knows.
+    fn spec(&mut self) -> R<Option<(ade_spec::Spec, String)>> {
+        if self.rest.get("spec").is_none_or(|s| s["schema"] != ade_spec::WIRE_SCHEMA) {
+            return Ok(None);
+        }
+        let v = self.rest.remove("spec").unwrap_or_default();
+        self.walk(&v, MAX_DEPTH)?;
+        ade_spec::from_wire(&v).map(Some).or_else(|_| self.refuse("has a spec card this version cannot read"))
+    }
+
+    /// Takes the linked files (OMS-I3). SECURITY: relative, checkable, no private name (CWE-22, CWE-200).
+    fn files(&mut self) -> R<Vec<String>> {
+        let files = self.list("files", ade::MAX_FILES)?;
+        match files.iter().all(|f| ade::file_ok(f)) {
+            true => Ok(files),
+            false => self.refuse("names a file that is not allowed"),
+        }
+    }
+
     /// What is left becomes the record's held fields, checked and bounded (CWE-400).
     fn held(self) -> R<Rec> {
-        fn walk(r: &Reader, v: &Value, depth: usize) -> R<()> {
-            match v {
-                Value::String(s) => r.clean(s, false),
-                Value::Array(_) | Value::Object(_) if depth == 0 => r.refuse("is nested too deeply"),
-                Value::Array(a) => a.iter().try_for_each(|x| walk(r, x, depth - 1)),
-                Value::Object(m) => m.iter().try_for_each(|(k, x)| {
-                    r.clean(k, true)?;
-                    r.named(k, x)?;
-                    walk(r, x, depth - 1)
-                }),
-                _ => Ok(()),
-            }
-        }
         let size = |r: &Rec| serde_json::to_vec(r).map_or(usize::MAX, |v| v.len());
         let mut foreign = Rec::new();
         for (k, v) in &self.rest {
             self.clean(k, true)?;
             self.named(k, v)?;
-            walk(&self, v, MAX_DEPTH)?;
+            self.walk(v, MAX_DEPTH)?;
             match self.in_format(k, v) {
                 Some(ok) if ok || v.is_null() => {}
                 Some(_) => return self.refuse("has a value outside the limits of the format"),
@@ -605,7 +657,12 @@ fn read_item(r: &Rec, origin: &str, now: i64) -> R<Item> {
     let kind = r.word("kind", &["goal", "plan", "todo", "roadmap"], "todo")?;
     let state = r.word("state", &["triage", "queued", "now", "blocked", "review", "done", "cancelled"], "queued")?;
     let title = r.text("title", ade::MAX_TITLE, true, true)?;
-    let body = r.text("detail", ade::MAX_BODY, false, false)?;
+    let mut body = r.text("detail", ade::MAX_BODY, false, false)?;
+    let files = r.files()?;
+    let spec = r.spec()?.map(|(s, own)| {
+        body = own; // The detail was only the card as text.
+        s
+    });
     let mut checks: Vec<String> = vec![];
     for c in r.list("checkIds", ade::MAX_LINKS)? {
         match c.strip_prefix("ck_").filter(|c| store::id_ok(c)) {
@@ -621,14 +678,17 @@ fn read_item(r: &Rec, origin: &str, now: i64) -> R<Item> {
         mine.to_string()
     };
     let kind = if kind == "roadmap" { keep("kind", &kind, "plan") } else { kind };
+    let kind = if spec.is_some() { "spec".into() } else { kind };
     let state = match state.as_str() {
+        // An archived card is a record of how it ended, not finished work that somebody has to look at.
+        _ if spec.as_ref().is_some_and(|s| s.archived()) => "done".into(),
         "now" => "focus".into(),
         "queued" | "review" => state,
         "done" => keep("state", "done", "review"),
         // Triage, blocked and cancelled have no column here; the card shows the held word beside the title.
         other => keep("state", other, "queued"),
     };
-    Ok(Item { id, kind, state, title, body, checks, by, at, ex: exchange(rev, held, origin) })
+    Ok(Item { id, kind, state, title, body, checks, files, spec, by, at, ex: exchange(rev, held, origin) })
 }
 
 fn read_check(r: &Rec, origin: &str) -> R<Check> {
@@ -718,7 +778,8 @@ fn held_names(ex: &Exchange) -> Vec<String> {
 }
 
 /// The fields a v1 document knows. The rest of a record that exists here stays as it is.
-const V1_FIELDS: [&str; 9] = ["title", "detail", "body", "name", "argv", "workdir", "state", "kind", "checkIds"];
+const V1_FIELDS: [&str; 11] =
+    ["title", "detail", "body", "name", "argv", "workdir", "state", "kind", "checkIds", "files", "spec"];
 
 /// What to do with a record that exists here.
 enum Pick {
@@ -846,7 +907,8 @@ impl Run<'_> {
         if fields.iter().any(|f| f == "argv" || f == "workdir") {
             // SECURITY: another command needs a new approval, and work it proved needs a new look (CWE-345).
             self.report.approvals_cleared += !(old.approved.is_empty() && old.last.is_empty()) as usize;
-            for i in b.items.iter_mut().filter(|i| i.state == "done" && i.checks.contains(&new.id)) {
+            let live = |i: &Item| i.state == "done" && !i.spec.as_ref().is_some_and(|s| s.archived());
+            for i in b.items.iter_mut().filter(|i| live(i) && i.checks.contains(&new.id)) {
                 i.state = "review".into();
                 i.ex.touch(self.now);
                 self.report.to_review += 1;
@@ -879,12 +941,24 @@ impl Run<'_> {
         let mine = item_wire(&b.items[k], k);
         new = self.merged(&mine, r, |r| read_item(r, origin, now))?;
         self.links(b, &mut new)?;
-        let theirs = item_wire(&new, k);
         let old = &mut b.items[k];
+        if let (Some(mine), Some(theirs)) = (&old.spec, &mut new.spec) {
+            // A decision that is on the board already keeps its author; the file cannot say who made it.
+            for d in &mut theirs.decisions {
+                let known = mine.decisions.iter().find(|m| (m.n, &m.text, m.at) == (d.n, &d.text, d.at));
+                d.by = known.map_or(std::mem::take(&mut d.by), |m| m.by.clone());
+            }
+        }
+        let theirs = item_wire(&new, k);
+        if old.spec.as_ref().is_some_and(|s| s.archived()) && !differences(&mine, &theirs).is_empty() {
+            // SECURITY: an archived card never changes, so there is nothing to pick (NIST AU-10).
+            self.report.kept_mine += 1;
+            return Ok(());
+        }
         let title = old.title.clone();
         let Pick::Take(fields) = self.settle("item", &title, &mut old.ex, &mine, &theirs) else { return Ok(()) };
         // Finished here and unchanged in what was asked for: it stays finished. Otherwise it is looked at again.
-        let changed = fields.iter().any(|f| ["title", "detail", "checkIds"].contains(&f.as_str()));
+        let changed = fields.iter().any(|f| ["title", "detail", "checkIds", "files", "spec"].contains(&f.as_str()));
         if theirs["state"] == "done" && old.state == "done" && !changed {
             new.state = "done".into();
             new.ex.held.remove("state");

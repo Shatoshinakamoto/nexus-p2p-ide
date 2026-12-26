@@ -1,0 +1,78 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "8e950008621814613c71baf9b416b1445c111877ce52fc9be218dc1a6b9d9789",
+   "size": 2231
+  },
+  "artifacts/ui-smoke-run.png": {
+   "sha256": "4f5b7434e55c6041e92bde14c48e00047024fcf9413631028621c1458b0fc6cf",
+   "size": 93428
+  },
+  "command.txt": {
+   "sha256": "9af52838951b42efb140745c4cd7d5f92c35267f9068e203ba3e36aedd2366be",
+   "size": 359
+  },
+  "environment.md": {
+   "sha256": "0c2528b5aad39f2d47333cd7bedac2aae28728f26cfead85d6490d2aeb902cc0",
+   "size": 126
+  },
+  "logs/ide-core2.log": {
+   "sha256": "5ce8ec21cf09cf6013770c0aadafd34adf85e5019967fdab39370965c79420ba",
+   "size": 48765
+  },
+  "logs/ide-npm2.log": {
+   "sha256": "f43eb6807de8df894b9a6cf19e901940ecd9d6a7878604a47ff5560b138cf71d",
+   "size": 7078
+  },
+  "logs/ui-smoke.log": {
+   "sha256": "1462c53e59678f520f73cb937374d7703efeca8f50074f2a4d8e3187868ea810",
+   "size": 32676
+  },
+  "results/summary.txt": {
+   "sha256": "0d157bf3077a27893a64b3229515d2d91f0c50168082645c96d0aa71a328b78f",
+   "size": 254
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b5a6963309a1ad298de184b879f6fe23b892fecf7822e6b1dc1c9b435a070b33",
+  "run_id": "2026-12-26_142640Z_site_b11f188"
+ },
+ "run": {
+  "area": "ide-app",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T15:14:29Z",
+  "commit": "5e1be66426e8076b2871a027ddd66681f7ccc907",
+  "count_unit": "",
+  "date_utc": "2026-12-26T15:14:29Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_151429Z_ide-app_5e1be66",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 1028,
+  "record": "imported",
+  "redactions": {
+   "logs/ide-core2.log": {
+    "secret": 28
+   },
+   "logs/ui-smoke.log": {
+    "hostname": 1,
+    "secret": 3
+   }
+  },
+  "requested_by": "Finish the spreadsheet feature rows",
+  "shortened_logs": [],
+  "skipped": 8,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "OMS-I1..I4: sheets, file checkers and specification cards",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

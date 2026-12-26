@@ -37,3 +37,5 @@ html, body { overflow: hidden; }
 body { background: var(--color-ide-bg); color: var(--color-ide-text); font-family: var(--font-sans); font-size: 13px; }
 :focus-visible { outline: 2px solid var(--color-ide-focus); outline-offset: -1px; }
 button { font: inherit; color: inherit; }
+/* OMS-I1: calculated values that the editor shows behind the text of a sheet; they are not part of the file. */
+.nxs-value { color: var(--color-ide-dim); font-style: italic; }
