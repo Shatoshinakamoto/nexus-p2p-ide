@@ -32,6 +32,7 @@ use serde_json::Value;
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 use tauri::{AppHandle, State};
+use tauri_plugin_dialog::DialogExt;
 
 /// The running sidecar, if any (one per app; Unix and Windows).
 static SIDECAR: Mutex<Option<dev_orch::Sidecar>> = Mutex::new(None);
@@ -368,4 +369,48 @@ mod tests {
         raised.insert("tools".to_string(), 99u32);
         assert!(devorch_setup_steps("gw.example.org".into(), raised).is_err());
     }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Picking a program to pin (UIX-31)
+// ---------------------------------------------------------------------------------------------------------------
+
+/// A program the person picked, with the digest of the file as it is now.
+#[derive(Serialize)]
+pub struct PickedProgram {
+    pub path: String,
+    pub sha256: String,
+}
+
+/// Lets the person pick a program in the OS dialog and reads its SHA-256, so that nobody has to work the digest out by hand.
+/// `None` when cancelled. Nothing is saved or started: the settings views show both values and save them on a click.
+///
+/// `name`: `Program` or `Helper`; it only chooses the window's title (allow-list, CWE-20).
+///
+/// Security: the path comes from the dialog only, never from the webview, so a page cannot read digests of files it names
+/// (CWE-200, CWE-22). The file is held to the rules of a run: regular file, no link, not writable by others, not in the open
+/// folder, size cap (CWE-59, CWE-732, CWE-426, CWE-400). The run checks all of that and the digest again (CWE-494).
+#[tauri::command]
+pub async fn pick_program(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    name: String,
+) -> Result<Option<PickedProgram>, String> {
+    let title = match name.as_str() {
+        "Program" => "Choose the gateway program",
+        "Helper" => "Choose the sandbox helper program",
+        _ => return Err("that value is not allowed".to_string()),
+    };
+    let root = ws_root(&state);
+    let Some(p) = app.dialog().file().set_title(title).blocking_pick_file() else {
+        return Ok(None);
+    };
+    let p = p.into_path().map_err(|_| "that file cannot be used".to_string())?;
+    tauri::async_runtime::spawn_blocking(move || {
+        codexbox::pin_of(&p, root.as_deref())
+            .map_err(|_| "choose a plain program file that only you can change, outside the open folder".to_string())
+    })
+    .await
+    .map_err(|_| busy())?
+    .map(|(path, sha256)| Some(PickedProgram { path, sha256 }))
 }

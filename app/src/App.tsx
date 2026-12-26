@@ -12,8 +12,8 @@
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import * as Tooltip from "@radix-ui/react-tooltip";
-import { Blocks, Boxes, Share2, FlaskConical, KanbanSquare, Files, FolderOpen, GitBranch, MessageSquare, Network, Rocket, Search, ServerCog, Waypoints } from "lucide-react";
-import { folderElsewhere, agentWorktreeOpen, gatewaysList, pickFolder, unsavedSet, workspaceInfo, type GatewayList, type ScmDiff, type Switches, type WorkspaceInfo } from "./ipc.ts";
+import { Blocks, Boxes, ChevronsDown, ChevronsUp, Share2, FlaskConical, KanbanSquare, Files, FolderOpen, GitBranch, MessageSquare, Network, Rocket, Search, ServerCog, Waypoints } from "lucide-react";
+import { adeEnabled, folderElsewhere, agentWorktreeOpen, gatewaysList, pickFolder, unsavedSet, workspaceInfo, type GatewayList, type ScmDiff, type Switches, type WorkspaceInfo } from "./ipc.ts";
 import { SourceControlView } from "./components/SourceControlView.tsx";
 import { RunView } from "./components/RunView.tsx";
 import { TestRail } from "./components/TestRail.tsx";
@@ -37,8 +37,11 @@ import { DiffReview } from "./components/DiffReview.tsx";
 import { UnsavedDialog, type LeaveAnswer } from "./components/UnsavedDialog.tsx";
 import { mayLeave, setLeaveGuard } from "./lib/unsaved.ts";
 import { Tip } from "./components/Tip.tsx";
+import { QuickGo } from "./components/QuickGo.tsx";
+import { StartPage } from "./components/StartPage.tsx";
+import { BAR_KEY, inBar, readBar, type BarLevel, type ViewId } from "./lib/easy.ts";
 
-type View = "explorer" | "search" | "scm" | "run" | "chat" | "missions" | "network" | "extensions" | "ade" | "devorch" | "routing" | "codexbox" | "community";
+type View = ViewId;
 
 const VIEWS: { id: View; label: string; icon: ReactNode }[] = [
   { id: "explorer", label: "Explorer", icon: <Files size={22} aria-hidden /> },
@@ -59,6 +62,22 @@ const VIEWS: { id: View; label: string; icon: ReactNode }[] = [
 export function App() {
   const [ws, setWs] = useState<WorkspaceInfo | null>(null);
   const [view, setView] = useState<View>("explorer");
+  // UIX-31: the short activity bar leaves out opt-in views that are off; the choice stays on this computer.
+  const [bar, setBar] = useState<BarLevel>(() => { try { return readBar(localStorage.getItem(BAR_KEY)); } catch { return "simple"; } });
+  const changeBar = (l: BarLevel) => { setBar(l); try { localStorage.setItem(BAR_KEY, l); } catch { /* private mode: until the window closes */ } };
+  const [quick, setQuick] = useState(false);
+  const closeQuick = useCallback(() => setQuick(false), []);
+  useEffect(() => {
+    // Caught before the editor sees it, so the same keys work wherever the focus is.
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || !e.shiftKey || e.altKey || e.key.toLowerCase() !== "p") return;
+      e.preventDefault();
+      e.stopPropagation();
+      setQuick(true);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, []);
   // Where runs go (phase I5c): chosen in Run and test, used by the chat's runs too.
   const [runner, setRunner] = useState("gateway");
   // The container image for commands (phase I5d), shared by Run and test and the chat's runs.
@@ -205,6 +224,7 @@ export function App() {
           <img src="/logo.png" alt="" width={20} height={20} className="rounded" />
           <span className="font-semibold text-ide-bright">NEXUS P2P IDE</span>
           <span className="flex-1 truncate text-center text-ide-dim">{ws ? ws.name : "No folder open"}</span>
+          <button type="button" onClick={() => setQuick(true)} title="Ctrl+Shift+P" className="rounded px-2 py-1 hover:bg-ide-hover">Go to…</button>
           <button type="button" onClick={() => void openFolder()} className="flex items-center gap-1 rounded px-2 py-1 hover:bg-ide-hover">
             <FolderOpen size={15} aria-hidden />Open folder
           </button>
@@ -215,20 +235,25 @@ export function App() {
           </p>
         ) : null}
         <div className="flex min-h-0 flex-1">
-          <nav aria-label="Views" className="flex w-12 shrink-0 flex-col items-center border-r border-ide-line bg-ide-bar pt-1">
-            {VIEWS.map((v) => (
+          <nav aria-label="Views" className="flex w-12 shrink-0 flex-col items-center overflow-y-auto border-r border-ide-line bg-ide-bar pt-1 [scrollbar-width:none]">
+            {VIEWS.filter((v) => inBar(v.id, bar, view, adeEnabled() ? ["ade"] : [])).map((v) => (
               <Tip key={v.id} text={v.label} side="right">
                 <button
                   type="button"
                   aria-label={v.label}
                   aria-pressed={view === v.id}
                   onClick={() => setView(v.id)}
-                  className={`flex h-12 w-12 items-center justify-center ${view === v.id ? "text-white shadow-[inset_2px_0_0_var(--color-ide-focus)]" : "text-[#858585] hover:text-ide-bright"}`}
+                  className={`flex h-12 w-12 shrink-0 items-center justify-center ${view === v.id ? "text-white shadow-[inset_2px_0_0_var(--color-ide-focus)]" : "text-[#858585] hover:text-ide-bright"}`}
                 >
                   {v.icon}
                 </button>
               </Tip>
             ))}
+            <Tip text={bar === "all" ? "Show fewer views" : "Show all views"} side="right">
+              <button type="button" aria-label={bar === "all" ? "Show fewer views" : "Show all views"} onClick={() => changeBar(bar === "all" ? "simple" : "all")} className="flex h-9 w-12 shrink-0 items-center justify-center text-[#858585] hover:text-ide-bright">
+                {bar === "all" ? <ChevronsUp size={16} aria-hidden /> : <ChevronsDown size={16} aria-hidden />}
+              </button>
+            </Tip>
           </nav>
           {/* overflow-hidden: nothing in the side bar may grow the window; each view scrolls inside it. */}
           <aside aria-label="Side bar" className={`flex ${view === "chat" || view === "network" || view === "missions" || view === "run" || view === "ade" || view === "devorch" || view === "routing" || view === "codexbox" || view === "community" ? "w-96" : "w-64"} min-h-0 shrink-0 flex-col overflow-hidden border-r border-ide-line bg-ide-side`}>
@@ -252,7 +277,8 @@ export function App() {
             {sideView ? <div className="flex min-h-0 flex-1 flex-col overflow-auto">{sideView}</div> : null}
           </aside>
           <div className="relative flex min-h-0 min-w-0 flex-1">
-            <Editor ref={editor} onActiveChange={onActive} onCursor={onCursor} onNotice={onNotice} onUnsaved={onUnsaved} onEdit={onEdit} />
+            <Editor ref={editor} onActiveChange={onActive} onCursor={onCursor} onNotice={onNotice} onUnsaved={onUnsaved} onEdit={onEdit}
+              start={<StartPage hasFolder={ws !== null} connected={activeGateway !== null} onFolder={() => void openFolder()} onGo={setView} onMore={() => setQuick(true)} />} />
             {review ? <DiffReview change={review.change} onAccept={review.accept} onReject={review.reject} onClose={() => setReview(null)} onNotice={onNotice} /> : null}
             {scmDiffView ? (
               <DiffReview
@@ -268,6 +294,7 @@ export function App() {
           {rail && (rail.tests || rail.list.length > 0) ? <TestRail run={rail} onClose={() => setRail(null)} /> : null}
         </div>
         {leaving ? <UnsavedDialog files={leaving.files} onAnswer={leaving.answer} /> : null}
+        {quick ? <QuickGo views={VIEWS} onGo={setView} onClose={closeQuick} /> : null}
         <ExtNetConsent />
         <StatusBar line={cursor.line} col={cursor.col} language={cursor.language} notice={notice} gateway={activeGateway} onGateway={() => setView("network")} switches={switches} onMissions={() => setView("missions")} />
       </div>

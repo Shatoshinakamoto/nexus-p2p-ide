@@ -12,9 +12,11 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import {
-  routingPagesCheck, routingPagesDryRun, routingPagesGet, routingPagesPreset, routingPagesPresets, routingPagesSave,
+  gatewayCheck, gatewaysList, routingPagesCheck, routingPagesDryRun, routingPagesGet, routingPagesPreset, routingPagesPresets, routingPagesSave,
   type DryRun, type RoutingSetup, type SavedRouting,
 } from "../ipc.ts";
+import type { Choice } from "../lib/easy.ts";
+import { ComboInput } from "./pickers.tsx";
 import { addCombo, comboNames, comboProblem, dryModel, removeCombo, splitModels, summary, TRUSTS } from "../lib/routingPages.ts";
 
 const input = "w-full rounded border border-ide-line bg-ide-bg px-2 py-1 text-ide-bright placeholder:text-ide-dim";
@@ -45,6 +47,13 @@ export function RoutingPagesView({ onNotice }: Props) {
       .catch((e) => setOffline((e as Error).message));
   }, [fail]);
   useEffect(load, [load]);
+
+  // The models of the gateway in use, asked for only when the list is opened; typed names always work.
+  const [known, setKnown] = useState<Choice[]>([]);
+  const loadModels = () => {
+    if (known.length) return;
+    gatewaysList().then((l) => (l.active ? gatewayCheck(l.active) : null)).then((c) => setKnown((c?.models ?? []).map((m) => ({ value: m })))).catch(() => undefined);
+  };
 
   const pick = (n: string) => { if (n) routingPagesPreset(n).then((s) => { setSetup(s); setCheckMsg(""); }).catch(fail); };
   const combo = { name, models: splitModels(models), tiers: [] as string[] };
@@ -92,7 +101,7 @@ export function RoutingPagesView({ onNotice }: Props) {
       <section aria-label="Add a combo" className="flex flex-col gap-1">
         <h3 className="font-semibold text-ide-bright">Add a combo</h3>
         <input aria-label="Combo name" className={input} value={name} maxLength={32} placeholder="name (a-z, 0-9, dash)" onChange={(e) => setName(e.target.value)} />
-        <input aria-label="Combo models" className={input} value={models} placeholder="models in order, separated by commas" onChange={(e) => setModels(e.target.value)} />
+        <ComboInput multi onOpen={loadModels} choices={known} aria-label="Combo models" value={models} placeholder="models in order, separated by commas" onChange={setModels} />
         <select aria-label="Pool" className={input} value={pool} onChange={(e) => setPool(e.target.value as "ollama" | "nexus")}><option value="ollama">Ollama pool</option><option value="nexus">NEXUS pool</option></select>
         {problem && <p role="alert" className="text-red-400">{problem}</p>}
         <button type="button" className={`${btn} self-start`} disabled={!setup || !name || problem !== ""} onClick={() => { if (setup) { setSetup(addCombo(setup, pool, combo)); setName(""); setModels(""); } }}>Add combo</button>

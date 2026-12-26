@@ -13,6 +13,7 @@
 import { useEffect, useState } from "react";
 import { codexboxBackendsBody, codexboxGet, codexboxSet, type CodexboxSettings, type CodexboxView } from "../ipc.ts";
 import { codexProblem } from "../lib/devorch.ts";
+import { ProgramInput } from "./pickers.tsx";
 
 const input = "w-full rounded border border-ide-line bg-ide-bg px-2 py-1 text-ide-bright placeholder:text-ide-dim";
 const btn = "rounded bg-ide-accent px-2 py-1 text-white disabled:opacity-50";
@@ -50,8 +51,7 @@ export function CodexboxPanel({ onNotice }: Props) {
       ) : (
         <fieldset className="flex flex-col gap-1" disabled={!draft.enabled}>
           <legend className="text-ide-dim">Linux helper (pinned)</legend>
-          <input aria-label="Helper path" className={input} value={draft.helper_path} maxLength={4096} placeholder="/absolute/path/to/p2p-codexbox-linux" onChange={(e) => setDraft({ ...draft, helper_path: e.target.value })} />
-          <input aria-label="Helper SHA-256" className={input} value={draft.helper_sha256} maxLength={64} placeholder="SHA-256 (64 hex digits)" onChange={(e) => setDraft({ ...draft, helper_sha256: e.target.value })} />
+          <ProgramInput name="Helper" path={draft.helper_path} sha256={draft.helper_sha256} placeholder="/absolute/path/to/p2p-codexbox-linux" className={input} onChange={(p) => setDraft({ ...draft, helper_path: p.path, helper_sha256: p.sha256 })} onProblem={onNotice} />
         </fieldset>
       )}
       {problem && <p role="alert" className="text-red-400">{problem}</p>}

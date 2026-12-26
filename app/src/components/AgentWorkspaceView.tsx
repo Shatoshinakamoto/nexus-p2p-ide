@@ -21,6 +21,8 @@ import { A2APanel } from "./A2APanel.tsx";
 import { PathLocksPanel } from "./PathLocksPanel.tsx";
 import { RepoMemoryPanel } from "./RepoMemoryPanel.tsx";
 import { adeAct, adeCheckRun, adeEnabled, adeExportDevelop, adeGet, setAdeEnabled, type AdeBoard, type AdeItem, type AdeKind, type AdeState } from "../ipc.ts";
+import { ComboInput } from "./pickers.tsx";
+import { CHECK_COMMANDS, CHECK_TITLES, LICENCES } from "../lib/easy.ts";
 
 interface Props {
   hasFolder: boolean;
@@ -179,9 +181,9 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
         ))}
         <form className="flex flex-col gap-1" onSubmit={(e) => { e.preventDefault(); const argv = argvOf(checkCmd); if (checkTitle.trim() && argv.length) void act("checkAdd", { title: checkTitle.trim(), argv }).then(() => { setCheckTitle(""); setCheckCmd(""); }); }}>
           <label htmlFor="ade-check-title" className="sr-only">Check name</label>
-          <input id="ade-check-title" value={checkTitle} maxLength={200} onChange={(e) => setCheckTitle(e.target.value)} placeholder="Check name, e.g. unit tests" className="rounded border border-ide-line bg-ide-bg px-2 py-1 text-ide-bright" />
+          <ComboInput choices={CHECK_TITLES} id="ade-check-title" value={checkTitle} maxLength={200} onChange={setCheckTitle} placeholder="Check name, e.g. unit tests" />
           <label htmlFor="ade-check-cmd" className="sr-only">Check command</label>
-          <input id="ade-check-cmd" value={checkCmd} maxLength={2000} onChange={(e) => setCheckCmd(e.target.value)} placeholder="Command, e.g. cargo test" className="rounded border border-ide-line bg-ide-bg px-2 py-1 font-mono text-ide-bright" />
+          <ComboInput choices={CHECK_COMMANDS} id="ade-check-cmd" value={checkCmd} maxLength={2000} onChange={setCheckCmd} placeholder="Command, e.g. cargo test" className="font-mono" />
           <button type="submit" disabled={!checkTitle.trim() || !checkCmd.trim()} className="self-start rounded bg-ide-accent px-2 py-0.5 text-white disabled:opacity-50">Add check</button>
         </form>
       </section>
@@ -222,7 +224,7 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
           <input id="ade-c-what" value={cWhat} maxLength={200} onChange={(e) => setCWhat(e.target.value)} placeholder="What was borrowed (idea, code, data, model)" className="rounded border border-ide-line bg-ide-bg px-2 py-1 text-ide-bright" />
           <div className="flex gap-1">
             <label htmlFor="ade-c-lic" className="sr-only">Credit: licence</label>
-            <input id="ade-c-lic" value={cLic} maxLength={100} onChange={(e) => setCLic(e.target.value)} placeholder="Licence (e.g. MIT)" className="w-28 rounded border border-ide-line bg-ide-bg px-2 py-1 text-ide-bright" />
+            <ComboInput choices={LICENCES} id="ade-c-lic" value={cLic} maxLength={100} onChange={setCLic} placeholder="Licence (e.g. MIT)" className="max-w-40" />
             <label htmlFor="ade-c-src" className="sr-only">Credit: https link</label>
             <input id="ade-c-src" value={cSrc} maxLength={2048} onChange={(e) => setCSrc(e.target.value)} placeholder="https:// link (optional)" className="min-w-0 flex-1 rounded border border-ide-line bg-ide-bg px-2 py-1 text-ide-bright" />
           </div>

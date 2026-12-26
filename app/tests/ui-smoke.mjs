@@ -687,6 +687,12 @@ exports.activate = async (ctx) => {
           return { worktree: w, chat_id: id };
         }
         case "chats_search": { const q = args.query.toLowerCase(); return [...chats.values()].filter((c) => c.messages.some((m) => m.content.toLowerCase().includes(q))).map((c) => ({ id: c.id, title: c.title, preview: q })); }
+        // UIX-31: the file window and the digest are the shell's work; the page only gets the picked path and its SHA-256.
+        case "pick_program": return window.__pick ?? null;
+        case "codexbox_get": case "codexbox_set": {
+          if (args.settings) window.__cbx = args.settings;
+          return { settings: window.__cbx ?? { enabled: false, helper_path: "", helper_sha256: "" }, availability: { available: false, backend: "codex-linux", reason: "off" }, linux_backends: [], windows_backends: [] };
+        }
         case "pick_folder": opened = true; return { name: "shop-api" };
         case "workspace_info": return opened ? { name: "shop-api" } : null;
         case "list_dir": return list(args.rel);
@@ -934,6 +940,40 @@ try {
     (await page.getByRole("button", { name: "No gateway" }).isVisible()) &&
     (await page.getByRole("button", { name: /Autopilot off/ }).isVisible()) &&
     (await page.getByRole("button", { name: /Auto Improve off/ }).isVisible()));
+
+  // UIX-31: start page, short bar and search, before a folder is open.
+  {
+    const start = page.getByRole("region", { name: "Start" });
+    check("UIX-31 the start page asks for a folder first and offers only what works without one",
+      (await start.getByRole("button", { name: /^Pick the project/ }).isEnabled()) && (await start.getByRole("button", { name: /^Connect to an AI/ }).isEnabled()) && (await start.getByRole("button", { name: /^Check that the project works/ }).isDisabled()));
+    const bar = page.getByRole("navigation", { name: "Views" });
+    const optIn = ["Agent workspace (opt-in)", "Dev-Orchestrator (opt-in)", "Routing pages (opt-in)", "Codex sandbox (opt-in)"];
+    const inBarNow = async () => { let n = 0; for (const name of optIn) n += await bar.getByRole("button", { name, exact: true }).count(); return n; };
+    const short = await inBarNow();
+    await bar.getByRole("button", { name: "Show all views" }).click();
+    const all = await inBarNow();
+    await bar.getByRole("button", { name: "Show fewer views" }).click();
+    check("UIX-31 the short bar leaves out the opt-in views and one click shows them all", short === 0 && all === 4 && (await inBarNow()) === 0, `${short} short, ${all} all`);
+    await page.keyboard.press("Control+Shift+P");
+    const go = page.getByRole("dialog", { name: "Go to a view or task" });
+    await go.getByRole("combobox").fill("<img src=x onerror=1>");
+    check("UIX-31 the search treats typed text as text", (await go.locator("img").count()) === 0 && /Nothing has these words/.test(await go.innerText()));
+    await go.getByRole("combobox").fill("stricter");
+    await page.keyboard.press("Enter");
+    // The Codex sandbox: a picked program gives its path; its SHA-256 is pinned only by a second click.
+    await page.getByRole("checkbox", { name: /Codex/ }).click();
+    await page.getByRole("button", { name: "Browse…" }).click();
+    check("UIX-31 closing the file window changes nothing", (await page.getByLabel("Helper path").inputValue()) === "");
+    await page.evaluate(() => { window.__pick = { path: "/opt/h/p2p-codexbox-linux", sha256: "ab".repeat(32) }; });
+    await page.getByRole("button", { name: "Browse…" }).click();
+    await page.getByRole("group", { name: "Fingerprint of the picked file" }).waitFor();
+    check("UIX-31 a picked program is not pinned until the person says so", (await page.getByLabel("Helper path").inputValue()) === "/opt/h/p2p-codexbox-linux" && (await page.getByLabel("Helper SHA-256").inputValue()) === "");
+    await page.getByRole("button", { name: "Pin this file" }).click();
+    check("UIX-31 Pin this file fills in the SHA-256 and saves nothing by itself", (await page.getByLabel("Helper SHA-256").inputValue()) === "ab".repeat(32) && (await page.evaluate(() => window.__calls)).every((c) => c.cmd !== "codexbox_set" || c.args.settings.helper_sha256 === ""));
+    if (process.env.SMOKE_SHOTS) { await page.screenshot({ path: join(process.env.SMOKE_SHOTS, "pin.png") }); }
+    await bar.getByRole("button", { name: "Explorer", exact: true }).click();
+    if (process.env.SMOKE_SHOTS) { await page.screenshot({ path: join(process.env.SMOKE_SHOTS, "start.png") }); await page.keyboard.press("Control+Shift+P"); await page.screenshot({ path: join(process.env.SMOKE_SHOTS, "go.png") }); await page.keyboard.press("Escape"); }
+  }
 
   await page.getByRole("button", { name: "Open folder" }).first().click();
   await page.getByRole("navigation", { name: "Files" }).getByText("README.md").waitFor();
@@ -1958,10 +1998,13 @@ try {
   await cls.fill("GPU 24");
   await bp.getByRole("button", { name: "Save class" }).click();
   await page.getByText(/a class is letters, digits and '-'/).first().waitFor();
+  await cls.fill("");
+  await cls.press("ArrowDown");
+  const classesOffered = await page.getByRole("listbox").getByRole("option").count();
   await cls.fill("gpu-24g");
   await cls.press("Enter");
   await page.getByText("Saved this computer's class").first().waitFor();
-  check("NBS-51 this computer's class is checked and saved, and the file's classes are offered", (await benchCall("bench_set_class")).class === "gpu-24g" && (await bp.locator("datalist option").count()) === 2 && (await bp.getByRole("button", { name: "Save class" }).isDisabled()));
+  check("NBS-51 this computer's class is checked and saved, and the file's classes are offered", (await benchCall("bench_set_class")).class === "gpu-24g" && classesOffered === 2 && (await bp.getByRole("button", { name: "Save class" }).isDisabled()));
   // A type minimum (0 to 1000). The number is checked before it is sent; the core checks it again.
   const add = bp.getByRole("form", { name: "Add a minimum score" });
   await add.getByLabel("Minimum", { exact: true }).fill("600.5");
@@ -2034,7 +2077,9 @@ try {
   check("NBS-51 one minimum can be removed and the others stay", JSON.stringify((await benchCall("bench_set_floors")).floors) === '[{"type":"t2t","min":600,"view":"all"}]' && (await floors.locator("li").count()) === 2);
   // Every field and button of the panel has a name, and the keyboard reaches them all.
   const unnamed = await bp.locator("button, input, select").evaluateAll((els) => els.filter((e) => !(e.getAttribute("aria-label") || e.textContent?.trim() || e.closest("label")?.textContent?.trim())).length);
-  const skipped = await bp.locator("button, input, select").evaluateAll((els) => els.filter((e) => e.tabIndex < 0).length);
+  // The arrow button of a list box is left out of the Tab order on purpose (ARIA combobox pattern): the arrow keys of
+  // its own field open the same list, which the class field above proves.
+  const skipped = await bp.locator("button, input, select").evaluateAll((els) => els.filter((e) => e.tabIndex < 0 && !e.parentElement?.querySelector('input[role="combobox"]')).length);
   check("NBS-51 every control has a name and can be reached with the keyboard", unnamed === 0 && skipped === 0, `${unnamed} without a name, ${skipped} skipped`);
   // Damaged settings: nothing can be sent, the panel says so and Reset is the way out.
   await page.evaluate(() => { window.__bench.damaged = true; window.dispatchEvent(new Event("focus")); }); // back in the window
@@ -2295,8 +2340,11 @@ try {
   await page.waitForTimeout(1500);
   check("a Node host built from another VS Code version is not offered or connected", (await np3.getByRole("button").count()) === 0 && (await nodeCalls()).filter((c) => c.cmd === "node_host_start").length === startsBefore && sockets.length === socketsBefore2, await np3.innerText());
   await page.evaluate(() => { sessionStorage.removeItem("smoke-node-vscode"); sessionStorage.removeItem("smoke-node-host"); });
-  // HX-3/HX-6: the opt-in Agent workspace and the extension detail panel.
-  await page.getByRole("button", { name: "Agent workspace (opt-in)", exact: true }).click();
+  // HX-3/HX-6: the opt-in Agent workspace and the extension detail panel. The short bar leaves it out while it is off, so
+  // it is opened by its goal in the search.
+  await page.keyboard.press("Control+Shift+P");
+  await page.getByRole("dialog", { name: "Go to a view or task" }).getByRole("combobox").fill("several agents");
+  await page.keyboard.press("Enter");
   await page.getByRole("button", { name: "Turn on Agent workspace" }).click();
   // The page was reloaded above, so the fake workspace is closed again: open it.
   if (await page.getByText("Open a folder to use its Agent workspace.").count()) {
@@ -2541,7 +2589,9 @@ try {
   // got a second scroll bar and scrolling it left empty space below the status bar). Cause then: `sr-only` labels are
   // position: absolute, and inside a scrolling panel that is not a positioned element they are laid out against the
   // page, far below the window. Measured for every view, at two window heights.
-  const viewNames = await page.getByRole("navigation", { name: "Views" }).getByRole("button").evaluateAll((bs) => bs.map((b) => b.getAttribute("aria-label")));
+  // The long bar, so that the opt-in views are measured too; its own switch is not a view.
+  await page.getByRole("navigation", { name: "Views" }).getByRole("button", { name: "Show all views" }).click();
+  const viewNames = (await page.getByRole("navigation", { name: "Views" }).getByRole("button").evaluateAll((bs) => bs.map((b) => b.getAttribute("aria-label")))).filter((n) => n !== "Show fewer views");
   for (const height of [900, 520]) {
     await page.setViewportSize({ width: 1400, height });
     const grown = [];
@@ -2578,7 +2628,7 @@ try {
       });
       if (m.h > 0 || m.w > 0 || m.moved !== 0 || (m.bar !== null && m.bar !== 0)) grown.push(`${name}: ${JSON.stringify(m)}`);
     }
-    check(`the window never scrolls in any of the ${viewNames.length} views at ${height} px high`, viewNames.length >= 10 && grown.length === 0, grown.join(" | ").slice(0, 600));
+    check(`the window never scrolls in any of the ${viewNames.length} views at ${height} px high`, viewNames.length >= 13 && grown.length === 0, grown.join(" | ").slice(0, 600));
   }
   await page.setViewportSize({ width: 1400, height: 900 });
   // Native scroll bars and form controls follow the dark theme (PC window check 2026-12-22: the side panel's scroll

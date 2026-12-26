@@ -11,6 +11,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { FolderGit2 } from "lucide-react";
 import { agentWorktreeCreate, agentWorktreeRemove, agentWorktreeReport, agentWorktreesList, type AgentWorktree, type WorktreeReport } from "../ipc.ts";
+import { ComboInput } from "./pickers.tsx";
+import { AGENT_NAMES } from "../lib/easy.ts";
 
 interface Props {
   refreshTick: number;
@@ -73,8 +75,8 @@ export function WorktreesSection({ refreshTick, onNotice, onOpen }: Props) {
       <div className="flex items-center gap-1 text-[11px] uppercase tracking-wide text-ide-dim"><FolderGit2 size={12} aria-hidden />Agent worktrees ({items.length})</div>
       <p className="text-xs text-ide-dim">A separate copy of this repository for one agent, on its own branch, in the app's data folder. It starts at the last commit; changes you have not committed stay here.</p>
       <div className="mt-1 flex flex-wrap gap-1">
-        <input aria-label="Agent name" value={agent} maxLength={40} onChange={(e) => setAgent(e.target.value)} placeholder="Agent name"
-          className="min-w-0 basis-full rounded border border-[#3c3c3c] bg-[#313131] px-2 py-0.5 text-ide-bright outline-none focus:border-ide-focus" />
+        <ComboInput choices={AGENT_NAMES} aria-label="Agent name" value={agent} maxLength={40} onChange={setAgent} placeholder="Agent name"
+          className="text-xs" />
         <input aria-label="Worktree branch (optional)" value={branch} maxLength={100} onChange={(e) => setBranch(e.target.value)} placeholder={agent.trim() ? `agent/${agent.trim()}` : "Branch (optional)"}
           className="min-w-0 basis-full rounded border border-[#3c3c3c] bg-[#313131] px-2 py-0.5 text-ide-bright outline-none focus:border-ide-focus" />
         <button type="button" disabled={busy || agent.trim() === ""} onClick={() => void create()} className="rounded border border-ide-line px-2 py-0.5 hover:bg-ide-hover disabled:opacity-50">New worktree</button>

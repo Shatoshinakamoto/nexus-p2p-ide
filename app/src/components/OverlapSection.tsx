@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Users } from "lucide-react";
 import { overlapAnnounce, overlapClear, overlapList, overlapStaged, overlapWithdraw, type OverlapHit, type PlanView } from "../ipc.ts";
+import { PathCombo } from "./pickers.tsx";
 
 interface Props {
   refreshTick: number;
@@ -77,8 +78,8 @@ export function OverlapSection({ refreshTick, stagedKey, onNotice }: Props) {
         </summary>
         <p className="text-xs text-ide-dim">Say what you will work on, so agents in other worktrees see it. A hint only; a plan ends after 4 hours.</p>
         <div className="mt-1 flex flex-wrap gap-1">
-          <input aria-label="Planned path" value={path} maxLength={1024} onChange={(e) => setPath(e.target.value)} placeholder="File or folder"
-            className="min-w-0 basis-full rounded border border-[#3c3c3c] bg-[#313131] px-2 py-0.5 text-ide-bright outline-none focus:border-ide-focus" />
+          <PathCombo  aria-label="Planned path" value={path} maxLength={1024} onChange={setPath} placeholder="File or folder"
+            className="text-xs" />
           <input aria-label="Planned symbol (optional)" value={symbol} maxLength={128} onChange={(e) => setSymbol(e.target.value)} placeholder="Symbol (optional)"
             className="min-w-0 basis-full rounded border border-[#3c3c3c] bg-[#313131] px-2 py-0.5 text-ide-bright outline-none focus:border-ide-focus" />
           <button type="button" disabled={busy || path.trim() === ""} onClick={() => void announce()} className="rounded border border-ide-line px-2 py-0.5 hover:bg-ide-hover disabled:opacity-50">Announce</button>

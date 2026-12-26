@@ -64,6 +64,11 @@ change the shipped I0-I7/X baseline above; they are follow-on work.
 
 **Security/ops notes:** sandbox default stays on; no gateway keys in extension hosts; explicit user action for extension install/network; licence/profile data is policy metadata, not secrets.
 
+## Easy-to-use interfaces (shared plan UIX, 2026-12-26)
+
+- [x] **UIX-31 IDE start page, short bar, search and choices:** goals in plain words, `Ctrl+Shift+P` over views and goals, choices in place of bare text boxes with a test that guards them, Browse and pin for programs ([features/easy-use-interface.md](features/easy-use-interface.md)). Built 2026-12-26.
+- [ ] **UIX-31-PC One look in the real window:** Browse for the sandbox helper and the gateway program, a refused file, and `Ctrl+Shift+P` on Windows (PC/HW).
+
 ## Not planned now
 
 - Signed installers and releases: paused until everything is implemented and tested (Pheonix, 2026-11-21).

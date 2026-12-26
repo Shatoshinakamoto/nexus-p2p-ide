@@ -15,6 +15,8 @@
 import { useEffect, useState } from "react";
 import { GitFork, Undo2 } from "lucide-react";
 import { chatFork, chatForkPreview, chatRewind, chatRewindPreview, type Forked, type ForkExcerpt, type RewindPreview, type Rewound } from "../ipc.ts";
+import { ComboInput } from "./pickers.tsx";
+import { AGENT_NAMES } from "../lib/easy.ts";
 
 interface RewindProps {
   chatId: string;
@@ -142,8 +144,8 @@ export function ForkPanel({ chatId, index, onNotice, onOpen, onClose }: ForkProp
         </>
       ) : (
         <>
-          <input aria-label="Fork agent name" value={agent} maxLength={40} disabled={busy} onChange={(e) => setAgent(e.target.value)} placeholder="Agent name (letters, digits, . _ -)"
-            className="rounded border border-ide-line bg-ide-bg px-2 py-0.5 text-ide-bright" />
+          <ComboInput choices={AGENT_NAMES} aria-label="Fork agent name" value={agent} maxLength={40} disabled={busy} onChange={setAgent} placeholder="Agent name (letters, digits, . _ -)"
+            className="text-xs" />
           <p className="text-ide-dim">Put in front of it: "{pre.header}"</p>
           {pre.left_out > 0 ? <p className="text-ide-dim">The {pre.left_out} oldest messages were left out to fit.</p> : null}
           {/* SECURITY: the excerpt is untrusted text; a textarea value is never parsed as markup. */}

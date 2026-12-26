@@ -333,6 +333,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             pick_folder,
+            devorch::pick_program,
             unsaved_set,
             records::records_get,
             lease::folder_elsewhere,
