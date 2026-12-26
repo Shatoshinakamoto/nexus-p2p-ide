@@ -11,7 +11,7 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
   the view by hand there yet.
 - Guide "Parts that are built but not used yet": two new modules, `nexus_workflow` and `startup_perf`, which the app does
   not call yet. All 151 tests of the listed modules pass on Linux
-  ([run](../HistoryTest/runs/@@CORE@@/RUN.md)).
+  ([run](../HistoryTest/runs/2026-12-26_125239Z_core_496a72b/RUN.md)).
 - `site/tools/ecosystem.mjs`: `unlinkUnlisted` takes the link off repositories that are not on the list of public ones; the
   same file is used on all four NEXUS sites ([files/site-ecosystem.md](files/site-ecosystem.md)).
 
