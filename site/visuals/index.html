@@ -1346,22 +1346,22 @@
 
 <section class="viz-panel" id="flow-installer-sha256-manifest" data-viz-flow="installer-sha256-manifest" data-viz-cat="security">
   <div class="viz-head"><h2>47. Release files get checksums and, if set up, a signed record</h2><span class="viz-head-pills"><span class="viz-cat-pill">Security &amp; Confinement</span><span class="chip chip-req">Partly built</span></span></div>
-  <p>When a version is tagged, a workflow on GitHub adds checksums to its release. A checksum is a short fingerprint of a file. The workflow covers archives of the core&#39;s source code. Installers are built by a separate script in the P2P gateway repository, which is not shown here.</p>
+  <p>When a version is tagged, a workflow on GitHub adds checksums to its release. A checksum is a short fingerprint of a file. The workflow covers one archive with the core&#39;s source code. Installers are built by a separate script in the P2P gateway repository, which is not shown here.</p>
   <p class="viz-status-note">Missing here: installers, and Windows code signing, whose job only prints a message. The signed record needs the secret PROVENANCE_SIGNING_SEED_B64; without it a release gets only the checksum list.</p>
   <ol class="viz-steps" data-viz-steps data-zone-a="GitHub build machines" data-zone-b="GitHub release job" data-zone-c="Your computer">
     <li class="viz-step" data-node="Version tag" data-kind="run">
       <h3 class="viz-step-title">1. A version tag starts the workflow <span class="viz-kind viz-kind-run">Runs</span></h3>
-      <p>Pushing a tag, a version mark that starts with v, starts the workflow. Machines with Linux, Windows and macOS compile the core. The archives they pass on hold the core&#39;s source code, not a finished program or an installer.</p>
-      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/.github/workflows/release.yml" rel="noopener"><code>.github/workflows/release.yml</code></a> · <code>build-multi-os</code>, <code>tags</code>, <code>matrix</code></p>
+      <p>Pushing a tag, a version mark that starts with v, starts the workflow. Machines with Linux, Windows and macOS compile the core. A separate job packs the core&#39;s source code into one archive. It is not a finished program or an installer.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/.github/workflows/release.yml" rel="noopener"><code>.github/workflows/release.yml</code></a> · <code>build</code>, <code>tags</code>, <code>matrix</code></p>
     </li>
     <li class="viz-step" data-node="Checksum list" data-kind="store">
-      <h3 class="viz-step-title">2. Each archive gets a checksum <span class="viz-kind viz-kind-store">Stores</span></h3>
-      <p>The release job makes a SHA-256 checksum of every archive and writes them to SHA256SUMS.txt. Both are uploaded to a release page that must already exist; the workflow does not create one. The list itself is not signed, so it helps to spot a damaged download but does not show who made the files.</p>
+      <h3 class="viz-step-title">2. The archive gets a checksum <span class="viz-kind viz-kind-store">Stores</span></h3>
+      <p>The release job makes a SHA-256 checksum of the archive and writes it to SHA256SUMS.txt. Both are uploaded to a release page that must already exist; the workflow does not create one. The list itself is not signed, so it helps to spot a damaged download but does not show who made the files.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/.github/workflows/release.yml" rel="noopener"><code>.github/workflows/release.yml</code></a> · <code>attach-release</code>, <code>SHA256SUMS</code>, <code>sha256sum</code></p>
     </li>
     <li class="viz-step" data-node="Signed record" data-kind="run">
       <h3 class="viz-step-title">3. If a key is set up, a record is signed <span class="viz-kind viz-kind-run">Runs</span></h3>
-      <p>The tool nexus-sbom hashes the archives and the checksum list. It writes a list of the files and a record of the build, and signs the record with a secret key (Ed25519), so that a later change can be noticed. The workflow skips this step when no signing key is set up.</p>
+      <p>The tool nexus-sbom hashes the archive and the checksum list. It writes a list of the files and a record of the build, and signs the record with a secret key (Ed25519), so that a later change can be noticed. The workflow skips this step when no signing key is set up.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/sbom_cli.rs" rel="noopener"><code>core/src/sbom_cli.rs</code></a> · <code>attest</code>, <code>ProvenanceSigner</code>, <code>ProvenanceBuilder</code></p>
     </li>
     <li class="viz-step" data-node="Check it yourself" data-kind="check">
@@ -1633,7 +1633,7 @@
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>5cf025a</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>b978d97</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

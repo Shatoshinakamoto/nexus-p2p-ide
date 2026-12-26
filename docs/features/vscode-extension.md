@@ -62,7 +62,6 @@ flowchart LR
   `core/src/gateways.rs`): URL, name, key and model checks, the SSE line parser, the model list parser and the
   HTTP status mapping. It has no `vscode` import, so it is tested with plain Node.
 * `src/gateway/client.ts` makes the two requests with Node's own `https` (no added dependency).
-* `src/agent/hidden.ts` is the rule for hidden files, applied by `workspace.ts` to every file it really opens.
 * `src/gateways.ts` keeps the list in `state.json` (X1 and X2 used VS Code's global state) and each key in `SecretStorage`.
 * `src/chatView.ts` is the side-bar webview; `media/chat.js` draws it.
 * X2: `src/agent/workspace.ts` is the open folder (list, read, search, atomic version-checked write);
@@ -146,11 +145,6 @@ sequenceDiagram
 | Agent writes without consent (X2) | No tool writes, deletes, renames or runs anything; proposals stay in memory until the person presses Accept | OWASP LLM06, NIST AC-6 |
 | Prompt injection from files (X2) | Tools only in a trusted workspace (Restricted Mode turns them off) on a local folder; system prompt marks tool output as data; every tool step is shown | OWASP LLM01 |
 | Secrets sent to the gateway (X2) | Deny list (`.env`, keys, certificates, `.git/`, `.ssh/`, `secrets/` and others) for reads, edits, listings and search | CWE-200, CWE-538 |
-| A hidden file under another name (X2) | The true path of the opened file is checked, not only the asked name; a hard link outside dependency folders is refused, inside them it is refused when it is the same file as a hidden one | CWE-59, CWE-178, CWE-200 |
-| A pipe or device in the folder blocks the editor (X2) | Only ordinary files are opened, without waiting | CWE-400 |
-| Accept changes who may read or run a file (X2) | The new file gets the Unix mode of the old one; until then only the owner can read it | CWE-732 |
-| Files vanish from the project without a word (X3) | A push asks before it removes anything, and offers only files that are really gone here, not files the scan did not see | CWE-451, CWE-636 |
-| Changed files steer later runs (X3) | When the gateway asks, a VS Code dialog asks the person; the webview cannot answer it | CWE-862, OWASP LLM06 |
 | Path escape (X2) | Allow-list of plain `/` components; no `..`, absolute paths, backslashes, colons, control characters; links and junctions never followed (stricter than the IDE) | CWE-22, CWE-59, CWE-73 |
 | Lost update on Accept (X2) | SHA-256 version check: a file changed on disk since the agent read it is refused; a new file never replaces one that appeared; atomic temp file and rename | CWE-367 |
 | Hostile tool calls (X2) | Strict JSON arguments with only the tool's keys; unknown tools refused; 8 calls per step, 1 MiB arguments, 64 KiB per result, 1 MiB per turn, 12 steps, 5 MiB per file, 50 pending files | CWE-20, CWE-400, CWE-770 |
@@ -200,8 +194,7 @@ native `.nexus` chat), discovering ports from `~/.nexus-studio/studio-settings.j
 port (`1024-65535`). See [features/nexus-engine.md](nexus-engine.md).
 
 For missions (X3): in the **Missions** view click **Pick a project** (or type a name and **Create project**), then
-**Send folder to the project**. If the project has files that your folder does not have, or if files such as `AGENTS.md` would
-change, a dialog asks first. Tick **Autopilot** (or **Auto Improve**), type a goal, pick a model and click
+**Send folder to the project**. Tick **Autopilot** (or **Auto Improve**), type a goal, pick a model and click
 **Start**. When it asks to run a command, read the arguments and click **Approve** or **Reject**. When it is done,
 click **Collect changes**, then **Review changes**, and accept or reject each file in the chat's list. The scripts are listed in
 [commands/vscode-extension.md](../commands/vscode-extension.md).
@@ -216,7 +209,7 @@ Run-time: none besides VS Code's own API and Node's built-in modules.
 | `@types/vscode` | 1.95.0 | API types for the oldest supported VS Code (`engines.vscode` ^1.95.0) | npm audit 2026-11-22: 0 |
 | `@types/node` | 22.20.5 | Node types, same as the app | npm audit 2026-11-22: 0 |
 | `@vscode/test-electron` | 3.1.0 | Downloads VS Code and runs the integration test | npm audit 2026-11-22: 0 |
-| `@vscode/vsce` | 4.1.1 | Builds the `.vsix` | npm audit 2026-12-26: 0 with `minimatch` overridden to 11.0.10 (GHSA-3924-r96c-gp9w affects 11.0.6-11.0.9, GHSA-g3hv-75wg-m249 affects 7.0.0-11.0.0). Not the newest version on purpose: 11.0.10 is the first fixed one and four weeks old, later ones were hours to days old |
+| `@vscode/vsce` | 4.1.1 | Builds the `.vsix` | npm audit 2026-12-26: 0 with `minimatch` overridden to 11.0.13 (GHSA-g3hv-75wg-m249 affects 7.0.0-11.0.0, GHSA-3924-r96c-gp9w 11.0.6-11.0.9) |
 
 ## 6. Limitations and known risks
 
@@ -251,7 +244,6 @@ Run-time: none besides VS Code's own API and Node's built-in modules.
 | `changed on the gateway while downloading; pull again` | The file's checksum didn't match the list. Click **Review changes** again. |
 | `not a text file; get it from the gateway's web app` | Only text files come back into the editor. |
 | A file is listed as skipped on push | Its name has characters the gateway refuses, or it is on the deny list. Rename it if it should be sent. |
-| `that file is hidden from the assistant: it has a second name on disk ...` | The file is a hard link. Make a real copy of it if the assistant should read it. |
 | The model never uses the tools | Pick a model that supports tool calls (for example a recent Qwen or Llama instruct model). |
 
 ## 8. Test evidence

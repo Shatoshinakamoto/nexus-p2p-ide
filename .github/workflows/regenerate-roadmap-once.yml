@@ -1,26 +1,26 @@
-name: One-time universal roadmap regeneration
+# .github/workflows/regenerate-roadmap-once.yml -- rebuilds the two generated roadmap lists and commits them to main.
+# It did its one job on 2026-12-23. Since 2026-12-26 it starts by hand only; before, any edit of this file started it.
+# SECURITY: it writes to main, so its actions are pinned to full commit SHAs (CWE-829, NIST SP 800-161) and only the one
+# job may write (NIST AC-6). The script reads repository files and has no network use.
+name: Regenerate the universal roadmap lists
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/regenerate-roadmap-once.yml"
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   regenerate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      contents: write # SECURITY: needed for the commit below
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (same pin as ci.yml)
         with:
           ref: main
           persist-credentials: true
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
       - name: Regenerate universal roadmap inventory
         run: python3 -I scripts/universal_roadmap_inventory.py
       - name: Commit generated totals and checklist

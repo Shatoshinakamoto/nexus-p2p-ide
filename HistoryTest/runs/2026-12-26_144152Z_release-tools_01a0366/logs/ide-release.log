@@ -1,0 +1,24 @@
+== Pack committed files only, with the licence texts and the lock file
+nexus-p2p-ide-core/LICENSE
+nexus-p2p-ide-core/core/Cargo.lock
+exit 0
+== Upload SHA256SUMS & the source archive to the GitHub release
+gh release upload v0.0.0-try SHA256SUMS.txt nexus-p2p-ide-core-source.tar.gz --clobber --repo example/ide
+exit 0
+== Build nexus-sbom attestation tool
+    Finished `release` profile [optimized] target(s) in 1m 00s
+exit 0
+== Attest release assets (signed SLSA provenance + CycloneDX SBOM)
+::notice::Signed provenance public key: [REDACTED:keylike-d14c8a34]
+gh release upload v0.0.0-try release-assets/sbom.cyclonedx.json release-assets/provenance.intoto.json release-assets/provenance-public-key.txt --clobber --repo example/ide
+exit 0
+verified 3 subject(s)
+verify exit 0
+['provenance-public-key.txt', 'provenance.intoto.json', 'SHA256SUMS.txt', 'sbom.cyclonedx.json', 'nexus-p2p-ide-core-source.tar.gz']
+key folders left: []
+build of the unpacked archive with its tests: exit 0 le tests/repo_memory.rs (<repo>/core/target/debug/build/p2p-ide-core/90942f5119e8262a/out/repo_memory-90942f5119e8262a)
+
+
+real	1m35.298s
+user	4m18.306s
+sys	0m16.495s
