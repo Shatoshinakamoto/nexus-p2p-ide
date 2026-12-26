@@ -112,7 +112,10 @@ no client access, <code>NODE_OPEN_ENROLLMENT=false</code>, advertising off), loo
 <p>No new crates (serde, getrandom, libc, sha2 already locked). No live CVE lookup (no new dependency).</p>
 <h2 id="6-limitations-and-known-risks">6. Limitations and known risks</h2>
 <ul>
-<li><strong>PC/HW:</strong> start the real Go gateway as sidecar, attach a real node, watch the board; &quot;Run and test on My Dev-Orchestrator&quot; end to end.</li>
+<li><strong>Start works with the real gateway since 2026-12-26</strong>, tried on Linux with the public source: the IDE now makes the
+enrolment token and the node key that the gateway asks for, new at each start and only in memory (CWE-798). The test needs
+the program: <code>P2PIDE_REAL_GATEWAY=&lt;path&gt; cargo test --lib real_gateway -- --ignored</code>.</li>
+<li><strong>PC/HW:</strong> start it on Windows, attach a real node, watch the board; &quot;Run and test on My Dev-Orchestrator&quot; end to end.</li>
 <li><strong>Done 2026-12-12:</strong> Tauri commands (<code>devorch_get/set/start/stop/board/peer_action/setup_steps</code>) and the page (activity bar
 &quot;Dev-Orchestrator (opt-in)&quot;): off switch, pinned program path and SHA-256, ports, lower-only slot caps, Start/Stop, slot
 board, My sandboxes, release/unblock, setup command lines (display only). Checks mirrored in <code>app/src/lib/devorch.ts</code>; the core stays the authority.
@@ -160,7 +163,7 @@ Commands reach only the loopback sidecar (CWE-918), take no path or URL from the
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>496a72b</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../../reference/index.html">Repository documents</a><a href="../../reference/changelog.html">Changelog</a><a href="../../reference/security-log.html">Security log</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

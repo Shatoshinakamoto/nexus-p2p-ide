@@ -13,7 +13,27 @@ export interface Listing { entries: Entry[]; truncated: boolean }
 export interface FileText { text: string; version: string }
 export interface Match { rel: string; line: number; preview: string }
 export interface SearchResult { matches: Match[]; truncated: boolean }
-export interface WorkspaceInfo { name: string }
+export interface WorkspaceInfo {
+  name: string;
+  /** Another window of the IDE has this folder open too (docs/features/workspace-lease.md). */
+  elsewhere?: boolean;
+}
+export const folderElsewhere = () => call<boolean>("folder_elsewhere");
+
+/** The outline of the open file (docs/features/symbol-outline.md). Names are file text: show them as text only. */
+export interface OutlineSymbol { kind: string; name: string; line: number; end_line: number; children: OutlineSymbol[] }
+export interface Outline { symbols: OutlineSymbol[]; truncated: boolean }
+/** Null for a language the outline does not know. */
+export const symbolOutline = (rel: string, text: string) => call<Outline | null>("symbol_outline", { rel, text });
+
+/** The IDE's own records on this computer and the result of checking them (src-tauri/src/records.rs). */
+export interface RecordsView {
+  files: number; damaged: number; events: number; activity: { time: number; event: string; kind: string }[];
+  runs: number; runs_ok: boolean;
+  receipts: { time: number; command: string; cwd: string; exit_code: number | null; duration_ms: number }[];
+  lost: number;
+}
+export const recordsGet = () => call<RecordsView>("records_get");
 
 /** Turns any rejection into a display string. */
 function msg(e: unknown): Error {
@@ -267,9 +287,9 @@ export type AgentEvent =
   | { kind: "retract"; chars: number }
   | { kind: "tool"; name: string; target: string; ok: boolean }
   /** `detail` is everything that would run or be sent; `summary` is one line, marked when it was shortened. */
-  | { kind: "approval"; id: string; summary: string; detail: string; runner: string }
+  | { kind: "approval"; id: string; summary: string; detail: string; risk?: RiskNote | null; runner: string }
   | { kind: "run"; id: string; result: RunResult };
-export interface TurnEnd { steps: number; tool_calls: number; pending: number; finish_reason: string | null; licences?: LicenceReceipt[]; served_engines?: string[] }
+export interface TurnEnd { steps: number; tool_calls: number; pending: number; finish_reason: string | null; out_of_steps?: boolean; licences?: LicenceReceipt[]; served_engines?: string[] }
 /** A file the assistant wants to change, waiting for review. */
 export interface ChangeView { rel: string; created: boolean; added: number; removed: number }
 export interface ChangeText { rel: string; before: string; after: string; created: boolean }
@@ -278,15 +298,17 @@ export interface ChangeText { rel: string; before: string; after: string; create
  * Runs one agent turn with the folder tools (phase I3). Proposed edits are not written: they wait for review.
  * SECURITY: answer text and tool targets are untrusted; callers render them as text only (CWE-79).
  */
-export async function agentSend(model: string, messages: Msg[], onEvent: (e: AgentEvent) => void, runs = false, runner = "gateway", image = "python", nexusTools = false): Promise<TurnEnd> {
+export async function agentSend(model: string, messages: Msg[], onEvent: (e: AgentEvent) => void, runs = false, runner = "gateway", image = "python", nexusTools = false, board = false): Promise<TurnEnd> {
   const ch = new Channel<AgentEvent>();
   ch.onmessage = onEvent;
   // HX-17: nexusTools adds the local NEXUS Proxy's read-only MCP-NX tools; each call is approved on the card.
-  return call<TurnEnd>("agent_send", { model, messages, runs, runner, image, nexusTools, onEvent: ch });
+  return call<TurnEnd>("agent_send", { model, messages, runs, runner, image, nexusTools, board, onEvent: ch });
 }
 /** A runner the Run and test view can offer (phase I5c): `gateway`, `local-os` or `container`. */
 export interface RunnerView { id: string; available: boolean; reason: string }
 export const runnersList = () => call<RunnerView[]>("runners_list");
+/** A hint about a command (core command_risk.rs). It never decides anything. */
+export interface RiskNote { level: "low" | "medium" | "high"; reasons: string[] }
 /** The person's answer to a run request on the approval card (phase I5b). Only the waiting request's id counts. */
 export const agentDecide = (id: string, allow: boolean) => call<void>("agent_decide", { id, allow });
 
@@ -351,7 +373,14 @@ export function splitWords(line: string): string[] {
 export const changesList = () => call<ChangeView[]>("changes_list");
 export const changeGet = (rel: string) => call<ChangeText>("change_get", { rel });
 /** Writes one reviewed change with the version check; returns the file's new version. */
-export const changeAccept = (rel: string) => call<string>("change_accept", { rel });
+/** One separate part of a proposed change; `id` chooses it in `changeAccept`. */
+export interface ChangePart { id: number; before_start: number; before_len: number; before_lines: string[]; after_lines: string[] }
+export const changeParts = (rel: string) => call<ChangePart[]>("change_parts", { rel });
+/** Writes the change, or only the chosen parts of it (the others are dropped). */
+export const changeAccept = (rel: string, parts: number[] | null = null) => call<string>("change_accept", { rel, parts });
+/** The file whose newest accepted change can be taken back. */
+export const changeUndoNext = () => call<string | null>("change_undo_next");
+export const changeUndo = (rel: string) => call<void>("change_undo", { rel });
 export const changeReject = (rel: string) => call<void>("change_reject", { rel });
 
 export async function chatSend(model: string, messages: Msg[], onText: (t: string) => void): Promise<StreamEnd> {
@@ -384,7 +413,8 @@ export interface ProjectState {
 }
 export interface ProjectView { id: string; name: string; role: string; version: number; file_count: number }
 export interface Skipped { rel: string; reason: string }
-export interface PushReport { uploaded: number; deleted: number; unchanged: number; skipped: Skipped[]; version: number; copy: string }
+/** `kept`: files only the project has. After a call without `remove`, a list here means that nothing was sent yet. */
+export interface PushReport { uploaded: number; deleted: number; unchanged: number; skipped: Skipped[]; version: number; copy: string; kept?: string[] }
 export interface PullReport { proposed: number; same: number; only_local: number; skipped: Skipped[] }
 export interface TaskView { title: string; state: string }
 export interface CheckView { id: string; passed: boolean; exit_code: number; error: string }
@@ -406,11 +436,17 @@ export const projectsList = () => call<ProjectView[]>("projects_list");
 export const projectCreate = (name: string) => call<ProjectView>("project_create", { name });
 export const projectLink = (projectId: string | null, projectName: string) => call<void>("project_link", { projectId, projectName });
 /** Sends the open folder (minus secrets) to the linked project and asks for a node copy. */
-export const projectPush = () => call<PushReport>("project_push");
+/** `remove`: the project's files the person agreed to remove; null asks first. */
+export const projectPush = (remove: string[] | null) => call<PushReport>("project_push", { remove });
 /** Collects the node copy's changes into the gateway project. */
 export const projectCollect = () => call<SyncView>("project_collect");
 /** Brings changed files back into "Changes to review" (nothing is written). */
 export const projectPull = () => call<PullReport>("project_pull");
+/** What putting the accepted files of a mission back did, by file. */
+export interface PutBackReport { restored: string[]; recreated: string[]; unchanged: string[]; conflicts: string[]; created_since: string[]; errors: string[] }
+/** The files accepted from the last "Review changes" that can be put back. */
+export const missionWritten = () => call<string[]>("mission_written");
+export const missionPutBack = () => call<PutBackReport>("mission_put_back");
 export const switchesSet = (autopilot: boolean, autoImprove: boolean) => call<Switches>("switches_set", { autopilot, autoImprove });
 export const missionsList = () => call<MissionView[]>("missions_list");
 export const missionGet = (id: string) => call<MissionView>("mission_get", { id });
@@ -468,7 +504,12 @@ export const scmDiff = (rel: string) => call<ScmDiff>("scm_diff", { rel });
 export const scmStage = (rel: string | null) => call<void>("scm_stage", { rel });
 export const scmUnstage = (rel: string | null) => call<void>("scm_unstage", { rel });
 /** Commits what is staged (hooks off); resolves to the short commit id. */
-export const scmCommit = (message: string) => call<string>("scm_commit", { message });
+/** A line that looks like a secret; `redacted_preview` is masked. */
+export interface SecretFinding { path: string; line: number; kinds: string[]; redacted_preview: string }
+/** `id` is null when likely secrets stopped the commit. */
+export interface CommitResult { id: string | null; found: SecretFinding[]; truncated: boolean }
+/** `allowFound`: only after the person saw the findings and pressed "Commit anyway". */
+export const scmCommit = (message: string, allowFound: boolean) => call<CommitResult>("scm_commit", { message, allowFound });
 export const scmLog = () => call<ScmCommit[]>("scm_log");
 
 // ---- Rewind and fork (SHP-9): src-tauri/src/rewind.rs, docs/features/rewind-and-fork.md
@@ -638,7 +679,7 @@ export const budgetPause = () => call<BudgetView>("budget_pause");
 /** An agent's checkpoint that waits for the person's commit in the open folder. */
 export interface AgentCheckpoint { id: string; version: number; subject: string; message: string; created_at: number; local: string }
 /** The checked diff (plain text, shown read-only) and the files it changes. */
-export interface AgentCommitDiff { diff: string; files: string[] }
+export interface AgentCommitDiff { diff: string; files: string[]; found?: SecretFinding[] }
 
 export const agentCommitsPending = () => call<AgentCheckpoint[]>("agent_commits_pending");
 export const agentCommitDiff = (cid: string) => call<AgentCommitDiff>("agent_commit_diff", { cid });

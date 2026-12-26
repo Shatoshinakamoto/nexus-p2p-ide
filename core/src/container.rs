@@ -310,6 +310,31 @@ fn user_flags(e: &Engine) -> Vec<String> {
     vec!["--user=1000:1000".into()]
 }
 
+/// The packages of the project's own Python environment, as a path inside the container.
+///
+/// The environment's interpreter is a link to a program of this computer, which the container does not have; its packages
+/// are in the copy, so the image's Python can use them (`python3 -m pytest`). Packages with compiled parts work only
+/// when they were built for the image's Python version.
+fn site_packages(job: &Path) -> Option<String> {
+    for venv in [".venv", "venv"] {
+        // Windows: `Lib/site-packages`; elsewhere `lib/python3.x/site-packages`.
+        let mut found = vec![format!("{venv}/Lib/site-packages")];
+        if let Ok(dirs) = std::fs::read_dir(job.join(venv).join("lib")) {
+            found.extend(
+                dirs.flatten()
+                    .filter_map(|d| d.file_name().into_string().ok())
+                    // SECURITY: the name goes into a list of paths; only `python3.12` and the like (CWE-20).
+                    .filter(|n| n.starts_with("python3.") && n[8..].bytes().all(|b| b.is_ascii_digit()))
+                    .map(|n| format!("{venv}/lib/{n}/site-packages")),
+            );
+        }
+        if let Some(p) = found.into_iter().find(|p| job.join(p).is_dir()) {
+            return Some(format!("/work/{p}"));
+        }
+    }
+    None
+}
+
 /// The full argument list for `<engine> run` (pure, so it is unit-tested).
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn run_args(
@@ -433,6 +458,9 @@ pub fn run_rail(
     .map(|(k, v)| (k.to_string(), v.to_string()))
     .collect();
     env.extend(extra_env.iter().map(|(k, v)| (k.to_string(), v.to_string())));
+    if let Some(p) = site_packages(&job.path) {
+        env.push(("PYTHONPATH".into(), p));
+    }
     let name = format!("p2pide-run-{}", &id[..16]);
     let args =
         run_args(&name, &user_flags(&e), &job.path, &cache, &req.cwd, &env, image.reference, &argv, selinux_suffix());
@@ -494,6 +522,16 @@ pub fn run_rail(
 mod tests {
     use super::*;
     use crate::runner::{check, RunInput};
+
+    #[test]
+    fn the_projects_own_python_packages_are_found_in_the_copy() {
+        let job = std::env::temp_dir().join(format!("p2pide-site-{}", crate::store::random_id()));
+        std::fs::create_dir_all(job.join(".venv/lib/python3.12:x/site-packages")).unwrap();
+        assert_eq!(site_packages(&job), None);
+        std::fs::create_dir_all(job.join(".venv/lib/python3.12/site-packages")).unwrap();
+        assert_eq!(site_packages(&job).as_deref(), Some("/work/.venv/lib/python3.12/site-packages"));
+        let _ = std::fs::remove_dir_all(job);
+    }
 
     #[test]
     fn run_arguments_are_locked_down() {

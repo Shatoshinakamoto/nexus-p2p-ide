@@ -28,13 +28,14 @@ use serde::Serialize;
 use serde_json::Value;
 use tauri::{AppHandle, State};
 
-const ACTIONS: [&str; 12] = [
+const ACTIONS: [&str; 13] = [
     "itemAdd",
     "itemMove",
     "itemLinkCheck",
     "itemRemove",
     "noteAdd",
     "checkAdd",
+    "checkRemove",
     "checkApprove",
     "checkRecord",
     "instructionsSet",
@@ -49,6 +50,12 @@ fn store_and_key(app: &AppHandle, state: &State<AppState>) -> Result<(AdeStore, 
         guard.as_ref().ok_or_else(|| "open a folder first".to_string())?.key()
     };
     Ok((AdeStore::new(crate::net::data_dir(app)?.join("ade")), key))
+}
+
+/// The open folder's board, for the assistant's turn.
+pub(crate) fn board(app: &AppHandle, state: &State<AppState>) -> Result<Board, String> {
+    let (store, key) = store_and_key(app, state)?;
+    store.load(&key).map_err(|e| e.message().to_string())
 }
 
 /// Maps an action name to a fixed audit word (the name itself is allow-listed, but this keeps logs closed).

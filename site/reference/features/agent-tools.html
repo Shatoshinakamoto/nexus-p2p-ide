@@ -168,7 +168,7 @@ a hostile gateway answer.</p>
 </tr>
 <tr>
 <td>Resource exhaustion</td>
-<td>12 steps per turn, 8 calls per step, 1 MiB arguments per call, 64 KiB per tool result, 1 MiB of results per turn, 2 MiB request, 50 pending files, 5 MiB per proposed file, one turn at a time, Stop</td>
+<td>12 steps per turn (the chat says when all were used), 8 calls per step, 1 MiB arguments per call, 64 KiB per tool result, 1 MiB of results per turn, 2 MiB request, 50 pending files, 5 MiB per proposed file, one turn at a time, Stop</td>
 <td>CWE-400, CWE-770</td>
 </tr>
 <tr>
@@ -183,6 +183,16 @@ a hostile gateway answer.</p>
 </tr>
 </tbody>
 </table></div>
+<p><strong>Second names of a hidden file (2026-12-26).</strong> The deny rule is checked on the name that was asked for and again on the
+file that was opened (<code>core/src/real_path.rs</code>, <code>core/src/guarded.rs</code>). A link, a hard link, a Windows short name or a
+junction that leads to a hidden file is refused in every tool, in listings, in search, in project uploads and in
+&quot;Explain this folder&quot; (CWE-59, CWE-200, CWE-706). A file with more than one hard link is refused outside <code>node_modules</code>,
+<code>.venv</code>, <code>venv</code> and <code>target</code>, where package managers make them.</p>
+<p><strong>What the request card shows (2026-12-26).</strong> The card has the whole command, code or tool arguments in a box that
+scrolls, with control and direction characters written out, and says so when there is more than fits. It names the true
+place of the run, the Codex sandbox included (CWE-451, OWASP LLM06).</p>
+<p><strong>While an answer comes in</strong>, the pending changes belong to it: Review, Accept and Reject are off until it ends. Before,
+Reject could say it was done and the change came back.</p>
 <h2 id="4-how-to-use-it">4. How to use it</h2>
 <ol>
 <li>Open a folder and make sure a gateway with a key is active (Gateways view).</li>
@@ -205,7 +215,9 @@ used the tools properly.</li>
 <li>The deny list is by name. A secret in an ordinary file (for example a key pasted into <code>config.py</code>) can be read and
 sent to the gateway. Keep secrets out of the code folder, or turn Tools off.</li>
 <li>What the model reads goes to the gateway you chose, like anything you paste.</li>
-<li>Pending changes are kept in memory only: closing the app drops them.</li>
+<li>Pending changes are kept in memory only: closing the app drops them. The close question counts unsaved editor files,
+not pending changes.</li>
+<li>The check of the opened file is tested on Linux; its Windows test still has to run on a PC, and macOS is untested.</li>
 <li>No delete, rename or command tools yet (I5 adds sandboxed commands).</li>
 <li>Closed 2026-11-17: tool reads and writes go through a handle on the folder (cap-std), so a folder swapped for a
 link mid-operation cannot redirect them outside it (<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_125223Z_core_6ebd731/RUN.md" rel="noopener noreferrer" class="src-link">run</a>).</li>
@@ -267,7 +279,7 @@ bug; Reject and Tools off not repeated on Windows (partial)</a></li>
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>496a72b</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../../reference/index.html">Repository documents</a><a href="../../reference/changelog.html">Changelog</a><a href="../../reference/security-log.html">Security log</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

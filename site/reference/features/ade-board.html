@@ -61,7 +61,7 @@ approve anything. Schema <code>ade/v1</code> maps one-to-one onto NEXUS Develop'
 proposed-API flag from Open VSX, as plain text, before the person installs it.</p>
 <h2 id="2-how-it-works">2. How it works</h2>
 <figure class="diagram"><a class="only-dark" href="../../diagrams/dab11607435ac94d-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/dab11607435ac94d-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/dab11607435ac94d-light.svg" title="Open the diagram at full size"><img src="../../diagrams/dab11607435ac94d-light.svg" alt="Diagram" loading="lazy"></a></figure>
-<p>Actions: <code>itemAdd</code>, <code>itemMove</code>, <code>itemLinkCheck</code>, <code>itemRemove</code> (person), <code>noteAdd</code>, <code>checkAdd</code>, <code>checkApprove</code>
+<p>Actions: <code>itemAdd</code>, <code>itemMove</code>, <code>itemLinkCheck</code>, <code>itemRemove</code> (person), <code>checkRemove</code> (person), <code>noteAdd</code>, <code>checkAdd</code>, <code>checkApprove</code>
 (person), <code>checkRecord</code> (person), <code>instructionsSet</code> (person). Each action bumps <code>rev</code> and appends to a 200-entry log.</p>
 <h2 id="3-how-it-is-secure">3. How it is secure</h2>
 <div class="table-wrap"><table>
@@ -90,7 +90,7 @@ proposed-API flag from Open VSX, as plain text, before the person installs it.</
 </tr>
 <tr>
 <td>A model plants standing instructions</td>
-<td><code>instructionsSet</code>, approve, record, remove are person-only; model summaries print titles only</td>
+<td><code>instructionsSet</code>, approve, record, remove (items and checks) are person-only; model summaries print titles only</td>
 <td>CWE-862, OWASP LLM01</td>
 </tr>
 <tr>
@@ -161,6 +161,8 @@ before installing. Links are shown as text to copy, never opened by the view.</l
 <p>None new (serde, serde_json, sha2 already locked). CVE check: no dependency changed in this batch; lockfile audit of
 2026-12-05 stands. Re-run <code>cargo audit</code> (HX-18).</p>
 <h2 id="6-limitations-and-known-risks">6. Limitations and known risks</h2>
+<p>The titles of the board and the standing instructions go to the model with each message that has Tools on while the view is on.
+Removing an item or a check takes two clicks. An item with a check that has not passed says so when you press Done.</p>
 <p>A check runs with Run and test's limits (10 to 300 s, no network, snapshot of the folder). The folder key is a hash
 of the folder path, so moving a folder starts a new board. Review is only as good as the
 person's review. Extension licences are shown, not interpreted.</p>
@@ -180,7 +182,7 @@ the action is person-only. <code>a saved file is damaged</code>: the board file 
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>496a72b</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../../reference/index.html">Repository documents</a><a href="../../reference/changelog.html">Changelog</a><a href="../../reference/security-log.html">Security log</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

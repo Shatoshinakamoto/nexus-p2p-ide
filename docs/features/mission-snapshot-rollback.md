@@ -64,9 +64,9 @@ if !report.is_clean() {
     // show report.conflicts (edited since) and report.created_since (remove to finish)
 }
 ```
-Persisting the snapshot across app restarts and wiring an Undo-mission button into the Tauri UI are
-app-side follow-ups (the `core` crate builds/tests headless; the Tauri shell does not). `MissionSnapshot`
-is `serde`-serializable so the shell can store it.
+In the window since 2026-12-26: when you accept a file that a mission changed, its old text is kept. "Put them back as they
+were" in the Missions view restores all of them in one step, leaves files alone that changed since, and names new files that
+stay (`mission_written`, `mission_put_back`). The snapshot lives in memory: it is gone when the IDE closes or another folder opens.
 
 ## Dependencies
 - `serde` / `serde_json` (already in the workspace) — snapshot persistence.

@@ -48,7 +48,7 @@ The file is plain text (JSON), so you can read it before you pass it on. This is
 | Your choices for engine and route | Entries for TandemForge and NEXUS Engine on this computer |
 | The ids of extensions from the public site Open VSX | Extensions installed from a file |
 
-The format has no field for a key. If someone adds one by hand, the whole file is refused: "this is not a P2P-AI IDE settings file (or it has a bad entry)".
+The format has no field for a key. If someone adds one by hand, the whole file is refused: "this is not a settings file of the IDE (or it has a bad entry)".
 
 An import only adds. If a gateway with the same address is already saved, yours stays as it is. Extensions are listed for you and never installed by the import.
 

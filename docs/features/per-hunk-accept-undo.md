@@ -62,8 +62,9 @@ let new_version = accept_hunks(&ws, &change, &[0, 2], now_unix, &mut undo)?;
 // Later, roll the accepted write back (refused if the file changed since).
 let (restored_version, rel) = undo.undo_last(&ws)?;
 ```
-Wiring these into the Tauri *Accept and save* dialog (per-hunk checkboxes and an Undo button) is an
-app-side follow-up — the `core` crate builds and tests headless, the Tauri shell does not.
+In the window since 2026-12-26: "Review changes" lists the parts of a file with a tick for each; **Accept and save** writes the
+ticked ones and the others stay proposed. **Undo** takes the last accepted change back, one after the other, as long as the
+file was not changed since (`change_parts`, `change_accept`, `change_undo_next`, `change_undo`).
 
 ## Dependencies
 - `serde` (already in the workspace) — exposes `Hunk` to the webview.

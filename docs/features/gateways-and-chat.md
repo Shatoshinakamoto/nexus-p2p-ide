@@ -21,7 +21,7 @@ The IDE can now talk to P2P-AI gateways:
   system keychain. Pick the active gateway, **Check** it (latency and model count), pin a CA file for a private
   gateway, replace the key, or remove the gateway (two clicks).
 * **Agent chat** (the speech-bubble icon): choose a model from the active gateway, write a message (Ctrl+Enter
-  sends), watch the answer stream in, press **Stop** to end it. In this phase the model only sees what you type; it
+  sends), watch the answer stream in, press **Stop** to end it (at once, also while the gateway is silent). In this phase the model only sees what you type; it
   cannot read or change files yet (phase I3).
 * **History**: every chat is saved on this computer, per open folder. The clock button lists them; search finds
   chats by any text in them; a chat is deleted with two clicks.

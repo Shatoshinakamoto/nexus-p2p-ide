@@ -30,10 +30,12 @@ use crate::{audit, AppState};
 use p2p_ide_core::bench_scores::Role;
 use p2p_ide_core::client::{Client, NetError};
 use p2p_ide_core::long_run::{self, CursorStore, EventPage, RunPlan, ToolLane, ToolPlan};
+use p2p_ide_core::mission_snapshot::{capture_paths, restore_captured, seal, RestoreReport};
 use p2p_ide_core::projects::{
     self, acceptance, approval_view, folder_key, id_ok, mission_view, project_view, proposal_view, switches, sync_view,
     ApprovalView, CheckInput, MissionView, ProjectView, ProposalView, PullReport, PushReport, Switches, SyncView,
 };
+use p2p_ide_core::store::now_s;
 use p2p_ide_core::workspace::Workspace;
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -201,10 +203,14 @@ pub fn project_link(
 
 /// Sends the open folder to the linked project and asks for a copy on a node.
 #[tauri::command]
-pub async fn project_push(app: AppHandle, state: State<'_, AppState>) -> Result<PushReport, String> {
+pub async fn project_push(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    remove: Option<Vec<String>>,
+) -> Result<PushReport, String> {
     let (client, pid, ws) = linked(&app, &state)?;
     let _busy = Busy::take(&state.sync_busy)?;
-    let r = blocking(move || projects::push(&client, &ws, &pid).map_err(msg)).await;
+    let r = blocking(move || projects::push(&client, &ws, &pid, remove.as_deref()).map_err(msg)).await;
     if r.is_ok() {
         audit("folder", "pushed");
     }
@@ -229,6 +235,13 @@ pub async fn project_collect(app: AppHandle, state: State<'_, AppState>) -> Resu
 pub async fn project_pull(app: AppHandle, state: State<'_, AppState>) -> Result<PullReport, String> {
     let (client, pid, ws) = linked(&app, &state)?;
     let _busy = Busy::take(&state.sync_busy)?;
+    // SECURITY: a running turn holds the pending list; two owners would lose one side's changes (CWE-362).
+    if state.pending_away.load(Ordering::SeqCst) {
+        return Err(
+            "the assistant is still working; wait for its answer or press Stop, then bring the files back".into()
+        );
+    }
+    let (ws2, before) = (ws.clone(), state.pending.lock().map_err(|_| "internal error".to_string())?.views());
     // The pending list is taken out and put back so no lock is held during the network calls (as agent.rs).
     let mut pending = std::mem::take(&mut *state.pending.lock().map_err(|_| "internal error".to_string())?);
     let (r, pending) = tauri::async_runtime::spawn_blocking(move || {
@@ -237,6 +250,16 @@ pub async fn project_pull(app: AppHandle, state: State<'_, AppState>) -> Result<
     })
     .await
     .map_err(|_| "internal error".to_string())?;
+    if r.is_ok() {
+        // What the arriving files would replace, so that the person can put all of it back in one step.
+        let rels: Vec<String> =
+            pending.views().into_iter().map(|v| v.rel).filter(|v| !before.iter().any(|b| b.rel == *v)).collect();
+        if !rels.is_empty() {
+            let mut snap = capture_paths(&ws2, "project", "before the project's files", &rels, now_s().max(0) as u64);
+            seal(&ws2, &mut snap);
+            *state.before_mission.lock().map_err(|_| "internal error".to_string())? = Some(snap);
+        }
+    }
     if let Ok(mut p) = state.pending.lock() {
         // Changes the chat proposed meanwhile are kept; pulled files win only where both touched the same path.
         let newer = std::mem::take(&mut *p);
@@ -249,6 +272,27 @@ pub async fn project_pull(app: AppHandle, state: State<'_, AppState>) -> Result<
         audit("changes", "pulled");
     }
     r
+}
+
+/// The files that were accepted from the last "Review changes" and can be put back in one step.
+#[tauri::command]
+pub fn mission_written(state: State<AppState>) -> Vec<String> {
+    state.before_mission.lock().ok().and_then(|s| s.as_ref().map(|s| s.written())).unwrap_or_default()
+}
+
+/// Puts back the files that the last "Review changes" replaced, in one step. Files that were edited since are left alone
+/// and listed; new files are listed too, because the IDE does not delete files.
+///
+/// Security: version-checked writes inside the open folder only (mission_snapshot.rs, CWE-367, CWE-22).
+#[tauri::command]
+pub fn mission_put_back(state: State<AppState>) -> Result<RestoreReport, String> {
+    let ws = state.workspace.lock().map_err(|_| "internal error".to_string())?.clone().ok_or("open a folder first")?;
+    // Taken out: a second click finds nothing to do.
+    let snap = state.before_mission.lock().map_err(|_| "internal error".to_string())?.take();
+    let snap = snap.ok_or("no files of the project were brought back since this folder was opened")?;
+    let r = restore_captured(&ws, &snap);
+    audit("mission", "files_put_back");
+    Ok(r)
 }
 
 /// Switches Autopilot and Auto Improve on or off for the linked project (the project owner only).

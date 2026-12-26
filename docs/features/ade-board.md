@@ -26,7 +26,7 @@ flowchart LR
   E -- yes --> D[done]
   E -- no --> R[review]
 ```
-Actions: `itemAdd`, `itemMove`, `itemLinkCheck`, `itemRemove` (person), `noteAdd`, `checkAdd`, `checkApprove`
+Actions: `itemAdd`, `itemMove`, `itemLinkCheck`, `itemRemove` (person), `checkRemove` (person), `noteAdd`, `checkAdd`, `checkApprove`
 (person), `checkRecord` (person), `instructionsSet` (person). Each action bumps `rev` and appends to a 200-entry log.
 
 ## 3. How it is secure
@@ -35,7 +35,7 @@ Actions: `itemAdd`, `itemMove`, `itemLinkCheck`, `itemRemove` (person), `noteAdd
 | A model marks unverified work done | `done` needs every linked check to have passed with the digest the person approved; else `review` | NIST SA-11 |
 | A model swaps an approved command | Approval and result are bound to SHA-256 of argv (length-prefixed) + workdir; any change no longer matches | CWE-284, CWE-345 |
 | A model vouches for a licence it guessed | model credits are unconfirmed until the person confirms; links https-only, shown as text | NIST SA-4, CWE-601 |
-| A model plants standing instructions | `instructionsSet`, approve, record, remove are person-only; model summaries print titles only | CWE-862, OWASP LLM01 |
+| A model plants standing instructions | `instructionsSet`, approve, record, remove (items and checks) are person-only; model summaries print titles only | CWE-862, OWASP LLM01 |
 | Injection through titles | one line, no control or bidi characters, capped; closed enums; ids 16 hex | CWE-20, CWE-117, ASVS V5.1 |
 | Path traversal by workspace id | id must pass `store::id_ok` before it names a file | CWE-22 |
 | Disk and memory exhaustion | caps: 2,000 items, 100 checks, 1,000 notes, 4 MiB file | CWE-400, CWE-770 |
@@ -77,6 +77,9 @@ let d = p2p_ide_core::ext_detail::fetch(&real_get(), "dracula-theme", "theme-dra
 None new (serde, serde_json, sha2 already locked). CVE check: no dependency changed in this batch; lockfile audit of
 2026-12-05 stands. Re-run `cargo audit` (HX-18).
 ## 6. Limitations and known risks
+The titles of the board and the standing instructions go to the model with each message that has Tools on while the view is on.
+Removing an item or a check takes two clicks. An item with a check that has not passed says so when you press Done.
+
 A check runs with Run and test's limits (10 to 300 s, no network, snapshot of the folder). The folder key is a hash
 of the folder path, so moving a folder starts a new board. Review is only as good as the
 person's review. Extension licences are shown, not interpreted.

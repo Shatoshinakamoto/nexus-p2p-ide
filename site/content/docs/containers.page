@@ -51,7 +51,8 @@ The three downloads are named by their digest, a long number made from the conte
 does not match. The base of the Rust image is fixed in the same way, but the packages added to it are not: two builds on
 different days can differ.
 
-`pytest` is **not** in the Python image. Use `unittest`, which belongs to Python, or run `pytest` in the
+`pytest` is **not** in the Python image. If your project has its own environment in `.venv` or `venv` with `pytest` in it, the
+container uses that. Otherwise use `unittest`, which belongs to Python, or run `pytest` in the
 [local sandbox](local-sandbox.html), which uses the `.venv` folder of your project.
 
 ## What the container gets
@@ -87,7 +88,7 @@ files are lost. The build cache stays.
   programs. A flaw there, or in Docker itself, can open it.
 - **On Linux, who may use Docker has nearly full power over the computer.** That comes from Docker, not from this app.
   Podman without administrator rights is the more careful choice, but nobody has tried this app with Podman yet.
-- Tests with `pytest` need a package that the Python image does not have.
+- Tests with `pytest` need it in the project's own `.venv`. Packages with compiled parts must fit Python 3.12 on Linux.
 - Without network, `cargo` cannot fetch packages, and it does not see the ones on your computer. A Rust project with
   dependencies has to carry them along (`cargo vendor`).
 - Tests that need a database or a service outside the container fail.

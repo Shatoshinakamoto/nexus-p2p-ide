@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Bot, Check, X } from "lucide-react";
 import { agentCommitApply, agentCommitDiff, agentCommitReject, agentCommitsPending, type AgentCheckpoint, type AgentCommitDiff } from "../ipc.ts";
+import { SecretFindings } from "./SecretFindings.tsx";
 
 interface Props {
   /** Bumped when the view reloads. */
@@ -85,6 +86,12 @@ export function AgentCommits({ refreshTick, onNotice, onCommitted }: Props) {
                 <pre className="max-h-40 overflow-auto whitespace-pre-wrap text-xs text-ide-bright">{c.message}</pre>
                 {diff ? (
                   <>
+                    {diff.found?.length ? (
+                      <div role="alert" className="rounded border border-[#cca700] bg-[#3a3000] p-1">
+                        <p className="text-xs font-semibold text-ide-bright">These added lines look like secrets. A commit keeps them in the history.</p>
+                        <SecretFindings found={diff.found} />
+                      </div>
+                    ) : null}
                     <p className="text-xs text-ide-dim">{diff.files.length} file(s): {diff.files.join(", ")}</p>
                     <pre aria-label="Diff" className="max-h-72 overflow-auto rounded bg-[#1e1e1e] p-1 text-xs">{diff.diff}</pre>
                   </>
@@ -92,7 +99,7 @@ export function AgentCommits({ refreshTick, onNotice, onCommitted }: Props) {
                 <div className="flex gap-2">
                   <button type="button" disabled={busy || !diff} onClick={() => void decide(c, true)}
                     className="flex items-center gap-1 rounded bg-ide-accent px-2 py-1 text-white disabled:opacity-50">
-                    <Check size={14} aria-hidden />Commit
+                    <Check size={14} aria-hidden />{diff?.found?.length ? "Commit anyway" : "Commit"}
                   </button>
                   <button type="button" disabled={busy} onClick={() => void decide(c, false)}
                     className="flex items-center gap-1 rounded border border-ide-line px-2 py-1 hover:bg-ide-hover disabled:opacity-50">

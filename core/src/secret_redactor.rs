@@ -130,7 +130,7 @@ fn scan_pem(input: &str, out: &mut Vec<Hit>) {
         let after_end = body_from + end_rel;
         // Consume to the closing "-----" of the END line.
         let tail = floor(input, after_end + MAX_SPAN);
-        let close = input[after_end..tail].find("-----").map(|r| after_end + r + 5).unwrap_or(tail);
+        let close = input[(after_end + 8).min(tail)..tail].find("-----").map(|r| after_end + 8 + r + 5).unwrap_or(tail);
         out.push(Hit { start, end: close, kind: "private-key" });
     }
 }
@@ -611,6 +611,16 @@ mod tests {
             let _ = redact(&part.repeat(200_000 / part.len()));
         }
         assert!(t.elapsed().as_secs() < 20, "{:?}", t.elapsed());
+    }
+
+    #[test]
+    fn masks_the_whole_end_line_of_a_key_block() {
+        let r = redact(&format!("a -----BEGIN {0}-----\nAAAA\n-----END {0}----- b", "PRIVATE KEY"));
+        assert!(
+            r.text.starts_with("a ") && r.text.ends_with(" b") && !r.text.contains("PRIVATE KEY-----"),
+            "{}",
+            r.text
+        );
     }
 
     #[test]

@@ -276,6 +276,7 @@ impl Drop for BudgetTurn<'_> {
 /// Writes one reviewed change to disk while holding its path lock, then releases the lock. The person already pressed
 /// Accept; this is the only moment an agent's change reaches the folder.
 ///
+/// * `chosen` -- the parts to write, or `None` for all; `undo` keeps what was there before (edit_hunks.rs).
 /// * `locks` -- under a holder id of its own (not the running turn's), so the release never frees a turn's leases.
 ///
 /// Returns the new version, or the message for the person. Security: `Pending::accept` keeps its deny list, confinement
@@ -284,6 +285,8 @@ pub fn accept_change(
     ws: &Workspace,
     pending: &mut Pending,
     rel: &str,
+    chosen: Option<&[usize]>,
+    undo: &mut crate::edit_hunks::SnapshotStore,
     locks: &TurnLocks,
     audit: AuditFn,
 ) -> Result<String, String> {
@@ -302,7 +305,7 @@ pub fn accept_change(
         }
         WriteClaim::Unavailable => audit("agent-lock", "unavailable"),
     }
-    let r = pending.accept(ws, rel);
+    let r = pending.accept_parts(ws, rel, chosen, undo, crate::store::now_s().max(0) as u64);
     locks.release();
     match r {
         Ok(v) => Ok(v),

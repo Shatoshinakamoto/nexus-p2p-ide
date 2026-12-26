@@ -1,12 +1,12 @@
 {
   "id": "symbol-outline-slicer",
   "order": 39,
-  "title": "A code outline that the app does not use yet",
-  "summary": "The Rust core can list the functions, classes and types of a source file with their line numbers. It looks for keywords and does not truly understand the code. No screen shows this list, and it is not sent to a model.",
+  "title": "A code outline below the file tree",
+  "summary": "The app lists the functions, classes and types of the open file with their line numbers. The Rust core looks for keywords and does not truly understand the code. The list is not sent to a model.",
   "cat": "editor",
-  "status": "planned",
-  "statusNote": "The code and its tests exist in the Rust core, but nothing in the app calls it. An outline panel and the use for the assistant are missing. The assistant still reads files, or lines of files, as text.",
-  "zones": ["Rust core: the input", "Rust core: the scan", "Rust core: not used yet"],
+  "status": "on",
+  "statusNote": "The panel works for the open file in five languages. A search over the names of all files does not exist, and the assistant does not get the outline.",
+  "zones": ["Rust core: the input", "Rust core: the scan", "Explorer"],
   "stages": [
     {
       "node": "Language",
@@ -33,12 +33,12 @@
       "symbols": ["scan_braces", "scan_indent", "detect_decl", "MAX_SYMBOLS"]
     },
     {
-      "node": "Outline",
-      "title": "The result is a tree of names",
-      "body": "Each entry has a kind, a name, a first line and an estimated last line. Entries inside a class or module sit below it. A flag says when a size or count limit cut the list. The tree goes back to the caller, but so far only the tests call this code.",
-      "kind": "run",
-      "path": "core/src/symbol_outline.rs",
-      "symbols": ["build_tree", "Symbol", "Outline", "truncated"]
+      "node": "Outline panel",
+      "title": "The panel shows a tree of names",
+      "body": "Each entry has a kind, a name, a first line and an estimated last line. Entries inside a class or module sit below it. The panel stands below the file tree, follows what you type, and a click goes to the line. It says when a limit cut the list.",
+      "kind": "show",
+      "path": "app/src/components/OutlinePanel.tsx",
+      "symbols": ["OutlinePanel", "symbolOutline", "truncated"]
     }
   ]
 }

@@ -31,6 +31,7 @@ use crate::gateways::{Gateway, Kind};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Read};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -259,7 +260,12 @@ pub struct Client {
     project_license: Option<String>,
     /// A minimum benchmark score the gateway must check for each chat call (NBS-51, bench_scores.rs). Default: none.
     min_score: Option<Value>,
+    /// Set when the person presses Stop ([`Client::with_stop`]).
+    stop: Option<Arc<AtomicBool>>,
 }
+
+/// How often a waiting chat turn looks whether the person pressed Stop.
+const STOP_CHECK: Duration = Duration::from_millis(100);
 
 impl std::fmt::Debug for Client {
     // SECURITY: never print the key (CWE-532).
@@ -274,6 +280,8 @@ impl Client {
         let key = match key {
             Some(k) => Some(k),
             None if gw.kind == crate::gateways::Kind::Nexus && crate::nexus::is_engine_url(&gw.url) => None,
+            // A development gateway on this computer may run without keys; nothing is sent in place of one (NIST SC-7).
+            None if gw.dev() => None,
             None => return Err(NetError::NoKey),
         };
         if gw.kind == crate::gateways::Kind::Nexus && !crate::nexus::is_engine_url(&gw.url) {
@@ -327,6 +335,7 @@ impl Client {
             routing: crate::routing::RoutePrefs::default(),
             project_license: None,
             min_score: None,
+            stop: None,
         })
     }
 
@@ -597,16 +606,7 @@ impl Client {
         if body.len() > MAX_REQUEST_BYTES {
             return Err(NetError::BadRequest("the chat is larger than 2 MiB; start a new chat"));
         }
-        let resp = self
-            .route(self.authorize(self.long.post(format!("{}/v1/chat/completions", self.base))))
-            .header("Content-Type", "application/json")
-            .header("Accept", "text/event-stream")
-            .send(body.as_bytes())
-            .map_err(map_ureq)?;
-        let resp = check_chat_status(resp)?;
-        let receipt = crate::licence::receipt_from(resp.headers());
-        let reader = resp.into_body().into_reader().take(MAX_STREAM_BYTES);
-        read_stream(BufReader::new(reader), on_delta).map(|end| StreamEnd { licence: receipt, ..end })
+        self.stream(body, on_delta).map(|(end, _)| end)
     }
 }
 
@@ -628,16 +628,124 @@ impl Client {
         if body.len() > MAX_REQUEST_BYTES {
             return Err(NetError::BadRequest("the chat and the files read are larger than 2 MiB; start a new chat"));
         }
-        let resp = self
+        self.stream(body, on_delta)
+    }
+
+    /// Sends a chat body and reads the streamed answer. With [`Client::with_stop`], the network is read on its own
+    /// thread, so Stop ends the turn at once, also while the gateway is silent.
+    ///
+    /// A stopped request is given up: its thread closes the connection at the next piece of the answer, or at the time
+    /// limit of a chat turn. Nothing that still arrives is used (CWE-400).
+    fn stream(
+        &self,
+        body: String,
+        on_delta: &mut dyn FnMut(&str) -> bool,
+    ) -> Result<(StreamEnd, Vec<ToolCall>), NetError> {
+        let req = self
             .route(self.authorize(self.long.post(format!("{}/v1/chat/completions", self.base))))
             .header("Content-Type", "application/json")
-            .header("Accept", "text/event-stream")
-            .send(body.as_bytes())
-            .map_err(map_ureq)?;
-        let resp = check_chat_status(resp)?;
-        let receipt = crate::licence::receipt_from(resp.headers());
-        let reader = resp.into_body().into_reader().take(MAX_STREAM_BYTES);
-        read_stream_calls(BufReader::new(reader), on_delta).map(|(end, c)| (StreamEnd { licence: receipt, ..end }, c))
+            .header("Accept", "text/event-stream");
+        let open = move || {
+            let resp = check_chat_status(req.send(body.as_bytes()).map_err(map_ureq)?)?;
+            let receipt = crate::licence::receipt_from(resp.headers());
+            Ok((receipt, resp.into_body().into_reader().take(MAX_STREAM_BYTES)))
+        };
+        let Some(stop) = &self.stop else {
+            let (licence, reader) = open()?;
+            return read_stream_calls(BufReader::new(reader), on_delta)
+                .map(|(end, c)| (StreamEnd { licence, ..end }, c));
+        };
+        // SECURITY: at most 8 pieces of 8 KiB wait here, however fast the gateway sends (CWE-770).
+        let (tx, rx) = std::sync::mpsc::sync_channel(8);
+        std::thread::spawn(move || {
+            let mut reader = match open() {
+                Ok((licence, r)) => {
+                    if tx.send(Ok(Piece::Open(licence))).is_err() {
+                        return;
+                    }
+                    r
+                }
+                Err(e) => {
+                    let _ = tx.send(Err(e));
+                    return;
+                }
+            };
+            let mut buf = vec![0u8; 8192];
+            loop {
+                let piece = match reader.read(&mut buf) {
+                    Ok(0) => return,
+                    Ok(n) => Ok(Piece::Data(buf[..n].to_vec())),
+                    Err(e) => Err(map_io(e)),
+                };
+                let last = piece.is_err();
+                if tx.send(piece).is_err() || last {
+                    return;
+                }
+            }
+        });
+        let mut pieces = Pieces { rx, stop, licence: None, buf: vec![], pos: 0, error: None };
+        let r = read_stream_calls(&mut pieces, on_delta);
+        match (pieces.error, r) {
+            (Some(e), _) => Err(e),
+            (None, r) => r.map(|(end, c)| (StreamEnd { licence: pieces.licence, ..end }, c)),
+        }
+    }
+
+    /// Lets `stop` end a chat turn at once (the person pressed Stop).
+    pub fn with_stop(mut self, stop: Arc<AtomicBool>) -> Client {
+        self.stop = Some(stop);
+        self
+    }
+}
+
+/// What the network thread of [`Client::stream`] hands over.
+enum Piece {
+    /// The answer has started; the licence its headers name.
+    Open(Option<crate::licence::Receipt>),
+    Data(Vec<u8>),
+}
+
+/// The pieces as one byte stream that also ends when the person presses Stop.
+struct Pieces<'a> {
+    rx: std::sync::mpsc::Receiver<Result<Piece, NetError>>,
+    stop: &'a AtomicBool,
+    licence: Option<crate::licence::Receipt>,
+    buf: Vec<u8>,
+    pos: usize,
+    /// Why the stream ended early; [`std::io::Error`] cannot carry it.
+    error: Option<NetError>,
+}
+
+impl BufRead for Pieces<'_> {
+    fn fill_buf(&mut self) -> std::io::Result<&[u8]> {
+        use std::sync::mpsc::RecvTimeoutError;
+        while self.pos == self.buf.len() {
+            if self.stop.load(Ordering::SeqCst) {
+                self.error = Some(NetError::Stopped);
+            }
+            if self.error.is_some() {
+                return Err(std::io::ErrorKind::Other.into());
+            }
+            match self.rx.recv_timeout(STOP_CHECK) {
+                Ok(Ok(Piece::Open(l))) => self.licence = l,
+                Ok(Ok(Piece::Data(d))) => (self.buf, self.pos) = (d, 0),
+                Ok(Err(e)) => self.error = Some(e),
+                Err(RecvTimeoutError::Timeout) => {}
+                Err(RecvTimeoutError::Disconnected) => return Ok(&[]),
+            }
+        }
+        Ok(&self.buf[self.pos..])
+    }
+    fn consume(&mut self, n: usize) {
+        self.pos = (self.pos + n).min(self.buf.len());
+    }
+}
+
+impl Read for Pieces<'_> {
+    fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
+        let n = self.fill_buf()?.read(out)?;
+        self.consume(n);
+        Ok(n)
     }
 }
 
@@ -1212,9 +1320,56 @@ mod tests {
         }
     }
 
+    /// Regression (2026-12-26): Stop did nothing until the next piece of text arrived, up to the 10 minute limit.
+    #[test]
+    fn stop_ends_a_turn_while_the_gateway_is_silent() {
+        for head in ["", "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\n\r\ndata: {\"choices\":[{\"delta\":{\"content\":\"a\"}}]}\n\n"] {
+            let l = TcpListener::bind("127.0.0.1:0").unwrap();
+            let url = format!("http://{}", l.local_addr().unwrap());
+            let (done, wait) = std::sync::mpsc::channel::<()>();
+            let h = thread::spawn(move || {
+                let (mut s, _) = l.accept().unwrap();
+                s.write_all(head.as_bytes()).unwrap();
+                let _ = wait.recv(); // silent until the test ends
+            });
+            let stop = Arc::new(AtomicBool::new(false));
+            let c = Client::new(&gw(&url), None).unwrap().with_stop(stop.clone());
+            thread::spawn(move || {
+                thread::sleep(Duration::from_millis(300));
+                stop.store(true, Ordering::SeqCst);
+            });
+            let t = std::time::Instant::now();
+            let mut got = String::new();
+            let r = c.chat_stream("tiny", &msgs(), &mut |t| {
+                got.push_str(t);
+                true
+            });
+            assert_eq!(r.unwrap_err(), NetError::Stopped);
+            assert!(t.elapsed() < Duration::from_secs(5));
+            assert_eq!(got, if head.is_empty() { "" } else { "a" });
+            done.send(()).unwrap();
+            h.join().unwrap();
+        }
+    }
+
+    #[test]
+    fn a_stoppable_turn_gives_the_same_answers_and_errors() {
+        let stop = || Arc::new(AtomicBool::new(false));
+        let body = "data: {\"choices\":[{\"delta\":{\"content\":\"4\"}}]}\n\ndata: [DONE]\n\n".to_string();
+        let (url, h) = fake("200 OK", body);
+        let c = Client::new(&gw(&url), None).unwrap().with_stop(stop());
+        assert_eq!(c.chat_stream("tiny", &msgs(), &mut |_| true).unwrap().chars, 1);
+        assert!(!h.join().unwrap().to_lowercase().contains("authorization"), "no key, no header");
+        let (url, h) = fake("401 Unauthorized", String::new());
+        let c = Client::new(&gw(&url), None).unwrap().with_stop(stop());
+        assert_eq!(c.chat_stream("tiny", &msgs(), &mut |_| true).unwrap_err(), NetError::Auth);
+        h.join().unwrap();
+    }
+
     #[test]
     fn no_key_and_unreachable_gateways_fail_cleanly() {
-        assert_eq!(Client::new(&gw("http://127.0.0.1:9"), None).unwrap_err(), NetError::NoKey);
+        assert_eq!(Client::new(&gw("https://gw.example.org"), None).unwrap_err(), NetError::NoKey);
+        assert!(Client::new(&gw("http://127.0.0.1:9"), None).is_ok(), "a gateway on this computer needs no key");
         let l = TcpListener::bind("127.0.0.1:0").unwrap();
         let port = l.local_addr().unwrap().port();
         drop(l);

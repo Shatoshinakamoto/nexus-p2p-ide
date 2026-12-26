@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { Blocks, Boxes, Share2, FlaskConical, KanbanSquare, Files, FolderOpen, GitBranch, MessageSquare, Network, Rocket, Search, ServerCog, Waypoints } from "lucide-react";
-import { agentWorktreeOpen, gatewaysList, pickFolder, unsavedSet, workspaceInfo, type GatewayList, type ScmDiff, type Switches, type WorkspaceInfo } from "./ipc.ts";
+import { folderElsewhere, agentWorktreeOpen, gatewaysList, pickFolder, unsavedSet, workspaceInfo, type GatewayList, type ScmDiff, type Switches, type WorkspaceInfo } from "./ipc.ts";
 import { SourceControlView } from "./components/SourceControlView.tsx";
 import { RunView } from "./components/RunView.tsx";
 import { TestRail } from "./components/TestRail.tsx";
@@ -26,6 +26,7 @@ import { StatusBar } from "./components/StatusBar.tsx";
 import { ExtNetConsent } from "./components/ExtNetConsent.tsx";
 import { ExtensionsView } from "./components/ExtensionsView.tsx";
 import { AgentWorkspaceView } from "./components/AgentWorkspaceView.tsx";
+import { OutlinePanel } from "./components/OutlinePanel.tsx";
 import { NetworkView } from "./components/NetworkView.tsx";
 import { DevOrchView } from "./components/DevOrchView.tsx";
 import { RoutingPagesView } from "./components/RoutingPagesView.tsx";
@@ -92,6 +93,22 @@ export function App() {
     workspaceInfo().then(setWs).catch(() => undefined);
     gatewaysList().then(setGateways).catch(() => undefined);
   }, []);
+  // For the outline of the active file: its text with unsaved edits, and a count that changes with the text.
+  const textOf = useCallback((rel: string) => editor.current?.text(rel) ?? null, []);
+  const [editTick, setEditTick] = useState(0);
+  const editTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const onEdit = useCallback(() => {
+    clearTimeout(editTimer.current);
+    editTimer.current = setTimeout(() => setEditTick((t) => t + 1), 250); // once per pause, not once per key
+  }, []);
+  // Whether another window of the IDE has this folder open; the shell looks every 10 seconds.
+  const [elsewhere, setElsewhere] = useState(false);
+  useEffect(() => {
+    setElsewhere(ws?.elsewhere ?? false);
+    if (!ws) return;
+    const t = setInterval(() => { folderElsewhere().then(setElsewhere).catch(() => undefined); }, 10_000);
+    return () => clearInterval(t);
+  }, [ws]);
   const activeGateway = gateways.gateways.find((g) => g.id === gateways.active) ?? null;
 
   const onNotice = useCallback((m: string) => setNotice(m), []);
@@ -162,7 +179,7 @@ export function App() {
         // ChatView stays mounted below (so a chat in progress and its pending changes survive switching views).
         return null;
       case "missions":
-        return <MissionsView gateway={activeGateway} folderName={ws?.name ?? null} onNotice={onNotice} onOpenGateways={() => setView("network")} onPulled={onPulled} onSwitches={onSwitches} />;
+        return <MissionsView gateway={activeGateway} folderName={ws?.name ?? null} onNotice={onNotice} onOpenGateways={() => setView("network")} onPulled={onPulled} onFileWritten={onFileWritten} onSwitches={onSwitches} />;
       case "network":
         return <NetworkView onChanged={setGateways} onNotice={onNotice} />;
       case "extensions":
@@ -192,6 +209,11 @@ export function App() {
             <FolderOpen size={15} aria-hidden />Open folder
           </button>
         </header>
+        {ws && elsewhere ? (
+          <p role="status" className="shrink-0 border-b border-ide-line bg-[#3a3000] px-3 py-1 text-xs text-ide-bright">
+            This folder is also open in another window of the IDE. Work in one of them: a file that both change is saved by the first only, and the other one is asked.
+          </p>
+        ) : null}
         <div className="flex min-h-0 flex-1">
           <nav aria-label="Views" className="flex w-12 shrink-0 flex-col items-center border-r border-ide-line bg-ide-bar pt-1">
             {VIEWS.map((v) => (
@@ -214,6 +236,7 @@ export function App() {
             {ws ? (
               <div className={view === "explorer" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
                 <Explorer workspaceName={ws.name} activeRel={activeRel} onOpenFile={(rel) => void editor.current?.open(rel)} onError={onNotice} />
+                <OutlinePanel rel={activeRel} textOf={textOf} tick={editTick} onGo={(rel, line) => void editor.current?.open(rel, line)} />
               </div>
             ) : null}
             {ws ? (
@@ -229,7 +252,7 @@ export function App() {
             {sideView ? <div className="flex min-h-0 flex-1 flex-col overflow-auto">{sideView}</div> : null}
           </aside>
           <div className="relative flex min-h-0 min-w-0 flex-1">
-            <Editor ref={editor} onActiveChange={onActive} onCursor={onCursor} onNotice={onNotice} onUnsaved={onUnsaved} />
+            <Editor ref={editor} onActiveChange={onActive} onCursor={onCursor} onNotice={onNotice} onUnsaved={onUnsaved} onEdit={onEdit} />
             {review ? <DiffReview change={review.change} onAccept={review.accept} onReject={review.reject} onClose={() => setReview(null)} onNotice={onNotice} /> : null}
             {scmDiffView ? (
               <DiffReview

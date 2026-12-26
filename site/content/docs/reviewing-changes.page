@@ -14,7 +14,7 @@ tutorial: first-reviewed-change
 :::plain Corrections on a printed copy
 Someone corrects your text on a printed copy and gives the copy back to you. Your own text is still the old one. You read the corrections side by side with it and decide, sheet by sheet, which ones you take over.
 
-The assistant works on such a copy. A file in your folder changes only when you accept that sheet. A sheet here is always a whole file.
+The assistant works on such a copy. A file in your folder changes only when you accept that sheet. A sheet is one file, and you can take over only some parts of it.
 :::
 
 ## Where proposed changes wait
@@ -33,7 +33,9 @@ If the assistant edits the same file again, the changes add up in one draft for 
 
 The comparison opens in place of the editor. Old lines are red, new lines are green. In a window of the usual size both stand in one column, the old line above the new one. In a window wider than about 1,650 pixels they stand side by side, old at the left and new at the right.
 
-The old text is the one that the assistant started from. If you changed the file since then, the comparison does not show it. The check below catches this.
+The old text is the one that the assistant started from. At the top of the comparison, each part of the change has a tick. Take the tick away from a part that you do not want.
+
+If you changed the file since then, the comparison does not show it. The check below catches this.
 
 ![A proposed change to src/server.py with the old text at the left and the new text at the right. The picture shows sample files.](../screenshots/review-change.png)
 
@@ -43,7 +45,8 @@ You can take over a change from the list without opening it. The app does not fo
 
 Wait until the answer is finished. Then:
 
-- [[Accept and save]] writes the whole file. The message is, for example, "Saved the change to src/server.py". If the file is open in a tab without unsaved text, the tab shows the new text.
+- [[Accept and save]] writes the parts that are ticked, at first all of them. Parts without a tick stay proposed. The message is, for example, "Saved the change to src/server.py". If the file is open in a tab without unsaved text, the tab shows the new text.
+- [[Undo]] takes the last accepted change back, then the one before it.
 - [[Reject]] drops the proposal.
 - With several files, press the tick for each one. There is no button that accepts all of them. If a change needs two files and you accept only one, your project may not work until you accept the other.
 
@@ -92,8 +95,8 @@ While the assistant is still answering, the notes are held. When it has finished
 :::
 
 :::honest What the review does not do
-- You accept whole files. Code for accepting single parts of a file, and for undoing them, exists in the core (`edit_hunks.rs`), but nothing in the app uses it.
-- There is no undo button for an accepted change. Use Git, or a [checkpoint](checkpoints-and-rewind.html) if you made one.
+- Parts are whole lines. In a very large change, the middle is one single part.
+- [[Undo]] knows the changes that you accepted since the folder was opened. It refuses if the file was changed since, and it does not delete a file that the change created. For more, use Git or a [checkpoint](checkpoints-and-rewind.html).
 - The draft and the review notes are only in memory. They are gone when you open another folder or close the app.
 - The editor does not tell you whether a change is good. Tests and your own eyes do.
 :::
@@ -102,7 +105,7 @@ While the assistant is still answering, the notes are held. When it has finished
 - Draft, Accept and Reject: [core/src/agent.rs](repo:core/src/agent.rs) (`Pending`) and [agent_turn.rs](repo:core/src/agent_turn.rs) (`accept_change`)
 - Writing the file: [core/src/workspace.rs](repo:core/src/workspace.rs) (`write_text`)
 - Comparison: [DiffReview.tsx](repo:app/src/components/DiffReview.tsx), notes: [ReviewNotesPanel.tsx](repo:app/src/components/ReviewNotesPanel.tsx) and [review_notes.rs](repo:core/src/review_notes.rs)
-- Built, not connected: [core/src/edit_hunks.rs](repo:core/src/edit_hunks.rs)
+- Parts of a change, and undo: [core/src/edit_hunks.rs](repo:core/src/edit_hunks.rs)
 :::
 
 ## Next

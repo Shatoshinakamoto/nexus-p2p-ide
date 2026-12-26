@@ -11,6 +11,7 @@ import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "reac
 import { Circle, X } from "lucide-react";
 import { monaco } from "../monaco.ts";
 import { readFile, writeFile } from "../ipc.ts";
+import { EXTENSIONS_SYNCED } from "../extensions.ts";
 import { baseName, crumbs, languageFor } from "../lib/paths.ts";
 import { authorityOf, nodeHost, remotePath } from "../nodeHost.ts";
 
@@ -35,6 +36,8 @@ export interface EditorHandle {
   unsaved: () => string[];
   /** Saves every file with unsaved edits. False when one could not be saved (it is shown and stays open). */
   saveAll: () => Promise<boolean>;
+  /** The text of an open file with its unsaved edits, or null. */
+  text: (rel: string) => string | null;
 }
 
 interface Props {
@@ -44,6 +47,8 @@ interface Props {
   onNotice: (message: string) => void;
   /** Told how many open files have unsaved edits, whenever that changes. */
   onUnsaved?: (count: number) => void;
+  /** Told when the text of an open file changes. */
+  onEdit?: () => void;
 }
 
 /**
@@ -57,7 +62,7 @@ const uriFor = (rel: string) => {
   return monaco.Uri.from({ scheme: "vscode-remote", authority: authorityOf(node), path: `${remotePath(node.folder).replace(/\/$/, "")}/${rel}` });
 };
 
-export function Editor({ ref, onActiveChange, onCursor, onNotice, onUnsaved }: Props) {
+export function Editor({ ref, onActiveChange, onCursor, onNotice, onUnsaved, onEdit }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const editor = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const savedAlt = useRef<Map<string, number>>(new Map());
@@ -99,9 +104,22 @@ export function Editor({ ref, onActiveChange, onCursor, onNotice, onUnsaved }: P
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // An extension that was installed, switched on or off may bring or take the language of an open file.
+  useEffect(() => {
+    const again = () => {
+      for (const t of tabsRef.current) {
+        const m = monaco.editor.getModel(uriFor(t.rel));
+        if (m && m.getLanguageId() !== languageFor(t.rel)) monaco.editor.setModelLanguage(m, languageFor(t.rel));
+      }
+    };
+    window.addEventListener(EXTENSIONS_SYNCED, again);
+    return () => window.removeEventListener(EXTENSIONS_SYNCED, again);
+  }, []);
+
   /** Marks a tab dirty or clean from its model's version. */
   const trackDirty = (rel: string, model: monaco.editor.ITextModel) => {
     model.onDidChangeContent(() => {
+      onEdit?.();
       const dirty = model.getAlternativeVersionId() !== savedAlt.current.get(rel);
       setTabs((ts) => ts.map((t) => (t.rel === rel && t.dirty !== dirty ? { ...t, dirty } : t)));
     });
@@ -238,7 +256,7 @@ export function Editor({ ref, onActiveChange, onCursor, onNotice, onUnsaved }: P
     else void reload(rel);
   };
 
-  useImperativeHandle(ref, () => ({ open, reset, fileWritten, hasUnsaved: () => unsaved().length > 0, unsaved, saveAll }));
+  useImperativeHandle(ref, () => ({ open, reset, fileWritten, hasUnsaved: () => unsaved().length > 0, unsaved, saveAll, text: (rel) => monaco.editor.getModel(uriFor(rel))?.getValue() ?? null }));
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-ide-bg">

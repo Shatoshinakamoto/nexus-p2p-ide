@@ -145,6 +145,10 @@ export function RunView({ runner, onRunner: setRunner, image, onImage: setImage,
         <p className="text-xs text-ide-dim">
           Runs on a copy of the folder on this computer: no network, your home folder hidden except toolchains (read only), and its changes are not kept. Secrets such as .env and keys are not copied.
         </p>
+      ) : runner === "codex-local" ? (
+        <p className="text-xs text-ide-dim">
+          Runs in the Codex sandbox on this computer, on a copy of the folder: no network, and its changes are not kept. You switch it on in the view "Codex sandbox (opt-in)".
+        </p>
       ) : (
         <p className="text-xs text-ide-dim">
           The gateway sandbox runs on a node of the linked project, on the files as they are on disk. Secrets such as .env and keys are never sent.{" "}

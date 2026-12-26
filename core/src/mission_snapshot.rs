@@ -72,7 +72,33 @@ pub fn seal(ws: &Workspace, snap: &mut MissionSnapshot) {
         snap.files.iter().filter_map(|f| ws.read_text(&f.rel).ok().map(|now| (f.rel.clone(), now.version))).collect();
 }
 
+/// Notes that a reviewed change of the mission was written: `rel` is now at `version`. Used when the person accepts a
+/// mission's files one by one after [`seal`]; paths outside the snapshot are ignored.
+pub fn note_written(snap: &mut MissionSnapshot, rel: &str, version: &str) {
+    if snap.files.iter().any(|f| f.rel == rel) {
+        snap.after.insert(rel.to_string(), version.to_string());
+    }
+}
+
+/// [`restore`] for a snapshot of named paths: `created_since` lists the captured paths that did not exist and do now.
+pub fn restore_captured(ws: &Workspace, snap: &MissionSnapshot) -> RestoreReport {
+    let mut report = restore(ws, snap);
+    report.created_since = snap
+        .files
+        .iter()
+        .filter(|f| f.content.is_none() && ws.read_text(&f.rel).is_ok())
+        .map(|f| f.rel.clone())
+        .collect();
+    report
+}
+
 impl MissionSnapshot {
+    /// The files whose state on disk was changed since the capture, as far as [`note_written`] and [`seal`] were told.
+    pub fn written(&self) -> Vec<String> {
+        let changed = |f: &&FileSnap| self.after.get(&f.rel).is_some_and(|v| f.version.as_ref() != Some(v));
+        self.files.iter().filter(changed).map(|f| f.rel.clone()).collect()
+    }
+
     pub fn file_count(&self) -> usize {
         self.files.len()
     }
@@ -283,6 +309,27 @@ mod tests {
         assert!(r.is_clean());
         assert_eq!(ws.read_text("a.txt").unwrap().text, "A0\n");
         assert_eq!(ws.read_text("b.txt").unwrap().text, "B0\n");
+    }
+
+    /// The shell's order: capture and seal when the files arrive for review, note each accepted one, then put back.
+    #[test]
+    fn accepted_files_go_back_and_the_persons_own_edits_stay() {
+        let (_t, ws, _root) = ws_with(&[("a.txt", "a"), ("b.txt", "b")]);
+        let rels = ["a.txt", "b.txt", "new.txt"].map(String::from);
+        let mut snap = capture_paths(&ws, "m", "pull", &rels, 1);
+        seal(&ws, &mut snap);
+        let base = ws.read_text("a.txt").unwrap().version;
+        let v = ws.write_text("a.txt", "mission", Some(&base)).unwrap();
+        note_written(&mut snap, "a.txt", &v);
+        note_written(&mut snap, "new.txt", &ws.write_text("new.txt", "n", None).unwrap());
+        let base = ws.read_text("b.txt").unwrap().version;
+        ws.write_text("b.txt", "mine", Some(&base)).unwrap();
+        let r = restore_captured(&ws, &snap);
+        assert_eq!(
+            (r.restored, r.conflicts, r.created_since),
+            (vec!["a.txt".to_string()], vec!["b.txt".to_string()], vec!["new.txt".to_string()])
+        );
+        assert_eq!(ws.read_text("b.txt").unwrap().text, "mine");
     }
 
     /// Regression (2026-12-22): an edit made after the mission was overwritten by the rollback.

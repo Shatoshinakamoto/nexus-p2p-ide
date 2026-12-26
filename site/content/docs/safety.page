@@ -43,6 +43,7 @@ internet can do harm too. Most of the locks are there for these two cases.
 | Extensions from Open VSX | A download whose fingerprint or signature does not match | You install, the check is fixed | All |
 | Web extensions | The internet, until you allow it. Addresses on your computer and in a private network, also after that | You, for each extension | All |
 | Node extensions | Starting in a folder that you did not trust | You, for each folder | Windows and Linux with a 64-bit Intel or AMD processor. Not on macOS |
+| Before a commit | Known forms of keys in the staged text | You, after you saw the place | All |
 | Source control | Repository settings that would start other programs, except the usual ones of Git LFS, an add-on for large files. Git hooks | Fixed | All |
 | Public gateways | Entries of a list without a valid signature | You add the list, the check is fixed | All |
 | Tools of NEXUS Proxy | Tools that the proxy does not list as read-only | You, for each call. Off at the start | All |
@@ -83,8 +84,8 @@ A run can also take place on a gateway, or in a further sandbox that you have to
 - A hard link, that is a second name for the same file on disk, is not noticed.
 - Git, Node extensions and the copy for a run open files in their own way, without the path check of the table.
 - The rules for the page are not the strictest possible. For example, connections to your own computer are allowed.
-- There is no separate log of security events that you could read later. The app prints short lines to its error output
-  and does not save them.
+- The log of what the app did holds fixed words and times. It lies on your computer, so a program with your rights can delete
+  it, and the app does not notice a missing file.
 - The app does not check its own files when it starts, and there is no signed release yet.
 - There is no switch that takes the whole app offline.
 

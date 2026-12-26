@@ -105,7 +105,8 @@ Node.js 22, Go toolset, UBI base for Rust), pinned by digest on 2026-11-17. carg
   privileged flags or extra mounts.
 * **The Rust image is built from UBI packages** that are not pinned one by one (`dnf install rust-toolset`), so two
   builds can differ. The base image is pinned.
-* **No network:** tests that need a server or packages from the internet fail. pytest is not in the Python image;
+* **No network:** tests that need a server or packages from the internet fail. pytest is not in the Python image. If the project has its own environment in `.venv` or `venv`, the packages in it are used
+  (`PYTHONPATH`), so pytest works when it is installed there and has the image's Python version for compiled packages;
   put it in the project's `.venv` (copied into the container) or use unittest.
 * Cargo has no access to the person's `~/.cargo` registry in the container: projects with dependencies need them
   vendored (`cargo vendor`).
