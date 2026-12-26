@@ -373,3 +373,6 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_173018Z_app_7394e05,2026-12-26T17:30:18Z,app,7394e05,claude/project-thread-1v2ag8,cloud container,pass,32,0,0,IDE window: unit tests and type check
 2026-12-26_173018Z_core_7394e05,2026-12-26T17:30:18Z,core,7394e05,claude/project-thread-1v2ag8,cloud container,pass,,,,Community hub reader accepts collections
 2026-12-26_174302Z_core_1689b5b,2026-12-26T17:43:02Z,core,1689b5b,claude/project-thread-1v2ag8,cloud container,pass,,,,"Core: format, clippy, all tests"
+2026-12-26_174637Z_community_6ca8f6e,2026-12-26T17:46:37Z,community,6ca8f6e,claude/project-thread-1v2ag8,cloud container,pass,,,,"Publish, list, vote and read scores with the real nexus-share and a real gateway hub"
+2026-12-26_174647Z_core_6ca8f6e,2026-12-26T17:46:47Z,core,6ca8f6e,claude/project-thread-1v2ag8,cloud container,pass,,,,"Core: format, clippy, all tests"
+2026-12-26_174805Z_app_6ca8f6e,2026-12-26T17:48:05Z,app,6ca8f6e,claude/project-thread-1v2ag8,cloud container,pass,72,0,0,"Shell, window, real browser and script checks"

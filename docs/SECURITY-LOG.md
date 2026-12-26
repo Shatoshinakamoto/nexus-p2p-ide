@@ -10,7 +10,7 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 - **What changed:** the item view reads benchmark scores from the local scores file, or replay scores and vote counts from the active gateway
 - **Why it is secure now:** benchmark scores are found by content id, so a package cannot borrow a score by its name; answers of a gateway are checked for shape and range, and a wrong one gives no score; request paths hold a checked content id only (NIST SI-10)
 - **Accepted risk:** votes and replay scores are the gateway's own count, which the page says; single votes are not verified in the IDE
-- **Verification:** IDE-RUNS
+- **Verification:** [2026-12-26_174647Z_core_6ca8f6e](../HistoryTest/runs/2026-12-26_174647Z_core_6ca8f6e/RUN.md) (core, 685 tests); [2026-12-26_174805Z_app_6ca8f6e](../HistoryTest/runs/2026-12-26_174805Z_app_6ca8f6e/RUN.md) (shell, 35 window tests, 333 browser checks, scripts); [2026-12-26_174637Z_community_6ca8f6e](../HistoryTest/runs/2026-12-26_174637Z_community_6ca8f6e/RUN.md) (real `nexus-share` and a real hub: list, vote, read the count).
 
 ## 2026-12-26 — Secrets are refused where text is saved, masked where it leaves, and files from another program change nothing by themselves (FQK-6, 8, 13, 41, 42)
 - **Type:** hardening (with new features that read files from outside)

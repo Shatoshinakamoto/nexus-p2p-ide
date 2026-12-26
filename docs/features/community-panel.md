@@ -187,7 +187,7 @@ and `tauri`, `tauri-plugin-dialog` in `app/src-tauri/Cargo.lock`. `cargo audit` 
 
 ## 8. Test evidence
 
-Scores (CSH-33) and collections (CSH-53), 2026-12-26: IDE-RUNS
+Scores (CSH-33) and collections (CSH-53), 2026-12-26: [2026-12-26_174647Z_core_6ca8f6e](../../HistoryTest/runs/2026-12-26_174647Z_core_6ca8f6e/RUN.md) (core, 685 tests); [2026-12-26_174805Z_app_6ca8f6e](../../HistoryTest/runs/2026-12-26_174805Z_app_6ca8f6e/RUN.md) (shell, 35 window tests, 333 browser checks, scripts); [2026-12-26_174637Z_community_6ca8f6e](../../HistoryTest/runs/2026-12-26_174637Z_community_6ca8f6e/RUN.md) (real `nexus-share` and a real hub: list, vote, read the count).
 
 `core/tests/community.rs` (real signed vectors from nexus-share, tamper, CID mismatch, link refusal, signed skill
 install) and lib tests in `core/src/community.rs`; ui-smoke.

@@ -1,0 +1,17 @@
+   Compiling p2p-ide-core v0.1.0 (/home/user/nexus-p2p-ide/core)
+    Finished `test` profile [unoptimized] target(s) in 3.38s
+     Running tests/community_publish.rs (target/debug/deps/community_publish-f1c71056e4910ea0)
+
+running 1 test
+{
+  "ok": true,
+  "verdict": "works"
+}
+{
+  "ok": true,
+  "verdict": "works"
+}
+test real_nexus_share_end_to_end ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 5.58s
+
