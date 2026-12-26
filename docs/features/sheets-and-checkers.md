@@ -89,4 +89,4 @@ nexus-engine). serde_json was there already. CVE check: `cargo audit` on both lo
 ## 8. Test evidence
 Core tests `sheets`, `checkers`, `ade`, `agent`; `core/tests/{nexus_sheet_copy,sheet_fixture}.rs`; unit tests
 `app/tests/{sheetText,markdown}.test.ts`; window checks "OMS-I1" to "OMS-I4" in `app/tests/ui-smoke.mjs`, which play back
-answers recorded from the core. Run: `HistoryTest/runs/2026-12-26_151429Z_ide-app_5e1be66`.
+answers recorded from the core. Runs: `HistoryTest/runs/2026-12-26_151429Z_ide-app_5e1be66`, `HistoryTest/runs/2026-12-26_201705Z_sheets_a0d53d4`.
