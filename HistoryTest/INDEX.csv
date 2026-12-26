@@ -337,3 +337,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-22_184741Z_docs_12d9a4e,2026-12-22T18:47:41Z,docs,12d9a4e,,cloud container,fail,4,0,0,Docs checks after refreshing the FocusQueue and Kairos-IDE plan
 2026-12-22_184801Z_site_90ffe1b,2026-12-22T18:48:01Z,site,90ffe1b,,cloud container,pass,54,0,0,"Documentation site: every page opened in a real browser, page checks, site tools"
 2026-12-22_184813Z_docs_8990f23,2026-12-22T18:48:13Z,docs,8990f23,,cloud container,pass,,,,Site check repeated with the build packages installed (FocusQueue and Kairos-IDE plan refresh)
+2026-12-26_125239Z_core_496a72b,2026-12-26T12:52:39Z,core,496a72b,,cloud container,pass,528,0,2,"Rust core library tests, for the guide pages on licences, the orchestrator and the parts that are not connected yet"
+2026-12-26_125240Z_site_496a72b,2026-12-26T12:52:40Z,site,496a72b,,cloud container,pass,56,0,0,"Documentation site: every page opened in a real browser, page checks, site tools"

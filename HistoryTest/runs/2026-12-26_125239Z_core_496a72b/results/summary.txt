@@ -1,0 +1,11 @@
+id: 2026-12-26_125239Z_core_496a72b
+verdict: pass
+verdict_reason: not recorded
+passed: 528
+failed: 0
+skipped: 2
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 496a72b68e5d0eaef63c83fd870b1edfc64a3eea
+machine: cloud

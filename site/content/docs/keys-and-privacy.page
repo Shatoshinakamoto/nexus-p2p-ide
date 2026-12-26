@@ -122,6 +122,7 @@ reports or looks for updates. We found none. These requests do exist:
 | You open the Gateways view | Programs on your own computer | A question whether an engine is there |
 | You open the Missions view | Your gateway | A question for models, projects and missions |
 | You use a gateway with an account | The account service where you signed in | A question for a short-lived pass |
+| You ticked [[Send only SPDX id (X-P2P-Project-License) with chat]] | The gateway you chat with | The short name of your project's licence, for example `MIT`, with each request |
 | A mission runs and its view is open | Your gateway | A question for news every 10 seconds |
 | [[Source control]] is open and the folder is linked to a project on a gateway | That gateway | A question for commits that an agent proposed, every 30 seconds |
 | You search, open or install an extension | Open VSX, a public list of extensions | Your search words or the name of the extension |
