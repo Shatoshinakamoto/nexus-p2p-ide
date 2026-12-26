@@ -68,8 +68,9 @@ NEXUS Proxy can offer more tools to an assistant, through a common way called MC
 [[MCP tools in NEXUS Proxy]] you see them with a remark such as "reads only" or "can delete things".
 
 The assistant gets only those that NEXUS marks as reading, at most 24, and only after you pressed [[NEXUS]] in the chat
-with a folder open and [[Tools]] on. When it wants to use one, a card names the tool and waits. [[Allow tool]] lets this
-one call go. [[Decline]], [[Stop]], or no answer for five minutes means no. The next call asks again.
+with a folder open and [[Tools]] on. When it wants to use one, a card shows the name of the tool and everything the
+assistant wants to pass to it, and waits. [[Allow tool]] lets this one call go. [[Decline]], [[Stop]], or no answer for
+five minutes means no. The next call asks again.
 
 This works with every entry in your list, also with a gateway on the internet. NEXUS Proxy runs the tool on your computer,
 and the result goes to the model of the chat. With such a gateway the result leaves your computer.

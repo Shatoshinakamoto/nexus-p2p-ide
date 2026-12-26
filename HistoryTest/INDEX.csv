@@ -342,4 +342,6 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_125239Z_core_496a72b,2026-12-26T12:52:39Z,core,496a72b,,cloud container,pass,528,0,2,"Rust core library tests, for the guide pages on licences, the orchestrator and the parts that are not connected yet"
 2026-12-26_125240Z_site_496a72b,2026-12-26T12:52:40Z,site,496a72b,,cloud container,pass,56,0,0,"Documentation site: every page opened in a real browser, page checks, site tools"
 2026-12-26_132042Z_ide-app_644e31b,2026-12-26T13:20:42Z,ide-app,644e31b,,cloud container,pass,32,0,0,"Finished protections connected to the window, and smaller faults: core, shell and webview jobs"
+2026-12-26_142437Z_ide-app_b11f188,2026-12-26T14:24:37Z,ide-app,b11f188,,cloud container,pass,42,0,0,Webview and supply chain jobs after the label change and the new pictures
+2026-12-26_142640Z_site_b11f188,2026-12-26T14:26:40Z,site,b11f188,,cloud container,pass,60,0,0,"Public site after the changes of 26 December: tools, pages, step pictures and a browser check of every page"
 2026-12-26_144152Z_release-tools_01a0366,2026-12-26T14:41:52Z,release-tools,01a0366,,cloud container,pass,94,0,0,"Release steps, test recorder and VS Code companion"

@@ -59,10 +59,6 @@ app uses it.
 Some pieces of this page use each other: `universal_matrix` calls `supply_chain_gate`, `swarm_arena` and `stun_collab`,
 and `swarm_arena` calls `supply_chain_gate`. The app itself reaches none of them.
 
-On 26 December 2026 eight pieces left this list, because the app uses them now: the activity log, the receipts of runs, the risk
-mark of commands, the key check before a commit, the note about a second window, accepting parts of a file, putting back the
-files of a mission, and the outline.
-
 ## How we checked
 
 We took the names of all public functions of each piece and searched for them in the core, the window, the VS Code
@@ -97,7 +93,8 @@ cargo test --lib file_index::
 :::honest Limits of this list
 - It is true for the code on the day this page was checked. A later version may join a piece to the app.
 - It lists whole modules only. A module that is in use can still have single functions that nobody calls.
-- It does not list commands that the app knows but that have no button.
+- It does not list commands that the app knows but that have no button. One example is a list of permissions. Giving a
+  permission there needs your yes in a dialog of your system, but no view shows the list, and nothing obeys it yet.
 - Tests that pass do not show that a piece is ready for daily use.
 :::
 

@@ -4,7 +4,7 @@ description: Three short notes in the form that the editor reads, and a small pr
 group: Files you can use
 order: 30
 status: tested
-status_note: The checker gave the same answers as the editor's own code in a comparison with more than 20,000 cases. The notes were tried in the real window on Linux.
+status_note: The checker was compared with the core of the editor on Linux and gave the same answers. The notes were tried in the real window on Linux.
 ref: docs/features/repository-memory.md
 ---
 # Notes for a project
@@ -131,7 +131,7 @@ In the real window, the message "What is qty?" was sent with `MEMORY.md` and `or
 - `name_ok` allows a short list of characters. A name can therefore never lead to another folder.
 - `read_note` opens plain files only and reads at most 32 KiB.
 - `clean` removes hidden characters that could make a text look different from what it is.
-- `secret_lines` looks for well-known forms of keys and for lines such as `password: ...`. It prints the number of the line and never the text.
+- `secret_lines` looks for well-known forms of keys, for a value after a name such as `DB_PASSWORD`, and for a password inside an address. It prints the number of the line and never the text. A pointer to a value, such as `${DB_PASSWORD}`, is no problem.
 - `ranked` compares the words of your message with the words of each note. Rare words count more, and words in the name or title count once more.
 - `would_send` keeps two limits apart: 4,000 characters for `MEMORY.md` and 6,000 for the others.
 
@@ -143,7 +143,7 @@ In the real window, the message "What is qty?" was sent with `MEMORY.md` and `or
 
 :::honest What it does not do
 - It finds well-known forms of secrets, not all of them. Read your notes yourself before the assistant gets them.
-- It is a copy of the editor's rules at one point in time. If the editor changes, the editor is right.
+- It is a copy of the editor's rules at one point in time. In a comparison with more than 20,000 cases both gave the same answers, and for the present rules for passwords in another one with 60,000 made-up texts. If the two do not agree on a note, the editor is right.
 - In rare scripts the two may split words in different places. The comparison used English, German, Greek, Turkish and Chinese words.
 - The notes stay on your computer. A colleague who clones the project does not get them.
 :::

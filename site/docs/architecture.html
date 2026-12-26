@@ -94,7 +94,7 @@
 <p>An AI assistant proposes a change, and you press <b class="ui-label">Accept and save</b>. The click travels through three of the four parts:</p>
 <figure class="diagram"><a class="only-dark" href="../diagrams/6e7f57c2ca024c0b-dark.svg" title="Open the diagram at full size"><img src="../diagrams/6e7f57c2ca024c0b-dark.svg" alt="A click on Accept goes from the window to the shell and then to the core. The core checks the path and the version. If all is well the file on disk is replaced and the tab reloads. If not, nothing is written." loading="lazy"></a><a class="only-light" href="../diagrams/6e7f57c2ca024c0b-light.svg" title="Open the diagram at full size"><img src="../diagrams/6e7f57c2ca024c0b-light.svg" alt="A click on Accept goes from the window to the shell and then to the core. The core checks the path and the version. If all is well the file on disk is replaced and the tab reloads. If not, nothing is written." loading="lazy"></a></figure>
 <ol>
-<li>The window sends the name of the command and the path of the file inside your folder. It does not send the text. The core already holds the proposal.</li>
+<li>The window sends the name of the command and the path of the file inside your folder. If you take only some parts of the change, it also sends the numbers of these parts. It does not send the text. The core already holds the proposal.</li>
 <li>The shell looks up the open folder. The window knows the folder's name but not its full path, unless you turn on Node extensions.</li>
 <li>The core checks that no other agent has claimed the file, that the path stays inside the folder, and that the file on disk is still the one the assistant read. It compares a SHA-256 value, a code made from the content.</li>
 <li>The core writes the new text to a temporary file beside the old one and then swaps the two.</li>
@@ -129,13 +129,14 @@
 <li>The list of gateways, routing choices and links to gateway projects are JSON files there.</li>
 <li>Saved chats are in <code>chats</code>, one folder for each project folder.</li>
 <li>Notes about a repository are in <code>repo-memory</code>, installed extensions in <code>extensions</code>.</li>
+<li>The <a href="safety.html#the-records-on-this-computer">records</a> of what the app did are in <code>activity</code> and <code>run-receipts.jsonl</code>.</li>
 <li>Copies of a project for a second agent are in <code>agent-worktrees</code>. They can hold work that exists nowhere else, so look there before you delete the folder.</li>
 <li>The web view, the part that draws the window, keeps a cache and the colour theme. On Linux they are in this folder too, on Windows in the folder of the same name under <code>%LOCALAPPDATA%</code>.</li>
 </ul>
 <p>Keys for gateways are not in these files. They are in the key store of your system: Windows Credential Manager, the macOS Keychain or the Secret Service on Linux. See <a href="keys-and-privacy.html">Keys and privacy</a>.</p>
 <aside class="callout secure"><p class="callout-title">What keeps the parts apart</p><div class="callout-body">
 <ul>
-<li>All commands stand in one list in the source code. A name that is not on it cannot run. The list does not ask you: the page may use every command on it.</li>
+<li>All commands stand in one list in the source code. A name that is not on it cannot run. The list does not ask you: the page may use every command on it. Some commands then open a dialog of your system, for example to choose a folder. The page cannot answer such a dialog for you.</li>
 <li>The page has only the basic set of Tauri's own functions. Dialogs for files and folders are opened by the shell.</li>
 <li>The page's rules allow connections only to the app itself and to programs on this computer (127.0.0.1).</li>
 <li>The core treats each path from the window as untrusted (CWE-22) and does not write to a file that is itself a link (CWE-59).</li>
@@ -178,7 +179,7 @@
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>b11f188</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

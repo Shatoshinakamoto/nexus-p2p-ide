@@ -109,8 +109,10 @@ The list counts the lines it saw. The view on the left counts from the **summary
   form of the commands. For `pytest`, `unittest` and `go` the list then names only the tests that failed, and for `cargo`
   none. The counts in the view on the left are still there.
 - Compiler errors are not turned into a list. You read them in the output.
-- The list is gone when you start the next run, open another folder or close the app. Old results are not kept.
-- `pytest` is missing in the Python image for containers and must be in the project's `.venv`, see [runs in a container](containers.html).
+- The list is gone when you start the next run, open another folder or close the app. Old results are not kept. The
+  [records](safety.html#the-records-on-this-computer) tell you only which run it was, when, and how it ended.
+- `pytest` is missing in the Python image for containers. There it must be in the project's `.venv`, see
+  [runs in a container](containers.html).
 :::
 
 :::code Where it lives

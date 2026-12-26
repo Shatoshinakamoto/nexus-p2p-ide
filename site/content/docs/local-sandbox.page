@@ -85,9 +85,17 @@ The folder must fit, too:
 ```gen consts names=MAX_COPY_FILES,MAX_COPY_BYTES,MAX_COPY_FILE file=core/src/localbox.rs
 ```
 
-If there are more files or more data in total, the run is refused before it starts. Two things are left out of the copy
-without a message: a single file over the limit for one file, and what comes after the first 5,000 entries of one folder.
-If a test misses such a file, that can be the reason.
+If there are more files or more data in total, the run is refused before it starts. You see "the folder is too large for a
+local run (20000 files, 512 MiB)". Open a smaller folder, or move large data out of it.
+
+Some files are left out, and the run goes on: a file over the limit for one file, a file with a second name on the disk (a
+hard link), and a file that cannot be read. The result names the first ten with the reason and counts the rest:
+
+> not in the copy this ran on: data/big.bin (larger than 100 MiB)
+
+If a test fails because a file is missing, look there first. A file over the limit for one file still counts toward the
+limit for the whole folder. For files in `node_modules`, `.venv` and `venv`, a second name alone is no reason to leave
+them out. What step 1 names, such as `.env`, links and build folders, is left out without a note.
 
 ## What you may have to know about your tools
 
@@ -115,7 +123,7 @@ If a test misses such a file, that can be the reason.
 - **A flaw in the system.** The program still talks to the same kernel. A fault in Linux or Windows can open the box.
 - **Reading what is public on the computer.** `/etc`, `/usr` and `/opt` are open for reading on Linux. A secret in a
   file there that everybody may read can be read by the program and printed.
-- **Secrets under other names.** Files are left out by name. A password inside `config.py` is in the copy.
+- **Secrets inside ordinary files.** Files are left out because of their names. A password inside `config.py` is in the copy.
 - **Using the computer.** Within the limits a program may keep all processor cores busy.
 - **The build cache.** A run may change it, and the next run of the same folder uses it.
 - On macOS this box is not built. The entry is grey there.

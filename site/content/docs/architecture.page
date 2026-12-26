@@ -44,7 +44,7 @@ flowchart LR
   D --> R["Window: the tab reloads"]
 ```
 
-1. The window sends the name of the command and the path of the file inside your folder. It does not send the text. The core already holds the proposal.
+1. The window sends the name of the command and the path of the file inside your folder. If you take only some parts of the change, it also sends the numbers of these parts. It does not send the text. The core already holds the proposal.
 2. The shell looks up the open folder. The window knows the folder's name but not its full path, unless you turn on Node extensions.
 3. The core checks that no other agent has claimed the file, that the path stays inside the folder, and that the file on disk is still the one the assistant read. It compares a SHA-256 value, a code made from the content.
 4. The core writes the new text to a temporary file beside the old one and then swaps the two.
@@ -65,13 +65,14 @@ Your project stays where it is. The editor keeps its own files in one folder for
 - The list of gateways, routing choices and links to gateway projects are JSON files there.
 - Saved chats are in `chats`, one folder for each project folder.
 - Notes about a repository are in `repo-memory`, installed extensions in `extensions`.
+- The [records](safety.html#the-records-on-this-computer) of what the app did are in `activity` and `run-receipts.jsonl`.
 - Copies of a project for a second agent are in `agent-worktrees`. They can hold work that exists nowhere else, so look there before you delete the folder.
 - The web view, the part that draws the window, keeps a cache and the colour theme. On Linux they are in this folder too, on Windows in the folder of the same name under `%LOCALAPPDATA%`.
 
 Keys for gateways are not in these files. They are in the key store of your system: Windows Credential Manager, the macOS Keychain or the Secret Service on Linux. See [Keys and privacy](keys-and-privacy.html).
 
 :::secure What keeps the parts apart
-- All commands stand in one list in the source code. A name that is not on it cannot run. The list does not ask you: the page may use every command on it.
+- All commands stand in one list in the source code. A name that is not on it cannot run. The list does not ask you: the page may use every command on it. Some commands then open a dialog of your system, for example to choose a folder. The page cannot answer such a dialog for you.
 - The page has only the basic set of Tauri's own functions. Dialogs for files and folders are opened by the shell.
 - The page's rules allow connections only to the app itself and to programs on this computer (127.0.0.1).
 - The core treats each path from the window as untrusted (CWE-22) and does not write to a file that is itself a link (CWE-59).

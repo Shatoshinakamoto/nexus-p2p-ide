@@ -19,7 +19,7 @@
     {
       "node": "Folder copy",
       "title": "Files with secret-like names stay out",
-      "body": "The program works on a copy of the open folder. In the Linux sandbox, node_modules and .venv are linked, not copied. Files that usually hold secrets, such as .env, .pem and id_rsa, are left out by their name. A secret inside a file with an ordinary name is still copied.",
+      "body": "The program works on a copy of the open folder. In the Linux sandbox, node_modules and .venv are linked, not copied. Files that usually hold secrets, such as .env, .pem and id_rsa, are left out of the copy, also under a second, harmless name. A secret inside a file with an ordinary name is still copied.",
       "kind": "check",
       "path": "core/src/localbox.rs",
       "symbols": ["snapshot", "denied"]

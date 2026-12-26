@@ -159,12 +159,13 @@ from the folder next door.</li>
     <span class="hljs-comment">// 1. Open the folder. The core wants a full path; it refuses a missing folder and a whole drive.</span>
     <span class="hljs-keyword">let</span> <span class="hljs-variable">full</span> = std::path::<span class="hljs-title function_ invoke__">absolute</span>(folder).<span class="hljs-title function_ invoke__">map_err</span>(|_| <span class="hljs-string">&quot;that folder name cannot be used&quot;</span>.<span class="hljs-title function_ invoke__">to_string</span>())?;
     <span class="hljs-keyword">let</span> <span class="hljs-variable">ws</span> = Workspace::<span class="hljs-title function_ invoke__">open</span>(&amp;full).<span class="hljs-title function_ invoke__">map_err</span>(|e| e.<span class="hljs-title function_ invoke__">message</span>().<span class="hljs-title function_ invoke__">to_string</span>())?;
+    <span class="hljs-comment">// SECURITY: the folder as the assistant of the app may see it. Files that usually hold secrets, such as .env, stay</span>
+    <span class="hljs-comment">// hidden, also when a link or a second name leads to them (CWE-59, CWE-200).</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">safe</span> = ws.<span class="hljs-title function_ invoke__">guarded</span>(denied);
     <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;Opened {}&quot;</span>, <span class="hljs-title function_ invoke__">clean</span>(&amp;ws.<span class="hljs-title function_ invoke__">name</span>()));
 
     <span class="hljs-comment">// 2. Search. The core ignores upper and lower case and skips folders such as .git and node_modules.</span>
-    <span class="hljs-keyword">let</span> <span class="hljs-variable">found</span> = ws.<span class="hljs-title function_ invoke__">search</span>(old).<span class="hljs-title function_ invoke__">map_err</span>(|e| e.<span class="hljs-title function_ invoke__">message</span>().<span class="hljs-title function_ invoke__">to_string</span>())?;
-    <span class="hljs-comment">// SECURITY: the search also finds text in files such as .env; those names are dropped before printing (CWE-200).</span>
-    <span class="hljs-keyword">let</span> <span class="hljs-variable">places</span>: <span class="hljs-type">Vec</span>&lt;_&gt; = found.matches.<span class="hljs-title function_ invoke__">iter</span>().<span class="hljs-title function_ invoke__">filter</span>(|m| !<span class="hljs-title function_ invoke__">denied</span>(&amp;m.rel)).<span class="hljs-title function_ invoke__">collect</span>();
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">places</span> = safe.<span class="hljs-title function_ invoke__">search</span>(old).<span class="hljs-title function_ invoke__">map_err</span>(|e| e.<span class="hljs-title function_ invoke__">message</span>().<span class="hljs-title function_ invoke__">to_string</span>())?.matches;
     <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;Found in {} {}&quot;</span>, places.<span class="hljs-title function_ invoke__">len</span>(), <span class="hljs-keyword">if</span> places.<span class="hljs-title function_ invoke__">len</span>() == <span class="hljs-number">1</span> { <span class="hljs-string">&quot;line&quot;</span> } <span class="hljs-keyword">else</span> { <span class="hljs-string">&quot;lines&quot;</span> });
     <span class="hljs-keyword">for</span> <span class="hljs-variable">m</span> <span class="hljs-keyword">in</span> &amp;places {
         <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;  {}:{}: {}&quot;</span>, <span class="hljs-title function_ invoke__">clean</span>(&amp;m.rel), m.line, <span class="hljs-title function_ invoke__">clean</span>(&amp;m.preview));
@@ -174,7 +175,7 @@ from the folder next door.</li>
     <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">draft</span> = Pending::<span class="hljs-title function_ invoke__">default</span>();
     <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">chosen</span> = <span class="hljs-literal">None</span>;
     <span class="hljs-keyword">for</span> <span class="hljs-variable">m</span> <span class="hljs-keyword">in</span> &amp;places {
-        <span class="hljs-keyword">let</span> <span class="hljs-variable">file</span> = ws.<span class="hljs-title function_ invoke__">read_text</span>(&amp;m.rel).<span class="hljs-title function_ invoke__">map_err</span>(|e| e.<span class="hljs-title function_ invoke__">message</span>().<span class="hljs-title function_ invoke__">to_string</span>())?;
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">file</span> = safe.<span class="hljs-title function_ invoke__">read_text</span>(&amp;m.rel).<span class="hljs-title function_ invoke__">map_err</span>(|e| e.<span class="hljs-title function_ invoke__">message</span>().<span class="hljs-title function_ invoke__">to_string</span>())?;
         <span class="hljs-keyword">if</span> file.text.<span class="hljs-title function_ invoke__">contains</span>(old) {
             <span class="hljs-keyword">let</span> <span class="hljs-variable">changed</span> = file.text.<span class="hljs-title function_ invoke__">replacen</span>(old, new, <span class="hljs-number">1</span>);
             <span class="hljs-comment">// `file.version` is the SHA-256 of what was read. It is compared again when the edit is written.</span>
@@ -285,7 +286,8 @@ the edit in <code>src/price.py</code>.</p>
 folder <code>shop</code>.</p>
 <h2 id="how-it-works">How it works</h2>
 <ol>
-<li><code>Workspace::open</code> takes hold of the folder. Every later path is looked up from there.</li>
+<li><code>Workspace::open</code> takes hold of the folder. Every later path is looked up from there. <code>guarded</code> gives the view that the
+assistant has: files with names such as <code>.env</code> stay hidden.</li>
 <li><code>search</code> goes through the text files. It skips links, files over 1 MiB and folders such as <code>.git</code> and
 <code>node_modules</code>, and it stops after 200 hits.</li>
 <li><code>propose_external</code> puts the new text into a <code>Pending</code> list in memory, together with a code made from the old text.</li>
@@ -294,7 +296,9 @@ folder <code>shop</code>.</p>
 <aside class="callout secure"><p class="callout-title">How this is kept safe</p><div class="callout-body">
 <ul>
 <li>A path cannot leave the folder, also not through a link (CWE-22, CWE-59).</li>
-<li>Names that often hold secrets are left out with the rule that the chat uses, the function <code>denied</code> (CWE-200).</li>
+<li>Names that often hold secrets are left out with the list of names that the chat uses, the function <code>denied</code> (CWE-200).</li>
+<li>For the search and for the edit, the core also looks which file is really opened. So a file with a second name on the
+disk does not get around the list (CWE-59).</li>
 <li>A file that changed meanwhile is not overwritten (CWE-367).</li>
 <li>Only <code>y</code> or <code>yes</code> counts as a yes. Closed input is a no.</li>
 <li>Characters that could steer the terminal, or turn the reading direction, are removed before a line is printed
@@ -337,7 +341,7 @@ the core, not around the program.</li>
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>b11f188</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

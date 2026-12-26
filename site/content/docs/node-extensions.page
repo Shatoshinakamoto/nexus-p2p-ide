@@ -24,7 +24,8 @@ never hands it out by itself: you say yes for a folder, and you press the start 
 You install such an extension like any other, in the view [[Extensions]]. It then stands in the list but does nothing yet. The
 panel "Node extensions" in the same view leads you through the rest. A folder must be open.
 
-1. Save your files. Starting and stopping reloads the window.
+1. Save your files. Starting and stopping reloads the window. If a file has unsaved text, the app asks first:
+   [[Save all]], [[Discard changes]] or [[Go back]].
 2. Read the text and press [[Trust this folder for Node extensions]]. Do this only for folders whose files you trust.
 3. Press [[Download and start Node extensions]]. The first time, the editor downloads the helper process, about 90 MB. Later
    the button says [[Start Node extensions]].

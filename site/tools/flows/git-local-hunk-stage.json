@@ -35,10 +35,10 @@
     {
       "node": "Stage and commit",
       "title": "The change is recorded on your computer",
-      "body": "Stage adds the whole file to the next commit. Unstage takes it out and leaves the file on disk as it is. Commit needs a message and at least one staged file. The commit stays on this computer until you push it with another tool.",
+      "body": "Stage adds the whole file to the next commit. Unstage takes it out and leaves the file on disk as it is. Commit needs a message and at least one staged file. If the added lines hold something that looks like a key, the app stops first and shows the place. The commit stays on this computer until you push it with another tool.",
       "kind": "store",
-      "path": "core/src/scm.rs",
-      "symbols": ["stage", "unstage", "commit", "NothingStaged"]
+      "path": "app/src-tauri/src/scm.rs",
+      "symbols": ["scm_stage", "scm_unstage", "scm_commit", "has_secrets"]
     }
   ]
 }

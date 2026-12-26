@@ -13,8 +13,8 @@ are always the same. The app never reads these files, and no build of the app co
 | `check_settings.py` | `examples/settings-file` | Says what importing a settings file would add, before it is imported | 2026-12-22 |
 | `profile.json` | `examples/distribution-profile` | An example profile for a school or a team | 2026-12-22 |
 | `project-notes/MEMORY.md`, `order-rules.md`, `run-and-test.md` | `examples/project-notes-folder` | Three notes of an invented project, in the form the app stores | 2026-12-22 |
-| `project-notes/check_notes.py` | `examples/project-notes-folder` | Checks a folder of notes with the app's rules | 2026-12-22 |
-| `rust-core/Cargo.toml`, `rust-core/src/main.rs` | `examples/rust-core` | Uses the core library without the window | 2026-12-22 |
+| `project-notes/check_notes.py` | `examples/project-notes-folder` | Checks a folder of notes with the app's rules. Since 2026-12-26 also with its present rules for passwords | 2026-12-22 |
+| `rust-core/Cargo.toml`, `rust-core/src/main.rs` | `examples/rust-core` | Uses the core library without the window. Since 2026-12-26 through `Workspace::guarded`, as the assistant does | 2026-12-22 |
 
 All of them were added by the review of the documentation site that the owner asked for on 2026-12-22. Names, addresses
 and projects in them are invented (`example.org`). They hold no key and no real address.

@@ -1,0 +1,11 @@
+id: 2026-12-26_142640Z_site_b11f188
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 60
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 36.2
+commit: b11f188968192e34213a9f8e81be364b70c28fc4
+machine: cloud

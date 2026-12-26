@@ -115,7 +115,14 @@ says that the file was saved.</p>
 guide to <a href="../docs/gateways-and-chat.html">gateways and chat</a> show the ways to get one.</p>
 <p>Open Agent chat, the speech bubble in the bar on the left. The button <b class="ui-label">Tools</b> at the top is on. Press <b class="ui-label">Runs</b> beside
 it. This one is off each time the app starts. Then write &quot;Please run the tests.&quot; and press <b class="ui-label">Send</b>.</p>
-<p>A yellow card appears above the message box. Here it reads <code>run_tests unittest</code>. Nothing has run yet.</p>
+<p>A yellow card appears above the message box. It says that the assistant asks to run this in the local sandbox on this
+computer. The box in the card shows the whole request, for example:</p>
+<div class="code" data-lang="text" data-title="The request on the card"><div class="code-title">The request on the card</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">test framework: unittest
+folder: (the open folder)
+time limit: 120 s</code></pre></div>
+<p>Below the box stands <code>Risk: medium (Program is not a recognised read-only or build tool)</code>. This is a hint that the app takes
+from the name of the program, and it does not know the name <code>unittest</code>. For your own tests this is no reason to decline.</p>
+<p>Nothing has run yet.</p>
 </div></section>
 <section class="step" id="step-8" data-step="8"><h3 class="step-title"><span class="step-num">8</span>Answer the card<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
 <p>Press <b class="ui-label">Allow run</b>. The tests run in the sandbox you chose, on a copy of the files. The chat shows a line such as
@@ -130,8 +137,9 @@ system itself. The <a href="../docs/local-sandbox.html">guide</a> says what it l
 <li>Two passed tests do not mean that a program is right. They mean that these two checks were right.</li>
 <li>A model may ask for something else than you expect, or answer without a run. If you are not sure what a request does,
 decline it.</li>
-<li>All steps were tried in the real window on Linux. For the last two, a small program played the part of the model. How
-well your model uses the tools depends on the model.</li>
+<li>All steps were tried in the real window on Linux. For the last two, a small program played the part of the model. The
+card showed less at that time. The folder, the time limit and the line about the risk are newer. How well your model uses
+the tools depends on the model.</li>
 <li>On Windows a test project of the same kind ran in the sandbox, but these clicks were not repeated there.</li>
 </ul>
 </div></aside>
@@ -152,7 +160,7 @@ well your model uses the tools depends on the model.</li>
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>b11f188</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

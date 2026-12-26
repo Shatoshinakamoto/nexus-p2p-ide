@@ -41,7 +41,7 @@ This one was written by the same part of the program. The names and addresses ar
 | `name` | The name in the list | 1 to 64 characters on one line |
 | `url` | The address | `https://` with a host and, if needed, a port. `http://` only for your own computer |
 | `kind` | How it was added | `manual` (typed in) or `public` (from the public list) |
-| `ca_pem` | A certificate that you pinned for this gateway. Not in this file | certificates only, up to 64 KiB |
+| `ca_pem` | A certificate that you pinned for this gateway. Not in this file. If it is there, the preview in the editor shows its fingerprint, so that you can compare it with the owner of the gateway | certificates only, up to 64 KiB |
 | `engine_policy`, `route` | Your wish which engine answers, and in which order machines are tried | a fixed list of words, or left out |
 | `extensions` | Extensions from the public site Open VSX | at most 200, in small letters |
 
@@ -96,7 +96,7 @@ When you are content with the file, press [[Import from file]] in the editor and
 same gateway the editor showed this preview:
 
 ```text
-Will add: Study group
+Will add: Study group (https://study.example.org:8443)
 Already saved: Team gateway
 Install these from Extensions yourself: redhat.java, rust-lang.rust-analyzer
 New gateways have no key: add one or link an account afterwards.
@@ -123,9 +123,9 @@ New gateways have no key: add one or link an account afterwards.
 - A valid file is not a trustworthy file. The program cannot know who runs the gateway behind an address. Read the
   address, and ask the person who sent the file.
 - The rules stand in two programs now. When the format changes, this one has to be changed too. The editor decides.
-- For 631 of 635 test files both gave the same verdict. The checker accepted a time written as `-0`, which the editor
-  refuses. It refused three files with plain lists in the place of named entries, which the editor accepts. The editor
-  never writes such files.
+- We compared both on 635 test files with an older version of the editor. For 631 they gave the same verdict. Three of the
+  others had plain lists in the place of named entries. The checker refused them, and now the editor refuses them too. The
+  checker accepts a time written as `-0`, which the editor refuses. The editor never writes such files.
 - The file is not encrypted. It shows the addresses of your gateways to everyone who can read it.
 - Entries for NEXUS Engine and TandemForge on your own computer are left out of an export.
 :::

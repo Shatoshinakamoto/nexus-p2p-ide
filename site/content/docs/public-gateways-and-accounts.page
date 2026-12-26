@@ -75,6 +75,9 @@ A private gateway often has its own authority. Get its file from the owner, in a
 [[Pin CA]] on the card and choose the file. From then on the editor accepts for this gateway only certificates that this
 authority signed, and no longer the public list. [[Change CA]] and [[Unpin]] change it back.
 
+Such a certificate can also come with [settings that you import](settings-and-profiles.html). The preview then names the
+gateway and shows the fingerprint of the certificate, so that you can compare it with the owner before you press [[Apply]].
+
 If the gateway runs on this computer, use [[Add gateway]] and "This computer's gateway...". Choose the folder where the
 gateway was set up. The editor reads the port and the certificate file from there.
 

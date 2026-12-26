@@ -14,7 +14,7 @@ committed in this repository, so Vercel runs no build step and installs nothing.
 | Format | JSON, checked against the schema named in `$schema`. No comments. |
 | Precedence | A key in this file wins over the same setting in the Vercel dashboard. Settings that are not in the file (Root Directory, the connected repository, the production branch, which must be `site-live`) live in the dashboard. |
 | Reload | Merge the change to `main`. The [`site-live` workflow](site-live-workflow.md) then moves the branch `site-live` to that commit and Vercel deploys it. Nothing is reloaded in place. |
-| Local preview | A local preview serves the files in `site/` and does not apply `redirects`. The header rules below are tested by `node site/tools/check.mjs`. |
+| Local preview | `node site/tools/serve.mjs` serves the files in `site/` with these redirects, slashes and headers. `node site/tools/check.mjs` tests the header rules, and `node --test site/tools/browse.test.mjs` follows every old address to a page. |
 | Secrets | None. The file must never hold a token, a key or a private host name. |
 
 ## Keys
@@ -53,11 +53,15 @@ Branch Tracking). While it is still `main`, a deployment of `site-live` is a pre
 
 | `source` (path pattern) | `destination` | `permanent` | Why |
 |---|---|---|---|
-| `/screenshots(\.html)?` | `/gallery/` | `false` | An address of an earlier version of the site. |
-| `/visualizers(\.html)?` | `/visuals/` | `false` | An address of an earlier version of the site. |
-| `/lab(\.html)?` | `/visuals/` | `false` | An address of an earlier version of the site. |
-| `/architecture(\.html)?` | `/docs/` | `false` | An address of an earlier version of the site. |
-| `/(docs|tutorials|examples|visuals|gallery|credits|reference|roadmap)\.html` | `/$1/` | `false` | An address of an earlier version of the site. |
+| `/screenshots(\.html\|/)?` | `/gallery/` | `false` | An address of an earlier version of the site. |
+| `/visualizers(\.html\|/)?` | `/visuals/` | `false` | An address of an earlier version of the site. |
+| `/lab(\.html\|/)?` | `/visuals/` | `false` | An address of an earlier version of the site. |
+| `/architecture(\.html\|/)?` | `/docs/` | `false` | An address of an earlier version of the site. |
+| `/(docs\|tutorials\|examples\|visuals\|gallery\|credits\|reference\|roadmap)\.html` | `/$1/` | `false` | An address of an earlier version of the site. |
+
+Vercel does the slash step of `trailingSlash` first: `/wiki` becomes `/wiki/`, and only then the redirects are looked at.
+A pattern must therefore allow the slash at the end, `(\.html|/)?`. Until 2026-12-26 it did not, and every old address
+without `.html` ended at "not found".
 
 `permanent: false` answers 307, so a redirect can be changed later without browsers remembering the old one.
 
@@ -102,7 +106,7 @@ The comments are for this page only; remove them in a real file.
   "cleanUrls": false,            // keep .html in addresses
   "trailingSlash": true,         // folder addresses end in /
   "git": { "deploymentEnabled": { "**": false, "site-live": true, "site-preview/**": true } }, // deploy site-live and asked-for previews only
-  "redirects": [ { "source": "/old(\\.html)?", "destination": "/new/", "permanent": false } ],
+  "redirects": [ { "source": "/old(\\.html|/)?", "destination": "/new/", "permanent": false } ],
   "headers": [ { "source": "/(.*)", "headers": [
     { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; frame-ancestors 'none'" }
   ] } ]

@@ -35,7 +35,7 @@
     {
       "node": "Open folder",
       "title": "Opening a folder takes the lease",
-      "body": "When you open a folder, the app asks for its lease. If another window has it, you see the notice and can go on working. When the other window closes, this one takes the lease by itself. Each save still checks that the file on disk did not change.",
+      "body": "When you open a folder, the app asks for its lease. If another window has it, you see the notice and can go on working. When the other window is gone, this one takes the lease by itself within a minute. Each save still checks that the file on disk did not change.",
       "kind": "run",
       "path": "app/src-tauri/src/lease.rs",
       "symbols": ["take", "release", "keep_renewing"]

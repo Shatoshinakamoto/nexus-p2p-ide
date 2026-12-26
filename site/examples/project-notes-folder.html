@@ -40,7 +40,7 @@
 <p class="crumbs"><a href="../examples/index.html">Examples</a><span class="sep">/</span><span>Files you can use</span></p>
 <article class="content prose">
 <h1 id="notes-for-a-project">Notes for a project</h1>
-<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="The code is on the main branch and tests or recorded runs cover the main parts.">built and tested</span> <span class="meta-note">The checker gave the same answers as the editor's own code in a comparison with more than 20,000 cases. The notes were tried in the real window on Linux.</span></p><p class="meta-links"><a class="pill" href="../reference/features/repository-memory.html">Full document: Repository memory: notes shared by all worktrees</a></p></div>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="The code is on the main branch and tests or recorded runs cover the main parts.">built and tested</span> <span class="meta-note">The checker was compared with the core of the editor on Linux and gave the same answers. The notes were tried in the real window on Linux.</span></p><p class="meta-links"><a class="pill" href="../reference/features/repository-memory.html">Full document: Repository memory: notes shared by all worktrees</a></p></div>
 
 <aside class="callout plain"><p class="callout-title">A cheat sheet for a shop</p><div class="callout-body">
 <p>A new colleague starts in a small shop. You give him one sheet with the things that everyone gets wrong at first, and two more sheets, one for the till and one for the storeroom. He reads the first sheet always and the others only when he needs them.</p>
@@ -166,17 +166,24 @@ TOKEN, UPPER = <span class="hljs-string">rb&quot;[A-Za-z0-9_-]&quot;</span>, <sp
 PREFIXES = [
     (<span class="hljs-string">rb&quot;ghp_|gho_|ghu_|ghs_|ghr_|github_pat_|sk-ant-|sk-|dop_v1_&quot;</span>, TOKEN, <span class="hljs-number">20</span>),
     (<span class="hljs-string">rb&quot;xoxb-|xoxp-|xoxa-|xoxr-|xoxs-&quot;</span>, TOKEN, <span class="hljs-number">10</span>),
-    (<span class="hljs-string">rb&quot;glpat-&quot;</span>, TOKEN, <span class="hljs-number">18</span>), (<span class="hljs-string">rb&quot;AIza&quot;</span>, TOKEN, <span class="hljs-number">30</span>), (<span class="hljs-string">rb&quot;Bearer &quot;</span>, TOKEN, <span class="hljs-number">16</span>), (<span class="hljs-string">rb&quot;AKIA|ASIA&quot;</span>, UPPER, <span class="hljs-number">16</span>),
+    (<span class="hljs-string">rb&quot;glpat-&quot;</span>, TOKEN, <span class="hljs-number">18</span>), (<span class="hljs-string">rb&quot;AIza&quot;</span>, TOKEN, <span class="hljs-number">30</span>), (<span class="hljs-string">rb&quot;Bearer &quot;</span>, <span class="hljs-string">rb&quot;[A-Za-z0-9_.+/~=-]&quot;</span>, <span class="hljs-number">16</span>),
+    (<span class="hljs-string">rb&quot;AKIA|ASIA&quot;</span>, UPPER, <span class="hljs-number">16</span>),
 ]
 <span class="hljs-comment"># SECURITY: the part after the beginning is only looked at, for a fixed length, so the search time grows in step with</span>
 <span class="hljs-comment"># the text (CWE-1333).</span>
 KEYS = [re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">rb&quot;(?:%s)(?=%s{%d})&quot;</span> % row) <span class="hljs-keyword">for</span> row <span class="hljs-keyword">in</span> PREFIXES]
-<span class="hljs-comment"># &quot;password = value&quot;, &quot;token: value&quot; and similar, with a value of at least 8 bytes.</span>
-ASSIGNED = re.<span class="hljs-built_in">compile</span>(
-    <span class="hljs-string">rb&quot;(?&lt;![A-Za-z0-9_])(?:api_key|apikey|api-key|secret|client_secret|access_token|refresh_token|token|password|passwd&quot;</span>
-    <span class="hljs-string">rb&quot;|authorization)(?![A-Za-z0-9_])[ \t]*[=:][ \t]*[\&quot;&#x27;]?([^ \t\n\r\&quot;&#x27;,;]{8,})&quot;</span>,
-    re.IGNORECASE,
-)
+<span class="hljs-comment"># Names that say &quot;a secret follows&quot;. The rules of core/src/secret_redactor.rs, under the same names.</span>
+SECRET_WORDS = <span class="hljs-built_in">set</span>(<span class="hljs-string">&quot;password passwd passphrase passcode pwd pass secret token apikey credential credentials&quot;</span>.split())
+SECRET_WORDS.add(<span class="hljs-string">&quot;authorization&quot;</span>)
+KEY_WORDS = <span class="hljs-built_in">set</span>(<span class="hljs-string">&quot;api access secret private auth encryption signing account master service client license&quot;</span>.split())
+TRAILING_WORDS = <span class="hljs-built_in">set</span>(<span class="hljs-string">&quot;base prod production dev development staging test old new value string&quot;</span>.split())
+<span class="hljs-comment"># Values that are code or a placeholder, not a secret.</span>
+NOT_SECRET = <span class="hljs-built_in">set</span>(<span class="hljs-string">&quot;none null nil undefined true false string str string? bool boolean number int any option&lt;string&gt; &amp;str &quot;</span>
+                 <span class="hljs-string">&quot;required optional removed redacted hidden placeholder&quot;</span>.split())
+LOOKUPS = (<span class="hljs-string">&quot;os.environ&quot;</span>, <span class="hljs-string">&quot;os.getenv(&quot;</span>, <span class="hljs-string">&quot;process.env.&quot;</span>, <span class="hljs-string">&quot;env::var(&quot;</span>, <span class="hljs-string">&quot;std::env::&quot;</span>, <span class="hljs-string">&quot;env.&quot;</span>)
+NAME = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">rb&quot;[A-Za-z0-9_.-]+&quot;</span>)
+LONG_VALUE = <span class="hljs-number">8</span>
+MAX_SPAN = <span class="hljs-number">8192</span>
 JWT = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">rb&quot;(?&lt;![A-Za-z0-9_-])eyJ[A-Za-z0-9_.-]*&quot;</span>)
 
 
@@ -224,6 +231,110 @@ JWT = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">rb
     <span class="hljs-keyword">return</span> name[:-<span class="hljs-number">3</span>]
 
 
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">name_words</span>(<span class="hljs-params">name: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">list</span>:
+    <span class="hljs-string">&quot;&quot;&quot;The words of a name in small letters: cut at &quot;_&quot;, &quot;-&quot;, &quot;.&quot; and before a capital letter that follows a small one.
+
+    Numbers at the end of a word are dropped, so api-key-2 gives &quot;api&quot; and &quot;key&quot;.
+    &quot;&quot;&quot;</span>
+    parts = re.split(<span class="hljs-string">r&quot;[_.-]|(?&lt;=[a-z])(?=[A-Z])&quot;</span>, name)
+    <span class="hljs-keyword">return</span> [w <span class="hljs-keyword">for</span> w <span class="hljs-keyword">in</span> (part.lower().rstrip(<span class="hljs-string">&quot;0123456789&quot;</span>) <span class="hljs-keyword">for</span> part <span class="hljs-keyword">in</span> parts) <span class="hljs-keyword">if</span> w]
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">is_secret_name</span>(<span class="hljs-params">name: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">bool</span>:
+    <span class="hljs-string">&quot;&quot;&quot;True when a name such as DB_PASSWORD, secretAccessKey or api-key-2 says that its value is a secret.
+
+    The word must stand at the end, so max_tokens and password_hint are left alone.
+    &quot;&quot;&quot;</span>
+    words = name_words(name)
+    <span class="hljs-keyword">while</span> <span class="hljs-built_in">len</span>(words) &gt; <span class="hljs-number">1</span> <span class="hljs-keyword">and</span> words[-<span class="hljs-number">1</span>] <span class="hljs-keyword">in</span> TRAILING_WORDS:
+        words.pop()
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> words:
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">False</span>
+    <span class="hljs-keyword">return</span> words[-<span class="hljs-number">1</span>] <span class="hljs-keyword">in</span> SECRET_WORDS <span class="hljs-keyword">or</span> (words[-<span class="hljs-number">1</span>] == <span class="hljs-string">&quot;key&quot;</span> <span class="hljs-keyword">and</span> <span class="hljs-built_in">len</span>(words) &gt; <span class="hljs-number">1</span> <span class="hljs-keyword">and</span> words[-<span class="hljs-number">2</span>] <span class="hljs-keyword">in</span> KEY_WORDS)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">is_not_a_secret</span>(<span class="hljs-params">value: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">bool</span>:
+    <span class="hljs-string">&quot;&quot;&quot;True for a value that is code or a placeholder: an empty word, a type, a variable, or a mask such as ****.&quot;&quot;&quot;</span>
+    low = value.lower()
+    <span class="hljs-keyword">return</span> (
+        low.rstrip(<span class="hljs-string">&quot;)}]|&quot;</span>) <span class="hljs-keyword">in</span> NOT_SECRET
+        <span class="hljs-keyword">or</span> value.startswith(<span class="hljs-string">&quot;[REDACTED:&quot;</span>)
+        <span class="hljs-keyword">or</span> <span class="hljs-keyword">not</span> value.strip(<span class="hljs-string">&quot;*&quot;</span>)
+        <span class="hljs-keyword">or</span> re.fullmatch(<span class="hljs-string">r&quot;\$\{[A-Za-z0-9_]+\}|\$[A-Z0-9_]+&quot;</span>, value) <span class="hljs-keyword">is</span> <span class="hljs-keyword">not</span> <span class="hljs-literal">None</span>
+        <span class="hljs-keyword">or</span> low.startswith(LOOKUPS)
+    )
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">assigned_values</span>(<span class="hljs-params">data: <span class="hljs-built_in">bytes</span></span>) -&gt; <span class="hljs-built_in">list</span>:
+    <span class="hljs-string">&quot;&quot;&quot;The places of values that follow a secret name: DB_PASSWORD=x, &quot;password&quot;: &quot;x&quot;, api_key: x, --token x.
+
+    A value of 8 bytes or more always counts. A shorter one counts when it is quoted, follows &quot;=&quot; directly, or has a
+    digit, so that sentences and type names stay out.
+    Security: one pass over the names, and a value is read for at most 8,192 bytes (CWE-400, CWE-1333).
+    &quot;&quot;&quot;</span>
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">at</span>(<span class="hljs-params">i: <span class="hljs-built_in">int</span></span>) -&gt; <span class="hljs-built_in">int</span>:
+        <span class="hljs-keyword">return</span> data[i] <span class="hljs-keyword">if</span> i &lt; <span class="hljs-built_in">len</span>(data) <span class="hljs-keyword">else</span> <span class="hljs-number">0</span>
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">after_quote</span>(<span class="hljs-params">i: <span class="hljs-built_in">int</span></span>) -&gt; <span class="hljs-built_in">tuple</span>:
+        <span class="hljs-string">&quot;&quot;&quot;Steps over a quote, also one written as \\&quot; inside JSON. Returns (next place, quote), or (i, 0) without one.&quot;&quot;&quot;</span>
+        j = i
+        <span class="hljs-keyword">while</span> at(j) == <span class="hljs-number">0x5C</span>:  <span class="hljs-comment"># a backslash</span>
+            j += <span class="hljs-number">1</span>
+        <span class="hljs-keyword">return</span> (j + <span class="hljs-number">1</span>, at(j)) <span class="hljs-keyword">if</span> at(j) <span class="hljs-keyword">in</span> <span class="hljs-string">b&quot;\&quot;&#x27;`&quot;</span> <span class="hljs-keyword">else</span> (i, <span class="hljs-number">0</span>)
+
+    out, pos = [], <span class="hljs-number">0</span>
+    <span class="hljs-keyword">while</span> m := NAME.search(data, pos):
+        pos, name = m.end(), m.group().decode(<span class="hljs-string">&quot;ascii&quot;</span>)
+        <span class="hljs-keyword">if</span> <span class="hljs-built_in">len</span>(name) &gt; <span class="hljs-number">256</span> <span class="hljs-keyword">or</span> <span class="hljs-keyword">not</span> is_secret_name(name):
+            <span class="hljs-keyword">continue</span>
+        v = named = after_quote(pos)[<span class="hljs-number">0</span>]
+        <span class="hljs-keyword">while</span> at(v) <span class="hljs-keyword">in</span> (<span class="hljs-number">0x20</span>, <span class="hljs-number">0x09</span>):
+            v += <span class="hljs-number">1</span>
+        spaced, option = v &gt; named, name.startswith(<span class="hljs-string">&quot;--&quot;</span>)
+        <span class="hljs-keyword">if</span> at(v) <span class="hljs-keyword">in</span> (<span class="hljs-number">0x3D</span>, <span class="hljs-number">0x3A</span>):  <span class="hljs-comment"># &quot;=&quot; or &quot;:&quot;, also &quot;:=&quot;, &quot;==&quot; and &quot;=&gt;&quot;</span>
+            direct = at(v) == <span class="hljs-number">0x3D</span> <span class="hljs-keyword">and</span> <span class="hljs-keyword">not</span> spaced
+            v += <span class="hljs-number">1</span>
+            <span class="hljs-keyword">while</span> at(v) <span class="hljs-keyword">in</span> (<span class="hljs-number">0x3D</span>, <span class="hljs-number">0x3E</span>):
+                v, direct = v + <span class="hljs-number">1</span>, <span class="hljs-literal">False</span>
+        <span class="hljs-keyword">elif</span> option <span class="hljs-keyword">and</span> spaced:
+            direct = <span class="hljs-literal">True</span>  <span class="hljs-comment"># an option of a command takes its value after a space</span>
+        <span class="hljs-keyword">else</span>:
+            <span class="hljs-keyword">continue</span>
+        <span class="hljs-keyword">while</span> at(v) <span class="hljs-keyword">in</span> (<span class="hljs-number">0x20</span>, <span class="hljs-number">0x09</span>):
+            v, direct = v + <span class="hljs-number">1</span>, direct <span class="hljs-keyword">and</span> option
+        start, quote = after_quote(v)
+        <span class="hljs-comment"># The value of an Authorization line has two words (&quot;Basic x&quot;), so it goes on to the end of the line.</span>
+        whole = name_words(name)[-<span class="hljs-number">1</span>] == <span class="hljs-string">&quot;authorization&quot;</span>
+        ends = <span class="hljs-string">b&quot;\r\n&quot;</span> + (<span class="hljs-built_in">bytes</span>([quote]) <span class="hljs-keyword">if</span> quote <span class="hljs-keyword">else</span> <span class="hljs-string">b&quot;\&quot;&#x27;`,;&quot;</span> <span class="hljs-keyword">if</span> whole <span class="hljs-keyword">else</span> <span class="hljs-string">b&quot;\&quot;&#x27;`,; \t&quot;</span>)
+        end = start
+        <span class="hljs-keyword">while</span> end &lt; <span class="hljs-built_in">min</span>(start + MAX_SPAN, <span class="hljs-built_in">len</span>(data)) <span class="hljs-keyword">and</span> data[end] <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> ends:
+            end += <span class="hljs-number">1</span>
+        <span class="hljs-comment"># The backslash of an escaped closing quote is not part of the value.</span>
+        <span class="hljs-keyword">while</span> quote <span class="hljs-keyword">and</span> end &gt; start <span class="hljs-keyword">and</span> at(end) <span class="hljs-keyword">in</span> <span class="hljs-string">b&quot;\&quot;&#x27;`&quot;</span> <span class="hljs-keyword">and</span> data[end - <span class="hljs-number">1</span>] == <span class="hljs-number">0x5C</span>:
+            end -= <span class="hljs-number">1</span>
+        <span class="hljs-keyword">while</span> end &lt; <span class="hljs-built_in">len</span>(data) <span class="hljs-keyword">and</span> end &gt; start <span class="hljs-keyword">and</span> data[end] &amp; <span class="hljs-number">0xC0</span> == <span class="hljs-number">0x80</span>:
+            end -= <span class="hljs-number">1</span>  <span class="hljs-comment"># do not cut a letter of several bytes in two</span>
+        value = data[start:end].decode(<span class="hljs-string">&quot;utf-8&quot;</span>)
+        assigned = quote <span class="hljs-keyword">or</span> direct <span class="hljs-keyword">or</span> <span class="hljs-built_in">any</span>(c <span class="hljs-keyword">in</span> <span class="hljs-string">&quot;0123456789&quot;</span> <span class="hljs-keyword">for</span> c <span class="hljs-keyword">in</span> value)
+        <span class="hljs-keyword">if</span> value.strip() <span class="hljs-keyword">and</span> <span class="hljs-keyword">not</span> is_not_a_secret(value.strip()) <span class="hljs-keyword">and</span> (end - start &gt;= LONG_VALUE <span class="hljs-keyword">or</span> assigned):
+            out.append(start)
+            pos = <span class="hljs-built_in">max</span>(pos, end)
+    <span class="hljs-keyword">return</span> out
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">address_passwords</span>(<span class="hljs-params">data: <span class="hljs-built_in">bytes</span></span>) -&gt; <span class="hljs-built_in">list</span>:
+    <span class="hljs-string">&quot;&quot;&quot;The places of passwords in addresses: scheme://user:password@host. At most 512 bytes of each are looked at.&quot;&quot;&quot;</span>
+    out, pos = [], data.find(<span class="hljs-string">b&quot;://&quot;</span>)
+    <span class="hljs-keyword">while</span> pos != -<span class="hljs-number">1</span>:
+        start = pos + <span class="hljs-number">3</span>
+        part = re.<span class="hljs-keyword">match</span>(<span class="hljs-string">rb&quot;[^ \t\n\r\f/\&quot;&#x27;&lt;&gt;`?#]*&quot;</span>, data[start:start + <span class="hljs-number">512</span>]).group()
+        user, colon, rest = part.rpartition(<span class="hljs-string">b&quot;@&quot;</span>)[<span class="hljs-number">0</span>].partition(<span class="hljs-string">b&quot;:&quot;</span>)
+        <span class="hljs-keyword">if</span> colon <span class="hljs-keyword">and</span> rest <span class="hljs-keyword">and</span> <span class="hljs-keyword">not</span> is_not_a_secret(rest.decode(<span class="hljs-string">&quot;utf-8&quot;</span>, <span class="hljs-string">&quot;replace&quot;</span>)):
+            out.append(start + <span class="hljs-built_in">len</span>(user) + <span class="hljs-number">1</span>)
+        pos = data.find(<span class="hljs-string">b&quot;://&quot;</span>, pos + <span class="hljs-number">1</span>)
+    <span class="hljs-keyword">return</span> out
+
+
 <span class="hljs-keyword">def</span> <span class="hljs-title function_">secret_lines</span>(<span class="hljs-params">text: <span class="hljs-built_in">str</span></span>) -&gt; <span class="hljs-built_in">list</span>:
     <span class="hljs-string">&quot;&quot;&quot;The numbers of the lines that look like a key, token or password (sorted, each once).
 
@@ -234,7 +345,8 @@ JWT = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">rb
     starts = <span class="hljs-built_in">set</span>()
     <span class="hljs-keyword">for</span> pattern <span class="hljs-keyword">in</span> KEYS:
         starts.update(m.start() <span class="hljs-keyword">for</span> m <span class="hljs-keyword">in</span> pattern.finditer(data))
-    starts.update(m.start(<span class="hljs-number">1</span>) <span class="hljs-keyword">for</span> m <span class="hljs-keyword">in</span> ASSIGNED.finditer(data))
+    starts.update(assigned_values(data))
+    starts.update(address_passwords(data))
     starts.update(m.start() <span class="hljs-keyword">for</span> m <span class="hljs-keyword">in</span> JWT.finditer(data) <span class="hljs-keyword">if</span> m.group().count(<span class="hljs-string">b&quot;.&quot;</span>) &gt;= <span class="hljs-number">2</span> <span class="hljs-keyword">and</span> <span class="hljs-built_in">len</span>(m.group()) &gt;= <span class="hljs-number">20</span>)
     <span class="hljs-comment"># A block &quot;BEGIN ... PRIVATE KEY ... END&quot;. The dashes are put together here, so this file holds no key header.</span>
     dashes = <span class="hljs-string">b&quot;-&quot;</span> * <span class="hljs-number">5</span>
@@ -430,7 +542,7 @@ JWT = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">rb
 <li><code>name_ok</code> allows a short list of characters. A name can therefore never lead to another folder.</li>
 <li><code>read_note</code> opens plain files only and reads at most 32 KiB.</li>
 <li><code>clean</code> removes hidden characters that could make a text look different from what it is.</li>
-<li><code>secret_lines</code> looks for well-known forms of keys and for lines such as <code>password: ...</code>. It prints the number of the line and never the text.</li>
+<li><code>secret_lines</code> looks for well-known forms of keys, for a value after a name such as <code>DB_PASSWORD</code>, and for a password inside an address. It prints the number of the line and never the text. A pointer to a value, such as <code>${DB_PASSWORD}</code>, is no problem.</li>
 <li><code>ranked</code> compares the words of your message with the words of each note. Rare words count more, and words in the name or title count once more.</li>
 <li><code>would_send</code> keeps two limits apart: 4,000 characters for <code>MEMORY.md</code> and 6,000 for the others.</li>
 </ul>
@@ -444,7 +556,7 @@ JWT = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">rb
 <aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
 <ul>
 <li>It finds well-known forms of secrets, not all of them. Read your notes yourself before the assistant gets them.</li>
-<li>It is a copy of the editor's rules at one point in time. If the editor changes, the editor is right.</li>
+<li>It is a copy of the editor's rules at one point in time. In a comparison with more than 20,000 cases both gave the same answers, and for the present rules for passwords in another one with 60,000 made-up texts. If the two do not agree on a note, the editor is right.</li>
 <li>In rare scripts the two may split words in different places. The comparison used English, German, Greek, Turkish and Chinese words.</li>
 <li>The notes stay on your computer. A colleague who clones the project does not get them.</li>
 </ul>
@@ -471,7 +583,7 @@ JWT = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">rb
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>b11f188</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
