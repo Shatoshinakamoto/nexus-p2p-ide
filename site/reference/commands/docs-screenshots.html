@@ -79,8 +79,10 @@ stops the script with a Playwright error and a non-zero exit code.</p>
 <li>Serves <code>app/dist/</code> on <code>127.0.0.1</code> with the CSP from <code>src-tauri/tauri.conf.json</code>.</li>
 <li>Loads the fake Tauri bridge of <code>tests/ui-smoke.mjs</code> (taken as source text, so the two never drift apart) and, on
 top of it, a small sample project (&quot;shop-api&quot;), a friendly agent answer and a proposed change. The test output in the
-pictures is what pytest really printed for these files (2026-12-22); the node name and the time are samples.</li>
-<li>Walks the IDE like a user: welcome, open folder and editor, search, source control, add and check a gateway and a
+pictures is what pytest really printed for these files (2026-12-26), and the parts of the change, the outline and the request card
+hold what the core answers for them (copied by hand on 2026-12-26: <code>edit_hunks</code>, <code>symbol_outline</code>, <code>runner</code>,
+<code>command_risk</code>); the node name and the time are samples.</li>
+<li>Walks the IDE like a user: welcome, open folder and editor with its outline, search, source control, add and check a gateway and a
 public directory, ask the agent, review the change, start an Autopilot mission, run the tests, and the run approval
 card. Window size 1400 x 860; the review of a change is taken at 1760 x 1081, because the editor shows two columns
 only in a wide window.</li>
@@ -130,7 +132,7 @@ as text, CWE-79) are swapped for plain text in the pictures only.</li>
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>b11f188</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../../reference/index.html">Repository documents</a><a href="../../reference/changelog.html">Changelog</a><a href="../../reference/security-log.html">Security log</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

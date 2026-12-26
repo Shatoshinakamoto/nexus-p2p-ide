@@ -68,17 +68,17 @@
     </li>
     <li class="viz-step" data-node="File check" data-kind="check">
       <h3 class="viz-step-title">2. The core checks what the model asks for <span class="viz-kind viz-kind-check">Checks</span></h3>
-      <p>The model can ask to list, read and search files, or suggest an edit. Paths must stay in the open folder. Files with names that often hold secrets, such as .env or key files, are refused. This goes by name, so a password in an ordinary file is not hidden. A suggested edit waits in memory.</p>
-      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/agent.rs" rel="noopener"><code>core/src/agent.rs</code></a> · <code>run_turn_seams</code>, <code>run_tool</code>, <code>denied</code></p>
+      <p>The model can ask to list, read and search files, or suggest an edit. Paths must stay in the open folder. Files with names that often hold secrets, such as .env or key files, are refused, also if a link leads to them. A password in an ordinary file is not hidden. A suggested edit waits in memory.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/agent.rs" rel="noopener"><code>core/src/agent.rs</code></a> · <code>run_turn_seams</code>, <code>run_tool</code>, <code>denied</code>, <code>guarded</code></p>
     </li>
     <li class="viz-step" data-node="Run request" data-kind="ask">
       <h3 class="viz-step-title">3. A run waits for your answer <span class="viz-kind viz-kind-ask">Asks you first</span></h3>
-      <p>With Runs on, the assistant may ask to run tests or one program. A card asks you, and nothing runs before you press Allow run. No answer in five minutes counts as no. The run uses a copy of the saved files, without the waiting edits. By default it runs on the gateway, so changed files are sent there first.</p>
+      <p>With Runs on, the assistant may ask to run tests or one program. A card shows the whole request and a hint how risky it looks, and nothing runs before you press Allow run. No answer in five minutes counts as no. The run uses a copy of the saved files, without the waiting edits. By default it runs on the gateway, so changed files are sent there first.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/agent.rs" rel="noopener"><code>app/src-tauri/src/agent.rs</code></a> · <code>agent_send</code>, <code>ask_person</code>, <code>DECIDE_WAIT</code></p>
     </li>
     <li class="viz-step" data-node="Accept" data-kind="store">
       <h3 class="viz-step-title">4. Accept writes the file <span class="viz-kind viz-kind-store">Stores</span></h3>
-      <p>You can compare the old and the new text of each file, then accept or reject it. Accept writes the parts you ticked, but only if it did not change on disk since the assistant first suggested an edit to it. If another agent has claimed that file, the write is refused and the edit keeps waiting.</p>
+      <p>When the answer has ended, you can compare the old and the new text of each file, then accept or reject it. Accept writes the file, or only the parts you ticked, if the file did not change on disk since the assistant first suggested an edit to it. If another agent has claimed that file, the write is refused and the edit keeps waiting.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/agent_turn.rs" rel="noopener"><code>core/src/agent_turn.rs</code></a> · <code>accept_change</code>, <code>WriteClaim</code></p>
     </li>
   </ol>
@@ -101,7 +101,7 @@
     </li>
     <li class="viz-step" data-node="NEXUS tool card" data-kind="ask">
       <h3 class="viz-step-title">3. Each NEXUS tool call waits for your answer <span class="viz-kind viz-kind-ask">Asks you first</span></h3>
-      <p>With the NEXUS button on, Rust offers the model only tools that NEXUS Proxy lists as read-only, at most 24. Each call shows a card with the tool&#39;s name and the start of its inputs. It runs only after you allow it. No answer within five minutes counts as no. The result goes to the model, so also to the gateway or engine you use.</p>
+      <p>With the NEXUS button on, Rust offers the model only tools that NEXUS Proxy lists as read-only, at most 24. Each call shows a card with the tool&#39;s name and all its inputs. It runs only after you allow it. No answer within five minutes counts as no. The result goes to the model, so also to the gateway or engine you use.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/agent.rs" rel="noopener"><code>app/src-tauri/src/agent.rs</code></a> · <code>ask_person</code>, <code>nexus_tools</code>, <code>agent_defs</code>, <code>execute_on</code></p>
     </li>
     <li class="viz-step" data-node="Served by" data-kind="show">
@@ -157,7 +157,7 @@
     </li>
     <li class="viz-step" data-node="Preview" data-kind="show">
       <h3 class="viz-step-title">3. You see what would change <span class="viz-kind viz-kind-show">Shows</span></h3>
-      <p>The preview lists the gateways that would be added, the ones you already have, and the extensions not installed here from Open VSX. Nothing on this computer has changed yet, and you can cancel. Opening a share code already uses it. A code made in the IDE works only once, even if you cancel here.</p>
+      <p>The preview lists the gateways that would be added, with their address, the ones you already have, and the extensions not installed here from Open VSX. It marks a new gateway that brings its own certificate. Nothing has changed yet, and you can cancel. Opening a share code already uses it. A code made in the IDE works only once, even if you cancel here.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/settings_io.rs" rel="noopener"><code>core/src/settings_io.rs</code></a> · <code>preview</code>, <code>Preview</code></p>
     </li>
     <li class="viz-step" data-node="Apply" data-kind="store">
@@ -175,7 +175,7 @@
   <ol class="viz-steps" data-viz-steps data-zone-a="App window" data-zone-b="Rust core and your disk" data-zone-c="Back in the app">
     <li class="viz-step" data-node="Editor tab" data-kind="input">
       <h3 class="viz-step-title">1. Each tab knows what you have not saved <span class="viz-kind viz-kind-input">You do this</span></h3>
-      <p>A tab keeps the version code the file had when it was opened or last saved. As you type, a dot marks the tab as unsaved. Closing an unsaved tab needs a second click. Save your files before you open another folder or close the app.</p>
+      <p>A tab keeps the version code the file had when it was opened or last saved. As you type, a dot marks the tab as unsaved. Closing an unsaved tab needs a second click. The app also asks before you open another folder or close the window with unsaved text.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/Editor.tsx" rel="noopener"><code>app/src/components/Editor.tsx</code></a> · <code>trackDirty</code>, <code>savedAlt</code>, <code>close</code>, <code>reset</code></p>
     </li>
     <li class="viz-step" data-node="Version check" data-kind="refuse">
@@ -185,7 +185,7 @@
     </li>
     <li class="viz-step" data-node="File swap" data-kind="store">
       <h3 class="viz-step-title">3. The new text goes in as a whole file <span class="viz-kind viz-kind-store">Stores</span></h3>
-      <p>The core writes your text to a new temporary file in the same folder and then renames it over the old file. A failed write does not leave half a file. The check and the rename are two steps, so a write by another program in that short moment would still be lost.</p>
+      <p>The core writes your text to a new temporary file in the same folder and then renames it over the old file. A failed write does not leave half a file. On Linux the file keeps its permissions. The check and the rename are two steps, so a write by another program in that short moment would still be lost.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/workspace.rs" rel="noopener"><code>core/src/workspace.rs</code></a> · <code>temp_name</code>, <code>create_new</code>, <code>sync_all</code>, <code>rename</code></p>
     </li>
     <li class="viz-step" data-node="Warning bar" data-kind="show">
@@ -226,12 +226,12 @@
 
 <section class="viz-panel" id="flow-diff-before-write-queue" data-viz-flow="diff-before-write-queue" data-viz-cat="editor">
   <div class="viz-head"><h2>7. The assistant proposes edits, you accept or reject them</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-real">On by default</span></span></div>
-  <p>In Agent chat the assistant cannot write to your files itself. Its edits wait in a list called Changes to review. You can look at the difference, and you accept or reject each file.</p>
-  <p class="viz-status-note">The Tools button in Agent chat is on by default. You need an open folder, a saved gateway and a model that can use tools. Accepting only part of a file is not built into the app.</p>
+  <p>In Agent chat the assistant cannot write to your files itself. Its edits wait in a list called Changes to review. You can look at the difference, and you accept or reject each file, or only some parts of it.</p>
+  <p class="viz-status-note">The Tools button in Agent chat is on by default. You need an open folder, a saved gateway and a model that can use tools. Parts of a change and taking one back were tested on Linux.</p>
   <ol class="viz-steps" data-viz-steps data-zone-a="Rust core, during the answer" data-zone-b="In the app, not on disk" data-zone-c="Your disk">
     <li class="viz-step" data-node="Edit request" data-kind="check">
       <h3 class="viz-step-title">1. The core checks what the assistant asks for <span class="viz-kind viz-kind-check">Checks</span></h3>
-      <p>The assistant can ask to replace one piece of text that appears exactly once in a file, or to create a new file. Paths must stay in the open folder. Names that often hold secrets, such as .env or key files, are refused. Neither request changes a file in your folder.</p>
+      <p>The assistant can ask to replace one piece of text that appears exactly once in a file, or to create a new file. Paths must stay in the open folder. Files that often hold secrets, such as .env or key files, are refused, also if a link leads to them. Neither request changes a file in your folder.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/agent.rs" rel="noopener"><code>core/src/agent.rs</code></a> · <code>run_tool</code>, <code>path_arg</code>, <code>denied</code></p>
     </li>
     <li class="viz-step" data-node="Waiting list" data-kind="store">
@@ -241,12 +241,12 @@
     </li>
     <li class="viz-step" data-node="Diff view" data-kind="show">
       <h3 class="viz-step-title">3. You compare the two versions <span class="viz-kind viz-kind-show">Shows</span></h3>
-      <p>Review opens both texts side by side: on disk at the left, proposed at the right. Both sides are read-only. The list also has its own Accept button, so the app does not force you to open the comparison first.</p>
+      <p>Review opens both texts side by side: the text that the change starts from at the left, the proposed text at the right. Both sides are read-only. If a change to a file has several parts, each part has a tick. The list also has its own Accept button, so the app does not force you to open the comparison first.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/DiffReview.tsx" rel="noopener"><code>app/src/components/DiffReview.tsx</code></a> · <code>DiffReview</code>, <code>createDiffEditor</code>, <code>onAccept</code>, <code>onReject</code></p>
     </li>
     <li class="viz-step" data-node="Accept or reject" data-kind="store">
       <h3 class="viz-step-title">4. Only Accept writes the file <span class="viz-kind viz-kind-store">Stores</span></h3>
-      <p>Accept writes the ticked parts of that one file, after checking that it did not change on disk. Reject drops the proposal and leaves your file as it is. Both work only while no answer is coming in. Undo takes the last accepted change back if the file did not change since.</p>
+      <p>Accept writes the ticked parts of that one file, after checking that it did not change on disk. The other parts are dropped. Reject drops the whole proposal. While an answer comes in, Review, Accept and Reject are off. Take it back gives the file its old text again, if it did not change since.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/agent.rs" rel="noopener"><code>app/src-tauri/src/agent.rs</code></a> · <code>change_accept</code>, <code>change_reject</code></p>
     </li>
   </ol>
@@ -259,7 +259,7 @@
   <ol class="viz-steps" data-viz-steps data-zone-a="App window" data-zone-b="Rust side of the app" data-zone-c="The place you chose">
     <li class="viz-step" data-node="Runs button" data-kind="input">
       <h3 class="viz-step-title">1. You let the assistant ask <span class="viz-kind viz-kind-input">You do this</span></h3>
-      <p>Runs is off when the app starts. Until you press it, the assistant is not offered the tools for running anything. You choose the place for runs in the Run and test view: your gateway, a local sandbox or a local container.</p>
+      <p>Runs is off when the app starts. Until you press it, the assistant is not offered the tools for running anything. You choose the place for runs in the Run and test view: your gateway, or a sandbox or a container on this computer.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/ChatView.tsx" rel="noopener"><code>app/src/components/ChatView.tsx</code></a> · <code>setRuns</code>, <code>useRuns</code>, <code>agentSend</code></p>
     </li>
     <li class="viz-step" data-node="Request check" data-kind="refuse">
@@ -269,8 +269,8 @@
     </li>
     <li class="viz-step" data-node="Approval card" data-kind="ask">
       <h3 class="viz-step-title">3. The card waits for your answer <span class="viz-kind viz-kind-ask">Asks you first</span></h3>
-      <p>A yellow card asks you first and names the folder. Decline, Stop or no answer within five minutes all count as no. If you are not sure what a request does, decline it and ask the assistant to explain it. The place of the run is the one you chose in the Run and test view.</p>
-      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/agent.rs" rel="noopener"><code>app/src-tauri/src/agent.rs</code></a> · <code>ask_person</code>, <code>DECIDE_WAIT</code>, <code>agent_decide</code>, <code>runner_word</code></p>
+      <p>A yellow card names the place and shows the whole request: each word of a command on its own line, the folder and the time limit. Signs that you cannot see are written out. A line says if the risk looks low, medium or high. It is only a hint from the words. Decline, Stop or no answer within five minutes all count as no. If you are not sure, decline.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/agent.rs" rel="noopener"><code>app/src-tauri/src/agent.rs</code></a> · <code>ask_person</code>, <code>DECIDE_WAIT</code>, <code>agent_decide</code>, <code>detail</code></p>
     </li>
     <li class="viz-step" data-node="Approved run" data-kind="run">
       <h3 class="viz-step-title">4. The run starts after your yes <span class="viz-kind viz-kind-run">Runs</span></h3>
@@ -287,7 +287,7 @@
   <ol class="viz-steps" data-viz-steps data-zone-a="App window" data-zone-b="Rust core and gateway" data-zone-c="Rust core, then your review">
     <li class="viz-step" data-node="Goal and checks" data-kind="input">
       <h3 class="viz-step-title">1. You write a goal and say when it is done <span class="viz-kind viz-kind-input">You do this</span></h3>
-      <p>In the Missions view you link the folder to a gateway project, send the folder, write a goal and pick a model. Autopilot also needs 1 to 8 checks, such as the pytest tests or a command, that say when the work is done. Auto Improve takes no checks.</p>
+      <p>In the Missions view you link the folder to a gateway project and send the folder. If only the project has some files, the app lists them and asks if they stay. Then you write a goal and pick a model. Autopilot also needs 1 to 8 checks, such as the pytest tests or a command, that say when the work is done. Auto Improve takes no checks.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/MissionsView.tsx" rel="noopener"><code>app/src/components/MissionsView.tsx</code></a> · <code>projectPush</code>, <code>missionStart</code>, <code>CheckInput</code></p>
     </li>
     <li class="viz-step" data-node="Start check" data-kind="refuse">
@@ -302,7 +302,7 @@
     </li>
     <li class="viz-step" data-node="Changes to review" data-kind="show">
       <h3 class="viz-step-title">4. The work comes back as proposals <span class="viz-kind viz-kind-show">Shows</span></h3>
-      <p>You press Collect changes and then Review changes. The core fetches up to 50 changed files and compares each one with the SHA-256 the gateway listed. Files that are not text are left out. The rest wait in Changes to review, and a file is written only when you accept it. A file the mission deleted stays on your computer.</p>
+      <p>You press Collect changes and then Review changes. The core fetches up to 50 changed files and compares each one with the SHA-256 the gateway listed. A message counts files left out, such as pictures, and names the first with the reason. The rest wait in Changes to review. A file is written only when you accept it. A file the mission deleted stays here.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/projects.rs" rel="noopener"><code>core/src/projects.rs</code></a> · <code>pull</code>, <code>check_download</code>, <code>propose_external</code>, <code>MAX_PULL_FILES</code></p>
     </li>
   </ol>
@@ -442,7 +442,7 @@
     </li>
     <li class="viz-step" data-node="Editor connects" data-kind="check">
       <h3 class="viz-step-title">4. The window reloads and connects <span class="viz-kind viz-kind-check">Checks</span></h3>
-      <p>The editor connects only if the server is running, the folder is trusted and both were built from the same VS Code minor version. If one of these is not true, the editor starts without Node extensions. While it is connected, web extensions can reach files through the server too, also outside the folder.</p>
+      <p>If a file has unsaved text, the app asks before it reloads. The editor connects only if the server is running, the folder is trusted and both were built from the same VS Code minor version. If not, the editor starts without Node extensions. While it is connected, web extensions can reach files through the server too, also outside the folder.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/nodeHost.ts" rel="noopener"><code>app/src/nodeHost.ts</code></a> · <code>resolveNodeHost</code>, <code>hostMatchesEditor</code>, <code>reloadForNodeHost</code></p>
     </li>
   </ol>
@@ -470,8 +470,8 @@
     </li>
     <li class="viz-step" data-node="Stage and commit" data-kind="store">
       <h3 class="viz-step-title">4. The change is recorded on your computer <span class="viz-kind viz-kind-store">Stores</span></h3>
-      <p>Stage adds the whole file to the next commit. Unstage takes it out and leaves the file on disk as it is. Commit needs a message and at least one staged file. The commit stays on this computer until you push it with another tool.</p>
-      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/scm.rs" rel="noopener"><code>core/src/scm.rs</code></a> · <code>stage</code>, <code>unstage</code>, <code>commit</code>, <code>NothingStaged</code></p>
+      <p>Stage adds the whole file to the next commit. Unstage takes it out and leaves the file on disk as it is. Commit needs a message and at least one staged file. If the added lines hold something that looks like a key, the app stops first and shows the place. The commit stays on this computer until you push it with another tool.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/scm.rs" rel="noopener"><code>app/src-tauri/src/scm.rs</code></a> · <code>scm_stage</code>, <code>scm_unstage</code>, <code>scm_commit</code>, <code>has_secrets</code></p>
     </li>
   </ol>
 </section>
@@ -544,7 +544,7 @@
     </li>
     <li class="viz-step" data-node="Send files" data-kind="send">
       <h3 class="viz-step-title">2. Changed files go to the gateway <span class="viz-kind viz-kind-send">Sends</span></h3>
-      <p>The core compares the folder with the project and sends the changes, deletions too. Files that often hold secrets, such as .env, key files and .git, stay here. A password inside an ordinary file is sent. Files over 5 MiB are left out, and Run and test does not list them.</p>
+      <p>The core compares the folder with the project and sends new and changed files. It removes nothing there; the result names files that only the project has. Files that often hold secrets, such as .env, key files and .git, stay here. A password inside an ordinary file is sent. Files over 5 MiB are left out, and Run and test does not list them.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/projects.rs" rel="noopener"><code>core/src/projects.rs</code></a> · <code>push</code>, <code>eligible</code>, <code>plan_push</code>, <code>MAX_PUSH_FILE</code></p>
     </li>
     <li class="viz-step" data-node="Remote run" data-kind="run">
@@ -554,7 +554,7 @@
     </li>
     <li class="viz-step" data-node="Result" data-kind="show">
       <h3 class="viz-step-title">4. The answer is cleaned and shown <span class="viz-kind viz-kind-show">Shows</span></h3>
-      <p>You see the exit code, the test counts, the name of the node and the output. The core removes control characters and keeps at most 64 KiB of each output stream. The repository has code for signed records of runs, but nothing in the app uses it.</p>
+      <p>You see the exit code, the test counts, the name of the node and the output. The core removes control characters and keeps at most 64 KiB of each output stream. It also adds a record of the run on your computer, signed with a key of this computer. The record does not prove that the gateway told the truth.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/runner.rs" rel="noopener"><code>core/src/runner.rs</code></a> · <code>parse_tool_result</code>, <code>clean_out</code>, <code>MAX_STREAM</code></p>
     </li>
   </ol>
@@ -610,7 +610,7 @@
     </li>
     <li class="viz-step" data-node="Preview and Apply" data-kind="ask">
       <h3 class="viz-step-title">4. You see a preview before anything changes <span class="viz-kind viz-kind-ask">Asks you first</span></h3>
-      <p>On the other computer, with the same gateway active, you type the code. This counts as its one use, even if you then cancel. A wrong code or changed data is refused, and every field is checked. The preview shows what is new. Apply adds the new gateways without keys and changes no saved one. Extensions are only listed for you to install.</p>
+      <p>On the other computer, with the same gateway active, you type the code. This counts as its one use, even if you then cancel. A wrong code or changed data is refused, and every field is checked. The preview names new gateways, their address and own certificate. Apply adds the new gateways without keys and changes no saved one. Extensions are only listed.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/settings_io.rs" rel="noopener"><code>app/src-tauri/src/settings_io.rs</code></a> · <code>settings_share_open</code>, <code>settings_import_apply</code></p>
     </li>
   </ol>
@@ -633,7 +633,7 @@
     </li>
     <li class="viz-step" data-node="Approval card" data-kind="ask">
       <h3 class="viz-step-title">3. You allow or decline each call <span class="viz-kind viz-kind-ask">Asks you first</span></h3>
-      <p>When the assistant calls such a tool, its turn waits. A card shows the tool id and the start of its arguments. The call is sent only after you press Allow tool. Decline, Stop or no answer within 5 minutes means the tool does not run.</p>
+      <p>When the assistant calls such a tool, its turn waits. A card shows the tool id and all of its arguments. The call is sent only after you press Allow tool. Decline, Stop or no answer within 5 minutes means the tool does not run.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/agent.rs" rel="noopener"><code>app/src-tauri/src/agent.rs</code></a> · <code>ask_person</code>, <code>DECIDE_WAIT</code>, <code>agent_decide</code></p>
     </li>
     <li class="viz-step" data-node="NEXUS Proxy" data-kind="send">
@@ -651,12 +651,12 @@
   <ol class="viz-steps" data-viz-steps data-zone-a="App window" data-zone-b="Rust core and your disk" data-zone-c="Back in the app">
     <li class="viz-step" data-node="Agent workspace" data-kind="input">
       <h3 class="viz-step-title">1. You turn the board on and add tasks <span class="viz-kind viz-kind-input">You do this</span></h3>
-      <p>You open the Agent workspace view and turn it on. Goals, plans and todos of the open folder stand in four lists: Today&#39;s focus, Queue, Needs your review and Done. If a chat reply holds board changes, a button in the chat lets you apply them.</p>
+      <p>You open the Agent workspace view and turn it on. Goals, plans and todos of the open folder stand in four lists: Today&#39;s focus, Queue, Needs your review and Done. With Tools on, your messages in the chat then carry the titles and your instructions for agents. If a reply holds board changes, a button lets you apply them.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/AgentWorkspaceView.tsx" rel="noopener"><code>app/src/components/AgentWorkspaceView.tsx</code></a> · <code>setAdeEnabled</code>, <code>adeAct</code>, <code>COLUMNS</code></p>
     </li>
     <li class="viz-step" data-node="Board rules" data-kind="check">
       <h3 class="viz-step-title">2. Some actions are yours alone <span class="viz-kind viz-kind-check">Checks</span></h3>
-      <p>The assistant&#39;s changes can add and move items, add notes and propose checks, which are commands that test the work. Only you can approve a check, record its result, remove an item or write instructions. An item with checks can move to Done only when each check has a recorded pass for the command you approved. You can also record a pass by hand.</p>
+      <p>The assistant&#39;s changes can add and move items, add notes and propose checks, which are commands that test the work. Only you can approve a check, record its result, remove an item or a check, or write instructions. An item with checks can move to Done only when each check has a recorded pass for the command you approved. You can also record a pass by hand.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/ade.rs" rel="noopener"><code>core/src/ade.rs</code></a> · <code>apply</code>, <code>person_only</code>, <code>check_passed</code>, <code>Actor</code></p>
     </li>
     <li class="viz-step" data-node="Board file" data-kind="store">
@@ -722,7 +722,7 @@
     </li>
     <li class="viz-step" data-node="This build" data-kind="ask">
       <h3 class="viz-step-title">4. You decide whether to use the preset <span class="viz-kind viz-kind-ask">Asks you first</span></h3>
-      <p>Move settings shows the build&#39;s name and its links as text to copy. If there is a preset, the button Use this build&#39;s preset opens a preview that lists new gateways by name. Only Apply adds them, with their routing choices and without keys. Extensions are only listed, for you to install yourself.</p>
+      <p>Move settings shows the build&#39;s name and its links as text to copy. If there is a preset, the button Use this build&#39;s preset opens a preview. It lists new gateways with their address and marks one with its own certificate. Only Apply adds them, with their routing choices and without keys. Extensions are only listed, for you to install yourself.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/SettingsMove.tsx" rel="noopener"><code>app/src/components/SettingsMove.tsx</code></a> · <code>SettingsMove</code>, <code>profile</code>, <code>settingsImportApply</code></p>
     </li>
   </ol>
@@ -759,7 +759,7 @@
 <section class="viz-panel" id="flow-symlink-escape-blocker" data-viz-flow="symlink-escape-blocker" data-viz-cat="security">
   <div class="viz-head"><h2>26. File access stays inside the open folder</h2><span class="viz-head-pills"><span class="viz-cat-pill">Security &amp; Confinement</span><span class="chip chip-real">On by default</span></span></div>
   <p>The editor and the chat assistant open files through the same checks in the Rust core. A path that leads out of your folder is refused, also when it goes through a link, which is an entry that points to another place.</p>
-  <p class="viz-status-note">No switch is needed. Not covered: Node extensions, Git and the copy made for a test run on this computer, which open files in their own way. Hard links, a second name for the same file on disk, are not detected.</p>
+  <p class="viz-status-note">No switch is needed. Not covered: Node extensions and Git, which open files in their own way. A hard link, a second name for the same file on disk, is refused for the assistant, but not noticed when you open the file yourself.</p>
   <ol class="viz-steps" data-viz-steps data-zone-a="The folder you open" data-zone-b="Rust core" data-zone-c="Your disk">
     <li class="viz-step" data-node="Open folder" data-kind="input">
       <h3 class="viz-step-title">1. The core takes hold of one folder <span class="viz-kind viz-kind-input">You do this</span></h3>
@@ -773,7 +773,7 @@
     </li>
     <li class="viz-step" data-node="Links" data-kind="refuse">
       <h3 class="viz-step-title">3. A link that leads outside is refused <span class="viz-kind viz-kind-refuse">Refuses</span></h3>
-      <p>The core opens the path from the folder&#39;s handle. A link that leads out of the folder is refused at that moment, so swapping a folder for a link after an earlier check does not help. A relative link that stays inside the folder can still be read. Search skips all links.</p>
+      <p>The core opens the path from the folder&#39;s handle. A link that leads out of the folder is refused at that moment, so swapping a folder for a link after an earlier check does not help. A relative link that stays inside can still be read, but the assistant is refused if it leads to a file such as .env. Search skips all links.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/workspace.rs" rel="noopener"><code>core/src/workspace.rs</code></a> · <code>open_dir</code>, <code>read_bytes_in</code>, <code>OutsideWorkspace</code></p>
     </li>
     <li class="viz-step" data-node="Save" data-kind="store">
@@ -824,8 +824,8 @@
     </li>
     <li class="viz-step" data-node="Key search" data-kind="check">
       <h3 class="viz-step-title">2. The core looks for known key forms <span class="viz-kind viz-kind-check">Checks</span></h3>
-      <p>It searches for the fixed beginnings of keys from GitHub, GitLab, Slack, Google, AWS and others, for private key blocks, and for sign-in tokens. It also finds values of 8 or more characters written like password=value or token: value. Other forms stay as they are.</p>
-      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/secret_redactor.rs" rel="noopener"><code>core/src/secret_redactor.rs</code></a> · <code>scan_prefixed</code>, <code>scan_pem</code>, <code>scan_jwt</code>, <code>scan_assignments</code></p>
+      <p>It searches for the fixed beginnings of keys from GitHub, GitLab, Slack, Google, AWS and others, for private key blocks, and for sign-in tokens. It also finds the value after a name that ends in a word such as password or token, as in DB_PASSWORD=value, and the password in an address. Other forms stay as they are.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/secret_redactor.rs" rel="noopener"><code>core/src/secret_redactor.rs</code></a> · <code>scan_prefixed</code>, <code>scan_pem</code>, <code>scan_assignments</code>, <code>scan_url_passwords</code></p>
     </li>
     <li class="viz-step" data-node="Mask" data-kind="run">
       <h3 class="viz-step-title">3. Each find is replaced by a label <span class="viz-kind viz-kind-run">Runs</span></h3>
@@ -834,7 +834,7 @@
     </li>
     <li class="viz-step" data-node="Chat file" data-kind="store">
       <h3 class="viz-step-title">4. The masked chat is written to disk <span class="viz-kind viz-kind-store">Stores</span></h3>
-      <p>The core masks every message and the title, then writes one file per chat in the app&#39;s data folder. The window then shows the masked copy, and your next message sends that copy along. Chats saved by an older version without masking stay as they are until they are saved again.</p>
+      <p>The core masks every message and the title, then writes one file per chat in the app&#39;s data folder. The window then shows the masked copy, and your next message sends that copy along. Chats from before 26 December 2026 can still hold passwords. They are masked again only when you go on with them.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/chats.rs" rel="noopener"><code>core/src/chats.rs</code></a> · <code>save</code>, <code>ChatStore</code>, <code>write_atomic</code></p>
     </li>
   </ol>
@@ -842,9 +842,9 @@
 
 <section class="viz-panel" id="flow-audit-hash-chain" data-viz-flow="audit-hash-chain" data-viz-cat="security">
   <div class="viz-head"><h2>29. A linked activity log</h2><span class="viz-head-pills"><span class="viz-cat-pill">Security &amp; Confinement</span><span class="chip chip-real">On by default</span></span></div>
-  <p>The app writes down what it does in a log on your computer, as fixed words and times. Each record is tied to the one before it, so that most later changes can be found. You can look at the log and its check in the settings.</p>
+  <p>The app writes down what it does in a log on your computer, as fixed words and times. Each record is tied to the one before it, so that most later changes can be found. You can look at the log and its check in the Gateways view.</p>
   <p class="viz-status-note">The log is written and can be checked in the app. Records cut off at the end and a deleted file are not noticed, because nothing about the log is kept in a second place.</p>
-  <ol class="viz-steps" data-viz-steps data-zone-a="Rust core" data-zone-b="Log file on your computer" data-zone-c="Settings">
+  <ol class="viz-steps" data-viz-steps data-zone-a="Rust core" data-zone-b="Log file on your computer" data-zone-c="Gateways view">
     <li class="viz-step" data-node="Event labels" data-kind="check">
       <h3 class="viz-step-title">1. An event is two short labels <span class="viz-kind viz-kind-check">Checks</span></h3>
       <p>The code takes two labels, such as scm and committed, and a time. An empty label, one over 64 bytes or one with a control character, such as a line break, is refused. A record has no field for a path, a command or file text.</p>
@@ -855,14 +855,14 @@
       <p>A hash is a short fingerprint of data. The SHA-256 hash of a record covers its number, time and labels and the hash of the record before it. The record is then added as one line at the end of the log file.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/audit_chain.rs" rel="noopener"><code>core/src/audit_chain.rs</code></a> · <code>record_hash</code>, <code>next_record</code>, <code>append</code></p>
     </li>
-    <li class="viz-step" data-node="Chain check" data-kind="refuse">
-      <h3 class="viz-step-title">3. A broken chain gets no new records <span class="viz-kind viz-kind-refuse">Refuses</span></h3>
-      <p>The next time the log is opened, every record is checked. If one was changed, moved or taken out of the middle, the log is refused. Not noticed are records cut off at the end, a deleted log, and a log rewritten as a whole, because no secret key is involved.</p>
-      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/audit_chain.rs" rel="noopener"><code>core/src/audit_chain.rs</code></a> · <code>AuditChain</code>, <code>verify_records</code>, <code>BrokenChain</code></p>
+    <li class="viz-step" data-node="Chain check" data-kind="check">
+      <h3 class="viz-step-title">3. The check finds a changed record <span class="viz-kind viz-kind-check">Checks</span></h3>
+      <p>When you look at the records, every one is checked. If one was changed, moved or taken out of the middle, its file counts as damaged. Not noticed are records cut off at the end, a deleted log, and a log rewritten as a whole, because no secret key is involved.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/audit_chain.rs" rel="noopener"><code>core/src/audit_chain.rs</code></a> · <code>read_records</code>, <code>verify_records</code>, <code>VerifyReport</code></p>
     </li>
     <li class="viz-step" data-node="Records view" data-kind="show">
-      <h3 class="viz-step-title">4. The settings show the result of the check <span class="viz-kind viz-kind-show">Shows</span></h3>
-      <p>For events such as an accepted edit or a run you allowed, the app adds the time and two fixed words to its log file. Each start of the app has its own file, and the newest 50 stay. In the settings, Records checks all of them and shows the last 50 lines and any damaged file.</p>
+      <h3 class="viz-step-title">4. The app shows the result of the check <span class="viz-kind viz-kind-show">Shows</span></h3>
+      <p>For events such as an accepted edit or a run you allowed, the app adds the time and two fixed words to its log file. Each start of the app has its own file, and the newest 50 stay. At the end of the Gateways view, Show the records checks all of them. You see the last 50 lines and how many files are damaged.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/records.rs" rel="noopener"><code>app/src-tauri/src/records.rs</code></a> · <code>records_get</code>, <code>note</code></p>
     </li>
   </ol>
@@ -1002,7 +1002,7 @@
     </li>
     <li class="viz-step" data-node="Editor" data-kind="show">
       <h3 class="viz-step-title">4. The editor shows what extensions report <span class="viz-kind viz-kind-show">Shows</span></h3>
-      <p>The window reloads and connects to the server. Save your files first. A file you open now has an address on the server, so extensions can check it. The editor library, taken from VS Code, draws the marks. The IDE has no list of all problems. Alt+click adds a cursor, also without any of this.</p>
+      <p>The app asks about unsaved text, then the window reloads and connects to the server. A file you open now has an address on the server, so extensions can check it. The editor library, taken from VS Code, draws the marks. The IDE has no list of all problems. Alt+click adds a cursor, also without any of this.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/Editor.tsx" rel="noopener"><code>app/src/components/Editor.tsx</code></a> · <code>uriFor</code>, <code>nodeHost</code>, <code>multiCursorModifier</code></p>
     </li>
   </ol>
@@ -1066,7 +1066,7 @@
 
 <section class="viz-panel" id="flow-sse-stream-cancel" data-viz-flow="sse-stream-cancel" data-viz-cat="gateway">
   <div class="viz-head"><h2>37. Stop ends an answer that is still coming in</h2><span class="viz-head-pills"><span class="viz-cat-pill">Gateways &amp; Ecosystem</span><span class="chip chip-real">On by default</span></span></div>
-  <p>The Stop button sets a flag. The code that reads the answer checks the flag at each new piece of text. If the flag is set, it stops reading and drops the connection. The IDE does not send the gateway a separate cancel message.</p>
+  <p>The Stop button sets a flag. The code that waits for the answer looks at the flag about ten times a second, so the answer ends at once, also while the gateway is silent. The IDE does not send the gateway a separate cancel message.</p>
   <p class="viz-status-note">No switch is needed. The Stop button is shown while an answer is coming in.</p>
   <ol class="viz-steps" data-viz-steps data-zone-a="Chat panel" data-zone-b="Rust part of the app" data-zone-c="Back in the chat panel">
     <li class="viz-step" data-node="Stop button" data-kind="input">
@@ -1080,9 +1080,9 @@
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/net.rs" rel="noopener"><code>app/src-tauri/src/net.rs</code></a> · <code>chat_stop</code>, <code>chat_send</code>, <code>chat_busy</code></p>
     </li>
     <li class="viz-step" data-node="Stream reader" data-kind="check">
-      <h3 class="viz-step-title">3. The reader stops at the next piece of text <span class="viz-kind viz-kind-check">Checks</span></h3>
-      <p>The answer arrives as server-sent events, a stream of short text lines. At each new piece of text the flag is checked. If it is set, reading ends and the connection is dropped. If no text is arriving, Stop waits for the next piece, the end of the answer or the 10-minute limit.</p>
-      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/client.rs" rel="noopener"><code>core/src/client.rs</code></a> · <code>read_stream_calls</code>, <code>on_delta</code>, <code>Stopped</code></p>
+      <h3 class="viz-step-title">3. The reader looks at the flag all the time <span class="viz-kind viz-kind-check">Checks</span></h3>
+      <p>The answer arrives as server-sent events, a stream of short text lines. The core reads it in the background and checks the flag about ten times a second. If it is set, the answer ends and later text is not used. The connection closes at the next piece of text or after 10 minutes. If a program runs for the assistant, the answer ends after that run.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/client.rs" rel="noopener"><code>core/src/client.rs</code></a> · <code>with_stop</code>, <code>STOP_CHECK</code>, <code>read_stream_calls</code>, <code>Stopped</code></p>
     </li>
     <li class="viz-step" data-node="Partial answer" data-kind="show">
       <h3 class="viz-step-title">4. The text you already have is kept <span class="viz-kind viz-kind-show">Shows</span></h3>
@@ -1160,7 +1160,7 @@
     </li>
     <li class="viz-step" data-node="Folder copy" data-kind="check">
       <h3 class="viz-step-title">2. Files with secret-like names stay out <span class="viz-kind viz-kind-check">Checks</span></h3>
-      <p>The program works on a copy of the open folder. In the Linux sandbox, node_modules and .venv are linked, not copied. Files that usually hold secrets, such as .env, .pem and id_rsa, are left out by their name. A secret inside a file with an ordinary name is still copied.</p>
+      <p>The program works on a copy of the open folder. In the Linux sandbox, node_modules and .venv are linked, not copied. Files that usually hold secrets, such as .env, .pem and id_rsa, are left out of the copy, also under a second, harmless name. A secret inside a file with an ordinary name is still copied.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/localbox.rs" rel="noopener"><code>core/src/localbox.rs</code></a> · <code>snapshot</code>, <code>denied</code></p>
     </li>
     <li class="viz-step" data-node="Clean variables" data-kind="run">
@@ -1211,7 +1211,7 @@
   <ol class="viz-steps" data-viz-steps data-zone-a="App window" data-zone-b="Rust core" data-zone-c="Back in the app">
     <li class="viz-step" data-node="Pin CA button" data-kind="input">
       <h3 class="viz-step-title">1. You choose a certificate file <span class="viz-kind viz-kind-input">You do this</span></h3>
-      <p>In the Gateways view you press Pin CA for one gateway and pick a file. A certificate authority (CA) signs certificates, so the file says whose signature you accept. If you add the gateway on this computer from its setup folder, the CA file in that folder is pinned for you.</p>
+      <p>In the Gateways view you press Pin CA for one gateway and pick a file. A certificate authority (CA) signs certificates, so the file says whose signature you accept. If you add the gateway on this computer from its setup folder, the CA file in that folder is pinned for you. If settings you import hold a pin, the preview shows its fingerprint.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/NetworkView.tsx" rel="noopener"><code>app/src/components/NetworkView.tsx</code></a> · <code>gatewayPickCa</code>, <code>gatewayAddLocal</code>, <code>gatewayClearCa</code></p>
     </li>
     <li class="viz-step" data-node="File check" data-kind="refuse">
@@ -1417,7 +1417,7 @@
     </li>
     <li class="viz-step" data-node="Step limit" data-kind="check">
       <h3 class="viz-step-title">3. One turn has at most 12 steps <span class="viz-kind viz-kind-check">Checks</span></h3>
-      <p>In a step the model answers or asks for tools, such as reading a file. After 12 steps the turn ends, even if the work is not done. Tool results are cut off at about 1 MiB per turn. The budget itself is not checked during a turn, so a turn that has started can go over it.</p>
+      <p>In a step the model answers or asks for tools, such as reading a file. After 12 steps the turn ends. If the work is not done, the chat says so and you can write &quot;go on&quot;. Tool results are cut off at about 1 MiB per turn. The budget itself is not checked during a turn, so a turn that has started can go over it.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/agent.rs" rel="noopener"><code>core/src/agent.rs</code></a> · <code>run_turn_seams</code>, <code>MAX_STEPS</code>, <code>MAX_TURN_RESULT_BYTES</code></p>
     </li>
     <li class="viz-step" data-node="Count and pause" data-kind="store">
@@ -1430,23 +1430,23 @@
 
 <section class="viz-panel" id="flow-rollback-snapshot-stack" data-viz-flow="rollback-snapshot-stack" data-viz-cat="editor">
   <div class="viz-head"><h2>50. Undo the file changes of a mission</h2><span class="viz-head-pills"><span class="viz-cat-pill">Editor &amp; Workspace</span><span class="chip chip-real">On by default</span></span></div>
-  <p>When you accept files from a mission, a longer task on a gateway, the app keeps their old text. One button puts them back. This works until you close the app. Nothing is rolled back by itself when checks fail.</p>
+  <p>When files come back from a mission, a longer task on a gateway, the app keeps the old text of your files. If you accepted some and change your mind, one button puts them back. This works once. Nothing is rolled back by itself when checks fail.</p>
   <p class="viz-status-note">The old text is only in memory: it is gone when you close the app or open another folder. New files are not deleted.</p>
   <ol class="viz-steps" data-viz-steps data-zone-a="Before you accept" data-zone-b="Missions view" data-zone-c="Source Control view">
     <li class="viz-step" data-node="Copy of the files" data-kind="store">
-      <h3 class="viz-step-title">1. The old text of accepted files is kept <span class="viz-kind viz-kind-store">Stores</span></h3>
-      <p>When you accept a file that a mission changed, the app keeps the text that it had before. The core can also copy a whole folder, up to 5,000 files or 64 MiB, but the app does not use that part. Files that are not plain text cannot be kept.</p>
-      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/mission_snapshot.rs" rel="noopener"><code>core/src/mission_snapshot.rs</code></a> · <code>capture_paths</code>, <code>capture_tree</code>, <code>MAX_SNAPSHOT_FILES</code>, <code>MAX_SNAPSHOT_BYTES</code></p>
+      <h3 class="viz-step-title">1. The old text of your files is kept <span class="viz-kind viz-kind-store">Stores</span></h3>
+      <p>When you press Review changes and new files arrive, the app keeps the text that these files have in your folder. The next Review changes that brings files takes the place of this copy. Files that are not plain text cannot be kept.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/mission_snapshot.rs" rel="noopener"><code>core/src/mission_snapshot.rs</code></a> · <code>capture_paths</code>, <code>note_written</code>, <code>MAX_SNAPSHOT_FILES</code>, <code>MAX_SNAPSHOT_BYTES</code></p>
     </li>
     <li class="viz-step" data-node="Put files back" data-kind="store">
       <h3 class="viz-step-title">2. One button puts the text back <span class="viz-kind viz-kind-store">Stores</span></h3>
-      <p>In the Missions view, Put them back as they were compares each file with the text that the mission brought. A file that you changed since is left alone and named. The others get their old text again. A change that happens during the restore is noticed and left as it is.</p>
-      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/mission_snapshot.rs" rel="noopener"><code>core/src/mission_snapshot.rs</code></a> · <code>restore</code>, <code>RestoreReport</code></p>
+      <p>In the Missions view, Put them back as they were compares each file with the version that you accepted. A file that was changed since is left alone and named. The others get their old text again. A change that happens during the restore is noticed and left as it is.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/mission_snapshot.rs" rel="noopener"><code>core/src/mission_snapshot.rs</code></a> · <code>seal</code>, <code>restore</code>, <code>RestoreReport</code></p>
     </li>
     <li class="viz-step" data-node="New files" data-kind="show">
       <h3 class="viz-step-title">3. New files are listed, not deleted <span class="viz-kind viz-kind-show">Shows</span></h3>
       <p>This code does not delete files. New files that came with the mission stay in your folder, and the message names them, so you can remove them yourself.</p>
-      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/mission_snapshot.rs" rel="noopener"><code>core/src/mission_snapshot.rs</code></a> · <code>created_files</code>, <code>restore_with_created</code>, <code>created_since</code></p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/mission_snapshot.rs" rel="noopener"><code>core/src/mission_snapshot.rs</code></a> · <code>restore_captured</code>, <code>created_since</code></p>
     </li>
     <li class="viz-step" data-node="Checkpoints" data-kind="store">
       <h3 class="viz-step-title">4. For everything else: checkpoints <span class="viz-kind viz-kind-store">Stores</span></h3>
@@ -1534,7 +1534,7 @@
     </li>
     <li class="viz-step" data-node="Open folder" data-kind="run">
       <h3 class="viz-step-title">4. Opening a folder takes the lease <span class="viz-kind viz-kind-run">Runs</span></h3>
-      <p>When you open a folder, the app asks for its lease. If another window has it, you see the notice and can go on working. When the other window closes, this one takes the lease by itself. Each save still checks that the file on disk did not change.</p>
+      <p>When you open a folder, the app asks for its lease. If another window has it, you see the notice and can go on working. When the other window is gone, this one takes the lease by itself within a minute. Each save still checks that the file on disk did not change.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/lease.rs" rel="noopener"><code>app/src-tauri/src/lease.rs</code></a> · <code>take</code>, <code>release</code>, <code>keep_renewing</code></p>
     </li>
   </ol>
@@ -1633,7 +1633,7 @@
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>b11f188</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

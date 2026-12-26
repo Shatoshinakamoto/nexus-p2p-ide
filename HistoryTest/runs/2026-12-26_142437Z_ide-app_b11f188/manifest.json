@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "7d254e531158772c16a159c4441d48d2e866cf9e8aceb1927669d4584c0d1c4e",
+   "size": 1805
+  },
+  "command.txt": {
+   "sha256": "72c01b3fbe0a66bfddd10cca099b0d4e350f48796f0aaf52dffd5eaade3de4ec",
+   "size": 577
+  },
+  "environment.md": {
+   "sha256": "951ac92b831c9241835f17c24076bb665fa181b05460b76fb07b423cf60eea96",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "094050d37671e894ffedac7d9f5fa71b0fd74933a0da463db8cf045bb3a4d7fb",
+   "size": 55997
+  },
+  "results/summary.txt": {
+   "sha256": "ddd523ca689c8a9dd7e5498721d71a6c51b459971e409f8777b7f11d57bf16ea",
+   "size": 250
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1c129871261586de0f89d10cefcee3a1e6a680f3ac3076d424180f03882979e1",
+  "run_id": "2026-12-26_132042Z_ide-app_644e31b"
+ },
+ "run": {
+  "area": "ide-app",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "b11f188968192e34213a9f8e81be364b70c28fc4",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T14:24:37Z",
+  "dirty": true,
+  "duration_s": 113.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_142437Z_ide-app_b11f188",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 42,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 3
+   }
+  },
+  "requested_by": "Update all project sites and visual labs",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Webview and supply chain jobs after the label change and the new pictures",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

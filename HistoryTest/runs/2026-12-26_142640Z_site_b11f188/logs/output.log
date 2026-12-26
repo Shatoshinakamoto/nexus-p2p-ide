@@ -1,0 +1,378 @@
+TAP version 13
+# Subtest: arguments: the good ones are read, the others are refused
+ok 1 - arguments: the good ones are read, the others are refused
+  ---
+  duration_ms: 13.847796
+  type: 'test'
+  ...
+# Subtest: text from a page cannot steer the terminal
+ok 2 - text from a page cannot steer the terminal
+  ---
+  duration_ms: 0.124319
+  type: 'test'
+  ...
+# Subtest: redirect rules of vercel.json
+ok 3 - redirect rules of vercel.json
+  ---
+  duration_ms: 0.422073
+  type: 'test'
+  ...
+# Subtest: the slash step comes first, as on Vercel
+ok 4 - the slash step comes first, as on Vercel
+  ---
+  duration_ms: 0.244321
+  type: 'test'
+  ...
+# Subtest: every old address in vercel.json of this site ends at a page
+ok 5 - every old address in vercel.json of this site ends at a page
+  ---
+  duration_ms: 210.500434
+  type: 'test'
+  ...
+# Subtest: every address in the site map of this site answers as it stands
+ok 6 - every address in the site map of this site answers as it stands
+  ---
+  duration_ms: 1.338515
+  type: 'test'
+  ...
+# Subtest: the title and the description of every page are filled in
+ok 7 - the title and the description of every page are filled in
+  ---
+  duration_ms: 19.220442
+  type: 'test'
+  ...
+# Subtest: the server gives pages with their headers and nothing outside the site
+ok 8 - the server gives pages with their headers and nothing outside the site
+  ---
+  duration_ms: 77.050655
+  type: 'test'
+  ...
+# Subtest: the list of pages leaves out build inputs, and --only picks from it
+ok 9 - the list of pages leaves out build inputs, and --only picks from it
+  ---
+  duration_ms: 1.379354
+  type: 'test'
+  ...
+# Subtest: the browser check finds each planted fault and nothing on a good page
+ok 10 - the browser check finds each planted fault and nothing on a good page
+  ---
+  duration_ms: 1812.169341
+  type: 'test'
+  ...
+# Subtest: the signs < and > of flowchart labels become entities, and nothing else changes
+ok 11 - the signs < and > of flowchart labels become entities, and nothing else changes
+  ---
+  duration_ms: 5.097082
+  type: 'test'
+  ...
+# Subtest: markup in a label can only become text, never new markup
+ok 12 - markup in a label can only become text, never new markup
+  ---
+  duration_ms: 0.187359
+  type: 'test'
+  ...
+# Subtest: a drawing that lost a sign is refused
+ok 13 - a drawing that lost a sign is refused
+  ---
+  duration_ms: 0.233972
+  type: 'test'
+  ...
+# Subtest: every spelling of a private repository name is replaced
+ok 14 - every spelling of a private repository name is replaced
+  ---
+  duration_ms: 0.927351
+  type: 'test'
+  ...
+# Subtest: a path inside the private repository goes together with the name
+ok 15 - a path inside the private repository goes together with the name
+  ---
+  duration_ms: 0.128379
+  type: 'test'
+  ...
+# Subtest: a heading id and the link to it change in the same way, and a second pass changes nothing
+ok 16 - a heading id and the link to it change in the same way, and a second pass changes nothing
+  ---
+  duration_ms: 0.150753
+  type: 'test'
+  ...
+# Subtest: ordinary words and links to files on the source host stay as they are
+ok 17 - ordinary words and links to files on the source host stay as they are
+  ---
+  duration_ms: 0.074279
+  type: 'test'
+  ...
+# Subtest: a long hostile text is handled in linear time
+ok 18 - a long hostile text is handled in linear time
+  ---
+  duration_ms: 9.607823
+  type: 'test'
+  ...
+# Subtest: the check accepts a clean site
+ok 19 - the check accepts a clean site
+  ---
+  duration_ms: 25.995076
+  type: 'test'
+  ...
+# Subtest: the check refuses a page and a data file that name a private repository, without printing the name
+ok 20 - the check refuses a page and a data file that name a private repository, without printing the name
+  ---
+  duration_ms: 8.12535
+  type: 'test'
+  ...
+# Subtest: the check refuses a link to a repository that is not on the public list, and a page nobody promised
+ok 21 - the check refuses a link to a repository that is not on the public list, and a page nobody promised
+  ---
+  duration_ms: 16.563704
+  type: 'test'
+  ...
+# Subtest: a repository document loses its links to repositories that are not on the public list, and keeps the text
+ok 22 - a repository document loses its links to repositories that are not on the public list, and keeps the text
+  ---
+  duration_ms: 10.235648
+  type: 'test'
+  ...
+# Subtest: taking links off stays fast on hostile input
+ok 23 - taking links off stays fast on hostile input
+  ---
+  duration_ms: 3.444503
+  type: 'test'
+  ...
+# Subtest: a well formed flow passes, and its sources are found
+ok 24 - a well formed flow passes, and its sources are found
+  ---
+  duration_ms: 18.080542
+  type: 'test'
+  ...
+# Subtest: shape, vocabulary and length are enforced
+ok 25 - shape, vocabulary and length are enforced
+  ---
+  duration_ms: 4.376221
+  type: 'test'
+  ...
+# Subtest: wording that overclaims or names the private repository is refused
+ok 26 - wording that overclaims or names the private repository is refused
+  ---
+  duration_ms: 0.284073
+  type: 'test'
+  ...
+# Subtest: a cited path cannot climb out of the repository or point at pages and docs
+ok 27 - a cited path cannot climb out of the repository or point at pages and docs
+  ---
+  duration_ms: 0.128551
+  type: 'test'
+  ...
+# Subtest: a missing file, a missing name, a part-word match and a link out of the repository are all refused
+ok 28 - a missing file, a missing name, a part-word match and a link out of the repository are all refused
+  ---
+  duration_ms: 12.496608
+  type: 'test'
+  ...
+# Subtest: the loader refuses bad JSON, an invalid flow and a wrong id, and never returns them as usable
+ok 29 - the loader refuses bad JSON, an invalid flow and a wrong id, and never returns them as usable
+  ---
+  duration_ms: 2.099521
+  type: 'test'
+  ...
+# Subtest: legacy flows are listed after conversion only while they have no file, and strict mode fails on them
+ok 30 - legacy flows are listed after conversion only while they have no file, and strict mode fails on them
+  ---
+  duration_ms: 23.18009
+  type: 'test'
+  ...
+# Subtest: two flows cannot share an order, and two steps cannot cite the same code
+ok 31 - two flows cannot share an order, and two steps cannot cite the same code
+  ---
+  duration_ms: 30.452546
+  type: 'test'
+  ...
+# Subtest: flow text is escaped on the page and the only link goes to this repository
+ok 32 - flow text is escaped on the page and the only link goes to this repository
+  ---
+  duration_ms: 3.016088
+  type: 'test'
+  ...
+# Subtest: the filter bar counts the flows and offers only the groups in use
+ok 33 - the filter bar counts the flows and offers only the groups in use
+  ---
+  duration_ms: 0.33766
+  type: 'test'
+  ...
+# Subtest: the page script knows the same step kinds as the rules
+ok 34 - the page script knows the same step kinds as the rules
+  ---
+  duration_ms: 0.343437
+  type: 'test'
+  ...
+# Subtest: every flow of this site passes, and the built page holds each of them
+ok 35 - every flow of this site passes, and the built page holds each of them
+  ---
+  duration_ms: 75.708559
+  type: 'test'
+  ...
+# Subtest: the command line checker reports, limits to one flow, and refuses bad arguments
+ok 36 - the command line checker reports, limits to one flow, and refuses bad arguments
+  ---
+  duration_ms: 863.663765
+  type: 'test'
+  ...
+# Subtest: the header parser refuses unknown, repeated and missing keys
+ok 37 - the header parser refuses unknown, repeated and missing keys
+  ---
+  duration_ms: 0.907858
+  type: 'test'
+  ...
+# Subtest: page files are plain files with allow-listed names
+ok 38 - page files are plain files with allow-listed names
+  ---
+  duration_ms: 8.993093
+  type: 'test'
+  ...
+# Subtest: links outside the allowed kinds stop the build
+ok 39 - links outside the allowed kinds stop the build
+  ---
+  duration_ms: 35.696679
+  type: 'test'
+  ...
+# Subtest: a button name has to stand in the source of the app
+ok 40 - a button name has to stand in the source of the app
+  ---
+  duration_ms: 396.309198
+  type: 'test'
+  ...
+# Subtest: the text rules find each kind of fault
+ok 41 - the text rules find each kind of fault
+  ---
+  duration_ms: 3.028523
+  type: 'test'
+  ...
+# Subtest: only documents on the list are shown, and never one by a link
+ok 42 - only documents on the list are shown, and never one by a link
+  ---
+  duration_ms: 25.967617
+  type: 'test'
+  ...
+# Subtest: links to repositories that are not public lose their address
+ok 43 - links to repositories that are not public lose their address
+  ---
+  duration_ms: 0.336886
+  type: 'test'
+  ...
+# Subtest: generators read only allowed files and known names
+ok 44 - generators read only allowed files and known names
+  ---
+  duration_ms: 1.265431
+  type: 'test'
+  ...
+# Subtest: every page of the site passes its checks
+ok 45 - every page of the site passes its checks
+  ---
+  duration_ms: 854.166824
+  type: 'test'
+  ...
+# Subtest: checkbox marks become the three states, and sub-items keep their id
+ok 46 - checkbox marks become the three states, and sub-items keep their id
+  ---
+  duration_ms: 1.639431
+  type: 'test'
+  ...
+# Subtest: a task counts as done only when its status starts with Done
+ok 47 - a task counts as done only when its status starts with Done
+  ---
+  duration_ms: 0.248593
+  type: 'test'
+  ...
+# Subtest: the private repository never reaches the page (CWE-200)
+ok 48 - the private repository never reaches the page (CWE-200)
+  ---
+  duration_ms: 0.146164
+  type: 'test'
+  ...
+# Subtest: names of people are replaced, links keep their label, long text is cut at a word
+ok 49 - names of people are replaced, links keep their label, long text is cut at a word
+  ---
+  duration_ms: 0.191832
+  type: 'test'
+  ...
+# Subtest: runs are counted by verdict; a comma in the summary changes nothing
+ok 50 - runs are counted by verdict; a comma in the summary changes nothing
+  ---
+  duration_ms: 0.117636
+  type: 'test'
+  ...
+# Subtest: plan text is escaped (CWE-79) and an empty status list stops the build (CWE-754)
+ok 51 - plan text is escaped (CWE-79) and an empty status list stops the build (CWE-754)
+  ---
+  duration_ms: 36.777003
+  type: 'test'
+  ...
+# Subtest: the page made from this repository's own files names neither the private repository nor a goal total
+ok 52 - the page made from this repository's own files names neither the private repository nor a goal total
+  ---
+  duration_ms: 2.510119
+  type: 'test'
+  ...
+# Subtest: the workflow grants write access in one job only and uses no action
+ok 53 - the workflow grants write access in one job only and uses no action
+  ---
+  duration_ms: 18.487549
+  type: 'test'
+  ...
+# Subtest: a missing branch is created at the pushed commit
+ok 54 - a missing branch is created at the pushed commit
+  ---
+  duration_ms: 55.957846
+  type: 'test'
+  ...
+# Subtest: a branch that is behind the pushed commit moves forward without force
+ok 55 - a branch that is behind the pushed commit moves forward without force
+  ---
+  duration_ms: 49.557987
+  type: 'test'
+  ...
+# Subtest: nothing is written when the branch already holds the commit
+ok 56 - nothing is written when the branch already holds the commit
+  ---
+  duration_ms: 57.522878
+  type: 'test'
+  ...
+# Subtest: a diverged branch is refused and nothing is written
+ok 57 - a diverged branch is refused and nothing is written
+  ---
+  duration_ms: 111.6738
+  type: 'test'
+  ...
+# Subtest: a failure other than "not found" never creates the branch
+ok 58 - a failure other than "not found" never creates the branch
+  ---
+  duration_ms: 22.583758
+  type: 'test'
+  ...
+# Subtest: an unexpected answer for the branch is refused
+ok 59 - an unexpected answer for the branch is refused
+  ---
+  duration_ms: 23.725365
+  type: 'test'
+  ...
+# Subtest: a commit id or repository name of the wrong shape is refused before any call
+ok 60 - a commit id or repository name of the wrong shape is refused before any call
+  ---
+  duration_ms: 29.757562
+  type: 'test'
+  ...
+1..60
+# tests 60
+# suites 0
+# pass 60
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4444.80824
+checked 168 pages, 21714 internal links/assets: no problems
+check-pages: 46 page(s) checked, 0 problem(s)
+check-flows: 56 flow(s) checked against the code, 0 older illustration(s) left, 0 problem(s)
+check-ecosystem: site "ide", 168 pages, 1536 links to other NEXUS sites (16 different pages), 0 problems
+browse: 100 of 168 views done
+browse: 100 of 168 views done
+browse: 168 pages, 168 views (phone), 0 of them with a Visual Lab, 0 problems
+browse: 168 pages, 168 views (desktop), 0 of them with a Visual Lab, 0 problems

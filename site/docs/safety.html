@@ -75,7 +75,7 @@ internet can do harm too. Most of the locks are there for these two cases.</p>
 </tr>
 <tr>
 <td>Files in the editor and in the chat</td>
-<td>A path that leaves the open folder, also through a link. Files over 5 MiB. Saving to a file that is itself a link</td>
+<td>A path that leaves the open folder, also through a link. Files over 5 MiB. Things that are not ordinary files, such as a pipe or a device. Saving to a file that is itself a link</td>
 <td>Fixed</td>
 <td>All</td>
 </tr>
@@ -86,20 +86,32 @@ internet can do harm too. Most of the locks are there for these two cases.</p>
 <td>All</td>
 </tr>
 <tr>
+<td>Text that you have not saved</td>
+<td>Dropping it without a question when you open another folder, when the window reloads for Node extensions, and when you close the window</td>
+<td>You, each time</td>
+<td>All</td>
+</tr>
+<tr>
 <td>What the assistant asks to read</td>
-<td>A name such as <code>.env</code>, <code>id_rsa</code> or <code>*.pem</code>, and the folder <code>.git</code></td>
+<td>A file with a name such as <code>.env</code>, <code>id_rsa</code> or <code>*.pem</code>, and the folder <code>.git</code>. The file that is really opened counts too, so a link with a harmless name does not help. A file with a second name on the disk, a hard link, is refused as well</td>
 <td>Fixed</td>
 <td>All</td>
 </tr>
 <tr>
 <td>What the assistant or a mission changes</td>
 <td>Writing into your folder without you. Each changed file waits in a list</td>
-<td>You, for each file</td>
+<td>You, for each file, or for parts of it</td>
+<td>All</td>
+</tr>
+<tr>
+<td>Sending the folder to a gateway project</td>
+<td>Removing files that only the project has. The app lists them first</td>
+<td>You, each time</td>
 <td>All</td>
 </tr>
 <tr>
 <td>Runs that the assistant asks for</td>
-<td>A run without your yes. No answer in 5 minutes counts as no. Runs are off when the app starts</td>
+<td>A run without your yes. The card shows the whole request and a hint how risky the command looks. No answer in 5 minutes counts as no. Runs are off when the app starts</td>
 <td>You, for each run</td>
 <td>All</td>
 </tr>
@@ -141,8 +153,14 @@ internet can do harm too. Most of the locks are there for these two cases.</p>
 </tr>
 <tr>
 <td>Saved chats</td>
-<td>Known forms of keys are replaced by a label before the chat is written</td>
+<td>Known forms of keys and passwords are replaced by a label before the chat is written</td>
 <td>Fixed</td>
+<td>All</td>
+</tr>
+<tr>
+<td>Settings from a file or a share code</td>
+<td>Adding anything before you saw a preview. The preview names each new gateway with its address, and the fingerprint of a certificate that it brings along</td>
+<td>You, with <b class="ui-label">Apply</b></td>
 <td>All</td>
 </tr>
 <tr>
@@ -164,8 +182,8 @@ internet can do harm too. Most of the locks are there for these two cases.</p>
 <td>Windows and Linux with a 64-bit Intel or AMD processor. Not on macOS</td>
 </tr>
 <tr>
-<td>Before a commit</td>
-<td>Known forms of keys in the staged text</td>
+<td>Before a commit, also one from an agent</td>
+<td>Known forms of keys and passwords in the added lines</td>
 <td>You, after you saw the place</td>
 <td>All</td>
 </tr>
@@ -189,15 +207,18 @@ internet can do harm too. Most of the locks are there for these two cases.</p>
 </tr>
 </tbody>
 </table></div>
-<p>&quot;All&quot; means that the code is the same on Windows, Linux and macOS. On macOS nobody has started the app yet.</p>
+<p>&quot;All&quot; means that the rule is the same on Windows, Linux and macOS. On macOS nobody has started the app yet. The check of
+the file that is really opened, and the question before another folder opens, were tested on Linux only, with automatic
+tests. The questions before a reload and at closing the window have no test yet, so save your files first.</p>
 <p>A run can also take place on a gateway, or in a further sandbox that you have to switch on first. See
 <a href="running-code.html">Run commands and tests</a>.</p>
 <h2 id="the-gaps-in-one-list">The gaps in one list</h2>
 <p><strong>The assistant</strong></p>
 <ul>
-<li>Reading does not ask you. With Tools on, the assistant may read any file of the open folder that is not hidden by its
-name, and what it reads goes to your gateway.</li>
-<li>Hidden files are found by name only. A password in <code>config.py</code> is an ordinary file.</li>
+<li>Reading does not ask you. With Tools on, the assistant may read any file of the open folder that is not hidden, and
+what it reads goes to your gateway.</li>
+<li>Files are hidden because of their names. The app does not look for secrets inside a file, so a password in <code>config.py</code>
+is not hidden.</li>
 <li>A text in a file can still lead the model astray. The app tells the model to treat file text as data, but a model does
 not always obey.</li>
 <li>You can accept an edit without opening it. The app does not force you to look.</li>
@@ -207,7 +228,8 @@ not always obey.</li>
 <li>A run on a gateway sends your files to the gateway, and a computer you do not know runs them. The app cannot check
 what happens there.</li>
 <li>A sandbox and a container share the core of the system with your other programs. A flaw in that core is not covered.</li>
-<li>Secrets are kept out of the copy by file name only, as above.</li>
+<li>The copy for a run leaves out the same files that are hidden from the assistant. A password in <code>config.py</code> goes into the
+copy, as above.</li>
 </ul>
 <p><strong>Extensions</strong></p>
 <ul>
@@ -219,19 +241,29 @@ what happens there.</li>
 </ul>
 <p><strong>The app itself</strong></p>
 <ul>
-<li>A hard link, that is a second name for the same file on disk, is not noticed.</li>
-<li>Git, Node extensions and the copy for a run open files in their own way, without the path check of the table.</li>
+<li>A hard link, that is a second name for the same file on disk, is refused for the assistant. When you open or save such
+a file yourself, the editor does not notice it.</li>
+<li>Git and Node extensions open files in their own way, without the path check of the table.</li>
 <li>The rules for the page are not the strictest possible. For example, connections to your own computer are allowed.</li>
-<li>The log of what the app did holds fixed words and times. It lies on your computer, so a program with your rights can delete
-it, and the app does not notice a missing file.</li>
+<li>A program with your rights can delete the <a href="#the-records-on-this-computer">records</a> or cut off their newest lines. The app
+does not notice that.</li>
 <li>The app does not check its own files when it starts, and there is no signed release yet.</li>
 <li>There is no switch that takes the whole app offline.</li>
 </ul>
+<h2 id="the-records-on-this-computer">The records on this computer</h2>
+<p>The app writes down what it did, for example that a run started, and how each run from <b class="ui-label">Run and test</b> and each run of the
+assistant ended. At the end of the <b class="ui-label">Gateways</b> view, press <b class="ui-label">Show the records</b>. A line tells you whether a record was
+changed since it was written. Below it, <b class="ui-label">Runs</b> and <b class="ui-label">Activity</b> unfold and show the newest 50 lines each.</p>
+<p>A record of a run holds the time, the command with known forms of keys and passwords hidden, its folder inside the project,
+the exit code and the seconds. Of the output it holds only a SHA-256 value, a code made from it. The records hold no text of
+your files, and they are not sent anywhere. They lie in the app's data folder: the folder <code>activity</code> with one file for each
+start of the app, of which the newest 50 stay, and the file <code>run-receipts.jsonl</code>.</p>
 <h2 id="how-three-of-the-locks-work">How three of the locks work</h2>
 <ol>
 <li><strong>Files.</strong> The Rust core, the part of the app that handles files, takes hold of the folder you opened. Each path is
 looked up from there. A link that leads outside is refused at the moment of opening, so a swap after an earlier check
-does not help.</li>
+does not help. For the assistant, the core also asks the system which file is really open, and applies the list of
+hidden names to that file. If it cannot find out, it refuses.</li>
 <li><strong>The page.</strong> The window shows a page with a fixed list of rules, called a Content Security Policy. When the app needs
 something from the internet, the Rust part gets it.</li>
 <li><strong>Orders.</strong> The page can ask the Rust part only for the commands on one list in the source code, and for a few basic
@@ -256,11 +288,13 @@ outside company.</li>
 <aside class="callout source"><p class="callout-title">Where it is in the code</p><div class="callout-body">
 <ul>
 <li>Paths and files: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/workspace.rs" rel="noopener noreferrer" class="src-link">core/src/workspace.rs</a></li>
-<li>Hidden names, waiting edits: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/agent.rs" rel="noopener noreferrer" class="src-link">core/src/agent.rs</a></li>
+<li>Hidden names, waiting edits: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/agent.rs" rel="noopener noreferrer" class="src-link">core/src/agent.rs</a>. The check of the file that is really opened:
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/guarded.rs" rel="noopener noreferrer" class="src-link">core/src/guarded.rs</a></li>
 <li>Rules for the page: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/tauri.conf.json" rel="noopener noreferrer" class="src-link">app/src-tauri/tauri.conf.json</a> and
 <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/vite.config.ts" rel="noopener noreferrer" class="src-link">app/vite.config.ts</a></li>
 <li>The list of commands: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/main.rs" rel="noopener noreferrer" class="src-link">app/src-tauri/src/main.rs</a>, and the permission for the window:
 <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/capabilities/default.json" rel="noopener noreferrer" class="src-link">capabilities/default.json</a></li>
+<li>The records: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/records.rs" rel="noopener noreferrer" class="src-link">core/src/records.rs</a></li>
 <li>Every security change, with its date: <a href="../reference/security-log.html">the security log</a></li>
 </ul>
 </div></aside>
@@ -276,13 +310,13 @@ outside company.</li>
 <p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/safety.page"><code>site/content/docs/safety.page</code></a>.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/vscode-extension.html"><span>Previous</span>The extension for VS Code</a><a class="pager-next" href="../docs/keys-and-privacy.html"><span>Next</span>Your keys and what leaves your computer</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#the-protections-in-one-table">The protections in one table</a></li><li class="toc-l2"><a href="#the-gaps-in-one-list">The gaps in one list</a></li><li class="toc-l2"><a href="#how-three-of-the-locks-work">How three of the locks work</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#the-protections-in-one-table">The protections in one table</a></li><li class="toc-l2"><a href="#the-gaps-in-one-list">The gaps in one list</a></li><li class="toc-l2"><a href="#the-records-on-this-computer">The records on this computer</a></li><li class="toc-l2"><a href="#how-three-of-the-locks-work">How three of the locks work</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>b11f188</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

@@ -98,7 +98,13 @@
 <p><b class="ui-label">Stop</b> needs a second click on <b class="ui-label">Stop for good</b>, because a stopped mission cannot go on. <b class="ui-label">Plan and log</b> shows the steps and the last test result.</p>
 <p><img src="../screenshots/missions.png" alt="The Missions view with the switches, the form for a new mission and one running mission. The picture shows sample data." loading="lazy" decoding="async"></p>
 <h2 id="which-files-are-sent">Which files are sent</h2>
-<p>The first time all allowed files go out, later only those that changed. After that the project looks like your folder: a file that is in the project but not in your folder is removed from the project. So bring back the result of a mission before you send the folder again.</p>
+<p>The first time all allowed files go out, later only those that changed. Your version of a file takes the place of the one in the project. So bring back the result of a mission before you send the folder again.</p>
+<p>If the project has files that your folder does not have, nothing is sent at first. The app lists these files, because a mission may have made them, and you choose:</p>
+<ul>
+<li><b class="ui-label">Send and keep them</b> sends your files and leaves the listed ones in the project.</li>
+<li><b class="ui-label">Send and remove them</b> also removes the listed files from the project.</li>
+<li><b class="ui-label">Cancel</b> sends nothing.</li>
+</ul>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -120,6 +126,10 @@
 <td>never followed</td>
 </tr>
 <tr>
+<td>Files with a second name on the disk (a hard link)</td>
+<td>the other name may be a hidden one. The list says &quot;could not be read&quot;</td>
+</tr>
+<tr>
 <td>Files over 5 MiB, and all beyond 2,000 files or 100 MiB</td>
 <td>size</td>
 </tr>
@@ -133,11 +143,12 @@
 <p>The rule looks at names. A password inside an ordinary file is sent.</p>
 </div></aside>
 <h2 id="what-comes-back">What comes back</h2>
-<p>At most 50 files at a time. Each one is compared with the SHA-256 value, a code made from its content, that the gateway listed. Files that are not text are left out. The message gives the number of files left out and names the first one. A file that the mission deleted stays on your computer.</p>
+<p>At most 50 files at a time. Each one is compared with the SHA-256 value, a code made from its content, that the gateway listed. Files that are not text are left out. The message at the bottom gives the number of files left out and names the first one with the reason. If no file came back, the Missions view lists all of them with their reasons. A file that the mission deleted stays on your computer.</p>
 <p>If a new file belongs in a folder that you do not have, Accept fails with &quot;file or folder not found&quot;. Create the folder and accept again.</p>
+<p>After you accepted files, the Missions view lists them, and <b class="ui-label">Put them back as they were</b> gives them their old text again in one step. A file that you changed since then is left as it is. A new file stays too, and the message names it, so that you can delete it yourself.</p>
 <aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
 <ul>
-<li>Your folder is only read when you send it. It is written only by your Accept, one file at a time.</li>
+<li>Your folder is only read when you send it. It is written only when you press Accept, one file at a time, or when you take back what you accepted.</li>
 <li>With an approval the editor sends back the SHA-256 value that came with the request. So the gateway can refuse a request that has changed since you read it.</li>
 <li>The new version names the version it was made from. If someone else changes the project while you are sending, the gateway can refuse yours.</li>
 <li>Checks are a list of words and never a line for a shell (CWE-78).</li>
@@ -146,7 +157,7 @@
 <aside class="callout honest"><p class="callout-title">What does not work, and what was not tried</p><div class="callout-body">
 <ul>
 <li>Missions are experimental. The gateway decides what it offers.</li>
-<li><b class="ui-label">Put them back as they were</b> restores the files that you accepted from a mission. It leaves files alone that you changed since, and names new files that stay. It works until you close the editor or open another folder.</li>
+<li><b class="ui-label">Put them back as they were</b> works once, for the last <b class="ui-label">Review changes</b> that brought files. The old text is only in memory. It is gone when you open another folder or close the app.</li>
 <li>The budget from the chat does not count here. A mission has the limits of the gateway.</li>
 <li>The recorded run used the core, a real gateway and a scripted model on one computer. The views were tested with a stand-in for the gateway. Nobody has clicked through a mission on Windows or macOS.</li>
 </ul>
@@ -177,7 +188,7 @@
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>b11f188</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

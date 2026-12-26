@@ -59,11 +59,19 @@
 <li>The folder's name appears in the middle of the title bar. The files are in the <b class="ui-label">Explorer</b>, the first view on the left.</li>
 </ol>
 <p>A click on a folder unfolds it. A click on a file opens it. If another program adds files, press <b class="ui-label">Refresh explorer</b>, because the editor does not watch the disk.</p>
-<aside class="callout warn"><p class="callout-title">Save first</p><div class="callout-body">
-<p>Save your files before you open another folder or close the app. The editor does not save by itself.</p>
+<p><b class="ui-label">Outline</b> stands below the file list. Press it, and it lists the functions, types and classes of the open file. A click goes to the line. It knows Rust, JavaScript, TypeScript, Python and Go.</p>
+<p>If you open a folder that is already open in another window of the app, a yellow line at the top says so. Nothing is blocked, but work in one of them. When the other window is gone, the line goes away within a minute.</p>
+<aside class="callout warn"><p class="callout-title">Save before you leave</p><div class="callout-body">
+<p>The editor does not save by itself. If a file has text you have not saved, <b class="ui-label">Open folder</b> asks you first and lists the files:</p>
+<ul>
+<li><b class="ui-label">Go back</b> changes nothing. The Escape key does the same.</li>
+<li><b class="ui-label">Discard changes</b> goes on. The unsaved text is gone as soon as the other folder opens.</li>
+<li><b class="ui-label">Save all</b> saves the files and then goes on. If one cannot be saved, the app stays where it is and shows that file.</li>
+</ul>
+<p>When you close the window, a dialog of your system asks. Its buttons are &quot;Close without saving&quot; and &quot;Go back&quot;.</p>
 </div></aside>
 <h2 id="edit-in-tabs">Edit in tabs</h2>
-<p>Each file has a tab. A dot on the tab means that it has text you have not saved. Save before you close such a tab. The app asks you once, with the message &quot;Click close again to discard them.&quot; After another click the tab is closed and the unsaved text is gone.</p>
+<p>Each file has a tab. A dot on the tab means that it has text you have not saved. Save before you close such a tab. The app asks you once, with the message &quot;Click close again to discard them.&quot; After another click the tab is closed and the unsaved text is gone. If you save in between and then go on typing, the app asks again.</p>
 <p>The text editor is Monaco, the same component that VS Code is built on. These things work in it:</p>
 <ul>
 <li><strong>Several cursors.</strong> Hold Alt and click at each place. What you type appears at all of them.</li>
@@ -74,7 +82,7 @@
 <p>The status bar at the bottom shows the line, the column and the language.</p>
 <p><img src="../screenshots/editor.png" alt="The editor with two tabs, the file list at the left and the status bar at the bottom. The picture shows sample files." loading="lazy" decoding="async"></p>
 <h2 id="save-and-what-happens-after-an-outside-change">Save, and what happens after an outside change</h2>
-<p>Ctrl+S saves the open tab (Cmd+S on a Mac). The core reads the file on disk again and compares it with the one you opened. If it is the same, your text replaces it. If it is not, nothing is written and a bar appears:</p>
+<p>Ctrl+S saves the open tab (Cmd+S on a Mac). What you type while a save is still running stays marked as not saved. The core reads the file on disk again and compares it with the one you opened. If it is the same, your text replaces it. If it is not, nothing is written and a bar appears:</p>
 <blockquote>
 <p>server.py changed on disk since you opened it. Your save was not written.</p>
 </blockquote>
@@ -119,7 +127,7 @@
 </tr>
 <tr>
 <td>Kind of file</td>
-<td>text in UTF-8, the usual form today. Pictures, programs and old encodings do not open.</td>
+<td>text in UTF-8, the usual form today. Pictures, programs and old encodings do not open. Neither do things that only look like a file, such as a pipe or a device.</td>
 </tr>
 <tr>
 <td>Links</td>
@@ -151,11 +159,15 @@
 <li>The folder is chosen in the dialog of your system. The page of the app cannot hand in a path of its own.</li>
 <li>Each path is checked and must stay inside the folder (CWE-22). A file that is itself a link is never written to (CWE-59).</li>
 <li>The new text is written to a temporary file and then swapped in, so a failed save does not leave half a file.</li>
+<li>On Linux a saved file keeps its permissions: a script can still be started, and a private file stays private (CWE-732).</li>
 </ul>
 </div></aside>
 <aside class="callout honest"><p class="callout-title">What the editor does not do</p><div class="callout-body">
 <ul>
 <li>It cannot create, rename or delete files in the file list. Use your system for that.</li>
+<li>On Windows a saved file gets the permissions of its folder. If you gave this one file special permissions, set them again after a save.</li>
+<li>It keeps no spare copy of unsaved text. If the window crashes, that text is lost.</li>
+<li>The question when you close the window has no automatic test, and we have no record of it in a real window. So save before you close.</li>
 <li>It does not notice an outside change before you save.</li>
 <li>Between the check and the swap there is a very short moment. A program that writes in exactly that moment loses its text.</li>
 <li>Newer parts of the window were tried on Linux only. Nobody has started the app on macOS.</li>
@@ -164,7 +176,9 @@
 <aside class="callout source"><p class="callout-title">Where it is in the code</p><div class="callout-body">
 <ul>
 <li>Tabs, saving and the bar: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/Editor.tsx" rel="noopener noreferrer" class="src-link">app/src/components/Editor.tsx</a></li>
+<li>The question about unsaved text: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/UnsavedDialog.tsx" rel="noopener noreferrer" class="src-link">UnsavedDialog.tsx</a>, and for closing the window <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/main.rs" rel="noopener noreferrer" class="src-link">main.rs</a> (<code>ask_before_close</code>)</li>
 <li>Files, limits and search: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/workspace.rs" rel="noopener noreferrer" class="src-link">core/src/workspace.rs</a></li>
+<li>Outline: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/symbol_outline.rs" rel="noopener noreferrer" class="src-link">core/src/symbol_outline.rs</a>, the line about a second window: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/lease.rs" rel="noopener noreferrer" class="src-link">app/src-tauri/src/lease.rs</a></li>
 <li>Search view: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/SearchView.tsx" rel="noopener noreferrer" class="src-link">app/src/components/SearchView.tsx</a></li>
 <li>Record of the Windows run: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_054500Z_windows_e30cb3e/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest</a></li>
 </ul>
@@ -186,7 +200,7 @@
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>b11f188</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

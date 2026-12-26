@@ -82,7 +82,7 @@ it there yourself.</p>
 </tr>
 <tr>
 <td>Instructions for agents</td>
-<td>You can write and save them. No part of the app hands them to a model yet</td>
+<td>Built. The assistant gets them with each message you send with <b class="ui-label">Tools</b> on</td>
 <td>At the end of the board, <b class="ui-label">Instructions for agents (only you can change these)</b></td>
 </tr>
 <tr>
@@ -115,19 +115,24 @@ it there yourself.</p>
 code 0.</li>
 <li>Connect the check with an item through <b class="ui-label">Link check…</b>.</li>
 </ol>
-<p>An item with checks can go to <b class="ui-label">Done</b> only when every check has passed with the command you approved. If the command is
-changed, the approval is gone. If you ran an approved check elsewhere, you can also write down the result by hand with
-<b class="ui-label">Record pass</b> or <b class="ui-label">Record fail</b>.</p>
+<p>An item with checks can go to <b class="ui-label">Done</b> only when every check has passed with the command you approved. If one has not, the
+app says so and the item stays where it is. If you ran an approved check elsewhere, you can also write down the result by
+hand with <b class="ui-label">Record pass</b> or <b class="ui-label">Record fail</b>.</p>
+<p>The bin beside an item or a check removes it. It needs a second press. A removed check is also taken off its items.</p>
 <h2 id="what-the-assistant-may-do">What the assistant may do</h2>
-<p>The assistant does not see the board and is not told about it. If you want it to add something, tell it in the chat to
-answer with a block in this form. The block starts with three backquotes and the word <code>ade</code> and holds one change.</p>
+<p>While the workspace is turned on, each message that you send with <b class="ui-label">Tools</b> on carries your instructions for agents. If an
+item is not done yet, the message also carries the titles on the board, up to 4,000 characters, and tells the assistant how
+to propose a change. The text of an item, the notes and the checks do not go along. All this goes to the gateway of the
+chat, but the saved chat does not show it. If you do not want it, press <b class="ui-label">Turn off Agent workspace</b> at the end of the view.</p>
+<p>The assistant proposes a change with a block in this form. The block starts with three backquotes and the word <code>ade</code> and
+holds one change. You can also ask for such a block in the chat.</p>
 <div class="code" data-lang="text" data-title="In the answer of the assistant"><div class="code-title">In the answer of the assistant</div><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">```ade
 {"action":"itemAdd","kind":"todo","title":"fix the parser"}
 ```</code></pre></div>
 <p>Under such an answer stands the button <b class="ui-label">Apply to Agent workspace</b>, if the workspace is on. Nothing changes before you
 press it. The assistant can add items, move them, write notes, propose checks, connect a check with an item and add
-credits. It cannot approve a check, write down its result, remove an item or change the instructions. If it calls a task done without a passed check, the task goes to
-<b class="ui-label">Needs your review</b>. One answer can hold at most 8 blocks.</p>
+credits. It cannot approve a check, write down its result, remove an item or a check, or change the instructions. If it
+calls a task done without a passed check, the task goes to <b class="ui-label">Needs your review</b>. One answer can hold at most 8 blocks.</p>
 <h2 id="take-the-board-elsewhere">Take the board elsewhere</h2>
 <p>Under <b class="ui-label">Share with NEXUS Develop</b> you type a project id and press <b class="ui-label">Export</b>. NEXUS Develop is the task board in a
 separate program, NEXUS Desktop. The app shows the items, notes and checks as text in a box, and you copy it. It writes
@@ -165,8 +170,8 @@ agents on this computer. The token is read from an environment variable and not 
 <ul>
 <li>The board is not shared. Two people, or two computers, have two boards. Two worktrees have two boards as well.</li>
 <li>You cannot write a note yourself. The view has no field for it.</li>
-<li>You cannot change or remove a check, or take it off an item again. An item in Done has no button back.</li>
-<li>The bin beside an item removes it at once, without a question.</li>
+<li>You cannot change the command of a check, or take a check off one item only. Remove the check and add a new one. An item
+in Done has no button back.</li>
 <li>A2A was never tried with a foreign agent on another computer. Answers do not arrive by themselves: you press
 <b class="ui-label">Refresh</b>.</li>
 <li>The board was not tried on macOS.</li>
@@ -198,7 +203,7 @@ agents, and the question about Offline Mode (<code>require_online</code>).</li>
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>b11f188</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

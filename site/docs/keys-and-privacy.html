@@ -110,6 +110,10 @@ tried it: the status line said &quot;the system keychain could not store or read
 <td>The <a href="project-notes.html">notes</a> that are chosen for your message</td>
 </tr>
 <tr>
+<td>The <a href="agent-workspace.html">agent workspace</a>, if you turned it on, with Tools on</td>
+<td>Your instructions for agents and the titles on the board</td>
+</tr>
+<tr>
 <td>A run that you allowed</td>
 <td>The output of the program, so that the model can read it</td>
 </tr>
@@ -120,17 +124,17 @@ tried it: the status line said &quot;the system keychain could not store or read
 </tbody>
 </table></div>
 <p>Tools are on as soon as a folder is open. The assistant does not ask before it reads. Files with names such as <code>.env</code> or
-<code>id_rsa</code> stay hidden from it, but a password in an ordinary file does not. See
+<code>id_rsa</code> stay hidden from it, also when it asks for them through a link. A password in an ordinary file is not hidden. See
 <a href="assistant-tools.html">What the assistant can do</a>.</p>
 <p>Nothing is masked on the way to the gateway. It gets your message as you typed it. What it stores is up to the people who
 run it. A gateway on your own computer can also pass your text on, so look at its settings.</p>
 <h2 id="what-is-sent-in-a-mission">What is sent in a mission</h2>
 <p>A mission is a longer task that runs on a gateway. For this the files of your open folder are copied to a project there:
 up to 2,000 files and 100 MiB. This happens when you press <b class="ui-label">Send folder to the project</b>, not before.</p>
-<p>Files with secret names, such as <code>.env</code>, <code>*.pem</code> and the folder <code>.git</code>, stay at home. So do files over 5 MiB, links,
-folders with build results or fetched packages such as <code>node_modules</code>, and files with unusual characters in the name. If
-there are more files than allowed, only the first ones go. A run in the <a href="running-code.html">gateway sandbox</a> also sends
-the files that changed, by the same rules.</p>
+<p>Files with secret names, such as <code>.env</code>, <code>*.pem</code> and the folder <code>.git</code>, stay at home. So do files over 5 MiB, links, files
+with a second name on the disk (hard links), folders with build results or fetched packages such as <code>node_modules</code>, and
+files with unusual characters in the name. If there are more files than allowed, only the first ones go. A run in the
+<a href="running-code.html">gateway sandbox</a> also sends the files that changed, by the same rules.</p>
 <h2 id="what-a-saved-chat-contains">What a saved chat contains</h2>
 <p>Each chat is one file on your computer. It is in the data folder of the app, in a sub-folder for each project folder:</p>
 <div class="table-wrap"><table>
@@ -159,8 +163,8 @@ the files that changed, by the same rules.</p>
 <code>read_file src/main.rs</code>. It also holds the name of the gateway, the name of the model and the time. The texts of the files that were read are not in it, unless an answer quotes them. The file is
 not encrypted. You can delete a chat in the history list of the chat view.</p>
 <h3 id="what-is-masked-before-saving">What is masked before saving</h3>
-<p>Before a chat is written to disk, the Rust core looks for text in the form of a key and puts a label in its place, for
-example <code>[REDACTED:github-token]</code>. It knows these forms:</p>
+<p>Before a chat is written to disk, the Rust core looks for text in the form of a key or a password and puts a label in its
+place, for example <code>[REDACTED:github-token]</code>. It knows these forms:</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -207,18 +211,27 @@ example <code>[REDACTED:github-token]</code>. It knows these forms:</p>
 </tr>
 <tr>
 <td>Written with a name</td>
-<td>exactly one of these words, then <code>=</code> or <code>:</code> and a value of 8 or more characters: <code>password</code>, <code>passwd</code>, <code>token</code>, <code>access_token</code>, <code>refresh_token</code>, <code>secret</code>, <code>client_secret</code>, <code>api_key</code>, <code>apikey</code>, <code>api-key</code>, <code>authorization</code></td>
+<td>a name that ends in a word such as <code>password</code>, <code>passwd</code>, <code>pwd</code>, <code>passphrase</code>, <code>secret</code>, <code>token</code>, <code>credentials</code> or <code>authorization</code>, or in <code>api_key</code>, <code>access_key</code>, <code>private_key</code> and the like. Something may stand in front: <code>DB_PASSWORD</code>, <code>stripeApiKey</code>. Only the value is masked, as <code>[REDACTED:assigned-secret]</code>. This works in <code>.env</code> files, in JSON and YAML, and for options such as <code>--password x</code></td>
+</tr>
+<tr>
+<td>Inside an address</td>
+<td>the password in <code>https://name:password@server</code></td>
 </tr>
 </tbody>
 </table></div>
-<p>Each form also needs a minimum length, so a short piece is not masked.</p>
+<p>The keys and tokens at the top of the table need a minimum length, so a short piece is not masked. A value with a name is
+masked from 8 characters on. A shorter one is masked if it is in quotes, follows directly after <code>=</code>, or has a digit.
+Pointers to a value, such as <code>${DB_PASSWORD}</code> or <code>os.environ[&quot;DB_PASSWORD&quot;]</code>, stay readable. Now and then a harmless value
+is masked too, because the app goes by the name and the form and cannot know what a value is for.</p>
 <p>We tried it in the real app: a message with a made-up GitHub token was saved with the label, in the text and in the title
 of the chat. The same message reached our test gateway with the token in it. An e-mail address in it was not masked.</p>
 <aside class="callout honest"><p class="callout-title">Masking is a help, not a lock</p><div class="callout-body">
 <ul>
 <li>Only the forms in the table are found. Other forms are saved as you typed them. &quot;My password is ...&quot; is not found.</li>
 <li>File paths, names and e-mail addresses are never masked.</li>
-<li>Chats from an older version stay as they are until they are saved again.</li>
+<li>Chats that were saved before 26 December 2026 can still hold passwords, because older versions knew fewer forms. The app
+does not go back and change them. A chat is masked again only when you go on with it. If an old chat may hold a password,
+delete it in the history list and change the password.</li>
 <li>So do not paste passwords into a chat. If you did, change the password.</li>
 </ul>
 </div></aside>
@@ -332,7 +345,7 @@ decided by this code.</li>
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>b11f188</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

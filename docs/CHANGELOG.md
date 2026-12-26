@@ -19,6 +19,8 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 - **Old addresses of the site answered "not found".** The host adds a slash first (`/wiki` becomes `/wiki/`) and only then looks at
   the redirects, which did not allow it. They do now ([site-vercel](configuration/site-vercel.md)). The local test server does the
   same step, and a test follows every old address to a page ([site-tools](commands/site-tools.md)).
+- `site/robots.txt` names the site map, so search engines find it. Two new tests check that every address in the site map is a page,
+  and that the title and the description of every page are filled in.
 - Three documents said less or more than the code: [editor-shell](features/editor-shell.md),
   [mission-snapshot-rollback](features/mission-snapshot-rollback.md), [ide-settings-v1](files/ide-settings-v1.md).
 
