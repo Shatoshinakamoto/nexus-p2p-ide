@@ -214,6 +214,8 @@ and `tauri`, `tauri-plugin-dialog` in `app/src-tauri/Cargo.lock`. `cargo audit` 
 
 ## 8. Test evidence
 
+Lineage of an adapter (DST-11), 2026-12-26: [2026-12-26_222216Z_core_48b0660](../../HistoryTest/runs/2026-12-26_222216Z_core_48b0660/RUN.md) (core, 719 tests; clippy of core and shell); [2026-12-26_222426Z_app_48b0660](../../HistoryTest/runs/2026-12-26_222426Z_app_48b0660/RUN.md) (49 window tests, 362 browser checks, scripts). Not tried against a running training board from the window.
+
 Scores (CSH-33) and collections (CSH-53), 2026-12-26: [2026-12-26_174647Z_core_6ca8f6e](../../HistoryTest/runs/2026-12-26_174647Z_core_6ca8f6e/RUN.md) (core, 685 tests); [2026-12-26_174805Z_app_6ca8f6e](../../HistoryTest/runs/2026-12-26_174805Z_app_6ca8f6e/RUN.md) (shell, 35 window tests, 333 browser checks, scripts); [2026-12-26_174637Z_community_6ca8f6e](../../HistoryTest/runs/2026-12-26_174637Z_community_6ca8f6e/RUN.md) (real `nexus-share` and a real hub: list, vote, read the count).
 
 `core/tests/community.rs` (real signed vectors from nexus-share, tamper, CID mismatch, link refusal, signed skill

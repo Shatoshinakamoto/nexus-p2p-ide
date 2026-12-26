@@ -10,7 +10,7 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 - **What changed:** the item view reads signed training records about the item's file from the active gateway
 - **Why it is secure now:** a record counts only when its content id, its signature for its own kind and the file it names fit; the gateway's list is a hint; request paths hold fixed words and checked content ids (NIST SI-10, AU-10)
 - **Accepted risk:** the ML-DSA-65 half of a hybrid signature is not checked here, as for manifests; a record proves who said something, not that it is true, and the page shows the key
-- **Verification:** RUNS
+- **Verification:** [2026-12-26_222216Z_core_48b0660](../HistoryTest/runs/2026-12-26_222216Z_core_48b0660/RUN.md) (719 core tests, clippy of core and shell), [2026-12-26_222426Z_app_48b0660](../HistoryTest/runs/2026-12-26_222426Z_app_48b0660/RUN.md) (49 window tests, 362 browser checks); 0 failed
 
 ## 2026-12-26 — Scores on community items (CSH-33)
 - **Type:** hardening (with a new feature that shows numbers from outside)

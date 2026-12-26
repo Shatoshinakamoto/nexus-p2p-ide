@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "b62de3e0cde845f92c87bc8fe21314645e07d12275ca85af39efd20b77191069",
+   "size": 1675
+  },
+  "command.txt": {
+   "sha256": "36879d7a7619670cdf261193db65ab198bacd044b3cc0ac5b62e2786b39ff86e",
+   "size": 280
+  },
+  "environment.md": {
+   "sha256": "846107bec22233c42bdf881e990679e99a212c0cd750aa48cceaed70a93cab02",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "c2234b0ce52f79bb74e2251ff1f3c94358919b753eb1f27a9a3634ce0b504588",
+   "size": 53963
+  },
+  "results/summary.txt": {
+   "sha256": "d3fc5a6e15921d821e061a6a66d94c156e08372fa9778e44300f4c772c2b41fc",
+   "size": 286
+  }
+ },
+ "previous": {
+  "manifest_sha256": "55bdc5e2a6d191172f9d56b482af91651575760cf92f9aec60602fe5e8610ef1",
+  "run_id": "2026-12-26_205327Z_app_8ba7f87"
+ },
+ "run": {
+  "area": "core",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "48b06608160d9d834ea8066081fffc8ba18e6365",
+  "count_unit": "",
+  "date_utc": "2026-12-26T22:22:16Z",
+  "dirty": false,
+  "duration_s": 128.7,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_222216Z_core_48b0660",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 38
+   }
+  },
+  "requested_by": "Plan autonomous decentralized distillation training",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Core and desktop shell: lineage of a community adapter",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
