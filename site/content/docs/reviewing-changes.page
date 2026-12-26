@@ -4,17 +4,17 @@ description: How an edit waits in a draft, how you compare, accept or reject it,
 group: Working with an assistant
 order: 30
 status: tested
-status_note: Comparing, accepting and rejecting were tried on a Windows PC and on Linux. The review notes, the parts of a change and taking a change back were tested on Linux only.
-ref: docs/features/review-notes.md, docs/features/per-hunk-accept-undo.md, docs/features/agent-tools.md, docs/user-guide.md
+status_note: Comparing, accepting and rejecting were tried on a Windows PC and on Linux. The review notes, the parts of a change, taking a change back and the problems of a file were tested on Linux only.
+ref: docs/features/review-notes.md, docs/features/per-hunk-accept-undo.md, docs/features/agent-tools.md, docs/features/sheets-and-checkers.md, docs/user-guide.md
 flow: diff-before-write-queue, cow-workspace-draft
 tutorial: first-reviewed-change
 ---
 # Review a proposed change
 
 :::plain Corrections on a printed copy
-Someone corrects your text on a printed copy and gives the copy back to you. Your own text is still the old one. You read the corrections side by side with it and decide, sheet by sheet, which ones you take over.
+Someone corrects your text on a printed copy and gives the copy back to you. Your own text is still the old one. You read the corrections side by side with it and decide, page by page, which ones you take over.
 
-The assistant works on such a copy. A file in your folder changes only when you accept that sheet. A sheet is one file, and you can take over only some parts of it.
+The assistant works on such a copy. A file in your folder changes only when you accept that page. A page is one file, and you can take over only some parts of it.
 :::
 
 ## Where proposed changes wait
@@ -28,6 +28,10 @@ When the assistant in [[Agent chat]] wants to change a file, the change goes int
 | Cross: [[Reject]] | drops the change, your file stays as it is |
 
 If the assistant edits the same file again, the changes add up in one draft for this file. The files that a [mission](missions.html) brings back wait in the same list.
+
+### A line that says "1 problem"
+
+For sheets, JSON files and model files the app has a [checker](sheets-and-checkers.html). If the proposed text has mistakes, a red line such as "1 problem" stands under the file. Click it to read the place, the message and often a hint. The assistant was told about the first ten when it proposed the file, so what you see is what it left. Files from a mission are checked here for the first time. Nothing stops you from accepting such a file. If there is no red line, the file is clean, or it is of a kind that has no checker.
 
 ## Compare the two versions
 
@@ -45,7 +49,7 @@ You can take over a change from the list without opening it. The app does not fo
 
 While an answer comes in, the three buttons are off, because the assistant may still change its proposal. The list says "You can review these when the answer has ended, or press Stop." After that:
 
-- [[Accept and save]] writes the whole change. The message is, for example, "Saved the change to src/server.py". If the file is open in a tab without unsaved text, the tab shows the new text.
+- [[Accept and save]] writes the whole change. The message is, for example, "Saved the change to src/server.py". If the file is open in a tab without unsaved text, the tab shows the new text. If the [agent workspace](agent-workspace.html) is on and exactly one card is in [[Today's focus]], a sheet or JSON file also joins that card.
 - If you took a tick away, the button says, for example, "Accept 1 of 2 parts". The other parts are dropped and the file leaves the list. If you want them later, ask the assistant again. The tick button in the list always takes the whole change.
 - [[Reject]] drops the proposal.
 - With several files, press the tick for each one. There is no button that accepts all of them. If a change needs two files and you accept only one, your project may not work until you accept the other.
@@ -102,7 +106,7 @@ While the assistant is still answering, the notes are held. When it has finished
 - Parts are whole lines. If more than 4,000 lines lie between the first and the last change of a file, all of it is one single part.
 - [[Take it back]] does not delete a new file that you accepted. Delete it yourself if you do not want it. For older changes, use Git or a [checkpoint](checkpoints-and-rewind.html).
 - The draft and the review notes are only in memory. They are gone when you open another folder or close the app. The app asks about text in the editor that you have not saved, but not about this list.
-- The editor does not tell you whether a change is good. Tests and your own eyes do.
+- The editor does not tell you whether a change is good. Its checkers find only broken sheets, JSON and model files. Tests and your own eyes do the rest.
 :::
 
 :::code Where it is in the code
@@ -110,6 +114,7 @@ While the assistant is still answering, the notes are held. When it has finished
 - Writing the file: [core/src/workspace.rs](repo:core/src/workspace.rs) (`write_text`)
 - Comparison: [DiffReview.tsx](repo:app/src/components/DiffReview.tsx), notes: [ReviewNotesPanel.tsx](repo:app/src/components/ReviewNotesPanel.tsx) and [review_notes.rs](repo:core/src/review_notes.rs)
 - Parts of a change, and taking one back: [core/src/edit_hunks.rs](repo:core/src/edit_hunks.rs)
+- Checkers: [core/src/checkers.rs](repo:core/src/checkers.rs), the red line: [ProblemList.tsx](repo:app/src/components/ProblemList.tsx)
 :::
 
 ## Next

@@ -236,8 +236,8 @@
     </li>
     <li class="viz-step" data-node="Waiting list" data-kind="store">
       <h3 class="viz-step-title">2. The edit is kept in memory <span class="viz-kind viz-kind-store">Stores</span></h3>
-      <p>The core stores the text before and the text after for each file, up to 50 files. The list is kept in memory only: it is gone when you close the app or open another folder. Files brought back from a gateway mission wait in the same list.</p>
-      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/agent.rs" rel="noopener"><code>core/src/agent.rs</code></a> · <code>propose</code>, <code>PendingFile</code>, <code>MAX_PENDING_FILES</code></p>
+      <p>The core stores the text before and after for each file, up to 50 files. A sheet, JSON or model file is checked at once: the assistant gets its problems, and the list shows them. The list is in memory only and is gone when you close the app or open another folder. Files brought back from a gateway mission wait in the same list.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/agent.rs" rel="noopener"><code>core/src/agent.rs</code></a> · <code>propose</code>, <code>PendingFile</code>, <code>MAX_PENDING_FILES</code>, <code>with_problems</code></p>
     </li>
     <li class="viz-step" data-node="Diff view" data-kind="show">
       <h3 class="viz-step-title">3. You compare the two versions <span class="viz-kind viz-kind-show">Shows</span></h3>
@@ -651,13 +651,13 @@
   <ol class="viz-steps" data-viz-steps data-zone-a="App window" data-zone-b="Rust core and your disk" data-zone-c="Back in the app">
     <li class="viz-step" data-node="Agent workspace" data-kind="input">
       <h3 class="viz-step-title">1. You turn the board on and add tasks <span class="viz-kind viz-kind-input">You do this</span></h3>
-      <p>You open the Agent workspace view and turn it on. Goals, plans and todos of the open folder stand in four lists: Today&#39;s focus, Queue, Needs your review and Done. With Tools on, your messages in the chat then carry the titles and your instructions for agents. If a reply holds board changes, a button lets you apply them.</p>
+      <p>You open the Agent workspace view and turn it on. Goals, plans, todos and spec changes of the open folder stand in four lists: Today&#39;s focus, Queue, Needs your review and Done. With Tools on, your messages in the chat then carry the titles and your instructions for agents. If a reply holds board changes, a button lets you apply them.</p>
       <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/AgentWorkspaceView.tsx" rel="noopener"><code>app/src/components/AgentWorkspaceView.tsx</code></a> · <code>setAdeEnabled</code>, <code>adeAct</code>, <code>COLUMNS</code></p>
     </li>
     <li class="viz-step" data-node="Board rules" data-kind="check">
       <h3 class="viz-step-title">2. Some actions are yours alone <span class="viz-kind viz-kind-check">Checks</span></h3>
-      <p>The assistant&#39;s changes can add and move items, add notes and propose checks, which are commands that test the work. Only you can approve a check, record its result, remove an item or a check, or write instructions. An item with checks can move to Done only when each check has a recorded pass for the command you approved. You can also record a pass by hand.</p>
-      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/ade.rs" rel="noopener"><code>core/src/ade.rs</code></a> · <code>apply</code>, <code>person_only</code>, <code>check_passed</code>, <code>Actor</code></p>
+      <p>The assistant can add items and notes and propose checks, which are commands that test the work. Only you approve a check, record its result, remove a record, archive a spec change or write instructions. An item moves to Done only when each linked check has a recorded pass for the command you approved, and each linked file is saved without problems.</p>
+      <p class="viz-code">In the code: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/ade.rs" rel="noopener"><code>core/src/ade.rs</code></a> · <code>person_only</code>, <code>evidence</code>, <code>check_passed</code>, <code>clean_on_disk</code></p>
     </li>
     <li class="viz-step" data-node="Board file" data-kind="store">
       <h3 class="viz-step-title">3. The board is saved on this computer <span class="viz-kind viz-kind-store">Stores</span></h3>
@@ -982,7 +982,7 @@
 
 <section class="viz-panel" id="flow-multi-cursor-lsp-sync" data-viz-flow="multi-cursor-lsp-sync" data-viz-cat="extensions">
   <div class="viz-head"><h2>34. Several cursors, and error marks from extensions</h2><span class="viz-head-pills"><span class="viz-cat-pill">Extensions &amp; Profiles</span><span class="chip chip-warn">Off until you switch it on</span></span></div>
-  <p>You can type at several places in a file at once. The editor itself has no code checker. Error marks come from extensions. Most language servers, the programs that check code, are Node extensions. They run only after you trust the folder and start them.</p>
+  <p>You can type at several places in a file at once. The editor itself checks only sheets, JSON and model files. Marks in code come from extensions. Most language servers, the programs that check code, are Node extensions. They run only after you trust the folder and start them.</p>
   <p class="viz-status-note">Several cursors work without a switch. For Node extensions open Extensions, press &quot;Trust this folder for Node extensions&quot;, then start them. Linux and Windows on x86-64 only.</p>
   <ol class="viz-steps" data-viz-steps data-zone-a="App window" data-zone-b="Rust side and Node server" data-zone-c="App window again">
     <li class="viz-step" data-node="Trust and start" data-kind="ask">
@@ -1633,7 +1633,7 @@
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>c61efe1</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>c80653b</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

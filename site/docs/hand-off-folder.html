@@ -33,7 +33,7 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../index.html">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><a class="side-link" href="../docs/index.html">Overview</a>
-<details class="side-group" open><summary>Start here <span class="count">3</span></summary><ul><li><a href="../docs/architecture.html">How the editor is built</a></li><li><a href="../docs/editing.html">Open a folder, edit, search and save</a></li><li><a href="../docs/settings-and-profiles.html">Move settings, or build your own edition</a></li></ul></details>
+<details class="side-group" open><summary>Start here <span class="count">4</span></summary><ul><li><a href="../docs/architecture.html">How the editor is built</a></li><li><a href="../docs/editing.html">Open a folder, edit, search and save</a></li><li><a href="../docs/sheets-and-checkers.html">Sheets that calculate, and checks for files</a></li><li><a href="../docs/settings-and-profiles.html">Move settings, or build your own edition</a></li></ul></details>
 <details class="side-group" open><summary>Working with an assistant <span class="count">7</span></summary><ul><li><a href="../docs/gateways-and-chat.html">Gateways and chat</a></li><li><a href="../docs/benchmark-scores.html">Benchmark scores and minimum scores</a></li><li><a href="../docs/assistant-tools.html">What the assistant can read and do</a></li><li><a href="../docs/reviewing-changes.html">Review a proposed change</a></li><li><a href="../docs/project-notes.html">Notes about a project</a></li><li><a href="../docs/limits-and-budgets.html">Limits on what an assistant may use</a></li><li><a href="../docs/missions.html">Missions: a goal that a gateway works on</a></li></ul></details>
 <details class="side-group" open><summary>Running code <span class="count">4</span></summary><ul><li><a href="../docs/running-code.html">Run commands and tests</a></li><li><a href="../docs/local-sandbox.html">The sandbox on this computer</a></li><li><a href="../docs/containers.html">Runs in a container</a></li><li><a href="../docs/test-results.html">Test results while they run</a></li></ul></details>
 <details class="side-group" open><summary>Several agents <span class="count">5</span></summary><ul><li><a href="../docs/agents-side-by-side.html">Several agents in one project</a></li><li><a href="../docs/agent-workspace.html">The agent workspace board</a></li><li><a href="../docs/hand-off-folder.html" aria-current="page">Pass a board to NEXUS Desktop and back</a></li><li><a href="../docs/checkpoints-and-rewind.html">Checkpoints, rewind and fork</a></li><li><a href="../docs/source-control.html">Source control</a></li></ul></details>
@@ -45,10 +45,11 @@
 <p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Several agents</span></p>
 <article class="content prose">
 <h1 id="pass-a-board-to-nexus-desktop-and-back">Pass a board to NEXUS Desktop and back</h1>
-<div class="page-meta"><p class="meta-status"><span class="status status-partial" title="Some of it works. The note says what is missing.">partly built</span> <span class="meta-note">Built on 26 December 2026. Automated tests on Linux check the part of this app with made-up boards. The exchange with the program code of NEXUS was tested once, without a stored record. Nobody has yet carried a folder between the two windows by hand, and it was not tried on Windows or macOS.</span></p><p class="meta-links"><a class="pill" href="../reference/features/project-handoff.html">Full document: Project hand-off with NEXUS</a><a class="pill" href="../reference/features/develop-parity-contract.html">Full document: Develop parity contract: shared ids with NEXUS Develop</a></p></div>
+<div class="page-meta"><p class="meta-status"><span class="status status-partial" title="Some of it works. The note says what is missing.">partly built</span> <span class="meta-note">Built on 26 December 2026. Automated tests on Linux check the part of this app with made-up boards. The exchange with the program code of NEXUS was tested once, without a stored record. Nobody has yet carried a folder between the two windows by hand, and it was not tried on Windows or macOS.</span></p><p class="meta-links"><a class="pill" href="../reference/features/project-handoff.html">Full document: Project hand-off with NEXUS</a><a class="pill" href="../reference/features/develop-parity-contract.html">Full document: Develop parity contract: shared ids with NEXUS Develop</a><a class="pill" href="../reference/features/ade-board.html">Full document: ADE board and extension detail</a></p></div>
 
 <p>The <a href="agent-workspace.html">agent workspace</a> keeps a board of tasks for one folder. NEXUS Desktop, a separate program, has a
-board of the same kind in its view <strong>Develop</strong>. A <strong>hand-off folder</strong> carries the tasks, checks and notes from one to the other.</p>
+board of the same kind in its view <strong>Develop</strong>. A <strong>hand-off folder</strong> carries the tasks, checks, notes and
+<a href="agent-workspace.html#spec-changes">spec changes</a> from one to the other.</p>
 <aside class="callout plain"><p class="callout-title">A folder that you carry over</p><div class="callout-body">
 <p>Two workshops work on the same job. You put copies of all cards into a folder and carry it across. There somebody lays the
 cards beside their own. New cards are hung up. Where two versions differ, a person decides which one counts. Nothing is
@@ -139,6 +140,14 @@ first one of the list is already selected and NEXUS does not compare it with the
 <td>It is added without its approval. You approve the command again before it can run</td>
 </tr>
 <tr>
+<td>A spec change that came from this app</td>
+<td>It comes back as the same card, with its proposal, tasks and decisions. A new one that was archived goes straight to <b class="ui-label">Done</b></td>
+</tr>
+<tr>
+<td>The paths of linked files</td>
+<td>They are linked here as well. The files themselves do not travel</td>
+</tr>
+<tr>
 <td>A task that you deleted here</td>
 <td>It stays deleted. If it was changed in NEXUS after that, it is listed as new and comes back with the import</td>
 </tr>
@@ -151,20 +160,34 @@ first one of the list is already selected and NEXUS does not compare it with the
 <h2 id="what-is-in-the-folder">What is in the folder</h2>
 <div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">sprint-12.nexus-handoff/
   manifest.json   the list of files, each with size and fingerprint
-  board.json      tasks, checks and notes
+  board.json      tasks, spec changes, checks and notes
   HANDOFF.md      one page for people</code></pre></div>
-<p>Not in it: approvals, results of checks, your instructions for agents, project notes, chats, keys and settings.</p>
+<p>Not in it: approvals, results of checks, your instructions for agents, the linked files, project notes, chats, keys and settings.</p>
+<h2 id="spec-changes-on-the-way">Spec changes on the way</h2>
+<p>NEXUS Desktop has no card of this kind. It shows a spec change as a plan, with the card as readable text of up to 16,384
+characters. The card itself travels beside that text, and NEXUS keeps it. So this app gets the card back with all its parts.</p>
+<ul>
+<li>Changing the text in NEXUS does not change the card here.</li>
+<li>A file cannot say that you made a decision. If the file says that a person made it, a decision that is new here is marked &quot;by
+imported&quot;. One that is already on your board keeps its author.</li>
+<li>Before the import the list shows the title of a new spec change, but not its proposal, tasks and decisions. Read them on the
+board afterwards. If a card differs from yours, both versions stand side by side.</li>
+<li>An archived card on your board never changes through an import, also not if you choose <b class="ui-label">Take NEXUS's</b>. It goes only if you
+tick its deletion.</li>
+<li>A card of more than 63 KiB travels as text only. The card on your board stays as it is.</li>
+</ul>
 <p>The program refuses a folder with more than 250 files, more than 256 KiB in one file, or more than 4 MiB together. In the
 code:</p>
 <div class="table-wrap"><table><thead><tr><th>Limit in the code</th><th>Value</th><th>Meaning (comment in the source)</th></tr></thead><tbody><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/handoff.rs#L43"><code>MAX_FILES</code></a></td><td><code>250</code></td><td>Caps, the same as in NEXUS (CWE-400). The manifest counts as a file.</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/handoff.rs#L44"><code>MAX_FILE_BYTES</code></a></td><td><code>256 * 1024</code></td><td></td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/handoff.rs#L45"><code>MAX_TOTAL_BYTES</code></a></td><td><code>4 * 1024 * 1024</code></td><td></td></tr></tbody></table></div>
 <aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
 <ul>
-<li><strong>Looking comes first.</strong> No folder is written and no task is changed before you have seen it. Only the project id is saved
-on the board when you look.</li>
+<li><strong>Looking comes first.</strong> No folder is written before you could read its text, and no task is changed before you have seen the
+list of changes. Only the project id is saved on the board when you look.</li>
 <li><strong>Known secrets are hidden</strong> on the way out and on the way in, and the preview counts them (CWE-200).</li>
-<li><strong>A file from outside proves nothing.</strong> It cannot say that a task is done, that a command is approved or that you wrote a
-text (CWE-345).</li>
-<li><strong>The folder is read strictly.</strong> Links, unknown files and wrong fingerprints refuse the whole folder (CWE-22, CWE-59).</li>
+<li><strong>A file from outside proves little.</strong> It cannot say that a task is done, that a command is approved or that you wrote a
+text (CWE-345). There is one gap, see below.</li>
+<li><strong>The folder is read strictly.</strong> Links, unknown files and wrong fingerprints refuse the whole folder (CWE-22, CWE-59). So does
+a damaged spec change, or the path of a linked file that leads out of your folder or to a private name.</li>
 <li><strong>Assistants cannot use it.</strong> Only your click writes or opens a folder.</li>
 </ul>
 </div></aside>
@@ -176,6 +199,9 @@ text (CWE-345).</li>
 <li>On Windows the new folder has the access rules of the folder you pick. On Linux and macOS only you can open it, as
 long as the disk keeps such rules. A USB stick often does not, and then anyone who has the stick can read the folder.</li>
 <li>An older version of this app cannot open a board that this version has saved.</li>
+<li>A spec change that is new here can arrive as &quot;Archived: built&quot;. The app believes the file and does not look at tasks, checks
+or linked files again. The line under the title says from which file it came.</li>
+<li>Spec changes and linked files on the way were tested only with automated tests of this app, not with NEXUS Desktop.</li>
 </ul>
 </div></aside>
 <aside class="callout source"><p class="callout-title">Where it lives</p><div class="callout-body">
@@ -185,8 +211,9 @@ comparing and merging.</li>
 <li><a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/HandoffPanel.tsx" rel="noopener noreferrer" class="src-link"><code>app/src/components/HandoffPanel.tsx</code></a>: the card.</li>
 <li>Tests: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/develop_exchange_tests.rs" rel="noopener noreferrer" class="src-link"><code>develop_exchange_tests.rs</code></a> and
 <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/handoff_tests.rs" rel="noopener noreferrer" class="src-link"><code>handoff_tests.rs</code></a>. Runs of 26 December:
-<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-26_151404Z_core_6d81d5c/RUN.md" rel="noopener noreferrer" class="src-link">the program parts</a> and
-<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-26_150125Z_ui_1bdfcfe/RUN.md" rel="noopener noreferrer" class="src-link">the window</a>.</li>
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-26_151404Z_core_6d81d5c/RUN.md" rel="noopener noreferrer" class="src-link">the program parts</a>,
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-26_150125Z_ui_1bdfcfe/RUN.md" rel="noopener noreferrer" class="src-link">the window</a> and
+<a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-12-26_170815Z_sheets_79e5c6c/RUN.md" rel="noopener noreferrer" class="src-link">both with spec changes and linked files</a>.</li>
 </ul>
 </div></aside>
 <h2 id="next">Next</h2>
@@ -199,13 +226,13 @@ comparing and merging.</li>
 <p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/hand-off-folder.page"><code>site/content/docs/hand-off-folder.page</code></a>.</p>
 <nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/agent-workspace.html"><span>Previous</span>The agent workspace board</a><a class="pager-next" href="../docs/checkpoints-and-rewind.html"><span>Next</span>Checkpoints, rewind and fork</a></nav>
 </main>
-<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#overview">Overview</a></li><li class="toc-l2"><a href="#give-the-board-to-nexus">Give the board to NEXUS</a></li><li class="toc-l3"><a href="#step-1">1. Name the project</a></li><li class="toc-l3"><a href="#step-2">2. Read what would leave</a></li><li class="toc-l3"><a href="#step-3">3. Write the folder</a></li><li class="toc-l3"><a href="#step-4">4. Open it in NEXUS Desktop</a></li><li class="toc-l2"><a href="#take-a-board-from-nexus">Take a board from NEXUS</a></li><li class="toc-l2"><a href="#what-is-in-the-folder">What is in the folder</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#overview">Overview</a></li><li class="toc-l2"><a href="#give-the-board-to-nexus">Give the board to NEXUS</a></li><li class="toc-l3"><a href="#step-1">1. Name the project</a></li><li class="toc-l3"><a href="#step-2">2. Read what would leave</a></li><li class="toc-l3"><a href="#step-3">3. Write the folder</a></li><li class="toc-l3"><a href="#step-4">4. Open it in NEXUS Desktop</a></li><li class="toc-l2"><a href="#take-a-board-from-nexus">Take a board from NEXUS</a></li><li class="toc-l2"><a href="#what-is-in-the-folder">What is in the folder</a></li><li class="toc-l2"><a href="#spec-changes-on-the-way">Spec changes on the way</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
 <footer class="foot">
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>c61efe1</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>c80653b</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

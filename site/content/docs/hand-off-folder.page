@@ -5,12 +5,13 @@ group: Several agents
 order: 25
 status: partial
 status_note: Built on 26 December 2026. Automated tests on Linux check the part of this app with made-up boards. The exchange with the program code of NEXUS was tested once, without a stored record. Nobody has yet carried a folder between the two windows by hand, and it was not tried on Windows or macOS.
-ref: docs/features/project-handoff.md, docs/features/develop-parity-contract.md
+ref: docs/features/project-handoff.md, docs/features/develop-parity-contract.md, docs/features/ade-board.md
 ---
 # Pass a board to NEXUS Desktop and back
 
 The [agent workspace](agent-workspace.html) keeps a board of tasks for one folder. NEXUS Desktop, a separate program, has a
-board of the same kind in its view **Develop**. A **hand-off folder** carries the tasks, checks and notes from one to the other.
+board of the same kind in its view **Develop**. A **hand-off folder** carries the tasks, checks, notes and
+[spec changes](agent-workspace.html#spec-changes) from one to the other.
 
 :::plain A folder that you carry over
 Two workshops work on the same job. You put copies of all cards into a folder and carry it across. There somebody lays the
@@ -65,6 +66,8 @@ first one of the list is already selected and NEXUS does not compare it with the
 | A new task | It is added and marked as `imported` |
 | A task marked as done | It waits in [[Needs your review]] |
 | A check | It is added without its approval. You approve the command again before it can run |
+| A spec change that came from this app | It comes back as the same card, with its proposal, tasks and decisions. A new one that was archived goes straight to [[Done]] |
+| The paths of linked files | They are linked here as well. The files themselves do not travel |
 | A task that you deleted here | It stays deleted. If it was changed in NEXUS after that, it is listed as new and comes back with the import |
 | A state that this board does not have, such as "blocked" | The task goes into the Queue and its card shows the state. The state goes back to NEXUS unchanged as long as nobody moves the card here |
 
@@ -73,11 +76,25 @@ first one of the list is already selected and NEXUS does not compare it with the
 ```text
 sprint-12.nexus-handoff/
   manifest.json   the list of files, each with size and fingerprint
-  board.json      tasks, checks and notes
+  board.json      tasks, spec changes, checks and notes
   HANDOFF.md      one page for people
 ```
 
-Not in it: approvals, results of checks, your instructions for agents, project notes, chats, keys and settings.
+Not in it: approvals, results of checks, your instructions for agents, the linked files, project notes, chats, keys and settings.
+
+## Spec changes on the way
+
+NEXUS Desktop has no card of this kind. It shows a spec change as a plan, with the card as readable text of up to 16,384
+characters. The card itself travels beside that text, and NEXUS keeps it. So this app gets the card back with all its parts.
+
+- Changing the text in NEXUS does not change the card here.
+- A file cannot say that you made a decision. If the file says that a person made it, a decision that is new here is marked "by
+  imported". One that is already on your board keeps its author.
+- Before the import the list shows the title of a new spec change, but not its proposal, tasks and decisions. Read them on the
+  board afterwards. If a card differs from yours, both versions stand side by side.
+- An archived card on your board never changes through an import, also not if you choose [[Take NEXUS's]]. It goes only if you
+  tick its deletion.
+- A card of more than 63 KiB travels as text only. The card on your board stays as it is.
 
 The program refuses a folder with more than 250 files, more than 256 KiB in one file, or more than 4 MiB together. In the
 code:
@@ -86,12 +103,13 @@ code:
 ```
 
 :::secure How it is kept safe
-- **Looking comes first.** No folder is written and no task is changed before you have seen it. Only the project id is saved
-  on the board when you look.
+- **Looking comes first.** No folder is written before you could read its text, and no task is changed before you have seen the
+  list of changes. Only the project id is saved on the board when you look.
 - **Known secrets are hidden** on the way out and on the way in, and the preview counts them (CWE-200).
-- **A file from outside proves nothing.** It cannot say that a task is done, that a command is approved or that you wrote a
-  text (CWE-345).
-- **The folder is read strictly.** Links, unknown files and wrong fingerprints refuse the whole folder (CWE-22, CWE-59).
+- **A file from outside proves little.** It cannot say that a task is done, that a command is approved or that you wrote a
+  text (CWE-345). There is one gap, see below.
+- **The folder is read strictly.** Links, unknown files and wrong fingerprints refuse the whole folder (CWE-22, CWE-59). So does
+  a damaged spec change, or the path of a linked file that leads out of your folder or to a private name.
 - **Assistants cannot use it.** Only your click writes or opens a folder.
 :::
 
@@ -102,6 +120,9 @@ code:
 - On Windows the new folder has the access rules of the folder you pick. On Linux and macOS only you can open it, as
   long as the disk keeps such rules. A USB stick often does not, and then anyone who has the stick can read the folder.
 - An older version of this app cannot open a board that this version has saved.
+- A spec change that is new here can arrive as "Archived: built". The app believes the file and does not look at tasks, checks
+  or linked files again. The line under the title says from which file it came.
+- Spec changes and linked files on the way were tested only with automated tests of this app, not with NEXUS Desktop.
 :::
 
 :::code Where it lives
@@ -110,8 +131,9 @@ code:
 - [`app/src/components/HandoffPanel.tsx`](repo:app/src/components/HandoffPanel.tsx): the card.
 - Tests: [`develop_exchange_tests.rs`](repo:core/src/develop_exchange_tests.rs) and
   [`handoff_tests.rs`](repo:core/src/handoff_tests.rs). Runs of 26 December:
-  [the program parts](repo:HistoryTest/runs/2026-12-26_151404Z_core_6d81d5c/RUN.md) and
-  [the window](repo:HistoryTest/runs/2026-12-26_150125Z_ui_1bdfcfe/RUN.md).
+  [the program parts](repo:HistoryTest/runs/2026-12-26_151404Z_core_6d81d5c/RUN.md),
+  [the window](repo:HistoryTest/runs/2026-12-26_150125Z_ui_1bdfcfe/RUN.md) and
+  [both with spec changes and linked files](repo:HistoryTest/runs/2026-12-26_170815Z_sheets_79e5c6c/RUN.md).
 :::
 
 ## Next
