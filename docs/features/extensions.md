@@ -12,7 +12,7 @@ The Extensions view (the blocks icon in the activity bar) lets people add VS Cod
 [Open VSX](https://open-vsx.org), the registry VSCodium uses. Phase I6a covers extensions that only contribute files:
 
 * **Colour themes** and **icon themes** (for example Dracula, One Dark Pro, Material Theme).
-* **Language grammars** (TextMate), **snippets** and **language settings** (comments, brackets, indentation).
+* **Language grammars** (TextMate) and **language settings** (comments, brackets, indentation).
 
 Phase I6b adds **web extensions**: extensions with a `browser` entry (VS Code for the web runs the same ones), such as
 many formatters, snippets with logic, hover and completion providers, and language support written for vscode.dev.
@@ -216,6 +216,9 @@ host, in a folder you trusted (Extensions view > **Node extensions**, see
 
 ## 6. Limitations and known risks
 
+* **Languages:** a file type that only an extension knows gets its language and colours as soon as the extension is on, also in
+  open tabs. For file types the IDE knows, the built-in language stays.
+* **Snippets and icon themes do nothing:** the editor services for them are not part of the IDE.
 * Node extensions (most language servers, linters, Git tools) run only while the Node extension host runs for a
   trusted folder; they have your own rights there.
 * A web extension sees and can change the text of files open in the editor, as any editor extension does (that is

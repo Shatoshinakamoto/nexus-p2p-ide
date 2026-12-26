@@ -67,7 +67,7 @@ pub struct Bundle {
 /// What Apply would do.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub struct Preview {
-    /// Gateway names that would be added (without keys).
+    /// Gateways that would be added (without keys), as `name (address)`.
     pub add: Vec<String>,
     /// Gateway names skipped because a gateway with the same URL is already saved.
     pub already_saved: Vec<String>,
@@ -118,7 +118,7 @@ impl IoError {
     pub fn message(&self) -> String {
         match self {
             IoError::TooLarge => "the settings file is too large".into(),
-            IoError::Bad => "this is not a P2P-AI IDE settings file (or it has a bad entry)".into(),
+            IoError::Bad => "this is not a settings file of the IDE (or it has a bad entry)".into(),
             IoError::TooMany => "the settings file lists too many gateways or extensions".into(),
             IoError::Gateway(e) => e.message().to_string(),
         }
@@ -170,7 +170,13 @@ pub fn parse(bytes: &[u8]) -> Result<Bundle, IoError> {
     if bytes.len() > MAX_BUNDLE {
         return Err(IoError::TooLarge);
     }
-    let mut b: Bundle = serde_json::from_slice(bytes).map_err(|_| IoError::Bad)?;
+    // SECURITY: serde also reads a struct from a list without field names; only named fields are accepted here (CWE-20).
+    let v: serde_json::Value = serde_json::from_slice(bytes).map_err(|_| IoError::Bad)?;
+    let named = |g: &serde_json::Value| g.as_array().is_none_or(|a| a.iter().all(serde_json::Value::is_object));
+    if !v.is_object() || !v.get("gateways").is_none_or(named) {
+        return Err(IoError::Bad);
+    }
+    let mut b: Bundle = serde_json::from_value(v).map_err(|_| IoError::Bad)?;
     if b.schema != SCHEMA {
         return Err(IoError::Bad);
     }
@@ -204,7 +210,8 @@ pub fn preview(b: &Bundle, current: &GatewayList, installed: &[String]) -> Previ
         if current.gateways.iter().any(|c| c.url == g.url) {
             p.already_saved.push(g.name.clone());
         } else {
-            p.add.push(g.name.clone());
+            // SECURITY: the address is where the person's text will go, so it is shown before Apply (CWE-451).
+            p.add.push(format!("{} ({})", g.name, g.url));
             // SECURITY: whoever holds that CA's key can read this gateway's traffic, so it is shown (CWE-295, CWE-451).
             if let Some(ca) = &g.ca_pem {
                 p.own_ca.push(OwnCa { name: g.name.clone(), url: g.url.clone(), sha256: fingerprints(ca) });
@@ -243,6 +250,21 @@ pub fn apply(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn lists_without_field_names_are_refused() {
+        let named = format!(
+            r#"{{"schema":"{SCHEMA}","exported_at":1,"gateways":[{{"name":"a","url":"https://a.example.org","kind":"manual"}}]}}"#
+        );
+        let b = parse(named.as_bytes()).unwrap();
+        assert_eq!(preview(&b, &GatewayList::default(), &[]).add, vec!["a (https://a.example.org)"]);
+        let entry = named.replace(
+            r#"{"name":"a","url":"https://a.example.org","kind":"manual"}"#,
+            r#"["a","https://a.example.org","manual",null,null,null]"#,
+        );
+        assert!(entry != named && parse(entry.as_bytes()).is_err());
+        assert!(parse(format!(r#"["{SCHEMA}",1,[],[]]"#).as_bytes()).is_err());
+    }
     use crate::gateways::MemSecrets;
     use serde_json::json;
 
@@ -273,7 +295,7 @@ mod tests {
         let sec2 = MemSecrets::default();
         let parsed = parse(text.as_bytes()).unwrap();
         let pv = preview(&parsed, &gws2.load().unwrap(), &[]);
-        assert_eq!(pv.add, vec!["Team"]);
+        assert_eq!(pv.add, vec!["Team (https://gw.example.org)"]);
         assert_eq!(pv.extensions_to_install, vec!["redhat.java"]);
         assert_eq!(apply(&parsed, &gws2, &sec2, &routes2).unwrap(), 1);
         let l2 = gws2.load().unwrap();
@@ -295,7 +317,7 @@ mod tests {
             {"name": "Plain", "url": "https://plain.example.org", "kind": "manual"}]})
         .to_string();
         let p = preview(&parse(text.as_bytes()).unwrap(), &GatewayList::default(), &[]);
-        assert_eq!(p.add, vec!["Own", "Plain"]);
+        assert_eq!(p.add, vec!["Own (https://own.example.org)", "Plain (https://plain.example.org)"]);
         assert_eq!(p.own_ca.len(), 1);
         assert_eq!((p.own_ca[0].name.as_str(), p.own_ca[0].url.as_str()), ("Own", "https://own.example.org"));
         assert!(p.own_ca[0].sha256[0].starts_with("BA:78:16:BF:8F:01:CF:EA"), "{:?}", p.own_ca);

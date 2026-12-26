@@ -2,6 +2,16 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-26 — Protections that existed only as code now work in the window
+- **Type:** hardening, with patches
+- **CVE / CWE / advisory:** no CVE. CWE-798 and CWE-312 (keys in commits), CWE-778 and NIST AU-9, AU-10 (records), CWE-451 (risk mark, address in the preview, files that would be removed), CWE-400 (Stop), CWE-20 (settings file), CWE-276 (claims table), CWE-532 (rest of a key block in masked text)
+- **Severity:** not scored. Found by our own review on 2026-12-22; no report of use. The largest loss was possible with "Send folder to the project": files that a mission had made only in the project were removed without a question
+- **Affected:** `core/src/{records,dev_orch,precommit_secret_scan,edit_hunks,mission_snapshot,agent,agent_turn,ade,client,container,projects,runner,settings_io,secret_redactor,agent_locks,gateways}.rs`, `app/src-tauri/src/{records,lease,main,agent,run,scm,agent_commits,missions,net,ade}.rs`, `app/src/`. No dependency was added or changed
+- **What changed:** see the [changelog](CHANGELOG.md) of the same day
+- **Why it is secure now:** a commit with a known form of a key stops until the person saw the place and says yes. Records hold fixed words, times, exit codes and masked commands, in files of the owner only; a chain that does not check gets no new lines. Only a person can remove a check, so a model cannot finish an item by removing the check that fails (NIST SA-11). The enrolment token and node key of the board are random, new at each start and only in memory
+- **Accepted risk:** the receipts are signed with a key on the same computer, and nothing notices a deleted activity file. A gateway on this computer without a key trusts every program on this computer; that is the choice of whoever runs it. The risk mark and the key check know patterns, not meaning. After Stop, the connection to a silent gateway may stay open until its time limit; nothing it sends is used. The app still does not check its own files at the start, because there is no signed release
+- **Verification:** a test for each point. Run: 630 core tests, 32 webview tests and 320 window checks passed; 8 core tests are ignored (they need a real gateway, node or tool). The test with the real Go gateway was run by hand on Linux. [2026-12-26_132042Z_ide-app_644e31b](../HistoryTest/runs/2026-12-26_132042Z_ide-app_644e31b/RUN.md)
+
 ## 2026-12-26 — Twelve safety faults in the core and the window
 - **Type:** patch
 - **CVE / CWE / advisory:** no CVE. CWE-59 and CWE-706 (another name for a file), CWE-200, CWE-732 and CWE-281 (permissions after a save), CWE-834 and CWE-400 (waiting for a pipe), CWE-312 and CWE-532 (passwords in saved chats), CWE-451 (the card did not show everything), CWE-269 and CWE-285 (a permission given without a question), CWE-295 (a CA from a file, not shown)

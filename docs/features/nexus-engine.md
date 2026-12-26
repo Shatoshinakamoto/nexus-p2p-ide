@@ -34,9 +34,7 @@ flowchart LR
 | SSRF / sending local chat off-box via tampered `studio-settings.json` or `gateways.json` | Strict `http://127.0.0.1:<port>` check (`1024..=65535`, no path/query/userinfo); `GatewayStore::open` refuses corrupted `kind: "nexus"` URLs; `Client::new` re-verifies before requests; no redirects (`max_redirects(0)`) and no env proxy | NIST SP 800-53 SC-7, CWE-918, CWE-601 |
 | Symlink / DoS reading `~/.nexus-studio/studio-settings.json` or local probe responses | `store::read_capped` / `lstatSync` refuses symlinks; 64 KiB cap on settings and `/health` JSON; 2 s probe timeout | CWE-59, CWE-400 |
 | Script / markup injection via malicious `simd` or model telemetry strings | Sanitized in Rust/TS and rendered strictly as React / DOM text | CWE-79 |
-| Mistakenly allowing remote/manual gateways without credentials | `key = None` is rejected (`NetError::NoKey`) for every non-`Nexus` gateway kind, including manual loopback HTTP and TandemForge | CWE-287, NIST IA-5 |
-| Linking a local engine to a remote P2P-AI account (sending bearer tokens locally) | `GatewayStore::set_account` and `GatewayStore::open` forbid `account` on `Kind::Nexus` | CWE-522 |
-| Path or URL disclosure in error messages | Fixed `NexusError::message()` strings contain no filesystem paths or URLs | CWE-209 |
+| Mistakenly allowing remote gateways without credentials | `key = None` is rejected (`NetError::NoKey`) for every address outside this computer and for TandemForge. Since 2026-12-26 a gateway typed in as `http://` on this computer may have no key; then none is sent, and the server decides | CWE-287, NIST IA-5 |
 
 ## 4. Note on Data Airlock and Agent tools
 

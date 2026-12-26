@@ -110,10 +110,11 @@ applies the change to your folder and commits it. That works only if nothing els
 If you want that, write it into the message yourself, or give the agent a <a href="agents-side-by-side.html">worktree</a> with a
 branch of its own.</p>
 <h2 id="is-there-a-check-for-secrets-before-a-commit">Is there a check for secrets before a commit?</h2>
-<p><strong>No.</strong> The code has a check that looks for keys and passwords in staged text and would stop the commit. It is written and
-has tests, but the button <b class="ui-label">Commit</b> does not use it yet. In a trial, a file with an example key was committed without a
-warning.</p>
-<p>So look at the list before you commit. <b class="ui-label">Stage all</b> takes new files too, also a <code>.env</code>, unless your <code>.gitignore</code> names
+<p><strong>Yes.</strong> When you press <b class="ui-label">Commit</b>, the app looks through the added lines of the staged text for keys and passwords. If it finds
+some, nothing is committed. You see the file, the line and the kind, with the value hidden, and can take the file out or press
+<b class="ui-label">Commit anyway</b>. The same check stands before a commit from the agent.</p>
+<p>The check knows common forms of keys. It can miss one, and it does not read binary files or older commits. So look at the list
+before you commit. <b class="ui-label">Stage all</b> takes new files too, also a <code>.env</code>, unless your <code>.gitignore</code> names
 it.</p>
 <h2 id="the-limits">The limits</h2>
 <div class="table-wrap"><table><thead><tr><th>Limit in the code</th><th>Value</th><th>Meaning (comment in the source)</th></tr></thead><tbody><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/scm.rs#L41"><code>MAX_STATUS_ENTRIES</code></a></td><td><code>5000</code></td><td>Most changed files listed.</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/scm.rs#L45"><code>MAX_LOG</code></a></td><td><code>50</code></td><td>Most commits listed.</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/scm.rs#L47"><code>MAX_MESSAGE</code></a></td><td><code>5000</code></td><td>Longest commit message, in characters.</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/scm.rs#L49"><code>GIT_TIMEOUT</code></a></td><td><code>Duration::from_secs(60)</code></td><td>Time allowed for one git call.</td></tr></tbody></table></div>
@@ -133,7 +134,7 @@ are refused.</li>
 <ul>
 <li>No push, no pull, no merge, no branches, no undo of a change. Use your own Git for that.</li>
 <li>No staging of single lines.</li>
-<li>No check for secrets before a commit, see above.</li>
+<li>The check for secrets knows patterns, not meaning, see above.</li>
 <li>Repositories inside a repository (submodules) are not supported. The open folder must be the top folder.</li>
 <li>If your Git signs commits with a program that asks for a password in a terminal, it cannot ask here.</li>
 <li>Files that are larger than 5 MiB or are not text cannot be compared.</li>
@@ -152,7 +153,7 @@ are refused.</li>
 <ul>
 <li><a href="../tutorials/two-agents-two-worktrees.html">Two agents in two worktrees</a>: stage, commit and merge in a small project.</li>
 <li><a href="checkpoints-and-rewind.html">Checkpoints, rewind and fork</a>: go back without a commit.</li>
-<li><a href="built-not-connected.html">Built, not connected</a>: more code that waits for its button.</li>
+<li><a href="safety.html">What protects you, and what does not</a></li>
 </ul>
 
 </article>
@@ -165,7 +166,7 @@ are refused.</li>
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>496a72b</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

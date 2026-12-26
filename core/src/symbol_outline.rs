@@ -84,7 +84,8 @@ impl Language {
 }
 
 /// The kind of a declared symbol (a small, stable, language-agnostic set).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "lowercase")]
 pub enum SymbolKind {
     Function,
     Method,
@@ -121,7 +122,7 @@ impl SymbolKind {
 }
 
 /// One symbol in the outline tree.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct Symbol {
     pub kind: SymbolKind,
     pub name: String,
@@ -134,7 +135,7 @@ pub struct Symbol {
 }
 
 /// The outline of a file: its top-level symbols, and whether the result was truncated by a cap.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
 pub struct Outline {
     pub symbols: Vec<Symbol>,
     /// True when a cap (byte, symbol-count or depth) was hit and the outline is incomplete.

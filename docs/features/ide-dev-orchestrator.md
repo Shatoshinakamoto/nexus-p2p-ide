@@ -53,7 +53,10 @@ No new crates (serde, getrandom, libc, sha2 already locked). No live CVE lookup 
 
 ## 6. Limitations and known risks
 
-* **PC/HW:** start the real Go gateway as sidecar, attach a real node, watch the board; "Run and test on My Dev-Orchestrator" end to end.
+* **Start works with the real gateway since 2026-12-26**, tried on Linux with the public source: the IDE now makes the
+  enrolment token and the node key that the gateway asks for, new at each start and only in memory (CWE-798). The test needs
+  the program: `P2PIDE_REAL_GATEWAY=<path> cargo test --lib real_gateway -- --ignored`.
+* **PC/HW:** start it on Windows, attach a real node, watch the board; "Run and test on My Dev-Orchestrator" end to end.
 * **Done 2026-12-12:** Tauri commands (`devorch_get/set/start/stop/board/peer_action/setup_steps`) and the page (activity bar
   "Dev-Orchestrator (opt-in)"): off switch, pinned program path and SHA-256, ports, lower-only slot caps, Start/Stop, slot
   board, My sandboxes, release/unblock, setup command lines (display only). Checks mirrored in `app/src/lib/devorch.ts`; the core stays the authority.

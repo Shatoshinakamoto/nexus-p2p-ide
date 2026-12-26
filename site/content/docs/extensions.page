@@ -46,7 +46,7 @@ What an extension may do depends on what is inside.
 | Kind | What it is | State |
 |---|---|---|
 | Files only | Colour themes | works: choose it under [[Colour theme]] |
-| Files only | Colours for a new language | installs, but the editor does not use it for new file types yet. It knows its own list of languages |
+| Files only | Colours for a new language | works, also in tabs that are open. For file types that the editor knows, its own language stays |
 | Files only | Snippets, short texts that complete what you type | installs, but they did not appear in the suggestions |
 | Files only | Icon themes | installs, but the file list keeps its own icons |
 | Web extension | A program that can run in a browser | works in part, inside the window, see below |

@@ -83,6 +83,8 @@ pub struct AgentCommitDiff {
     /// The checked diff (plain text, shown read-only; never run).
     pub diff: String,
     pub files: Vec<String>,
+    /// Lines that look like a secret, masked.
+    pub found: Vec<p2p_ide_core::precommit_secret_scan::SecretFinding>,
 }
 
 /// Fetches and checks the checkpoint's patch from the gateway; returns the diff part.
@@ -103,7 +105,9 @@ pub async fn agent_commit_diff(
     blocking(move || {
         let patch = fetch_patch(&client, &pid, &cid)?;
         let c = check_patch(&patch, |p| ws.check_rel(p).is_ok()).map_err(|e| e.message().to_string())?;
-        Ok(AgentCommitDiff { diff: c.diff, files: c.files })
+        // The person sees likely secrets before Commit; the diff itself is shown in full anyway.
+        let found = p2p_ide_core::precommit_secret_scan::scan_diff(&c.diff).findings;
+        Ok(AgentCommitDiff { diff: c.diff, files: c.files, found })
     })
     .await
 }

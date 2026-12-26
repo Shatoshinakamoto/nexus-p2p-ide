@@ -77,7 +77,7 @@ The trusted public key is embedded in the application (not read from the same pl
 - **Baseline coverage is a choice.** The check only covers the `rels` listed at build time. Choosing which files are "critical" is a deliberate step; files not listed are not checked. It does not enumerate "all app files," so it reports `missing`/`changed`, not unexpected extras.
 - **Trust anchor.** Security rests on the app embedding the correct trusted public key and on the release key's custody. A compromised release key or a swapped embedded key defeats the check — out of scope here.
 - **Self-check, not a sandbox.** It detects tampering of listed files; it does not prevent it. The appropriate response (warn, refuse to start, re-install) is the caller's policy.
-- **Not yet wired into app launch.** This is the library primitive. Choosing the critical-file set, embedding the trusted key, generating the manifest at release, and calling `verify_and_check` on launch live in `app/src-tauri` (cannot build in the headless CI container) and are a contained follow-up; the library is verified here.
+- **Not used at the start of the app, and it cannot be yet.** It compares files with a list that the release key signed, and there is no published release and no such key. A list made and signed on the same computer would prove nothing. It is connected when the first signed release is made.
 
 ## 7. Troubleshooting
 

@@ -38,12 +38,14 @@ mod community;
 mod community_publish;
 mod devorch;
 mod ext;
+mod lease;
 mod locks;
 mod memory;
 mod missions;
 mod net;
 mod nodehost;
 mod overlap;
+mod records;
 mod review;
 mod rewind;
 mod run;
@@ -111,6 +113,10 @@ struct AppState {
     window_id: String,
     /// SHP-5: notes the assistant proposed for a repository, waiting for the person (memory only; each is bound to
     /// its repository and shown only there). Shared (Arc) with the turn's worker thread.
+    /// What accepted changes replaced, so the person can take a write back (edit_hunks.rs). In memory only.
+    undo: Mutex<p2p_ide_core::edit_hunks::SnapshotStore>,
+    /// The files a mission's changes would touch, as they were when the changes arrived for review.
+    before_mission: Mutex<Option<p2p_ide_core::mission_snapshot::MissionSnapshot>>,
     note_proposals: Arc<Mutex<p2p_ide_core::repo_memory::Proposals>>,
     /// ADR-056 P3: opt-in canonical SPDX project licence id sent via `X-P2P-Project-License` (never raw file text;
     /// cleared whenever another folder opens).
@@ -121,6 +127,8 @@ struct AppState {
 #[derive(Serialize)]
 struct WorkspaceInfo {
     name: String,
+    /// Another window of the IDE has this folder open (lease.rs).
+    elsewhere: bool,
 }
 
 /// Writes one audit line to stderr: `<unix seconds> p2p-ide <event> <kind>`.
@@ -130,6 +138,7 @@ struct WorkspaceInfo {
 pub(crate) fn audit(event: &'static str, kind: &'static str) {
     let t = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
     eprintln!("{t} p2p-ide {event} {kind}");
+    records::note(event, kind, t);
 }
 
 /// Converts a core error to the message the webview shows, logging refusals that may be an attack.
@@ -153,17 +162,24 @@ fn with_ws<T>(state: &State<AppState>, f: impl FnOnce(&Workspace) -> Result<T, W
 /// budget. Shared by the folder picker and by agent worktrees (worktrees.rs, SHP-3).
 ///
 /// Security: `path` comes from the OS picker or from the app's own worktree records, never from the webview (CWE-73).
-fn open_workspace(state: &State<AppState>, path: &std::path::Path) -> Result<WorkspaceInfo, String> {
+fn open_workspace(
+    app: &tauri::AppHandle,
+    state: &State<AppState>,
+    path: &std::path::Path,
+) -> Result<WorkspaceInfo, String> {
     let ws = Workspace::open(path).map_err(refuse)?;
     // SECURITY: the Node extension host serves one folder; opening another ends it (phase I6c, CWE-829).
     nodehost::stop_all();
-    let info = WorkspaceInfo { name: ws.name() };
+    let elsewhere = net::data_dir(app).is_ok_and(|d| lease::take(&d, ws.root(), &state.window_id));
+    let info = WorkspaceInfo { name: ws.name(), elsewhere };
     // SECURITY: pending agent changes belong to the folder they were proposed in; never carry them over.
     p2p_ide_core::agent_turn::switch_folder(&state.workspace, &state.pending, ws)?;
     // SECURITY: review notes, task budget, and opt-in workspace SPDX header belong to the folder they were made for.
     *state.review.lock().map_err(|_| "internal error".to_string())? = p2p_ide_core::review_notes::Review::new();
     *state.budget.lock().map_err(|_| "internal error".to_string())? = None;
     *state.project_licence_spdx.lock().map_err(|_| "internal error".to_string())? = None;
+    state.undo.lock().map_err(|_| "internal error".to_string())?.clear();
+    *state.before_mission.lock().map_err(|_| "internal error".to_string())? = None;
     audit("workspace", "opened");
     Ok(info)
 }
@@ -181,7 +197,7 @@ async fn pick_folder(app: tauri::AppHandle, state: State<'_, AppState>) -> Resul
         return Ok(None);
     };
     let path = picked.into_path().map_err(|_| WsError::BadRoot.message().to_string())?;
-    Ok(Some(open_workspace(&state, &path)?))
+    Ok(Some(open_workspace(&app, &state, &path)?))
 }
 
 /// The webview tells how many open files have unsaved edits, so that closing the window can ask first.
@@ -225,7 +241,7 @@ fn ask_before_close(window: &tauri::Window, api: &tauri::CloseRequestApi) {
 #[tauri::command]
 fn workspace_info(state: State<AppState>) -> Result<Option<WorkspaceInfo>, String> {
     let guard = state.workspace.lock().map_err(|_| "internal error".to_string())?;
-    Ok(guard.as_ref().map(|w| WorkspaceInfo { name: w.name() }))
+    Ok(guard.as_ref().map(|w| WorkspaceInfo { name: w.name(), elsewhere: lease::folder_elsewhere() }))
 }
 
 /// Lists a folder of the workspace (`rel` = "" for the root).
@@ -270,6 +286,14 @@ fn search(state: State<AppState>, query: String) -> Result<SearchResult, String>
     with_ws(&state, |ws| ws.search(&query))
 }
 
+/// The outline of a file's text: functions, types and so on with their lines. `None` for a language it does not know.
+///
+/// * `text` -- the editor's current text, so unsaved edits count. The core reads at most 4 MiB of it and runs nothing.
+#[tauri::command]
+fn symbol_outline(rel: String, text: String) -> Option<p2p_ide_core::symbol_outline::Outline> {
+    p2p_ide_core::symbol_outline::outline_path(&rel, &text)
+}
+
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -292,8 +316,15 @@ fn main() {
             budget: Arc::new(Mutex::new(None)),
             locks_io: Arc::new(Mutex::new(())),
             window_id: p2p_ide_core::store::new_id(),
+            undo: Mutex::new(Default::default()),
+            before_mission: Mutex::new(None),
             note_proposals: Arc::new(Mutex::new(Default::default())),
             project_licence_spdx: Mutex::new(None),
+        })
+        .setup(|app| {
+            records::start(app.handle());
+            lease::keep_renewing();
+            Ok(())
         })
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
@@ -303,6 +334,9 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             pick_folder,
             unsaved_set,
+            records::records_get,
+            lease::folder_elsewhere,
+            symbol_outline,
             community::community_search,
             community::community_item,
             community::community_install,
@@ -375,6 +409,11 @@ fn main() {
             agent::changes_list,
             agent::change_get,
             agent::change_accept,
+            agent::change_parts,
+            agent::change_undo,
+            agent::change_undo_next,
+            missions::mission_put_back,
+            missions::mission_written,
             agent::change_reject,
             agent::agent_decide,
             run::run_start,

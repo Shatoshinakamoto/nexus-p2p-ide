@@ -363,7 +363,8 @@ pub fn gateway_run(
         return Err(NetError::BadRequest("link this folder to a gateway project first (Missions view)"));
     }
     stage("sending");
-    projects::push(client, ws, pid)?;
+    // A run never removes files of the project; the person hears which ones are only there.
+    let kept = projects::push(client, ws, pid, Some(&[]))?.kept;
     stage("copying");
     let base = format!("/v1/projects/{pid}/workspace/sync");
     let t = Instant::now();
@@ -390,7 +391,17 @@ pub fn gateway_run(
     }
     let body = json!({"arguments": args, "timeout_ms": req.timeout_s * 1000});
     let v = client.api_slow("POST", &format!("/v1/projects/{pid}/workspace/tools/{}", req.tool), Some(&body))?;
-    parse_tool_result(&v, req).ok_or(NetError::BadAnswer)
+    let mut r = parse_tool_result(&v, req).ok_or(NetError::BadAnswer)?;
+    if !kept.is_empty() {
+        let names: Vec<String> = kept.iter().take(5).map(|k| visible(k)).collect();
+        r.left_out = format!(
+            "{} files are in the project but not in this folder, and the run had them: {}{}",
+            kept.len(),
+            names.join(", "),
+            if kept.len() > names.len() { " ..." } else { "" }
+        );
+    }
+    Ok(r)
 }
 
 #[cfg(test)]

@@ -236,6 +236,45 @@ impl Pending {
         Ok(v)
     }
 
+    /// The separate parts of one pending change, for a review part by part ([`crate::edit_hunks`]).
+    pub fn parts(&self, rel: &str) -> Option<Vec<crate::edit_hunks::Hunk>> {
+        self.files.get(rel).map(|f| crate::edit_hunks::compute_hunks(&f.before, &f.after))
+    }
+
+    /// As [`Pending::accept`], for all parts (`None`) or the chosen ones; the other parts are dropped. What was on disk
+    /// before is kept in `undo`, so the person can take the write back.
+    ///
+    /// * `chosen` -- ids from [`Pending::parts`]. An empty list or an id that is not there is refused: nothing is written.
+    pub fn accept_parts(
+        &mut self,
+        ws: &Workspace,
+        rel: &str,
+        chosen: Option<&[usize]>,
+        undo: &mut crate::edit_hunks::SnapshotStore,
+        now_unix: u64,
+    ) -> Result<String, WsError> {
+        let f = self.files.get(rel).ok_or(WsError::NotFound)?;
+        // SECURITY: the deny list again (defence in depth); the write itself checks the opened file as well.
+        if denied(rel) {
+            return Err(WsError::BadPath);
+        }
+        let all: Vec<usize> = crate::edit_hunks::compute_hunks(&f.before, &f.after).iter().map(|h| h.id).collect();
+        let ids = match chosen {
+            Some(c) if c.is_empty() || c.iter().any(|i| !all.contains(i)) => return Err(WsError::BadPath),
+            Some(c) => c.to_vec(),
+            None => all,
+        };
+        let change = crate::edit_hunks::ProposedChange {
+            rel,
+            before: &f.before,
+            after: &f.after,
+            base_version: f.base_version.as_deref(),
+        };
+        let v = crate::edit_hunks::accept_hunks(ws, &change, &ids, now_unix, undo)?;
+        self.files.remove(rel);
+        Ok(v)
+    }
+
     pub fn reject(&mut self, rel: &str) -> bool {
         self.files.remove(rel).is_some()
     }
@@ -254,7 +293,14 @@ pub enum AgentEvent {
     Tool { name: String, target: String, ok: bool },
     /// The model asks to run something (phase I5b); the shell waits for the person's decision on `id`.
     /// `summary` is one line (its end says when it was shortened); `detail` is everything the person approves.
-    Approval { id: String, summary: String, detail: String, runner: String },
+    /// `risk` is the hint of [`crate::command_risk`] for a run; None for a NEXUS tool.
+    Approval {
+        id: String,
+        summary: String,
+        detail: String,
+        risk: Option<crate::command_risk::RiskNote>,
+        runner: String,
+    },
     /// A run the person allowed has ended; the full output, for the chat's run card.
     Run { id: String, result: crate::runner::RunResult },
 }
@@ -267,6 +313,8 @@ pub struct TurnEnd {
     /// Files with a pending change after the turn.
     pub pending: usize,
     pub finish_reason: Option<String>,
+    /// The turn used all its steps while the model still asked for tools, so the work may be half done.
+    pub out_of_steps: bool,
     /// I8b / HX-9: the model licences the gateway reported across this turn's steps, distinct, in the order first
     /// seen, at most [`MAX_TURN_LICENCES`]. A tools turn makes several model calls, and a swarm gateway may serve
     /// them from different nodes, so the turn keeps every distinct receipt rather than only the last one.
@@ -700,11 +748,14 @@ pub fn run_turn_seams(
         tool_calls: 0,
         pending: 0,
         finish_reason: None,
+        out_of_steps: false,
         licences: Vec::new(),
         served_engines: Vec::new(),
     };
     let mut budget = MAX_TURN_RESULT_BYTES;
     let mut stopped = false;
+    // True while the model's last word was a tool call.
+    let mut unanswered = false;
     while end.steps < MAX_STEPS {
         end.steps += 1;
         let mut text = String::new();
@@ -740,6 +791,7 @@ pub fn run_turn_seams(
                 break;
             }
         }
+        unanswered = !calls.is_empty();
         if calls.is_empty() {
             break;
         }
@@ -798,6 +850,7 @@ pub fn run_turn_seams(
     if stopped {
         return Err(NetError::Stopped);
     }
+    end.out_of_steps = unanswered;
     end.pending = pending.files.len();
     Ok(end)
 }
@@ -1169,7 +1222,7 @@ mod tests {
             true
         })
         .unwrap();
-        assert_eq!((end.steps, end.tool_calls, end.pending), (2, 2, 1));
+        assert_eq!((end.steps, end.tool_calls, end.pending, end.out_of_steps), (2, 2, 1, false));
         assert!(matches!(&events[1], AgentEvent::Tool { name, ok: true, .. } if name == "read_file"));
         let second = &seen[1];
         assert_eq!(second[0]["role"], "system");
@@ -1192,7 +1245,7 @@ mod tests {
         };
         let hist = vec![Msg { role: "user".into(), content: "loop".into() }];
         let end = run_turn(&w, &mut p, &hist, &mut step, None, &mut |_| true).unwrap();
-        assert_eq!(end.steps, MAX_STEPS);
+        assert_eq!((end.steps, end.out_of_steps), (MAX_STEPS, true));
         let r = run_turn(&w, &mut p, &hist, &mut step, None, &mut |e| !matches!(e, AgentEvent::Tool { .. }));
         assert_eq!(r.err(), Some(NetError::Stopped));
         let _ = fs::remove_dir_all(d);

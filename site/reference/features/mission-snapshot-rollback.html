@@ -52,18 +52,31 @@ captures the workspace's pre-mission state into one labelled snapshot and restor
 <h2 id="how-it-works">How it works</h2>
 <figure class="diagram"><a class="only-dark" href="../../diagrams/ffa56e166a2f8971-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/ffa56e166a2f8971-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/ffa56e166a2f8971-light.svg" title="Open the diagram at full size"><img src="../../diagrams/ffa56e166a2f8971-light.svg" alt="Diagram" loading="lazy"></a></figure>
 <ul>
-<li><strong><code>capture_paths(ws, mission_id, label, rels, now)</code></strong> — snapshots the current content + version of each
+<li>
+<p><strong><code>capture_paths(ws, mission_id, label, rels, now)</code></strong> — snapshots the current content + version of each
 named path (the mission's declared/pull file set). A missing path is recorded with <code>content: None</code> (so
-restore can recreate it); a non-UTF-8 file is recorded under <code>skipped_binary</code>.</li>
-<li><strong><code>capture_tree(ws, mission_id, label, now)</code></strong> — a bounded whole-workspace scan, for a mission that may
-touch files outside its declared plan.</li>
-<li><strong><code>restore(ws, &amp;snap) -&gt; RestoreReport</code></strong> — for each snapshotted file: identical now → <code>unchanged</code>;
+restore can recreate it); a non-UTF-8 file is recorded under <code>skipped_binary</code>.</p>
+</li>
+<li>
+<p><strong><code>capture_tree(ws, mission_id, label, now)</code></strong> — a bounded whole-workspace scan, for a mission that may
+touch files outside its declared plan.</p>
+</li>
+<li>
+<p><strong><code>restore(ws, &amp;snap) -&gt; RestoreReport</code></strong> — for each snapshotted file: identical now → <code>unchanged</code>;
 different → written back to the snapshot content against the <strong>current</strong> on-disk version (rollback
 intent) → <code>restored</code>; present in snapshot but gone now → <code>recreated</code>; a race during the restore →
-<code>conflicts</code> (left as-is, <strong>not</strong> overwritten).</li>
-<li><strong><code>created_files</code> / <code>restore_with_created</code></strong> — lists files that exist now but weren't in the snapshot
+<code>conflicts</code> (left as-is, <strong>not</strong> overwritten).</p>
+</li>
+<li>
+<p><strong><code>created_files</code> / <code>restore_with_created</code></strong> — lists files that exist now but weren't in the snapshot
 (mission-created). Core has no delete API, so these are <strong>reported</strong> (<code>created_since</code>) for the person to
-remove, never auto-deleted.</li>
+remove, never auto-deleted.</p>
+</li>
+<li>
+<p><strong><code>seal(ws, &amp;mut snap)</code></strong> — call it when the mission has ended. It notes how the mission left each file. <code>restore</code> then
+leaves every file that was changed after that alone and lists it under <code>conflicts</code> (since 2026-12-26; before, a restore
+wrote over later edits). Without <code>seal</code> it cannot tell a later edit from the mission's own.</p>
+</li>
 </ul>
 <p>Bounds: <code>MAX_SNAPSHOT_FILES = 5000</code>, <code>MAX_SNAPSHOT_BYTES = 64 MiB</code> (capture marks <code>truncated</code> if hit).</p>
 <h2 id="how-it-is-secure">How it is secure</h2>
@@ -80,20 +93,21 @@ removed; the <code>RestoreReport::is_clean()</code> flag is false while any <cod
 <code>errors</code> remain, so the UI can show the rollback is not fully complete.</li>
 </ul>
 <h2 id="how-to-use-it">How to use it</h2>
-<div class="code" data-lang="rust" data-title="rust"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-keyword">use</span> p2p_ide_core::mission_snapshot::{capture_paths, restore_with_created};
+<div class="code" data-lang="rust" data-title="rust"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs"><span class="hljs-keyword">use</span> p2p_ide_core::mission_snapshot::{capture_paths, restore_with_created, seal};
 
 <span class="hljs-comment">// Before starting / accepting a mission, snapshot the files it will touch.</span>
-<span class="hljs-keyword">let</span> <span class="hljs-variable">snap</span> = <span class="hljs-title function_ invoke__">capture_paths</span>(&amp;ws, &amp;mission_id, <span class="hljs-string">&quot;before Auto Improve&quot;</span>, &amp;mission_files, now_unix);
+<span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">snap</span> = <span class="hljs-title function_ invoke__">capture_paths</span>(&amp;ws, &amp;mission_id, <span class="hljs-string">&quot;before Auto Improve&quot;</span>, &amp;mission_files, now_unix);
 <span class="hljs-comment">// ... mission runs, its changes land via the normal pull/accept path ...</span>
+<span class="hljs-title function_ invoke__">seal</span>(&amp;ws, &amp;<span class="hljs-keyword">mut</span> snap); <span class="hljs-comment">// from here on, a changed file is the person&#x27;s own edit</span>
 
 <span class="hljs-comment">// One-click rollback.</span>
 <span class="hljs-keyword">let</span> <span class="hljs-variable">report</span> = <span class="hljs-title function_ invoke__">restore_with_created</span>(&amp;ws, &amp;snap);
 <span class="hljs-keyword">if</span> !report.<span class="hljs-title function_ invoke__">is_clean</span>() {
     <span class="hljs-comment">// show report.conflicts (edited since) and report.created_since (remove to finish)</span>
 }</code></pre></div>
-<p>Persisting the snapshot across app restarts and wiring an Undo-mission button into the Tauri UI are
-app-side follow-ups (the <code>core</code> crate builds/tests headless; the Tauri shell does not). <code>MissionSnapshot</code>
-is <code>serde</code>-serializable so the shell can store it.</p>
+<p>In the window since 2026-12-26: when you accept a file that a mission changed, its old text is kept. &quot;Put them back as they
+were&quot; in the Missions view restores all of them in one step, leaves files alone that changed since, and names new files that
+stay (<code>mission_written</code>, <code>mission_put_back</code>). The snapshot lives in memory: it is gone when the IDE closes or another folder opens.</p>
 <h2 id="dependencies">Dependencies</h2>
 <ul>
 <li><code>serde</code> / <code>serde_json</code> (already in the workspace) — snapshot persistence.</li>
@@ -127,7 +141,7 @@ instead of the whole tree.</li>
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>496a72b</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>d4d3f2d</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../../reference/index.html">Repository documents</a><a href="../../reference/changelog.html">Changelog</a><a href="../../reference/security-log.html">Security log</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

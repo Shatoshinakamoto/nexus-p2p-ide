@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "aa726a612b4144328567b01ede288da5cd1e47426b7665cc049efea1c8fdbe80",
+   "size": 1759
+  },
+  "command.txt": {
+   "sha256": "96fbb927aad52938c5e815b826e19f8786f1056d512b4b6e255357b7c313e828",
+   "size": 812
+  },
+  "environment.md": {
+   "sha256": "bd7cb7a865904eaa1afcfda3629cacf492e017d915a5cbed1bf4cd021fe9e589",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "41c15f75c2a5d9ba86c3d5a6862504c767aeedff8f259f8867f7172e507befc9",
+   "size": 100727
+  },
+  "results/summary.txt": {
+   "sha256": "71cbab9ebc32b687456f031622f1a068b4b86ee6eac54262725c1293500b1d18",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3254327780bfcffc1d463b1bc9355ca4bc52dd98f85e6344fb7cca60f7ea3437",
+  "run_id": "2026-12-26_125240Z_site_496a72b"
+ },
+ "run": {
+  "area": "ide-app",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "644e31b271e9d29acd319b0f635e91abdca6d5f9",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T13:20:42Z",
+  "dirty": true,
+  "duration_s": 155.2,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_132042Z_ide-app_644e31b",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": 32,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 31
+   }
+  },
+  "requested_by": "Claude (Sheprd thread)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Finished protections connected to the window, and smaller faults: core, shell and webview jobs",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

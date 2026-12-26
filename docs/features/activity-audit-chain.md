@@ -105,10 +105,10 @@ No new third-party dependency is introduced.
 
 ## 6. Limitations & known risks
 
-- **Shell wiring is a follow-up.** This library is the verified backing store; routing the
-  Tauri shell's `audit()` through `AuditChain` lands separately because `app/src-tauri`
-  cannot be built in the headless CI container (no WebKit/GTK). The library's behaviour is
-  what is verified here.
+- **Used by the app since 2026-12-26** (`core/src/records.rs`, `app/src-tauri/src/records.rs`). Each start of the IDE
+  writes its own chain in `activity/` of the app's data folder; the newest 50 stay. Settings → "Records" checks
+  all of them and shows the last 50 lines, damaged files and records that could not be written. An old file that was
+  deleted as a whole, or records cut off at the end, cannot be noticed: the tip is not stored anywhere else.
 - **No signature yet.** A writer who controls the whole file and any external tip anchor can
   rewrite the entire chain. Mitigation: anchor `tip()` outside the file and/or sign it
   (Ed25519) — noted follow-up.

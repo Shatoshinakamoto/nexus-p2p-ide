@@ -23,6 +23,10 @@
 //!   * Slot caps can only be lowered below the gateway's defaults and are checked here as well (NIST AC-6, CWE-20).
 //!   * The admin key is 256 random bits (OS CSPRNG, CWE-330), generated per launch, kept in memory only, and passed
 //!     in the child's environment (readable only by the same user; never written to disk or logged, CWE-312, CWE-532).
+//!   * The nodes' enrollment token is 256 random bits too. It must stay the same between starts, because the person's
+//!     nodes hold a copy, so it is kept in an owner-only file ([`TOKEN_FILE`]) that a node on this computer can read
+//!     by its `enroll_token_file` setting. The gateway makes its own node key in [`NODE_KEY_FILE`] (0600, never
+//!     replaced). Neither value is shown, logged or put on a command line (CWE-214, CWE-532, NIST IA-5).
 //!   * A cleared environment for the child (CWE-526); stdin/stdout/stderr are null (no secret can reach a log).
 //!   * The child is killed when the IDE stops it or drops the handle; it has its own process group.
 //!   * The setup pages only *print* argument lists for the owner to run on the other computers; the IDE never runs
@@ -39,6 +43,9 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 const FILE: &str = "dev-orchestrator.json";
+/// The enrollment token and the gateway's node key, in the sidecar's own data folder.
+pub const TOKEN_FILE: &str = "enroll-token";
+pub const NODE_KEY_FILE: &str = "node.key";
 const MAX_SETTINGS: u64 = 16 << 10;
 /// Most slot nodes and recent refusals read from the board (the gateway's own caps are 8 + 12 + ..., this is a guard).
 pub const MAX_NODES: usize = 256;
@@ -193,6 +200,30 @@ pub fn new_admin_key() -> Result<String, DoError> {
     Ok(b.iter().map(|x| format!("{x:02x}")).collect())
 }
 
+/// The enrollment token from `state_dir`, made on the first start.
+///
+/// Security: a file that does not hold 64 hex digits is an error and is never replaced silently, because the nodes hold
+/// a copy of the old value (fail closed). Written owner-only (CWE-276).
+pub fn enroll_token(state_dir: &Path) -> Result<String, DoError> {
+    let path = state_dir.join(TOKEN_FILE);
+    match store::read_capped(&path, 256) {
+        Ok(b) => {
+            let t = String::from_utf8(b).unwrap_or_default().trim().to_string();
+            if codexbox::sha256_ok(&t) {
+                Ok(t)
+            } else {
+                Err(DoError::Store(StoreError::Bad))
+            }
+        }
+        Err(StoreError::Missing) => {
+            let t = new_admin_key()?;
+            store::write_atomic(&path, t.as_bytes()).map_err(DoError::Store)?;
+            Ok(t)
+        }
+        Err(e) => Err(DoError::Store(e)),
+    }
+}
+
 /// The complete environment of the sidecar (nothing else is passed). `routing_file` is the routing setup file
 /// the Routing pages edit; `state_dir` holds the block list.
 ///
@@ -201,11 +232,14 @@ pub fn new_admin_key() -> Result<String, DoError> {
 pub fn sidecar_env(
     s: &Settings,
     admin_key: &str,
+    enroll_token: &str,
     routing_file: &Path,
     state_dir: &Path,
 ) -> Result<Vec<(String, String)>, DoError> {
     let s = check_settings(s)?;
-    if admin_key.len() < 16 || !admin_key.bytes().all(|b| b.is_ascii_hexdigit()) {
+    let key_ok = |k: &str| k.len() >= 16 && k.bytes().all(|b| b.is_ascii_hexdigit());
+    // SECURITY: a node that holds the token must not get the owner's functions with it (NIST AC-6).
+    if !key_ok(admin_key) || !key_ok(enroll_token) || admin_key == enroll_token {
         return Err(DoError::CouldNotStart);
     }
     if !codexbox::clean_program_abs(routing_file) || !codexbox::clean_program_abs(state_dir) {
@@ -218,6 +252,8 @@ pub fn sidecar_env(
     put("GATEWAY_LISTEN", format!("127.0.0.1:{}", s.port));
     put("GATEWAY_NODE_LISTEN", format!("127.0.0.1:{}", s.node_port));
     put("GATEWAY_ADMIN_KEY", admin_key.to_string());
+    put("GATEWAY_ENROLL_TOKEN", enroll_token.to_string());
+    put("GATEWAY_NODE_KEY_FILE", state_dir.join(NODE_KEY_FILE).to_string_lossy().into_owned());
     // SECURITY: the lock-down the gateway checks at start in this role (dev-orchestrator.md section 2.1).
     put("GATEWAY_FEDERATION", "off".into());
     put("GATEWAY_FEDERATION_HUB", "off".into());
@@ -303,7 +339,7 @@ impl Sidecar {
         let state = dir.join("dev-orchestrator");
         store::ensure_dir(&state).map_err(DoError::Store)?;
         let key = new_admin_key()?;
-        let env = sidecar_env(&s, &key, &state.join("routing.json"), &state)?;
+        let env = sidecar_env(&s, &key, &enroll_token(&state)?, &state.join("routing.json"), &state)?;
         let mut cmd = Command::new(program);
         cmd.env_clear().envs(env).current_dir(&state).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
 
@@ -702,11 +738,12 @@ mod tests {
         s.slots.insert("tools".into(), 4);
         let key = new_admin_key().unwrap();
         assert_eq!(key.len(), 64);
-        assert_ne!(key, new_admin_key().unwrap());
+        let tok = new_admin_key().unwrap();
+        assert_ne!(key, tok);
         let r_path = if cfg!(windows) { Path::new(r"C:\d\routing.json") } else { Path::new("/d/routing.json") };
         let s_dir = if cfg!(windows) { Path::new(r"C:\d") } else { Path::new("/d") };
         let expected_blocks = s_dir.join("blocks.json").to_string_lossy().into_owned();
-        let env: BTreeMap<String, String> = sidecar_env(&s, &key, r_path, s_dir).unwrap().into_iter().collect();
+        let env: BTreeMap<String, String> = sidecar_env(&s, &key, &tok, r_path, s_dir).unwrap().into_iter().collect();
         assert_eq!(env["GATEWAY_ROLE"], "dev-orchestrator");
         assert_eq!(env["GATEWAY_LISTEN"], "127.0.0.1:18080");
         assert_eq!(env["GATEWAY_NODE_LISTEN"], "127.0.0.1:18090");
@@ -725,8 +762,10 @@ mod tests {
         assert!(!env.contains_key("GATEWAY_ORCH_SLOTS_BIG_NEXUS"), "unlowered pools keep the gateway default");
         assert_eq!(env["GATEWAY_ORCH_BLOCKS_FILE"], expected_blocks);
         // Bad key / path (plus Windows UNC / script checks).
-        assert!(sidecar_env(&s, "short", r_path, s_dir).is_err());
-        assert!(sidecar_env(&s, &key, Path::new("rel"), s_dir).is_err());
+        assert!(sidecar_env(&s, &key, &key, r_path, s_dir).is_err(), "one secret for both roles");
+        assert!(sidecar_env(&s, &key, "short", r_path, s_dir).is_err());
+        assert!(sidecar_env(&s, "short", &tok, r_path, s_dir).is_err());
+        assert!(sidecar_env(&s, &key, &tok, Path::new("rel"), s_dir).is_err());
         #[cfg(windows)]
         {
             assert!(check_settings(&Settings {
@@ -735,7 +774,7 @@ mod tests {
                 ..Default::default()
             })
             .is_err());
-            assert!(sidecar_env(&s, &key, Path::new(r"\\server\share\r.json"), s_dir).is_err());
+            assert!(sidecar_env(&s, &key, &tok, Path::new(r"\\server\share\r.json"), s_dir).is_err());
         }
         assert_eq!(sidecar_gateway(18080).url, "http://127.0.0.1:18080");
         crate::gateways::check_url(&sidecar_gateway(18080).url).unwrap();
@@ -796,6 +835,16 @@ mod tests {
         let env = std::fs::read_to_string(&out).unwrap().replace("\r\n", "\n");
         assert!(env.contains("GATEWAY_ROLE=dev-orchestrator\n"), "{env}");
         assert!(env.contains("GATEWAY_ADMIN_KEY="));
+        // Regression (2026-12-22): without these two the gateway of today refuses to start.
+        let state = data.join("dev-orchestrator");
+        let token = std::fs::read_to_string(state.join(TOKEN_FILE)).unwrap();
+        assert!(env.contains(&format!("GATEWAY_ENROLL_TOKEN={token}\n")) && env.contains("GATEWAY_NODE_KEY_FILE="));
+        assert_eq!(enroll_token(&state).unwrap(), token, "the nodes hold a copy, so it stays the same");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(std::fs::metadata(state.join(TOKEN_FILE)).unwrap().permissions().mode() & 0o777, 0o600);
+        }
         assert!(!env.contains("P2PIDE_TEST_LEAK"), "the IDE's own environment must not reach the child");
         assert!(sc.client().is_ok());
         #[cfg(unix)]
@@ -826,6 +875,39 @@ mod tests {
             )
             .unwrap();
             assert!(matches!(Sidecar::start(&data, None), Err(DoError::Program(CbError::BadHelperPath))));
+        }
+    }
+
+    #[test]
+    fn a_damaged_token_file_is_an_error_and_is_kept() {
+        let d = tmp("token");
+        std::fs::write(d.join(TOKEN_FILE), "short").unwrap();
+        assert_eq!(enroll_token(&d), Err(DoError::Store(StoreError::Bad)));
+        assert_eq!(std::fs::read_to_string(d.join(TOKEN_FILE)).unwrap(), "short");
+    }
+
+    /// The real public gateway (nexus-p2p-network) starts and answers its slot board. Run by hand:
+    /// `P2PIDE_REAL_GATEWAY=/path/to/gateway cargo test --lib real_gateway -- --ignored`
+    #[test]
+    #[ignore = "needs a built gateway program"]
+    fn real_gateway_starts_and_shows_its_board() {
+        let prog = std::env::var("P2PIDE_REAL_GATEWAY").expect("set P2PIDE_REAL_GATEWAY");
+        let data = tmp("real");
+        let s = Settings {
+            enabled: true,
+            program_sha256: sha(Path::new(&prog)),
+            program_path: prog,
+            port: 28080,
+            node_port: 28090,
+            ..Default::default()
+        };
+        save(&data, &s).unwrap();
+        for round in 0..2 {
+            let mut sc = Sidecar::start(&data, None).unwrap();
+            assert!(sc.wait_ready(20), "round {round}: the gateway did not start");
+            let board = read_board(&sc.client().unwrap()).unwrap();
+            assert!(board.caps.contains_key("tools"), "{board:?}");
+            sc.stop();
         }
     }
 
