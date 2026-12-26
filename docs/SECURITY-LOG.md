@@ -2,6 +2,16 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-26 — Training records on community items (DST-11)
+- **Type:** hardening (with a new feature that shows claims from outside)
+- **CVE / CWE / advisory:** none. CWE-345, CWE-347, CWE-20, CWE-400, CWE-451, CWE-918, CWE-79
+- **Severity:** not scored; new code, no known attack
+- **Affected:** `core/src/{training_lineage,community,community_scores}.rs`, `app/src-tauri/src/community.rs`, `app/src/components/{CommunityLineage,CommunityPanel}.tsx`, `app/src/lib/communityLineage.ts`. No package was added
+- **What changed:** the item view reads signed training records about the item's file from the active gateway
+- **Why it is secure now:** a record counts only when its content id, its signature for its own kind and the file it names fit; the gateway's list is a hint; request paths hold fixed words and checked content ids (NIST SI-10, AU-10)
+- **Accepted risk:** the ML-DSA-65 half of a hybrid signature is not checked here, as for manifests; a record proves who said something, not that it is true, and the page shows the key
+- **Verification:** [2026-12-26_222216Z_core_48b0660](../HistoryTest/runs/2026-12-26_222216Z_core_48b0660/RUN.md) (719 core tests, clippy of core and shell), [2026-12-26_222426Z_app_48b0660](../HistoryTest/runs/2026-12-26_222426Z_app_48b0660/RUN.md) (49 window tests, 362 browser checks); 0 failed
+
 ## 2026-12-26 — Scores on community items (CSH-33)
 - **Type:** hardening (with a new feature that shows numbers from outside)
 - **CVE / CWE / advisory:** none. CWE-345 (whose number it is), CWE-20, CWE-451, CWE-636, CWE-770, CWE-918, CWE-79

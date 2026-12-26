@@ -1033,6 +1033,20 @@ export interface ItemScores {
 export interface OtherModel { name: string; universal: number | null }
 /** Scores of one item; the core fetches and verifies the manifest again and reads the person's scores file or the gateway. */
 export const communityScores = (cid: string) => call<ItemScores>("community_scores", { cid });
+/** Who taught a model or adapter and who measured it again (DST-11). Every value comes from a signed record. */
+export interface Lineage {
+  state: "found" | "none" | "no_board" | "not_one_file";
+  lessons: {
+    signer: string; by_publisher: boolean; created_at: string;
+    plan: null | { teacher: string; student: string; axis: string; gain_micro: number; items: number; network: boolean; generation: number };
+    loss_before_micro: number; loss_after_micro: number;
+    answers: null | { n: number; before: number; after: number; verdict: "better" | "worse" | "no_clear_difference" | "counts_only" };
+    agree: number; disagree: number;
+    effects: { signer: string; axis: string; change: "better" | "worse" | "no_clear_difference"; items: number; taught: boolean }[];
+  }[];
+}
+/** Lineage of one item; the core fetches and verifies the manifest again and checks the records on the active gateway. */
+export const communityLineage = (cid: string) => call<Lineage>("community_lineage", { cid });
 /** Installs a text package into the open folder from a folder picked in the OS dialog; null when cancelled. */
 export const communityInstall = (cid: string, scriptsOk: boolean) => call<Installed | null>("community_install", { cid, scriptsOk });
 

@@ -914,6 +914,8 @@ exports.activate = async (ctx) => {
           const evil = "<img src=x onerror=\"window.__xss_score=1\">";
           return { state: "benchmarks", replays: null, votes: [], benchmarks: { name: evil, universal: 640, universal_network: null, imported_milli: 250, created_at: "2026-12-26T00:00:00Z", types: [{ title: "text to text", score: 640, provisional: false, versus_base: 40 }], base: { name: evil, universal: 600 }, nearest: [{ name: "Other", universal: 630 }] } };
         }
+        // DST-11: one lesson of that adapter; the teacher's name carries HTML, which must stay text.
+        case "community_lineage": return { state: "found", lessons: [{ signer: "cd".repeat(32), by_publisher: false, created_at: "2026-12-26T00:00:00Z", plan: { teacher: "<img src=x onerror=\"window.__xss_lineage=1\">", student: "Small", axis: "math", gain_micro: 125000, items: 400, network: false, generation: 1 }, loss_before_micro: 841800, loss_after_micro: 722600, answers: { n: 100, before: 40, after: 52, verdict: "no_clear_difference" }, agree: 0, disagree: 0, effects: [] }] };
         case "community_publish_status": return window.__pub.status();
         case "community_publish_tool": window.__pub.tool = { path: "/opt/nexus/nexus-share", origin: "setting" }; return window.__pub.status();
         case "community_publish_pick": return args.files ? ["skills/lint/SKILL.md"] : ["skills/lint"];
@@ -2803,6 +2805,12 @@ try {
   check("an adapter's scores name the base, the source and the published share (CSH-33)", /\+40 against/.test(scoreText) && /From your scores file of 2026-12-26, not measured by this app\. 25 %/.test(scoreText), scoreText);
   check("only the content id is sent for scores (CSH-33)", JSON.stringify((await pubCalls("community_scores")).at(-1).args) === JSON.stringify({ cid: "bafkscore" }));
   check("names of scored models are text, never HTML (CSH-33)", (await page.evaluate(() => window.__xss_score)) === undefined && (await scores.locator("img").count()) === 0);
+  // DST-11: who taught it, who signed that, and that nobody else measured it.
+  const training = page.getByRole("region", { name: "Training" });
+  await training.getByText(/12\.5 points of 100 better on 400/).waitFor();
+  const trainingText = await training.innerText();
+  check("an adapter's lesson names its signer and what nobody checked (DST-11)", /Nobody else has measured the lesson again/.test(trainingText) && /by cdcdcdcdcdcdcdcd…, not the key that published this package/.test(trainingText), trainingText);
+  check("names in training records are text, never HTML (DST-11)", (await page.evaluate(() => window.__xss_lineage)) === undefined && (await training.locator("img").count()) === 0);
   await page.evaluate(() => { window.__scoresFail = true; });
   await page.getByRole("button", { name: "Back to results" }).click();
   await page.getByRole("list", { name: "Results" }).getByRole("button").first().click();

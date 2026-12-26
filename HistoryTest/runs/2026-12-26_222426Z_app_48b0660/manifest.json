@@ -1,0 +1,63 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "13da8ce8402b1b2e3d5b5f6c22e5f1ed486fa06b3792ff4dcb43743153fcf766",
+   "size": 1590
+  },
+  "command.txt": {
+   "sha256": "afced9e83c50e113e16f8cb99dd7da31dce5221a0e9097c48e5a0beed7529652",
+   "size": 228
+  },
+  "environment.md": {
+   "sha256": "76210e7620e04bc98df891a29948ff81ca0e799192a127e7b23cc54dbc98dc58",
+   "size": 193
+  },
+  "logs/output.log": {
+   "sha256": "f548d075f43d522dca43f658543f909e69e21dc85f04c4efda2dd2f7d39215eb",
+   "size": 61080
+  },
+  "results/summary.txt": {
+   "sha256": "d852418f634642b2c879c0941ecc79e18c86219343276751fc01e9febce09090",
+   "size": 246
+  }
+ },
+ "previous": {
+  "manifest_sha256": "2396cfd364877bce9c1c6e882054b30b8fdd0ee9e936a7c33c6251288e028ed9",
+  "run_id": "2026-12-26_222216Z_core_48b0660"
+ },
+ "run": {
+  "area": "app",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "48b06608160d9d834ea8066081fffc8ba18e6365",
+  "count_unit": "tests",
+  "date_utc": "2026-12-26T22:24:26Z",
+  "dirty": true,
+  "duration_s": 125.1,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_222426Z_app_48b0660",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 30,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "keylike": 1,
+    "secret": 3
+   }
+  },
+  "requested_by": "Plan autonomous decentralized distillation training",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Window: lineage of a community adapter",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

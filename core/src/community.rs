@@ -201,7 +201,7 @@ pub fn cid_ok(c: &str) -> bool {
 
 /// Plain text: control characters removed, at most `max` characters (CWE-79 is handled by text rendering; this keeps
 /// layout and logs clean, CWE-117).
-fn plain(v: Option<&Value>, max: usize) -> String {
+pub(crate) fn plain(v: Option<&Value>, max: usize) -> String {
     v.and_then(Value::as_str).unwrap_or("").chars().filter(|c| !c.is_control()).take(max).collect()
 }
 
@@ -391,11 +391,11 @@ fn hex_bytes(s: &str, n: usize) -> Option<Vec<u8>> {
     (0..n).map(|i| u8::from_str_radix(&s[i * 2..i * 2 + 2], 16).ok()).collect()
 }
 
-/// Checks the signature object; returns the publisher key and whether it was hybrid.
+/// Checks the signature object of a signed document whose format id is `format`; returns the publisher key and whether it was hybrid.
 ///
 /// Security: a partial post-quantum field set is never read as v1 (silent downgrade, CWE-757); the Ed25519 check uses
 /// `verify` over the exact canonical bytes the writer signed (CWE-347).
-fn verify_sig(obj: &Map<String, Value>) -> Result<(String, bool), CommunityError> {
+pub(crate) fn verify_sig(obj: &Map<String, Value>, format: &str) -> Result<(String, bool), CommunityError> {
     let sig = obj.get("sig").and_then(Value::as_object).ok_or(CommunityError::BadSignature)?;
     if sig.keys().any(|k| !["public_key", "signature", "pq_alg", "pq_public_key", "pq_signature"].contains(&k.as_str()))
     {
@@ -414,7 +414,7 @@ fn verify_sig(obj: &Map<String, Value>) -> Result<(String, bool), CommunityError
     let (msg, hybrid) = match (alg, pqp, pqs) {
         (None, None, None) => (payload.into_bytes(), false),
         (Some(a), Some(p), Some(_)) if a == PQ_ALG => {
-            let mut m = format!("{HYBRID_PREFIX}{FORMAT}\n{pk}\n{PQ_ALG}\n{p}\n").into_bytes();
+            let mut m = format!("{HYBRID_PREFIX}{format}\n{pk}\n{PQ_ALG}\n{p}\n").into_bytes();
             m.extend_from_slice(payload.as_bytes());
             (m, true)
         }
@@ -466,7 +466,7 @@ pub fn verify_manifest(text: &str, expected_cid: &str) -> Result<VerifiedManifes
     {
         return Err(CommunityError::BadManifest("bad name or version"));
     }
-    let (publisher, hybrid) = verify_sig(obj)?;
+    let (publisher, hybrid) = verify_sig(obj, FORMAT)?;
     let mut files = Vec::new();
     for f in obj.get("files").and_then(Value::as_array).ok_or(CommunityError::BadManifest("no file list"))? {
         let path = f.get("path").and_then(Value::as_str).unwrap_or("");
