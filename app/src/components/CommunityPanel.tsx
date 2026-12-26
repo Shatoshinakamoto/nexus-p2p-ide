@@ -19,7 +19,7 @@ import { PublishPanel } from "./PublishPanel.tsx";
 import { communityInstall, communityItem, communitySearch, type CommunityItem, type HubItem } from "../ipc.ts";
 
 const btn = "rounded border border-ide-line px-2 py-0.5 text-[11px] hover:bg-ide-hover disabled:opacity-50";
-const KINDS = ["", "quorum", "lora", "skill", "router", "settings", "mcp", "prompt", "runtime", "embodied-pack", "nxdb-pack", "model", "workflow", "dataset"];
+const KINDS = ["", "quorum", "lora", "skill", "router", "settings", "mcp", "prompt", "runtime", "embodied-pack", "nxdb-pack", "model", "workflow", "dataset", "collection"];
 
 /** Human size, for display only. */
 function size(n: number): string {

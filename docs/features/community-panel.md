@@ -10,7 +10,7 @@ The **Community hub** view (activity bar, share icon) lists items shared on the 
 skills, prompts, workflows, quorums, MoE router setups, MCP toolkits, LoRA adapters, packs and models. You can search
 by text, kind and category, keep to verified publishers, and turn mature (18+) items on. Opening an item shows its
 signed manifest: summary, licence, publisher, signature type, files with sizes and the README as plain text. Text
-kinds install into the open folder; LoRA adapters, models and packs open in NEXUS (Swarm page > Community share).
+kinds install into the open folder; LoRA adapters, models, packs and collections open in NEXUS (Swarm page > Community share).
 
 The **Publish** tab goes the other way: it makes a signed package from a folder or files of the open workspace, shows
 what was cleaned out of it first, and can then list it on the active gateway's hub.

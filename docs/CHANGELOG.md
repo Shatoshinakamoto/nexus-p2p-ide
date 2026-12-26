@@ -2,6 +2,12 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-26 - Community view knows collections (CSH-53)
+
+### Added
+- Community hub: the kind `collection` (a signed list of community items) can be searched and opened. Like adapters and models it
+  opens in NEXUS, which shows what is in it ([features/community-panel.md](features/community-panel.md)).
+
 ## 2026-12-26 - Public site: a guide for the hand-off folder and the stricter secret check
 
 ### Added

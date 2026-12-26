@@ -53,7 +53,7 @@ pub const MAX_INSTALL_TOTAL: u64 = 50 << 20;
 pub const MAX_INSTALL_FILES: usize = 500;
 
 /// Package kinds of nexus-share kinds.rs.
-pub const KINDS: [&str; 13] = [
+pub const KINDS: [&str; 14] = [
     "quorum",
     "lora",
     "skill",
@@ -67,6 +67,7 @@ pub const KINDS: [&str; 13] = [
     "model",
     "workflow",
     "dataset",
+    "collection",
 ];
 /// Kinds the IDE installs into the workspace (text packages). Everything else opens in NEXUS.
 pub const WORKSPACE_KINDS: [&str; 6] = ["skill", "prompt", "workflow", "quorum", "router", "mcp"];
@@ -655,5 +656,7 @@ mod tests {
         assert!(l[0].verified_publisher && l[0].from_federation && l[0].providers == 2 && l[0].opens_in == "workspace");
         assert!(!serde_json::to_string(&l[0]).unwrap().contains("secret"));
         assert_eq!(opens_in("lora"), "nexus");
+        // CSH-53: known, and only NEXUS shows what is in it.
+        assert!(KINDS.contains(&"collection") && opens_in("collection") == "nexus");
     }
 }
