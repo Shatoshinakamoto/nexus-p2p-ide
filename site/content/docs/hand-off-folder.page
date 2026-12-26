@@ -4,7 +4,7 @@ description: Write the agent workspace board as a folder of plain files that NEX
 group: Several agents
 order: 25
 status: partial
-status_note: Built on 26 December 2026 and tested on Linux with made-up boards and with the real program parts of both sides. Nobody has yet carried a folder between the two windows by hand, and it was not tried on Windows or macOS.
+status_note: Built on 26 December 2026. Automated tests on Linux check the part of this app with made-up boards. The exchange with the program code of NEXUS was tested once, without a stored record. Nobody has yet carried a folder between the two windows by hand, and it was not tried on Windows or macOS.
 ref: docs/features/project-handoff.md, docs/features/develop-parity-contract.md
 ---
 # Pass a board to NEXUS Desktop and back
@@ -36,8 +36,9 @@ NEXUS Desktop shows it on the page of the project. The board remembers it.
 ::::
 
 ::::step Read what would leave
-Press [[Look at the hand-off]]. You see every file as text. The line above says what was hidden, for example a mail address or
-a path with your name. **Read the files.** Only known kinds of secrets are found.
+Press [[Look at the hand-off]]. The line `Masked:` says what was hidden, for example a mail address. Below it are the two files
+with your content, `board.json` and `HANDOFF.md`. Click a name to open its text and **read it**, because only known kinds of
+secrets are found. The list of files, `manifest.json`, is added when the folder is written.
 ::::
 
 ::::step Write the folder
@@ -46,8 +47,9 @@ result is `sprint-12.nexus-handoff`.
 ::::
 
 ::::step Open it in NEXUS Desktop
-There, open **IDE / ADE** and use the card **Share this project**.
-[The NEXUS guide](https://nexus-engine-docs-sigma.vercel.app/learn/develop-and-coordinator.html) describes that side.
+There, open **IDE / ADE** and go to the card **Share this project**. Choose the same project in the field **Project**, because the
+first one of the list is already selected and NEXUS does not compare it with the folder. Then press **Take a folder in**.
+[The NEXUS guide](https://nexus-engine-docs-sigma.vercel.app/learn/develop-and-coordinator.html) says more about that view.
 ::::
 
 ## Take a board from NEXUS
@@ -63,8 +65,8 @@ There, open **IDE / ADE** and use the card **Share this project**.
 | A new task | It is added and marked as `imported` |
 | A task marked as done | It waits in [[Needs your review]] |
 | A check | It is added without its approval. You approve the command again before it can run |
-| A task that you deleted here | It stays deleted |
-| A state that this board does not have, such as "blocked" | The card says so, and it goes back to NEXUS unchanged |
+| A task that you deleted here | It stays deleted. If it was changed in NEXUS after that, it is listed as new and comes back with the import |
+| A state that this board does not have, such as "blocked" | The task goes into the Queue and its card shows the state. The state goes back to NEXUS unchanged as long as nobody moves the card here |
 
 ## What is in the folder
 
@@ -77,13 +79,15 @@ sprint-12.nexus-handoff/
 
 Not in it: approvals, results of checks, your instructions for agents, project notes, chats, keys and settings.
 
-The program refuses folders with more than these amounts:
+The program refuses a folder with more than 250 files, more than 256 KiB in one file, or more than 4 MiB together. In the
+code:
 
 ```gen consts names=MAX_FILES,MAX_FILE_BYTES,MAX_TOTAL_BYTES file=core/src/handoff.rs
 ```
 
 :::secure How it is kept safe
-- **Looking comes first.** Nothing is written or changed before you have seen it.
+- **Looking comes first.** No folder is written and no task is changed before you have seen it. Only the project id is saved
+  on the board when you look.
 - **Known secrets are hidden** on the way out and on the way in, and the preview counts them (CWE-200).
 - **A file from outside proves nothing.** It cannot say that a task is done, that a command is approved or that you wrote a
   text (CWE-345).
@@ -95,7 +99,8 @@ The program refuses folders with more than these amounts:
 - The folder is not signed and not encrypted. The fingerprints find damage, not a person who changed the files on purpose.
 - A password in the middle of a sentence is not recognised. An ordinary word can be hidden by mistake.
 - A large board, above 256 KiB as a file, cannot be written as a folder. Use [[Export]] under [[Share with NEXUS Develop]] then.
-- On Windows the new folder has the access rules of the folder you pick. On Linux and macOS only you can open it.
+- On Windows the new folder has the access rules of the folder you pick. On Linux and macOS only you can open it, as
+  long as the disk keeps such rules. A USB stick often does not, and then anyone who has the stick can read the folder.
 - An older version of this app cannot open a board that this version has saved.
 :::
 

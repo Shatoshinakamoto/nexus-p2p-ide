@@ -111,9 +111,12 @@ is masked too, because the app goes by the name and the form and cannot know wha
 We tried it in the real app: a message with a made-up GitHub token was saved with the label, in the text and in the title
 of the chat. The same message reached our test gateway with the token in it. An e-mail address in it was not masked.
 
-**The board and the project notes are stricter.** A text that looks as if it holds a password or key is not saved there at
-all, and not sent to an outside agent. The message says so. Placeholders such as `<your-token>` pass. In a
-[hand-off folder](hand-off-folder.html) mail addresses, paths and the names of you and your computer are hidden as well.
+**The board and the project notes work in another way.** Nothing is masked there. A text that looks as if it holds a password
+or key is not saved at all, and not sent to an outside agent. The message says so. Placeholders such as `<your-token>` pass.
+But a password made of plain letters in the middle of a sentence can still be saved there as you typed it.
+
+In a [hand-off folder](hand-off-folder.html) mail addresses, the usual personal paths, and the account name and computer name
+are hidden as well. Names with fewer than four letters and common names such as "admin" stay, so read the text first.
 
 :::honest Masking is a help, not a lock
 - Only the forms in the table are found. Other forms are saved as you typed them. "My password is ..." is not found.

@@ -368,3 +368,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_150617Z_core_5a3fa31,2026-12-26T15:06:17Z,core,5a3fa31,,cloud container,pass,683,0,8,"IDE core, final code: format, lint, all tests (FQK-6/8/13/42)"
 2026-12-26_150839Z_security-scan_5a3fa31,2026-12-26T15:08:39Z,security-scan,5a3fa31,,cloud container,pass,42,0,0,"Supply chain, secret scan and website check, final code (FQK-6/8/13/41/42)"
 2026-12-26_151404Z_core_6d81d5c,2026-12-26T15:14:04Z,core,6d81d5c,,cloud container,pass,,,,"Core: format, clippy and all tests of the hand-off branch"
+2026-12-26_162549Z_site_3969239,2026-12-26T16:25:49Z,site,3969239,,cloud container,pass,60,0,0,"IDE site with the hand-off guide, desktop and phone"

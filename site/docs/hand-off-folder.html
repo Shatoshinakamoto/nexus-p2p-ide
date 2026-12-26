@@ -45,7 +45,7 @@
 <p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Several agents</span></p>
 <article class="content prose">
 <h1 id="pass-a-board-to-nexus-desktop-and-back">Pass a board to NEXUS Desktop and back</h1>
-<div class="page-meta"><p class="meta-status"><span class="status status-partial" title="Some of it works. The note says what is missing.">partly built</span> <span class="meta-note">Built on 26 December 2026 and tested on Linux with made-up boards and with the real program parts of both sides. Nobody has yet carried a folder between the two windows by hand, and it was not tried on Windows or macOS.</span></p><p class="meta-links"><a class="pill" href="../reference/features/project-handoff.html">Full document: Project hand-off with NEXUS</a><a class="pill" href="../reference/features/develop-parity-contract.html">Full document: Develop parity contract: shared ids with NEXUS Develop</a></p></div>
+<div class="page-meta"><p class="meta-status"><span class="status status-partial" title="Some of it works. The note says what is missing.">partly built</span> <span class="meta-note">Built on 26 December 2026. Automated tests on Linux check the part of this app with made-up boards. The exchange with the program code of NEXUS was tested once, without a stored record. Nobody has yet carried a folder between the two windows by hand, and it was not tried on Windows or macOS.</span></p><p class="meta-links"><a class="pill" href="../reference/features/project-handoff.html">Full document: Project hand-off with NEXUS</a><a class="pill" href="../reference/features/develop-parity-contract.html">Full document: Develop parity contract: shared ids with NEXUS Develop</a></p></div>
 
 <p>The <a href="agent-workspace.html">agent workspace</a> keeps a board of tasks for one folder. NEXUS Desktop, a separate program, has a
 board of the same kind in its view <strong>Develop</strong>. A <strong>hand-off folder</strong> carries the tasks, checks and notes from one to the other.</p>
@@ -97,16 +97,18 @@ sent by itself, and no card is replaced behind your back.</p>
 NEXUS Desktop shows it on the page of the project. The board remembers it.</p>
 </div></section>
 <section class="step" id="step-2" data-step="2"><h3 class="step-title"><span class="step-num">2</span>Read what would leave<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
-<p>Press <b class="ui-label">Look at the hand-off</b>. You see every file as text. The line above says what was hidden, for example a mail address or
-a path with your name. <strong>Read the files.</strong> Only known kinds of secrets are found.</p>
+<p>Press <b class="ui-label">Look at the hand-off</b>. The line <code>Masked:</code> says what was hidden, for example a mail address. Below it are the two files
+with your content, <code>board.json</code> and <code>HANDOFF.md</code>. Click a name to open its text and <strong>read it</strong>, because only known kinds of
+secrets are found. The list of files, <code>manifest.json</code>, is added when the folder is written.</p>
 </div></section>
 <section class="step" id="step-3" data-step="3"><h3 class="step-title"><span class="step-num">3</span>Write the folder<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
 <p>Type a name with small letters, numbers and <code>-</code>, for example <code>sprint-12</code>. Press <b class="ui-label">Write it to a folder…</b> and choose a place. The
 result is <code>sprint-12.nexus-handoff</code>.</p>
 </div></section>
 <section class="step" id="step-4" data-step="4"><h3 class="step-title"><span class="step-num">4</span>Open it in NEXUS Desktop<label class="step-done"><input type="checkbox" data-step-check> done</label></h3><div class="step-body">
-<p>There, open <strong>IDE / ADE</strong> and use the card <strong>Share this project</strong>.
-<a href="https://nexus-engine-docs-sigma.vercel.app/learn/develop-and-coordinator.html" rel="noopener noreferrer" class="ext">The NEXUS guide</a> describes that side.</p>
+<p>There, open <strong>IDE / ADE</strong> and go to the card <strong>Share this project</strong>. Choose the same project in the field <strong>Project</strong>, because the
+first one of the list is already selected and NEXUS does not compare it with the folder. Then press <strong>Take a folder in</strong>.
+<a href="https://nexus-engine-docs-sigma.vercel.app/learn/develop-and-coordinator.html" rel="noopener noreferrer" class="ext">The NEXUS guide</a> says more about that view.</p>
 </div></section>
 <h2 id="take-a-board-from-nexus">Take a board from NEXUS</h2>
 <ol>
@@ -138,11 +140,11 @@ result is <code>sprint-12.nexus-handoff</code>.</p>
 </tr>
 <tr>
 <td>A task that you deleted here</td>
-<td>It stays deleted</td>
+<td>It stays deleted. If it was changed in NEXUS after that, it is listed as new and comes back with the import</td>
 </tr>
 <tr>
 <td>A state that this board does not have, such as &quot;blocked&quot;</td>
-<td>The card says so, and it goes back to NEXUS unchanged</td>
+<td>The task goes into the Queue and its card shows the state. The state goes back to NEXUS unchanged as long as nobody moves the card here</td>
 </tr>
 </tbody>
 </table></div>
@@ -152,11 +154,13 @@ result is <code>sprint-12.nexus-handoff</code>.</p>
   board.json      tasks, checks and notes
   HANDOFF.md      one page for people</code></pre></div>
 <p>Not in it: approvals, results of checks, your instructions for agents, project notes, chats, keys and settings.</p>
-<p>The program refuses folders with more than these amounts:</p>
+<p>The program refuses a folder with more than 250 files, more than 256 KiB in one file, or more than 4 MiB together. In the
+code:</p>
 <div class="table-wrap"><table><thead><tr><th>Limit in the code</th><th>Value</th><th>Meaning (comment in the source)</th></tr></thead><tbody><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/handoff.rs#L43"><code>MAX_FILES</code></a></td><td><code>250</code></td><td>Caps, the same as in NEXUS (CWE-400). The manifest counts as a file.</td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/handoff.rs#L44"><code>MAX_FILE_BYTES</code></a></td><td><code>256 * 1024</code></td><td></td></tr><tr><td><a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/handoff.rs#L45"><code>MAX_TOTAL_BYTES</code></a></td><td><code>4 * 1024 * 1024</code></td><td></td></tr></tbody></table></div>
 <aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
 <ul>
-<li><strong>Looking comes first.</strong> Nothing is written or changed before you have seen it.</li>
+<li><strong>Looking comes first.</strong> No folder is written and no task is changed before you have seen it. Only the project id is saved
+on the board when you look.</li>
 <li><strong>Known secrets are hidden</strong> on the way out and on the way in, and the preview counts them (CWE-200).</li>
 <li><strong>A file from outside proves nothing.</strong> It cannot say that a task is done, that a command is approved or that you wrote a
 text (CWE-345).</li>
@@ -169,7 +173,8 @@ text (CWE-345).</li>
 <li>The folder is not signed and not encrypted. The fingerprints find damage, not a person who changed the files on purpose.</li>
 <li>A password in the middle of a sentence is not recognised. An ordinary word can be hidden by mistake.</li>
 <li>A large board, above 256 KiB as a file, cannot be written as a folder. Use <b class="ui-label">Export</b> under <b class="ui-label">Share with NEXUS Develop</b> then.</li>
-<li>On Windows the new folder has the access rules of the folder you pick. On Linux and macOS only you can open it.</li>
+<li>On Windows the new folder has the access rules of the folder you pick. On Linux and macOS only you can open it, as
+long as the disk keeps such rules. A USB stick often does not, and then anyone who has the stick can read the folder.</li>
 <li>An older version of this app cannot open a board that this version has saved.</li>
 </ul>
 </div></aside>
@@ -200,7 +205,7 @@ comparing and merging.</li>
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>63acc58</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>3969239</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

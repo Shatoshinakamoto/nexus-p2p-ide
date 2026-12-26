@@ -4,7 +4,7 @@ description: Three short notes in the form that the editor reads, and a small pr
 group: Files you can use
 order: 30
 status: tested
-status_note: The checker was compared with the core of the editor on Linux and gave the same answers. The notes were tried in the real window on Linux.
+status_note: The checker gave the same answers as the editor on Linux until the editor's check for secrets changed on 26 December 2026. It now knows the new kinds of keys too, but was not compared again. The notes were tried in the real window on Linux.
 ref: docs/features/repository-memory.md
 ---
 # Notes for a project
@@ -63,7 +63,7 @@ The files are in [site/examples/files/project-notes](repo:site/examples/files/pr
 
 ## Check your notes
 
-The checker applies the rules of the editor before you put notes into it. Run it from the top folder of this repository:
+The checker applies a copy of the editor's rules before you put notes into it. Run it from the top folder of this repository:
 
 ```bash
 python3 site/examples/files/project-notes/check_notes.py site/examples/files/project-notes
@@ -143,7 +143,7 @@ In the real window, the message "What is qty?" was sent with `MEMORY.md` and `or
 
 :::honest What it does not do
 - It finds well-known forms of secrets, not all of them. Read your notes yourself before the assistant gets them.
-- It is a copy of the editor's rules at one point in time. In a comparison with more than 20,000 cases both gave the same answers, and for the present rules for passwords in another one with 60,000 made-up texts. If the two do not agree on a note, the editor is right.
+- It is a copy of the editor's rules at one point in time. Older versions of both gave the same answers in more than 20,000 cases. Since 26 December 2026 the editor looks closer at the value after a name such as `password`: it lets a placeholder such as `<your-token>` pass, which the checker still reports, and it finds a few forms that the checker does not know. If the two do not agree on a note, the editor is right.
 - In rare scripts the two may split words in different places. The comparison used English, German, Greek, Turkish and Chinese words.
 - The notes stay on your computer. A colleague who clones the project does not get them.
 :::

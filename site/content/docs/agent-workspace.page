@@ -25,7 +25,7 @@ it there yourself.
 | Part | State | How to use it |
 |---|---|---|
 | Board with tasks and checks | Built, off at first | [[Agent workspace (opt-in)]] in the bar on the left, then [[Turn on Agent workspace]] |
-| Notes | Built, but only the assistant or an outside agent can write them | They appear under `Notes` |
+| Notes | Built. The assistant or an outside agent writes them, or they come with a [folder from NEXUS](hand-off-folder.html). You cannot type one here | They appear under `Notes` |
 | Credits: what the work borrowed, and its licence | Built | Fill in the fields and press [[Add credit]]. What the assistant adds stays "not confirmed" until you press [[Confirm]] |
 | Instructions for agents | Built. The assistant gets them with each message you send with [[Tools]] on | At the end of the board, [[Instructions for agents (only you can change these)]] |
 | Hand-off folder to and from NEXUS Desktop | Built | [Its own guide](hand-off-folder.html). There is no sync |
@@ -88,7 +88,8 @@ To take a board back as well, use the [hand-off folder](hand-off-folder.html).
 An outside agent is an AI program that runs somewhere else and takes tasks over a common language called A2A. This part
 is off. It needs all of these:
 
-- The app was started with the environment variable `NEXUS_A2A_CLIENT=1`.
+- The app was started with the environment variable `NEXUS_A2A_CLIENT=1`. Close the app first if it is open, because a second
+  start only shows the window that is already there.
 - NEXUS Runtime, a program on your computer, runs and says that its **Offline Mode** is off.
 - You added the agent under [[Outside agents (A2A)]]: a short name, the address of its card, and the key of the card. The
   card is a signed description of the agent. You get the key from its owner, in a way you trust.

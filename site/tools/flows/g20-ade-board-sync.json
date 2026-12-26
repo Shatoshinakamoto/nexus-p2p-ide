@@ -35,7 +35,7 @@
     {
       "node": "Export",
       "title": "You can take the board elsewhere",
-      "body": "Under Hand-off folder the view shows every file first, then writes a folder that NEXUS Desktop can open. A folder from there is compared with your board, and you choose what changes. A second button gives the board as text to copy. Nothing is sent. Approvals and results are left out, so each command has to be approved again on the other side.",
+      "body": "Hand-off folder first shows what would leave, then writes a folder that NEXUS Desktop can open. A folder from there is compared with your board, and you choose what changes. Export, under Share with NEXUS Develop, gives the board as text. Nothing is sent. Approvals and results are left out, so each command needs a new approval there.",
       "kind": "show",
       "path": "app/src/components/HandoffPanel.tsx",
       "symbols": ["adeHandoffPreview", "adeHandoffWrite", "adeImportApply"]
