@@ -343,3 +343,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_132042Z_ide-app_644e31b,2026-12-26T13:20:42Z,ide-app,644e31b,,cloud container,pass,32,0,0,"Finished protections connected to the window, and smaller faults: core, shell and webview jobs"
 2026-12-26_142437Z_ide-app_b11f188,2026-12-26T14:24:37Z,ide-app,b11f188,,cloud container,pass,42,0,0,Webview and supply chain jobs after the label change and the new pictures
 2026-12-26_142640Z_site_b11f188,2026-12-26T14:26:40Z,site,b11f188,,cloud container,pass,60,0,0,"Public site after the changes of 26 December: tools, pages, step pictures and a browser check of every page"
+2026-12-26_151351Z_ide-app_5cf025a,2026-12-26T15:13:51Z,ide-app,5cf025a,,cloud container,pass,103,0,0,Full replay: second fault list and the question before steering files change
+2026-12-26_151814Z_vscode-extension_5cf025a,2026-12-26T15:18:14Z,vscode-extension,5cf025a,,cloud container,pass,71,0,0,VS Code extension with minimatch 11.0.10

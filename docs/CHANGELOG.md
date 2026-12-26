@@ -31,8 +31,16 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 - A settings file in which a name stands twice is refused. `pass: 2` is no longer taken for a password. `unittest` is a known test
   program for the risk mark.
 - A test of the core failed on Windows because of a ":" in a folder name; the fault was in the test.
+- `minimatch` 11.0.10 in the packer of the VS Code extension (a low finding of `npm audit`; not shipped).
 - Documents that said something else than the code: parts of a change, records, the keys of the Dev-Orchestrator, settings export,
   container runner.
+
+## 2026-12-26 - Browser check of the public site is gentle with the host
+
+### Changed
+- `site/tools/browse.mjs --live` opens one page at a time with a pause of two seconds, and stops after the host of the site refused
+  three pages in a row. A refused page is reported as `refused` instead of as three faults of the page
+  ([site-browse](commands/site-browse.md)).
 
 ## 2026-12-26 - Public site follows the changed program
 

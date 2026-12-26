@@ -216,7 +216,7 @@ Run-time: none besides VS Code's own API and Node's built-in modules.
 | `@types/vscode` | 1.95.0 | API types for the oldest supported VS Code (`engines.vscode` ^1.95.0) | npm audit 2026-11-22: 0 |
 | `@types/node` | 22.20.5 | Node types, same as the app | npm audit 2026-11-22: 0 |
 | `@vscode/test-electron` | 3.1.0 | Downloads VS Code and runs the integration test | npm audit 2026-11-22: 0 |
-| `@vscode/vsce` | 4.1.1 | Builds the `.vsix` | npm audit 2026-11-22: 0 with `minimatch` overridden to 11.0.9 (GHSA-g3hv-75wg-m249 affects 7.0.0-11.0.0) |
+| `@vscode/vsce` | 4.1.1 | Builds the `.vsix` | npm audit 2026-12-26: 0 with `minimatch` overridden to 11.0.10 (GHSA-3924-r96c-gp9w affects 11.0.6-11.0.9, GHSA-g3hv-75wg-m249 affects 7.0.0-11.0.0). Not the newest version on purpose: 11.0.10 is the first fixed one and four weeks old, later ones were hours to days old |
 
 ## 6. Limitations and known risks
 
