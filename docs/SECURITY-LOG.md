@@ -10,7 +10,8 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 - **What changed:** a spec card that a file calls built comes to Review as an open card; the preview shows its whole text and linked
   files; a deletion in a file leaves archived cards alone.
 - **Why it is secure now:** "built" is only given on this computer, by the person, with every task, check and file in order.
-- **Verification:** `cargo test --lib -- ade develop_exchange`; the archived run is named in the changelog's pull request.
+- **Verification:** `cargo test --lib -- ade develop_exchange`; runs `HistoryTest/runs/2026-12-26_201442Z_ide-app_68246a4` (whole workflow; the core job
+  stopped at a lint) and `HistoryTest/runs/2026-12-26_202336Z_ide-app_85597e0` (core, shell lint and extension after the repair: pass).
 
 ## 2026-12-26 — Second list of faults: extension, missions, commits, packages and copies
 - **Type:** patch
