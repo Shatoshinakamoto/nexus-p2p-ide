@@ -40,7 +40,7 @@
 <p class="crumbs"><a href="../examples/index.html">Examples</a><span class="sep">/</span><span>Files you can use</span></p>
 <article class="content prose">
 <h1 id="notes-for-a-project">Notes for a project</h1>
-<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="The code is on the main branch and tests or recorded runs cover the main parts.">built and tested</span> <span class="meta-note">The checker was compared with the core of the editor on Linux and gave the same answers. The notes were tried in the real window on Linux.</span></p><p class="meta-links"><a class="pill" href="../reference/features/repository-memory.html">Full document: Repository memory: notes shared by all worktrees</a></p></div>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="The code is on the main branch and tests or recorded runs cover the main parts.">built and tested</span> <span class="meta-note">The checker gave the same answers as the editor on Linux until the editor's check for secrets changed on 26 December 2026. It now knows the new kinds of keys too, but was not compared again. The notes were tried in the real window on Linux.</span></p><p class="meta-links"><a class="pill" href="../reference/features/repository-memory.html">Full document: Repository memory: notes shared by all worktrees</a></p></div>
 
 <aside class="callout plain"><p class="callout-title">A cheat sheet for a shop</p><div class="callout-body">
 <p>A new colleague starts in a small shop. You give him one sheet with the things that everyone gets wrong at first, and two more sheets, one for the till and one for the storeroom. He reads the first sheet always and the others only when he needs them.</p>
@@ -78,7 +78,7 @@
 <p>Three things make them useful. Each starts with a heading, because words in the title count more in the search. Each says a fact and, where it helps, the reason. None repeats what the code already says.</p>
 <p>The files are in <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/tree/main/site/examples/files/project-notes" rel="noopener noreferrer" class="src-link">site/examples/files/project-notes</a>.</p>
 <h2 id="check-your-notes">Check your notes</h2>
-<p>The checker applies the rules of the editor before you put notes into it. Run it from the top folder of this repository:</p>
+<p>The checker applies a copy of the editor's rules before you put notes into it. Run it from the top folder of this repository:</p>
 <div class="code" data-lang="bash" data-title="bash"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">python3 site/examples/files/project-notes/check_notes.py site/examples/files/project-notes</code></pre></div>
 <div class="code" data-lang="text" data-title="text"><button class="copy" type="button" data-copy aria-label="Copy code">Copy</button><pre><code class="hljs">ok       MEMORY.md: 373 bytes, "Shop API: what to know first"
 ignored  check_notes.py: not a note, the app does not look at it
@@ -126,7 +126,9 @@ Security controls:
   - CWE-532:           a line that looks like a secret is reported by its number. Its text is never printed.
   - CWE-117 / CWE-150: control characters are removed from names and titles before they are printed.
 Dependencies: Python 3.11 or newer, standard library only (nothing to install, nothing to keep up to date).
-Limits: a copy of rules, not the app itself. If the two disagree, the app is right.
+Limits: a copy of rules, not the app itself. If the two disagree, the app is right. Since 26 December 2026 the app looks
+        closer at the value after a name such as &quot;password&quot;: it lets placeholders pass that are reported here, and it
+        finds a few forms that are not known here.
 &quot;&quot;&quot;</span>
 <span class="hljs-keyword">import</span> argparse
 <span class="hljs-keyword">import</span> bisect
@@ -162,12 +164,15 @@ STOP = <span class="hljs-built_in">set</span>(
 )
 
 <span class="hljs-comment"># Beginnings of well-known keys: (beginnings, kind of characters that follow, how many of them at least).</span>
-TOKEN, UPPER = <span class="hljs-string">rb&quot;[A-Za-z0-9_-]&quot;</span>, <span class="hljs-string">rb&quot;[A-Z0-9]&quot;</span>
+TOKEN, UPPER, ALNUM = <span class="hljs-string">rb&quot;[A-Za-z0-9_-]&quot;</span>, <span class="hljs-string">rb&quot;[A-Z0-9]&quot;</span>, <span class="hljs-string">rb&quot;[A-Za-z0-9]&quot;</span>
 PREFIXES = [
     (<span class="hljs-string">rb&quot;ghp_|gho_|ghu_|ghs_|ghr_|github_pat_|sk-ant-|sk-|dop_v1_&quot;</span>, TOKEN, <span class="hljs-number">20</span>),
     (<span class="hljs-string">rb&quot;xoxb-|xoxp-|xoxa-|xoxr-|xoxs-&quot;</span>, TOKEN, <span class="hljs-number">10</span>),
     (<span class="hljs-string">rb&quot;glpat-&quot;</span>, TOKEN, <span class="hljs-number">18</span>), (<span class="hljs-string">rb&quot;AIza&quot;</span>, TOKEN, <span class="hljs-number">30</span>), (<span class="hljs-string">rb&quot;Bearer &quot;</span>, <span class="hljs-string">rb&quot;[A-Za-z0-9_.+/~=-]&quot;</span>, <span class="hljs-number">16</span>),
     (<span class="hljs-string">rb&quot;AKIA|ASIA&quot;</span>, UPPER, <span class="hljs-number">16</span>),
+    <span class="hljs-comment"># Added on 26 December 2026 with the editor: Hugging Face, npm, PyPI, Docker, Stripe and Slack addresses.</span>
+    (<span class="hljs-string">rb&quot;hf_&quot;</span>, ALNUM, <span class="hljs-number">30</span>), (<span class="hljs-string">rb&quot;npm_&quot;</span>, ALNUM, <span class="hljs-number">36</span>), (<span class="hljs-string">rb&quot;pypi-&quot;</span>, TOKEN, <span class="hljs-number">50</span>), (<span class="hljs-string">rb&quot;dckr_pat_&quot;</span>, TOKEN, <span class="hljs-number">20</span>),
+    (<span class="hljs-string">rb&quot;sk_live_|sk_test_|rk_live_|rk_test_|whsec_&quot;</span>, ALNUM, <span class="hljs-number">16</span>), (<span class="hljs-string">rb&quot;hooks\.slack\.com/services/&quot;</span>, <span class="hljs-string">rb&quot;[A-Za-z0-9_/-]&quot;</span>, <span class="hljs-number">20</span>),
 ]
 <span class="hljs-comment"># SECURITY: the part after the beginning is only looked at, for a fixed length, so the search time grows in step with</span>
 <span class="hljs-comment"># the text (CWE-1333).</span>
@@ -556,7 +561,7 @@ JWT = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">rb
 <aside class="callout honest"><p class="callout-title">What it does not do</p><div class="callout-body">
 <ul>
 <li>It finds well-known forms of secrets, not all of them. Read your notes yourself before the assistant gets them.</li>
-<li>It is a copy of the editor's rules at one point in time. In a comparison with more than 20,000 cases both gave the same answers, and for the present rules for passwords in another one with 60,000 made-up texts. If the two do not agree on a note, the editor is right.</li>
+<li>It is a copy of the editor's rules at one point in time. Older versions of both gave the same answers in more than 20,000 cases. Since 26 December 2026 the editor looks closer at the value after a name such as <code>password</code>: it lets a placeholder such as <code>&lt;your-token&gt;</code> pass, which the checker still reports, and it finds a few forms that the checker does not know. If the two do not agree on a note, the editor is right.</li>
 <li>In rare scripts the two may split words in different places. The comparison used English, German, Greek, Turkish and Chinese words.</li>
 <li>The notes stay on your computer. A colleague who clones the project does not get them.</li>
 </ul>
@@ -583,7 +588,7 @@ JWT = re.<span class="hljs-built_in">compile</span>(<span class="hljs-string">rb
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>b978d97</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>3cf1f65</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

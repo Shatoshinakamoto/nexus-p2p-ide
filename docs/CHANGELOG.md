@@ -2,6 +2,25 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-26 - Public site: a guide for the hand-off folder and the stricter secret check
+
+### Added
+- Guide [Pass a board to NEXUS Desktop and back](../site/content/docs/hand-off-folder.page), written from the code and the labels of the
+  card (FQK-6, 8, 42). It says that no person has yet carried a folder between the two windows and that Windows is not tested.
+
+### Changed
+- [Keys and privacy](../site/content/docs/keys-and-privacy.page): the new key forms (Hugging Face, npm, PyPI, Docker, Stripe, Slack addresses,
+  `Basic`), and that the board and the project notes refuse a text with a password or key.
+- [Agent workspace](../site/content/docs/agent-workspace.page) and the step picture of the board name both ways out of the board.
+- The example checker for project notes (`check_notes.py`) finds the new key forms too. Its page says where it is now
+  stricter or less exact than the app.
+- A second reader compared these texts with the code of both programs. 14 sentences were corrected, for example which of the
+  three files the preview shows, that NEXUS does not compare the project, and that a password made of plain letters in the middle
+  of a sentence is still saved on the board.
+- Built pages and the search follow the documents of this day.
+
+Runs: [2026-12-26_162549Z_site_3969239](../HistoryTest/runs/2026-12-26_162549Z_site_3969239/RUN.md) and, after the corrections, [2026-12-26_163454Z_site_3cf1f65](../HistoryTest/runs/2026-12-26_163454Z_site_3cf1f65/RUN.md)
+
 ## 2026-12-26 - Hand the board to NEXUS and take it back, secrets stay out of boards and notes, one window per start (FQK-6, 8, 13, 41, 42)
 
 Drafted on 2026-12-23, then read line by line, corrected and fitted to today's code. Checked on
