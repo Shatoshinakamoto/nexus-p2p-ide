@@ -33,7 +33,7 @@
 <nav class="eco" aria-label="NEXUS projects"><div class="eco-in"><span class="eco-h">NEXUS projects</span><a class="eco-link" rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Engine</a><a class="eco-link" rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Database</a><a class="eco-link" rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">P2P Network</a><a class="eco-link is-here" aria-current="true" href="../index.html">IDE</a></div></nav>
 <div class="shell">
 <nav class="side" id="side" aria-label="Section"><a class="side-link" href="../docs/index.html">Overview</a>
-<details class="side-group" open><summary>Start here <span class="count">3</span></summary><ul><li><a href="../docs/architecture.html">How the editor is built</a></li><li><a href="../docs/editing.html" aria-current="page">Open a folder, edit, search and save</a></li><li><a href="../docs/settings-and-profiles.html">Move settings, or build your own edition</a></li></ul></details>
+<details class="side-group" open><summary>Start here <span class="count">4</span></summary><ul><li><a href="../docs/architecture.html">How the editor is built</a></li><li><a href="../docs/editing.html" aria-current="page">Open a folder, edit, search and save</a></li><li><a href="../docs/sheets-and-checkers.html">Sheets that calculate, and checks for files</a></li><li><a href="../docs/settings-and-profiles.html">Move settings, or build your own edition</a></li></ul></details>
 <details class="side-group" open><summary>Working with an assistant <span class="count">7</span></summary><ul><li><a href="../docs/gateways-and-chat.html">Gateways and chat</a></li><li><a href="../docs/benchmark-scores.html">Benchmark scores and minimum scores</a></li><li><a href="../docs/assistant-tools.html">What the assistant can read and do</a></li><li><a href="../docs/reviewing-changes.html">Review a proposed change</a></li><li><a href="../docs/project-notes.html">Notes about a project</a></li><li><a href="../docs/limits-and-budgets.html">Limits on what an assistant may use</a></li><li><a href="../docs/missions.html">Missions: a goal that a gateway works on</a></li></ul></details>
 <details class="side-group" open><summary>Running code <span class="count">4</span></summary><ul><li><a href="../docs/running-code.html">Run commands and tests</a></li><li><a href="../docs/local-sandbox.html">The sandbox on this computer</a></li><li><a href="../docs/containers.html">Runs in a container</a></li><li><a href="../docs/test-results.html">Test results while they run</a></li></ul></details>
 <details class="side-group" open><summary>Several agents <span class="count">5</span></summary><ul><li><a href="../docs/agents-side-by-side.html">Several agents in one project</a></li><li><a href="../docs/agent-workspace.html">The agent workspace board</a></li><li><a href="../docs/hand-off-folder.html">Pass a board to NEXUS Desktop and back</a></li><li><a href="../docs/checkpoints-and-rewind.html">Checkpoints, rewind and fork</a></li><li><a href="../docs/source-control.html">Source control</a></li></ul></details>
@@ -45,7 +45,7 @@
 <p class="crumbs"><a href="../docs/index.html">Docs</a><span class="sep">/</span><span>Start here</span></p>
 <article class="content prose">
 <h1 id="open-a-folder-edit-search-and-save">Open a folder, edit, search and save</h1>
-<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="The code is on the main branch and tests or recorded runs cover the main parts.">built and tested</span> <span class="meta-note">Opening, editing, saving, the warning about outside changes and search were clicked through on a Windows PC and on Linux. Never on macOS.</span></p><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-monaco-tabs-dirty-state">See it step by step: A save first checks that the file did not change on disk</a><a class="pill pill-lab" href="../visuals/index.html#flow-workspace-search-confinement">See it step by step: Search stays inside the open folder</a><a class="pill" href="../tutorials/build-and-open.html">Follow along: Build the editor and open a folder</a><a class="pill" href="../reference/features/editor-shell.html">Full document: Editor shell</a><a class="pill" href="../reference/user-guide.html">Full document: P2P-AI IDE user guide: a screenshot tour</a></p></div>
+<div class="page-meta"><p class="meta-status"><span class="status status-tested" title="The code is on the main branch and tests or recorded runs cover the main parts.">built and tested</span> <span class="meta-note">Opening, editing, saving, the warning about outside changes and search were clicked through on a Windows PC and on Linux. Never on macOS. The checks of files and the Grid and Preview buttons have automated tests on Linux only.</span></p><p class="meta-links"><a class="pill pill-lab" href="../visuals/index.html#flow-monaco-tabs-dirty-state">See it step by step: A save first checks that the file did not change on disk</a><a class="pill pill-lab" href="../visuals/index.html#flow-workspace-search-confinement">See it step by step: Search stays inside the open folder</a><a class="pill" href="../tutorials/build-and-open.html">Follow along: Build the editor and open a folder</a><a class="pill" href="../reference/features/editor-shell.html">Full document: Editor shell</a><a class="pill" href="../reference/features/sheets-and-checkers.html">Full document: Sheets, page previews and file checkers</a><a class="pill" href="../reference/user-guide.html">Full document: P2P-AI IDE user guide: a screenshot tour</a></p></div>
 
 <aside class="callout plain"><p class="callout-title">Paper on a desk</p><div class="callout-body">
 <p>Opening a file is like taking a copy of a page out of a folder. You write on the copy. Saving puts your page back in place of the old one.</p>
@@ -77,7 +77,8 @@
 <li><strong>Several cursors.</strong> Hold Alt and click at each place. What you type appears at all of them.</li>
 <li><strong>Find</strong> in the open file with Ctrl+F, <strong>find and replace</strong> with Ctrl+H.</li>
 <li><strong>Colours for the language</strong> of the file, a small map of the file at the right edge, and an undo history for each tab.</li>
-<li><strong>Error marks</strong> under wrong code. The editor has no checks of its own. The marks come from an extension for your language, see <a href="extensions.html">Extensions</a>.</li>
+<li><strong>Error marks</strong> in three kinds of files. The editor itself checks JSON files, sheets (<code>.nxs</code>) and text files with the name of a model file. It does so a moment after you stop typing. For program code it has no checks of its own. There the marks come from an extension for your language, see <a href="extensions.html">Extensions</a>.</li>
+<li><strong>A second view beside the text.</strong> Above a sheet stands <b class="ui-label">Grid</b>, above a Markdown page <b class="ui-label">Preview</b>. See <a href="sheets-and-checkers.html">Sheets that calculate, and checks for files</a>.</li>
 </ul>
 <p>The status bar at the bottom shows the line, the column and the language.</p>
 <p><img src="../screenshots/editor.png" alt="The editor with two tabs, the file list at the left and the status bar at the bottom. The picture shows sample files." loading="lazy" decoding="async"></p>
@@ -134,6 +135,10 @@
 <td>a link that leads out of the folder does not open. A link to a file inside opens, but saving through it is refused. A link to a folder does not unfold.</td>
 </tr>
 <tr>
+<td>Largest file that is checked for mistakes</td>
+<td>4 MiB. Above that, a mark on line 1 says &quot;not checked&quot;, also in a file of a kind that is never checked</td>
+</tr>
+<tr>
 <td>Entries shown of one folder</td>
 <td>5,000</td>
 </tr>
@@ -169,6 +174,7 @@
 <li>It keeps no spare copy of unsaved text. If the window crashes, that text is lost.</li>
 <li>The question when you close the window has no automatic test, and we have no record of it in a real window. So save before you close.</li>
 <li>It does not notice an outside change before you save.</li>
+<li>The checks of files, the Grid and the Preview were tested in a browser on Linux, not in the real window of the app and not on Windows.</li>
 <li>Between the check and the swap there is a very short moment. A program that writes in exactly that moment loses its text.</li>
 <li>Newer parts of the window were tried on Linux only. Nobody has started the app on macOS.</li>
 </ul>
@@ -178,6 +184,7 @@
 <li>Tabs, saving and the bar: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/Editor.tsx" rel="noopener noreferrer" class="src-link">app/src/components/Editor.tsx</a></li>
 <li>The question about unsaved text: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/UnsavedDialog.tsx" rel="noopener noreferrer" class="src-link">UnsavedDialog.tsx</a>, and for closing the window <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/main.rs" rel="noopener noreferrer" class="src-link">main.rs</a> (<code>ask_before_close</code>)</li>
 <li>Files, limits and search: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/workspace.rs" rel="noopener noreferrer" class="src-link">core/src/workspace.rs</a></li>
+<li>Checks of files: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/checkers.rs" rel="noopener noreferrer" class="src-link">core/src/checkers.rs</a>, their marks: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/nxs/live.ts" rel="noopener noreferrer" class="src-link">app/src/nxs/live.ts</a></li>
 <li>Outline: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/core/src/symbol_outline.rs" rel="noopener noreferrer" class="src-link">core/src/symbol_outline.rs</a>, the line about a second window: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src-tauri/src/lease.rs" rel="noopener noreferrer" class="src-link">app/src-tauri/src/lease.rs</a></li>
 <li>Search view: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/app/src/components/SearchView.tsx" rel="noopener noreferrer" class="src-link">app/src/components/SearchView.tsx</a></li>
 <li>Record of the Windows run: <a href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/HistoryTest/runs/2026-11-17_054500Z_windows_e30cb3e/RUN.md" rel="noopener noreferrer" class="src-link">HistoryTest</a></li>
@@ -185,6 +192,7 @@
 </div></aside>
 <h2 id="next">Next</h2>
 <ul>
+<li><a href="sheets-and-checkers.html">Sheets that calculate, and checks for files</a></li>
 <li><a href="settings-and-profiles.html">Move settings, or build your own edition</a></li>
 <li><a href="gateways-and-chat.html">Gateways and chat</a></li>
 <li><a href="../visuals/index.html#flow-monaco-tabs-dirty-state">Saving as a picture</a></li>
@@ -192,7 +200,7 @@
 
 </article>
 <p class="page-source">Found a mistake? The text of this page is <a class="src-link" rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide/blob/main/site/content/docs/editing.page"><code>site/content/docs/editing.page</code></a>.</p>
-<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/architecture.html"><span>Previous</span>How the editor is built</a><a class="pager-next" href="../docs/settings-and-profiles.html"><span>Next</span>Move settings, or build your own edition</a></nav>
+<nav class="pager" aria-label="Previous and next page"><a class="pager-prev" href="../docs/architecture.html"><span>Previous</span>How the editor is built</a><a class="pager-next" href="../docs/sheets-and-checkers.html"><span>Next</span>Sheets that calculate, and checks for files</a></nav>
 </main>
 <nav class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-l2"><a href="#open-a-folder">Open a folder</a></li><li class="toc-l2"><a href="#edit-in-tabs">Edit in tabs</a></li><li class="toc-l2"><a href="#save-and-what-happens-after-an-outside-change">Save, and what happens after an outside change</a></li><li class="toc-l2"><a href="#search-in-the-folder">Search in the folder</a></li><li class="toc-l2"><a href="#the-limits">The limits</a></li><li class="toc-l2"><a href="#change-the-colours">Change the colours</a></li><li class="toc-l2"><a href="#next">Next</a></li></ul></nav>
 </div>
@@ -200,7 +208,7 @@
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>3cf1f65</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>b803063</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

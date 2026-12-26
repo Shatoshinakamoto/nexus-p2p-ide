@@ -2,6 +2,18 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-26 - Public site: a guide for sheets, the preview and the file checkers
+
+### Added
+- Guide "Sheets and file checkers" (`site/content/docs/sheets-and-checkers.page`): write a sheet, use the Grid, read numbers from
+  it in a Markdown page, and let the IDE check sheets, JSON and model files. The example was calculated with this
+  repository's own sheet reader.
+
+### Changed
+- Nine guides and three step-by-step flows follow the sheets, the file checkers and the spec-change cards (OMS-I1 to I4): the
+  board with its rule for "done", the hand-off folder, the review of proposed changes, the editor and the assistant's tools. A
+  second reader compared them with the source.
+
 ## 2026-12-26 - Sheets in the editor, file checkers, spec-change cards (OMS-I1 to I4)
 
 ### Added
