@@ -19,7 +19,7 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
   of a sentence is still saved on the board.
 - Built pages and the search follow the documents of this day.
 
-Run: [2026-12-26_162549Z_site_3969239](../HistoryTest/runs/2026-12-26_162549Z_site_3969239/RUN.md)
+Runs: [2026-12-26_162549Z_site_3969239](../HistoryTest/runs/2026-12-26_162549Z_site_3969239/RUN.md) and, after the corrections, [2026-12-26_163454Z_site_3cf1f65](../HistoryTest/runs/2026-12-26_163454Z_site_3cf1f65/RUN.md)
 
 ## 2026-12-26 - Hand the board to NEXUS and take it back, secrets stay out of boards and notes, one window per start (FQK-6, 8, 13, 41, 42)
 
