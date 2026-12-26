@@ -1,11 +1,11 @@
 {
   "id": "g20-ade-board-sync",
   "order": 22,
-  "title": "Agent task board for one folder, with a text export",
-  "summary": "The Agent workspace keeps goals, tasks, notes and checks for the open folder on this computer. You can export the board as text for NEXUS Develop, the task board in the separate NEXUS Desktop app. The board does not sync with other people or computers.",
+  "title": "Agent task board for one folder, with exports",
+  "summary": "The Agent workspace keeps goals, tasks, notes and checks for the open folder on this computer. You can carry the board to NEXUS Desktop and back as a folder, or copy it as text. It does not sync with other people or computers.",
   "cat": "editor",
   "status": "opt-in",
-  "statusNote": "Off until you press Turn on Agent workspace in the Agent workspace view. The board and the text export are built. Syncing a board between people or computers is not: this repository has no code for it.",
+  "statusNote": "Off until you press Turn on Agent workspace in the Agent workspace view. The board, the hand-off folder and the text export are built. Syncing a board between people or computers is not: this repository has no code for it.",
   "zones": ["App window", "Rust core and your disk", "Back in the app"],
   "stages": [
     {
@@ -27,18 +27,18 @@
     {
       "node": "Board file",
       "title": "The board is saved on this computer",
-      "body": "Each folder has one board file in the app's data folder. Its size and fields are checked when it is read. A damaged file gives an error and is not replaced. The IDE does not copy this file to a team or to another computer.",
+      "body": "Each folder has one board file in the app's data folder. Its size and fields are checked when it is read, and a text that looks like a password or key is not saved. A damaged file gives an error and is not replaced. The IDE does not copy this file to a team or to another computer.",
       "kind": "store",
       "path": "core/src/ade.rs",
       "symbols": ["AdeStore", "validate", "MAX_BOARD_BYTES"]
     },
     {
-      "node": "Text export",
-      "title": "You can copy the board as text",
-      "body": "You type a NEXUS Develop project id and press Export. The view shows the items, notes and checks as text for you to copy. The export itself sends nothing. Your check approvals and results are left out, so each command has to be approved again in the other app.",
+      "node": "Export",
+      "title": "You can take the board elsewhere",
+      "body": "Under Hand-off folder the view shows every file first, then writes a folder that NEXUS Desktop can open. A folder from there is compared with your board, and you choose what changes. A second button gives the board as text to copy. Nothing is sent. Approvals and results are left out, so each command has to be approved again on the other side.",
       "kind": "show",
-      "path": "app/src-tauri/src/ade.rs",
-      "symbols": ["ade_export_develop", "export_develop"]
+      "path": "app/src/components/HandoffPanel.tsx",
+      "symbols": ["adeHandoffPreview", "adeHandoffWrite", "adeImportApply"]
     }
   ]
 }
