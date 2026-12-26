@@ -74,6 +74,9 @@ says that it holds keys (`.ssh`, `credentials` and the like), because NEXUS refu
 | an old copy | deleted here | stays deleted |
 | something that looks like a password or key | | masked before it is shown or saved; the preview names the records |
 | an item marked `done` | new | arrives as `review` |
+| a spec change archived as built | new | arrives open in `review`; the preview shows the whole card and says so |
+| a spec change archived as superseded | new | stays archived |
+| a deletion of an archived card | present | stays; only the person removes it, on the board |
 | a changed title, detail or check list | `done` here | goes back to `review` when the person takes NEXUS's version |
 | a changed command | approved here | loses its approval and its result; `done` items that use it go back to `review` |
 

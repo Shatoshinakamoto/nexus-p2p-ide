@@ -62,7 +62,6 @@ export function AgentWorkspaceView({ hasFolder, runner, image, onNotice }: Props
   // I8e: export to NEXUS Develop. The JSON is shown as text for the person to copy; nothing is sent anywhere.
   const [pj, setPj] = useState("");
   const [exported, setExported] = useState("");
-  // OMS-I4: a Develop export pasted by the person.
   // OMS-I3: problems of the files on the cards, by path, as they are on disk. A file that is missing here can't be read.
   const [problems, setProblems] = useState<Record<string, FileProblem[]>>({});
   // HX-11: the credits ledger (what this work borrowed and under which licence).

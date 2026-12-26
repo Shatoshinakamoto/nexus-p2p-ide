@@ -2,6 +2,18 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2026-12-26 - The board and the hand-off keep their word
+
+### Fixed
+- **Imports:** a spec change that a file calls "built" arrives open in Review instead of Done; nobody had checked its tasks, checks
+  or files here. The preview shows the whole card with its linked files, not only the title. A file cannot delete an archived card
+  ([project-handoff](features/project-handoff.md)).
+- **The assistant can work on cards that exist.** It got titles without ids, so it could only propose new ones
+  ([ade-board](features/ade-board.md)).
+
+### Documentation
+- The user guide tells about sheets, the grid, the preview, file marks and spec changes.
+
 ## 2026-12-26 - Second list of faults: the VS Code extension, missions, commits and copies
 
 ### Added

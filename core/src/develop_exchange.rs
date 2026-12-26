@@ -646,12 +646,37 @@ impl Reader {
     }
 }
 
+/// The outcome of a card that claims finished work; [`read_item`] does not take a file's word for it.
+const BUILT: &str = "built";
+
+/// What the person reads about an item before an import: the item's own text, the inside of a spec card, the linked files.
+/// `r` is the record of the file, because a card that it calls built is already open again in `i`.
+fn whole_text(i: &Item, r: &Rec) -> String {
+    let mut out = i.body.clone();
+    let mut add = |s: &str| {
+        if !out.is_empty() {
+            out.push_str("\n\n");
+        }
+        out.push_str(s);
+    };
+    if let Some(s) = &i.spec {
+        if r.get("spec").is_some_and(|v| v["record"]["outcome"] == BUILT) {
+            add("The file calls this card built. Nobody checked that here, so it comes to Review as an open card.");
+        }
+        add(ade_spec::as_text(s).trim_end());
+    }
+    if !i.files.is_empty() {
+        add(&format!("Linked files: {}", i.files.join(", ")));
+    }
+    out
+}
+
 fn exchange(rev: u64, held: Rec, origin: &str) -> Exchange {
     Exchange { rev, changed: 0, origin: origin.into(), held }
 }
 
-/// Reads one Develop item. An item never arrives as done (FQK-8): it waits for review, and `held` keeps the word so an
-/// untouched item goes back as it was.
+/// Reads one Develop item. Finished work never arrives as done (FQK-8): it waits for review, and `held` keeps the word so an
+/// untouched item goes back as it was. Only a card that was replaced (`superseded`) stays archived: that claims no work.
 fn read_item(r: &Rec, origin: &str, now: i64) -> R<Item> {
     let mut r = Reader::new(r, "it")?;
     let kind = r.word("kind", &["goal", "plan", "todo", "roadmap"], "todo")?;
@@ -659,8 +684,13 @@ fn read_item(r: &Rec, origin: &str, now: i64) -> R<Item> {
     let title = r.text("title", ade::MAX_TITLE, true, true)?;
     let mut body = r.text("detail", ade::MAX_BODY, false, false)?;
     let files = r.files()?;
-    let spec = r.spec()?.map(|(s, own)| {
+    let spec = r.spec()?.map(|(mut s, own)| {
         body = own; // The detail was only the card as text.
+        if s.outcome == BUILT {
+            // SECURITY: a file cannot vouch for finished work. The card is open here until the person archives it, with
+            // the evidence that this asks for (NIST SA-11, CWE-345).
+            s.outcome.clear();
+        }
         s
     });
     let mut checks: Vec<String> = vec![];
@@ -931,7 +961,7 @@ impl Run<'_> {
             self.links(b, &mut new)?;
             b.deleted.retain(|t| (t.kind.as_str(), &t.id) != ("item", &new.id));
             self.report.to_review += (new.ex.held.get("state") == Some(&json!("done"))) as usize;
-            self.add("item", &new.id, &new.title, new.body.clone(), &new.ex);
+            self.add("item", &new.id, &new.title, whole_text(&new, r), &new.ex);
             b.items.push(new);
             return Ok(());
         };
@@ -1036,6 +1066,11 @@ impl Run<'_> {
         let Some((mine, title, text, held)) = found else { return Ok(()) };
         if mine > rev {
             self.report.newer_here += 1;
+            return Ok(());
+        }
+        if b.items.iter().any(|i| i.id == id && kind == "item" && i.spec.as_ref().is_some_and(|s| s.archived())) {
+            // SECURITY: an archived card is a record; only the person takes it away, on the board itself (NIST AU-10).
+            self.report.kept_mine += 1;
             return Ok(());
         }
         if !self.choices.delete.contains(&r.id) {

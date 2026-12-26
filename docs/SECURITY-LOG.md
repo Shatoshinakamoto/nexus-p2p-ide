@@ -2,6 +2,16 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-26 — An imported card no longer counts as finished work
+- **Type:** patch
+- **CVE / CWE / advisory:** none; CWE-345, NIST SP 800-53 SA-11, AU-10
+- **Severity:** no CVSS score made; the person had to import the file, and nothing ran or was approved by it
+- **Affected:** `core/src/develop_exchange.rs`, `core/src/ade.rs`
+- **What changed:** a spec card that a file calls built comes to Review as an open card; the preview shows its whole text and linked
+  files; a deletion in a file leaves archived cards alone.
+- **Why it is secure now:** "built" is only given on this computer, by the person, with every task, check and file in order.
+- **Verification:** `cargo test --lib -- ade develop_exchange`; the archived run is named in the changelog's pull request.
+
 ## 2026-12-26 — Second list of faults: extension, missions, commits, packages and copies
 - **Type:** patch
 - **CVE / CWE / advisory:** no CVE. CWE-59 and CWE-200 (hidden files through a hard link or a dependency folder), CWE-636 and CWE-451 (files taken for deleted), CWE-862 and CWE-15 (files that steer later runs), CWE-367 and CWE-345 (another commit than the one shown), CWE-732 (permissions after a save), CWE-400 (waiting for a pipe), CWE-20 (a name that stands twice in a settings file)
