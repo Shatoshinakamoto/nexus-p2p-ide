@@ -97,8 +97,8 @@ separate, confirmed action).</li>
 <span class="hljs-comment">// Later, roll the accepted write back (refused if the file changed since).</span>
 <span class="hljs-keyword">let</span> (restored_version, rel) = undo.<span class="hljs-title function_ invoke__">undo_last</span>(&amp;ws)?;</code></pre></div>
 <p>In the window since 2026-12-26: &quot;Review changes&quot; lists the parts of a file with a tick for each; <strong>Accept and save</strong> writes the
-ticked ones and the others stay proposed. <strong>Undo</strong> takes the last accepted change back, one after the other, as long as the
-file was not changed since (<code>change_parts</code>, <code>change_accept</code>, <code>change_undo_next</code>, <code>change_undo</code>).</p>
+ticked ones, and the others are dropped: ask the assistant again if you want them after all. <strong>Take it back</strong> takes the last
+accepted change back, one after the other, as long as the file was not changed since and no other agent holds its claim (<code>change_parts</code>, <code>change_accept</code>, <code>change_undo_next</code>, <code>change_undo</code>).</p>
 <h2 id="dependencies">Dependencies</h2>
 <ul>
 <li><code>serde</code> (already in the workspace) — exposes <code>Hunk</code> to the webview.</li>
@@ -131,7 +131,7 @@ Reload and decide manually.</li>
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>b11f188</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>e719889</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../../reference/index.html">Repository documents</a><a href="../../reference/changelog.html">Changelog</a><a href="../../reference/security-log.html">Security log</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

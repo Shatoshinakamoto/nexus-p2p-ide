@@ -197,6 +197,18 @@ fn sources_must_be_plain_paths_inside_the_folder_without_links() {
     // The app's own data below the chosen folder: refused, so the output is never inside the source.
     let inside = Places { data: t.root.join("ws/skill/data"), keys: t.at.keys.clone() };
     assert!(msg(review(&t.ws, &form(&["skill"]), &tool, &inside)).contains("own data"));
+    // SECURITY: names that usually hold secrets are left out of a folder and refused when chosen by hand; a second name
+    // of a hidden file is refused as well (CWE-200).
+    fs::write(t.root.join("ws/.env"), "API=x").unwrap();
+    for f in ["id_rsa", "server.pem"] {
+        fs::write(t.root.join("ws/skill").join(f), "x").unwrap();
+        assert!(msg(review(&t.ws, &form(&[&format!("skill/{f}")]), &tool, &t.at)).contains("often hold secrets"));
+    }
+    let (r, _) = review(&t.ws, &form(&["skill"]), &tool, &t.at).unwrap();
+    assert!(["skill/id_rsa", "skill/server.pem"].iter().all(|f| r.left_out.iter().any(|l| l == f)), "{:?}", r.left_out);
+    fs::hard_link(t.root.join("ws/.env"), t.root.join("ws/skill/notes.md")).unwrap();
+    assert!(msg(review(&t.ws, &form(&["skill"]), &tool, &t.at)).contains("second name"));
+    fs::remove_file(t.root.join("ws/skill/notes.md")).unwrap();
     // A single file works and keeps only its name.
     assert!(review(&t.ws, &form(&["skill/SKILL.md"]), &tool, &t.at).is_ok());
 }

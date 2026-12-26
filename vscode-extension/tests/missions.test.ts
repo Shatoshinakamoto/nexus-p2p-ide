@@ -10,7 +10,7 @@ import * as http from "node:http";
 import * as os from "node:os";
 import * as path from "node:path";
 import { createHash } from "node:crypto";
-import { answerError, NetError } from "../src/gateway/checks.ts";
+import { answerError, FLOW_ASK, NetError } from "../src/gateway/checks.ts";
 import { GatewayClient, encodePath, uploadName } from "../src/gateway/client.ts";
 import { Pending } from "../src/agent/tools.ts";
 import { Workspace } from "../src/agent/workspace.ts";
@@ -28,6 +28,7 @@ import {
   proposalView,
   pull,
   push,
+  steersRuns,
   switches,
   syncView,
   type ProjectApi,
@@ -93,18 +94,24 @@ test("shared: acceptance checks", () => {
 });
 
 /** An in-memory gateway project for push and pull. */
-function fakeProject(files: Record<string, string>): ProjectApi & { files: Record<string, string>; commits: unknown[]; uploads: string[] } {
+function fakeProject(files: Record<string, string>): ProjectApi & { files: Record<string, string>; commits: unknown[]; uploads: string[]; confirmed: unknown[] | undefined } {
   let version = 1;
   const blobs = new Map<string, string>();
   const api = {
     files: { ...files },
     commits: [] as unknown[],
     uploads: [] as string[],
+    /** Set by a test: this gateway asks before AGENTS.md changes; holds what each commit said. */
+    confirmed: undefined as unknown[] | undefined,
     async api(method: string, p: string, body?: unknown): Promise<unknown> {
       if (p === "/v1/projects/p1/workspace") return { version };
       if (p === "/v1/projects/p1/workspace/files") return { data: Object.entries(api.files).map(([k, t]) => ({ path: k, bytes: Buffer.byteLength(t), sha256: sha(t) })) };
       if (p === "/v1/projects/p1/workspace/commit") {
-        const b = body as { base_version: number; changes: { path: string; file_id?: string; delete?: boolean }[] };
+        const b = body as { base_version: number; confirm_flow_change?: boolean; changes: { path: string; file_id?: string; delete?: boolean }[] };
+        if (api.confirmed !== undefined && b.changes.some((ch) => ch.path === "AGENTS.md")) {
+          api.confirmed.push(b.confirm_flow_change);
+          if (b.confirm_flow_change !== true) throw new NetError("gateway", FLOW_ASK);
+        }
         if (b.base_version !== version) throw new NetError("gateway", "the gateway project changed meanwhile; try again");
         for (const ch of b.changes) {
           if (ch.delete) delete api.files[ch.path];
@@ -143,13 +150,72 @@ function folder(files: Record<string, string>): { ws: Workspace; dir: string } {
 test("push sends changes, keeps secrets home and commits with the base version", async () => {
   const { ws, dir } = folder({ "a.py": "new a\n", "b.py": "same\n", ".env": "KEY=x\n", "node_modules/x.js": "dep", "src/c.py": "c\n" });
   const gw = fakeProject({ "a.py": "old a\n", "b.py": "same\n", "gone.py": "bye\n" });
-  const r = await push(gw, ws, "p1");
+  const first = await push(gw, ws, "p1", null);
+  assert.deepEqual([first.kept, first.uploaded, gw.uploads.length, gw.commits.length], [["gone.py"], 0, 0, 0], "a removal is asked first, and nothing is sent meanwhile");
+  const r = await push(gw, ws, "p1", ["gone.py"]);
   assert.deepEqual([r.uploaded, r.deleted, r.unchanged, r.version, r.copy], [2, 1, 1, 2, "pending"]);
   assert.deepEqual(r.skipped, [{ rel: ".env", reason: "may hold secrets, kept on this computer" }]);
   assert.deepEqual(Object.keys(gw.files).sort(), ["a.py", "b.py", "src/c.py"], "node_modules and .env never sent; gone.py deleted");
   assert.equal(gw.files["a.py"], "new a\n");
   assert.equal((gw.commits[0] as { base_version: number }).base_version, 1);
-  await assert.rejects(push(gw, ws, "../p1"), (e: unknown) => e instanceof NetError && e.kind === "bad_request");
+  await assert.rejects(push(gw, ws, "../p1", null), (e: unknown) => e instanceof NetError && e.kind === "bad_request");
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("push: what the scan did not see is not deleted, and kept files stay", async () => {
+  const { ws, dir } = folder({ "a.py": "a\n", "node_modules/x.js": "dep" });
+  const gw = fakeProject({ "a.py": "a\n", "node_modules/x.js": "old", "made_by_mission.py": "m\n" });
+  const r = await push(gw, ws, "p1", []);
+  assert.deepEqual([r.deleted, r.kept], [0, ["made_by_mission.py"]]);
+  assert.deepEqual(r.skipped, [{ rel: "node_modules/x.js", reason: "is in this folder but was not sent; the project keeps its copy" }]);
+  // Naming a file that is still here does not remove it either.
+  await push(gw, ws, "p1", ["node_modules/x.js", "a.py"]);
+  assert.deepEqual(Object.keys(gw.files).sort(), ["a.py", "made_by_mission.py", "node_modules/x.js"]);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("push: more than 5,000 files in one folder are all looked at, and a cut scan removes nothing", async () => {
+  const { ws, dir } = folder({ "a.py": "a\n" });
+  fs.mkdirSync(path.join(dir, "many"));
+  for (let i = 0; i < 5100; i++) fs.writeFileSync(path.join(dir, "many", `f${String(i).padStart(5, "0")}.txt`), "");
+  assert.deepEqual([ws.allFiles(8000).files.length, ws.allFiles(8000).truncated], [5101, false]);
+  const cut = ws.allFiles(5000);
+  assert.deepEqual([cut.files.length, cut.truncated], [5000, true]);
+  const names = Array.from({ length: 5100 }, (_, i) => `many/f${String(i).padStart(5, "0")}.txt`);
+  const gw = fakeProject(Object.fromEntries(names.map((n) => [n, ""])));
+  const r = await push(gw, ws, "p1", null);
+  assert.deepEqual([r.kept, r.deleted], [[], 0], "files that are here are never offered for removal");
+  assert.equal(Object.keys(gw.files).length, 5101);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("push: files that steer later runs need the person's yes", async () => {
+  const { ws, dir } = folder({ "AGENTS.md": "new rules\n", "a.py": "a\n" });
+  const gw = fakeProject({ "AGENTS.md": "old rules\n" });
+  gw.confirmed = [];
+  const r = await push(gw, ws, "p1", null);
+  assert.deepEqual([r.asksFlow, r.flowFiles, r.uploaded, r.version], [true, ["AGENTS.md"], 0, 1]);
+  assert.equal(gw.files["AGENTS.md"], "old rules\n", "nothing committed without a yes");
+  const yes = await push(gw, ws, "p1", [], true);
+  assert.deepEqual([yes.asksFlow, yes.uploaded, yes.version], [false, 2, 2]);
+  assert.deepEqual(gw.confirmed, [undefined, undefined, true], "the field is sent only after the gateway asked");
+  assert.equal(gw.files["AGENTS.md"], "new rules\n");
+  for (const [p, want] of [["p2p-ai.MD", true], [".P2P-AI/x/y.json", true], ["docs/AGENTS.md", false], [".p2p-ai", false]] as const) assert.equal(steersRuns(p), want, p);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("pull: a file here that cannot be read is named, not offered as new", { skip: process.platform === "win32" }, async () => {
+  const { ws, dir } = folder({ "a.py": "mine\n" });
+  fs.linkSync(path.join(dir, "a.py"), path.join(dir, "b.py"));
+  fs.writeFileSync(path.join(dir, "big.bin"), Buffer.alloc((5 << 20) + 1));
+  const gw = fakeProject({ "a.py": "theirs\n", "big.bin": "x\n", "new.py": "n\n" });
+  const pending = new Pending();
+  const r = await pull(gw, ws, pending, "p1");
+  assert.equal(r.proposed, 1);
+  assert.deepEqual(r.skipped, [
+    { rel: "a.py", reason: "the file here has a second name (a hard link); not brought back" },
+    { rel: "big.bin", reason: "the file here is larger than 5 MiB; not brought back" },
+  ]);
   fs.rmSync(dir, { recursive: true, force: true });
 });
 

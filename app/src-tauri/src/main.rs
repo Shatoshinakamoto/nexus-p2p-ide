@@ -111,12 +111,12 @@ struct AppState {
     /// This window's id in the lock table: `ide-chat:<id>` for a turn, `ide-review:<id>` while an accepted change is
     /// written. Unique, not secret.
     window_id: String,
-    /// SHP-5: notes the assistant proposed for a repository, waiting for the person (memory only; each is bound to
-    /// its repository and shown only there). Shared (Arc) with the turn's worker thread.
     /// What accepted changes replaced, so the person can take a write back (edit_hunks.rs). In memory only.
     undo: Mutex<p2p_ide_core::edit_hunks::SnapshotStore>,
     /// The files a mission's changes would touch, as they were when the changes arrived for review.
     before_mission: Mutex<Option<p2p_ide_core::mission_snapshot::MissionSnapshot>>,
+    /// SHP-5: notes the assistant proposed for a repository, waiting for the person (memory only; each is bound to
+    /// its repository and shown only there). Shared (Arc) with the turn's worker thread.
     note_proposals: Arc<Mutex<p2p_ide_core::repo_memory::Proposals>>,
     /// ADR-056 P3: opt-in canonical SPDX project licence id sent via `X-P2P-Project-License` (never raw file text;
     /// cleared whenever another folder opens).
@@ -206,24 +206,31 @@ fn unsaved_set(state: State<AppState>, count: u32) {
     state.unsaved.store(count, Ordering::SeqCst);
 }
 
+/// The question for closing the window with `n` changed files, or None when nothing would be lost.
+fn close_question(n: u32) -> Option<String> {
+    let files = match n {
+        0 => return None,
+        1 => "1 file has".to_string(),
+        n => format!("{n} files have"),
+    };
+    Some(format!("{files} unsaved changes. If you close now, they are lost."))
+}
+
 /// Closing the window with unsaved edits: keeps it open and asks in a native dialog. "Close without saving" closes it.
 ///
 /// The question is asked here and not in the webview, so it also works when the page hangs: the person can always close.
 fn ask_before_close(window: &tauri::Window, api: &tauri::CloseRequestApi) {
     let state = window.state::<AppState>();
     let n = state.unsaved.load(Ordering::SeqCst);
-    if n == 0 {
-        return;
-    }
+    let Some(question) = close_question(n) else { return };
     api.prevent_close();
     if state.close_asked.swap(true, Ordering::SeqCst) {
         return; // already on screen
     }
-    let files = if n == 1 { "1 file has".to_string() } else { format!("{n} files have") };
     let w = window.clone();
     window
         .dialog()
-        .message(format!("{files} unsaved changes. If you close now, they are lost."))
+        .message(question)
         .title("Unsaved changes")
         .kind(MessageDialogKind::Warning)
         // Escape and the dialog's own close button count as the second answer, which keeps the window open.
@@ -564,6 +571,20 @@ fn main() {
                 nodehost::stop_all();
                 // SECURITY: the Dev-Orchestrator sidecar never outlives the app.
                 devorch::stop_all();
+                // Another window with this folder stops saying that it is open here.
+                lease::release();
             }
         });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn closing_asks_only_when_something_would_be_lost() {
+        assert_eq!(close_question(0), None);
+        assert!(close_question(1).unwrap().starts_with("1 file has unsaved changes."));
+        assert!(close_question(3).unwrap().starts_with("3 files have unsaved changes."));
+    }
 }

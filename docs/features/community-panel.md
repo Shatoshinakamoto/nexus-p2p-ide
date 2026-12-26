@@ -56,6 +56,9 @@ flowchart LR
   nexus-engine's `nexus-share pack`. Cleaning, licence and content rules, signing and the CAR format are
   `nexus-share`'s; the IDE has no second copy of them. `nexus-share` has no report-only mode, so the draft is a
   complete package in the app's data folder that is deleted unless you confirm it.
+- Files with a hidden name (`.env`, `id_rsa`, `*.pem` and the rest of the assistant's list) are left out of a chosen folder and
+  refused when picked by hand. A file with a second name (a hard link) is refused, because the other name may be a hidden one
+  (CWE-200, CWE-59).
 - The result is checked with the same verifier that Browse uses, plus `nexus-share verify` (CAR blocks and, for a
   hybrid signature, the ML-DSA-65 half).
 - `nexus-share` reports a count per file. The IDE compares its own copy with the cleaned one to name the line and the

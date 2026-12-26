@@ -87,6 +87,11 @@ export interface GatewayView {
   account: AccountLink | null;
 }
 export interface AccountLink { home: string; audience: string }
+/**
+ * True when the core can talk to this gateway: it has a key or an account, or it needs none (the local NEXUS Engine, and
+ * a plain-http gateway on this computer). Same rule as the core's `Client::new`, which decides again on its own.
+ */
+export const gatewayUsable = (g: GatewayView | null | undefined): boolean => Boolean(g && (g.has_key || g.account !== null || g.kind === "nexus" || g.dev));
 export interface GatewayList { gateways: GatewayView[]; active: string | null }
 export interface GatewayCheck { latency_ms: number; models: string[] }
 export interface Msg { role: "system" | "user" | "assistant"; content: string }
@@ -372,11 +377,10 @@ export function splitWords(line: string): string[] {
 }
 export const changesList = () => call<ChangeView[]>("changes_list");
 export const changeGet = (rel: string) => call<ChangeText>("change_get", { rel });
-/** Writes one reviewed change with the version check; returns the file's new version. */
 /** One separate part of a proposed change; `id` chooses it in `changeAccept`. */
 export interface ChangePart { id: number; before_start: number; before_len: number; before_lines: string[]; after_lines: string[] }
 export const changeParts = (rel: string) => call<ChangePart[]>("change_parts", { rel });
-/** Writes the change, or only the chosen parts of it (the others are dropped). */
+/** Writes one reviewed change with the version check, or only the chosen parts of it (the others are dropped, not kept for later). Returns the file's new version. */
 export const changeAccept = (rel: string, parts: number[] | null = null) => call<string>("change_accept", { rel, parts });
 /** The file whose newest accepted change can be taken back. */
 export const changeUndoNext = () => call<string | null>("change_undo_next");
@@ -404,6 +408,10 @@ export interface Switches {
 export interface SyncView {
   state: string; version: number; delta_state: string; delta_version: number;
   delta_added: number; delta_modified: number; delta_deleted: number; delta_conflicts: string[];
+  /** Why the last collection failed, in the core's fixed words, or "". */
+  delta_error: string;
+  /** The last collection stopped because it would change files that steer later runs; repeat it with the person's yes. */
+  delta_asks_flow: boolean;
 }
 export interface ProjectState {
   gateway_name: string; project_id: string | null; project_name: string;
@@ -413,8 +421,12 @@ export interface ProjectState {
 }
 export interface ProjectView { id: string; name: string; role: string; version: number; file_count: number }
 export interface Skipped { rel: string; reason: string }
-/** `kept`: files only the project has. After a call without `remove`, a list here means that nothing was sent yet. */
-export interface PushReport { uploaded: number; deleted: number; unchanged: number; skipped: Skipped[]; version: number; copy: string; kept?: string[] }
+/**
+ * `asks_flow`: the gateway wants the person's yes, because files that steer later runs would change; nothing was committed.
+ * `flow_files` names those that are known by name. `kept`: files only the project has. After a call without `remove`, a list here means that
+ * nothing was sent yet.
+ */
+export interface PushReport { uploaded: number; deleted: number; unchanged: number; skipped: Skipped[]; version: number; copy: string; kept?: string[]; asks_flow?: boolean; flow_files?: string[] }
 export interface PullReport { proposed: number; same: number; only_local: number; skipped: Skipped[] }
 export interface TaskView { title: string; state: string }
 export interface CheckView { id: string; passed: boolean; exit_code: number; error: string }
@@ -437,9 +449,9 @@ export const projectCreate = (name: string) => call<ProjectView>("project_create
 export const projectLink = (projectId: string | null, projectName: string) => call<void>("project_link", { projectId, projectName });
 /** Sends the open folder (minus secrets) to the linked project and asks for a node copy. */
 /** `remove`: the project's files the person agreed to remove; null asks first. */
-export const projectPush = (remove: string[] | null) => call<PushReport>("project_push", { remove });
-/** Collects the node copy's changes into the gateway project. */
-export const projectCollect = () => call<SyncView>("project_collect");
+export const projectPush = (remove: string[] | null, confirmFlow = false) => call<PushReport>("project_push", { remove, confirmFlow });
+/** Collects the node copy's changes into the gateway project. `confirmFlow`: the person agreed to change steering files. */
+export const projectCollect = (confirmFlow = false) => call<SyncView>("project_collect", { confirmFlow });
 /** Brings changed files back into "Changes to review" (nothing is written). */
 export const projectPull = () => call<PullReport>("project_pull");
 /** What putting the accepted files of a mission back did, by file. */
@@ -503,12 +515,11 @@ export const scmDiff = (rel: string) => call<ScmDiff>("scm_diff", { rel });
 /** Stages one file, or every change with null. */
 export const scmStage = (rel: string | null) => call<void>("scm_stage", { rel });
 export const scmUnstage = (rel: string | null) => call<void>("scm_unstage", { rel });
-/** Commits what is staged (hooks off); resolves to the short commit id. */
 /** A line that looks like a secret; `redacted_preview` is masked. */
 export interface SecretFinding { path: string; line: number; kinds: string[]; redacted_preview: string }
 /** `id` is null when likely secrets stopped the commit. */
 export interface CommitResult { id: string | null; found: SecretFinding[]; truncated: boolean }
-/** `allowFound`: only after the person saw the findings and pressed "Commit anyway". */
+/** Commits what is staged (hooks off). `allowFound`: only after the person saw the findings and pressed "Commit anyway". */
 export const scmCommit = (message: string, allowFound: boolean) => call<CommitResult>("scm_commit", { message, allowFound });
 export const scmLog = () => call<ScmCommit[]>("scm_log");
 
@@ -678,13 +689,17 @@ export const budgetPause = () => call<BudgetView>("budget_pause");
 
 /** An agent's checkpoint that waits for the person's commit in the open folder. */
 export interface AgentCheckpoint { id: string; version: number; subject: string; message: string; created_at: number; local: string }
-/** The checked diff (plain text, shown read-only) and the files it changes. */
-export interface AgentCommitDiff { diff: string; files: string[]; found?: SecretFinding[] }
+/** The checked diff (plain text, shown read-only), its SHA-256 and the files it changes. `truncated`: too large to be looked through for secrets completely. */
+export interface AgentCommitDiff { diff: string; files: string[]; found?: SecretFinding[]; truncated: boolean; sha256: string }
 
 export const agentCommitsPending = () => call<AgentCheckpoint[]>("agent_commits_pending");
 export const agentCommitDiff = (cid: string) => call<AgentCommitDiff>("agent_commit_diff", { cid });
-/** Applies and commits it with the person's own git identity; resolves to the new commit id. Only from the Commit button. */
-export const agentCommitApply = (cid: string) => call<string>("agent_commit_apply", { cid });
+/**
+ * Applies and commits it with the person's own git identity; resolves to the new commit id. Only from the Commit button.
+ * `message` and `sha256` are what was on the screen; the core refuses a commit that is another one by now.
+ * `allowFound`: only after the person saw the warning and pressed "Commit anyway".
+ */
+export const agentCommitApply = (cid: string, message: string, sha256: string, allowFound: boolean) => call<string>("agent_commit_apply", { cid, message, sha256, allowFound });
 export const agentCommitReject = (cid: string) => call<void>("agent_commit_reject", { cid });
 
 // ---- Phase I6a: extensions from Open VSX (src-tauri/src/ext.rs, docs/features/extensions.md)

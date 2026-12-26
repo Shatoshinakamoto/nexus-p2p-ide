@@ -53,7 +53,7 @@ these under <strong>From the agent</strong>. You read the message and the diff. 
 the open folder and commits it in your own repository, with your own git name and email. If you say no, it rejects
 the commit. Either way the agent is told the outcome.</p>
 <h2 id="2-how-it-works">2. How it works</h2>
-<figure class="diagram"><a class="only-dark" href="../../diagrams/ce67f7df8a677f14-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/ce67f7df8a677f14-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/ce67f7df8a677f14-light.svg" title="Open the diagram at full size"><img src="../../diagrams/ce67f7df8a677f14-light.svg" alt="Diagram" loading="lazy"></a></figure>
+<figure class="diagram"><a class="only-dark" href="../../diagrams/4c2571f66f5c7835-dark.svg" title="Open the diagram at full size"><img src="../../diagrams/4c2571f66f5c7835-dark.svg" alt="Diagram" loading="lazy"></a><a class="only-light" href="../../diagrams/4c2571f66f5c7835-light.svg" title="Open the diagram at full size"><img src="../../diagrams/4c2571f66f5c7835-light.svg" alt="Diagram" loading="lazy"></a></figure>
 <ul>
 <li><strong>Core</strong> <code>core/src/scm.rs</code>: <code>check_patch</code> and <code>Repo::apply_checkpoint</code>. <code>core/src/projects.rs</code>: <code>checkpoint_view</code>.</li>
 <li><strong>Shell</strong> <code>app/src-tauri/src/agent_commits.rs</code>: four commands (<code>agent_commits_pending</code>, <code>agent_commit_diff</code>,
@@ -103,8 +103,13 @@ while the view is open.</li>
 </tr>
 <tr>
 <td>What was shown is not what is committed</td>
-<td>The patch and message are fetched again and checked right before applying</td>
-<td>CWE-367</td>
+<td>The patch and message are fetched again right before applying, and must be the ones that were on the screen: the SHA-256 of the diff and the message are compared</td>
+<td>CWE-367, CWE-345</td>
+</tr>
+<tr>
+<td>A key in the change, or a change too large to be looked through for keys</td>
+<td>A warning with the places (values hidden), or that not all of it was looked through; the button says <strong>Commit anyway</strong>, and the core checks again and refuses without that yes</td>
+<td>CWE-312, CWE-540</td>
 </tr>
 <tr>
 <td>Ids that change the URL</td>
@@ -167,6 +172,10 @@ not told. The checkpoint stays pending on the gateway; reject it there or retry.
 <td>Refused on purpose (a path or kind of change that is not allowed); look at it on the gateway</td>
 </tr>
 <tr>
+<td>&quot;this commit is not the one that was shown any more ...&quot;</td>
+<td>The gateway handed out another change or message at the click. Close the entry, open it again and read it</td>
+</tr>
+<tr>
 <td>&quot;set your name and email in git first&quot;</td>
 <td><code>git config --global user.name</code> and <code>user.email</code></td>
 </tr>
@@ -193,7 +202,7 @@ not told. The checkpoint stays pending on the gateway; reject it there or retry.
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>b11f188</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>e719889</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../../reference/index.html">Repository documents</a><a href="../../reference/changelog.html">Changelog</a><a href="../../reference/security-log.html">Security log</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

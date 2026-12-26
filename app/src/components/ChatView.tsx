@@ -27,7 +27,7 @@ import { Check, Eye, FileDiff, FlaskConical, GitFork, History, Plus, Search, Sen
 import {
   agentDecide, agentSend, changeAccept, changeGet, changeReject, changeUndo, changeUndoNext, changesList, chatDelete, chatLoad, chatSave, chatSend, chatsList,
   chatsSearch, chatStop, gatewayCheck, routingGet,
-  type ChangeText, type ChangeView, type Chat, type ChatHit, type ChatMessage, type ChatSummary, type GatewayView, type Msg, type RiskNote, adeApplyReply, adeEnabled, chatContextWindow, chatFit, estimateTokens, folderExplain, licenceText, servedText, type ModelFit, CHAT_DRAFT_EVENT, chatRewindUndo, chatTurnCheckpoint, type Forked, type Rewound } from "../ipc.ts";
+  type ChangeText, type ChangeView, type Chat, type ChatHit, type ChatMessage, type ChatSummary, type GatewayView, type Msg, type RiskNote, adeApplyReply, adeEnabled, chatContextWindow, chatFit, estimateTokens, folderExplain, licenceText, servedText, type ModelFit, CHAT_DRAFT_EVENT, chatRewindUndo, chatTurnCheckpoint, type Forked, type Rewound, gatewayUsable } from "../ipc.ts";
 import { ForkPanel, RewindPanel } from "./RewindFork.tsx";
 import { ContextRing } from "./ContextRing.tsx";
 import { BudgetBar } from "./BudgetBar.tsx";
@@ -157,7 +157,7 @@ export function ChatView({ gateway, workspaceKey, onNotice, onOpenGateways, hasF
   }, [gateway, changesTick]);
 
   // Load the active gateway's models (and keep the last choice when it is still offered).
-  const canUse = Boolean(gateway && (gateway.has_key || gateway.account !== null || gateway.kind === "nexus"));
+  const canUse = gatewayUsable(gateway);
   useEffect(() => {
     setModels([]);
     if (!gateway || !canUse) return;

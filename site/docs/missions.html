@@ -105,6 +105,7 @@
 <li><b class="ui-label">Send and remove them</b> also removes the listed files from the project.</li>
 <li><b class="ui-label">Cancel</b> sends nothing.</li>
 </ul>
+<p>Some files tell later missions and flows of the project what to do: <code>P2P-AI.md</code>, <code>AGENTS.md</code> and everything in the folder <code>.p2p-ai</code>. If the gateway asks for it, the app stops before it changes them, names them, and sends them only after you press <b class="ui-label">Change them</b>. If a mission changed such a file, <b class="ui-label">Collect changes</b> stops in the same way, and <b class="ui-label">Collect them too</b> is your yes. Read the file first. Only the owner of the project can agree.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -143,9 +144,9 @@
 <p>The rule looks at names. A password inside an ordinary file is sent.</p>
 </div></aside>
 <h2 id="what-comes-back">What comes back</h2>
-<p>At most 50 files at a time. Each one is compared with the SHA-256 value, a code made from its content, that the gateway listed. Files that are not text are left out. The message at the bottom gives the number of files left out and names the first one with the reason. If no file came back, the Missions view lists all of them with their reasons. A file that the mission deleted stays on your computer.</p>
+<p>At most 50 files at a time. Each one is compared with the SHA-256 value, a code made from its content, that the gateway listed. Files that are not text are left out. The message at the bottom gives the number of files left out and names the first one with the reason. Then the Missions view stays open and lists all of them with their reasons. If other files did come back, a button below the list leads to them. A file that the mission deleted stays on your computer.</p>
 <p>If a new file belongs in a folder that you do not have, Accept fails with &quot;file or folder not found&quot;. Create the folder and accept again.</p>
-<p>After you accepted files, the Missions view lists them, and <b class="ui-label">Put them back as they were</b> gives them their old text again in one step. A file that you changed since then is left as it is. A new file stays too, and the message names it, so that you can delete it yourself.</p>
+<p>After you accepted files, the Missions view lists them, and <b class="ui-label">Put them back as they were</b> gives them their old text again in one step. A file that you changed or deleted since then is left as it is. A new file stays too, and the message names it, so that you can delete it yourself.</p>
 <aside class="callout secure"><p class="callout-title">How it is kept safe</p><div class="callout-body">
 <ul>
 <li>Your folder is only read when you send it. It is written only when you press Accept, one file at a time, or when you take back what you accepted.</li>
@@ -188,7 +189,7 @@
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>b11f188</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>e719889</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../docs/index.html">Docs</a><a href="../tutorials/index.html">Tutorials</a><a href="../examples/index.html">Examples</a><a href="../visuals/index.html">Visuals</a><a href="../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../reference/index.html">Repository documents</a><a href="../reference/changelog.html">Changelog</a><a href="../reference/security-log.html">Security log</a><a href="../roadmap/index.html">Roadmap</a><a href="../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>

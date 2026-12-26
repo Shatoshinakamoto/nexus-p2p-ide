@@ -93,6 +93,7 @@ test); a file of its own, read fresh and written atomically, has no such race. O
 <code>core/src/gateways.rs</code>): URL, name, key and model checks, the SSE line parser, the model list parser and the
 HTTP status mapping. It has no <code>vscode</code> import, so it is tested with plain Node.</li>
 <li><code>src/gateway/client.ts</code> makes the two requests with Node's own <code>https</code> (no added dependency).</li>
+<li><code>src/agent/hidden.ts</code> is the rule for hidden files, applied by <code>workspace.ts</code> to every file it really opens.</li>
 <li><code>src/gateways.ts</code> keeps the list in <code>state.json</code> (X1 and X2 used VS Code's global state) and each key in <code>SecretStorage</code>.</li>
 <li><code>src/chatView.ts</code> is the side-bar webview; <code>media/chat.js</code> draws it.</li>
 <li>X2: <code>src/agent/workspace.ts</code> is the open folder (list, read, search, atomic version-checked write);
@@ -197,6 +198,31 @@ TypeScript in <code>vscode-extension/tests/missions.test.ts</code>.</p>
 <td>CWE-200, CWE-538</td>
 </tr>
 <tr>
+<td>A hidden file under another name (X2)</td>
+<td>The true path of the opened file is checked, not only the asked name; a hard link outside dependency folders is refused, inside them it is refused when it is the same file as a hidden one</td>
+<td>CWE-59, CWE-178, CWE-200</td>
+</tr>
+<tr>
+<td>A pipe or device in the folder blocks the editor (X2)</td>
+<td>Only ordinary files are opened, without waiting</td>
+<td>CWE-400</td>
+</tr>
+<tr>
+<td>Accept changes who may read or run a file (X2)</td>
+<td>The new file gets the Unix mode of the old one; until then only the owner can read it</td>
+<td>CWE-732</td>
+</tr>
+<tr>
+<td>Files vanish from the project without a word (X3)</td>
+<td>A push asks before it removes anything, and offers only files that are really gone here, not files the scan did not see</td>
+<td>CWE-451, CWE-636</td>
+</tr>
+<tr>
+<td>Changed files steer later runs (X3)</td>
+<td>When the gateway asks, a VS Code dialog asks the person; the webview cannot answer it</td>
+<td>CWE-862, OWASP LLM06</td>
+</tr>
+<tr>
 <td>Path escape (X2)</td>
 <td>Allow-list of plain <code>/</code> components; no <code>..</code>, absolute paths, backslashes, colons, control characters; links and junctions never followed (stricter than the IDE)</td>
 <td>CWE-22, CWE-59, CWE-73</td>
@@ -280,7 +306,8 @@ Account for a Gateway</strong>, pick the gateway and the account, and type the g
 native <code>.nexus</code> chat), discovering ports from <code>~/.nexus-studio/studio-settings.json</code> or accepting a custom <code>127.0.0.1</code>
 port (<code>1024-65535</code>). See <a href="nexus-engine.html">features/nexus-engine.md</a>.</p>
 <p>For missions (X3): in the <strong>Missions</strong> view click <strong>Pick a project</strong> (or type a name and <strong>Create project</strong>), then
-<strong>Send folder to the project</strong>. Tick <strong>Autopilot</strong> (or <strong>Auto Improve</strong>), type a goal, pick a model and click
+<strong>Send folder to the project</strong>. If the project has files that your folder does not have, or if files such as <code>AGENTS.md</code> would
+change, a dialog asks first. Tick <strong>Autopilot</strong> (or <strong>Auto Improve</strong>), type a goal, pick a model and click
 <strong>Start</strong>. When it asks to run a command, read the arguments and click <strong>Approve</strong> or <strong>Reject</strong>. When it is done,
 click <strong>Collect changes</strong>, then <strong>Review changes</strong>, and accept or reject each file in the chat's list. The scripts are listed in
 <a href="../commands/vscode-extension.html">commands/vscode-extension.md</a>.</p>
@@ -406,6 +433,10 @@ recorded yet.</li>
 <td>Its name has characters the gateway refuses, or it is on the deny list. Rename it if it should be sent.</td>
 </tr>
 <tr>
+<td><code>that file is hidden from the assistant: it has a second name on disk ...</code></td>
+<td>The file is a hard link. Make a real copy of it if the assistant should read it.</td>
+</tr>
+<tr>
 <td>The model never uses the tools</td>
 <td>Pick a model that supports tool calls (for example a recent Qwen or Llama instruct model).</td>
 </tr>
@@ -449,7 +480,7 @@ race; its note explains the fix.</li>
   <div class="foot-in">
     <div class="foot-col"><p class="foot-brand"><img src="../../assets/logo.png" alt="" class="logo-mark" width="28" height="28"> NEXUS P2P IDE</p>
       <p>A code editor for your own computer with AI agents that propose and never write by themselves. Made with Rust, Tauri, React and Monaco. Licence: Apache-2.0.</p>
-      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>b11f188</code> of 2026-12-26.</p></div>
+      <p class="foot-meta">This site is static: no cookies, nothing loaded from other servers, a strict Content-Security-Policy. Built from commit <code>e719889</code> of 2026-12-26.</p></div>
     <div class="foot-col"><p class="foot-h">Learn</p><a href="../../docs/index.html">Docs</a><a href="../../tutorials/index.html">Tutorials</a><a href="../../examples/index.html">Examples</a><a href="../../visuals/index.html">Visuals</a><a href="../../gallery/index.html">Screenshots</a></div>
     <div class="foot-col"><p class="foot-h">Project</p><a href="../../reference/index.html">Repository documents</a><a href="../../reference/changelog.html">Changelog</a><a href="../../reference/security-log.html">Security log</a><a href="../../roadmap/index.html">Roadmap</a><a href="../../credits/index.html">Credits and licences</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-ide">Source on GitHub</a></div>
     <div class="foot-col foot-col-eco"><p class="foot-h">NEXUS Ecosystem</p><p class="foot-eco"><b>NEXUS Engine</b><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-engine-docs-sigma.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-engine">GitHub</a></p><p class="foot-eco"><b>NEXUS Database</b><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://nexus-database-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-database">GitHub</a></p><p class="foot-eco"><b>NEXUS P2P Network</b><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/">Docs</a><a rel="noopener noreferrer" href="https://p2p-ai-docs.vercel.app/lab/">Visual lab</a><a rel="noopener noreferrer" href="https://github.com/Shatoshinakamoto/nexus-p2p-network">GitHub</a></p></div>
