@@ -2,6 +2,15 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-29 — Bump `zbus` to `5.19.1` (`RUSTSEC-2026-0724`, `HX-18`)
+- **Type:** CVE remediation
+- **CVE / CWE / advisory:** `RUSTSEC-2026-0724` (D-Bus unknown header field disconnect)
+- **Severity:** Medium — `5.5` (RustSec advisory score; live `cargo audit` run 2026-12-29)
+- **Affected:** `app/src-tauri/Cargo.lock` (`zbus` `5.19.0 -> 5.19.1`, `zbus_macros` `5.19.0 -> 5.19.2`).
+- **What changed:** Minimal lockfile patch bump via `cargo update -p zbus --precise 5.19.1` with zero manifest changes or new ignores.
+- **Why it is secure now:** Removes the reported `RUSTSEC-2026-0724` vulnerability from `cargo audit` (NIST SI-2, RA-5, SSDF RV.1.1).
+- **Verification:** `cargo audit` exited `0` (0 vulnerabilities; pre-existing accepted warnings remain tracked under `AUD-IDE-02a`).
+
 ## 2026-12-26 — Training records on community items (DST-11)
 - **Type:** hardening (with a new feature that shows claims from outside)
 - **CVE / CWE / advisory:** none. CWE-345, CWE-347, CWE-20, CWE-400, CWE-451, CWE-918, CWE-79
