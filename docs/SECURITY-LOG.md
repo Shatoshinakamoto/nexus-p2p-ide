@@ -2,6 +2,14 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-30 — Bump `zbus` to `5.19.2` and `zvariant` to `5.15.2` (`RUSTSEC-2026-0740`, `RUSTSEC-2026-0741`, `HX-18`)
+- **Type:** CVE remediation
+- **CVE / CWE / advisory:** `RUSTSEC-2026-0740` (D-Bus message disconnect / memory exhaustion), `RUSTSEC-2026-0741` (untrusted data memory exhaustion / panic)
+- **Affected:** `app/src-tauri/Cargo.lock` (`zbus` `5.19.1 -> 5.19.2`, `zvariant` `5.15.1 -> 5.15.2`, `zvariant_utils` `4.2.0 -> 4.2.1`).
+- **What changed:** Minimal lockfile patch bumps via `cargo update -p zbus --precise 5.19.2` and `cargo update -p zvariant --precise 5.15.2` with zero manifest changes or new ignores.
+- **Why it is secure now:** Removes both vulnerabilities reported by live `cargo audit` (NIST SI-2, RA-5, SSDF RV.1.1).
+- **Verification:** `cargo audit` reported 0 vulnerabilities (only pre-existing accepted warnings remain under `AUD-IDE-02a`).
+
 ## 2026-12-29 — Bump `zbus` to `5.19.1` (`RUSTSEC-2026-0724`, `HX-18`)
 - **Type:** CVE remediation
 - **CVE / CWE / advisory:** `RUSTSEC-2026-0724` (D-Bus unknown header field disconnect)
