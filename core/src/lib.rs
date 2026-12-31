@@ -31,6 +31,8 @@ pub mod bandwidth_fit_advisor;
 pub mod bench_scores;
 /// SHP-14: task budgets (turns, tokens, seconds) with one root ledger shared by delegated child agents.
 pub mod budgets;
+/// Builder UX hints: anti-gear-buy parallel-agent guard & Smith Chart Möbius match metric.
+pub mod builder_ux_hints;
 pub mod chats;
 /// OMS-I3: the checkers of structured files (`.nxs`, JSON, model files) for proposals, missions and board cards.
 pub mod checkers;
