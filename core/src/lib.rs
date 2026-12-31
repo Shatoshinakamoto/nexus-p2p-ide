@@ -141,6 +141,8 @@ pub mod training_lineage;
 pub mod uacl_opt_in;
 /// Native 622,200-goal Universal Expansion Matrix contract verifier (10K + 100K + 500K).
 pub mod universal_matrix;
+/// 7-step AI coding workflow, honest 4-bucket HorizonKV readout & OpenLife pause badges.
+pub mod workflow_kv_hints;
 pub mod workspace;
 pub mod workspace_lock;
 
