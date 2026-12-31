@@ -38,3 +38,5 @@ Microsoft's own products and services.
 | **Google Antigravity** † | Proprietary | Agent manager view (planned) | <https://antigravity.google/> |
 | **TandemForge** (same owner) | see its repository | Local OS sandbox ported from it (I5c), local engine pairing (I7) | <https://github.com/Shatoshinakamoto/TandemForge> |
 | **P2P-AI** (same owner) | Apache-2.0 | Gateway, discovery, missions, licence routing protocols | <https://github.com/Shatoshinakamoto/nexus-p2p-network> |
+| **Blood / BloodV2 / FTLC** (`anomalyco/blood`, `Shatoshinakamoto/BloodV2`, `rysana-os/ftlc`) | MIT / MIT + runtime exc (FTLC trademark respected) | Fast inner-loop toolchain catalog & `BV2-IR v1` workflow hints (`toolchains_fastloop.rs`); ideas only | <https://github.com/Shatoshinakamoto/BloodV2> |
+| **HorizonKV / OpenLife / SmolSwarm / Matt Pocock / Smith Chart** | MIT / CC BY 4.0 / Apache-2.0 | Honest 4-bucket KV readout, pause badges, 7-step loop, anti-"gear-buy" fan-out guard, Möbius `Γ` metric (`workflow_kv_hints.rs`, `builder_ux_hints.rs`); full table in `Nexus-Mono-Repo/CREDITS.md` | <https://github.com/Shatoshinakamoto/Nexus-Mono-Repo/blob/main/CREDITS.md> |
