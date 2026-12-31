@@ -87,6 +87,8 @@ pub mod long_run;
 pub mod mcp_tools;
 /// D02: one-click mission snapshot capture and version-checked rollback of a whole mission's file changes.
 pub mod mission_snapshot;
+/// MONO-TEMPLATE-03: pure dry-run context-saving monorepo scaffold planner and picker catalog.
+pub mod monorepo_templates;
 pub mod nexus;
 pub mod nexus_node;
 pub mod nexus_workflow;

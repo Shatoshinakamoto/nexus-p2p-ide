@@ -64,6 +64,22 @@ pub const MAX_SINGLE_OPERATOR_SHARE_PCT: f64 = 33.0;
 /// Fraction of total turn tokens (`reasoning / (reasoning + answer)`) flagging CoT cost dominance (`75%`, `3:1`).
 pub const COT_DOMINANCE_WARN_PCT: f64 = 75.0;
 
+/// Empirical squared coefficient of variation for heavy-tailed LLM output lengths (Whitepaper v7.0 §2.19).
+pub const MG1_HEAVY_TAIL_CS2_DEFAULT: f64 = 5.06;
+/// Router/peer utilization threshold above which Whitepaper §2.10 warns (`rho >= 0.80`).
+pub const MG1_UTILIZATION_WARN_THRESHOLD: f64 = 0.80;
+/// Router/peer utilization threshold escalating to critical saturation (`rho >= 0.90`).
+pub const MG1_UTILIZATION_CRITICAL_THRESHOLD: f64 = 0.90;
+/// `Wait / E[S]` multiplier threshold flagging heavy-tail FIFO queueing blowup (`>= 10x`).
+pub const MG1_WAIT_MULTIPLIER_CRITICAL: f64 = 10.0;
+
+/// `Dory 2.0` baseline active parameters (billions) at loop depth `k = 1` (Whitepaper v7.0 §2.21).
+pub const DORY_BASE_ACTIVE_PARAMS_B: f64 = 3.7;
+/// `Dory 2.0` incremental active parameters (billions) per extra loop `(k - 1)` (Whitepaper v7.0 §2.21).
+pub const DORY_LOOP_INCREMENT_PARAMS_B: f64 = 1.5;
+/// Sanity cap for loop count `k` to avoid unbounded scaling inputs.
+pub const DORY_MAX_LOOP_COUNT_K: u32 = 64;
+
 /// Tiny tolerance for IEEE-754 decimal boundary products (e.g., `1.15 * 0.29`, `1.50 * 0.20`).
 const FLOAT_EPS: f64 = 1.0e-12;
 
@@ -1070,6 +1086,243 @@ pub fn build_economics_sidebar_summary(input: &EconomicsSidebarInput) -> Economi
     }
 }
 
+// ---------------------------------------------------------------------------
+// 7. Whitepaper v7.0: Pollaczek–Khinchine M/G/1 queue wait (§2.19)
+// ---------------------------------------------------------------------------
+
+/// `Serialize`-only readout for Pollaczek–Khinchine `M/G/1` mean queue wait (`W_q`).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Mg1QueueWaitBadge {
+    pub invalid_input: bool,
+    pub unstable_queue: bool,
+    pub rho: Option<f64>,
+    pub mean_service_sec: Option<f64>,
+    pub squared_coeff_var: Option<f64>,
+    /// Mean queue wait `W_q = (rho * E[S] / (2 * (1 - rho))) * (1 + c_s^2)` in seconds.
+    pub mean_wait_sec: Option<f64>,
+    /// Wait relative to mean service time (`W_q / E[S]`).
+    pub wait_multiplier: Option<f64>,
+    /// Exponential `M/M/1` (`c_s^2 = 1.0`) baseline wait for comparison with `M/M/c` tables.
+    pub mm1_baseline_wait_sec: Option<f64>,
+    /// Ratio `W_q(M/G/1) / W_q(M/M/1) = (1 + c_s^2) / 2`.
+    pub heavy_tail_ratio_vs_mm1: Option<f64>,
+    pub severity: BadgeSeverity,
+    pub label: &'static str,
+    pub recommendation: &'static str,
+}
+
+/// Evaluates Pollaczek–Khinchine `M/G/1` mean queue wait (Whitepaper v7.0 §2.19).
+///
+/// Reference values at `rho = 0.80`, `mean_service_sec = 4.0`:
+///   * `c_s^2 = 0.00` (`M/D/1`): `8.00 s` (`2.00x E[S]`)
+///   * `c_s^2 = 1.00` (`M/M/1`): `16.00 s` (`4.00x E[S]`)
+///   * `c_s^2 = 5.06` (heavy-tail LLM FIFO): `48.48 s` (`12.12x E[S]`)
+///
+/// Fails closed (`mean_wait_sec: None`, `Critical`) on `NaN`, `Inf`, negative values, `mean_service_sec <= 0`,
+/// or unstable saturation (`rho >= 1.0`).
+#[must_use]
+pub fn evaluate_mg1_queue_wait(rho: f64, mean_service_sec: f64, squared_coeff_var: f64) -> Mg1QueueWaitBadge {
+    if !rho.is_finite()
+        || rho < 0.0
+        || !mean_service_sec.is_finite()
+        || mean_service_sec <= 0.0
+        || !squared_coeff_var.is_finite()
+        || squared_coeff_var < 0.0
+    {
+        return Mg1QueueWaitBadge {
+            invalid_input: true,
+            unstable_queue: false,
+            rho: None,
+            mean_service_sec: None,
+            squared_coeff_var: None,
+            mean_wait_sec: None,
+            wait_multiplier: None,
+            mm1_baseline_wait_sec: None,
+            heavy_tail_ratio_vs_mm1: None,
+            severity: BadgeSeverity::Critical,
+            label: "Invalid M/G/1 inputs",
+            recommendation: "Use finite rho >= 0, mean_service_sec > 0, and c_s^2 >= 0.",
+        };
+    }
+
+    if rho >= 1.0 {
+        return Mg1QueueWaitBadge {
+            invalid_input: false,
+            unstable_queue: true,
+            rho: Some(rho),
+            mean_service_sec: Some(mean_service_sec),
+            squared_coeff_var: Some(squared_coeff_var),
+            mean_wait_sec: None,
+            wait_multiplier: None,
+            mm1_baseline_wait_sec: None,
+            heavy_tail_ratio_vs_mm1: None,
+            severity: BadgeSeverity::Critical,
+            label: "Unstable queue (rho >= 1.0)",
+            recommendation: "Arrival rate meets or exceeds capacity; shed load, split pools, or add peers.",
+        };
+    }
+
+    let mm1_baseline_wait_sec = (rho * mean_service_sec) / (2.0 * (1.0 - rho)) * 2.0;
+    let mean_wait_sec = ((rho * mean_service_sec) / (2.0 * (1.0 - rho))) * (1.0 + squared_coeff_var);
+    let wait_multiplier = mean_wait_sec / mean_service_sec;
+    let heavy_tail_ratio_vs_mm1 = (1.0 + squared_coeff_var) / 2.0;
+
+    if !mean_wait_sec.is_finite()
+        || !wait_multiplier.is_finite()
+        || !mm1_baseline_wait_sec.is_finite()
+        || !heavy_tail_ratio_vs_mm1.is_finite()
+    {
+        return Mg1QueueWaitBadge {
+            invalid_input: true,
+            unstable_queue: false,
+            rho: Some(rho),
+            mean_service_sec: Some(mean_service_sec),
+            squared_coeff_var: Some(squared_coeff_var),
+            mean_wait_sec: None,
+            wait_multiplier: None,
+            mm1_baseline_wait_sec: None,
+            heavy_tail_ratio_vs_mm1: None,
+            severity: BadgeSeverity::Critical,
+            label: "Overflowed M/G/1 wait",
+            recommendation: "Queue parameters overflowed finite numeric bounds.",
+        };
+    }
+
+    let (severity, label, recommendation) = if rho + FLOAT_EPS >= MG1_UTILIZATION_CRITICAL_THRESHOLD
+        || wait_multiplier + FLOAT_EPS >= MG1_WAIT_MULTIPLIER_CRITICAL
+    {
+        (
+            BadgeSeverity::Critical,
+            "Severe heavy-tail wait",
+            "FIFO queue wait is severely amplified; enable Cobham short-lane-first priority and lower rho < 0.80.",
+        )
+    } else if rho + FLOAT_EPS >= MG1_UTILIZATION_WARN_THRESHOLD
+        || (rho > FLOAT_EPS && squared_coeff_var > 1.0 + FLOAT_EPS)
+    {
+        (
+            BadgeSeverity::Warn,
+            "Elevated M/G/1 wait",
+            "Keep steady-state rho < 0.80 and separate short interactive turns from long outputs.",
+        )
+    } else {
+        (
+            BadgeSeverity::Ok,
+            "Healthy queue headroom",
+            "Utilization and output variance remain within steady-state headroom.",
+        )
+    };
+
+    Mg1QueueWaitBadge {
+        invalid_input: false,
+        unstable_queue: false,
+        rho: Some(rho),
+        mean_service_sec: Some(mean_service_sec),
+        squared_coeff_var: Some(squared_coeff_var),
+        mean_wait_sec: Some(mean_wait_sec),
+        wait_multiplier: Some(wait_multiplier),
+        mm1_baseline_wait_sec: Some(mm1_baseline_wait_sec),
+        heavy_tail_ratio_vs_mm1: Some(heavy_tail_ratio_vs_mm1),
+        severity,
+        label,
+        recommendation,
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 8. Whitepaper v7.0: Dory 2.0 loop-scaled C_1M badge (§2.21)
+// ---------------------------------------------------------------------------
+
+/// `Serialize`-only badge for `Dory 2.0` loop-depth `k`-scaled active parameters and unit cost (`C_1M`).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct LoopScaledC1mBadge {
+    pub invalid_input: bool,
+    pub loop_count_k: u32,
+    pub base_c1m_usd: Option<f64>,
+    /// Exact formula: `3.7B + (k - 1) * 1.5B` (`8.2B` at `k = 4`; prose whitepaper rounds to `8.3B`).
+    pub effective_active_params_b: Option<f64>,
+    /// Multiplier relative to `k = 1` (`effective_active_params_b / 3.7`).
+    pub loop_scale_factor: Option<f64>,
+    /// Scaled cost per `1M` tokens (`base_c1m_usd * loop_scale_factor`).
+    pub scaled_c1m_usd: Option<f64>,
+    /// Homogeneous `k`-pool isolation flag (mixing loop depths drops throughput e.g. `173 -> 67 tok/s`).
+    pub pool_isolation_required: bool,
+    pub severity: BadgeSeverity,
+    pub label: &'static str,
+    pub recommendation: &'static str,
+}
+
+/// Evaluates `Dory 2.0` loop-scaled `C_1M` using `3.7B + (k - 1) * 1.5B` active parameters (Whitepaper v7.0 §2.21).
+///
+/// At `k = 1`: `3.7B` (`1.0x`). At `k = 4`: `8.2B` (`~2.22x`, matching the empirical `2.2–2.4x` compute slowdown).
+/// Requires homogeneous `k`-pool isolation whenever `k > 1`.
+#[must_use]
+pub fn evaluate_loop_scaled_c1m(base_c1m_usd: f64, loop_count_k: u32) -> LoopScaledC1mBadge {
+    if !base_c1m_usd.is_finite() || base_c1m_usd < 0.0 || loop_count_k == 0 || loop_count_k > DORY_MAX_LOOP_COUNT_K {
+        return LoopScaledC1mBadge {
+            invalid_input: true,
+            loop_count_k,
+            base_c1m_usd: None,
+            effective_active_params_b: None,
+            loop_scale_factor: None,
+            scaled_c1m_usd: None,
+            pool_isolation_required: false,
+            severity: BadgeSeverity::Critical,
+            label: "Invalid loop-scaling inputs",
+            recommendation: "Use finite base_c1m_usd >= 0 and loop_count_k in 1..=64.",
+        };
+    }
+
+    let effective_active_params_b =
+        DORY_BASE_ACTIVE_PARAMS_B + f64::from(loop_count_k - 1) * DORY_LOOP_INCREMENT_PARAMS_B;
+    let loop_scale_factor = effective_active_params_b / DORY_BASE_ACTIVE_PARAMS_B;
+    let scaled_c1m_usd = base_c1m_usd * loop_scale_factor;
+
+    if !effective_active_params_b.is_finite() || !loop_scale_factor.is_finite() || !scaled_c1m_usd.is_finite() {
+        return LoopScaledC1mBadge {
+            invalid_input: true,
+            loop_count_k,
+            base_c1m_usd: Some(base_c1m_usd),
+            effective_active_params_b: None,
+            loop_scale_factor: None,
+            scaled_c1m_usd: None,
+            pool_isolation_required: loop_count_k > 1,
+            severity: BadgeSeverity::Critical,
+            label: "Overflowed loop-scaled C_1M",
+            recommendation: "Loop-scaled unit cost overflowed finite numeric bounds.",
+        };
+    }
+
+    let pool_isolation_required = loop_count_k > 1;
+    let (severity, label, recommendation) = if loop_count_k == 1 {
+        (BadgeSeverity::Ok, "Baseline k=1 pool", "No loop multiplier applied; baseline 3.7B active parameter pricing.")
+    } else if loop_count_k <= 4 {
+        (
+            BadgeSeverity::Warn,
+            "Loop-scaled k-pool (isolate)",
+            "Isolate homogeneous k-pools (avoid 173->67 tok/s mixed-loop collapse) and price C_1M at scaled compute.",
+        )
+    } else {
+        (
+            BadgeSeverity::Critical,
+            "Deep k-pool (high C_1M)",
+            "Deep loop depth materially multiplies compute/energy cost; isolate pool and cap loop depth per quota.",
+        )
+    };
+
+    LoopScaledC1mBadge {
+        invalid_input: false,
+        loop_count_k,
+        base_c1m_usd: Some(base_c1m_usd),
+        effective_active_params_b: Some(effective_active_params_b),
+        loop_scale_factor: Some(loop_scale_factor),
+        scaled_c1m_usd: Some(scaled_c1m_usd),
+        pool_isolation_required,
+        severity,
+        label,
+        recommendation,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1489,5 +1742,107 @@ mod tests {
         assert_eq!(build_economics_sidebar_summary(&degraded).overall_severity, BadgeSeverity::Warn);
         degraded.active_eager_mcp_tokens = 81_000; // Critical
         assert_eq!(build_economics_sidebar_summary(&degraded).overall_severity, BadgeSeverity::Critical);
+    }
+
+    #[test]
+    fn mg1_queue_wait_matches_whitepaper_v7_and_fails_closed() {
+        // M/D/1 (cs2 = 0.0): 8.0 s at rho = 0.80, E[S] = 4.0 s
+        let det = evaluate_mg1_queue_wait(0.80, 4.0, 0.0);
+        assert!(!det.invalid_input && !det.unstable_queue);
+        assert!((det.mean_wait_sec.unwrap() - 8.0).abs() < 1e-9);
+        assert!((det.wait_multiplier.unwrap() - 2.0).abs() < 1e-9);
+        assert!((det.mm1_baseline_wait_sec.unwrap() - 16.0).abs() < 1e-9);
+        assert!((det.heavy_tail_ratio_vs_mm1.unwrap() - 0.5).abs() < 1e-9);
+        assert_eq!(det.severity, BadgeSeverity::Warn); // rho hit 0.80 ceiling
+
+        // M/M/1 (cs2 = 1.0): 16.0 s at rho = 0.80, E[S] = 4.0 s
+        let exp = evaluate_mg1_queue_wait(0.80, 4.0, 1.0);
+        assert!((exp.mean_wait_sec.unwrap() - 16.0).abs() < 1e-9);
+        assert!((exp.wait_multiplier.unwrap() - 4.0).abs() < 1e-9);
+        assert!((exp.heavy_tail_ratio_vs_mm1.unwrap() - 1.0).abs() < 1e-9);
+        assert_eq!(exp.severity, BadgeSeverity::Warn);
+
+        // Heavy-tailed M/G/1 (cs2 = 5.06): 48.48 s at rho = 0.80, E[S] = 4.0 s
+        let heavy = evaluate_mg1_queue_wait(0.80, 4.0, MG1_HEAVY_TAIL_CS2_DEFAULT);
+        assert!((heavy.mean_wait_sec.unwrap() - 48.48).abs() < 1e-9);
+        assert!((heavy.wait_multiplier.unwrap() - 12.12).abs() < 1e-9);
+        assert!((heavy.heavy_tail_ratio_vs_mm1.unwrap() - 3.03).abs() < 1e-9);
+        assert_eq!(heavy.severity, BadgeSeverity::Critical);
+
+        // Healthy headroom below rho = 0.80
+        let ok = evaluate_mg1_queue_wait(0.50, 4.0, 1.0);
+        assert_eq!(ok.severity, BadgeSeverity::Ok);
+        assert!((ok.mean_wait_sec.unwrap() - 4.0).abs() < 1e-9);
+
+        // Zero arrival rate -> zero wait, Ok
+        let idle = evaluate_mg1_queue_wait(0.0, 4.0, 5.06);
+        assert_eq!(idle.severity, BadgeSeverity::Ok);
+        assert_eq!(idle.mean_wait_sec, Some(0.0));
+
+        // Unstable queue boundary: rho >= 1.0 fails closed
+        for unstable_rho in [1.0, 1.05, 10.0] {
+            let u = evaluate_mg1_queue_wait(unstable_rho, 4.0, 1.0);
+            assert!(u.unstable_queue);
+            assert!(!u.invalid_input);
+            assert_eq!(u.severity, BadgeSeverity::Critical);
+            assert!(u.mean_wait_sec.is_none());
+            let j = serde_json::to_string(&u).unwrap();
+            assert!(!j.contains("NaN") && !j.contains("Infinity"));
+        }
+
+        // Invalid inputs fail closed
+        for (rho, svc, cs2) in [
+            (-0.1, 4.0, 1.0),
+            (f64::NAN, 4.0, 1.0),
+            (f64::INFINITY, 4.0, 1.0),
+            (0.5, 0.0, 1.0),
+            (0.5, -2.0, 1.0),
+            (0.5, f64::NAN, 1.0),
+            (0.5, 4.0, -0.01),
+            (0.5, 4.0, f64::INFINITY),
+        ] {
+            let bad = evaluate_mg1_queue_wait(rho, svc, cs2);
+            assert!(bad.invalid_input);
+            assert_eq!(bad.severity, BadgeSeverity::Critical);
+            assert!(bad.mean_wait_sec.is_none());
+        }
+    }
+
+    #[test]
+    fn loop_scaled_c1m_matches_dory2_k_scaling_and_bounds() {
+        let k1 = evaluate_loop_scaled_c1m(0.25, 1);
+        assert!(!k1.invalid_input);
+        assert!((k1.effective_active_params_b.unwrap() - 3.7).abs() < 1e-9);
+        assert!((k1.loop_scale_factor.unwrap() - 1.0).abs() < 1e-9);
+        assert!((k1.scaled_c1m_usd.unwrap() - 0.25).abs() < 1e-9);
+        assert!(!k1.pool_isolation_required);
+        assert_eq!(k1.severity, BadgeSeverity::Ok);
+
+        let k4 = evaluate_loop_scaled_c1m(0.25, 4);
+        assert!(!k4.invalid_input);
+        assert!((k4.effective_active_params_b.unwrap() - 8.2).abs() < 1e-9);
+        assert!((k4.loop_scale_factor.unwrap() - (8.2 / 3.7)).abs() < 1e-9);
+        assert!((k4.scaled_c1m_usd.unwrap() - 0.25 * (8.2 / 3.7)).abs() < 1e-9);
+        assert!(k4.pool_isolation_required);
+        assert_eq!(k4.severity, BadgeSeverity::Warn);
+        assert!(k4.scaled_c1m_usd.unwrap() > k1.scaled_c1m_usd.unwrap() * 2.2);
+
+        let k5 = evaluate_loop_scaled_c1m(0.25, 5);
+        assert_eq!(k5.severity, BadgeSeverity::Critical);
+        assert!(k5.pool_isolation_required);
+
+        // Deterministic JSON serialization without NaN/Infinity
+        let j1 = serde_json::to_string(&k4).unwrap();
+        let j2 = serde_json::to_string(&k4).unwrap();
+        assert_eq!(j1, j2);
+        assert!(!j1.contains("NaN") && !j1.contains("Infinity"));
+
+        // Invalid inputs fail closed
+        for (cost, k) in [(-0.01, 1), (f64::NAN, 2), (f64::INFINITY, 2), (0.25, 0), (0.25, 65)] {
+            let bad = evaluate_loop_scaled_c1m(cost, k);
+            assert!(bad.invalid_input);
+            assert_eq!(bad.severity, BadgeSeverity::Critical);
+            assert!(bad.scaled_c1m_usd.is_none());
+        }
     }
 }
