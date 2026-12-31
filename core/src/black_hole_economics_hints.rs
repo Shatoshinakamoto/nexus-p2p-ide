@@ -1323,6 +1323,136 @@ pub fn evaluate_loop_scaled_c1m(base_c1m_usd: f64, loop_count_k: u32) -> LoopSca
     }
 }
 
+/// View-model badge for Video 33 (`i29N3HB_o4Q`, FerrousLLM / Ollama v0.40.14):
+/// surfaces `Min Free OS RAM`, page-cache bypass recommendation, and Windows+NVIDIA `use_mmap=true`.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct MoeSpillHintBadge {
+    pub invalid_input: bool,
+    pub spills_off_vram: bool,
+    pub recommend_page_cache_bypass: bool,
+    pub recommend_ollama_use_mmap: bool,
+    pub min_free_os_ram_mib: Option<f64>,
+    pub severity: BadgeSeverity,
+    pub label: &'static str,
+    pub recommendation: &'static str,
+}
+
+/// Evaluates MoE VRAM-spill safety, OS page-cache bypass, and Windows+NVIDIA Ollama `use_mmap` guidance.
+pub fn evaluate_moe_spill_hint(
+    is_windows: bool,
+    is_nvidia: bool,
+    model_size_gb: f64,
+    vram_gb: f64,
+    min_free_os_ram_mib: Option<f64>,
+) -> MoeSpillHintBadge {
+    if !model_size_gb.is_finite() || model_size_gb <= 0.0 || !vram_gb.is_finite() || vram_gb < 0.0 {
+        return MoeSpillHintBadge {
+            invalid_input: true,
+            spills_off_vram: false,
+            recommend_page_cache_bypass: false,
+            recommend_ollama_use_mmap: false,
+            min_free_os_ram_mib: None,
+            severity: BadgeSeverity::Critical,
+            label: "Invalid model/VRAM input",
+            recommendation: "Provide finite model_size_gb > 0 and vram_gb >= 0.",
+        };
+    }
+    if let Some(free) = min_free_os_ram_mib {
+        if !free.is_finite() || free < 0.0 {
+            return MoeSpillHintBadge {
+                invalid_input: true,
+                spills_off_vram: false,
+                recommend_page_cache_bypass: false,
+                recommend_ollama_use_mmap: false,
+                min_free_os_ram_mib: None,
+                severity: BadgeSeverity::Critical,
+                label: "Invalid OS RAM reading",
+                recommendation: "Provide finite min_free_os_ram_mib >= 0.",
+            };
+        }
+    }
+
+    let spills = model_size_gb > vram_gb;
+    let use_mmap = spills && is_windows && is_nvidia;
+    let (severity, label, recommendation) = match min_free_os_ram_mib {
+        Some(free) if free < 1024.0 => (
+            BadgeSeverity::Critical,
+            "Low free OS RAM (<1 GiB)",
+            "Enable O_DIRECT / FILE_FLAG_NO_BUFFERING bypass or reduce model size so the foreground window never thrashes.",
+        ),
+        Some(free) if free < 2048.0 && spills => (
+            BadgeSeverity::Warn,
+            "Spilling (tight OS RAM)",
+            "Consider direct SSD reads and in-place CPU RAM-expert execution to preserve OS headroom.",
+        ),
+        _ if use_mmap => (
+            BadgeSeverity::Warn,
+            "Ollama Windows: use_mmap=true",
+            "On Windows+NVIDIA, enable use_mmap=true to avoid large spilling load crashes (load fix, not decode speedup).",
+        ),
+        _ if spills => (
+            BadgeSeverity::Warn,
+            "Model spills off VRAM",
+            "Prefer LFU/LRU VRAM hot-cache, in-place CPU RAM experts, and page-cache bypass where supported.",
+        ),
+        _ => (
+            BadgeSeverity::Ok,
+            "Fits in VRAM",
+            "Model fits inside VRAM; default mapping and zero SSD spill expected.",
+        ),
+    };
+
+    MoeSpillHintBadge {
+        invalid_input: false,
+        spills_off_vram: spills,
+        recommend_page_cache_bypass: spills,
+        recommend_ollama_use_mmap: use_mmap,
+        min_free_os_ram_mib,
+        severity,
+        label,
+        recommendation,
+    }
+}
+
+/// View-model badge enforcing Video 33 anti-repeat fair benchmark hygiene.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct BenchHygieneBadge {
+    pub cold_start_reported: bool,
+    pub diverse_zero_repeat_reported: bool,
+    pub min_free_os_ram_reported: bool,
+    pub rival_tuned: bool,
+    pub severity: BadgeSeverity,
+    pub label: &'static str,
+}
+
+/// Classifies whether an MoE engine benchmark avoids repeated-prompt cache inflation and untuned-rival bias.
+pub fn evaluate_diverse_bench_hygiene(
+    cold_start_reported: bool,
+    diverse_zero_repeat_reported: bool,
+    min_free_os_ram_reported: bool,
+    rival_tuned: bool,
+) -> BenchHygieneBadge {
+    let score = u8::from(cold_start_reported)
+        + u8::from(diverse_zero_repeat_reported)
+        + u8::from(min_free_os_ram_reported)
+        + u8::from(rival_tuned);
+    let (severity, label) = if score == 4 {
+        (BadgeSeverity::Ok, "Fair diverse benchmark")
+    } else if !diverse_zero_repeat_reported {
+        (BadgeSeverity::Critical, "Repeat-prompt inflation risk")
+    } else {
+        (BadgeSeverity::Warn, "Incomplete benchmark metadata")
+    };
+    BenchHygieneBadge {
+        cold_start_reported,
+        diverse_zero_repeat_reported,
+        min_free_os_ram_reported,
+        rival_tuned,
+        severity,
+        label,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1844,5 +1974,32 @@ mod tests {
             assert_eq!(bad.severity, BadgeSeverity::Critical);
             assert!(bad.scaled_c1m_usd.is_none());
         }
+    }
+
+    #[test]
+    fn video33_moe_spill_and_bench_hygiene_badges() {
+        let win_spill = evaluate_moe_spill_hint(true, true, 25.0, 4.0, Some(5300.0));
+        assert!(win_spill.spills_off_vram);
+        assert!(win_spill.recommend_page_cache_bypass);
+        assert!(win_spill.recommend_ollama_use_mmap);
+        assert_eq!(win_spill.severity, BadgeSeverity::Warn);
+
+        let low_ram = evaluate_moe_spill_hint(true, true, 25.0, 4.0, Some(512.0));
+        assert_eq!(low_ram.severity, BadgeSeverity::Critical);
+
+        let fits = evaluate_moe_spill_hint(false, false, 3.0, 8.0, Some(10_000.0));
+        assert!(!fits.spills_off_vram);
+        assert!(!fits.recommend_ollama_use_mmap);
+        assert_eq!(fits.severity, BadgeSeverity::Ok);
+
+        assert!(evaluate_moe_spill_hint(true, true, 0.0, 4.0, None).invalid_input);
+        assert!(evaluate_moe_spill_hint(true, true, 5.0, 4.0, Some(f64::NAN)).invalid_input);
+
+        let fair = evaluate_diverse_bench_hygiene(true, true, true, true);
+        assert_eq!(fair.severity, BadgeSeverity::Ok);
+        let biased = evaluate_diverse_bench_hygiene(true, false, true, true);
+        assert_eq!(biased.severity, BadgeSeverity::Critical);
+        let partial = evaluate_diverse_bench_hygiene(true, true, false, false);
+        assert_eq!(partial.severity, BadgeSeverity::Warn);
     }
 }
