@@ -133,6 +133,8 @@ pub mod test_rail;
 pub mod testparse;
 /// UIDE-3 & UIDE-6: Deterministic sandbox time-travel auto-bisector & zero-trust extension capability manifest.
 pub mod time_travel_bisector;
+/// Phase 1 opt-in Blood/FTLC toolchain catalog, dual-compiler gate, ignore-aware fast-loop planner & Anti-Goodhart guard.
+pub mod toolchains_fastloop;
 /// DST-11: which model taught a community adapter, and who measured it again, from signed training records.
 pub mod training_lineage;
 /// Granular UACL (User Administration Control Level) Master Gateway Opt-In Policy.
