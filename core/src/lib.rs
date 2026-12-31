@@ -29,6 +29,8 @@ pub mod audit_chain;
 pub mod bandwidth_fit_advisor;
 /// NBS-51: benchmark scores for the model picker, and minimum scores per kind of work (chat, agent, missions).
 pub mod bench_scores;
+/// Black-Hole Whitepaper v5/v6 economics, ISP cap, MTTDL, MCP schema & CoT budget badge helpers.
+pub mod black_hole_economics_hints;
 /// SHP-14: task budgets (turns, tokens, seconds) with one root ledger shared by delegated child agents.
 pub mod budgets;
 /// Builder UX hints: anti-gear-buy parallel-agent guard & Smith Chart Möbius match metric.
