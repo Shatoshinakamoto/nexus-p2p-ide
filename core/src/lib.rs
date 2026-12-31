@@ -89,8 +89,12 @@ pub mod nexus;
 pub mod nexus_node;
 pub mod nexus_workflow;
 pub mod node_host;
+/// Pure recomputed effective-grant formation & non-blocking observer error settlement (Octopus-SI-OS audit).
+pub mod octopus_grant_guard;
 /// SHP-4: announced plans (path, optional symbol) of agents and the person, shared by a repository's worktrees; hints.
 pub mod overlap;
+/// BloodV2 / nexus-polycc companion descriptors, diagnostic line parser & domain-term chips.
+pub mod polyglot_compiler_hints;
 /// Polyglot zero-port-forwarding P2P, open-source LAN dev mesh & TandemForge Dreaming/Autopilot gate.
 pub mod polyglot_lan_and_autopilot;
 pub mod precommit_secret_scan;
