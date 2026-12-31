@@ -112,6 +112,8 @@ pub mod review_notes;
 pub mod rewind_fork;
 pub mod routing;
 pub mod routing_pages;
+/// Black-Hole Whitepaper v2 RS(k,m) storage overhead, roofline tok/s & energy J/token helpers.
+pub mod rs_storage_hints;
 pub mod runner;
 pub mod sbom;
 pub mod sbom_cli;
