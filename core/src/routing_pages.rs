@@ -187,7 +187,7 @@ pub fn loopback_url(raw: &str) -> bool {
     }
     let (host, port) = if let Some(h) = rest.strip_prefix('[') {
         match h.split_once(']') {
-            Some((h, tail)) if tail.is_empty() => (h, None),
+            Some((h, "")) => (h, None),
             Some((h, tail)) => match tail.strip_prefix(':') {
                 Some(p) => (h, Some(p)),
                 None => return false,
