@@ -603,6 +603,7 @@ impl Workspace {
         let parent = self.open_dir(parent_rel)?;
         check_parent(&parent.try_clone().map_err(io_err)?.into_std_file())?;
         // The permissions of the file being replaced; `None` for a new file.
+        #[cfg(unix)]
         let mut keep = None;
         match parent.symlink_metadata(&file_name) {
             Ok(meta) => {
@@ -619,7 +620,10 @@ impl Workspace {
                     Some(v) if v == current.version => {}
                     _ => return Err(WsError::Conflict),
                 }
-                keep = Some(meta.permissions());
+                #[cfg(unix)]
+                {
+                    keep = Some(meta.permissions());
+                }
             }
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
                 // A new file: only allowed when the caller says it is creating one.
