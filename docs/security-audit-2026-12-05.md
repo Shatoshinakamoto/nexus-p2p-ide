@@ -34,7 +34,7 @@ the fix [HistoryTest/runs/2026-12-05_143946Z_security-audit_69b1cb7](../HistoryT
 
 - [x] AUD-IDE-03 Explain or restore the 20 HistoryTest runs whose hashes no longer match after the line-ending commit (16 restored byte-exact with notes; 4 were already INVALID)
 - [x] AUD-IDE-02 Refresh the yanked `pin-project-lite` (0.2.17 -> 0.2.19 done 2026-12-08). Closed 2026-12-12; remaining work: AUD-IDE-02a
-- [ ] AUD-IDE-02a (HW/upstream) Six GTK3-stack warnings wait for a Tauri release that drops GTK3; re-run `cargo audit` on each Tauri bump
+- [ ] AUD-IDE-02a (HW/upstream) Six GTK3-stack warnings wait for a Tauri release that drops GTK3; re-run `cargo audit` on each Tauri bump (re-checked 2027-01-01: 0 CVEs, 7 upstream warnings in `app/src-tauri/Cargo.lock` — the 6 advisories plus yanked `field-offset` 0.3.6 via `gtk` 0.18.2)
 - [x] AUD-IDE-01 DOMPurify raised to 3.5.1 (GHSA-hrxw-jjj6-2g2j)
 
 ## 4. Verify with

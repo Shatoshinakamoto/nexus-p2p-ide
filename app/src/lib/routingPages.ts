@@ -9,8 +9,17 @@ import type { RoutingCombo, RoutingSetup } from "../ipc.ts";
 
 export const MAX_COMBOS = 32;
 export const MAX_MODELS = 8;
+export const MAX_DESC = 200;
+export const MAX_REQ_PER_MIN = 100_000;
+export const MAX_TOK_PER_HOUR = 2 ** 40;
+export const RTK_MIN = 1000;
+export const RTK_MAX = 200_000;
+export const MAX_PROMPT_BYTES = 8192;
 export const TIERS = ["own", "slot", "standby"] as const;
 export const TRUSTS = ["private", "trusted", "public"] as const;
+
+const utf8Encoder = new TextEncoder();
+const utf8Len = (s: string): number => utf8Encoder.encode(s).length;
 
 /** `^[a-z0-9][a-z0-9-]{0,31}$` */
 export const nameOk = (n: string): boolean => /^[a-z0-9][a-z0-9-]{0,31}$/.test(n);
@@ -25,13 +34,38 @@ export function splitModels(text: string): string[] {
   return out;
 }
 
-/** A problem sentence for a combo being typed ("" when fine). */
+/** A problem sentence for a combo being typed ("" when fine). Mirrors core/src/routing_pages.rs Setup::validate. */
 export function comboProblem(c: RoutingCombo, existing: string[]): string {
   if (!nameOk(c.name) || c.name === "auto") return "a combo name is lower-case letters, digits and dashes, up to 32 characters, and is not auto";
   if (existing.includes(c.name)) return "that combo name is already used";
+  if (c.description !== undefined) {
+    // eslint-disable-next-line no-control-regex
+    if (utf8Len(c.description) > MAX_DESC || /[\u0000-\u001f\u007f]/.test(c.description)) return "a description is at most 200 characters on one line";
+  }
   if (c.models.length < 1 || c.models.length > MAX_MODELS) return `a combo has 1 to ${MAX_MODELS} models`;
   if (!c.models.every((m) => modelOk(m) && !m.startsWith("combo:"))) return "a model name is not valid (combos cannot name combos)";
-  if ((c.tiers ?? []).some((t) => !(TIERS as readonly string[]).includes(t))) return "a tier is own, slot or standby";
+  const tiers = c.tiers ?? [];
+  if (tiers.some((t) => !(TIERS as readonly string[]).includes(t)) || new Set(tiers).size !== tiers.length) {
+    return "tiers are own, slot and standby, each at most once";
+  }
+  if (c.max_requests_per_minute !== undefined && (!Number.isInteger(c.max_requests_per_minute) || c.max_requests_per_minute < 0 || c.max_requests_per_minute > MAX_REQ_PER_MIN)) {
+    return "max_requests_per_minute is 0 to 100000";
+  }
+  if (c.max_tokens_per_hour !== undefined && (!Number.isInteger(c.max_tokens_per_hour) || c.max_tokens_per_hour < 0 || c.max_tokens_per_hour > MAX_TOK_PER_HOUR)) {
+    return "max_tokens_per_hour is out of range";
+  }
+  if (c.rtk_max_tool_chars !== undefined && (!Number.isInteger(c.rtk_max_tool_chars) || (c.rtk_max_tool_chars !== 0 && (c.rtk_max_tool_chars < RTK_MIN || c.rtk_max_tool_chars > RTK_MAX)))) {
+    return "rtk_max_tool_chars is 1000 to 200000";
+  }
+  return "";
+}
+
+/** A problem sentence for a dry-run prompt ("" when fine). Mirrors core/src/routing_pages.rs dry_run_body. */
+export function dryRunPromptProblem(prompt: string): string {
+  // eslint-disable-next-line no-control-regex
+  if (prompt.length === 0 || utf8Len(prompt) > MAX_PROMPT_BYTES || /[\u0000-\u0008\u000b-\u001f\u007f]/.test(prompt)) {
+    return "the test prompt is 1 to 8192 characters";
+  }
   return "";
 }
 

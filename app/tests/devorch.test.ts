@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cleanAbs, cleanProgramAbs, codexProblem, devorchProblem, hostOk, peerOk, poolLine, portsOk, sha256Ok, shellLine, slotsProblem } from "../src/lib/devorch.ts";
-import { addCombo, comboNames, comboProblem, dryModel, modelOk, nameOk, removeCombo, splitModels, summary } from "../src/lib/routingPages.ts";
+import { addCombo, comboNames, comboProblem, dryModel, dryRunPromptProblem, modelOk, nameOk, removeCombo, splitModels, summary } from "../src/lib/routingPages.ts";
 import type { RoutingSetup } from "../src/ipc.ts";
 
 const POOLS: [string, number][] = [["small_ollama", 20], ["tools", 12], ["tools_per_os", 3]];
@@ -100,6 +100,20 @@ test("combo problems and edits", () => {
   assert.notEqual(comboProblem({ name: "b", models: [] }, []), "");
   assert.notEqual(comboProblem({ name: "b", models: Array(9).fill("m") }, []), "");
   assert.notEqual(comboProblem({ name: "b", models: ["m"], tiers: ["root"] }, []), "");
+  assert.notEqual(comboProblem({ name: "b", models: ["m"], tiers: ["own", "own"] }, []), "");
+  assert.notEqual(comboProblem({ name: "b", models: ["m"], description: "a\nb" }, []), "");
+  assert.notEqual(comboProblem({ name: "b", models: ["m"], description: "x".repeat(201) }, []), "");
+  assert.notEqual(comboProblem({ name: "b", models: ["m"], max_requests_per_minute: 100_001 }, []), "");
+  assert.notEqual(comboProblem({ name: "b", models: ["m"], max_tokens_per_hour: -1 }, []), "");
+  assert.notEqual(comboProblem({ name: "b", models: ["m"], rtk_max_tool_chars: 10 }, []), "");
+  assert.equal(comboProblem({ name: "b", models: ["m"], rtk_max_tool_chars: 0 }, []), "");
+  assert.equal(comboProblem({ name: "b", models: ["m"], rtk_max_tool_chars: 8000 }, []), "");
+  assert.equal(dryRunPromptProblem("line1\n\tline2"), "");
+  assert.equal(dryRunPromptProblem("x".repeat(8192)), "");
+  assert.notEqual(dryRunPromptProblem(""), "");
+  assert.notEqual(dryRunPromptProblem("a\u{0}b"), "");
+  assert.notEqual(dryRunPromptProblem("x".repeat(8193)), "");
+  assert.notEqual(dryRunPromptProblem("é".repeat(4097)), "");
   const s = addCombo(base(), "nexus", { name: "b", models: ["m2"] });
   assert.deepEqual(comboNames(s), ["a", "b"]);
   assert.deepEqual(comboNames(base()), ["a"], "original is not changed");

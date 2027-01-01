@@ -930,7 +930,7 @@ export interface DevOrchSettings {
 export interface DevOrchView {
   settings: DevOrchSettings;
   running: boolean;
-  /** False where the sidecar launch is not built yet (Windows). */
+  /** True where the sidecar launch is built (Unix and Windows). */
   supported: boolean;
   /** [advert key, default and largest cap] */
   pools: [string, number][];

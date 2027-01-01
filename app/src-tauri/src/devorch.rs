@@ -63,7 +63,7 @@ fn ws_root(state: &State<'_, AppState>) -> Option<std::path::PathBuf> {
 pub struct DevOrchView {
     pub settings: dev_orch::Settings,
     pub running: bool,
-    /// False on systems where the sidecar launch is not built yet (Windows).
+    /// True on systems where the sidecar launch is built (Unix and Windows).
     pub supported: bool,
     /// The pools the person may lower: (advert key, default and largest cap).
     pub pools: Vec<(&'static str, u32)>,
@@ -171,18 +171,16 @@ pub async fn devorch_board() -> Result<BoardView, String> {
 /// two words, `peer_id` is 40 hex digits (core), and the call goes to the loopback sidecar only.
 #[tauri::command]
 pub async fn devorch_peer_action(action: String, peer_id: String) -> Result<(), String> {
-    // SECURITY: allow-list for the path piece, so it can never carry another path (CWE-22, CWE-918).
-    let path = match action.as_str() {
-        "release" => "/v1/admin/orchestrator/slots/release",
-        "unblock" => "/v1/admin/orchestrator/slots/unblock",
-        _ => return Err("the action is release or unblock".into()),
-    };
-    let body = dev_orch::peer_body(&peer_id).map_err(|e| {
+    // SECURITY: validate action and peer id before calling the core helper, which also enforces loopback (CWE-22, CWE-918).
+    if dev_orch::peer_action_path(&action).is_none() {
+        return Err("the action is release or unblock".into());
+    }
+    dev_orch::peer_body(&peer_id).map_err(|e| {
         audit("refused", "dev_orch_peer");
         e.message().to_string()
     })?;
     audit("dev_orch", "peer_action");
-    with_client(move |c| c.api("POST", path, Some(&body)).map(|_| ())).await
+    with_client(move |c| dev_orch::peer_action(c, &action, &peer_id)).await
 }
 
 /// One setup page step as the view shows it: the words of the command line, displayed, never run.

@@ -602,6 +602,29 @@ pub fn peer_body(peer_id: &str) -> Result<Value, DoError> {
     Ok(json!({"peer_id": peer_id.to_ascii_lowercase()}))
 }
 
+/// Admin endpoint path for a peer slot action (`release` or `unblock`).
+///
+/// Security: allow-list for the path segment so untrusted action strings can never redirect the POST (CWE-22, CWE-918).
+pub fn peer_action_path(action: &str) -> Option<&'static str> {
+    match action {
+        "release" => Some("/v1/admin/orchestrator/slots/release"),
+        "unblock" => Some("/v1/admin/orchestrator/slots/unblock"),
+        _ => None,
+    }
+}
+
+/// Releases or unblocks a node on the loopback sidecar.
+///
+/// Security: enforces loopback-only destination (CWE-200, CWE-522, CWE-918), allow-lists `action`, and checks
+/// `peer_id` as 40 hex digits before sending anything.
+pub fn peer_action(c: &crate::client::Client, action: &str, peer_id: &str) -> Result<(), crate::client::NetError> {
+    crate::routing_pages::require_loopback(c)?;
+    let path =
+        peer_action_path(action).ok_or(crate::client::NetError::BadRequest("the action is release or unblock"))?;
+    let body = peer_body(peer_id).map_err(|e| crate::client::NetError::BadRequest(e.message()))?;
+    c.api("POST", path, Some(&body)).map(|_| ())
+}
+
 /// Reads the slot board from a running sidecar.
 pub fn read_board(c: &crate::client::Client) -> Result<SlotBoard, crate::client::NetError> {
     crate::routing_pages::require_loopback(c)?;
@@ -1074,6 +1097,8 @@ mod tests {
         .unwrap();
         let (port, h) = serve(vec![
             json!({"caps": {"tools": 12}, "nodes": [], "recent": []}).to_string(),
+            "{}".to_string(),
+            "{}".to_string(),
             setup,
             json!({"valid": true}).to_string(),
             "{}".to_string(),
@@ -1082,6 +1107,8 @@ mod tests {
         let gw = sidecar_gateway(port);
         let c = crate::client::Client::new(&gw, Some("k".repeat(64))).unwrap();
         assert_eq!(read_board(&c).unwrap().caps["tools"], 12);
+        peer_action(&c, "release", &"a".repeat(40)).unwrap();
+        peer_action(&c, "unblock", &"b".repeat(40)).unwrap();
         assert!(crate::routing_pages::read_saved(&c).unwrap().is_some());
         let mut st = crate::routing_pages::preset("nexus-first").unwrap();
         assert!(crate::routing_pages::check_remote(&c, &st).unwrap().valid);
@@ -1091,15 +1118,19 @@ mod tests {
         assert_eq!(dr.chain[0].models[0].first_node, "local");
         let seen = h.join().unwrap();
         assert!(seen[0].starts_with("GET /v1/admin/orchestrator/slots "));
-        assert!(seen[1].starts_with("GET /v1/admin/routing/setup "));
-        assert!(seen[2].starts_with("POST /v1/admin/routing/setup/check "));
-        assert!(seen[3].starts_with("PUT /v1/admin/routing/setup "));
-        assert!(seen[4].starts_with("POST /v1/admin/routing/dry-run "));
-        assert!(seen[4].contains("\"tools\"") && seen[4].contains("\"public\""));
+        assert!(seen[1].starts_with("POST /v1/admin/orchestrator/slots/release "));
+        assert!(seen[2].starts_with("POST /v1/admin/orchestrator/slots/unblock "));
+        assert!(seen[3].starts_with("GET /v1/admin/routing/setup "));
+        assert!(seen[4].starts_with("POST /v1/admin/routing/setup/check "));
+        assert!(seen[5].starts_with("PUT /v1/admin/routing/setup "));
+        assert!(seen[6].starts_with("POST /v1/admin/routing/dry-run "));
+        assert!(seen[6].contains("\"tools\"") && seen[6].contains("\"public\""));
         for r in &seen {
             assert!(r.to_ascii_lowercase().contains(&format!("authorization: bearer {}", "k".repeat(64))));
         }
-        // An invalid setup or dry-run is refused before anything is sent.
+        // Invalid peer actions, setups or dry-runs are refused before anything is sent.
+        assert!(peer_action(&c, "wipe", &"a".repeat(40)).is_err());
+        assert!(peer_action(&c, "release", "short").is_err());
         let mut bad = crate::routing_pages::Setup::default();
         bad.picker.default = "ghost".into();
         assert!(crate::routing_pages::save_remote(&c, &mut bad).is_err());
@@ -1116,6 +1147,7 @@ mod tests {
         let remote = crate::client::Client::new(&remote_gw, Some("k".repeat(64))).unwrap();
         let expected = crate::client::NetError::BadRequest("admin calls may go only to the loopback sidecar");
         assert_eq!(read_board(&remote).unwrap_err(), expected);
+        assert_eq!(peer_action(&remote, "release", &"a".repeat(40)).unwrap_err(), expected);
         assert_eq!(crate::routing_pages::read_saved(&remote).unwrap_err(), expected);
         assert_eq!(crate::routing_pages::check_remote(&remote, &st).unwrap_err(), expected);
         assert_eq!(crate::routing_pages::save_remote(&remote, &mut st).unwrap_err(), expected);
