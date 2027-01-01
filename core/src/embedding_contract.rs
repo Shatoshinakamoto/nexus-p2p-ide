@@ -39,13 +39,7 @@ pub struct EmbeddingValidationReport {
     pub valid: bool,
 }
 
-const FORBIDDEN_HOST_COMMANDS: &[&str] = &[
-    "eval",
-    "exec_raw",
-    "shell_exec",
-    "fetch_raw_url",
-    "open_raw_path",
-];
+const FORBIDDEN_HOST_COMMANDS: &[&str] = &["eval", "exec_raw", "shell_exec", "fetch_raw_url", "open_raw_path"];
 
 /// Validate a NEXUS Desktop host's embedding contract against `docs/features/embedding-contract.md`.
 pub fn validate_embedding_contract(
@@ -85,10 +79,7 @@ pub fn validate_embedding_contract(
     }
 
     let sub = contract.data_subfolder.trim();
-    if sub.is_empty()
-        || sub.contains("..")
-        || (sub != "ide" && !sub.ends_with("/ide") && !sub.ends_with("\\ide"))
-    {
+    if sub.is_empty() || sub.contains("..") || (sub != "ide" && !sub.ends_with("/ide") && !sub.ends_with("\\ide")) {
         violations.push(EmbeddingViolation {
             rule: "data_subfolder".to_string(),
             message: "data_subfolder must be 'ide' or end with '/ide' without '..'".to_string(),
@@ -172,18 +163,12 @@ pub struct WorkspaceSetupPayload {
 }
 
 /// Build and validate a `nexus-blood` `workspace_setup` payload.
-pub fn build_workspace_setup_payload(
-    req: &WorkspaceSetupRequest,
-) -> Result<WorkspaceSetupPayload, String> {
+pub fn build_workspace_setup_payload(req: &WorkspaceSetupRequest) -> Result<WorkspaceSetupPayload, String> {
     let id = req.workspace_id.trim();
     if id.is_empty() || id.len() > 128 {
         return Err("workspace_id must be 1..=128 characters".to_string());
     }
-    if id.contains("..")
-        || id.chars().any(|c| {
-            !(c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '.')
-        })
-    {
+    if id.contains("..") || id.chars().any(|c| !(c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '.')) {
         return Err("workspace_id contains disallowed characters".to_string());
     }
 

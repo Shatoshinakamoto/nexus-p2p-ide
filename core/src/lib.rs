@@ -58,12 +58,12 @@ pub mod dev_orch;
 /// FQK-42/FQK-8: the Agent workspace board in NEXUS Develop's file format, out and in.
 pub mod develop_exchange;
 pub mod discovery;
-pub mod embedding_contract;
 /// Curated ecosystem interop bridge & bidirectional decentralized/centralized gateway discovery.
 pub mod ecosystem_and_discovery;
 /// D03: per-hunk partial edit acceptance and undo-after-accept snapshot restore for the agent review flow.
 pub mod edit_hunks;
 pub mod electron_host;
+pub mod embedding_contract;
 /// D04: signed, hash-chained, append-only archival of command/test executions (non-repudiation + tamper evidence).
 pub mod exec_receipt;
 pub mod ext_detail;
