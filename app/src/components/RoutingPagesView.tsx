@@ -15,7 +15,7 @@ import {
   routingPagesCheck, routingPagesDryRun, routingPagesGet, routingPagesPreset, routingPagesPresets, routingPagesSave,
   type DryRun, type RoutingSetup, type SavedRouting,
 } from "../ipc.ts";
-import { addCombo, comboNames, comboProblem, dryModel, removeCombo, splitModels, summary, TRUSTS } from "../lib/routingPages.ts";
+import { addCombo, comboNames, comboProblem, dryModel, dryRunPromptProblem, MAX_COMBOS, removeCombo, splitModels, summary, TRUSTS } from "../lib/routingPages.ts";
 
 const input = "w-full rounded border border-ide-line bg-ide-bg px-2 py-1 text-ide-bright placeholder:text-ide-dim";
 const btn = "rounded bg-ide-accent px-2 py-1 text-white disabled:opacity-50";
@@ -48,7 +48,9 @@ export function RoutingPagesView({ onNotice }: Props) {
 
   const pick = (n: string) => { if (n) routingPagesPreset(n).then((s) => { setSetup(s); setCheckMsg(""); }).catch(fail); };
   const combo = { name, models: splitModels(models), tiers: [] as string[] };
+  const atLimit = setup ? comboNames(setup).length >= MAX_COMBOS : false;
   const problem = setup && name ? comboProblem(combo, comboNames(setup)) : "";
+  const promptProblem = prompt ? dryRunPromptProblem(prompt) : "";
 
   return (
     <div className="flex flex-col gap-2 px-3 text-xs">
@@ -94,8 +96,9 @@ export function RoutingPagesView({ onNotice }: Props) {
         <input aria-label="Combo name" className={input} value={name} maxLength={32} placeholder="name (a-z, 0-9, dash)" onChange={(e) => setName(e.target.value)} />
         <input aria-label="Combo models" className={input} value={models} placeholder="models in order, separated by commas" onChange={(e) => setModels(e.target.value)} />
         <select aria-label="Pool" className={input} value={pool} onChange={(e) => setPool(e.target.value as "ollama" | "nexus")}><option value="ollama">Ollama pool</option><option value="nexus">NEXUS pool</option></select>
+        {atLimit && <p role="alert" className="text-red-400">at most {MAX_COMBOS} combos in a setup</p>}
         {problem && <p role="alert" className="text-red-400">{problem}</p>}
-        <button type="button" className={`${btn} self-start`} disabled={!setup || !name || problem !== ""} onClick={() => { if (setup) { setSetup(addCombo(setup, pool, combo)); setName(""); setModels(""); } }}>Add combo</button>
+        <button type="button" className={`${btn} self-start`} disabled={!setup || atLimit || !name || problem !== ""} onClick={() => { if (setup && !atLimit) { setSetup(addCombo(setup, pool, combo)); setName(""); setModels(""); } }}>Add combo</button>
       </section>
 
       {setup && (
@@ -118,7 +121,8 @@ export function RoutingPagesView({ onNotice }: Props) {
           <label className="flex items-center gap-1"><input type="checkbox" checked={tools} onChange={(e) => setTools(e.target.checked)} />with tools</label>
           <select aria-label="Trust" className={input} value={trust} onChange={(e) => setTrust(e.target.value as (typeof TRUSTS)[number])}>{TRUSTS.map((t) => <option key={t} value={t}>{t}</option>)}</select>
         </div>
-        <button type="button" className={`${btn} self-start`} disabled={prompt === ""} onClick={() => routingPagesDryRun(dryModel(dryCombo), prompt, tools, trust).then(setDry).catch(fail)}>Run dry run</button>
+        {promptProblem && <p role="alert" className="text-red-400">{promptProblem}</p>}
+        <button type="button" className={`${btn} self-start`} disabled={prompt === "" || promptProblem !== ""} onClick={() => routingPagesDryRun(dryModel(dryCombo), prompt, tools, trust).then(setDry).catch(fail)}>Run dry run</button>
         {dry && (
           <div>
             <ol className="list-decimal pl-4">
