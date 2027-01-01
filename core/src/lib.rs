@@ -114,6 +114,8 @@ pub mod review_notes;
 /// SHP-9: rewind a stopped chat to before a prompt (files only through a SHP-2 checkpoint) and fork from a response
 /// into a new agent worktree with a reviewed text excerpt.
 pub mod rewind_fork;
+/// Route C LRU daemon governor (R2, CCR-1/5), opaque cache-trigger guard (R3) & OS-aware TS checker (R5).
+pub mod route_c_governor;
 pub mod routing;
 pub mod routing_pages;
 /// Black-Hole Whitepaper v2 RS(k,m) storage overhead, roofline tok/s & energy J/token helpers.
