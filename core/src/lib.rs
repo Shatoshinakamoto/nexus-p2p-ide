@@ -133,6 +133,8 @@ pub mod settings_io;
 pub mod settings_share;
 /// OMS-I1, OMS-I2: `.nxs` sheets: what the editor and the Sheet panel show, grid edits and page previews.
 pub mod sheets;
+/// NXH-ENT-04 & NXH-OSS-08: monotonic `.nxbundle` revocation tombstones & cold/warm benchmark paired-CI validator.
+pub mod sneakernet_and_leaderboard;
 /// D08: zero-trust startup integrity self-check (signed baseline of critical files, fail-closed verify).
 pub mod startup_integrity;
 /// RSCode-inspired startup milestones & ignore-aware bounded file watcher planner (IDE-PERF-01..04).
