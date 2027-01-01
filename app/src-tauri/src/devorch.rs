@@ -199,6 +199,35 @@ pub fn devorch_setup_steps(public_host: String, slots: BTreeMap<String, u32>) ->
         .map_err(|e| e.message().to_string())
 }
 
+/// Validates an unsigned public advert listing draft (closed schema, `<= 4096` bytes, ADR-039 caps).
+#[tauri::command]
+pub fn devorch_advert_validate(listing: Value) -> Result<dev_orch::PublicAdvertListing, String> {
+    let bytes = serde_json::to_vec(&listing).map_err(|_| DoError::BadAdvert.message().to_string())?;
+    dev_orch::parse_advert_listing_json(&bytes).map_err(|e| {
+        audit("refused", "dev_orch_advert");
+        e.message().to_string()
+    })
+}
+
+/// Reads the loopback sidecar's current `open_slots` and builds a validated unsigned public advert listing draft.
+/// Does NOT publish anything or enable `GATEWAY_DISCOVERY_ADVERTISE`.
+#[tauri::command]
+pub async fn devorch_advert_preview(
+    public_host: String,
+    region: String,
+    contact: String,
+    tls_pin_sha256: Option<String>,
+) -> Result<dev_orch::PublicAdvertListing, String> {
+    dev_orch::check_advert_metadata(&public_host, &region, &contact, tls_pin_sha256.as_deref()).map_err(|e| {
+        audit("refused", "dev_orch_advert");
+        e.message().to_string()
+    })?;
+    with_client(move |c| {
+        dev_orch::read_advert_listing_draft(c, &public_host, &region, &contact, tls_pin_sha256.as_deref())
+    })
+    .await
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // Routing pages (M9/M10)
 // ---------------------------------------------------------------------------------------------------------------
@@ -365,5 +394,29 @@ mod tests {
         let mut raised = BTreeMap::new();
         raised.insert("tools".to_string(), 99u32);
         assert!(devorch_setup_steps("gw.example.org".into(), raised).is_err());
+    }
+
+    #[test]
+    fn advert_validate_enforces_closed_schema_and_caps() {
+        let open_slots: serde_json::Map<String, Value> =
+            dev_orch::OPEN_SLOT_CAPS.iter().map(|(k, _)| ((*k).to_string(), serde_json::json!(1))).collect();
+        let valid = serde_json::json!({
+            "public_host": "orch.example.org",
+            "role": "dev-orchestrator",
+            "offers_public": false,
+            "region": "eu",
+            "contact": "ops@example.org",
+            "open_slots": open_slots,
+            "sandbox_os": ["linux"],
+            "operator_verified": false
+        });
+        assert!(devorch_advert_validate(valid.clone()).is_ok());
+        let mut extra = valid.clone();
+        extra["evil"] = serde_json::json!(1);
+        assert!(devorch_advert_validate(extra).is_err());
+        let mut bad_pub = valid;
+        bad_pub["offers_public"] = serde_json::json!(true);
+        assert!(devorch_advert_validate(bad_pub).is_err());
+        assert!(devorch_advert_validate(serde_json::json!({"junk": "x".repeat(5000)})).is_err());
     }
 }

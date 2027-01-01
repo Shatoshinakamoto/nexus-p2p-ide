@@ -66,6 +66,28 @@ pub const POOLS: [(&str, &str, u32); 8] = [
 ];
 /// Sandbox OS names of the tools places.
 pub const TOOLS_OS: [&str; 4] = ["linux", "windows", "mac", "universal"];
+/// Largest serialized public advert listing object (matches `discovery.rs` `AD_MAX_BYTES`).
+pub const MAX_ADVERT_BYTES: usize = 4096;
+/// Largest bounded response payload read when building or parsing an advert listing.
+pub const MAX_ADVERT_LIST_BYTES: usize = 64 << 10;
+/// Most advert listing items accepted in a single envelope.
+pub const MAX_ADVERT_LIST_ITEMS: usize = 64;
+/// Exact 13 `open_slots` keys and maximum values (matches P2P-AI `orchestrator.go` and `discovery.rs` `SLOT_CAPS`).
+pub const OPEN_SLOT_CAPS: [(&str, i64); 13] = [
+    ("big_nexus", 10),
+    ("big_ollama", 5),
+    ("medium_nexus", 20),
+    ("medium_ollama", 10),
+    ("small_nexus", 40),
+    ("small_ollama", 20),
+    ("swarm_big", 5),
+    ("swarm_medium", 10),
+    ("swarm_small", 20),
+    ("tools_linux", 3),
+    ("tools_windows", 3),
+    ("tools_mac", 3),
+    ("tools_universal", 3),
+];
 
 /// Fixed errors, safe to show (no paths, no input text: CWE-209).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -76,6 +98,7 @@ pub enum DoError {
     CapRaised,
     BadPeer,
     BadHost,
+    BadAdvert,
     Program(CbError),
     NotRunning,
     CouldNotStart,
@@ -91,6 +114,7 @@ impl DoError {
             DoError::CapRaised => "a slot cap can only be lowered from the gateway's default, never raised",
             DoError::BadPeer => "a peer id is 40 hex digits",
             DoError::BadHost => "the public host must be a plain host name or address (letters, digits, dots, dashes)",
+            DoError::BadAdvert => "the public advert listing is not valid",
             DoError::Program(e) => e.message(),
             DoError::NotRunning => "the Dev-Orchestrator is not running",
             DoError::CouldNotStart => "the Dev-Orchestrator program could not be started",
@@ -629,6 +653,252 @@ pub fn peer_action(c: &crate::client::Client, action: &str, peer_id: &str) -> Re
 pub fn read_board(c: &crate::client::Client) -> Result<SlotBoard, crate::client::NetError> {
     crate::routing_pages::require_loopback(c)?;
     Ok(parse_slot_board(&c.api("GET", "/v1/admin/orchestrator/slots", None)?))
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Public advert listing model, strict schema validator and loopback draft reader
+// ---------------------------------------------------------------------------------------------------------------
+
+/// Structured model for a Dev-Orchestrator public advert listing draft or directory summary.
+///
+/// Trust boundary: unsigned listing records NEVER grant trust or publish anything; signed wire adverts fetched from
+/// directories must still pass [`crate::discovery::verify_advert`]. This model mirrors ADR-039 `role:
+/// "dev-orchestrator"` + `open_slots` invariants so drafts and sidecar previews fail closed locally (CWE-20, CWE-400).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PublicAdvertListing {
+    pub public_host: String,
+    pub role: String,
+    pub offers_public: bool,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub region: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub contact: String,
+    pub open_slots: BTreeMap<String, i64>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub sandbox_os: Vec<String>,
+    #[serde(default)]
+    pub operator_verified: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tls_pin_sha256: Option<String>,
+}
+
+fn advert_region_ok(r: &str) -> bool {
+    r.is_empty()
+        || (r.len() <= 32
+            && r.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+            && !r.starts_with('-'))
+}
+
+fn advert_contact_ok(c: &str) -> bool {
+    c.len() <= MAX_TEXT && !c.chars().any(char::is_control)
+}
+
+fn hex64_lower(s: &str) -> bool {
+    s.len() == 64 && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+/// Validates a [`PublicAdvertListing`] against ADR-039 closed-schema rules and returns a normalized copy.
+///
+/// Security: refuses `offers_public: true`, roles other than `dev-orchestrator`, unknown/missing/over-cap `open_slots`,
+/// `swarm_*` above its parent `*_nexus` pool, invalid host/region/contact/TLS pin, and payloads over
+/// [`MAX_ADVERT_BYTES`] (CWE-20, CWE-400, CWE-209).
+pub fn validate_advert_listing(listing: &PublicAdvertListing) -> Result<PublicAdvertListing, DoError> {
+    if listing.role != "dev-orchestrator" || listing.offers_public {
+        return Err(DoError::BadAdvert);
+    }
+    if !host_ok(&listing.public_host) {
+        return Err(DoError::BadHost);
+    }
+    let region = listing.region.trim().to_ascii_lowercase();
+    if !advert_region_ok(&region) || !advert_contact_ok(&listing.contact) {
+        return Err(DoError::BadAdvert);
+    }
+    if listing.open_slots.len() != OPEN_SLOT_CAPS.len() {
+        return Err(DoError::BadAdvert);
+    }
+    let mut open_slots = BTreeMap::new();
+    for (k, cap) in OPEN_SLOT_CAPS {
+        let Some(&val) = listing.open_slots.get(k) else {
+            return Err(DoError::BadAdvert);
+        };
+        if !(0..=cap).contains(&val) {
+            return Err(DoError::BadAdvert);
+        }
+        open_slots.insert(k.to_string(), val);
+    }
+    if open_slots["swarm_big"] > open_slots["big_nexus"]
+        || open_slots["swarm_medium"] > open_slots["medium_nexus"]
+        || open_slots["swarm_small"] > open_slots["small_nexus"]
+    {
+        return Err(DoError::BadAdvert);
+    }
+    if listing.sandbox_os.len() > TOOLS_OS.len() {
+        return Err(DoError::BadAdvert);
+    }
+    let mut sandbox_os = Vec::with_capacity(listing.sandbox_os.len());
+    for os in &listing.sandbox_os {
+        if !TOOLS_OS.contains(&os.as_str()) || sandbox_os.iter().any(|x| x == os) {
+            return Err(DoError::BadAdvert);
+        }
+        sandbox_os.push(os.clone());
+    }
+    let tls_pin_sha256 = match listing.tls_pin_sha256.as_deref() {
+        None | Some("") => None,
+        Some(pin) if hex64_lower(pin) => Some(pin.to_string()),
+        Some(_) => return Err(DoError::BadAdvert),
+    };
+    let out = PublicAdvertListing {
+        public_host: listing.public_host.to_ascii_lowercase(),
+        role: "dev-orchestrator".into(),
+        offers_public: false,
+        region,
+        contact: listing.contact.clone(),
+        open_slots,
+        sandbox_os,
+        operator_verified: listing.operator_verified,
+        tls_pin_sha256,
+    };
+    match serde_json::to_vec(&out) {
+        Ok(b) if b.len() <= MAX_ADVERT_BYTES => Ok(out),
+        _ => Err(DoError::BadAdvert),
+    }
+}
+
+/// Projects a [`SlotBoard`]'s `open` counts into the exact 13-key `open_slots` map, clamped to ADR-039 caps.
+pub fn open_slots_from_board(board: &SlotBoard) -> BTreeMap<String, i64> {
+    let mut out = BTreeMap::new();
+    for (k, cap) in OPEN_SLOT_CAPS {
+        out.insert(k.to_string(), board.open.get(k).copied().unwrap_or(0).clamp(0, cap));
+    }
+    for (swarm, pool) in [("swarm_big", "big_nexus"), ("swarm_medium", "medium_nexus"), ("swarm_small", "small_nexus")]
+    {
+        let max_pool = out[pool];
+        if let Some(v) = out.get_mut(swarm) {
+            *v = (*v).min(max_pool);
+        }
+    }
+    out
+}
+
+/// Checks advert draft metadata fields without needing a running sidecar.
+pub fn check_advert_metadata(
+    public_host: &str,
+    region: &str,
+    contact: &str,
+    tls_pin_sha256: Option<&str>,
+) -> Result<(), DoError> {
+    if !host_ok(public_host) {
+        return Err(DoError::BadHost);
+    }
+    let region = region.trim().to_ascii_lowercase();
+    if !advert_region_ok(&region) || !advert_contact_ok(contact) {
+        return Err(DoError::BadAdvert);
+    }
+    if let Some(pin) = tls_pin_sha256.filter(|p| !p.is_empty()) {
+        if !hex64_lower(pin) {
+            return Err(DoError::BadAdvert);
+        }
+    }
+    Ok(())
+}
+
+/// Builds a validated unsigned draft [`PublicAdvertListing`] from a [`SlotBoard`].
+/// `operator_verified` is always `false`: only a directory can attest verification after listing.
+pub fn build_advert_listing(
+    board: &SlotBoard,
+    public_host: &str,
+    region: &str,
+    contact: &str,
+    tls_pin_sha256: Option<&str>,
+) -> Result<PublicAdvertListing, DoError> {
+    check_advert_metadata(public_host, region, contact, tls_pin_sha256)?;
+    let open_slots = open_slots_from_board(board);
+    let sandbox_os: Vec<String> = TOOLS_OS
+        .iter()
+        .filter(|os| open_slots.get(&format!("tools_{os}")).copied().unwrap_or(0) > 0)
+        .map(|os| (*os).to_string())
+        .collect();
+    validate_advert_listing(&PublicAdvertListing {
+        public_host: public_host.to_string(),
+        role: "dev-orchestrator".into(),
+        offers_public: false,
+        region: region.to_string(),
+        contact: contact.to_string(),
+        open_slots,
+        sandbox_os,
+        operator_verified: false,
+        tls_pin_sha256: tls_pin_sha256.filter(|p| !p.is_empty()).map(str::to_string),
+    })
+}
+
+/// Parses and strictly validates one serialized [`PublicAdvertListing`] (closed schema, `<= 4096` bytes).
+pub fn parse_advert_listing_json(bytes: &[u8]) -> Result<PublicAdvertListing, DoError> {
+    if bytes.len() > MAX_ADVERT_BYTES {
+        return Err(DoError::BadAdvert);
+    }
+    let parsed: PublicAdvertListing = serde_json::from_slice(bytes).map_err(|_| DoError::BadAdvert)?;
+    validate_advert_listing(&parsed)
+}
+
+/// Parses a bounded advert listing envelope (`{"adverts": [...], "operator_verified": [...]}`).
+/// Fails closed on oversized payloads (`> 64 KiB`), too many items (`> 64`), bad field types or invalid entries.
+pub fn parse_advert_listing_response(bytes: &[u8]) -> Result<Vec<PublicAdvertListing>, DoError> {
+    if bytes.len() > MAX_ADVERT_LIST_BYTES {
+        return Err(DoError::BadAdvert);
+    }
+    let v: Value = serde_json::from_slice(bytes).map_err(|_| DoError::BadAdvert)?;
+    let Value::Object(obj) = v else {
+        return Err(DoError::BadAdvert);
+    };
+    if obj.keys().any(|k| k != "adverts" && k != "operator_verified") {
+        return Err(DoError::BadAdvert);
+    }
+    if let Some(ov) = obj.get("operator_verified") {
+        let Value::Array(ids) = ov else {
+            return Err(DoError::BadAdvert);
+        };
+        if ids.len() > MAX_ADVERT_LIST_ITEMS || ids.iter().any(|x| x.as_str().is_none_or(|s| s.len() > 64)) {
+            return Err(DoError::BadAdvert);
+        }
+    }
+    let Some(Value::Array(items)) = obj.get("adverts") else {
+        return Err(DoError::BadAdvert);
+    };
+    if items.len() > MAX_ADVERT_LIST_ITEMS {
+        return Err(DoError::BadAdvert);
+    }
+    let mut out = Vec::with_capacity(items.len());
+    for item in items {
+        let encoded = serde_json::to_vec(item).map_err(|_| DoError::BadAdvert)?;
+        out.push(parse_advert_listing_json(&encoded)?);
+    }
+    Ok(out)
+}
+
+/// Reads `GET /v1/admin/orchestrator/slots` from the loopback sidecar with a strict response-size bound and builds
+/// a validated unsigned [`PublicAdvertListing`] draft. Does NOT publish to any directory or enable advertising.
+///
+/// Security: enforces loopback-only destination (`require_loopback`, CWE-200, CWE-522, CWE-918), validates metadata
+/// before any HTTP request, and bounds the serialized board payload to [`MAX_ADVERT_LIST_BYTES`] (CWE-400).
+pub fn read_advert_listing_draft(
+    c: &crate::client::Client,
+    public_host: &str,
+    region: &str,
+    contact: &str,
+    tls_pin_sha256: Option<&str>,
+) -> Result<PublicAdvertListing, crate::client::NetError> {
+    crate::routing_pages::require_loopback(c)?;
+    check_advert_metadata(public_host, region, contact, tls_pin_sha256)
+        .map_err(|e| crate::client::NetError::BadRequest(e.message()))?;
+    let raw = c.api("GET", "/v1/admin/orchestrator/slots", None)?;
+    match serde_json::to_vec(&raw) {
+        Ok(b) if b.len() <= MAX_ADVERT_LIST_BYTES => {}
+        _ => return Err(crate::client::NetError::TooLarge),
+    }
+    let board = parse_slot_board(&raw);
+    build_advert_listing(&board, public_host, region, contact, tls_pin_sha256)
+        .map_err(|e| crate::client::NetError::BadRequest(e.message()))
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1174,5 +1444,182 @@ mod tests {
         assert_eq!(setup_steps("h.example", &slots), Err(DoError::CapRaised));
         slots.remove("small_nexus");
         assert!(steps[2].argv.ends_with(&["--node-role".to_string(), "tools".to_string()]));
+    }
+
+    fn sample_open_slots() -> BTreeMap<String, i64> {
+        OPEN_SLOT_CAPS.iter().map(|(k, _)| ((*k).to_string(), 1)).collect()
+    }
+
+    #[test]
+    fn public_advert_listing_validates_strictly_and_bounds_sizes() {
+        let mut board = SlotBoard::default();
+        board.open.insert("big_nexus".into(), 2);
+        board.open.insert("swarm_big".into(), 9);
+        board.open.insert("tools_linux".into(), 10);
+        board.open.insert("tools_mac".into(), 1);
+        let pin = "a".repeat(64);
+        let draft = build_advert_listing(&board, "Orch.Example.Org", "US-East", "ops@example.org", Some(&pin)).unwrap();
+        assert_eq!(draft.public_host, "orch.example.org");
+        assert_eq!(draft.region, "us-east");
+        assert_eq!(draft.role, "dev-orchestrator");
+        assert!(!draft.offers_public);
+        assert!(!draft.operator_verified);
+        assert_eq!(draft.open_slots.len(), OPEN_SLOT_CAPS.len());
+        assert_eq!(draft.open_slots["swarm_big"], 2, "swarm clamped to parent pool");
+        assert_eq!(draft.open_slots["tools_linux"], 3, "tools clamped to per-OS cap");
+        assert_eq!(draft.sandbox_os, vec!["linux", "mac"]);
+        assert_eq!(draft.tls_pin_sha256.as_deref(), Some(pin.as_str()));
+
+        let bytes = serde_json::to_vec(&draft).unwrap();
+        assert_eq!(parse_advert_listing_json(&bytes).unwrap(), draft);
+
+        // Envelope round-trip.
+        let env = serde_json::to_vec(&json!({"adverts": [draft], "operator_verified": ["abcd"]})).unwrap();
+        assert_eq!(parse_advert_listing_response(&env).unwrap().len(), 1);
+
+        // Closed schema and invariants fail closed.
+        let valid_listing = PublicAdvertListing {
+            public_host: "orch.example.org".into(),
+            role: "dev-orchestrator".into(),
+            offers_public: false,
+            region: "eu".into(),
+            contact: "ops".into(),
+            open_slots: sample_open_slots(),
+            sandbox_os: vec!["linux".into()],
+            operator_verified: false,
+            tls_pin_sha256: None,
+        };
+        assert!(validate_advert_listing(&valid_listing).is_ok());
+        assert_eq!(
+            validate_advert_listing(&PublicAdvertListing { role: "gateway".into(), ..valid_listing.clone() }),
+            Err(DoError::BadAdvert)
+        );
+        assert_eq!(
+            validate_advert_listing(&PublicAdvertListing { offers_public: true, ..valid_listing.clone() }),
+            Err(DoError::BadAdvert)
+        );
+        assert_eq!(
+            validate_advert_listing(&PublicAdvertListing { public_host: "a;b".into(), ..valid_listing.clone() }),
+            Err(DoError::BadHost)
+        );
+        assert_eq!(
+            validate_advert_listing(&PublicAdvertListing { region: "-bad".into(), ..valid_listing.clone() }),
+            Err(DoError::BadAdvert)
+        );
+        assert_eq!(
+            validate_advert_listing(&PublicAdvertListing { contact: "ops\ncc:evil".into(), ..valid_listing.clone() }),
+            Err(DoError::BadAdvert)
+        );
+        assert_eq!(
+            validate_advert_listing(&PublicAdvertListing {
+                sandbox_os: vec!["linux".into(), "linux".into()],
+                ..valid_listing.clone()
+            }),
+            Err(DoError::BadAdvert)
+        );
+        assert_eq!(
+            validate_advert_listing(&PublicAdvertListing { sandbox_os: vec!["plan9".into()], ..valid_listing.clone() }),
+            Err(DoError::BadAdvert)
+        );
+        assert_eq!(
+            validate_advert_listing(&PublicAdvertListing {
+                tls_pin_sha256: Some("A".repeat(64)),
+                ..valid_listing.clone()
+            }),
+            Err(DoError::BadAdvert)
+        );
+        let mut missing = sample_open_slots();
+        missing.remove("tools_mac");
+        assert_eq!(
+            validate_advert_listing(&PublicAdvertListing { open_slots: missing, ..valid_listing.clone() }),
+            Err(DoError::BadAdvert)
+        );
+        let mut extra = sample_open_slots();
+        extra.insert("vip".into(), 1);
+        assert_eq!(
+            validate_advert_listing(&PublicAdvertListing { open_slots: extra, ..valid_listing.clone() }),
+            Err(DoError::BadAdvert)
+        );
+        let mut over = sample_open_slots();
+        over.insert("tools_linux".into(), 4);
+        assert_eq!(
+            validate_advert_listing(&PublicAdvertListing { open_slots: over, ..valid_listing.clone() }),
+            Err(DoError::BadAdvert)
+        );
+        let mut swarm_over = sample_open_slots();
+        swarm_over.insert("big_nexus".into(), 1);
+        swarm_over.insert("swarm_big".into(), 2);
+        assert_eq!(
+            validate_advert_listing(&PublicAdvertListing { open_slots: swarm_over, ..valid_listing.clone() }),
+            Err(DoError::BadAdvert)
+        );
+
+        // Unknown field, oversized item, oversized envelope, and item count cap.
+        let mut with_extra = serde_json::to_value(&valid_listing).unwrap();
+        with_extra["extra"] = json!(true);
+        assert_eq!(parse_advert_listing_json(&serde_json::to_vec(&with_extra).unwrap()), Err(DoError::BadAdvert));
+        assert_eq!(parse_advert_listing_json(&vec![b' '; MAX_ADVERT_BYTES + 1]), Err(DoError::BadAdvert));
+        assert_eq!(parse_advert_listing_response(&vec![b' '; MAX_ADVERT_LIST_BYTES + 1]), Err(DoError::BadAdvert));
+        let too_many = json!({"adverts": vec![valid_listing; MAX_ADVERT_LIST_ITEMS + 1]});
+        assert_eq!(parse_advert_listing_response(&serde_json::to_vec(&too_many).unwrap()), Err(DoError::BadAdvert));
+        assert_eq!(
+            parse_advert_listing_response(&serde_json::to_vec(&json!({"adverts": [], "surprise": 1})).unwrap()),
+            Err(DoError::BadAdvert)
+        );
+    }
+
+    #[test]
+    fn advert_listing_draft_is_loopback_only_and_size_bounded() {
+        let board_json = json!({
+            "caps": {"big_nexus": 10, "tools_linux": 3},
+            "used": {"big_nexus": 3, "tools_linux": 1},
+            "open_slots": {"big_nexus": 7, "swarm_big": 2, "tools_linux": 2},
+            "nodes": [],
+            "recent": []
+        })
+        .to_string();
+        let (port, h) = serve(vec![board_json]);
+        let c = crate::client::Client::new(&sidecar_gateway(port), Some("k".repeat(64))).unwrap();
+        let draft = read_advert_listing_draft(&c, "orch.example.org", "eu-west", "ops@example.org", None).unwrap();
+        assert_eq!(draft.open_slots["big_nexus"], 7);
+        assert_eq!(draft.open_slots["swarm_big"], 2);
+        assert_eq!(draft.sandbox_os, vec!["linux"]);
+        assert!(!draft.operator_verified);
+        let seen = h.join().unwrap();
+        assert!(seen[0].starts_with("GET /v1/admin/orchestrator/slots "));
+
+        // Bad metadata is rejected without contacting the server.
+        assert!(read_advert_listing_draft(&c, "bad host!", "eu", "", None).is_err());
+
+        // Remote gateway client is rejected by require_loopback.
+        let remote_gw = crate::gateways::Gateway {
+            id: "remote".into(),
+            name: "Remote".into(),
+            url: "https://gw.example.org".into(),
+            kind: crate::gateways::Kind::Manual,
+            ca_pem: None,
+            account: None,
+        };
+        let remote = crate::client::Client::new(&remote_gw, Some("k".repeat(64))).unwrap();
+        assert_eq!(
+            read_advert_listing_draft(&remote, "orch.example.org", "eu", "", None).unwrap_err(),
+            crate::client::NetError::BadRequest("admin calls may go only to the loopback sidecar")
+        );
+
+        // Oversized response body (> MAX_ADVERT_LIST_BYTES) is rejected with TooLarge.
+        let huge = json!({
+            "caps": {},
+            "nodes": [],
+            "recent": (0..64).map(|_| json!({"at": "t", "peer_id": "a".repeat(40), "reason": "x".repeat(1200)})).collect::<Vec<_>>()
+        })
+        .to_string();
+        assert!(huge.len() > MAX_ADVERT_LIST_BYTES);
+        let (port2, h2) = serve(vec![huge]);
+        let c2 = crate::client::Client::new(&sidecar_gateway(port2), Some("k".repeat(64))).unwrap();
+        assert_eq!(
+            read_advert_listing_draft(&c2, "orch.example.org", "eu", "", None).unwrap_err(),
+            crate::client::NetError::TooLarge
+        );
+        let _ = h2.join().unwrap();
     }
 }

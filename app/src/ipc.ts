@@ -947,6 +947,18 @@ export interface SlotBoard {
 export interface SandboxRow { peer_id: string; name_claimed: string; os: string; state: string }
 export interface DevOrchBoard { board: SlotBoard; sandboxes: SandboxRow[] }
 export interface SetupStep { title: string; argv: string[]; note: string }
+/** Unsigned ADR-039 Dev-Orchestrator advert listing draft (never grants trust; signed adverts go through discovery). */
+export interface PublicAdvertListing {
+  public_host: string;
+  role: "dev-orchestrator";
+  offers_public: false;
+  region?: string;
+  contact?: string;
+  open_slots: Record<string, number>;
+  sandbox_os?: string[];
+  operator_verified: boolean;
+  tls_pin_sha256?: string | null;
+}
 
 export const devorchGet = () => call<DevOrchView>("devorch_get");
 /** Saves the settings (only from the person's click); turning it off stops the sidecar. */
@@ -956,19 +968,40 @@ export const devorchStop = () => call<DevOrchView>("devorch_stop");
 export const devorchBoard = () => call<DevOrchBoard>("devorch_board");
 export const devorchPeerAction = (action: "release" | "unblock", peerId: string) => call<null>("devorch_peer_action", { action, peerId });
 export const devorchSetupSteps = (publicHost: string, slots: Record<string, number>) => call<SetupStep[]>("devorch_setup_steps", { publicHost, slots });
+export const devorchAdvertValidate = (listing: PublicAdvertListing) => call<PublicAdvertListing>("devorch_advert_validate", { listing });
+export const devorchAdvertPreview = (publicHost: string, region: string, contact: string, tlsPinSha256: string | null = null) =>
+  call<PublicAdvertListing>("devorch_advert_preview", { publicHost, region, contact, tlsPinSha256 });
 
-/** Routing setup (core: routing_pages::Setup). Kept as loose records: the core validates the closed shape. */
+/** Routing setup (core: routing_pages::Setup). Validated locally and again by the core's closed shape. */
 export interface RoutingCombo {
   name: string; description?: string; models: string[]; tiers?: string[];
   max_requests_per_minute?: number; max_tokens_per_hour?: number; rtk?: boolean; rtk_max_tool_chars?: number;
 }
 export interface RoutingPool { combos: RoutingCombo[]; pass_fields?: string[]; inject_relay?: boolean; allow_restart?: boolean }
+export interface RoutingRule {
+  has_tools?: boolean;
+  min_prompt_tokens?: number;
+  max_prompt_tokens?: number;
+  combo: string;
+}
+export interface RoutingPicker {
+  mode?: "rules" | "nexus-first" | "decision" | "";
+  default?: string;
+  nexus_combo?: string;
+  rules?: RoutingRule[];
+}
+export interface RoutingDecider {
+  url?: string;
+  models: string[];
+  confidence?: number;
+  timeout_ms?: number;
+}
 export interface RoutingSetup {
   version: number;
-  picker: Record<string, unknown> & { mode?: string; default?: string; nexus_combo?: string };
+  picker: RoutingPicker;
   ollama: RoutingPool;
   nexus: RoutingPool;
-  decider?: Record<string, unknown>;
+  decider?: RoutingDecider;
 }
 export interface SavedRouting {
   setup: RoutingSetup; sha256: string; budgets: { combo: string; requests_last_minute: number; tokens_this_hour: number }[];
