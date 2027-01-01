@@ -529,6 +529,8 @@ fn main() {
             devorch::devorch_board,
             devorch::devorch_peer_action,
             devorch::devorch_setup_steps,
+            devorch::devorch_advert_validate,
+            devorch::devorch_advert_preview,
             devorch::routing_pages_presets,
             devorch::routing_pages_preset,
             devorch::routing_pages_get,
