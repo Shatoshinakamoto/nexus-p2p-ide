@@ -94,6 +94,8 @@ test("routing names and models", () => {
 
 test("combo problems and edits", () => {
   assert.equal(comboProblem({ name: "b", models: ["m"], tiers: ["own"] }, ["a"]), "");
+  assert.notEqual(comboProblem({ name: "auto", models: ["m"] }, []), "");
+  assert.notEqual(comboProblem({ name: "b", models: ["combo:a"] }, ["a"]), "");
   assert.notEqual(comboProblem({ name: "a", models: ["m"] }, ["a"]), "");
   assert.notEqual(comboProblem({ name: "b", models: [] }, []), "");
   assert.notEqual(comboProblem({ name: "b", models: Array(9).fill("m") }, []), "");
