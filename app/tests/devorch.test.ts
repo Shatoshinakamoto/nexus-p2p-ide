@@ -226,7 +226,7 @@ test("picker, decider, per-combo budget edits and setupProblem parity", () => {
   assert.notEqual(setupProblem(d), "", "decision mode needs a decider block");
 
   // Picker validation parity.
-  assert.notEqual(pickerProblem({ mode: "random", default: "a" }, ["a"], []), "");
+  assert.notEqual(pickerProblem({ mode: "random" as never, default: "a" }, ["a"], []), "");
   assert.notEqual(pickerProblem({ mode: "rules", default: "ghost" }, ["a"], []), "");
   assert.notEqual(pickerProblem({ mode: "rules", default: "a" }, [], []), "");
   assert.notEqual(pickerProblem({ mode: "rules", default: "a", nexus_combo: "nx" }, ["a"], ["nx"]), "");
