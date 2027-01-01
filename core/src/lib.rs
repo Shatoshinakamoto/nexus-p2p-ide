@@ -79,6 +79,8 @@ pub mod gwapi;
 pub mod handoff;
 /// FQK-41: one window per start, the running marker and the version flag.
 pub mod instance;
+/// Route C LRU daemon governor (R2, CCR-1/5), opaque cache-trigger guard (R3) & OS-aware TS checker (R5).
+pub mod route_c_governor;
 /// Local JARVIS/OpenSky voice + live captions + Air-Touch & OpenBot/NuboBot staff slots.
 pub mod jarvis_and_openbot_ide;
 pub mod licence;
