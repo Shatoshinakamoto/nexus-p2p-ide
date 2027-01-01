@@ -12,7 +12,7 @@
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import * as Tooltip from "@radix-ui/react-tooltip";
-import { Blocks, Boxes, Share2, FlaskConical, KanbanSquare, Files, FolderOpen, GitBranch, MessageSquare, Network, Rocket, Search, ServerCog, Waypoints } from "lucide-react";
+import { Blocks, Boxes, Share2, FlaskConical, KanbanSquare, Files, FolderOpen, GitBranch, ListChecks, MessageSquare, Network, Rocket, Search, ServerCog, Waypoints } from "lucide-react";
 import { folderElsewhere, agentWorktreeOpen, gatewaysList, pickFolder, unsavedSet, workspaceInfo, type GatewayList, type ScmDiff, type Switches, type WorkspaceInfo } from "./ipc.ts";
 import { SourceControlView } from "./components/SourceControlView.tsx";
 import { RunView } from "./components/RunView.tsx";
@@ -32,13 +32,14 @@ import { DevOrchView } from "./components/DevOrchView.tsx";
 import { RoutingPagesView } from "./components/RoutingPagesView.tsx";
 import { CodexboxPanel } from "./components/CodexboxPanel.tsx";
 import { CommunityPanel } from "./components/CommunityPanel.tsx";
+import { WaitDagWizardLedgerPanel } from "./components/WaitDagWizardLedgerPanel.tsx";
 import { ChatView, type Review } from "./components/ChatView.tsx";
 import { DiffReview } from "./components/DiffReview.tsx";
 import { UnsavedDialog, type LeaveAnswer } from "./components/UnsavedDialog.tsx";
 import { mayLeave, setLeaveGuard } from "./lib/unsaved.ts";
 import { Tip } from "./components/Tip.tsx";
 
-type View = "explorer" | "search" | "scm" | "run" | "chat" | "missions" | "network" | "extensions" | "ade" | "devorch" | "routing" | "codexbox" | "community";
+type View = "explorer" | "search" | "scm" | "run" | "chat" | "missions" | "network" | "extensions" | "ade" | "devorch" | "routing" | "codexbox" | "community" | "waitdag";
 
 const VIEWS: { id: View; label: string; icon: ReactNode }[] = [
   { id: "explorer", label: "Explorer", icon: <Files size={22} aria-hidden /> },
@@ -54,6 +55,7 @@ const VIEWS: { id: View; label: string; icon: ReactNode }[] = [
   { id: "network", label: "Gateways", icon: <Network size={22} aria-hidden /> },
   { id: "extensions", label: "Extensions", icon: <Blocks size={22} aria-hidden /> },
   { id: "community", label: "Community hub", icon: <Share2 size={22} aria-hidden /> },
+  { id: "waitdag", label: "WaitDAG & Repo Wizard", icon: <ListChecks size={22} aria-hidden /> },
 ];
 
 export function App() {
@@ -193,6 +195,12 @@ export function App() {
         return <CodexboxPanel onNotice={onNotice} />;
       case "community":
         return <CommunityPanel hasFolder={ws !== null} onNotice={onNotice} />;
+      case "waitdag":
+        return (
+          <div className="px-3 pb-3">
+            <WaitDagWizardLedgerPanel summaries={[]} activeTimers={0} />
+          </div>
+        );
       case "ade":
         return <AgentWorkspaceView hasFolder={ws !== null} runner={runner} image={runImage} onNotice={onNotice} />;
     }
@@ -232,7 +240,7 @@ export function App() {
             ))}
           </nav>
           {/* overflow-hidden: nothing in the side bar may grow the window; each view scrolls inside it. */}
-          <aside aria-label="Side bar" className={`flex ${view === "chat" || view === "network" || view === "missions" || view === "run" || view === "ade" || view === "devorch" || view === "routing" || view === "codexbox" || view === "community" ? "w-96" : "w-64"} min-h-0 shrink-0 flex-col overflow-hidden border-r border-ide-line bg-ide-side`}>
+          <aside aria-label="Side bar" className={`flex ${view === "chat" || view === "network" || view === "missions" || view === "run" || view === "ade" || view === "devorch" || view === "routing" || view === "codexbox" || view === "community" || view === "waitdag" ? "w-96" : "w-64"} min-h-0 shrink-0 flex-col overflow-hidden border-r border-ide-line bg-ide-side`}>
             <div className="px-4 py-2 text-[11px] uppercase tracking-wide text-ide-dim">{VIEWS.find((v) => v.id === view)?.label}</div>
             {ws ? (
               <div className={view === "explorer" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
