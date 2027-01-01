@@ -185,14 +185,26 @@ pub fn loopback_url(raw: &str) -> bool {
     if rest.is_empty() || rest.contains(['/', '?', '#', '@', '\\', ' ']) {
         return false;
     }
-    let host = if let Some(h) = rest.strip_prefix('[') {
+    let (host, port) = if let Some(h) = rest.strip_prefix('[') {
         match h.split_once(']') {
-            Some((h, tail)) if tail.is_empty() || tail.starts_with(':') => h,
-            _ => return false,
+            Some((h, tail)) if tail.is_empty() => (h, None),
+            Some((h, tail)) => match tail.strip_prefix(':') {
+                Some(p) => (h, Some(p)),
+                None => return false,
+            },
+            None => return false,
         }
+    } else if let Some((h, p)) = rest.rsplit_once(':') {
+        (h, Some(p))
     } else {
-        rest.rsplit_once(':').map(|(h, p)| if p.bytes().all(|b| b.is_ascii_digit()) { h } else { rest }).unwrap_or(rest)
+        (rest, None)
     };
+    // SECURITY: reject empty, non-digit, zero or out-of-range ports (CWE-20, CWE-918).
+    if let Some(p) = port {
+        if p.is_empty() || !p.bytes().all(|b| b.is_ascii_digit()) || !matches!(p.parse::<u16>(), Ok(1..=65535)) {
+            return false;
+        }
+    }
     host == "localhost" || host == "::1" || host.parse::<std::net::Ipv4Addr>().is_ok_and(|ip| ip.is_loopback())
 }
 
@@ -605,24 +617,36 @@ use crate::client::{Client, NetError};
 
 const SETUP: &str = "/v1/admin/routing/setup";
 
+/// SECURITY: admin keys and dry-run prompts may go only to the loopback sidecar (CWE-200, CWE-522, CWE-918).
+pub(crate) fn require_loopback(c: &Client) -> Result<(), NetError> {
+    if !loopback_url(&c.base) {
+        return Err(NetError::BadRequest("admin calls may go only to the loopback sidecar"));
+    }
+    Ok(())
+}
+
 pub fn read_saved(c: &Client) -> Result<Option<SavedSetup>, NetError> {
+    require_loopback(c)?;
     Ok(parse_saved(&c.api("GET", SETUP, None)?))
 }
 
 /// Asks the gateway to check a setup without saving (the IDE has validated it first).
 pub fn check_remote(c: &Client, s: &Setup) -> Result<CheckAnswer, NetError> {
+    require_loopback(c)?;
     let body = serde_json::to_value(s).map_err(|_| NetError::BadAnswer)?;
     Ok(parse_check(&c.api("POST", &format!("{SETUP}/check"), Some(&body))?))
 }
 
 /// Saves a setup (validated here first). The gateway writes it atomically and swaps it in.
 pub fn save_remote(c: &Client, s: &mut Setup) -> Result<(), NetError> {
+    require_loopback(c)?;
     s.validate().map_err(NetError::BadRequest)?;
     let body = serde_json::to_value(&*s).map_err(|_| NetError::BadAnswer)?;
     c.api("PUT", SETUP, Some(&body)).map(|_| ())
 }
 
 pub fn dry_run(c: &Client, model: &str, prompt: &str, has_tools: bool, trust: &str) -> Result<DryRun, NetError> {
+    require_loopback(c)?;
     let body = dry_run_body(model, prompt, has_tools, trust).map_err(NetError::BadRequest)?;
     Ok(parse_dry_run(&c.api("POST", "/v1/admin/routing/dry-run", Some(&body))?))
 }
@@ -701,6 +725,57 @@ mod tests {
                     }
                 }),
             ),
+            ("leading dash name", Box::new(|s| s.ollama.combos[0].name = "-coding".into())),
+            ("long combo name", Box::new(|s| s.ollama.combos[0].name = "a".repeat(33))),
+            ("long model name", Box::new(|s| s.ollama.combos[0].models[0] = "m".repeat(129))),
+            ("rtk high", Box::new(|s| s.ollama.combos[0].rtk_max_tool_chars = 200_001)),
+            ("dup pass field", Box::new(|s| s.nexus.pass_fields = vec!["nexus_inject".into(), "nexus_inject".into()])),
+            (
+                "default with no combos",
+                Box::new(|s| {
+                    s.ollama.combos.clear();
+                    s.nexus.combos.clear();
+                    s.picker.rules.clear();
+                    s.picker.default = "quick".into();
+                }),
+            ),
+            (
+                "too many rules",
+                Box::new(|s| {
+                    s.picker.rules = (0..17).map(|_| Rule { combo: "quick".into(), ..Default::default() }).collect();
+                }),
+            ),
+            (
+                "nan confidence",
+                Box::new(|s| {
+                    s.decider = Some(Decider { models: vec!["m".into()], confidence: f64::NAN, ..Default::default() });
+                }),
+            ),
+            (
+                "low timeout",
+                Box::new(|s| {
+                    s.decider = Some(Decider { models: vec!["m".into()], timeout_ms: 99, ..Default::default() });
+                }),
+            ),
+            (
+                "high timeout",
+                Box::new(|s| {
+                    s.decider = Some(Decider { models: vec!["m".into()], timeout_ms: 30_001, ..Default::default() });
+                }),
+            ),
+            (
+                "empty decider models",
+                Box::new(|s| {
+                    s.decider = Some(Decider { models: vec![], ..Default::default() });
+                }),
+            ),
+            (
+                "too many decider models",
+                Box::new(|s| {
+                    s.decider =
+                        Some(Decider { models: (0..5).map(|i| format!("d{i}")).collect(), ..Default::default() });
+                }),
+            ),
         ];
         for (name, f) in cases {
             let mut s = base();
@@ -734,6 +809,16 @@ mod tests {
             "http://[::1",
             "http://localhost.evil.example",
             "http://127.0.0.1:80 ",
+            "http://127.0.0.1:",
+            "http://[::1]:",
+            "http://127.0.0.1:0",
+            "http://127.0.0.1:65536",
+            "http://127.0.0.1:+80",
+            "http://127.0.0.1:abc",
+            "HTTP://127.0.0.1:11434",
+            "http://0x7f000001",
+            "http://[::ffff:127.0.0.1]:11434",
+            "http://127.0.0.1\r\nHost: evil",
         ] {
             assert!(!loopback_url(bad), "{bad}");
         }
@@ -790,6 +875,27 @@ mod tests {
         assert!(parse_dry_run(&json!([1, 2])).chain.is_empty());
         let huge = json!({"chain": (0..500).map(|_| json!({"combo": "c"})).collect::<Vec<_>>()});
         assert_eq!(parse_dry_run(&huge).chain.len(), MAX_COMBOS);
+        let clamped = parse_dry_run(&json!({
+            "chain": [{
+                "combo": "c",
+                "rtk_saved_chars": -5,
+                "models": (0..12).map(|i| json!({
+                    "model": format!("m{i}"),
+                    "planned": -2,
+                    "eligible": 99_999_999,
+                    "first": {"node": "n", "tier": "own\u{1b}", "engine_pool": "small\n_ollama"}
+                })).collect::<Vec<_>>()
+            }],
+            "why": (0..12).map(|i| format!("w{i}")).collect::<Vec<_>>(),
+        }));
+        assert!(!clamped.chain[0].budget_ok, "omitted budget_ok defaults to false");
+        assert_eq!(clamped.chain[0].rtk_saved_chars, 0);
+        assert_eq!(clamped.chain[0].models.len(), MAX_MODELS);
+        assert_eq!(clamped.chain[0].models[0].planned, 0);
+        assert_eq!(clamped.chain[0].models[0].eligible, 1 << 20);
+        assert_eq!(clamped.chain[0].models[0].first_tier, "own");
+        assert_eq!(clamped.chain[0].models[0].first_engine_pool, "small_ollama");
+        assert_eq!(clamped.why.len(), 8);
     }
 
     #[test]
@@ -798,11 +904,13 @@ mod tests {
         assert_eq!(b["trust"], "public");
         assert!(b["tools"].is_array());
         assert!(dry_run_body("combo:auto", "hi", false, "private").unwrap().get("tools").is_none());
+        assert!(dry_run_body("combo:coding", "line1\n\tline2", false, "trusted").is_ok());
+        assert!(dry_run_body("combo:auto", &"x".repeat(8192), false, "private").is_ok());
         assert!(dry_run_body("gpt-4", "hi", false, "public").is_err());
         assert!(dry_run_body("combo:Bad Name", "hi", false, "public").is_err());
         assert!(dry_run_body("combo:auto", "", false, "public").is_err());
         assert!(dry_run_body("combo:auto", "a\u{0}b", false, "public").is_err());
         assert!(dry_run_body("combo:auto", "hi", false, "admin").is_err());
-        assert!(dry_run_body("combo:auto", &"x".repeat(9000), false, "public").is_err());
+        assert!(dry_run_body("combo:auto", &"x".repeat(8193), false, "public").is_err());
     }
 }

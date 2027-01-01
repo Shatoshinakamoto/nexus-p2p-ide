@@ -604,6 +604,7 @@ pub fn peer_body(peer_id: &str) -> Result<Value, DoError> {
 
 /// Reads the slot board from a running sidecar.
 pub fn read_board(c: &crate::client::Client) -> Result<SlotBoard, crate::client::NetError> {
+    crate::routing_pages::require_loopback(c)?;
     Ok(parse_slot_board(&c.api("GET", "/v1/admin/orchestrator/slots", None)?))
 }
 
@@ -765,7 +766,21 @@ mod tests {
         assert!(sidecar_env(&s, &key, &key, r_path, s_dir).is_err(), "one secret for both roles");
         assert!(sidecar_env(&s, &key, "short", r_path, s_dir).is_err());
         assert!(sidecar_env(&s, "short", &tok, r_path, s_dir).is_err());
+        assert!(sidecar_env(&s, &"z".repeat(64), &tok, r_path, s_dir).is_err(), "non-hex admin key");
+        assert!(sidecar_env(&s, &key, &"z".repeat(64), r_path, s_dir).is_err(), "non-hex enroll token");
         assert!(sidecar_env(&s, &key, &tok, Path::new("rel"), s_dir).is_err());
+        assert!(sidecar_env(&s, &key, &tok, r_path, Path::new("rel")).is_err());
+        let valid_prog = if cfg!(windows) { r"C:\bin\p2p-gateway.exe" } else { "/bin/p2p-gateway" };
+        assert_eq!(
+            check_settings(&Settings {
+                program_path: valid_prog.into(),
+                program_sha256: format!(" {} ", "A".repeat(64)),
+                ..Default::default()
+            })
+            .unwrap()
+            .program_sha256,
+            "a".repeat(64)
+        );
         #[cfg(windows)]
         {
             assert!(check_settings(&Settings {
@@ -775,6 +790,7 @@ mod tests {
             })
             .is_err());
             assert!(sidecar_env(&s, &key, &tok, Path::new(r"\\server\share\r.json"), s_dir).is_err());
+            assert!(sidecar_env(&s, &key, &tok, r_path, Path::new(r"\\server\share\state")).is_err());
         }
         assert_eq!(sidecar_gateway(18080).url, "http://127.0.0.1:18080");
         crate::gateways::check_url(&sidecar_gateway(18080).url).unwrap();
@@ -851,13 +867,66 @@ mod tests {
         let pid = sc.child.id();
         sc.stop();
         assert!(!sc.running());
+        assert!(!sc.wait_ready(2), "a stopped sidecar never reports ready");
         #[cfg(unix)]
         assert!(
             !Path::new(&format!("/proc/{pid}")).exists()
                 || std::fs::read_to_string(format!("/proc/{pid}/stat")).map(|s| s.contains(") Z")).unwrap_or(true)
         );
         drop(sc);
+        // Empty program path fails closed with NoHelper.
+        save(&data, &Settings { enabled: true, ..Default::default() }).unwrap();
+        assert!(matches!(Sidecar::start(&data, None), Err(DoError::Program(CbError::NoHelper))));
+        // Wrong 64-hex pin is refused before spawn.
+        save(
+            &data,
+            &Settings {
+                enabled: true,
+                program_path: prog.to_string_lossy().into(),
+                program_sha256: "0".repeat(64),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert!(matches!(Sidecar::start(&data, None), Err(DoError::Program(CbError::HelperChanged))));
+        // A program inside the open workspace folder is refused (CWE-426).
+        let pin = sha(&prog);
+        save(
+            &data,
+            &Settings {
+                enabled: true,
+                program_path: prog.to_string_lossy().into(),
+                program_sha256: pin,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert!(matches!(Sidecar::start(&data, Some(&pd)), Err(DoError::Program(CbError::HelperUnsafe))));
+        // A directory cannot be started as the gateway program.
+        let fake_dir = pd.join(if cfg!(windows) { "gw.exe" } else { "gw" });
+        std::fs::create_dir_all(&fake_dir).unwrap();
+        save(
+            &data,
+            &Settings {
+                enabled: true,
+                program_path: fake_dir.to_string_lossy().into(),
+                program_sha256: "a".repeat(64),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert!(matches!(Sidecar::start(&data, None), Err(DoError::Program(CbError::HelperUnsafe))));
         // A changed program is refused (and a .bat/.cmd script on Windows is refused).
+        save(
+            &data,
+            &Settings {
+                enabled: true,
+                program_path: prog.to_string_lossy().into(),
+                program_sha256: sha(&prog),
+                ..Default::default()
+            },
+        )
+        .unwrap();
         std::fs::write(&prog, "#!/bin/sh\nexit 0\n").unwrap();
         assert!(matches!(Sidecar::start(&data, None), Err(DoError::Program(CbError::HelperChanged))));
         #[cfg(windows)]
@@ -990,11 +1059,25 @@ mod tests {
             &json!({"setup": crate::routing_pages::preset("ollama-fallback").unwrap(), "sha256": "ab", "budgets": []}),
         )
         .unwrap();
+        let dry = serde_json::to_string(&json!({
+            "chain": [{
+                "combo": "coding",
+                "pool": "ollama",
+                "tiers": ["own"],
+                "rtk_saved_chars": 42,
+                "budget_ok": true,
+                "models": [{"model": "qwen2.5-coder:7b", "planned": 1, "eligible": 1, "first": {"node": "local", "tier": "own", "engine_pool": "small_ollama"}}]
+            }],
+            "why": ["picked by rule"],
+            "trust": "public"
+        }))
+        .unwrap();
         let (port, h) = serve(vec![
             json!({"caps": {"tools": 12}, "nodes": [], "recent": []}).to_string(),
             setup,
             json!({"valid": true}).to_string(),
             "{}".to_string(),
+            dry,
         ]);
         let gw = sidecar_gateway(port);
         let c = crate::client::Client::new(&gw, Some("k".repeat(64))).unwrap();
@@ -1003,18 +1086,40 @@ mod tests {
         let mut st = crate::routing_pages::preset("nexus-first").unwrap();
         assert!(crate::routing_pages::check_remote(&c, &st).unwrap().valid);
         crate::routing_pages::save_remote(&c, &mut st).unwrap();
+        let dr = crate::routing_pages::dry_run(&c, "combo:auto", "check route", true, "public").unwrap();
+        assert_eq!(dr.trust, "public");
+        assert_eq!(dr.chain[0].models[0].first_node, "local");
         let seen = h.join().unwrap();
         assert!(seen[0].starts_with("GET /v1/admin/orchestrator/slots "));
         assert!(seen[1].starts_with("GET /v1/admin/routing/setup "));
         assert!(seen[2].starts_with("POST /v1/admin/routing/setup/check "));
         assert!(seen[3].starts_with("PUT /v1/admin/routing/setup "));
+        assert!(seen[4].starts_with("POST /v1/admin/routing/dry-run "));
+        assert!(seen[4].contains("\"tools\"") && seen[4].contains("\"public\""));
         for r in &seen {
             assert!(r.to_ascii_lowercase().contains(&format!("authorization: bearer {}", "k".repeat(64))));
         }
-        // An invalid setup is refused before anything is sent.
+        // An invalid setup or dry-run is refused before anything is sent.
         let mut bad = crate::routing_pages::Setup::default();
         bad.picker.default = "ghost".into();
         assert!(crate::routing_pages::save_remote(&c, &mut bad).is_err());
+        assert!(crate::routing_pages::dry_run(&c, "bad-model", "hi", false, "public").is_err());
+        // Admin calls must refuse a non-loopback client so the admin key and prompt never leave loopback.
+        let remote_gw = crate::gateways::Gateway {
+            id: "remote".into(),
+            name: "Remote".into(),
+            url: "https://gw.example.org".into(),
+            kind: crate::gateways::Kind::Manual,
+            ca_pem: None,
+            account: None,
+        };
+        let remote = crate::client::Client::new(&remote_gw, Some("k".repeat(64))).unwrap();
+        let expected = crate::client::NetError::BadRequest("admin calls may go only to the loopback sidecar");
+        assert_eq!(read_board(&remote).unwrap_err(), expected);
+        assert_eq!(crate::routing_pages::read_saved(&remote).unwrap_err(), expected);
+        assert_eq!(crate::routing_pages::check_remote(&remote, &st).unwrap_err(), expected);
+        assert_eq!(crate::routing_pages::save_remote(&remote, &mut st).unwrap_err(), expected);
+        assert_eq!(crate::routing_pages::dry_run(&remote, "combo:auto", "hi", false, "private").unwrap_err(), expected);
     }
 
     #[test]

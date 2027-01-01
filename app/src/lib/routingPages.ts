@@ -27,10 +27,10 @@ export function splitModels(text: string): string[] {
 
 /** A problem sentence for a combo being typed ("" when fine). */
 export function comboProblem(c: RoutingCombo, existing: string[]): string {
-  if (!nameOk(c.name)) return "a combo name is lower-case letters, digits and dashes, up to 32 characters";
+  if (!nameOk(c.name) || c.name === "auto") return "a combo name is lower-case letters, digits and dashes, up to 32 characters, and is not auto";
   if (existing.includes(c.name)) return "that combo name is already used";
   if (c.models.length < 1 || c.models.length > MAX_MODELS) return `a combo has 1 to ${MAX_MODELS} models`;
-  if (!c.models.every(modelOk)) return "a model name has a character that is not allowed";
+  if (!c.models.every((m) => modelOk(m) && !m.startsWith("combo:"))) return "a model name is not valid (combos cannot name combos)";
   if ((c.tiers ?? []).some((t) => !(TIERS as readonly string[]).includes(t))) return "a tier is own, slot or standby";
   return "";
 }
