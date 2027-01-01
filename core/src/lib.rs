@@ -110,6 +110,8 @@ pub mod real_path;
 /// two separate budgets (index note, per-turn recall); the assistant may only propose a note.
 pub mod records;
 pub mod repo_memory;
+/// NXH-CON-08 & NXH-CON-07: read-only repo health/risk summary & zero-wallet-default DualLedger validator.
+pub mod repo_wizard_and_ledger;
 /// SHP-6: line-anchored review notes on an agent's changes, sent to the agent as one prompt (new or edited only).
 pub mod review_notes;
 /// SHP-9: rewind a stopped chat to before a prompt (files only through a SHP-2 checkpoint) and fork from a response
