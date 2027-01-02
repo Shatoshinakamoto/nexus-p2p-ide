@@ -15,6 +15,7 @@
 //! Dependencies: tauri, serde, p2p-ide-core.
 
 use crate::{audit, AppState};
+use p2p_ide_core::log_mend::{mend_logs, Mended};
 use p2p_ide_core::precommit_secret_scan::{guarded_commit, scan_repo, SecretFinding, SecretPolicy};
 use p2p_ide_core::scm::{Commit, Repo, ScmError, Status};
 use p2p_ide_core::workspace::Workspace;
@@ -135,6 +136,26 @@ pub async fn scm_unstage(state: State<'_, AppState>, rel: Option<String>) -> Res
         Repo::open(&ws).and_then(|r| r.unstage(&ws, rel.as_deref())).map_err(msg)?;
         audit("scm", "unstaged");
         Ok(())
+    })
+    .await
+}
+
+/// Mends the conflicted changelog and security log (both sides' new entries are kept) and stages them (LTX-I1).
+///
+/// Security: the files are chosen from git's own status against a fixed list in the core; the webview names nothing.
+#[tauri::command]
+pub async fn scm_mend_logs(state: State<'_, AppState>) -> Result<Vec<Mended>, String> {
+    let ws = workspace(&state)?;
+    let _busy = Busy::take(&state.scm_busy)?;
+    blocking(move || {
+        let repo = Repo::open(&ws).map_err(msg)?;
+        let status = repo.status(&ws).map_err(msg)?;
+        let conflicted: Vec<String> = status.files.into_iter().filter(|f| f.conflict).map(|f| f.rel).collect();
+        let out = mend_logs(&repo, &ws, &conflicted);
+        if out.iter().any(|m| m.done) {
+            audit("scm", "logs_mended");
+        }
+        Ok(out)
     })
     .await
 }

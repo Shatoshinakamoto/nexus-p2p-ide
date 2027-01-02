@@ -341,7 +341,7 @@ Terms of Use, and a product that downloads it would have to show those terms fir
 ### 4.7 nexus-p2p-ide
 | Id | Rank | Repo | Row | Status |
 |---|---|---|---|---|
-| LTX-I1 | A | I | Conflict mender and marker check in the repository (LTX-X1), then a "Mend log conflicts" action in Source Control and in agent-worktree merges (SHP-3) | [~] script, tests and manual are in the repository; the Source Control action is open (section 6.1) |
+| LTX-I1 | A | I | Conflict mender and marker check in the repository (LTX-X1), then a "Mend log conflicts" action in Source Control and in agent-worktree merges (SHP-3) | [~] script, tests, manual and the Source Control action are in the repository ([page](../features/log-mend.md)); the action inside agent-worktree merges is open |
 | LTX-I2 | B | I | **Lanes for agent work.** One local lane (the local model and sandbox), one lane per gateway; fixed at enqueue; after a crash the next start cancels gateway work that is still running | [ ] |
 | LTX-I3 | B | I | **Before a mission starts:** will it fit and how long, with numbers; joins `budgets.rs` (SHP-14) and `bandwidth_fit_advisor.rs` | [ ] |
 | LTX-I4 | B | I | Recipe gallery for development tasks: each recipe names its inputs, has quick search and a deep link | [ ] |
@@ -418,7 +418,7 @@ tests (28 in all). Replaying the real merge with the fixed tool gives the same f
 `2026-12-22_121201Z_tools-mender_3f9d90a` (tests, marker check and the replay), TandemForge run
 `2026-12-22_121233Z_tools-mender_45a68d5`; the engine's run is linked from its changelog entry.
 
-**Open.** A "Mend log conflicts" action in the IDE's Source Control (LTX-I1). The Windows check LTX-PC-1 passed on 2026-12-22.
+**Since 2027-01-02** the IDE's Source Control has a "Mend log conflicts" action (LTX-I1); agent-worktree merges are open. The Windows check LTX-PC-1 passed on 2026-12-22.
 
 ### 6.2 LTX-E1 to LTX-E5 media job planner (2026-12-22)
 

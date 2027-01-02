@@ -19,7 +19,7 @@ import { CheckpointsSection } from "./CheckpointsSection.tsx";
 import { OverlapSection } from "./OverlapSection.tsx";
 import { SecretFindings } from "./SecretFindings.tsx";
 import { WorktreesSection } from "./WorktreesSection.tsx";
-import { scmCommit, scmDiff, scmLog, scmStage, scmStatus, scmUnstage, type CommitResult, type ScmCommit, type ScmDiff, type ScmFile, type ScmState } from "../ipc.ts";
+import { scmCommit, scmDiff, scmLog, scmMendLogs, scmStage, scmStatus, scmUnstage, type CommitResult, type ScmCommit, type ScmDiff, type ScmFile, type ScmState } from "../ipc.ts";
 
 interface Props {
   /** Bumped when another view wrote files, so the list reloads. */
@@ -108,6 +108,14 @@ export function SourceControlView({ refreshTick, onNotice, onDiff, onOpenWorktre
   const staged = st.files.filter((f) => !f.untracked && f.index !== "." && !f.conflict);
   const changes = st.files.filter((f) => f.untracked || f.work !== "." || f.conflict);
 
+  // The names the core can mend (core/src/log_mend.rs); the button is offered only when one of them conflicts.
+  const logConflict = st.files.some((f) => f.conflict && ["CHANGELOG.md", "docs/CHANGELOG.md", "docs/SECURITY-LOG.md"].includes(f.rel));
+  const mend = () => act(async () => {
+    const out = await scmMendLogs();
+    onDiff(null);
+    onNotice(out.map((m) => `${m.rel}: ${m.done ? "mended and staged, " : "left as it is, "}${m.note}`).join("; ") || "Nothing to mend");
+  });
+
   const row = (f: ScmFile, side: "staged" | "changes") => {
     const letter = side === "staged" ? f.index : f.untracked ? "?" : f.conflict ? "U" : f.work;
     return (
@@ -162,6 +170,12 @@ export function SourceControlView({ refreshTick, onNotice, onDiff, onOpenWorktre
       <OverlapSection refreshTick={refreshTick} stagedKey={staged.map((f) => f.rel).join("\u0000")} onNotice={onNotice} />
 
       <AgentCommits refreshTick={refreshTick} onNotice={onNotice} onCommitted={() => void reload()} />
+      {logConflict ? (
+        <div className="flex flex-col gap-1">
+          <button type="button" disabled={busy} onClick={() => void mend()} className="self-start rounded border border-ide-line px-2 py-1 text-ide-bright hover:bg-ide-hover">Mend log conflicts</button>
+          <p className="text-xs text-ide-dim">Keeps both sides' new entries in the changelog and security log, then stages them. Other conflicts stay as they are.</p>
+        </div>
+      ) : null}
       <section aria-label="Staged changes">
         <div className="flex items-center text-[11px] uppercase tracking-wide text-ide-dim">
           <span className="flex-1">Staged ({staged.length})</span>

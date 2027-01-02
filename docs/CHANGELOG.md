@@ -2,6 +2,12 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2027-01-02 - Mend log conflicts from Source Control (LTX-I1)
+
+### Added
+- **Mend log conflicts** in Source control: after a merge, keeps both sides' new entries of the changelog and security
+  log and stages them, without running any script from the folder ([page](features/log-mend.md)).
+
 ## 2026-12-26 - Sheets: corrections after a reading of the code
 
 ### Fixed
