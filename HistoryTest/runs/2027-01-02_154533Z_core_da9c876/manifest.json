@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "d33659cc6d741bed0c0400c119095a9fa911074a3452d7b9677490ec4012de9e",
+   "size": 1544
+  },
+  "command.txt": {
+   "sha256": "80594e23a513849427bc8b05c228397cf946ed888668a2e306a9786534f1b026",
+   "size": 115
+  },
+  "environment.md": {
+   "sha256": "79de567d8ac86aa171318f08a0a0439facc7323db6d27f5a0ee77ca7d7b0dc31",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "f3566e36aa6ea0ecd356fa85a259d4034c844858902e2cb49bcfbd7f8f1ee3fe",
+   "size": 61110
+  },
+  "results/summary.txt": {
+   "sha256": "ff6d7c44d9c39a886af0c0c570bbcb973e37046488a08e9f9342f62131e429d8",
+   "size": 285
+  }
+ },
+ "previous": {
+  "manifest_sha256": "a0d7657c2c09000a3fac6880e4ece766c7700d50b818c017b186e6f3d522de20",
+  "run_id": "2027-01-02_153039Z_core_e6e2e60"
+ },
+ "run": {
+  "area": "core",
+  "branch_or_pr": "claude/project-thread-uc50h4",
+  "collected_utc": "",
+  "commit": "da9c876f29893affb9a27d55ce5e17edd64948b6",
+  "count_unit": "",
+  "date_utc": "2027-01-02T15:45:33Z",
+  "dirty": true,
+  "duration_s": 98.2,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_154533Z_core_da9c876",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 38
+   }
+  },
+  "requested_by": "LTX thread (audit of PR 113)",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "IDE core tests with PR 113 and the nonce-list byte limit",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
