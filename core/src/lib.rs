@@ -164,6 +164,8 @@ pub mod universal_matrix;
 pub mod wait_dag_handoff;
 /// Live session store, scoped command dispatcher, and loopback Runtime export client for `NXH-W7-02`.
 pub mod wait_dag_live;
+/// Wave N9: Route C handoff honesty (`NXH-W8-03`), hardware/KV advisor (`NXH-W9-02`) & starter-pack license gate (`NXH-W9-09`).
+pub mod wave_n9_advisor_honesty_templates;
 /// 7-step AI coding workflow, honest 4-bucket HorizonKV readout & OpenLife pause badges.
 pub mod workflow_kv_hints;
 pub mod workspace;
