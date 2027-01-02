@@ -60,6 +60,9 @@ worktrees) need a test with a hostile path (`..`, absolute, symbolic link).
 [FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md](FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md): follow its licence rules, and never open, search
 or copy the Kairos-IDE code (AGPL). Check each row as its plan says. `LTX-PC-*` rows are computer checks.
 
+Several `LTX` rows (`D1` to `D3`, `E7`, `T6`) are NEXUS Desktop screens. Their steps and labelled mock-ups are in
+`nexus-engine`, `docs/roadmap/BUILD-GUIDE.md` section M (pull request 640 until it merges).
+
 ### D. Screens and easy use (`UIX-31`)
 
 Built in draft pull request 68 by the "Redesign NEXUS apps" work; check whether it merged before you change missions, the
