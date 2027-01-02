@@ -24,6 +24,8 @@ pub const VERIFICATION_HANDOFF_SCHEMA: &str = "nexus.blood.verification_handoff.
 pub const MAX_TIMER_SECS: u64 = 900;
 /// Maximum number of active parallel `WaitDAG` timers.
 pub const MAX_PARALLEL_TIMERS: usize = 32;
+/// Maximum number of subtasks inside a `nexus.wait_state.v1` `WaitDAG`.
+pub const MAX_SUBTASKS: usize = 128;
 /// Maximum accepted JSON payload size for `verification-handoff.json`.
 pub const MAX_HANDOFF_JSON_BYTES: usize = 64 * 1024;
 /// Required label attached to any model-generated summary on an approval card.
@@ -244,6 +246,9 @@ pub enum WaitDagError {
     DurationExceedsMax900s,
     InvalidRemainingSecs,
     ParallelTimerLimitExceeded32,
+    SubtaskLimitExceeded128,
+    DuplicateTimerId,
+    DuplicateSubtaskId,
 }
 
 /// Validates a single timer (`1..=900 s`, `remaining_secs <= duration_secs`).
@@ -260,13 +265,21 @@ pub fn validate_timer(timer: &WaitTimer) -> Result<(), WaitDagError> {
     Ok(())
 }
 
-/// Validates an entire [`WaitDagState`] (`<= 32` active parallel timers).
+/// Validates an entire [`WaitDagState`] (`<= 32` active parallel timers, `<= 128` subtasks, unique IDs).
 pub fn validate_wait_dag(state: &WaitDagState) -> Result<(), WaitDagError> {
     if state.schema != WAIT_STATE_SCHEMA {
         return Err(WaitDagError::InvalidSchema);
     }
+    if state.subtasks.len() > MAX_SUBTASKS {
+        return Err(WaitDagError::SubtaskLimitExceeded128);
+    }
+    let mut seen_timers = BTreeSet::new();
     let mut active_count = 0usize;
     for timer in &state.timers {
+        // SECURITY: unique IDs prevent ambiguous wake/restore transitions (WAIT-05..10).
+        if !seen_timers.insert(timer.timer_id.as_str()) {
+            return Err(WaitDagError::DuplicateTimerId);
+        }
         validate_timer(timer)?;
         if timer.active {
             active_count += 1;
@@ -274,6 +287,13 @@ pub fn validate_wait_dag(state: &WaitDagState) -> Result<(), WaitDagError> {
     }
     if active_count > MAX_PARALLEL_TIMERS {
         return Err(WaitDagError::ParallelTimerLimitExceeded32);
+    }
+    let mut seen_subtasks = BTreeSet::new();
+    for subtask in &state.subtasks {
+        // SECURITY: unique subtask IDs prevent duplicate dispatch/completion transitions.
+        if !seen_subtasks.insert(subtask.subtask_id.as_str()) {
+            return Err(WaitDagError::DuplicateSubtaskId);
+        }
     }
     Ok(())
 }
@@ -585,6 +605,86 @@ mod tests {
         let fg_sel = select_next_subtask(&fg_only).unwrap();
         assert_eq!(fg_sel.selected_subtask_id, None);
         assert_eq!(fg_sel.skipped_interrupting, 1);
+
+        let max_subtasks = WaitDagState {
+            schema: WAIT_STATE_SCHEMA.to_string(),
+            session_id: "sess-sub-ok".to_string(),
+            timers: vec![],
+            subtasks: (0..MAX_SUBTASKS)
+                .map(|i| WaitSubtask {
+                    subtask_id: format!("sub-{i}"),
+                    kind: "dag_route".to_string(),
+                    depends_on: vec![],
+                    blocked_by_timers: vec![],
+                    priority: 1,
+                    interrupts_foreground: false,
+                    completed: false,
+                })
+                .collect(),
+        };
+        assert!(validate_wait_dag(&max_subtasks).is_ok());
+
+        let mut too_many_subtasks = max_subtasks;
+        too_many_subtasks.subtasks.push(WaitSubtask {
+            subtask_id: "sub-overflow".to_string(),
+            kind: "dag_route".to_string(),
+            depends_on: vec![],
+            blocked_by_timers: vec![],
+            priority: 1,
+            interrupts_foreground: false,
+            completed: false,
+        });
+        assert_eq!(validate_wait_dag(&too_many_subtasks), Err(WaitDagError::SubtaskLimitExceeded128));
+
+        let dup_timer = WaitDagState {
+            schema: WAIT_STATE_SCHEMA.to_string(),
+            session_id: "sess-dup-timer".to_string(),
+            timers: vec![
+                WaitTimer {
+                    timer_id: "t-dup".to_string(),
+                    duration_secs: 60,
+                    remaining_secs: 60,
+                    wake_on: vec![],
+                    active: true,
+                },
+                WaitTimer {
+                    timer_id: "t-dup".to_string(),
+                    duration_secs: 60,
+                    remaining_secs: 60,
+                    wake_on: vec![],
+                    active: true,
+                },
+            ],
+            subtasks: vec![],
+        };
+        assert_eq!(validate_wait_dag(&dup_timer), Err(WaitDagError::DuplicateTimerId));
+
+        let dup_subtask = WaitDagState {
+            schema: WAIT_STATE_SCHEMA.to_string(),
+            session_id: "sess-dup-sub".to_string(),
+            timers: vec![],
+            subtasks: vec![
+                WaitSubtask {
+                    subtask_id: "s-dup".to_string(),
+                    kind: "dag_route".to_string(),
+                    depends_on: vec![],
+                    blocked_by_timers: vec![],
+                    priority: 1,
+                    interrupts_foreground: false,
+                    completed: false,
+                },
+                WaitSubtask {
+                    subtask_id: "s-dup".to_string(),
+                    kind: "dag_route".to_string(),
+                    depends_on: vec![],
+                    blocked_by_timers: vec![],
+                    priority: 2,
+                    interrupts_foreground: false,
+                    completed: false,
+                },
+            ],
+        };
+        assert_eq!(validate_wait_dag(&dup_subtask), Err(WaitDagError::DuplicateSubtaskId));
     }
 
     #[test]

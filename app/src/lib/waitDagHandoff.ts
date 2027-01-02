@@ -113,8 +113,17 @@ export interface RepoWizardSnapshotVm {
   ledger: DualLedgerBadgeVm;
 }
 
+export interface WaitDagRestoreReportVm {
+  snapshot: WaitDagSnapshotVm;
+  transitions_applied: number;
+  idempotent_noop: boolean;
+  active_timer_count: number;
+  woken_timer_count: number;
+}
+
 export const MAX_WAIT_TIMER_SECS = 900;
 export const MAX_PARALLEL_WAIT_TIMERS = 32;
+export const MAX_WAIT_SUBTASKS = 128;
 export const MAX_SESSION_ID_LEN = 96;
 export const MAX_WAKE_EVENT_LEN = 64;
 export const UNIFORM_NOT_FOUND_TEXT = "Not found";
@@ -495,6 +504,40 @@ export function parseRepoWizardSnapshot(raw: unknown): RepoWizardSnapshotVm | nu
     if (!workspaceHandoff) return null;
   }
   return { health, workspace_handoff: workspaceHandoff, ledger };
+}
+
+/** Parses and validates a `wait_dag_restore_checkpoint_file` IPC response payload. */
+export function parseWaitDagRestoreReport(raw: unknown): WaitDagRestoreReportVm | null {
+  if (!isRecord(raw)) return null;
+  const snapshot = parseWaitDagSnapshot(raw.snapshot);
+  if (!snapshot) return null;
+  if (
+    !isFiniteNonNegInt(raw.transitions_applied) ||
+    typeof raw.idempotent_noop !== "boolean" ||
+    !isFiniteNonNegInt(raw.active_timer_count) ||
+    !isFiniteNonNegInt(raw.woken_timer_count)
+  ) {
+    return null;
+  }
+  if (raw.idempotent_noop !== (raw.transitions_applied === 0)) return null;
+  if (raw.active_timer_count > MAX_PARALLEL_WAIT_TIMERS) return null;
+  if (snapshot.active_timers > MAX_PARALLEL_WAIT_TIMERS) return null;
+  if (snapshot.subtasks.length > MAX_WAIT_SUBTASKS) return null;
+  return {
+    snapshot,
+    transitions_applied: raw.transitions_applied,
+    idempotent_noop: raw.idempotent_noop,
+    active_timer_count: raw.active_timer_count,
+    woken_timer_count: raw.woken_timer_count,
+  };
+}
+
+/** Plain-text status summary for a restored checkpoint (safe for React text nodes, CWE-79). */
+export function formatRestoreSummary(report: WaitDagRestoreReportVm): string {
+  if (report.idempotent_noop) {
+    return "Checkpoint already current (0 duplicate transitions)";
+  }
+  return `Restored ${report.snapshot.session_id}: ${report.active_timer_count} active timer(s), ${report.woken_timer_count} woken, ${report.transitions_applied} transition(s)`;
 }
 
 /** Human-readable badge text; never disguises sandbox-only runs as native. */

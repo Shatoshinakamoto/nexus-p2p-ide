@@ -18,10 +18,12 @@
 import { useState } from "react";
 import {
   waitDagDecideApproval,
+  waitDagExportCheckpointFile,
   waitDagGetSnapshot,
   waitDagImportFromRuntime,
   waitDagListSessions,
   waitDagRepoWizard,
+  waitDagRestoreCheckpointFile,
   waitDagSelectNext,
   waitDagWakeEvent,
 } from "../ipc.ts";
@@ -29,12 +31,14 @@ import {
   buildWaitDagApprovalRequest,
   buildWaitDagWakeRequest,
   fallbackOfflineNote,
+  formatRestoreSummary,
   formatTimerBudget,
   isTauriShell,
   isUniformNotFoundError,
   MAX_PARALLEL_WAIT_TIMERS,
   orderedApprovalLines,
   parseRepoWizardSnapshot,
+  parseWaitDagRestoreReport,
   parseWaitDagSessionList,
   parseWaitDagSnapshot,
   PRESET_WAIT_SESSION_IDS,
@@ -104,6 +108,7 @@ export function WaitDagWizardLedgerPanel({
   const [workspaceHandoff, setWorkspaceHandoff] = useState<RepoWizardSummaryVm | null>(null);
   const [wizardLedger, setWizardLedger] = useState<DualLedgerBadgeVm | null>(null);
   const [statusError, setStatusError] = useState<string>("");
+  const [restoreStatus, setRestoreStatus] = useState<string>("");
   const [busy, setBusy] = useState(false);
 
   const liveCanRun = !staticMode && inTauri;
@@ -166,6 +171,7 @@ export function WaitDagWizardLedgerPanel({
     if (!liveCanRun) return;
     setBusy(true);
     setStatusError("");
+    setRestoreStatus("");
     try {
       await fn();
     } catch (err) {
@@ -206,6 +212,35 @@ export function WaitDagWizardLedgerPanel({
       if (list) setSessions(list);
       onNotice?.(`Imported ${parsed.session_id} from NEXUS Runtime`);
     }, true);
+
+  const handleRestoreCheckpoint = () =>
+    runManual(async () => {
+      const raw = await waitDagRestoreCheckpointFile();
+      if (raw === null) return;
+      const report = parseWaitDagRestoreReport(raw);
+      if (!report) throw new Error("Checkpoint restore response failed validation");
+      setSnapshot(report.snapshot);
+      setPickedSessionId(report.snapshot.session_id);
+      if (report.snapshot.repo_health) setRepoHealth(report.snapshot.repo_health);
+      const list = parseWaitDagSessionList(await waitDagListSessions());
+      if (list) setSessions(list);
+      const summary = formatRestoreSummary(report);
+      setRestoreStatus(summary);
+      onNotice?.(summary);
+    }, true);
+
+  const handleExportCheckpoint = () => {
+    if (!snapshot) return;
+    const validSid = validateSessionId(snapshot.session_id);
+    if (!validSid) return;
+    void runManual(async () => {
+      const saved = await waitDagExportCheckpointFile(validSid);
+      if (!saved) return;
+      const msg = `Exported checkpoint for ${validSid}`;
+      setRestoreStatus(msg);
+      onNotice?.(msg);
+    });
+  };
 
   const handleSelectNext = () =>
     runManual(async () => {
@@ -370,6 +405,22 @@ export function WaitDagWizardLedgerPanel({
               <button
                 type="button"
                 disabled={!liveCanRun || busy}
+                onClick={() => void handleRestoreCheckpoint()}
+                className={btnBase}
+              >
+                Restore checkpoint
+              </button>
+              <button
+                type="button"
+                disabled={!liveCanRun || busy || snapshot === null}
+                onClick={() => handleExportCheckpoint()}
+                className={btnBase}
+              >
+                Export checkpoint
+              </button>
+              <button
+                type="button"
+                disabled={!liveCanRun || busy}
                 onClick={() => void handleSelectNext()}
                 className={btnBase}
               >
@@ -399,6 +450,16 @@ export function WaitDagWizardLedgerPanel({
                 </button>
               ))}
             </div>
+
+            {restoreStatus && (
+              <p
+                role="status"
+                aria-label="WaitDAG checkpoint status"
+                className="rounded border border-emerald-500/60 bg-ide-bg px-2 py-1 text-xs text-emerald-300"
+              >
+                {restoreStatus}
+              </p>
+            )}
 
             {statusError && (
               <p

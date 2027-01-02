@@ -1169,6 +1169,10 @@ export const waitDagDecideApproval = (
 ) => call<unknown>("wait_dag_decide_approval", { sessionId, nonce, actionSha256, decision });
 export const waitDagExportSession = (sessionId: string) =>
   call<string>("wait_dag_export_session", { sessionId });
+export const waitDagExportCheckpointFile = (sessionId: string) =>
+  call<boolean>("wait_dag_export_checkpoint_file", { sessionId });
+export const waitDagRestoreCheckpointFile = () =>
+  call<unknown>("wait_dag_restore_checkpoint_file");
 export const waitDagImportFromRuntime = (sessionId: string) =>
   call<unknown>("wait_dag_import_from_runtime", { sessionId });
 export const waitDagRepoWizard = () => call<unknown>("wait_dag_repo_wizard");
