@@ -11,8 +11,9 @@
 //!   no env proxy, `CWE-918`) with HTTP `404` mapped to uniform `NotFound`.
 //! - Pure read-only workspace scanning (`0` writes, `CWE-22`, `CWE-59`) and fail-closed
 //!   `verification-handoff.json` validation (`sandbox_verified_only` never promoted to native).
-//! - Constant-time SHA-256 comparison (`CWE-208`) for `NTI-69` approval decisions, with zero shell
-//!   execution (`CWE-78`).
+//! - Constant-time SHA-256 comparison (`CWE-208`) for `NTI-69` approval decisions, with a `900 s`
+//!   maximum card lifetime (`CWE-613`), a bounded persisted single-use nonce ledger (`CWE-294`,
+//!   `CWE-400`), and zero shell execution (`CWE-78`).
 //! - Fixed person-facing error strings containing no file paths, URLs, or tenant IDs (`CWE-209`).
 
 use crate::nexus;
@@ -45,6 +46,12 @@ pub const MAX_SESSION_ID_LEN: usize = 96;
 pub const MAX_OWNER_SCOPE_LEN: usize = 64;
 /// Maximum `wake_event` length in bytes.
 pub const MAX_WAKE_EVENT_LEN: usize = 64;
+/// Maximum allowed `NTI-69` approval card lifetime (15 minutes = `900 s`, `CWE-613`).
+pub const MAX_APPROVAL_TTL_SECS: i64 = 900;
+/// Maximum byte length allowed for an `NTI-69` approval nonce (`CWE-400`).
+pub const MAX_APPROVAL_NONCE_BYTES: usize = 128;
+/// Maximum consumed `NTI-69` nonces remembered in the persisted replay ledger (`CWE-294`, `CWE-400`).
+pub const MAX_CONSUMED_NONCES: usize = 4_096;
 /// Default local scope when no workspace folder is open.
 pub const DEFAULT_OWNER_SCOPE: &str = "local";
 /// Fixed filename looked up read-only inside an open workspace folder.
@@ -71,6 +78,9 @@ pub enum WaitDagLiveError {
     InvalidApprovalDecision,
     ApprovalNotPending,
     ApprovalExpired,
+    ApprovalLifetimeExceeded,
+    ApprovalReplayed,
+    ApprovalNonceCacheFull,
     ApprovalMismatch,
     LoopbackOnly,
     RuntimeUnavailable,
@@ -93,6 +103,9 @@ impl WaitDagLiveError {
             Self::InvalidApprovalDecision => "approval decision must be approve or reject",
             Self::ApprovalNotPending => "no pending approval card for this session",
             Self::ApprovalExpired => "approval card has expired",
+            Self::ApprovalLifetimeExceeded => "approval card lifetime exceeds 900 seconds",
+            Self::ApprovalReplayed => "approval card nonce has already been used",
+            Self::ApprovalNonceCacheFull => "approval nonce ledger is full; wait for active approvals to expire",
             Self::ApprovalMismatch => "approval nonce or digest did not match",
             Self::LoopbackOnly => "runtime address must be http://127.0.0.1:<port> with no path",
             Self::RuntimeUnavailable => "NEXUS Runtime is not responding on that local port",
@@ -196,11 +209,13 @@ pub struct StoredApprovalCard {
     pub untrusted_model_summary: String,
     pub action_sha256: String,
     pub nonce: String,
+    #[serde(default)]
+    pub issued_at_epoch_s: Option<i64>,
     pub expires_at_epoch_s: i64,
 }
 
 impl StoredApprovalCard {
-    fn from_card(card: &ApprovalCard) -> Self {
+    fn from_card(card: &ApprovalCard, issued_at_epoch_s: i64) -> Self {
         Self {
             schema: card.schema.to_string(),
             raw_action_first: card.raw_action_first,
@@ -209,6 +224,7 @@ impl StoredApprovalCard {
             untrusted_model_summary: card.untrusted_model_summary.clone(),
             action_sha256: card.action_sha256.clone(),
             nonce: card.nonce.clone(),
+            issued_at_epoch_s: Some(issued_at_epoch_s),
             expires_at_epoch_s: card.expires_at_epoch_s,
         }
     }
@@ -219,6 +235,7 @@ impl StoredApprovalCard {
             || self.untrusted_model_summary_label != UNTRUSTED_MODEL_SUMMARY_LABEL
             || self.primary_display_raw_action.trim().is_empty()
             || self.nonce.trim().is_empty()
+            || self.nonce.len() > MAX_APPROVAL_NONCE_BYTES
             || decode_sha256_hex(&self.action_sha256).is_none()
         {
             return Err(WaitDagLiveError::InvalidPayload);
@@ -234,6 +251,39 @@ impl StoredApprovalCard {
             expires_at_epoch_s: self.expires_at_epoch_s,
         })
     }
+}
+
+/// Validates an approval card's lifetime (`<= 900 s`) and optional expiry fail-closed (`CWE-613`).
+fn validate_approval_lifetime(
+    card: &StoredApprovalCard,
+    require_unexpired: bool,
+    now_epoch_s: i64,
+) -> Result<(), WaitDagLiveError> {
+    if card.expires_at_epoch_s < 0 || now_epoch_s < 0 {
+        return Err(WaitDagLiveError::InvalidPayload);
+    }
+    if let Some(issued_at) = card.issued_at_epoch_s {
+        if issued_at < 0 || issued_at > now_epoch_s {
+            return Err(WaitDagLiveError::InvalidPayload);
+        }
+        let issued_ttl = card.expires_at_epoch_s.checked_sub(issued_at).ok_or(WaitDagLiveError::InvalidPayload)?;
+        if issued_ttl <= 0 {
+            return Err(WaitDagLiveError::InvalidPayload);
+        }
+        if issued_ttl > MAX_APPROVAL_TTL_SECS {
+            return Err(WaitDagLiveError::ApprovalLifetimeExceeded);
+        }
+    }
+    if require_unexpired && card.expires_at_epoch_s <= now_epoch_s {
+        return Err(WaitDagLiveError::ApprovalExpired);
+    }
+    if card.expires_at_epoch_s > now_epoch_s {
+        let remaining_ttl = card.expires_at_epoch_s.checked_sub(now_epoch_s).ok_or(WaitDagLiveError::InvalidPayload)?;
+        if remaining_ttl > MAX_APPROVAL_TTL_SECS {
+            return Err(WaitDagLiveError::ApprovalLifetimeExceeded);
+        }
+    }
+    Ok(())
 }
 
 /// Persisted record for a single scoped `WaitDAG` session.
@@ -409,12 +459,17 @@ pub enum WaitDagCommandResponse {
 struct PersistedSessions {
     version: u32,
     sessions: Vec<WaitDagSessionRecord>,
+    /// Compact `(owner_scope, nonce, expires_at_epoch_s)` entries keeping replay protection across restarts.
+    #[serde(default)]
+    consumed_nonces: Vec<(String, String, i64)>,
 }
 
 /// Bounded, scope-isolated store of `WaitDAG` sessions (`<= 64` sessions).
 #[derive(Debug, Default, Clone)]
 pub struct WaitDagSessionStore {
     sessions: BTreeMap<String, WaitDagSessionRecord>,
+    /// Scope-isolated single-use nonce ledger (`(owner_scope, nonce) -> expires_at_epoch_s`, `<= 4_096`).
+    consumed_nonces: BTreeMap<(String, String), i64>,
 }
 
 impl WaitDagSessionStore {
@@ -434,7 +489,10 @@ impl WaitDagSessionStore {
         };
         let persisted: PersistedSessions =
             serde_json::from_slice(&bytes).map_err(|_| WaitDagLiveError::InvalidPayload)?;
-        if persisted.version != 1 || persisted.sessions.len() > MAX_STORED_SESSIONS {
+        if persisted.version != 1
+            || persisted.sessions.len() > MAX_STORED_SESSIONS
+            || persisted.consumed_nonces.len() > MAX_CONSUMED_NONCES
+        {
             return Err(WaitDagLiveError::InvalidPayload);
         }
         let mut sessions = BTreeMap::new();
@@ -453,12 +511,28 @@ impl WaitDagSessionStore {
             }
             sessions.insert(rec.session_id.clone(), rec);
         }
-        Ok(Self { sessions })
+        let mut consumed_nonces = BTreeMap::new();
+        for (owner_scope, nonce, expires_at_epoch_s) in persisted.consumed_nonces {
+            validate_owner_scope(&owner_scope)?;
+            if nonce.trim().is_empty() || nonce.len() > MAX_APPROVAL_NONCE_BYTES || expires_at_epoch_s < 0 {
+                return Err(WaitDagLiveError::InvalidPayload);
+            }
+            if consumed_nonces.insert((owner_scope, nonce), expires_at_epoch_s).is_some() {
+                return Err(WaitDagLiveError::InvalidPayload);
+            }
+        }
+        Ok(Self { sessions, consumed_nonces })
     }
 
     /// Atomically persists sessions to `<data_dir>/wait_dag/sessions.json` (`0600` on Unix).
     pub fn save(&self, data_dir: &Path) -> Result<(), WaitDagLiveError> {
-        let persisted = PersistedSessions { version: 1, sessions: self.sessions.values().cloned().collect() };
+        let consumed_nonces = self
+            .consumed_nonces
+            .iter()
+            .map(|((scope, nonce), &expires_at)| (scope.clone(), nonce.clone(), expires_at))
+            .collect();
+        let persisted =
+            PersistedSessions { version: 1, sessions: self.sessions.values().cloned().collect(), consumed_nonces };
         let bytes = serde_json::to_vec(&persisted).map_err(|_| WaitDagLiveError::Io)?;
         if bytes.len() as u64 > MAX_STORE_BYTES {
             return Err(WaitDagLiveError::PayloadTooLarge);
@@ -813,7 +887,7 @@ impl WaitDagSessionStore {
             _ => WaitDagLiveError::InvalidPayload,
         })?;
         let rec = self.owned_mut(owner_scope, session_id)?;
-        rec.pending_approval = Some(StoredApprovalCard::from_card(&card));
+        rec.pending_approval = Some(StoredApprovalCard::from_card(&card, input.now_epoch_s));
         rec.last_approval_decision = None;
         Self::snapshot_from(rec, None)
     }
@@ -834,6 +908,10 @@ impl WaitDagSessionStore {
     }
 
     /// Records an `NTI-69` approval or rejection decision without executing any command (`CWE-78`).
+    ///
+    /// Enforces a `900 s` maximum approval card lifetime (`CWE-613`), expiry on approve, constant-time
+    /// digest comparison (`CWE-208`), and a bounded scope-isolated single-use nonce replay ledger
+    /// (`MAX_CONSUMED_NONCES = 4_096`, `CWE-294`, `CWE-400`).
     pub fn decide_approval(
         &mut self,
         owner_scope: &str,
@@ -849,17 +927,46 @@ impl WaitDagSessionStore {
             _ => return Err(WaitDagLiveError::InvalidApprovalDecision),
         };
         let actual_digest = decode_sha256_hex(action_sha256).ok_or(WaitDagLiveError::ApprovalMismatch)?;
-        let rec = self.owned_mut(owner_scope, session_id)?;
-        let Some(card) = &rec.pending_approval else {
-            return Err(WaitDagLiveError::ApprovalNotPending);
+        let scope = validate_owner_scope(owner_scope)?.to_string();
+        let sid = validate_session_id(session_id)?.to_string();
+        let expires_at = {
+            let rec = match self.sessions.get(&sid) {
+                Some(rec) if rec.owner_scope == scope => rec,
+                // SECURITY: uniform NotFound prevents cross-tenant/session existence leaks (CWE-639).
+                _ => return Err(WaitDagLiveError::NotFound),
+            };
+            let Some(card) = &rec.pending_approval else {
+                return Err(WaitDagLiveError::ApprovalNotPending);
+            };
+            let expected_digest = decode_sha256_hex(&card.action_sha256).ok_or(WaitDagLiveError::ApprovalMismatch)?;
+            if card.nonce != nonce || !ct_eq_32(&actual_digest, &expected_digest) {
+                return Err(WaitDagLiveError::ApprovalMismatch);
+            }
+            if nonce.len() > MAX_APPROVAL_NONCE_BYTES {
+                return Err(WaitDagLiveError::InvalidPayload);
+            }
+            // SECURITY: check replay ledger before consuming or pruning so re-attaching a used card
+            // is refused even when the ledger is full (CWE-294).
+            let nonce_key = (scope, nonce.to_string());
+            if self.consumed_nonces.contains_key(&nonce_key) {
+                return Err(WaitDagLiveError::ApprovalReplayed);
+            }
+            // SECURITY: enforce <= 900 s max lifetime (from issued_at when known, and remaining TTL)
+            // plus expiry on approve fail-closed (CWE-613).
+            validate_approval_lifetime(card, outcome == "approved", now_epoch_s)?;
+            // Prune strictly expired entries only when at capacity so used nonces stay blocked as
+            // long as space permits without bricking future approvals after expiration (CWE-400).
+            if self.consumed_nonces.len() >= MAX_CONSUMED_NONCES {
+                self.consumed_nonces.retain(|_, exp| *exp > now_epoch_s);
+            }
+            if self.consumed_nonces.len() >= MAX_CONSUMED_NONCES {
+                return Err(WaitDagLiveError::ApprovalNonceCacheFull);
+            }
+            self.consumed_nonces.insert(nonce_key, card.expires_at_epoch_s);
+            card.expires_at_epoch_s
         };
-        let expected_digest = decode_sha256_hex(&card.action_sha256).ok_or(WaitDagLiveError::ApprovalMismatch)?;
-        if card.nonce != nonce || !ct_eq_32(&actual_digest, &expected_digest) {
-            return Err(WaitDagLiveError::ApprovalMismatch);
-        }
-        if outcome == "approved" && card.expires_at_epoch_s <= now_epoch_s {
-            return Err(WaitDagLiveError::ApprovalExpired);
-        }
+        let _ = expires_at;
+        let rec = self.sessions.get_mut(&sid).ok_or(WaitDagLiveError::NotFound)?;
         rec.pending_approval = None;
         rec.last_approval_decision = Some(outcome.to_string());
         rec.updated_at_epoch_s = now_epoch_s;
@@ -1617,11 +1724,252 @@ mod tests {
             ledger: DualLedgerBadgeState::default(),
             updated_at_epoch_s: 100,
         };
-        let dup_persisted = PersistedSessions { version: 1, sessions: vec![rec.clone(), rec] };
+        let dup_persisted = PersistedSessions { version: 1, sessions: vec![rec.clone(), rec], consumed_nonces: vec![] };
         fs::write(store_subdir.join(STORE_FILE), serde_json::to_vec(&dup_persisted).unwrap()).unwrap();
         assert_eq!(WaitDagSessionStore::load(&dir).unwrap_err(), WaitDagLiveError::InvalidPayload);
 
         let _ = fs::remove_dir_all(&dir);
         let _ = fs::remove_dir_all(&outside);
+    }
+
+    #[test]
+    fn decide_approval_enforces_900s_max_lifetime_and_legacy_missing_issued_at() {
+        let digest = compute_action_sha256("echo hello");
+        let make_card = |nonce: &str, issued_at: i64, expires_at: i64| ApprovalCardInput {
+            raw_action: "echo hello".to_string(),
+            model_summary: "Prints a greeting.".to_string(),
+            raw_action_first: true,
+            action_sha256: digest.clone(),
+            expected_action_sha256: Some(digest.clone()),
+            nonce: nonce.to_string(),
+            expires_at_epoch_s: expires_at,
+            now_epoch_s: issued_at,
+        };
+
+        let mut store = WaitDagSessionStore::in_memory();
+        store.import_dag_json("tenant-a", &sample_wait_json("sess-ttl-01"), 100).unwrap();
+
+        // 901 s lifetime is refused both immediately and later when remaining <= 900 s, for approve and reject.
+        store.attach_approval_card("tenant-a", "sess-ttl-01", &make_card("n-901", 100, 1_001)).unwrap();
+        assert_eq!(
+            store.decide_approval("tenant-a", "sess-ttl-01", "n-901", &digest, "approve", 100),
+            Err(WaitDagLiveError::ApprovalLifetimeExceeded)
+        );
+        assert_eq!(
+            store.decide_approval("tenant-a", "sess-ttl-01", "n-901", &digest, "approve", 500),
+            Err(WaitDagLiveError::ApprovalLifetimeExceeded)
+        );
+        assert_eq!(
+            store.decide_approval("tenant-a", "sess-ttl-01", "n-901", &digest, "reject", 500),
+            Err(WaitDagLiveError::ApprovalLifetimeExceeded)
+        );
+
+        // 1095-day lifetime is refused fail-closed.
+        store
+            .attach_approval_card("tenant-a", "sess-ttl-01", &make_card("n-1095d", 100, 100 + 1_095 * 86_400))
+            .unwrap();
+        assert_eq!(
+            store.decide_approval("tenant-a", "sess-ttl-01", "n-1095d", &digest, "approve", 100),
+            Err(WaitDagLiveError::ApprovalLifetimeExceeded)
+        );
+
+        // Future issued_at (> now) is refused fail-closed.
+        store.attach_approval_card("tenant-a", "sess-ttl-01", &make_card("n-future", 200, 500)).unwrap();
+        assert_eq!(
+            store.decide_approval("tenant-a", "sess-ttl-01", "n-future", &digest, "approve", 100),
+            Err(WaitDagLiveError::InvalidPayload)
+        );
+
+        // Exact 900 s boundary is accepted once; expired boundary (now == expires_at) is refused.
+        store.attach_approval_card("tenant-a", "sess-ttl-01", &make_card("n-900", 100, 1_000)).unwrap();
+        assert_eq!(
+            store.decide_approval("tenant-a", "sess-ttl-01", "n-900", &digest, "approve", 1_000),
+            Err(WaitDagLiveError::ApprovalExpired)
+        );
+        let ok = store.decide_approval("tenant-a", "sess-ttl-01", "n-900", &digest, "approve", 100).unwrap();
+        assert!(ok.approval_card.is_none());
+        assert_eq!(ok.last_approval_decision.as_deref(), Some("approved"));
+
+        // Backward compatibility: legacy sessions.json without issued_at_epoch_s or consumed_nonces
+        // loads cleanly and still enforces the 900 s remaining-lifetime cap inside decide_approval.
+        let dir = scratch_dir("legacy-ttl");
+        let store_subdir = dir.join(STORE_DIR);
+        fs::create_dir_all(&store_subdir).unwrap();
+        let valid_state: WaitDagState = serde_json::from_str(&sample_wait_json("sess-legacy-01")).unwrap();
+        let legacy_json = serde_json::json!({
+            "version": 1,
+            "sessions": [{
+                "session_id": "sess-legacy-01",
+                "owner_scope": "tenant-a",
+                "state": valid_state,
+                "pending_approval": {
+                    "schema": APPROVAL_NTI69_SCHEMA,
+                    "raw_action_first": true,
+                    "primary_display_raw_action": "echo hello",
+                    "untrusted_model_summary_label": UNTRUSTED_MODEL_SUMMARY_LABEL,
+                    "untrusted_model_summary": "Legacy pending card.",
+                    "action_sha256": digest,
+                    "nonce": "n-legacy-01",
+                    "expires_at_epoch_s": 1_000
+                }
+            }]
+        });
+        fs::write(store_subdir.join(STORE_FILE), serde_json::to_vec(&legacy_json).unwrap()).unwrap();
+        let mut legacy_store = WaitDagSessionStore::load(&dir).unwrap();
+        assert_eq!(
+            legacy_store.decide_approval("tenant-a", "sess-legacy-01", "n-legacy-01", &digest, "approve", 99),
+            Err(WaitDagLiveError::ApprovalLifetimeExceeded)
+        );
+        assert_eq!(
+            legacy_store.decide_approval("tenant-a", "sess-legacy-01", "n-legacy-01", &digest, "approve", 1_000),
+            Err(WaitDagLiveError::ApprovalExpired)
+        );
+        let legacy_ok =
+            legacy_store.decide_approval("tenant-a", "sess-legacy-01", "n-legacy-01", &digest, "approve", 100).unwrap();
+        assert_eq!(legacy_ok.last_approval_decision.as_deref(), Some("approved"));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn decide_approval_refuses_reattached_same_card_nonce_and_persists_ledger() {
+        let dir = scratch_dir("nonce-replay");
+        let digest = compute_action_sha256("cargo check");
+        let card = ApprovalCardInput {
+            raw_action: "cargo check".to_string(),
+            model_summary: "Runs cargo check.".to_string(),
+            raw_action_first: true,
+            action_sha256: digest.clone(),
+            expected_action_sha256: Some(digest.clone()),
+            nonce: "n-replay-01".to_string(),
+            expires_at_epoch_s: 500,
+            now_epoch_s: 100,
+        };
+        let mut store = WaitDagSessionStore::in_memory();
+        store.import_dag_json("tenant-a", &sample_wait_json("sess-rep-01"), 100).unwrap();
+        store.import_dag_json("tenant-a", &sample_wait_json("sess-rep-02"), 100).unwrap();
+        store.import_dag_json("tenant-b", &sample_wait_json("sess-rep-03"), 100).unwrap();
+
+        // First use succeeds through decide_approval.
+        store.attach_approval_card("tenant-a", "sess-rep-01", &card).unwrap();
+        let first = store.decide_approval("tenant-a", "sess-rep-01", "n-replay-01", &digest, "approve", 200).unwrap();
+        assert_eq!(first.last_approval_decision.as_deref(), Some("approved"));
+
+        // Exact same card attached a second time to the same session is refused for approve and reject.
+        store.attach_approval_card("tenant-a", "sess-rep-01", &card).unwrap();
+        assert_eq!(
+            store.decide_approval("tenant-a", "sess-rep-01", "n-replay-01", &digest, "approve", 201),
+            Err(WaitDagLiveError::ApprovalReplayed)
+        );
+        assert_eq!(
+            store.decide_approval("tenant-a", "sess-rep-01", "n-replay-01", &digest, "reject", 201),
+            Err(WaitDagLiveError::ApprovalReplayed)
+        );
+        // Dispatch command path enforces the same rule.
+        assert_eq!(
+            store.dispatch(
+                "tenant-a",
+                WaitDagCommand::DecideApproval {
+                    session_id: "sess-rep-01".to_string(),
+                    nonce: "n-replay-01".to_string(),
+                    action_sha256: digest.clone(),
+                    decision: "approve".to_string(),
+                    now_epoch_s: 201,
+                },
+                None,
+                201,
+            ),
+            Err(WaitDagLiveError::ApprovalReplayed)
+        );
+
+        // Same nonce attached to another session in the same scope is refused.
+        store.attach_approval_card("tenant-a", "sess-rep-02", &card).unwrap();
+        assert_eq!(
+            store.decide_approval("tenant-a", "sess-rep-02", "n-replay-01", &digest, "approve", 202),
+            Err(WaitDagLiveError::ApprovalReplayed)
+        );
+
+        // Re-attaching the used nonce with an extended window after expiry is still refused.
+        let extended = ApprovalCardInput { now_epoch_s: 501, expires_at_epoch_s: 900, ..card.clone() };
+        store.attach_approval_card("tenant-a", "sess-rep-02", &extended).unwrap();
+        assert_eq!(
+            store.decide_approval("tenant-a", "sess-rep-02", "n-replay-01", &digest, "approve", 501),
+            Err(WaitDagLiveError::ApprovalReplayed)
+        );
+
+        // Rejected card nonces are also consumed and cannot be re-attached and approved.
+        let rejected_card = ApprovalCardInput { nonce: "n-rejected-01".to_string(), ..card.clone() };
+        store.attach_approval_card("tenant-a", "sess-rep-01", &rejected_card).unwrap();
+        store.decide_approval("tenant-a", "sess-rep-01", "n-rejected-01", &digest, "reject", 203).unwrap();
+        store.attach_approval_card("tenant-a", "sess-rep-01", &rejected_card).unwrap();
+        assert_eq!(
+            store.decide_approval("tenant-a", "sess-rep-01", "n-rejected-01", &digest, "approve", 204),
+            Err(WaitDagLiveError::ApprovalReplayed)
+        );
+
+        // Ledger survives save/load and delete/re-import.
+        store.save(&dir).unwrap();
+        let mut reloaded = WaitDagSessionStore::load(&dir).unwrap();
+        reloaded.delete_session("tenant-a", "sess-rep-01").unwrap();
+        reloaded.import_dag_json("tenant-a", &sample_wait_json("sess-rep-01"), 205).unwrap();
+        reloaded.attach_approval_card("tenant-a", "sess-rep-01", &card).unwrap();
+        assert_eq!(
+            reloaded.decide_approval("tenant-a", "sess-rep-01", "n-replay-01", &digest, "approve", 205),
+            Err(WaitDagLiveError::ApprovalReplayed)
+        );
+
+        // Scope isolation: another workspace scope keeps its own nonce namespace (CWE-639).
+        reloaded.attach_approval_card("tenant-b", "sess-rep-03", &card).unwrap();
+        let other =
+            reloaded.decide_approval("tenant-b", "sess-rep-03", "n-replay-01", &digest, "approve", 206).unwrap();
+        assert_eq!(other.last_approval_decision.as_deref(), Some("approved"));
+
+        // Persisted duplicate consumed_nonces entries are refused on load.
+        let store_file = dir.join(STORE_DIR).join(STORE_FILE);
+        let mut raw: serde_json::Value = serde_json::from_slice(&fs::read(&store_file).unwrap()).unwrap();
+        raw["consumed_nonces"] = serde_json::json!([["tenant-a", "dup", 500], ["tenant-a", "dup", 600]]);
+        fs::write(&store_file, serde_json::to_vec(&raw).unwrap()).unwrap();
+        assert_eq!(WaitDagSessionStore::load(&dir).unwrap_err(), WaitDagLiveError::InvalidPayload);
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn decide_approval_nonce_ledger_is_bounded_and_prunes_expired_when_full() {
+        let digest = compute_action_sha256("echo ok");
+        let mut store = WaitDagSessionStore::in_memory();
+        store.import_dag_json("tenant-a", &sample_wait_json("sess-cap-nonce"), 200).unwrap();
+        for i in 0..MAX_CONSUMED_NONCES {
+            store.consumed_nonces.insert(("tenant-a".to_string(), format!("used-{i}")), 1_000);
+        }
+
+        // While all 4_096 entries are unexpired, a fresh nonce fails closed and a replay still reports replay.
+        let fresh = ApprovalCardInput {
+            raw_action: "echo ok".to_string(),
+            model_summary: "Prints ok.".to_string(),
+            raw_action_first: true,
+            action_sha256: digest.clone(),
+            expected_action_sha256: Some(digest.clone()),
+            nonce: "n-fresh".to_string(),
+            expires_at_epoch_s: 1_000,
+            now_epoch_s: 200,
+        };
+        store.attach_approval_card("tenant-a", "sess-cap-nonce", &fresh).unwrap();
+        assert_eq!(
+            store.decide_approval("tenant-a", "sess-cap-nonce", "n-fresh", &digest, "approve", 200),
+            Err(WaitDagLiveError::ApprovalNonceCacheFull)
+        );
+        let replay = ApprovalCardInput { nonce: "used-0".to_string(), ..fresh.clone() };
+        store.attach_approval_card("tenant-a", "sess-cap-nonce", &replay).unwrap();
+        assert_eq!(
+            store.decide_approval("tenant-a", "sess-cap-nonce", "used-0", &digest, "approve", 200),
+            Err(WaitDagLiveError::ApprovalReplayed)
+        );
+
+        // Once old entries expire (now == 1_000), a new card succeeds after pruning and stays bounded.
+        let after_expiry = ApprovalCardInput { now_epoch_s: 1_000, expires_at_epoch_s: 1_900, ..fresh };
+        store.attach_approval_card("tenant-a", "sess-cap-nonce", &after_expiry).unwrap();
+        let ok = store.decide_approval("tenant-a", "sess-cap-nonce", "n-fresh", &digest, "approve", 1_000).unwrap();
+        assert_eq!(ok.last_approval_decision.as_deref(), Some("approved"));
+        assert_eq!(store.consumed_nonces.len(), 1);
     }
 }

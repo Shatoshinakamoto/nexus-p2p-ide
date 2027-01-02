@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "98e79e3019599dde3a877c98b986830e87eeae0c145243c1d52cfaea1649ed1d",
+   "size": 1627
+  },
+  "command.txt": {
+   "sha256": "80594e23a513849427bc8b05c228397cf946ed888668a2e306a9786534f1b026",
+   "size": 115
+  },
+  "environment.md": {
+   "sha256": "d35f99aea8b6669fd8b226933ad4a15c9be7341f5d824bb9f0cf36d0600f7ee0",
+   "size": 165
+  },
+  "logs/output.log": {
+   "sha256": "949c01a79662bb0f9918ac900f3a28b10876ec5fb5da73f78bf52a419a5b5948",
+   "size": 58237
+  },
+  "results/summary.txt": {
+   "sha256": "d15ad9e3b804d731032b81a929b5dfe4a7e1791689b95c911e11481cd0772d98",
+   "size": 283
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b9bffc02668eafecec7e2274698cb7a9e85b07b78486c33b293886281e56a69a",
+  "run_id": "2027-01-02_142953Z_core_9cbf122"
+ },
+ "run": {
+  "area": "core",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "e6e2e60dab44b6834700aec82f1dc0283ae1e9cc",
+  "count_unit": "",
+  "date_utc": "2027-01-02T15:30:39Z",
+  "dirty": true,
+  "duration_s": 120.1,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_153039Z_core_e6e2e60",
+  "kind": "unit",
+  "machine": "pc",
+  "passed": null,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 38
+   }
+  },
+  "requested_by": "Wave N12 Subagent D (NXH-ENT-03)",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "IDE core tests with decide_approval 900s TTL and nonce ledger",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

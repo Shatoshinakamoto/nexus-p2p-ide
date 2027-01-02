@@ -2,6 +2,17 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2027-01-02 - Wave N12: enforce 900 s lifetime and single-use nonce ledger in `decide_approval` (`NXH-ENT-03`)
+
+### Fixed
+- `core/src/wait_dag_live.rs`: `WaitDagSessionStore::decide_approval` now enforces a `900 s` maximum approval card
+  lifetime (checking `expires_at_epoch_s - issued_at_epoch_s` when known and remaining lifetime from `now_epoch_s`,
+  preserving expiry refusal on approve) and records every decided card's nonce in a bounded (`4_096`), scope-isolated,
+  persisted replay ledger so re-attaching the same card/nonce fails closed with `ApprovalReplayed` (across restarts and
+  sessions in the same scope). Legacy `sessions.json` files without `issued_at_epoch_s` or `consumed_nonces` remain
+  loadable via `#[serde(default)]`. No screen or command attaches approval cards yet, so `NXH-ENT-03` stays open. Run:
+  [2027-01-02_153039Z_core_e6e2e60](../HistoryTest/runs/2027-01-02_153039Z_core_e6e2e60/RUN.md).
+
 ## 2027-01-02 - Wave N11: pre-download model-fit picker (PR 111, entry added afterwards)
 
 ### Added

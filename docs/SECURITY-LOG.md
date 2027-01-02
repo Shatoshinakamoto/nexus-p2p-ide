@@ -2,6 +2,15 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2027-01-02 — Enforce 900 s approval lifetime and single-use nonce ledger in `wait_dag_live::decide_approval` (`NXH-ENT-03`)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-294 (authentication/approval replay), CWE-613 (insufficient expiration), CWE-400 (unbounded state), CWE-639 (scope isolation)
+- **Affected:** `core/src/wait_dag_live.rs` (wired into Tauri command `wait_dag_decide_approval` in `app/src-tauri/src/wait_dag.rs` with no signature change)
+- **What changed:** `StoredApprovalCard` now records optional `issued_at_epoch_s` (`#[serde(default)]`) on attach; `WaitDagSessionStore` now holds a bounded (`MAX_CONSUMED_NONCES = 4_096`), scope-isolated `(owner_scope, nonce) -> expires_at_epoch_s` ledger persisted compactly in `sessions.json` (`#[serde(default)]`); `decide_approval` fails closed on lifetimes `> 900 s` (including `901 s`, `1095 d`, and legacy cards missing `issued_at_epoch_s`), preserves expired-card refusal on approve, and refuses any re-attached card whose nonce was already decided (`approve` or `reject`), including across sessions, delete/re-import, and save/load restarts. Expired ledger entries are pruned only when the ledger reaches `4_096` entries; if all `4_096` remain unexpired, new approvals fail closed with `ApprovalNonceCacheFull` while replays still return `ApprovalReplayed`.
+- **Why it is secure now:** the real `decide_approval` path enforces both the `900 s` ceiling and single-use nonces without relying on callers or tests, keeps nonce namespaces isolated per `owner_scope` (no cross-tenant oracle), rejects duplicate persisted ledger entries and nonces over `128` bytes, and returns fixed non-leaking error strings (CWE-209).
+- **Still open:** no UI or Tauri command attaches an approval card yet, and the `nexus.kv2_span_anchor.v1` check in `wave_n10_dual_lane_compression_eval.rs` remains unconnected; `NXH-ENT-03` and `NXH-W12-02` stay open until wired end-to-end. Pre-existing `gitleaks` warnings remain in older archived runs under `HistoryTest/` (outside this change).
+- **Verification:** `cargo test --manifest-path core/Cargo.toml` (`757 passed; 0 failed; 7 ignored`, including `decide_approval_enforces_900s_max_lifetime_and_legacy_missing_issued_at`, `decide_approval_refuses_reattached_same_card_nonce_and_persists_ledger`, `decide_approval_nonce_ledger_is_bounded_and_prunes_expired_when_full`), `cargo clippy --all-targets -- -D warnings`, `cargo fmt -- --check`, `cargo check --manifest-path app/src-tauri/Cargo.toml`, and [2027-01-02_153039Z_core_e6e2e60](../HistoryTest/runs/2027-01-02_153039Z_core_e6e2e60/RUN.md) (per-file `gitleaks` exit `0`).
+
 ## 2027-01-02 — Wave N11 checks that are not connected yet (PR 111, recorded afterwards)
 - **Type:** accepted risk
 - **CVE / CWE / advisory:** none; CWE-294 (replay), CWE-613 (lifetime)
