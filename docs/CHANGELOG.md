@@ -2,6 +2,12 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2027-01-02 - A long used-nonce list no longer stops approvals
+
+### Fixed
+- With a few thousand long nonces the saved wait-graph file passed its 512 KiB limit, and every later decision was
+  refused for good. The list now has its own 256 KiB limit: expired entries are dropped first, live ones never.
+
 ## 2027-01-02 - Wave N12: enforce 900 s lifetime and single-use nonce ledger in `decide_approval` (`NXH-ENT-03`)
 
 ### Fixed

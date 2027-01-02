@@ -401,3 +401,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2027-01-02_142716Z_webview_7bd317b,2027-01-02T14:27:16Z,webview,7bd317b,claude/project-thread-uc50h4,cloud container,pass,72,0,0,Webview tests covering PR 111 and the verdict fix
 2027-01-02_142953Z_core_9cbf122,2027-01-02T14:29:53Z,core,9cbf122,claude/project-thread-uc50h4,cloud container,pass,,,,IDE core tests with the used-approval-card import test
 2027-01-02_153039Z_core_e6e2e60,2027-01-02T15:30:39Z,core,e6e2e60,,user PC (Windows),pass,,,,IDE core tests with decide_approval 900s TTL and nonce ledger
+2027-01-02_154533Z_core_da9c876,2027-01-02T15:45:33Z,core,da9c876,claude/project-thread-uc50h4,cloud container,pass,,,,IDE core tests with PR 113 and the nonce-list byte limit

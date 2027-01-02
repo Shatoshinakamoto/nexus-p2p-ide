@@ -52,6 +52,8 @@ pub const MAX_APPROVAL_TTL_SECS: i64 = 900;
 pub const MAX_APPROVAL_NONCE_BYTES: usize = 128;
 /// Maximum consumed `NTI-69` nonces remembered in the persisted replay ledger (`CWE-294`, `CWE-400`).
 pub const MAX_CONSUMED_NONCES: usize = 4_096;
+/// Share of [`MAX_STORE_BYTES`] the used-nonce list may take, so the file can always be saved (`CWE-400`).
+pub const MAX_CONSUMED_NONCE_BYTES: usize = 256 * 1024;
 /// Default local scope when no workspace folder is open.
 pub const DEFAULT_OWNER_SCOPE: &str = "local";
 /// Fixed filename looked up read-only inside an open workspace folder.
@@ -284,6 +286,12 @@ fn validate_approval_lifetime(
         }
     }
     Ok(())
+}
+
+/// Upper bound of one used-nonce entry in the saved file: both texts as JSON strings, the expiry and brackets.
+fn ledger_entry_bytes(key: &(String, String)) -> usize {
+    let json_len = |v: &str| serde_json::to_string(v).map_or(v.len() * 6 + 2, |j| j.len());
+    json_len(&key.0) + json_len(&key.1) + 24
 }
 
 /// Persisted record for a single scoped `WaitDAG` session.
@@ -876,6 +884,9 @@ impl WaitDagSessionStore {
     }
 
     /// Attaches a validated `NTI-69` raw-action-first approval card to an owned session.
+    ///
+    /// SECURITY: `input.now_epoch_s` becomes the card's issue time. A command that builds `input` must set it
+    /// from its own clock, never from the card's sender (`CWE-613`).
     pub fn attach_approval_card(
         &mut self,
         owner_scope: &str,
@@ -907,6 +918,12 @@ impl WaitDagSessionStore {
         Self::snapshot_from(rec, None)
     }
 
+    /// True while one more used nonce of `size` stored bytes fits both the count and the byte limit.
+    fn ledger_has_room(&self, size: usize) -> bool {
+        self.consumed_nonces.len() < MAX_CONSUMED_NONCES
+            && self.consumed_nonces.keys().map(ledger_entry_bytes).sum::<usize>() + size <= MAX_CONSUMED_NONCE_BYTES
+    }
+
     /// Records an `NTI-69` approval or rejection decision without executing any command (`CWE-78`).
     ///
     /// Enforces a `900 s` maximum approval card lifetime (`CWE-613`), expiry on approve, constant-time
@@ -929,7 +946,7 @@ impl WaitDagSessionStore {
         let actual_digest = decode_sha256_hex(action_sha256).ok_or(WaitDagLiveError::ApprovalMismatch)?;
         let scope = validate_owner_scope(owner_scope)?.to_string();
         let sid = validate_session_id(session_id)?.to_string();
-        let expires_at = {
+        {
             let rec = match self.sessions.get(&sid) {
                 Some(rec) if rec.owner_scope == scope => rec,
                 // SECURITY: uniform NotFound prevents cross-tenant/session existence leaks (CWE-639).
@@ -954,18 +971,18 @@ impl WaitDagSessionStore {
             // SECURITY: enforce <= 900 s max lifetime (from issued_at when known, and remaining TTL)
             // plus expiry on approve fail-closed (CWE-613).
             validate_approval_lifetime(card, outcome == "approved", now_epoch_s)?;
-            // Prune strictly expired entries only when at capacity so used nonces stay blocked as
-            // long as space permits without bricking future approvals after expiration (CWE-400).
-            if self.consumed_nonces.len() >= MAX_CONSUMED_NONCES {
+            // Prune strictly expired entries only when the list is full, by count or by bytes, so used
+            // nonces stay blocked as long as space permits. Unexpired ones are never dropped: a full list
+            // refuses (CWE-294, CWE-400).
+            let size = ledger_entry_bytes(&nonce_key);
+            if !self.ledger_has_room(size) {
                 self.consumed_nonces.retain(|_, exp| *exp > now_epoch_s);
             }
-            if self.consumed_nonces.len() >= MAX_CONSUMED_NONCES {
+            if !self.ledger_has_room(size) {
                 return Err(WaitDagLiveError::ApprovalNonceCacheFull);
             }
             self.consumed_nonces.insert(nonce_key, card.expires_at_epoch_s);
-            card.expires_at_epoch_s
-        };
-        let _ = expires_at;
+        }
         let rec = self.sessions.get_mut(&sid).ok_or(WaitDagLiveError::NotFound)?;
         rec.pending_approval = None;
         rec.last_approval_decision = Some(outcome.to_string());
@@ -1971,5 +1988,41 @@ mod tests {
         let ok = store.decide_approval("tenant-a", "sess-cap-nonce", "n-fresh", &digest, "approve", 1_000).unwrap();
         assert_eq!(ok.last_approval_decision.as_deref(), Some("approved"));
         assert_eq!(store.consumed_nonces.len(), 1);
+    }
+
+    /// A list of long used nonces must never make the session file too large to save (which would refuse every
+    /// later decision for good); expired entries go first, and unexpired ones are never forgotten.
+    #[test]
+    fn a_long_nonce_list_still_saves_and_never_forgets_a_live_nonce() {
+        let digest = compute_action_sha256("cargo check");
+        let card = ApprovalCardInput {
+            raw_action: "cargo check".to_string(),
+            model_summary: "Runs cargo check.".to_string(),
+            raw_action_first: true,
+            action_sha256: digest.clone(),
+            expected_action_sha256: Some(digest.clone()),
+            nonce: "n-new".to_string(),
+            expires_at_epoch_s: 1_500,
+            now_epoch_s: 1_000,
+        };
+        let scope = "a".repeat(MAX_OWNER_SCOPE_LEN);
+        let dir = scratch_dir("nonce-bytes");
+        for (expiry, expected) in [(900, Ok(())), (1_800, Err(WaitDagLiveError::ApprovalNonceCacheFull))] {
+            let mut store = WaitDagSessionStore::in_memory();
+            store.import_dag_json(&scope, &sample_wait_json("sess-big-01"), 100).unwrap();
+            for i in 0..3_000 {
+                store.consumed_nonces.insert((scope.clone(), format!("{i:0>128}")), expiry);
+            }
+            store.attach_approval_card(&scope, "sess-big-01", &card).unwrap();
+            let decided = store.decide_approval(&scope, "sess-big-01", "n-new", &digest, "approve", 1_000);
+            assert_eq!(decided.map(|_| ()), expected);
+            if expiry > 1_000 {
+                assert_eq!(store.consumed_nonces.len(), 3_000, "live entries are kept");
+            } else {
+                store.save(&dir).unwrap();
+                assert_eq!(WaitDagSessionStore::load(&dir).unwrap().consumed_nonces.len(), 1);
+            }
+        }
+        let _ = fs::remove_dir_all(&dir);
     }
 }

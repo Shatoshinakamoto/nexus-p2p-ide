@@ -2,6 +2,16 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2027-01-02 — Used-nonce list bounded by bytes as well as by count
+- **Type:** patch
+- **CVE / CWE / advisory:** none; CWE-400, CWE-294
+- **Affected:** `core/src/wait_dag_live.rs` (`decide_approval`)
+- **What changed:** 256 KiB limit for the list; expired entries are dropped when it is full; live entries stay and a
+  new approval is refused.
+- **Why it is secure now:** the list cannot grow past what can be saved, and no live nonce is forgotten.
+- **Verification:** `a_long_nonce_list_still_saves_and_never_forgets_a_live_nonce` failed before
+  (`PayloadTooLarge`) and passes now.
+
 ## 2027-01-02 — Enforce 900 s approval lifetime and single-use nonce ledger in `wait_dag_live::decide_approval` (`NXH-ENT-03`)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-294 (authentication/approval replay), CWE-613 (insufficient expiration), CWE-400 (unbounded state), CWE-639 (scope isolation)
