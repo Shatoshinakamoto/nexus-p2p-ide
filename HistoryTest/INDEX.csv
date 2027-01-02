@@ -397,3 +397,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_222426Z_app_48b0660,2026-12-26T22:24:26Z,app,48b0660,,cloud container,pass,30,0,0,Window: lineage of a community adapter
 2026-12-26_225214Z_sheets_6054a92,2026-12-26T22:52:14Z,sheets,6054a92,76,cloud container,pass,1133,0,8,PR 76 with main through 79: the workflow's commands
 2026-12-26_231318Z_ci_60b7c78,2026-12-26T23:13:18Z,ci,60b7c78,,cloud container,pass,72,0,0,Workflow replay: check list named among steering files
+2027-01-02_151229Z_ide_ff7ce47,2027-01-02T15:12:29Z,ide,ff7ce47,,cloud container,pass,75,0,0,IDE checks after merging main
+2027-01-02_151722Z_ide-supply_ff7ce47,2027-01-02T15:17:22Z,ide-supply,ff7ce47,,cloud container,pass,76,0,0,IDE supply-chain job

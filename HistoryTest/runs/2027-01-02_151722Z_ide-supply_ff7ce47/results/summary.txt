@@ -1,0 +1,11 @@
+id: 2027-01-02_151722Z_ide-supply_ff7ce47
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 76
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 165.9
+commit: ff7ce472269a7747d72bf6e7862fa02b3d13b487
+machine: cloud
