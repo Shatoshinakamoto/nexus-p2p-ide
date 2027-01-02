@@ -55,16 +55,27 @@ import {
 import {
   BLOOD_VERSION_PICKER_OPTIONS,
   buildDualLaneAdvisorView,
+  evaluatePreDownloadFromPresets,
+  formatDurationCompact,
+  formatSiBytes,
   KV_QUANT_PICKER_OPTIONS,
   LANE_PICKER_OPTIONS,
   MODEL_HINT_OPTIONS,
+  PRE_DOWNLOAD_BATCH_SIZE_OPTIONS,
+  PRE_DOWNLOAD_DEFAULT_TARGET_TOKENS,
+  PRE_DOWNLOAD_HW_PRESETS,
+  PRE_DOWNLOAD_MODE_OPTIONS,
+  PRE_DOWNLOAD_MODEL_PRESETS,
   RAM_TIER_PICKER_OPTIONS,
   resolveRouteCHonestyBadge,
   SWARM_AGENT_COUNT_OPTIONS,
   SWARM_WORKLOAD_PICKER_OPTIONS,
   verifiedStarterPackCatalog,
   WORKLOAD_PICKER_OPTIONS,
+  type DownloadRunMode,
   type InferenceLane,
+  type PreDownloadHwPresetId,
+  type PreDownloadModelPresetId,
   type RamTierPresetId,
   type SwarmWorkload,
 } from "../waveN10DualLaneEval.ts";
@@ -152,6 +163,15 @@ export function WaitDagWizardLedgerPanel({
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>("");
   const [pendingNti69Templates, setPendingNti69Templates] = useState<Record<string, true>>({});
 
+  // Wave N11 NXH-W12-03 picker-first Pre-Download Physics & AirLLM-Trap Check (CCR-3, zero free-text).
+  const [physicsModelPresetId, setPhysicsModelPresetId] =
+    useState<PreDownloadModelPresetId>("llama_3_1_405b_bf16");
+  const [physicsHwPresetId, setPhysicsHwPresetId] =
+    useState<PreDownloadHwPresetId>("laptop_32gb_pcie4");
+  const [physicsMode, setPhysicsMode] = useState<DownloadRunMode>("interactive_chat");
+  const [physicsBatchSize, setPhysicsBatchSize] = useState<number>(50);
+  const [physicsSparseEngine, setPhysicsSparseEngine] = useState(false);
+
   const liveCanRun = !staticMode && inTauri;
 
   const sessionOptions = Array.from(
@@ -201,6 +221,15 @@ export function WaitDagWizardLedgerPanel({
     starterTemplates.find((tmpl) => tmpl.id === selectedTemplateId) ?? null;
   const templatePendingApproval =
     selectedTemplate !== null && pendingNti69Templates[selectedTemplate.id] === true;
+  const physicsResult = evaluatePreDownloadFromPresets({
+    modelPresetId: physicsModelPresetId,
+    hwPresetId: physicsHwPresetId,
+    mode: physicsMode,
+    batchSize: physicsBatchSize,
+    engineSupportsSparseExperts: physicsSparseEngine,
+    targetTokens: PRE_DOWNLOAD_DEFAULT_TARGET_TOKENS,
+  });
+  const physicsReport = physicsResult.ok ? physicsResult.value : null;
 
   const clampedTimerCount = Math.max(
     0,
@@ -937,6 +966,170 @@ export function WaitDagWizardLedgerPanel({
               ))}
             </ul>
           )}
+
+          <div
+            role="region"
+            aria-label="Pre-Download Physics and AirLLM-Trap Check"
+            className="mt-3 border-t border-ide-line pt-2"
+          >
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+              <span className="font-medium text-ide-bright">
+                Pre-Download Physics &amp; AirLLM-Trap Check (NXH-W12-03)
+              </span>
+              {physicsReport !== null ? (
+                <span
+                  role="status"
+                  aria-label="Pre-Download physics verdict"
+                  className={
+                    physicsReport.recommended_runner === "blocked_insufficient_disk"
+                      ? `${pillBase} border-red-500/60 text-red-300`
+                      : physicsReport.airllm_trap_flagged
+                        ? `${pillBase} border-amber-500/60 text-amber-300`
+                        : `${pillBase} border-emerald-500/60 text-emerald-300`
+                  }
+                >
+                  {physicsReport.recommended_runner === "blocked_insufficient_disk"
+                    ? "Blocked: Disk Split < 2x"
+                    : physicsReport.fits_in_free_ram
+                      ? "RAM-Fit Bypass (No GPU Stream)"
+                      : physicsReport.offline_batch_only
+                        ? "Offline FlexGen Batch (CCR-1)"
+                        : physicsReport.airllm_trap_flagged
+                          ? "AirLLM Trap Flagged"
+                          : "Sparse-MoE Streaming"}
+                </span>
+              ) : (
+                <span role="alert" className={`${pillBase} border-red-500/60 text-red-300`}>
+                  Invalid physics preset
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <label className="flex flex-col gap-1 text-[11px] text-ide-dim">
+                Model Preset (CCR-3)
+                <select
+                  aria-label="Select pre-download model preset"
+                  value={physicsModelPresetId}
+                  onChange={(e) => setPhysicsModelPresetId(e.target.value as PreDownloadModelPresetId)}
+                  className="rounded border border-ide-line bg-ide-bg px-2 py-1 text-xs text-ide-bright"
+                >
+                  {PRE_DOWNLOAD_MODEL_PRESETS.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="flex flex-col gap-1 text-[11px] text-ide-dim">
+                Hardware Preset (CCR-3)
+                <select
+                  aria-label="Select pre-download hardware preset"
+                  value={physicsHwPresetId}
+                  onChange={(e) => setPhysicsHwPresetId(e.target.value as PreDownloadHwPresetId)}
+                  className="rounded border border-ide-line bg-ide-bg px-2 py-1 text-xs text-ide-bright"
+                >
+                  {PRE_DOWNLOAD_HW_PRESETS.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="flex flex-col gap-1 text-[11px] text-ide-dim">
+                Execution Mode
+                <select
+                  aria-label="Select pre-download execution mode"
+                  value={physicsMode}
+                  onChange={(e) => setPhysicsMode(e.target.value as DownloadRunMode)}
+                  className="rounded border border-ide-line bg-ide-bg px-2 py-1 text-xs text-ide-bright"
+                >
+                  {PRE_DOWNLOAD_MODE_OPTIONS.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="flex flex-col gap-1 text-[11px] text-ide-dim">
+                FlexGen Batch Size
+                <select
+                  aria-label="Select FlexGen batch size"
+                  value={physicsBatchSize}
+                  disabled={physicsMode !== "offline_flexgen_batch"}
+                  onChange={(e) => setPhysicsBatchSize(Number(e.target.value))}
+                  className="rounded border border-ide-line bg-ide-bg px-2 py-1 text-xs text-ide-bright disabled:opacity-50"
+                >
+                  {PRE_DOWNLOAD_BATCH_SIZE_OPTIONS.map((b) => (
+                    <option key={b} value={b}>
+                      B={b}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <label className="mt-2 inline-flex items-center gap-1 text-[11px] text-ide-dim">
+              <input
+                type="checkbox"
+                checked={physicsSparseEngine}
+                onChange={(e) => setPhysicsSparseEngine(e.target.checked)}
+              />
+              Engine supports sparse per-expert loading (Deltafin / Colibri style)
+            </label>
+
+            {physicsReport !== null && (
+              <>
+                <dl className="mt-2 grid grid-cols-[max-content_1fr] gap-x-3 gap-y-1 text-xs">
+                  <dt className="text-ide-dim">Q1 RAM Fit</dt>
+                  <dd className="text-ide-bright">
+                    {physicsReport.fits_in_free_ram
+                      ? "Yes — bypass GPU streaming (PR #324)"
+                      : "No — diskbound streaming required"}
+                  </dd>
+                  <dt className="text-ide-dim">Q2 T_tok Floor</dt>
+                  <dd className="font-mono text-ide-bright">
+                    {physicsReport.t_tok_floor_secs.toFixed(1)} s/tok ·{" "}
+                    {formatDurationCompact(physicsReport.total_time_secs)} for{" "}
+                    {PRE_DOWNLOAD_DEFAULT_TARGET_TOKENS} tok (bus: {physicsReport.bottleneck_bus.toUpperCase()}{" "}
+                    {(physicsReport.bottleneck_bandwidth_bps / 1_000_000_000).toFixed(2)} GB/s)
+                  </dd>
+                  <dt className="text-ide-dim">Q2 2x Split Disk</dt>
+                  <dd className="font-mono text-ide-bright">
+                    {formatSiBytes(physicsReport.required_split_disk_bytes)} required{" "}
+                    {physicsReport.disk_split_sufficient ? "(fits)" : "(insufficient)"}
+                  </dd>
+                  <dt className="text-ide-dim">Q3 Stream Bytes</dt>
+                  <dd className="font-mono text-ide-bright">
+                    {formatSiBytes(physicsReport.effective_stream_bytes)} / tok
+                    {physicsReport.sparse_expert_warning ? " (full MoE penalty)" : ""}
+                  </dd>
+                  <dt className="text-ide-dim">Q4 Mode</dt>
+                  <dd className="text-ide-bright">
+                    {physicsReport.offline_batch_only
+                      ? `Offline FlexGen batch (~${physicsReport.amortized_t_tok_secs.toFixed(2)} s/tok amortized at B=${physicsBatchSize})`
+                      : "Interactive chat (foreground)"}
+                  </dd>
+                </dl>
+
+                {physicsReport.warnings.length > 0 && (
+                  <ul
+                    aria-label="Pre-Download physics warnings"
+                    className="mt-2 list-disc space-y-1 rounded border border-amber-500/60 bg-ide-bg py-1.5 pl-5 pr-2 text-xs text-amber-300"
+                  >
+                    {physicsReport.warnings.map((warning) => (
+                      <li key={warning} className="break-words">
+                        {warning}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            )}
+          </div>
         </div>
       )}
 
