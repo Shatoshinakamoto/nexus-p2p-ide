@@ -64,13 +64,23 @@ the branch of engine pull request 640; after it merges, read the same paths on `
 
 ### D. Screens and easy use (`UIX-31`)
 
-Built in draft pull request 68 by the "Redesign NEXUS apps" work; check whether it merged before you change missions, the
+Built in draft pull request 68 by the "Redesign NEXUS apps" work, which was still open on 2027-01-02. Do not build it
+again, and check whether it merged before you change missions, the
 agent workspace, the orchestrator or repository memory. For new screens match the pictures above, use lists and steppers
 instead of typing, and make new pictures with `app/tests/docs-shots.mjs`.
 
 ### E. Security
 
 `AUD-IDE-02a`: six GTK3 warnings wait for a Tauri release. Re-run `cargo audit` on each update; do not silence them.
+
+### F. Added on `main` on 2027-01-02, after the row list was made
+
+| Item | What is left | Check |
+|---|---|---|
+| `LTX-I1` | the Source control action is built ([page](../features/log-mend.md)). Only the same action inside agent-worktree merges is open, whatever the older row list and the linked steps say | after a worktree merge with log conflicts, the button keeps both sides' entries; a test goes through that path |
+| `VID-3`, `VID-10` (IDE parts) | steps in [VIDEO-REFERENCE-FOLLOW-UPS.md](VIDEO-REFERENCE-FOLLOW-UPS.md). `core/src/workflow_kv_hints.rs` had no caller | as the row says |
+| `nexus.kv2_span_anchor.v1` (Wave N11) | only tests call it. Wire it into the place that quotes a file span to the model, or ask the owner to remove it | a test goes through the screen or command that uses it |
+| Approval lifetime and one-use ledger (Wave N11) | pull request 113 connects it and was being audited on 2027-01-02. **Do not build it** unless that pull request is closed without merging | the audit of pull request 113 |
 
 ## 3. Not to build without the owner
 

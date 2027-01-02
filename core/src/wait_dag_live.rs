@@ -1177,6 +1177,48 @@ mod tests {
         assert_eq!(exported.session_id, "sess-alpha-01");
     }
 
+    /// SECURITY: a used approval card must stay used (CWE-294). An imported or restored session carries only timers
+    /// and subtasks, so no import path can put a decided card back.
+    #[test]
+    fn importing_a_saved_session_never_brings_a_used_approval_card_back() {
+        let digest = compute_action_sha256("rm -rf ./tmp-build");
+        let card = ApprovalCardInput {
+            raw_action: "rm -rf ./tmp-build".to_string(),
+            model_summary: "Removes temporary build output.".to_string(),
+            raw_action_first: true,
+            action_sha256: digest.clone(),
+            expected_action_sha256: Some(digest.clone()),
+            nonce: "n-used".to_string(),
+            expires_at_epoch_s: 500,
+            now_epoch_s: 100,
+        };
+        let mut store = WaitDagSessionStore::in_memory();
+        store.import_dag_json("tenant-a", &sample_wait_json("sess-re-01"), 100).unwrap();
+        store.attach_approval_card("tenant-a", "sess-re-01", &card).unwrap();
+        // Saved while the card was still pending, then the card is used.
+        let saved_while_pending = store.export_dag_json("tenant-a", "sess-re-01").unwrap();
+        assert!(!saved_while_pending.contains("n-used"), "a saved session holds no card");
+        store.decide_approval("tenant-a", "sess-re-01", "n-used", &digest, "approve", 200).unwrap();
+
+        let mut changed: WaitDagState = serde_json::from_str(&saved_while_pending).unwrap();
+        changed.timers[0].remaining_secs = 1;
+        let changed = serde_json::to_string(&changed).unwrap();
+        let replay = |store: &mut WaitDagSessionStore| {
+            assert_eq!(
+                store.decide_approval("tenant-a", "sess-re-01", "n-used", &digest, "approve", 201),
+                Err(WaitDagLiveError::ApprovalNotPending)
+            );
+        };
+        // Same file again, a changed file, and an import after the session was deleted.
+        for json in [&saved_while_pending, &changed] {
+            store.import_dag_json("tenant-a", json, 201).unwrap();
+            replay(&mut store);
+        }
+        store.delete_session("tenant-a", "sess-re-01").unwrap();
+        store.import_dag_json("tenant-a", &saved_while_pending, 201).unwrap();
+        replay(&mut store);
+    }
+
     #[test]
     fn nti69_approval_decision_and_session_cap_and_payload_limits() {
         let mut store = WaitDagSessionStore::in_memory();

@@ -17,6 +17,8 @@ how far it is ahead of or behind its upstream, the changed files split into **St
 2. stage or unstage one file (+ and −), or **Stage all** / **Unstage all**;
 3. write a message and press **Commit**.
 
+After a merge, **Mend log conflicts** keeps both sides' log entries ([log-mend](log-mend.md)).
+
 Commits stay on this computer: there is no fetch, pull or push, so no git credentials are ever used. Hooks in the
 repository are not run.
 

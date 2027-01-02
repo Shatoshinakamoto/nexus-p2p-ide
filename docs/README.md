@@ -27,6 +27,7 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [`roadmap/OMASHEET-CONCEPTS.md`](./roadmap/OMASHEET-CONCEPTS.md) | Omasheet concepts plan (OMS, 2026-12-21): this repo's rows; full plan and `.nxs` format in nexus-engine. |
 | [commands/universal-roadmap-inventory.md](commands/universal-roadmap-inventory.md) | The census script and its `--check` |
 | [roadmap/HYBRID-IDE-ADE-PLAN.md](roadmap/HYBRID-IDE-ADE-PLAN.md) | Hybrid IDE + ADE plan (HX ids): brainstorm, Develop-tab and network features, Open VSX display, inspirations and licences, PC pass list |
+| [roadmap/VIDEO-REFERENCE-FOLLOW-UPS.md](roadmap/VIDEO-REFERENCE-FOLLOW-UPS.md) | Follow-ups from the video references for this repo (VID rows) |
 | [roadmap/COMMUNITY-SHARING-HUB.md](roadmap/COMMUNITY-SHARING-HUB.md) | Plan (2026-12-21, CSH ids): this repo's rows for the decentralized community sharing hub; full plan in nexus-engine |
 | [roadmap/NETWORK-BENCHMARK-SCORING.md](roadmap/NETWORK-BENCHMARK-SCORING.md) | Plan (2026-12-21, NBS ids): this repo's rows for network benchmark scoring; full plan in nexus-engine |
 | [roadmap/SHEPRD-CONCEPTS-PLAN.md](roadmap/SHEPRD-CONCEPTS-PLAN.md) | Plan (2026-12-21, SHP ids): concepts from the Sheprd agent workspace for NEXUS, this IDE, TandemForge and nexus-p2p-network; SHP-1/SHP-2 core built here |
@@ -97,6 +98,8 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [features/public-gateways.md](features/public-gateways.md) | Phase I2b: public gateway list from signed directory adverts, verified like the node; threat model and controls |
 | [features/agent-tools.md](features/agent-tools.md) | Phase I3: chat tools on the open folder (list, read, search, propose edits) and the diff review; threat model and controls |
 | [features/missions.md](features/missions.md) | Phase I4: send the folder to a gateway project, Autopilot and Auto Improve missions, approvals, proposals, review of returned work; threat model and controls |
+| [../CONTRIBUTING.md](../CONTRIBUTING.md) | Contributing: where tests may fake and where errors are logged (LTX-X3) |
+| [features/log-mend.md](features/log-mend.md) | Mend log conflicts (LTX-I1): the Source Control button that keeps both sides' changelog and security-log entries after a merge |
 | [features/source-control.md](features/source-control.md) | Phase I5a: the Source Control view (status, diff, stage, commit) through the installed git, with repository programs and hooks off; threat model and controls |
 | [features/agent-commits.md](features/agent-commits.md) | Commit an agent's checkpoint (git_commit mode local) in your own repository after you approve it; patch checks and controls |
 | [features/run-and-test.md](features/run-and-test.md) | Phase I5b: the Run and test view and the chat's runs with per-run approval, on the gateway sandbox; threat model and controls |

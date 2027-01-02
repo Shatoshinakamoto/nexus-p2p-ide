@@ -9,14 +9,24 @@
 //!   baseline and candidate accuracy alongside token delta, separate cold/warm timings, on-disk
 //!   permissive SPDX license verification, and fails closed on savings-only claims or accuracy
 //!   drops beyond the configurable bps threshold.
+//! - `NXH-W12-03`: Kai's 4-question Pre-Download Physics & `AirLLM`-trap evaluator
+//!   (`T_tok >= active_stream_bytes / min(B_SSD, B_RAM, B_PCIe)`, `2x` split disk warning flagging
+//!   `Llama-3.1-405B`, RAM-fit bypass skipping GPU streaming, offline `FlexGen` batch vs interactive
+//!   chat; fails closed on non-positive or NaN/Inf inputs).
+//! - `NXH-W12-02`: `Nexus-KV2` exact-span SHA-256 byte-anchor verifier (matching positive and
+//!   failing negative control; zero `KVBits` code).
+//! - `NTI-69`: bounded approval TTL (`<= 900 s`, rejecting `901 s` and `1095 d`) plus single-use
+//!   nonce replay rejection (`CWE-294`, `CWE-400`).
 //!
 //! Security & Engineering controls:
 //! - Pure in-memory computation: zero I/O, zero subprocesses, zero background polling (`CCR-5`).
 //! - Zero `unsafe`, zero new dependencies, zero `AGPL-3.0`/`KVBits`/non-commercial code.
-//! - `CWE-20`, `CWE-79` (plain text only), `CWE-190` (`i128`/saturating math), `CWE-400`.
+//! - `CWE-20`, `CWE-79` (plain text only), `CWE-190` (`i128`/checked math), `CWE-208`
+//!   (constant-time digest compare), `CWE-294` (replay rejection), `CWE-400`.
 
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
+use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, BTreeSet};
 
 // ---------------------------------------------------------------------------
 // NXH-W9-01: Dual-Lane Fast Single-Chat + Shared-Prefix Multi-Agent Swarm
@@ -616,6 +626,514 @@ pub fn validate_compression_eval_json(json_bytes: &[u8]) -> Result<CompressionEv
 }
 
 // ---------------------------------------------------------------------------
+// NXH-W12-03: Pre-Download Physics & AirLLM-Trap Evaluator (Kai's 4 Questions)
+// ---------------------------------------------------------------------------
+
+/// Default benchmark token count used for time-to-complete estimates (Kai's 500-token floor).
+pub const PRE_DOWNLOAD_DEFAULT_TARGET_TOKENS: u32 = 500;
+/// Maximum allowed target token count in one pre-download physics evaluation (`CWE-400`).
+pub const MAX_PRE_DOWNLOAD_TARGET_TOKENS: u32 = 1_000_000;
+/// Maximum allowed batch size in one pre-download physics evaluation (`CWE-400`).
+pub const MAX_PRE_DOWNLOAD_BATCH_SIZE: u16 = 4_096;
+/// Maximum byte length of a model identifier string (`CWE-400`).
+pub const MAX_PRE_DOWNLOAD_MODEL_ID_BYTES: usize = 128;
+/// Disk split multiplier required while converting/splitting safetensors (`2x` footprint).
+pub const DISK_SPLIT_MULTIPLIER: f64 = 2.0;
+/// Threshold (SI bytes = 100 GB) above which the `2x` split disk warning is always raised.
+pub const LARGE_MODEL_DISK_WARN_BYTES: f64 = 100_000_000_000.0;
+/// Streaming decode floor (`s/tok`) above which the `AirLLM` slow-decode trap is flagged.
+pub const AIRLLM_SLOW_TOK_SECS_THRESHOLD: f64 = 10.0;
+
+/// Intended execution mode for Kai's 4th question (offline `FlexGen` batch vs interactive chat).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DownloadRunMode {
+    InteractiveChat,
+    OfflineFlexGenBatch,
+}
+
+/// Bottleneck bus selected by `min(B_SSD, B_RAM, B_PCIe)`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PhysicsBottleneckBus {
+    Ssd,
+    Ram,
+    Pcie,
+}
+
+/// Runner recommendation emitted by [`evaluate_pre_download_physics`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RecommendedDownloadRunner {
+    DirectRamBypass,
+    SparseMoeEngine,
+    OfflineFlexGenBatch,
+    StreamingWarnSlow,
+    BlockedInsufficientDisk,
+}
+
+/// Strict input for Kai's 4-question Pre-Download Physics & `AirLLM`-trap evaluator (`NXH-W12-03`).
+/// All sizes are SI bytes and bandwidths are SI bytes/second (`1 GB = 1_000_000_000 B`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PreDownloadPhysicsInput {
+    pub model_id: String,
+    pub total_model_bytes: f64,
+    pub active_stream_bytes: f64,
+    pub free_ram_bytes: f64,
+    pub free_disk_bytes: f64,
+    pub b_ssd_bps: f64,
+    pub b_ram_bps: f64,
+    pub b_pcie_bps: f64,
+    #[serde(default)]
+    pub is_sparse_moe: bool,
+    #[serde(default)]
+    pub engine_supports_sparse_experts: bool,
+    pub mode: DownloadRunMode,
+    pub target_tokens: u32,
+    pub batch_size: u16,
+}
+
+/// Evaluated 4-question Pre-Download Physics report (`NXH-W12-03`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PreDownloadPhysicsReport {
+    pub model_id: String,
+    /// Q1: `true` when full weights fit in `free_ram_bytes` (`PR #324` bypass: skip GPU streaming).
+    pub fits_in_free_ram: bool,
+    pub skip_gpu_streaming: bool,
+    /// Q2: effective bytes streamed per token (full weights if MoE lacks sparse-expert loading).
+    pub effective_stream_bytes: f64,
+    pub bottleneck_bus: PhysicsBottleneckBus,
+    pub bottleneck_bandwidth_bps: f64,
+    /// Theoretical floor `T_tok >= effective_stream_bytes / min(B_SSD, B_RAM, B_PCIe)` in seconds.
+    pub t_tok_floor_secs: f64,
+    /// Amortized `s/tok` across `batch_size` (only meaningful for `OfflineFlexGenBatch`).
+    pub amortized_t_tok_secs: f64,
+    /// Estimated total time in seconds for `target_tokens` at raw `t_tok_floor_secs`.
+    pub total_time_secs: f64,
+    /// `2x` split disk footprint required during safetensors conversion.
+    pub required_split_disk_bytes: f64,
+    pub disk_split_sufficient: bool,
+    pub disk_split_warning: bool,
+    /// Q3: `true` when sparse MoE model runs on an engine without per-expert loading.
+    pub sparse_expert_warning: bool,
+    /// Q4: `true` when `mode == OfflineFlexGenBatch` (strictly background, `CCR-1`).
+    pub offline_batch_only: bool,
+    pub flags_405b_trap: bool,
+    pub airllm_trap_flagged: bool,
+    pub recommended_runner: RecommendedDownloadRunner,
+    pub warnings: Vec<String>,
+}
+
+/// Fail-closed validation errors for [`evaluate_pre_download_physics`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PreDownloadPhysicsError {
+    InvalidModelId,
+    NonPositiveOrNanInput,
+    ActiveBytesExceedTotal,
+    InvalidTargetTokens,
+    InvalidBatchSize,
+    NonFiniteDerivedMetric,
+}
+
+fn is_finite_positive(v: f64) -> bool {
+    v.is_finite() && v > 0.0
+}
+
+fn is_finite_non_negative(v: f64) -> bool {
+    v.is_finite() && v >= 0.0
+}
+
+/// Evaluates Kai's 4-question Pre-Download Physics & `AirLLM`-trap check (`NXH-W12-03`).
+/// Fails closed on NaN, Inf, non-positive bytes/bandwidths, negative free memory/disk,
+/// `active_stream_bytes > total_model_bytes`, or out-of-range token/batch counts.
+pub fn evaluate_pre_download_physics(
+    input: &PreDownloadPhysicsInput,
+) -> Result<PreDownloadPhysicsReport, PreDownloadPhysicsError> {
+    if !is_safe_bounded_text(&input.model_id, MAX_PRE_DOWNLOAD_MODEL_ID_BYTES) {
+        return Err(PreDownloadPhysicsError::InvalidModelId);
+    }
+    if !is_finite_positive(input.total_model_bytes)
+        || !is_finite_positive(input.active_stream_bytes)
+        || !is_finite_positive(input.b_ssd_bps)
+        || !is_finite_positive(input.b_ram_bps)
+        || !is_finite_positive(input.b_pcie_bps)
+        || !is_finite_non_negative(input.free_ram_bytes)
+        || !is_finite_non_negative(input.free_disk_bytes)
+    {
+        return Err(PreDownloadPhysicsError::NonPositiveOrNanInput);
+    }
+    if input.active_stream_bytes > input.total_model_bytes {
+        return Err(PreDownloadPhysicsError::ActiveBytesExceedTotal);
+    }
+    if input.target_tokens == 0 || input.target_tokens > MAX_PRE_DOWNLOAD_TARGET_TOKENS {
+        return Err(PreDownloadPhysicsError::InvalidTargetTokens);
+    }
+    if input.batch_size == 0 || input.batch_size > MAX_PRE_DOWNLOAD_BATCH_SIZE {
+        return Err(PreDownloadPhysicsError::InvalidBatchSize);
+    }
+
+    let fits_in_free_ram = input.total_model_bytes <= input.free_ram_bytes;
+    let skip_gpu_streaming = fits_in_free_ram;
+    // A model held in RAM is not streamed from disk, so the streaming trap does not apply to it.
+    let sparse_expert_warning = !fits_in_free_ram && input.is_sparse_moe && !input.engine_supports_sparse_experts;
+    let effective_stream_bytes =
+        if sparse_expert_warning { input.total_model_bytes } else { input.active_stream_bytes };
+
+    // Held in RAM: tokens are limited by RAM bandwidth, never by the disk or the GPU link.
+    let (bottleneck_bus, bottleneck_bandwidth_bps) = if fits_in_free_ram {
+        (PhysicsBottleneckBus::Ram, input.b_ram_bps)
+    } else if input.b_ssd_bps <= input.b_ram_bps && input.b_ssd_bps <= input.b_pcie_bps {
+        (PhysicsBottleneckBus::Ssd, input.b_ssd_bps)
+    } else if input.b_pcie_bps <= input.b_ram_bps {
+        (PhysicsBottleneckBus::Pcie, input.b_pcie_bps)
+    } else {
+        (PhysicsBottleneckBus::Ram, input.b_ram_bps)
+    };
+
+    let t_tok_floor_secs = effective_stream_bytes / bottleneck_bandwidth_bps;
+    let required_split_disk_bytes = input.total_model_bytes * DISK_SPLIT_MULTIPLIER;
+    let total_time_secs = t_tok_floor_secs * f64::from(input.target_tokens);
+    let amortized_t_tok_secs = t_tok_floor_secs / f64::from(input.batch_size);
+
+    if !t_tok_floor_secs.is_finite()
+        || !required_split_disk_bytes.is_finite()
+        || !total_time_secs.is_finite()
+        || !amortized_t_tok_secs.is_finite()
+    {
+        return Err(PreDownloadPhysicsError::NonFiniteDerivedMetric);
+    }
+
+    let model_lower = input.model_id.to_ascii_lowercase();
+    let is_405b = model_lower.contains("405b");
+    let disk_split_sufficient = input.free_disk_bytes >= required_split_disk_bytes;
+    // Only a model that has to be split for streaming needs twice its size; one that fits in RAM needs one copy.
+    let download_fits = input.free_disk_bytes >= input.total_model_bytes;
+    let disk_blocked = if fits_in_free_ram { !download_fits } else { !disk_split_sufficient };
+    let disk_split_warning =
+        disk_blocked || (!fits_in_free_ram && (input.total_model_bytes >= LARGE_MODEL_DISK_WARN_BYTES || is_405b));
+    let offline_batch_only = matches!(input.mode, DownloadRunMode::OfflineFlexGenBatch);
+    let flags_405b_trap = is_405b && !fits_in_free_ram;
+    let airllm_trap_flagged = !fits_in_free_ram
+        && (t_tok_floor_secs >= AIRLLM_SLOW_TOK_SECS_THRESHOLD
+            || sparse_expert_warning
+            || flags_405b_trap
+            || !disk_split_sufficient);
+
+    let recommended_runner = if disk_blocked {
+        RecommendedDownloadRunner::BlockedInsufficientDisk
+    } else if fits_in_free_ram {
+        RecommendedDownloadRunner::DirectRamBypass
+    } else if offline_batch_only {
+        RecommendedDownloadRunner::OfflineFlexGenBatch
+    } else if input.is_sparse_moe && input.engine_supports_sparse_experts {
+        RecommendedDownloadRunner::SparseMoeEngine
+    } else {
+        RecommendedDownloadRunner::StreamingWarnSlow
+    };
+
+    let mut warnings: Vec<String> = Vec::new();
+    if fits_in_free_ram {
+        warnings.push(
+            "Q1 RAM-fit bypass (PR #324): model fits free RAM; skip GPU/AirLLM streaming and run direct RAM / in-place CPU."
+                .to_string(),
+        );
+    }
+    if disk_split_warning && fits_in_free_ram {
+        warnings.push("Q2 disk: not enough free disk to download one copy of the model.".to_string());
+    } else if disk_split_warning {
+        let req_tb = required_split_disk_bytes / 1_000_000_000_000.0;
+        let free_tb = input.free_disk_bytes / 1_000_000_000_000.0;
+        if flags_405b_trap {
+            warnings.push(format!(
+                "Q2 2x split disk warning (Llama-3.1-405B trap): requires ~{req_tb:.2} TB free disk during split ({free_tb:.2} TB available)."
+            ));
+        } else {
+            warnings.push(format!(
+                "Q2 2x split disk warning: requires ~{req_tb:.2} TB free disk during split ({free_tb:.2} TB available)."
+            ));
+        }
+    }
+    if flags_405b_trap || (!fits_in_free_ram && t_tok_floor_secs >= AIRLLM_SLOW_TOK_SECS_THRESHOLD) {
+        let total_hrs = total_time_secs / 3_600.0;
+        warnings.push(format!(
+            "Q2 AirLLM-trap floor: {t_tok_floor_secs:.1} s/tok (~{total_hrs:.1} h for {} tokens) on bottleneck bus.",
+            input.target_tokens
+        ));
+    }
+    if sparse_expert_warning {
+        warnings.push(
+            "Q3 Sparse-MoE trap: engine lacks per-expert loading, so full weights stream every token; prefer sparse-expert runner."
+                .to_string(),
+        );
+    }
+    if offline_batch_only {
+        warnings.push(format!(
+            "Q4 Offline FlexGen batch mode (CCR-1 background only): amortized ~{amortized_t_tok_secs:.2} s/tok at B={}; never foreground interactive chat.",
+            input.batch_size
+        ));
+    } else if !fits_in_free_ram && t_tok_floor_secs >= AIRLLM_SLOW_TOK_SECS_THRESHOLD {
+        warnings.push(
+            "Q4 Interactive chat discouraged at >=10 s/tok; switch to offline FlexGen batch (CCR-1) or a smaller RAM-fitting model."
+                .to_string(),
+        );
+    }
+
+    Ok(PreDownloadPhysicsReport {
+        model_id: input.model_id.trim().to_string(),
+        fits_in_free_ram,
+        skip_gpu_streaming,
+        effective_stream_bytes,
+        bottleneck_bus,
+        bottleneck_bandwidth_bps,
+        t_tok_floor_secs,
+        amortized_t_tok_secs,
+        total_time_secs,
+        required_split_disk_bytes,
+        disk_split_sufficient,
+        disk_split_warning,
+        sparse_expert_warning,
+        offline_batch_only,
+        flags_405b_trap,
+        airllm_trap_flagged,
+        recommended_runner,
+        warnings,
+    })
+}
+
+// ---------------------------------------------------------------------------
+// NXH-W12-02: Nexus-KV2 Exact-Span SHA-256 Byte-Anchor Verifier
+// ---------------------------------------------------------------------------
+
+/// Canonical schema id for `Nexus-KV2` exact-span byte anchors.
+pub const NEXUS_KV2_ANCHOR_SCHEMA: &str = "nexus.kv2_span_anchor.v1";
+/// Maximum source buffer size accepted by the byte-anchor verifier (`1 MiB`, `CWE-400`).
+pub const MAX_KV2_SPAN_SOURCE_BYTES: usize = 1_048_576;
+
+/// Exact-span SHA-256 byte anchor pinning verbatim quotes/edits against lossy KV drift.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Kv2SpanAnchor {
+    pub schema: String,
+    pub start_byte: usize,
+    pub end_byte: usize,
+    pub expected_sha256: String,
+}
+
+/// Verified positive match outcome returned by [`verify_kv2_span_anchor`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Kv2SpanVerification {
+    pub start_byte: usize,
+    pub end_byte: usize,
+    pub verified_byte_len: usize,
+    pub computed_sha256: String,
+    pub exact_match: bool,
+}
+
+/// Fail-closed validation errors for [`create_kv2_span_anchor`] and [`verify_kv2_span_anchor`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Kv2AnchorError {
+    InvalidSchema,
+    SourceTooLarge,
+    InvalidByteRange,
+    EmptySpan,
+    InvalidExpectedDigest,
+    DigestMismatch,
+}
+
+fn sha256_lower_hex(bytes: &[u8]) -> String {
+    let digest = Sha256::digest(bytes);
+    let mut out = String::with_capacity(64);
+    for byte in digest {
+        use std::fmt::Write;
+        let _ = write!(&mut out, "{byte:02x}");
+    }
+    out
+}
+
+fn is_lower_sha256_hex(s: &str) -> bool {
+    s.len() == 64 && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+fn constant_time_equal_bytes(a: &[u8], b: &[u8]) -> bool {
+    if a.len() != b.len() {
+        return false;
+    }
+    let mut diff = 0_u8;
+    for (&x, &y) in a.iter().zip(b.iter()) {
+        diff |= x ^ y;
+    }
+    diff == 0
+}
+
+/// Creates a `Nexus-KV2` exact-span SHA-256 byte anchor over `source_bytes[start_byte..end_byte]`.
+pub fn create_kv2_span_anchor(
+    source_bytes: &[u8],
+    start_byte: usize,
+    end_byte: usize,
+) -> Result<Kv2SpanAnchor, Kv2AnchorError> {
+    if source_bytes.len() > MAX_KV2_SPAN_SOURCE_BYTES {
+        return Err(Kv2AnchorError::SourceTooLarge);
+    }
+    if start_byte > end_byte || end_byte > source_bytes.len() {
+        return Err(Kv2AnchorError::InvalidByteRange);
+    }
+    if start_byte == end_byte {
+        return Err(Kv2AnchorError::EmptySpan);
+    }
+    Ok(Kv2SpanAnchor {
+        schema: NEXUS_KV2_ANCHOR_SCHEMA.to_string(),
+        start_byte,
+        end_byte,
+        expected_sha256: sha256_lower_hex(&source_bytes[start_byte..end_byte]),
+    })
+}
+
+/// Verifies a `Nexus-KV2` exact-span SHA-256 byte anchor in constant time (`CWE-208`).
+pub fn verify_kv2_span_anchor(
+    source_bytes: &[u8],
+    anchor: &Kv2SpanAnchor,
+) -> Result<Kv2SpanVerification, Kv2AnchorError> {
+    if anchor.schema != NEXUS_KV2_ANCHOR_SCHEMA {
+        return Err(Kv2AnchorError::InvalidSchema);
+    }
+    if source_bytes.len() > MAX_KV2_SPAN_SOURCE_BYTES {
+        return Err(Kv2AnchorError::SourceTooLarge);
+    }
+    if anchor.start_byte > anchor.end_byte || anchor.end_byte > source_bytes.len() {
+        return Err(Kv2AnchorError::InvalidByteRange);
+    }
+    if anchor.start_byte == anchor.end_byte {
+        return Err(Kv2AnchorError::EmptySpan);
+    }
+    if !is_lower_sha256_hex(&anchor.expected_sha256) {
+        return Err(Kv2AnchorError::InvalidExpectedDigest);
+    }
+    let span = &source_bytes[anchor.start_byte..anchor.end_byte];
+    let computed_sha256 = sha256_lower_hex(span);
+    if !constant_time_equal_bytes(computed_sha256.as_bytes(), anchor.expected_sha256.as_bytes()) {
+        return Err(Kv2AnchorError::DigestMismatch);
+    }
+    Ok(Kv2SpanVerification {
+        start_byte: anchor.start_byte,
+        end_byte: anchor.end_byte,
+        verified_byte_len: span.len(),
+        computed_sha256,
+        exact_match: true,
+    })
+}
+
+// ---------------------------------------------------------------------------
+// NTI-69: Bounded Approval TTL (<= 900 s) + Single-Use Nonce Replay Guard
+// ---------------------------------------------------------------------------
+
+/// Maximum allowed `NTI-69` approval TTL (15 minutes = `900 s`; rejects `901 s` and `1095 d`).
+pub const MAX_NTI69_APPROVAL_TTL_SECS: i64 = 900;
+/// Maximum byte length allowed for a single-use approval nonce (`CWE-400`).
+pub const MAX_NTI69_NONCE_BYTES: usize = 128;
+/// Maximum unexpired nonces tracked concurrently before failing closed (`CWE-400`).
+pub const MAX_NTI69_CONSUMED_NONCES: usize = 4_096;
+
+/// Validated bounded TTL verdict returned by [`validate_nti69_ttl_window`] and
+/// [`Nti69NonceLedger::check_and_consume`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Nti69TtlVerdict {
+    pub nonce: String,
+    pub ttl_secs: i64,
+    pub remaining_secs: i64,
+    pub expires_at_epoch_s: i64,
+}
+
+/// Fail-closed validation errors for `NTI-69` TTL and single-use nonce replay checks.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Nti69TtlError {
+    InvalidNonce,
+    InvalidTimestamp,
+    ApprovalExpired,
+    TtlExceedsMax900s { ttl_secs: i64 },
+    NonceReplayed,
+    NonceCacheFull,
+}
+
+fn is_valid_nti69_nonce(nonce: &str) -> bool {
+    !nonce.is_empty() && nonce.len() <= MAX_NTI69_NONCE_BYTES && nonce.bytes().all(|b| b.is_ascii_graphic())
+}
+
+/// Validates an `NTI-69` approval TTL window (`1..=900 s`, rejecting `901 s` and `1095 d`).
+pub fn validate_nti69_ttl_window(
+    issued_at_epoch_s: i64,
+    expires_at_epoch_s: i64,
+    now_epoch_s: i64,
+) -> Result<(i64, i64), Nti69TtlError> {
+    if issued_at_epoch_s < 0 || expires_at_epoch_s < 0 || now_epoch_s < 0 || issued_at_epoch_s > now_epoch_s {
+        return Err(Nti69TtlError::InvalidTimestamp);
+    }
+    if expires_at_epoch_s <= now_epoch_s {
+        return Err(Nti69TtlError::ApprovalExpired);
+    }
+    let issued_ttl = expires_at_epoch_s.checked_sub(issued_at_epoch_s).ok_or(Nti69TtlError::InvalidTimestamp)?;
+    if issued_ttl <= 0 {
+        return Err(Nti69TtlError::InvalidTimestamp);
+    }
+    if issued_ttl > MAX_NTI69_APPROVAL_TTL_SECS {
+        return Err(Nti69TtlError::TtlExceedsMax900s { ttl_secs: issued_ttl });
+    }
+    let remaining_ttl = expires_at_epoch_s.checked_sub(now_epoch_s).ok_or(Nti69TtlError::InvalidTimestamp)?;
+    if remaining_ttl > MAX_NTI69_APPROVAL_TTL_SECS {
+        return Err(Nti69TtlError::TtlExceedsMax900s { ttl_secs: remaining_ttl });
+    }
+    Ok((issued_ttl, remaining_ttl))
+}
+
+/// Bounded in-memory single-use nonce replay ledger for `NTI-69` approvals (`CWE-294`, `CWE-400`).
+#[derive(Debug, Default, Clone)]
+pub struct Nti69NonceLedger {
+    consumed: BTreeMap<String, i64>,
+}
+
+impl Nti69NonceLedger {
+    #[must_use]
+    pub fn new() -> Self {
+        Self { consumed: BTreeMap::new() }
+    }
+
+    #[must_use]
+    pub fn consumed_len(&self) -> usize {
+        self.consumed.len()
+    }
+
+    /// Validates TTL (`<= 900 s`), prunes strictly expired nonces, rejects any replay of an
+    /// active nonce, and atomically records the nonce as consumed.
+    pub fn check_and_consume(
+        &mut self,
+        nonce: &str,
+        issued_at_epoch_s: i64,
+        expires_at_epoch_s: i64,
+        now_epoch_s: i64,
+    ) -> Result<Nti69TtlVerdict, Nti69TtlError> {
+        if !is_valid_nti69_nonce(nonce) {
+            return Err(Nti69TtlError::InvalidNonce);
+        }
+        let (ttl_secs, remaining_secs) = validate_nti69_ttl_window(issued_at_epoch_s, expires_at_epoch_s, now_epoch_s)?;
+
+        // Prune strictly expired entries so the cache stays bounded without ever allowing active replay.
+        self.consumed.retain(|_, exp| *exp > now_epoch_s);
+
+        if self.consumed.contains_key(nonce) {
+            return Err(Nti69TtlError::NonceReplayed);
+        }
+        if self.consumed.len() >= MAX_NTI69_CONSUMED_NONCES {
+            return Err(Nti69TtlError::NonceCacheFull);
+        }
+        self.consumed.insert(nonce.to_string(), expires_at_epoch_s);
+        Ok(Nti69TtlVerdict { nonce: nonce.to_string(), ttl_secs, remaining_secs, expires_at_epoch_s })
+    }
+}
+
+// ---------------------------------------------------------------------------
 // Tests
 // ---------------------------------------------------------------------------
 
@@ -950,5 +1468,222 @@ mod tests {
         let enabled =
             CompressionEvalReceipt { default_enabled: true, ..valid_eval_receipt(CompressionPatternKind::Caveman) };
         assert_eq!(evaluate_compression_receipt(&enabled), Err(CompressionEvalError::MustDefaultDisabled));
+    }
+
+    #[test]
+    fn pre_download_physics_flags_405b_ram_bypass_moe_and_flexgen_batch() {
+        // Llama-3.1-405B on PCIe 4.0 laptop (32 GB RAM, 1 TB disk): ~108.9 s/tok, 1.62 TB split blocked.
+        let llama_405b = PreDownloadPhysicsInput {
+            model_id: "Llama-3.1-405B-BF16".to_string(),
+            total_model_bytes: 811_000_000_000.0,
+            active_stream_bytes: 811_000_000_000.0,
+            free_ram_bytes: 24_000_000_000.0,
+            free_disk_bytes: 1_000_000_000_000.0,
+            b_ssd_bps: 7_450_000_000.0,
+            b_ram_bps: 89_600_000_000.0,
+            b_pcie_bps: 15_750_000_000.0,
+            is_sparse_moe: false,
+            engine_supports_sparse_experts: false,
+            mode: DownloadRunMode::InteractiveChat,
+            target_tokens: 500,
+            batch_size: 1,
+        };
+        let rep = evaluate_pre_download_physics(&llama_405b).unwrap();
+        assert!(!rep.fits_in_free_ram);
+        assert!(!rep.skip_gpu_streaming);
+        assert!(rep.disk_split_warning);
+        assert!(!rep.disk_split_sufficient);
+        assert!(rep.flags_405b_trap);
+        assert!(rep.airllm_trap_flagged);
+        assert_eq!(rep.bottleneck_bus, PhysicsBottleneckBus::Ssd);
+        assert_eq!(rep.recommended_runner, RecommendedDownloadRunner::BlockedInsufficientDisk);
+        assert!((rep.t_tok_floor_secs - (811.0 / 7.45)).abs() < 1e-6);
+        assert!(rep.warnings.iter().any(|w| w.contains("1.62 TB")));
+
+        // RAM-fit bypass skips GPU streaming (PR #324).
+        let ram_fit = PreDownloadPhysicsInput {
+            model_id: "Qwen2.5-Coder-32B-Q4".to_string(),
+            total_model_bytes: 17_600_000_000.0,
+            active_stream_bytes: 17_600_000_000.0,
+            free_ram_bytes: 24_000_000_000.0,
+            free_disk_bytes: 500_000_000_000.0,
+            b_ssd_bps: 7_450_000_000.0,
+            b_ram_bps: 89_600_000_000.0,
+            b_pcie_bps: 15_750_000_000.0,
+            is_sparse_moe: false,
+            engine_supports_sparse_experts: false,
+            mode: DownloadRunMode::InteractiveChat,
+            target_tokens: 500,
+            batch_size: 1,
+        };
+        let ram_rep = evaluate_pre_download_physics(&ram_fit).unwrap();
+        assert!(ram_rep.fits_in_free_ram);
+        assert!(ram_rep.skip_gpu_streaming);
+        assert!(!ram_rep.airllm_trap_flagged);
+        assert_eq!(ram_rep.recommended_runner, RecommendedDownloadRunner::DirectRamBypass);
+
+        // Sparse MoE without sparse support streams full 688 GB; with support streams 37 GB.
+        let moe_no_sparse = PreDownloadPhysicsInput {
+            model_id: "DeepSeek-V3-671B-FP8".to_string(),
+            total_model_bytes: 688_000_000_000.0,
+            active_stream_bytes: 37_000_000_000.0,
+            free_ram_bytes: 52_000_000_000.0,
+            free_disk_bytes: 2_000_000_000_000.0,
+            b_ssd_bps: 7_450_000_000.0,
+            b_ram_bps: 102_400_000_000.0,
+            b_pcie_bps: 31_500_000_000.0,
+            is_sparse_moe: true,
+            engine_supports_sparse_experts: false,
+            mode: DownloadRunMode::InteractiveChat,
+            target_tokens: 500,
+            batch_size: 1,
+        };
+        let moe_bad = evaluate_pre_download_physics(&moe_no_sparse).unwrap();
+        assert!(moe_bad.sparse_expert_warning);
+        assert!((moe_bad.effective_stream_bytes - 688_000_000_000.0).abs() < 1.0);
+
+        let moe_good = evaluate_pre_download_physics(&PreDownloadPhysicsInput {
+            engine_supports_sparse_experts: true,
+            ..moe_no_sparse.clone()
+        })
+        .unwrap();
+        assert!(!moe_good.sparse_expert_warning);
+        assert!((moe_good.effective_stream_bytes - 37_000_000_000.0).abs() < 1.0);
+        assert_eq!(moe_good.recommended_runner, RecommendedDownloadRunner::SparseMoeEngine);
+
+        // Offline FlexGen batch mode amortizes across B=50 while marking offline-only (CCR-1).
+        let flexgen = evaluate_pre_download_physics(&PreDownloadPhysicsInput {
+            model_id: "CodeLlama-34B-BF16".to_string(),
+            total_model_bytes: 68_000_000_000.0,
+            active_stream_bytes: 68_000_000_000.0,
+            free_ram_bytes: 16_000_000_000.0,
+            free_disk_bytes: 500_000_000_000.0,
+            b_ssd_bps: 3_500_000_000.0,
+            b_ram_bps: 80_000_000_000.0,
+            b_pcie_bps: 15_750_000_000.0,
+            is_sparse_moe: false,
+            engine_supports_sparse_experts: false,
+            mode: DownloadRunMode::OfflineFlexGenBatch,
+            target_tokens: 500,
+            batch_size: 50,
+        })
+        .unwrap();
+        assert!(flexgen.offline_batch_only);
+        assert_eq!(flexgen.recommended_runner, RecommendedDownloadRunner::OfflineFlexGenBatch);
+        assert!((flexgen.amortized_t_tok_secs - (flexgen.t_tok_floor_secs / 50.0)).abs() < 1e-9);
+
+        // Fail closed on NaN, Inf, zero, negative, and active > total.
+        for bad_val in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, 0.0, -1.0] {
+            let bad = PreDownloadPhysicsInput { b_ssd_bps: bad_val, ..ram_fit.clone() };
+            assert_eq!(evaluate_pre_download_physics(&bad), Err(PreDownloadPhysicsError::NonPositiveOrNanInput));
+        }
+        let bad_active = PreDownloadPhysicsInput {
+            active_stream_bytes: 20_000_000_000.0,
+            total_model_bytes: 10_000_000_000.0,
+            ..ram_fit.clone()
+        };
+        assert_eq!(evaluate_pre_download_physics(&bad_active), Err(PreDownloadPhysicsError::ActiveBytesExceedTotal));
+        let bad_tokens = PreDownloadPhysicsInput { target_tokens: 0, ..ram_fit.clone() };
+        assert_eq!(evaluate_pre_download_physics(&bad_tokens), Err(PreDownloadPhysicsError::InvalidTargetTokens));
+        let bad_batch = PreDownloadPhysicsInput { batch_size: 0, ..ram_fit };
+        assert_eq!(evaluate_pre_download_physics(&bad_batch), Err(PreDownloadPhysicsError::InvalidBatchSize));
+    }
+
+    #[test]
+    fn kv2_span_anchor_verifies_positive_and_rejects_tampered_negative() {
+        let source = b"prefix exact quote: \"SHA-256 verified\" suffix";
+        let start = 21;
+        let end = 37;
+        assert_eq!(&source[start..end], b"SHA-256 verified");
+
+        let anchor = create_kv2_span_anchor(source, start, end).unwrap();
+        assert_eq!(anchor.schema, NEXUS_KV2_ANCHOR_SCHEMA);
+        assert_eq!(anchor.expected_sha256.len(), 64);
+
+        let ok = verify_kv2_span_anchor(source, &anchor).unwrap();
+        assert!(ok.exact_match);
+        assert_eq!(ok.verified_byte_len, end - start);
+        assert_eq!(ok.computed_sha256, anchor.expected_sha256);
+
+        // Negative control: 1-byte mutation must fail closed with DigestMismatch.
+        let mut tampered = source.to_vec();
+        tampered[start] = b's';
+        assert_eq!(verify_kv2_span_anchor(&tampered, &anchor), Err(Kv2AnchorError::DigestMismatch));
+
+        // Bounds, empty span, schema, and digest format checks.
+        assert_eq!(create_kv2_span_anchor(source, 5, 5), Err(Kv2AnchorError::EmptySpan));
+        assert_eq!(create_kv2_span_anchor(source, 10, 5), Err(Kv2AnchorError::InvalidByteRange));
+        assert_eq!(create_kv2_span_anchor(source, 0, source.len() + 1), Err(Kv2AnchorError::InvalidByteRange));
+        let bad_schema = Kv2SpanAnchor { schema: "wrong.v0".to_string(), ..anchor.clone() };
+        assert_eq!(verify_kv2_span_anchor(source, &bad_schema), Err(Kv2AnchorError::InvalidSchema));
+        let bad_digest = Kv2SpanAnchor { expected_sha256: "ABCD".to_string(), ..anchor };
+        assert_eq!(verify_kv2_span_anchor(source, &bad_digest), Err(Kv2AnchorError::InvalidExpectedDigest));
+        // Standard NIST vector parity check for "abc".
+        let abc = create_kv2_span_anchor(b"abc", 0, 3).unwrap();
+        assert_eq!(abc.expected_sha256, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+    }
+
+    #[test]
+    fn nti69_ttl_and_nonce_ledger_enforce_900s_cap_and_reject_replays() {
+        let now = 1_798_814_000_i64;
+        let mut ledger = Nti69NonceLedger::new();
+
+        // Exact 900 s boundary succeeds once, replay fails closed.
+        let ok = ledger.check_and_consume("n-w11-0001", now, now + 900, now).unwrap();
+        assert_eq!(ok.ttl_secs, 900);
+        assert_eq!(ok.remaining_secs, 900);
+        assert_eq!(ledger.consumed_len(), 1);
+        assert_eq!(ledger.check_and_consume("n-w11-0001", now, now + 600, now), Err(Nti69TtlError::NonceReplayed));
+
+        // 901 s and 1095 d (94_608_000 s) strictly rejected.
+        assert_eq!(
+            ledger.check_and_consume("n-w11-901", now, now + 901, now),
+            Err(Nti69TtlError::TtlExceedsMax900s { ttl_secs: 901 })
+        );
+        let ttl_1095d = 1_095_i64 * 86_400;
+        assert_eq!(
+            ledger.check_and_consume("n-w11-1095d", now, now + ttl_1095d, now),
+            Err(Nti69TtlError::TtlExceedsMax900s { ttl_secs: ttl_1095d })
+        );
+        // Backdated issued_at stretching total TTL to 901 s also rejected.
+        assert_eq!(
+            ledger.check_and_consume("n-w11-backdate", now - 1, now + 900, now),
+            Err(Nti69TtlError::TtlExceedsMax900s { ttl_secs: 901 })
+        );
+        // Expired and invalid timestamps / nonces fail closed.
+        assert_eq!(ledger.check_and_consume("n-w11-exp", now - 10, now, now), Err(Nti69TtlError::ApprovalExpired));
+        assert_eq!(ledger.check_and_consume("n-w11-fut", now + 5, now + 60, now), Err(Nti69TtlError::InvalidTimestamp));
+        assert_eq!(ledger.check_and_consume("", now, now + 60, now), Err(Nti69TtlError::InvalidNonce));
+        assert_eq!(ledger.check_and_consume("bad nonce", now, now + 60, now), Err(Nti69TtlError::InvalidNonce));
+
+        // Once expired past `expires_at`, pruning drops old entry to keep memory bounded (`CWE-400`).
+        let ok2 = ledger.check_and_consume("n-w11-0002", now + 901, now + 1_200, now + 901).unwrap();
+        assert_eq!(ok2.ttl_secs, 299);
+        assert_eq!(ledger.consumed_len(), 1);
+    }
+
+    #[test]
+    fn a_model_that_fits_in_ram_needs_one_copy_on_disk_and_is_limited_by_ram() {
+        let input = PreDownloadPhysicsInput {
+            model_id: "small-7b".into(),
+            total_model_bytes: 8e9,
+            active_stream_bytes: 8e9,
+            free_ram_bytes: 32e9,
+            free_disk_bytes: 12e9,
+            b_ssd_bps: 3e9,
+            b_ram_bps: 50e9,
+            b_pcie_bps: 16e9,
+            mode: DownloadRunMode::InteractiveChat,
+            target_tokens: 500,
+            batch_size: 1,
+            is_sparse_moe: false,
+            engine_supports_sparse_experts: false,
+        };
+        let out = evaluate_pre_download_physics(&input).unwrap();
+        assert_eq!(out.recommended_runner, RecommendedDownloadRunner::DirectRamBypass);
+        assert_eq!(out.bottleneck_bus, PhysicsBottleneckBus::Ram);
+        assert!(!out.disk_split_warning);
+        let full = evaluate_pre_download_physics(&PreDownloadPhysicsInput { free_disk_bytes: 7e9, ..input }).unwrap();
+        assert_eq!(full.recommended_runner, RecommendedDownloadRunner::BlockedInsufficientDisk);
     }
 }

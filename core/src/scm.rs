@@ -313,6 +313,12 @@ impl Repo {
         Repo { timeout, ..self.clone() }
     }
 
+    /// One version of a conflicted file from git's index: `stage` 1 (common base), 2 (ours) or 3 (theirs). Fails
+    /// when git keeps no such version. `rel` must be a fixed name from this crate, never a name from the webview.
+    pub(crate) fn stage_blob(&self, rel: &str, stage: u8) -> Result<Vec<u8>, ScmError> {
+        self.run(&["cat-file", "blob", &format!(":{stage}:{rel}")])
+    }
+
     /// The staged paths (at most `MAX_STATUS_ENTRIES`), as git reports them: untrusted text, for comparison only.
     pub fn staged_paths(&self) -> Result<Vec<String>, ScmError> {
         let out = self.run(&["diff", "--cached", "--name-only", "-z", "--no-renames", "--no-ext-diff"])?;
