@@ -49,19 +49,18 @@ Record each as an archived run with screenshots, then update the row.
 
 ### B. Sheprd concepts (`SHP`)
 
-The master copy of [SHEPRD-CONCEPTS-PLAN.md](SHEPRD-CONCEPTS-PLAN.md) is in `nexus-engine`; edit it there and copy it here.
-Take concepts only, no code from the source project. For each row: read the "I / E / T" column to see which part belongs to
-the IDE. Check: a test in `core` for the rule, and a UI test for the screen. Security rows (path locks, checkpoints,
-worktrees) need a test with a hostile path (`..`, absolute, symbolic link).
+**Do not build the IDE halves of these yet.** A Claude thread built the engine halves of `SHP-1` to `11` and `13` to `25`
+(waiting for a merge) and is doing `SHP-12` and the IDE reading of `refs/nexus/checkpoints` next. What is free is in
+[nexus-engine build-guide/SHP.md](https://github.com/Shatoshinakamoto/nexus-engine/blob/claude/project-thread-db7n8l/docs/roadmap/build-guide/SHP.md) (mostly fleet screens: `SHP-N6`, `N7`, `N11`, `N12`, `N14`, `N15`). An IDE
+screen for one of them follows the steps there. The master plan copy is edited in `nexus-engine` and copied here.
 
-### C. LTX concepts (`LTX`) and FocusQueue/Kairos concepts (`FQK`)
+### C. LTX and FocusQueue/Kairos concepts (`LTX`, `FQK`)
 
-[LTX-CONCEPTS-PLAN.md](LTX-CONCEPTS-PLAN.md) is mainly engine work; only change the IDE where a row names it.
-[FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md](FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md): follow its licence rules, and never open, search
-or copy the Kairos-IDE code (AGPL). Check each row as its plan says. `LTX-PC-*` rows are computer checks.
-
-Several `LTX` rows (`D1` to `D3`, `E7`, `T6`) are NEXUS Desktop screens. Their steps and labelled mock-ups are in
-`nexus-engine`, `docs/roadmap/BUILD-GUIDE.md` section M (pull request 640 until it merges).
+The IDE copies of these plans are the same rows as the engine's. **Full steps for each open row are in `nexus-engine`:**
+[LTX.md](https://github.com/Shatoshinakamoto/nexus-engine/blob/claude/project-thread-db7n8l/docs/roadmap/build-guide/LTX.md) (includes the IDE rows `LTX-I1` to `I7`) and [FQK.md](https://github.com/Shatoshinakamoto/nexus-engine/blob/claude/project-thread-db7n8l/docs/roadmap/build-guide/FQK.md). Build in the IDE only what a row
+or those steps name for the IDE. Never open, search or copy the Kairos-IDE code (AGPL). `LTX-PC-*` rows are computer
+checks. Desktop screen mock-ups are in the engine's [BUILD-GUIDE.md](https://github.com/Shatoshinakamoto/nexus-engine/blob/claude/project-thread-db7n8l/docs/roadmap/build-guide/../BUILD-GUIDE.md), section M. The links point at
+the branch of engine pull request 640; after it merges, read the same paths on `main`.
 
 ### D. Screens and easy use (`UIX-31`)
 
