@@ -2,6 +2,11 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2027-01-02 - Plan copy: letter to the Kairos author corrected (`FQK-2`)
+
+### Changed
+- `docs/roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md`: same text as in nexus-engine again. Documentation only.
+
 ## 2027-01-02 - Follow-ups from the video references (plan only)
 
 ### Added
