@@ -9,7 +9,7 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 - **What changed:** new `scm_mend_logs` command for three fixed log files.
 - **Why it is secure now:** no repository script is run; fixed names; fails closed; see
   [features/log-mend.md](features/log-mend.md).
-- **Verification:** core tests, `HistoryTest/runs/RUNID_HERE`.
+- **Verification:** core tests, `HistoryTest/runs/2027-01-02_122457Z_core_638fe00`.
 
 ## 2026-12-30 — Bump `zbus` to `5.19.2` and `zvariant` to `5.15.2` (`RUSTSEC-2026-0740`, `RUSTSEC-2026-0741`, `HX-18`)
 - **Type:** CVE remediation

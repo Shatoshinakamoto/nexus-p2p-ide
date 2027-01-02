@@ -52,4 +52,4 @@ None added.
 
 ## 8. Test evidence
 
-`HistoryTest/runs/RUNID_HERE`: unit tests, and a real merge conflict mended and staged in a temporary repository.
+`HistoryTest/runs/2027-01-02_122457Z_core_638fe00`: unit tests, and a real merge conflict mended and staged in a temporary repository.
