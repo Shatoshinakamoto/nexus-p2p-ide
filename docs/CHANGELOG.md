@@ -2,6 +2,11 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2027-01-02 - Follow-ups from the video references (plan only)
+
+### Added
+- [roadmap/VIDEO-REFERENCE-FOLLOW-UPS.md](roadmap/VIDEO-REFERENCE-FOLLOW-UPS.md). No code changed.
+
 ## 2026-12-26 - Sheets: corrections after a reading of the code
 
 ### Fixed
