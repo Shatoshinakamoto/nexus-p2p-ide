@@ -4,6 +4,8 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 
 | Document | Description |
 |---|---|
+| [roadmap/BUILD-GUIDE.md](roadmap/BUILD-GUIDE.md) | Step-by-step guide to the open roadmap goals and how each is checked |
+| [roadmap/BUILD-GUIDE-ROWS.md](roadmap/BUILD-GUIDE-ROWS.md) | Every open table row with its source line (generated 2027-01-02) |
 | [features/site-pages.md](features/site-pages.md) | Pages of the documentation site: how a page is written, what the builder adds from the source code, and what it refuses |
 | [commands/site-tools.md](commands/site-tools.md) | `site/tools`: build, check and test the documentation site |
 | [files/site-documents.md](files/site-documents.md) | Which documents of this repository the public site shows, and what is taken out of them first |
