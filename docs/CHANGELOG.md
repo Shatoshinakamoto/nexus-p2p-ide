@@ -2,6 +2,11 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2027-01-02 - Build guides for the open roadmap goals
+
+### Added
+- `docs/roadmap/BUILD-GUIDE.md` and `BUILD-GUIDE-ROWS.md`. Documentation only; no roadmap states or totals changed.
+
 ## 2027-01-02 - Wave N11: pre-download model-fit picker (PR 111, entry added afterwards)
 
 ### Added
@@ -806,7 +811,6 @@ Documentation only. No code, `LICENSE` or `NOTICE` file changed.
 - Restoring a checkpoint could overwrite an ignored file that the checkpoint or its commit held (for example a `.env` that
   was committed once and ignored later), and could remove ignored files in a folder that stood where the checkpoint has a
   file. Neither was in the safety checkpoint, so the content was lost.
-
 
 ## 2026-12-22 - Agent worktrees and overlap reports (SHP-3, SHP-4)
 ### Added
