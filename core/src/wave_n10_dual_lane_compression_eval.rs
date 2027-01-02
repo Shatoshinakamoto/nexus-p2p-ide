@@ -776,18 +776,21 @@ pub fn evaluate_pre_download_physics(
 
     let fits_in_free_ram = input.total_model_bytes <= input.free_ram_bytes;
     let skip_gpu_streaming = fits_in_free_ram;
-    let sparse_expert_warning = input.is_sparse_moe && !input.engine_supports_sparse_experts;
+    // A model held in RAM is not streamed from disk, so the streaming trap does not apply to it.
+    let sparse_expert_warning = !fits_in_free_ram && input.is_sparse_moe && !input.engine_supports_sparse_experts;
     let effective_stream_bytes =
         if sparse_expert_warning { input.total_model_bytes } else { input.active_stream_bytes };
 
-    let (bottleneck_bus, bottleneck_bandwidth_bps) =
-        if input.b_ssd_bps <= input.b_ram_bps && input.b_ssd_bps <= input.b_pcie_bps {
-            (PhysicsBottleneckBus::Ssd, input.b_ssd_bps)
-        } else if input.b_pcie_bps <= input.b_ram_bps {
-            (PhysicsBottleneckBus::Pcie, input.b_pcie_bps)
-        } else {
-            (PhysicsBottleneckBus::Ram, input.b_ram_bps)
-        };
+    // Held in RAM: tokens are limited by RAM bandwidth, never by the disk or the GPU link.
+    let (bottleneck_bus, bottleneck_bandwidth_bps) = if fits_in_free_ram {
+        (PhysicsBottleneckBus::Ram, input.b_ram_bps)
+    } else if input.b_ssd_bps <= input.b_ram_bps && input.b_ssd_bps <= input.b_pcie_bps {
+        (PhysicsBottleneckBus::Ssd, input.b_ssd_bps)
+    } else if input.b_pcie_bps <= input.b_ram_bps {
+        (PhysicsBottleneckBus::Pcie, input.b_pcie_bps)
+    } else {
+        (PhysicsBottleneckBus::Ram, input.b_ram_bps)
+    };
 
     let t_tok_floor_secs = effective_stream_bytes / bottleneck_bandwidth_bps;
     let required_split_disk_bytes = input.total_model_bytes * DISK_SPLIT_MULTIPLIER;
@@ -805,8 +808,11 @@ pub fn evaluate_pre_download_physics(
     let model_lower = input.model_id.to_ascii_lowercase();
     let is_405b = model_lower.contains("405b");
     let disk_split_sufficient = input.free_disk_bytes >= required_split_disk_bytes;
+    // Only a model that has to be split for streaming needs twice its size; one that fits in RAM needs one copy.
+    let download_fits = input.free_disk_bytes >= input.total_model_bytes;
+    let disk_blocked = if fits_in_free_ram { !download_fits } else { !disk_split_sufficient };
     let disk_split_warning =
-        !disk_split_sufficient || input.total_model_bytes >= LARGE_MODEL_DISK_WARN_BYTES || is_405b;
+        disk_blocked || (!fits_in_free_ram && (input.total_model_bytes >= LARGE_MODEL_DISK_WARN_BYTES || is_405b));
     let offline_batch_only = matches!(input.mode, DownloadRunMode::OfflineFlexGenBatch);
     let flags_405b_trap = is_405b && !fits_in_free_ram;
     let airllm_trap_flagged = !fits_in_free_ram
@@ -815,7 +821,7 @@ pub fn evaluate_pre_download_physics(
             || flags_405b_trap
             || !disk_split_sufficient);
 
-    let recommended_runner = if !disk_split_sufficient {
+    let recommended_runner = if disk_blocked {
         RecommendedDownloadRunner::BlockedInsufficientDisk
     } else if fits_in_free_ram {
         RecommendedDownloadRunner::DirectRamBypass
@@ -834,7 +840,9 @@ pub fn evaluate_pre_download_physics(
                 .to_string(),
         );
     }
-    if disk_split_warning {
+    if disk_split_warning && fits_in_free_ram {
+        warnings.push("Q2 disk: not enough free disk to download one copy of the model.".to_string());
+    } else if disk_split_warning {
         let req_tb = required_split_disk_bytes / 1_000_000_000_000.0;
         let free_tb = input.free_disk_bytes / 1_000_000_000_000.0;
         if flags_405b_trap {
@@ -1652,5 +1660,30 @@ mod tests {
         let ok2 = ledger.check_and_consume("n-w11-0002", now + 901, now + 1_200, now + 901).unwrap();
         assert_eq!(ok2.ttl_secs, 299);
         assert_eq!(ledger.consumed_len(), 1);
+    }
+
+    #[test]
+    fn a_model_that_fits_in_ram_needs_one_copy_on_disk_and_is_limited_by_ram() {
+        let input = PreDownloadPhysicsInput {
+            model_id: "small-7b".into(),
+            total_model_bytes: 8e9,
+            active_stream_bytes: 8e9,
+            free_ram_bytes: 32e9,
+            free_disk_bytes: 12e9,
+            b_ssd_bps: 3e9,
+            b_ram_bps: 50e9,
+            b_pcie_bps: 16e9,
+            mode: DownloadRunMode::InteractiveChat,
+            target_tokens: 500,
+            batch_size: 1,
+            is_sparse_moe: false,
+            engine_supports_sparse_experts: false,
+        };
+        let out = evaluate_pre_download_physics(&input).unwrap();
+        assert_eq!(out.recommended_runner, RecommendedDownloadRunner::DirectRamBypass);
+        assert_eq!(out.bottleneck_bus, PhysicsBottleneckBus::Ram);
+        assert!(!out.disk_split_warning);
+        let full = evaluate_pre_download_physics(&PreDownloadPhysicsInput { free_disk_bytes: 7e9, ..input }).unwrap();
+        assert_eq!(full.recommended_runner, RecommendedDownloadRunner::BlockedInsufficientDisk);
     }
 }

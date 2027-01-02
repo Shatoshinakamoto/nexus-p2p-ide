@@ -1,0 +1,11 @@
+id: 2027-01-02_142953Z_core_9cbf122
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 84.0
+commit: 9cbf1226e71d085d0d92cdee07f28b9e0db03d87
+machine: cloud

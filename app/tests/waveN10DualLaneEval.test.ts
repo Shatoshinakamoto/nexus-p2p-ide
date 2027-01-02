@@ -556,3 +556,19 @@ test("NTI-69 bounded TTL rejects 901s and 1095d and rejects single-use nonce rep
   assert.equal(ok2.ok, true);
   assert.equal(ledger.consumedLen(), 1);
 });
+
+test("a model that fits in RAM needs one copy on disk and is limited by RAM", () => {
+  const input = {
+    model_id: "small-7b", total_model_bytes: 8e9, active_stream_bytes: 8e9, free_ram_bytes: 32e9, free_disk_bytes: 12e9,
+    b_ssd_bps: 3e9, b_ram_bps: 50e9, b_pcie_bps: 16e9, mode: "interactive_chat" as const, target_tokens: 500, batch_size: 1,
+    is_sparse_moe: false, engine_supports_sparse_experts: false,
+  };
+  const out = evaluatePreDownloadPhysics(input);
+  assert.ok(out.ok);
+  assert.equal(out.value.recommended_runner, "direct_ram_bypass");
+  assert.equal(out.value.bottleneck_bus, "ram");
+  assert.equal(out.value.disk_split_warning, false);
+  const full = evaluatePreDownloadPhysics({ ...input, free_disk_bytes: 7e9 });
+  assert.ok(full.ok);
+  assert.equal(full.value.recommended_runner, "blocked_insufficient_disk");
+});
