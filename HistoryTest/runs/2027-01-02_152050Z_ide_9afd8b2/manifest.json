@@ -1,0 +1,63 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "40988c29baae79ea8e0a638c90ccccf204d1dcd9e4e058ed0fe50c6ae88574c9",
+   "size": 1451
+  },
+  "command.txt": {
+   "sha256": "d064abf54044f214f23339144d2989939939c89afbc45ae3b73409f206b5c42d",
+   "size": 89
+  },
+  "environment.md": {
+   "sha256": "0f6f529d048b4a5b3a5f7e297d7ca021948f72d6de8e32e88cb6fd6fc368e408",
+   "size": 193
+  },
+  "logs/output.log": {
+   "sha256": "bd00fef461330b080d2c5d2eaf9d87282aa2b0a9bd1bb8c07e1a2d81050fe2a2",
+   "size": 128716
+  },
+  "results/summary.txt": {
+   "sha256": "a8f69eeb5b3ae8894f784b092fd37c62fbaa0c815bb4b2163aff486c30472aa8",
+   "size": 249
+  }
+ },
+ "previous": {
+  "manifest_sha256": "430f1af3025cbd45a27033d00bcb21e4edd1c18dbffed3f36d78de94e7c8fcb0",
+  "run_id": "2027-01-02_151722Z_ide-supply_ff7ce47"
+ },
+ "run": {
+  "area": "ide",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "9afd8b2c30e6aa319beee105a88de907baaca021",
+  "count_unit": "packages",
+  "date_utc": "2027-01-02T15:20:50Z",
+  "dirty": true,
+  "duration_s": 239.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_152050Z_ide_9afd8b2",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": 79,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "keylike": 1,
+    "secret": 41
+   }
+  },
+  "requested_by": "easy-use-ui",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "IDE checks after merging main again",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

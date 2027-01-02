@@ -403,3 +403,5 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2027-01-02_142953Z_core_9cbf122,2027-01-02T14:29:53Z,core,9cbf122,claude/project-thread-uc50h4,cloud container,pass,,,,IDE core tests with the used-approval-card import test
 2027-01-02_151229Z_ide_ff7ce47,2027-01-02T15:12:29Z,ide,ff7ce47,,cloud container,pass,75,0,0,IDE checks after merging main
 2027-01-02_151722Z_ide-supply_ff7ce47,2027-01-02T15:17:22Z,ide-supply,ff7ce47,,cloud container,pass,76,0,0,IDE supply-chain job
+2027-01-02_152050Z_ide_9afd8b2,2027-01-02T15:20:50Z,ide,9afd8b2,,cloud container,pass,79,0,0,IDE checks after merging main again
+2027-01-02_152452Z_ide-supply_9afd8b2,2027-01-02T15:24:52Z,ide-supply,9afd8b2,,cloud container,pass,76,0,0,IDE supply-chain job after merging main again
