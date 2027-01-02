@@ -12,6 +12,25 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 - **Accepted risk:** a person who pins without comparing trusts the file as it is; that was also so with a typed digest
 - **Verification:** all CI steps passed: 635 core and shell tests, 39 webview tests, 326 browser checks, npm audit gate with 0 findings. Run: [2026-12-26_143501Z_ide-app_4b98ac2](../HistoryTest/runs/2026-12-26_143501Z_ide-app_4b98ac2/RUN.md)
 
+## 2027-01-02 — Wave N11 checks that are not connected yet (PR 111, recorded afterwards)
+- **Type:** accepted risk
+- **CVE / CWE / advisory:** none; CWE-294 (replay), CWE-613 (lifetime)
+- **Affected:** `core/src/wave_n10_dual_lane_compression_eval.rs`, `app/src/waveN10DualLaneEval.ts`
+- **What changed:** the approval lifetime window and nonce ledger, and the KV2 anchor check, were added as functions.
+- **Why it is not protection yet:** nothing outside their tests calls them. `wait_dag_live::decide_approval` clears a
+  decided card and refuses an expired approval, but sets no 900 s upper limit. No screen or command attaches an
+  approval card today. Connecting the checks is open.
+- **Verification:** search for callers; `HistoryTest/runs/2027-01-02_142716Z_webview_7bd317b` and `HistoryTest/runs/2027-01-02_142449Z_core_b23c4a6`.
+
+## 2027-01-02 — A new action that rewrites files after a merge (LTX-I1)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-22, CWE-59, CWE-367, CWE-400, CWE-829
+- **Affected:** `core/src/log_mend.rs`, `core/src/scm.rs`, `app/src-tauri/src/scm.rs`
+- **What changed:** new `scm_mend_logs` command for three fixed log files.
+- **Why it is secure now:** no repository script is run; fixed names; fails closed; see
+  [features/log-mend.md](features/log-mend.md).
+- **Verification:** core tests, `HistoryTest/runs/2027-01-02_122457Z_core_638fe00`.
+
 ## 2026-12-30 — Bump `zbus` to `5.19.2` and `zvariant` to `5.15.2` (`RUSTSEC-2026-0740`, `RUSTSEC-2026-0741`, `HX-18`)
 - **Type:** CVE remediation
 - **CVE / CWE / advisory:** `RUSTSEC-2026-0740` (D-Bus message disconnect / memory exhaustion), `RUSTSEC-2026-0741` (untrusted data memory exhaustion / panic)

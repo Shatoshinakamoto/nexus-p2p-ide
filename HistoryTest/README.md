@@ -153,6 +153,10 @@ This repository started on 2026-11-17; every run since then is here.
 |---|---|---|---|---|
 | 2027-01-02 15:17:22 | ide-supply | `ff7ce47` | pass | [IDE supply-chain job](runs/2027-01-02_151722Z_ide-supply_ff7ce47/RUN.md) |
 | 2027-01-02 15:12:29 | ide | `ff7ce47` | pass | [IDE checks after merging main](runs/2027-01-02_151229Z_ide_ff7ce47/RUN.md) |
+| 2027-01-02 14:29:53 | core | `9cbf122` | pass | [IDE core tests with the used-approval-card import test](runs/2027-01-02_142953Z_core_9cbf122/RUN.md) |
+| 2027-01-02 14:27:16 | webview | `7bd317b` | pass | [Webview tests covering PR 111 and the verdict fix](runs/2027-01-02_142716Z_webview_7bd317b/RUN.md) |
+| 2027-01-02 14:24:49 | core | `b23c4a6` | pass | [IDE core tests after the pre-download verdict fix](runs/2027-01-02_142449Z_core_b23c4a6/RUN.md) |
+| 2027-01-02 12:24:57 | core | `638fe00` | pass | [IDE core tests with Mend log conflicts (LTX-I1)](runs/2027-01-02_122457Z_core_638fe00/RUN.md) |
 | 2026-12-26 23:13:18 | ci | `60b7c78` | pass | [Workflow replay: check list named among steering files](runs/2026-12-26_231318Z_ci_60b7c78/RUN.md) |
 | 2026-12-26 22:52:14 | sheets | `6054a92` | pass | [PR 76 with main through 79: the workflow's commands](runs/2026-12-26_225214Z_sheets_6054a92/RUN.md) |
 | 2026-12-26 22:24:26 | app | `48b0660` | pass | [Window: lineage of a community adapter](runs/2026-12-26_222426Z_app_48b0660/RUN.md) |

@@ -21,6 +21,37 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 ### Changed
 - The bar on the left leaves out the four opt-in views while they are off. "Show all views" brings them back.
 
+## 2027-01-02 - Wave N11: pre-download model-fit picker (PR 111, entry added afterwards)
+
+### Added
+- A pre-download picker in the wait-graph panel: whether a model fits in memory, which bus limits it and how much
+  disk a split needs.
+- `nexus.kv2_span_anchor.v1` SHA-256 span anchor, and a 900 s approval lifetime check with a one-use nonce ledger.
+  Only their tests call these two so far; no screen or command uses them.
+
+## 2027-01-02 - Pre-download verdict for a model that fits in memory
+
+### Fixed
+- A model that fits in free RAM was reported "blocked, not enough disk" unless twice its size was free, and its speed
+  floor was computed from the SSD. It now needs one copy on disk and is limited by RAM bandwidth.
+
+## 2027-01-02 - Mend log conflicts from Source Control (LTX-I1)
+
+### Added
+- `CONTRIBUTING.md`: tests fake only at the side-effect boundary; one place logs the full error (LTX-X3).
+- **Mend log conflicts** in Source control: after a merge, keeps both sides' new entries of the changelog and security
+  log and stages them, without running any script from the folder ([page](features/log-mend.md)).
+
+## 2027-01-02 - Plan copy: letter to the Kairos author corrected (`FQK-2`)
+
+### Changed
+- `docs/roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md`: same text as in nexus-engine again. Documentation only.
+
+## 2027-01-02 - Follow-ups from the video references (plan only)
+
+### Added
+- [roadmap/VIDEO-REFERENCE-FOLLOW-UPS.md](roadmap/VIDEO-REFERENCE-FOLLOW-UPS.md). No code changed.
+
 ## 2026-12-26 - Sheets: corrections after a reading of the code
 
 ### Fixed

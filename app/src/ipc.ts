@@ -530,6 +530,8 @@ export interface SecretFinding { path: string; line: number; kinds: string[]; re
 export interface CommitResult { id: string | null; found: SecretFinding[]; truncated: boolean }
 /** Commits what is staged (hooks off). `allowFound`: only after the person saw the findings and pressed "Commit anyway". */
 export const scmCommit = (message: string, allowFound: boolean) => call<CommitResult>("scm_commit", { message, allowFound });
+export interface ScmMended { rel: string; done: boolean; note: string }
+export const scmMendLogs = () => call<ScmMended[]>("scm_mend_logs");
 export const scmLog = () => call<ScmCommit[]>("scm_log");
 
 // ---- Rewind and fork (SHP-9): src-tauri/src/rewind.rs, docs/features/rewind-and-fork.md

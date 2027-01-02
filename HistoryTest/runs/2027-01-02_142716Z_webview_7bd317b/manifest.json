@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "e467d82d0928f280a174eb6d44561cf28f4b666e9c705d153d3ae02621e7a0a2",
+   "size": 1478
+  },
+  "command.txt": {
+   "sha256": "7fd407a5cb32087dccad7581f0d29e7325c2bd4668dfc847f5f725ee8521d3d1",
+   "size": 85
+  },
+  "environment.md": {
+   "sha256": "fe3cc0cd196d1c3d87654e5aa152d0db1093ab9ae631d1cbaaf52367c85abb65",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "b0ff631c2572f1a46629cc0ace37ff71d9d9f2fd8ea8dbb820df9fe310268fb2",
+   "size": 12925
+  },
+  "results/summary.txt": {
+   "sha256": "bb03c6a8dc1634109716712b4ee2e672e442ea0ef6a85e39779d336d647abfd0",
+   "size": 251
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b6e356e8a3c097fb521f67a89fadb41a1c3db2489414e20edb30c488ebc1009a",
+  "run_id": "2027-01-02_142449Z_core_b23c4a6"
+ },
+ "run": {
+  "area": "webview",
+  "branch_or_pr": "claude/project-thread-uc50h4",
+  "collected_utc": "",
+  "commit": "7bd317b81f92575ecb4356f6d2d5da26beba4483",
+  "count_unit": "packages",
+  "date_utc": "2027-01-02T14:27:16Z",
+  "dirty": false,
+  "duration_s": 0.8,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_142716Z_webview_7bd317b",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 72,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "LTX thread (audit of PR 111)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Webview tests covering PR 111 and the verdict fix",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

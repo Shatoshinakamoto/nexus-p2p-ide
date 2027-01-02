@@ -450,6 +450,7 @@ fn main() {
             scm::scm_unstage,
             scm::scm_commit,
             scm::scm_log,
+            scm::scm_mend_logs,
             checkpoints::checkpoint_list,
             checkpoints::checkpoint_secrets,
             checkpoints::checkpoint_create,

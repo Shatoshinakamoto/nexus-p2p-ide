@@ -948,4 +948,746 @@ export function verifiedStarterPackCatalog(): StarterPackTemplate[] {
   );
 }
 
+// ---------------------------------------------------------------------------
+// NXH-W12-03: Pre-Download Physics & AirLLM-Trap Evaluator (Kai's 4 Questions)
+// ---------------------------------------------------------------------------
+
+export const PRE_DOWNLOAD_DEFAULT_TARGET_TOKENS = 500;
+export const MAX_PRE_DOWNLOAD_TARGET_TOKENS = 1_000_000;
+export const MAX_PRE_DOWNLOAD_BATCH_SIZE = 4_096;
+export const MAX_PRE_DOWNLOAD_MODEL_ID_BYTES = 128;
+export const DISK_SPLIT_MULTIPLIER = 2;
+export const LARGE_MODEL_DISK_WARN_BYTES = 100_000_000_000;
+export const AIRLLM_SLOW_TOK_SECS_THRESHOLD = 10;
+
+export type DownloadRunMode = "interactive_chat" | "offline_flexgen_batch";
+export type PhysicsBottleneckBus = "ssd" | "ram" | "pcie";
+export type RecommendedDownloadRunner =
+  | "direct_ram_bypass"
+  | "sparse_moe_engine"
+  | "offline_flexgen_batch"
+  | "streaming_warn_slow"
+  | "blocked_insufficient_disk";
+
+export interface PreDownloadPhysicsInput {
+  model_id: string;
+  total_model_bytes: number;
+  active_stream_bytes: number;
+  free_ram_bytes: number;
+  free_disk_bytes: number;
+  b_ssd_bps: number;
+  b_ram_bps: number;
+  b_pcie_bps: number;
+  is_sparse_moe?: boolean;
+  engine_supports_sparse_experts?: boolean;
+  mode: DownloadRunMode;
+  target_tokens: number;
+  batch_size: number;
+}
+
+export interface PreDownloadPhysicsReport {
+  model_id: string;
+  fits_in_free_ram: boolean;
+  skip_gpu_streaming: boolean;
+  effective_stream_bytes: number;
+  bottleneck_bus: PhysicsBottleneckBus;
+  bottleneck_bandwidth_bps: number;
+  t_tok_floor_secs: number;
+  amortized_t_tok_secs: number;
+  total_time_secs: number;
+  required_split_disk_bytes: number;
+  disk_split_sufficient: boolean;
+  disk_split_warning: boolean;
+  sparse_expert_warning: boolean;
+  offline_batch_only: boolean;
+  flags_405b_trap: boolean;
+  airllm_trap_flagged: boolean;
+  recommended_runner: RecommendedDownloadRunner;
+  warnings: string[];
+}
+
+export type PreDownloadPhysicsError =
+  | "invalid_model_id"
+  | "non_positive_or_nan_input"
+  | "active_bytes_exceed_total"
+  | "invalid_target_tokens"
+  | "invalid_batch_size"
+  | "non_finite_derived_metric";
+
+function isFinitePositive(v: number): boolean {
+  return typeof v === "number" && Number.isFinite(v) && v > 0;
+}
+
+function isFiniteNonNegative(v: number): boolean {
+  return typeof v === "number" && Number.isFinite(v) && v >= 0;
+}
+
+/** Evaluates Kai's 4-question Pre-Download Physics & AirLLM-trap check mirroring Rust. */
+export function evaluatePreDownloadPhysics(
+  input: PreDownloadPhysicsInput,
+): Result<PreDownloadPhysicsReport, PreDownloadPhysicsError> {
+  if (!isSafeNonEmptyText(input.model_id, MAX_PRE_DOWNLOAD_MODEL_ID_BYTES)) {
+    return { ok: false, error: "invalid_model_id" };
+  }
+  if (
+    !isFinitePositive(input.total_model_bytes) ||
+    !isFinitePositive(input.active_stream_bytes) ||
+    !isFinitePositive(input.b_ssd_bps) ||
+    !isFinitePositive(input.b_ram_bps) ||
+    !isFinitePositive(input.b_pcie_bps) ||
+    !isFiniteNonNegative(input.free_ram_bytes) ||
+    !isFiniteNonNegative(input.free_disk_bytes)
+  ) {
+    return { ok: false, error: "non_positive_or_nan_input" };
+  }
+  if (input.active_stream_bytes > input.total_model_bytes) {
+    return { ok: false, error: "active_bytes_exceed_total" };
+  }
+  if (
+    !Number.isInteger(input.target_tokens) ||
+    input.target_tokens <= 0 ||
+    input.target_tokens > MAX_PRE_DOWNLOAD_TARGET_TOKENS
+  ) {
+    return { ok: false, error: "invalid_target_tokens" };
+  }
+  if (
+    !Number.isInteger(input.batch_size) ||
+    input.batch_size <= 0 ||
+    input.batch_size > MAX_PRE_DOWNLOAD_BATCH_SIZE
+  ) {
+    return { ok: false, error: "invalid_batch_size" };
+  }
+
+  const isSparseMoe = input.is_sparse_moe === true;
+  const engineSupportsSparse = input.engine_supports_sparse_experts === true;
+  const fitsInFreeRam = input.total_model_bytes <= input.free_ram_bytes;
+  const skipGpuStreaming = fitsInFreeRam;
+  // A model held in RAM is not streamed from disk, so the streaming trap does not apply to it.
+  const sparseExpertWarning = !fitsInFreeRam && isSparseMoe && !engineSupportsSparse;
+  const effectiveStreamBytes = sparseExpertWarning
+    ? input.total_model_bytes
+    : input.active_stream_bytes;
+
+  let bottleneckBus: PhysicsBottleneckBus;
+  let bottleneckBandwidthBps: number;
+  // Held in RAM: tokens are limited by RAM bandwidth, never by the disk or the GPU link.
+  if (fitsInFreeRam) {
+    bottleneckBus = "ram";
+    bottleneckBandwidthBps = input.b_ram_bps;
+  } else if (input.b_ssd_bps <= input.b_ram_bps && input.b_ssd_bps <= input.b_pcie_bps) {
+    bottleneckBus = "ssd";
+    bottleneckBandwidthBps = input.b_ssd_bps;
+  } else if (input.b_pcie_bps <= input.b_ram_bps) {
+    bottleneckBus = "pcie";
+    bottleneckBandwidthBps = input.b_pcie_bps;
+  } else {
+    bottleneckBus = "ram";
+    bottleneckBandwidthBps = input.b_ram_bps;
+  }
+
+  const tTokFloorSecs = effectiveStreamBytes / bottleneckBandwidthBps;
+  const requiredSplitDiskBytes = input.total_model_bytes * DISK_SPLIT_MULTIPLIER;
+  const totalTimeSecs = tTokFloorSecs * input.target_tokens;
+  const amortizedTTokSecs = tTokFloorSecs / input.batch_size;
+
+  if (
+    !Number.isFinite(tTokFloorSecs) ||
+    !Number.isFinite(requiredSplitDiskBytes) ||
+    !Number.isFinite(totalTimeSecs) ||
+    !Number.isFinite(amortizedTTokSecs)
+  ) {
+    return { ok: false, error: "non_finite_derived_metric" };
+  }
+
+  const is405b = input.model_id.toLowerCase().includes("405b");
+  const diskSplitSufficient = input.free_disk_bytes >= requiredSplitDiskBytes;
+  // Only a model that has to be split for streaming needs twice its size; one that fits in RAM needs one copy.
+  const downloadFits = input.free_disk_bytes >= input.total_model_bytes;
+  const diskBlocked = fitsInFreeRam ? !downloadFits : !diskSplitSufficient;
+  const diskSplitWarning =
+    diskBlocked || (!fitsInFreeRam && (input.total_model_bytes >= LARGE_MODEL_DISK_WARN_BYTES || is405b));
+  const offlineBatchOnly = input.mode === "offline_flexgen_batch";
+  const flags405bTrap = is405b && !fitsInFreeRam;
+  const airllmTrapFlagged =
+    !fitsInFreeRam &&
+    (tTokFloorSecs >= AIRLLM_SLOW_TOK_SECS_THRESHOLD ||
+      sparseExpertWarning ||
+      flags405bTrap ||
+      !diskSplitSufficient);
+
+  let recommendedRunner: RecommendedDownloadRunner;
+  if (diskBlocked) {
+    recommendedRunner = "blocked_insufficient_disk";
+  } else if (fitsInFreeRam) {
+    recommendedRunner = "direct_ram_bypass";
+  } else if (offlineBatchOnly) {
+    recommendedRunner = "offline_flexgen_batch";
+  } else if (isSparseMoe && engineSupportsSparse) {
+    recommendedRunner = "sparse_moe_engine";
+  } else {
+    recommendedRunner = "streaming_warn_slow";
+  }
+
+  const warnings: string[] = [];
+  if (fitsInFreeRam) {
+    warnings.push(
+      "Q1 RAM-fit bypass (PR #324): model fits free RAM; skip GPU/AirLLM streaming and run direct RAM / in-place CPU.",
+    );
+  }
+  if (diskSplitWarning && fitsInFreeRam) {
+    warnings.push("Q2 disk: not enough free disk to download one copy of the model.");
+  } else if (diskSplitWarning) {
+    const reqTb = (requiredSplitDiskBytes / 1_000_000_000_000).toFixed(2);
+    const freeTb = (input.free_disk_bytes / 1_000_000_000_000).toFixed(2);
+    warnings.push(
+      flags405bTrap
+        ? `Q2 2x split disk warning (Llama-3.1-405B trap): requires ~${reqTb} TB free disk during split (${freeTb} TB available).`
+        : `Q2 2x split disk warning: requires ~${reqTb} TB free disk during split (${freeTb} TB available).`,
+    );
+  }
+  if (flags405bTrap || (!fitsInFreeRam && tTokFloorSecs >= AIRLLM_SLOW_TOK_SECS_THRESHOLD)) {
+    const totalHrs = (totalTimeSecs / 3_600).toFixed(1);
+    warnings.push(
+      `Q2 AirLLM-trap floor: ${tTokFloorSecs.toFixed(1)} s/tok (~${totalHrs} h for ${input.target_tokens} tokens) on bottleneck bus.`,
+    );
+  }
+  if (sparseExpertWarning) {
+    warnings.push(
+      "Q3 Sparse-MoE trap: engine lacks per-expert loading, so full weights stream every token; prefer sparse-expert runner.",
+    );
+  }
+  if (offlineBatchOnly) {
+    warnings.push(
+      `Q4 Offline FlexGen batch mode (CCR-1 background only): amortized ~${amortizedTTokSecs.toFixed(2)} s/tok at B=${input.batch_size}; never foreground interactive chat.`,
+    );
+  } else if (!fitsInFreeRam && tTokFloorSecs >= AIRLLM_SLOW_TOK_SECS_THRESHOLD) {
+    warnings.push(
+      "Q4 Interactive chat discouraged at >=10 s/tok; switch to offline FlexGen batch (CCR-1) or a smaller RAM-fitting model.",
+    );
+  }
+
+  return {
+    ok: true,
+    value: {
+      model_id: input.model_id.trim(),
+      fits_in_free_ram: fitsInFreeRam,
+      skip_gpu_streaming: skipGpuStreaming,
+      effective_stream_bytes: effectiveStreamBytes,
+      bottleneck_bus: bottleneckBus,
+      bottleneck_bandwidth_bps: bottleneckBandwidthBps,
+      t_tok_floor_secs: tTokFloorSecs,
+      amortized_t_tok_secs: amortizedTTokSecs,
+      total_time_secs: totalTimeSecs,
+      required_split_disk_bytes: requiredSplitDiskBytes,
+      disk_split_sufficient: diskSplitSufficient,
+      disk_split_warning: diskSplitWarning,
+      sparse_expert_warning: sparseExpertWarning,
+      offline_batch_only: offlineBatchOnly,
+      flags_405b_trap: flags405bTrap,
+      airllm_trap_flagged: airllmTrapFlagged,
+      recommended_runner: recommendedRunner,
+      warnings,
+    },
+  };
+}
+
+export type PreDownloadModelPresetId =
+  | "qwen_2_5_coder_7b_q4"
+  | "qwen_2_5_coder_32b_q4"
+  | "llama_3_1_70b_q4"
+  | "llama_3_1_405b_bf16"
+  | "deepseek_v3_671b_fp8"
+  | "kimi_k3_2_8t_mxfp4";
+
+export interface PreDownloadModelPreset {
+  readonly id: PreDownloadModelPresetId;
+  readonly model_id: string;
+  readonly label: string;
+  readonly total_model_bytes: number;
+  readonly active_stream_bytes: number;
+  readonly is_sparse_moe: boolean;
+}
+
+export const PRE_DOWNLOAD_MODEL_PRESETS: readonly PreDownloadModelPreset[] = [
+  {
+    id: "qwen_2_5_coder_7b_q4",
+    model_id: "Qwen2.5-Coder-7B-Q4",
+    label: "Qwen2.5-Coder-7B (Q4, 4.7 GB)",
+    total_model_bytes: 4_700_000_000,
+    active_stream_bytes: 4_700_000_000,
+    is_sparse_moe: false,
+  },
+  {
+    id: "qwen_2_5_coder_32b_q4",
+    model_id: "Qwen2.5-Coder-32B-Q4",
+    label: "Qwen2.5-Coder-32B (Q4, 17.6 GB)",
+    total_model_bytes: 17_600_000_000,
+    active_stream_bytes: 17_600_000_000,
+    is_sparse_moe: false,
+  },
+  {
+    id: "llama_3_1_70b_q4",
+    model_id: "Llama-3.1-70B-Q4",
+    label: "Llama-3.1-70B (Q4, 42 GB)",
+    total_model_bytes: 42_000_000_000,
+    active_stream_bytes: 42_000_000_000,
+    is_sparse_moe: false,
+  },
+  {
+    id: "llama_3_1_405b_bf16",
+    model_id: "Llama-3.1-405B-BF16",
+    label: "Llama-3.1-405B (BF16, 811 GB / 1.62 TB split)",
+    total_model_bytes: 811_000_000_000,
+    active_stream_bytes: 811_000_000_000,
+    is_sparse_moe: false,
+  },
+  {
+    id: "deepseek_v3_671b_fp8",
+    model_id: "DeepSeek-V3-671B-FP8",
+    label: "DeepSeek-V3-671B (FP8 MoE, 688 GB / 37 GB active)",
+    total_model_bytes: 688_000_000_000,
+    active_stream_bytes: 37_000_000_000,
+    is_sparse_moe: true,
+  },
+  {
+    id: "kimi_k3_2_8t_mxfp4",
+    model_id: "Kimi-K3-2.8T-MXFP4",
+    label: "Kimi-K3-2.8T (MXFP4 MoE, 1.56 TB / 93 GB active)",
+    total_model_bytes: 1_560_000_000_000,
+    active_stream_bytes: 93_000_000_000,
+    is_sparse_moe: true,
+  },
+];
+
+export type PreDownloadHwPresetId =
+  | "laptop_8gb_pcie3"
+  | "laptop_32gb_pcie4"
+  | "workstation_64gb_pcie5"
+  | "workstation_128gb_pcie5";
+
+export interface PreDownloadHwPreset {
+  readonly id: PreDownloadHwPresetId;
+  readonly label: string;
+  readonly free_ram_bytes: number;
+  readonly free_disk_bytes: number;
+  readonly b_ssd_bps: number;
+  readonly b_ram_bps: number;
+  readonly b_pcie_bps: number;
+}
+
+export const PRE_DOWNLOAD_HW_PRESETS: readonly PreDownloadHwPreset[] = [
+  {
+    id: "laptop_8gb_pcie3",
+    label: "Laptop 8 GB RAM · PCIe 3.0 NVMe (3.5 GB/s)",
+    free_ram_bytes: 6_000_000_000,
+    free_disk_bytes: 250_000_000_000,
+    b_ssd_bps: 3_500_000_000,
+    b_ram_bps: 40_000_000_000,
+    b_pcie_bps: 7_880_000_000,
+  },
+  {
+    id: "laptop_32gb_pcie4",
+    label: "Laptop 32 GB RAM · PCIe 4.0 NVMe (7.45 GB/s)",
+    free_ram_bytes: 24_000_000_000,
+    free_disk_bytes: 1_000_000_000_000,
+    b_ssd_bps: 7_450_000_000,
+    b_ram_bps: 89_600_000_000,
+    b_pcie_bps: 15_750_000_000,
+  },
+  {
+    id: "workstation_64gb_pcie5",
+    label: "Workstation 64 GB RAM · PCIe 5.0 NVMe (14.7 GB/s)",
+    free_ram_bytes: 52_000_000_000,
+    free_disk_bytes: 2_000_000_000_000,
+    b_ssd_bps: 14_700_000_000,
+    b_ram_bps: 102_400_000_000,
+    b_pcie_bps: 31_500_000_000,
+  },
+  {
+    id: "workstation_128gb_pcie5",
+    label: "Workstation 128 GB RAM · PCIe 5.0 NVMe (14.7 GB/s)",
+    free_ram_bytes: 112_000_000_000,
+    free_disk_bytes: 4_000_000_000_000,
+    b_ssd_bps: 14_700_000_000,
+    b_ram_bps: 179_200_000_000,
+    b_pcie_bps: 63_000_000_000,
+  },
+];
+
+export const PRE_DOWNLOAD_MODE_OPTIONS: readonly { readonly id: DownloadRunMode; readonly label: string }[] = [
+  { id: "interactive_chat", label: "Interactive Chat (foreground, CCR-1)" },
+  { id: "offline_flexgen_batch", label: "Offline FlexGen Batch (background only)" },
+];
+
+export const PRE_DOWNLOAD_BATCH_SIZE_OPTIONS: readonly number[] = [1, 8, 16, 32, 50];
+
+/** Formats SI bytes (TB/GB) and durations for the Pre-Download Physics card (plain text, CWE-79). */
+export function formatSiBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return "0 GB";
+  if (bytes >= 1_000_000_000_000) return `${(bytes / 1_000_000_000_000).toFixed(2)} TB`;
+  return `${(bytes / 1_000_000_000).toFixed(1)} GB`;
+}
+
+export function formatDurationCompact(secs: number): string {
+  if (!Number.isFinite(secs) || secs < 0) return "n/a";
+  if (secs >= 3_600) return `${(secs / 3_600).toFixed(1)} h`;
+  if (secs >= 60) return `${(secs / 60).toFixed(1)} min`;
+  return `${secs.toFixed(1)} s`;
+}
+
+/** Builds a concrete physics check from CCR-3 picker preset IDs. */
+export function evaluatePreDownloadFromPresets(input: {
+  modelPresetId: PreDownloadModelPresetId;
+  hwPresetId: PreDownloadHwPresetId;
+  mode: DownloadRunMode;
+  batchSize: number;
+  engineSupportsSparseExperts: boolean;
+  targetTokens?: number;
+}): Result<PreDownloadPhysicsReport, PreDownloadPhysicsError> {
+  const model =
+    PRE_DOWNLOAD_MODEL_PRESETS.find((item) => item.id === input.modelPresetId) ??
+    PRE_DOWNLOAD_MODEL_PRESETS[0];
+  const hw =
+    PRE_DOWNLOAD_HW_PRESETS.find((item) => item.id === input.hwPresetId) ??
+    PRE_DOWNLOAD_HW_PRESETS[1];
+  return evaluatePreDownloadPhysics({
+    model_id: model.model_id,
+    total_model_bytes: model.total_model_bytes,
+    active_stream_bytes: model.active_stream_bytes,
+    free_ram_bytes: hw.free_ram_bytes,
+    free_disk_bytes: hw.free_disk_bytes,
+    b_ssd_bps: hw.b_ssd_bps,
+    b_ram_bps: hw.b_ram_bps,
+    b_pcie_bps: hw.b_pcie_bps,
+    is_sparse_moe: model.is_sparse_moe,
+    engine_supports_sparse_experts: input.engineSupportsSparseExperts,
+    mode: input.mode,
+    target_tokens: input.targetTokens ?? PRE_DOWNLOAD_DEFAULT_TARGET_TOKENS,
+    batch_size: input.batchSize,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// NXH-W12-02: Nexus-KV2 Exact-Span SHA-256 Byte-Anchor Verifier (pure FIPS 180-4)
+// ---------------------------------------------------------------------------
+
+export const NEXUS_KV2_ANCHOR_SCHEMA = "nexus.kv2_span_anchor.v1";
+export const MAX_KV2_SPAN_SOURCE_BYTES = 1_048_576;
+
+const LOWER_SHA256_RE = /^[0-9a-f]{64}$/;
+
+const SHA256_K = new Uint32Array([
+  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+]);
+
+function rotr32(x: number, n: number): number {
+  return (x >>> n) | (x << (32 - n));
+}
+
+/** Synchronous zero-dependency FIPS 180-4 SHA-256 returning lowercase 64-char hex. */
+export function sha256Hex(bytes: Uint8Array): string {
+  const len = bytes.length;
+  const paddedLen = Math.ceil((len + 9) / 64) * 64;
+  const buf = new Uint8Array(paddedLen);
+  buf.set(bytes, 0);
+  buf[len] = 0x80;
+  const bitLen = BigInt(len) * 8n;
+  const view = new DataView(buf.buffer);
+  view.setUint32(paddedLen - 8, Number((bitLen >> 32n) & 0xffffffffn), false);
+  view.setUint32(paddedLen - 4, Number(bitLen & 0xffffffffn), false);
+
+  let h0 = 0x6a09e667;
+  let h1 = 0xbb67ae85;
+  let h2 = 0x3c6ef372;
+  let h3 = 0xa54ff53a;
+  let h4 = 0x510e527f;
+  let h5 = 0x9b05688c;
+  let h6 = 0x1f83d9ab;
+  let h7 = 0x5be0cd19;
+  const w = new Uint32Array(64);
+
+  for (let offset = 0; offset < paddedLen; offset += 64) {
+    for (let i = 0; i < 16; i += 1) {
+      w[i] = view.getUint32(offset + i * 4, false);
+    }
+    for (let i = 16; i < 64; i += 1) {
+      const s0 = rotr32(w[i - 15], 7) ^ rotr32(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+      const s1 = rotr32(w[i - 2], 17) ^ rotr32(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+    }
+
+    let a = h0;
+    let b = h1;
+    let c = h2;
+    let d = h3;
+    let e = h4;
+    let f = h5;
+    let g = h6;
+    let h = h7;
+
+    for (let i = 0; i < 64; i += 1) {
+      const s1 = rotr32(e, 6) ^ rotr32(e, 11) ^ rotr32(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const temp1 = (h + s1 + ch + SHA256_K[i] + w[i]) >>> 0;
+      const s0 = rotr32(a, 2) ^ rotr32(a, 13) ^ rotr32(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const temp2 = (s0 + maj) >>> 0;
+
+      h = g;
+      g = f;
+      f = e;
+      e = (d + temp1) >>> 0;
+      d = c;
+      c = b;
+      b = a;
+      a = (temp1 + temp2) >>> 0;
+    }
+
+    h0 = (h0 + a) >>> 0;
+    h1 = (h1 + b) >>> 0;
+    h2 = (h2 + c) >>> 0;
+    h3 = (h3 + d) >>> 0;
+    h4 = (h4 + e) >>> 0;
+    h5 = (h5 + f) >>> 0;
+    h6 = (h6 + g) >>> 0;
+    h7 = (h7 + h) >>> 0;
+  }
+
+  return [h0, h1, h2, h3, h4, h5, h6, h7]
+    .map((word) => word.toString(16).padStart(8, "0"))
+    .join("");
+}
+
+function constantTimeEqualAscii(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+export interface Kv2SpanAnchor {
+  schema: string;
+  start_byte: number;
+  end_byte: number;
+  expected_sha256: string;
+}
+
+export interface Kv2SpanVerification {
+  start_byte: number;
+  end_byte: number;
+  verified_byte_len: number;
+  computed_sha256: string;
+  exact_match: true;
+}
+
+export type Kv2AnchorError =
+  | "invalid_schema"
+  | "source_too_large"
+  | "invalid_byte_range"
+  | "empty_span"
+  | "invalid_expected_digest"
+  | "digest_mismatch";
+
+/** Creates a Nexus-KV2 exact-span SHA-256 byte anchor mirroring Rust. */
+export function createKv2SpanAnchor(
+  sourceBytes: Uint8Array,
+  startByte: number,
+  endByte: number,
+): Result<Kv2SpanAnchor, Kv2AnchorError> {
+  if (sourceBytes.length > MAX_KV2_SPAN_SOURCE_BYTES) {
+    return { ok: false, error: "source_too_large" };
+  }
+  if (
+    !Number.isSafeInteger(startByte) ||
+    !Number.isSafeInteger(endByte) ||
+    startByte < 0 ||
+    startByte > endByte ||
+    endByte > sourceBytes.length
+  ) {
+    return { ok: false, error: "invalid_byte_range" };
+  }
+  if (startByte === endByte) {
+    return { ok: false, error: "empty_span" };
+  }
+  return {
+    ok: true,
+    value: {
+      schema: NEXUS_KV2_ANCHOR_SCHEMA,
+      start_byte: startByte,
+      end_byte: endByte,
+      expected_sha256: sha256Hex(sourceBytes.subarray(startByte, endByte)),
+    },
+  };
+}
+
+/** Verifies a Nexus-KV2 exact-span SHA-256 byte anchor in constant time (CWE-208). */
+export function verifyKv2SpanAnchor(
+  sourceBytes: Uint8Array,
+  anchor: Kv2SpanAnchor,
+): Result<Kv2SpanVerification, Kv2AnchorError> {
+  if (anchor.schema !== NEXUS_KV2_ANCHOR_SCHEMA) {
+    return { ok: false, error: "invalid_schema" };
+  }
+  if (sourceBytes.length > MAX_KV2_SPAN_SOURCE_BYTES) {
+    return { ok: false, error: "source_too_large" };
+  }
+  if (
+    !Number.isSafeInteger(anchor.start_byte) ||
+    !Number.isSafeInteger(anchor.end_byte) ||
+    anchor.start_byte < 0 ||
+    anchor.start_byte > anchor.end_byte ||
+    anchor.end_byte > sourceBytes.length
+  ) {
+    return { ok: false, error: "invalid_byte_range" };
+  }
+  if (anchor.start_byte === anchor.end_byte) {
+    return { ok: false, error: "empty_span" };
+  }
+  if (!LOWER_SHA256_RE.test(anchor.expected_sha256)) {
+    return { ok: false, error: "invalid_expected_digest" };
+  }
+  const span = sourceBytes.subarray(anchor.start_byte, anchor.end_byte);
+  const computed = sha256Hex(span);
+  if (!constantTimeEqualAscii(computed, anchor.expected_sha256)) {
+    return { ok: false, error: "digest_mismatch" };
+  }
+  return {
+    ok: true,
+    value: {
+      start_byte: anchor.start_byte,
+      end_byte: anchor.end_byte,
+      verified_byte_len: span.length,
+      computed_sha256: computed,
+      exact_match: true,
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// NTI-69: Bounded Approval TTL (<= 900 s) + Single-Use Nonce Replay Guard
+// ---------------------------------------------------------------------------
+
+export const MAX_NTI69_APPROVAL_TTL_SECS = 900;
+export const MAX_NTI69_NONCE_BYTES = 128;
+export const MAX_NTI69_CONSUMED_NONCES = 4_096;
+
+const ASCII_GRAPHIC_NONCE_RE = /^[\x21-\x7e]+$/;
+
+export interface Nti69TtlVerdict {
+  nonce: string;
+  ttl_secs: number;
+  remaining_secs: number;
+  expires_at_epoch_s: number;
+}
+
+export type Nti69TtlError =
+  | "invalid_nonce"
+  | "invalid_timestamp"
+  | "approval_expired"
+  | "ttl_exceeds_max_900s"
+  | "nonce_replayed"
+  | "nonce_cache_full";
+
+/** Validates an NTI-69 approval TTL window (`1..=900 s`, rejecting `901 s` and `1095 d`). */
+export function validateNti69TtlWindow(
+  issuedAtEpochS: number,
+  expiresAtEpochS: number,
+  nowEpochS: number,
+): Result<{ ttl_secs: number; remaining_secs: number }, Nti69TtlError> {
+  if (
+    !Number.isSafeInteger(issuedAtEpochS) ||
+    !Number.isSafeInteger(expiresAtEpochS) ||
+    !Number.isSafeInteger(nowEpochS) ||
+    issuedAtEpochS < 0 ||
+    expiresAtEpochS < 0 ||
+    nowEpochS < 0 ||
+    issuedAtEpochS > nowEpochS
+  ) {
+    return { ok: false, error: "invalid_timestamp" };
+  }
+  if (expiresAtEpochS <= nowEpochS) {
+    return { ok: false, error: "approval_expired" };
+  }
+  const issuedTtl = expiresAtEpochS - issuedAtEpochS;
+  if (!Number.isSafeInteger(issuedTtl) || issuedTtl <= 0) {
+    return { ok: false, error: "invalid_timestamp" };
+  }
+  if (issuedTtl > MAX_NTI69_APPROVAL_TTL_SECS) {
+    return { ok: false, error: "ttl_exceeds_max_900s" };
+  }
+  const remainingTtl = expiresAtEpochS - nowEpochS;
+  if (!Number.isSafeInteger(remainingTtl) || remainingTtl > MAX_NTI69_APPROVAL_TTL_SECS) {
+    return { ok: false, error: "ttl_exceeds_max_900s" };
+  }
+  return { ok: true, value: { ttl_secs: issuedTtl, remaining_secs: remainingTtl } };
+}
+
+export interface Nti69NonceLedger {
+  checkAndConsume(
+    nonce: string,
+    issuedAtEpochS: number,
+    expiresAtEpochS: number,
+    nowEpochS: number,
+  ): Result<Nti69TtlVerdict, Nti69TtlError>;
+  consumedLen(): number;
+}
+
+/** Creates a bounded in-memory single-use nonce replay ledger mirroring Rust. */
+export function createNti69NonceLedger(): Nti69NonceLedger {
+  const consumed = new Map<string, number>();
+  return {
+    consumedLen(): number {
+      return consumed.size;
+    },
+    checkAndConsume(
+      nonce: string,
+      issuedAtEpochS: number,
+      expiresAtEpochS: number,
+      nowEpochS: number,
+    ): Result<Nti69TtlVerdict, Nti69TtlError> {
+      if (
+        typeof nonce !== "string" ||
+        nonce.length === 0 ||
+        utf8Encoder.encode(nonce).byteLength > MAX_NTI69_NONCE_BYTES ||
+        !ASCII_GRAPHIC_NONCE_RE.test(nonce)
+      ) {
+        return { ok: false, error: "invalid_nonce" };
+      }
+      const win = validateNti69TtlWindow(issuedAtEpochS, expiresAtEpochS, nowEpochS);
+      if (!win.ok) return win;
+
+      for (const [seenNonce, exp] of consumed.entries()) {
+        if (exp <= nowEpochS) {
+          consumed.delete(seenNonce);
+        }
+      }
+      if (consumed.has(nonce)) {
+        return { ok: false, error: "nonce_replayed" };
+      }
+      if (consumed.size >= MAX_NTI69_CONSUMED_NONCES) {
+        return { ok: false, error: "nonce_cache_full" };
+      }
+      consumed.set(nonce, expiresAtEpochS);
+      return {
+        ok: true,
+        value: {
+          nonce,
+          ttl_secs: win.value.ttl_secs,
+          remaining_secs: win.value.remaining_secs,
+          expires_at_epoch_s: expiresAtEpochS,
+        },
+      };
+    },
+  };
+}
+
 export { ALLOWED_DUAL_LANE_KEYS };

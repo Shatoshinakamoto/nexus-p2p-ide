@@ -1,0 +1,446 @@
+
+> p2p-ai-ide@0.1.0 test
+> node --test tests/*.test.ts
+
+TAP version 13
+# Subtest: a typed number becomes the minimum the core expects
+ok 1 - a typed number becomes the minimum the core expects
+  ---
+  duration_ms: 1.306316
+  type: 'test'
+  ...
+# Subtest: anything else is refused with a reason, never rounded or guessed
+ok 2 - anything else is refused with a reason, never rounded or guessed
+  ---
+  duration_ms: 0.232944
+  type: 'test'
+  ...
+# Subtest: a second minimum on the same benchmark or type replaces the first
+ok 3 - a second minimum on the same benchmark or type replaces the first
+  ---
+  duration_ms: 0.242218
+  type: 'test'
+  ...
+# Subtest: minimums are said with their unit, also when the file no longer names the benchmark
+ok 4 - minimums are said with their unit, also when the file no longer names the benchmark
+  ---
+  duration_ms: 0.313363
+  type: 'test'
+  ...
+# Subtest: a published result is always said to be one, and long lists are cut
+ok 5 - a published result is always said to be one, and long lists are cut
+  ---
+  duration_ms: 0.390908
+  type: 'test'
+  ...
+# Subtest: a model below a minimum is marked for that kind of work only
+ok 6 - a model below a minimum is marked for that kind of work only
+  ---
+  duration_ms: 0.138107
+  type: 'test'
+  ...
+# Subtest: the shell sends work to a model in three places, each behind the gate
+ok 7 - the shell sends work to a model in three places, each behind the gate
+  ---
+  duration_ms: 3.045526
+  type: 'test'
+  ...
+# Subtest: a lesson names the models, the proof, the checks and the key
+ok 8 - a lesson names the models, the proof, the checks and the key
+  ---
+  duration_ms: 1.493377
+  type: 'test'
+  ...
+# Subtest: what is missing or doubtful is said
+ok 9 - what is missing or doubtful is said
+  ---
+  duration_ms: 0.340695
+  type: 'test'
+  ...
+# Subtest: no record is said for what it is
+ok 10 - no record is said for what it is
+  ---
+  duration_ms: 0.16234
+  type: 'test'
+  ...
+# Subtest: benchmark scores name the file, the published share and the base
+ok 11 - benchmark scores name the file, the published share and the base
+  ---
+  duration_ms: 2.371213
+  type: 'test'
+  ...
+# Subtest: replays and votes are the gateway's count
+ok 12 - replays and votes are the gateway's count
+  ---
+  duration_ms: 0.286101
+  type: 'test'
+  ...
+# Subtest: no score is said for what it is
+ok 13 - no score is said for what it is
+  ---
+  duration_ms: 0.172222
+  type: 'test'
+  ...
+# Subtest: peer ids are 40 hex digits only
+ok 14 - peer ids are 40 hex digits only
+  ---
+  duration_ms: 1.546179
+  type: 'test'
+  ...
+# Subtest: host names refuse shell and URL characters
+ok 15 - host names refuse shell and URL characters
+  ---
+  duration_ms: 0.392117
+  type: 'test'
+  ...
+# Subtest: sha256 and clean absolute paths
+ok 16 - sha256 and clean absolute paths
+  ---
+  duration_ms: 0.475448
+  type: 'test'
+  ...
+# Subtest: ports
+ok 17 - ports
+  ---
+  duration_ms: 0.197132
+  type: 'test'
+  ...
+# Subtest: slot caps can only be lowered
+ok 18 - slot caps can only be lowered
+  ---
+  duration_ms: 0.44041
+  type: 'test'
+  ...
+# Subtest: settings and codex pin problems
+ok 19 - settings and codex pin problems
+  ---
+  duration_ms: 0.60602
+  type: 'test'
+  ...
+# Subtest: shellLine quotes so a pasted line cannot carry a second command
+ok 20 - shellLine quotes so a pasted line cannot carry a second command
+  ---
+  duration_ms: 0.324723
+  type: 'test'
+  ...
+# Subtest: poolLine
+ok 21 - poolLine
+  ---
+  duration_ms: 0.170148
+  type: 'test'
+  ...
+# Subtest: routing names and models
+ok 22 - routing names and models
+  ---
+  duration_ms: 2.265613
+  type: 'test'
+  ...
+# Subtest: combo problems and edits
+ok 23 - combo problems and edits
+  ---
+  duration_ms: 0.875001
+  type: 'test'
+  ...
+# Subtest: addCombo stops at the combo limit
+ok 24 - addCombo stops at the combo limit
+  ---
+  duration_ms: 0.284234
+  type: 'test'
+  ...
+# Subtest: loopbackUrl mirrors core/src/routing_pages.rs
+ok 25 - loopbackUrl mirrors core/src/routing_pages.rs
+  ---
+  duration_ms: 0.405488
+  type: 'test'
+  ...
+# Subtest: picker, decider, per-combo budget edits and setupProblem parity
+ok 26 - picker, decider, per-combo budget edits and setupProblem parity
+  ---
+  duration_ms: 1.407436
+  type: 'test'
+  ...
+# Subtest: picker-first presets keep blood_experimental opt-in off by default
+ok 27 - picker-first presets keep blood_experimental opt-in off by default
+  ---
+  duration_ms: 4.866174
+  type: 'test'
+  ...
+# Subtest: buildWorkspaceSetupPayload builds nexus-blood.workspace_setup.v1
+ok 28 - buildWorkspaceSetupPayload builds nexus-blood.workspace_setup.v1
+  ---
+  duration_ms: 0.35598
+  type: 'test'
+  ...
+# Subtest: buildWorkspaceSetupPayload rejects path traversal in workspace_id
+ok 29 - buildWorkspaceSetupPayload rejects path traversal in workspace_id
+  ---
+  duration_ms: 0.586853
+  type: 'test'
+  ...
+# Subtest: the blocks of a page
+ok 30 - the blocks of a page
+  ---
+  duration_ms: 2.265766
+  type: 'test'
+  ...
+# Subtest: a table keeps escaped pipes and reads the core's escapes
+ok 31 - a table keeps escaped pipes and reads the core's escapes
+  ---
+  duration_ms: 0.298555
+  type: 'test'
+  ...
+# Subtest: nested list items keep their depth and their second line
+ok 32 - nested list items keep their depth and their second line
+  ---
+  duration_ms: 0.216548
+  type: 'test'
+  ...
+# Subtest: marks inside a line
+ok 33 - marks inside a line
+  ---
+  duration_ms: 0.314673
+  type: 'test'
+  ...
+# Subtest: hostile pages end quickly and are cut
+ok 34 - hostile pages end quickly and are cut
+  ---
+  duration_ms: 67.654196
+  type: 'test'
+  ...
+# Subtest: baseName and dirName split on /
+ok 35 - baseName and dirName split on /
+  ---
+  duration_ms: 1.186417
+  type: 'test'
+  ...
+# Subtest: crumbs
+ok 36 - crumbs
+  ---
+  duration_ms: 1.052827
+  type: 'test'
+  ...
+# Subtest: languageFor maps extensions and names
+ok 37 - languageFor maps extensions and names
+  ---
+  duration_ms: 0.388181
+  type: 'test'
+  ...
+# Subtest: sizeLabel
+ok 38 - sizeLabel
+  ---
+  duration_ms: 0.2146
+  type: 'test'
+  ...
+# Subtest: languages of an extension fill gaps, never replace a built-in one, and leave with it
+ok 39 - languages of an extension fill gaps, never replace a built-in one, and leave with it
+  ---
+  duration_ms: 0.578047
+  type: 'test'
+  ...
+# Subtest: detectionHeadline formats canonical SPDX ids and fail-closed conflicts
+ok 40 - detectionHeadline formats canonical SPDX ids and fail-closed conflicts
+  ---
+  duration_ms: 0.722734
+  type: 'test'
+  ...
+# Subtest: a column counted in UTF-8 bytes becomes the editor's column
+ok 41 - a column counted in UTF-8 bytes becomes the editor's column
+  ---
+  duration_ms: 1.434533
+  type: 'test'
+  ...
+# Subtest: a squiggle covers one word, or one sign, and never nothing
+ok 42 - a squiggle covers one word, or one sign, and never nothing
+  ---
+  duration_ms: 1.275059
+  type: 'test'
+  ...
+# Subtest: cells of a row, with an escaped pipe inside one
+ok 43 - cells of a row, with an escaped pipe inside one
+  ---
+  duration_ms: 1.159878
+  type: 'test'
+  ...
+# Subtest: hints stand behind calculated cells only, and only on visible lines
+ok 44 - hints stand behind calculated cells only, and only on visible lines
+  ---
+  duration_ms: 0.600654
+  type: 'test'
+  ...
+# Subtest: the edit between two texts is the smallest one
+ok 45 - the edit between two texts is the smallest one
+  ---
+  duration_ms: 0.500786
+  type: 'test'
+  ...
+# Subtest: which files have a grid or a preview
+ok 46 - which files have a grid or a preview
+  ---
+  duration_ms: 0.254345
+  type: 'test'
+  ...
+# Subtest: updates add tests and replace the state of known ones
+ok 47 - updates add tests and replace the state of known ones
+  ---
+  duration_ms: 1.700469
+  type: 'test'
+  ...
+# Subtest: the verdict comes from the exit status, never from the test lines
+ok 48 - the verdict comes from the exit status, never from the test lines
+  ---
+  duration_ms: 0.234108
+  type: 'test'
+  ...
+# Subtest: a rail that disagrees with the exit status says which one counts
+ok 49 - a rail that disagrees with the exit status says which one counts
+  ---
+  duration_ms: 0.264876
+  type: 'test'
+  ...
+# Subtest: at most a fixed number of rows, failed first, newest others first
+ok 50 - at most a fixed number of rows, failed first, newest others first
+  ---
+  duration_ms: 5.16635
+  type: 'test'
+  ...
+# Subtest: minorOf keeps major.minor
+ok 51 - minorOf keeps major.minor
+  ---
+  duration_ms: 2.068639
+  type: 'test'
+  ...
+# Subtest: minorOf refuses what isn't a version
+ok 52 - minorOf refuses what isn't a version
+  ---
+  duration_ms: 0.151215
+  type: 'test'
+  ...
+# Subtest: sameMinor matches only the same minor version
+ok 53 - sameMinor matches only the same minor version
+  ---
+  duration_ms: 0.207168
+  type: 'test'
+  ...
+# Subtest: sameMinor fails closed on bad input
+ok 54 - sameMinor fails closed on bad input
+  ---
+  duration_ms: 0.104216
+  type: 'test'
+  ...
+# Subtest: isTauriShell and honest fallback note
+ok 55 - isTauriShell and honest fallback note
+  ---
+  duration_ms: 1.61713
+  type: 'test'
+  ...
+# Subtest: validates session ids, wake events, and uniform Not found errors
+ok 56 - validates session ids, wake events, and uniform Not found errors
+  ---
+  duration_ms: 0.564213
+  type: 'test'
+  ...
+# Subtest: request builders validate wake and NTI-69 approval inputs
+ok 57 - request builders validate wake and NTI-69 approval inputs
+  ---
+  duration_ms: 1.846913
+  type: 'test'
+  ...
+# Subtest: parseWaitDagSnapshot enforces schema, NTI-69, sandbox badge, and read-only invariants
+ok 58 - parseWaitDagSnapshot enforces schema, NTI-69, sandbox badge, and read-only invariants
+  ---
+  duration_ms: 1.202639
+  type: 'test'
+  ...
+# Subtest: parseWaitDagSessionList and parseRepoWizardSnapshot reject malformed shapes
+ok 59 - parseWaitDagSessionList and parseRepoWizardSnapshot reject malformed shapes
+  ---
+  duration_ms: 0.533884
+  type: 'test'
+  ...
+# Subtest: view helpers keep raw command first and label sandbox-only honestly
+ok 60 - view helpers keep raw command first and label sandbox-only honestly
+  ---
+  duration_ms: 0.267345
+  type: 'test'
+  ...
+# Subtest: parseWaitDagRestoreReport enforces idempotency, timer cap, and subtask cap
+ok 61 - parseWaitDagRestoreReport enforces idempotency, timer cap, and subtask cap
+  ---
+  duration_ms: 0.995359
+  type: 'test'
+  ...
+# Subtest: NXH-W9-01 parseBloodVersion enforces strict major.minor.patch
+ok 62 - NXH-W9-01 parseBloodVersion enforces strict major.minor.patch
+  ---
+  duration_ms: 18.504106
+  type: 'test'
+  ...
+# Subtest: NXH-W9-01 Dual-Lane enforces 4..64 agents, Blood >= 0.0.30, auth, seal, and k-pools
+ok 63 - NXH-W9-01 Dual-Lane enforces 4..64 agents, Blood >= 0.0.30, auth, seal, and k-pools
+  ---
+  duration_ms: 1.101286
+  type: 'test'
+  ...
+# Subtest: NXH-W9-05 compression eval requires paired pass@1 and rejects regressions/bad licenses
+ok 64 - NXH-W9-05 compression eval requires paired pass@1 and rejects regressions/bad licenses
+  ---
+  duration_ms: 4.551504
+  type: 'test'
+  ...
+# Subtest: Route C honesty badge resolver, advisor view, and template catalog stay fail-closed
+ok 65 - Route C honesty badge resolver, advisor view, and template catalog stay fail-closed
+  ---
+  duration_ms: 2.305772
+  type: 'test'
+  ...
+# Subtest: NXH-W12-03 pre-download physics flags 405B, RAM-fit bypass, sparse MoE, FlexGen batch, and NaN
+ok 66 - NXH-W12-03 pre-download physics flags 405B, RAM-fit bypass, sparse MoE, FlexGen batch, and NaN
+  ---
+  duration_ms: 1.32855
+  type: 'test'
+  ...
+# Subtest: NXH-W12-02 Nexus-KV2 exact-span SHA-256 anchor matches positive and fails negative control
+ok 67 - NXH-W12-02 Nexus-KV2 exact-span SHA-256 anchor matches positive and fails negative control
+  ---
+  duration_ms: 1.476468
+  type: 'test'
+  ...
+# Subtest: NTI-69 bounded TTL rejects 901s and 1095d and rejects single-use nonce replays
+ok 68 - NTI-69 bounded TTL rejects 901s and 1095d and rejects single-use nonce replays
+  ---
+  duration_ms: 0.469837
+  type: 'test'
+  ...
+# Subtest: a model that fits in RAM needs one copy on disk and is limited by RAM
+ok 69 - a model that fits in RAM needs one copy on disk and is limited by RAM
+  ---
+  duration_ms: 0.16214
+  type: 'test'
+  ...
+# Subtest: NXH-W8-03 validates distinct Route C badges and rejects spoofing
+ok 70 - NXH-W8-03 validates distinct Route C badges and rejects spoofing
+  ---
+  duration_ms: 3.234699
+  type: 'test'
+  ...
+# Subtest: NXH-W9-02 enforces FLM-05 floor, tiers, 4 KV buckets, and all caveat warnings
+ok 71 - NXH-W9-02 enforces FLM-05 floor, tiers, 4 KV buckets, and all caveat warnings
+  ---
+  duration_ms: 1.021153
+  type: 'test'
+  ...
+# Subtest: NXH-W9-09 starter-pack registry stays opt-in and rejects forbidden licenses
+ok 72 - NXH-W9-09 starter-pack registry stays opt-in and rejects forbidden licenses
+  ---
+  duration_ms: 1.07536
+  type: 'test'
+  ...
+1..72
+# tests 72
+# suites 0
+# pass 72
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 631.06488
