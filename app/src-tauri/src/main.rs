@@ -56,6 +56,7 @@ mod scm;
 mod settings_io;
 mod sheets;
 mod uacl_jarvis;
+mod wait_dag;
 mod worktrees;
 
 use p2p_ide_core::{FileText, Listing, SearchResult, Workspace, WsError};
@@ -587,7 +588,15 @@ fn main() {
             uacl_jarvis::uacl_policy_opt_in_all,
             uacl_jarvis::jarvis_assistant_get,
             uacl_jarvis::jarvis_assistant_save,
-            uacl_jarvis::bandwidth_fit_advise
+            uacl_jarvis::bandwidth_fit_advise,
+            wait_dag::wait_dag_list_sessions,
+            wait_dag::wait_dag_get_snapshot,
+            wait_dag::wait_dag_wake_event,
+            wait_dag::wait_dag_select_next,
+            wait_dag::wait_dag_decide_approval,
+            wait_dag::wait_dag_export_session,
+            wait_dag::wait_dag_import_from_runtime,
+            wait_dag::wait_dag_repo_wizard
         ])
         .build(tauri::generate_context!())
         .expect("the IDE window could not start");

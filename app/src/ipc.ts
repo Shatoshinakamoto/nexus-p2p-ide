@@ -1151,3 +1151,24 @@ export const benchSetPick = (model: string, entry: string | null) => call<BenchS
 export const benchSearch = (text: string) => call<BenchHit[]>("bench_search", { text });
 /** Forgets every benchmark setting, also when the saved ones are damaged. */
 export const benchReset = () => call<BenchStatus>("bench_reset");
+
+// ---- NXH-W7-02: Live WaitDAG, read-only Repo Wizard & DualLedger (src-tauri/src/wait_dag.rs)
+// Manual-only (zero polling, CCR-5); owner scope stays in Rust (CWE-639); missing/cross-tenant returns "Not found".
+export const waitDagListSessions = () => call<unknown>("wait_dag_list_sessions");
+export const waitDagGetSnapshot = (sessionId: string) =>
+  call<unknown>("wait_dag_get_snapshot", { sessionId });
+export const waitDagWakeEvent = (sessionId: string, event: string) =>
+  call<unknown>("wait_dag_wake_event", { sessionId, event });
+export const waitDagSelectNext = (sessionId: string) =>
+  call<unknown>("wait_dag_select_next", { sessionId });
+export const waitDagDecideApproval = (
+  sessionId: string,
+  nonce: string,
+  actionSha256: string,
+  decision: "approve" | "reject",
+) => call<unknown>("wait_dag_decide_approval", { sessionId, nonce, actionSha256, decision });
+export const waitDagExportSession = (sessionId: string) =>
+  call<string>("wait_dag_export_session", { sessionId });
+export const waitDagImportFromRuntime = (sessionId: string) =>
+  call<unknown>("wait_dag_import_from_runtime", { sessionId });
+export const waitDagRepoWizard = () => call<unknown>("wait_dag_repo_wizard");
