@@ -198,7 +198,7 @@ export function App() {
       case "waitdag":
         return (
           <div className="px-3 pb-3">
-            <WaitDagWizardLedgerPanel summaries={[]} activeTimers={0} />
+            <WaitDagWizardLedgerPanel onNotice={onNotice} />
           </div>
         );
       case "ade":

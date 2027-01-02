@@ -1,44 +1,69 @@
 /**
- * WaitDagWizardLedgerPanel.tsx -- picker-first (CCR-3) view panel rendering
- * `../lib/waitDagHandoff.ts` contracts:
- *   - WaitDAG 32-timer parallel budget (max 900s per timer),
+ * WaitDagWizardLedgerPanel.tsx -- picker-first (CCR-3), manual-only (CCR-5) view panel
+ * wired to `p2p-ide-core` through Tauri IPC (`src-tauri/src/wait_dag.rs`):
+ *   - WaitDAG 32-timer parallel budget (max 900s per timer) and wake-event picker chips,
+ *   - Non-interrupting CCR-1 subtask selection display,
  *   - `sandbox_verified_only` vs `verified_native` verification pill,
- *   - 1-click read-only Repo Wizard summary (0 mutations),
+ *   - 1-click read-only Repo Wizard health scan & handoff summary (0 mutations),
  *   - NTI-69 raw-action-first approval card (untrusted summary clearly labeled),
  *   - FreeLocal 0-wallet DualLedger badge (zero wallet required by default).
  *
- * Security: presentation-only view. `p2p-ide-core` validates every payload and
- * enforces fail-closed promotion/approval invariants (CWE-20, CWE-602). All
- * strings render strictly as React text nodes (CWE-79).
+ * Security:
+ *   - Zero polling timers or background intervals (CCR-5).
+ *   - Zero raw JSON textareas (CCR-3 picker-first only).
+ *   - Owner scope is enforced in Rust; missing or cross-tenant sessions show uniform "Not found".
+ *   - Honest fallback when rendered outside the Tauri desktop shell (no fake live data).
+ *   - All strings render strictly as React text nodes (CWE-79).
  */
 import { useState } from "react";
 import {
+  waitDagDecideApproval,
+  waitDagGetSnapshot,
+  waitDagImportFromRuntime,
+  waitDagListSessions,
+  waitDagRepoWizard,
+  waitDagSelectNext,
+  waitDagWakeEvent,
+} from "../ipc.ts";
+import {
+  buildWaitDagApprovalRequest,
+  buildWaitDagWakeRequest,
+  fallbackOfflineNote,
   formatTimerBudget,
+  isTauriShell,
+  isUniformNotFoundError,
   MAX_PARALLEL_WAIT_TIMERS,
   orderedApprovalLines,
+  parseRepoWizardSnapshot,
+  parseWaitDagSessionList,
+  parseWaitDagSnapshot,
+  PRESET_WAIT_SESSION_IDS,
+  PRESET_WAKE_EVENTS,
+  UNIFORM_NOT_FOUND_TEXT,
+  validateSessionId,
   verificationBadgeLabel,
   type ApprovalCardVm,
+  type DualLedgerBadgeVm,
+  type RepoHealthSummaryVm,
   type RepoWizardSummaryVm,
+  type WaitDagSessionListItemVm,
+  type WaitDagSnapshotVm,
 } from "../lib/waitDagHandoff.ts";
 
-export interface DualLedgerBadgeVm {
-  mode: "free_local" | "opt_in_paid";
-  wallet_count: number;
-  /** Exact decimal integer total in atomic units (string avoids IEEE-754 drift). */
-  total_units_decimal?: string;
-}
+export type { DualLedgerBadgeVm };
 
 export interface WaitDagWizardLedgerPanelProps {
-  /** Read-only Repo Wizard handoff summaries surfaced as picker chips (CCR-3). */
-  summaries: readonly RepoWizardSummaryVm[];
-  /** Currently active parallel WaitDAG timer count (cap: 32). */
-  activeTimers: number;
-  /** Optional NTI-69 raw-action-first approval card waiting for review. */
+  /** Optional static summaries override (when omitted, panel runs in live Tauri IPC mode). */
+  summaries?: readonly RepoWizardSummaryVm[];
+  /** Optional static active timer count override. */
+  activeTimers?: number;
+  /** Optional NTI-69 raw-action-first approval card override. */
   approvalCard?: ApprovalCardVm | null;
   /** Optional current epoch seconds for expired-card display guard. */
   nowEpochS?: number;
-  /** DualLedger badge state; defaults to FreeLocal with 0 wallets. */
+  /** Optional DualLedger badge state; defaults to FreeLocal with 0 wallets. */
   ledger?: DualLedgerBadgeVm;
+  onNotice?: (message: string) => void;
   onSelectRun?: (runId: string) => void;
   onApproveAction?: (nonce: string, actionSha256: string) => void;
   onRejectAction?: (nonce: string, actionSha256: string) => void;
@@ -55,32 +80,194 @@ const pillBase = "inline-flex items-center rounded border px-2 py-0.5 text-[11px
 const btnBase = "rounded border border-ide-line px-2 py-1 text-xs hover:bg-ide-hover disabled:opacity-50";
 
 export function WaitDagWizardLedgerPanel({
-  summaries,
-  activeTimers,
-  approvalCard = null,
+  summaries: staticSummaries,
+  activeTimers: staticActiveTimers,
+  approvalCard: staticApprovalCard = null,
   nowEpochS,
-  ledger = DEFAULT_LEDGER,
+  ledger: staticLedger,
+  onNotice,
   onSelectRun,
   onApproveAction,
   onRejectAction,
 }: WaitDagWizardLedgerPanelProps) {
-  const [selectedRunId, setSelectedRunId] = useState<string | null>(
-    summaries.length > 0 ? summaries[0].run_id : null,
-  );
+  const staticMode = staticSummaries !== undefined;
+  const inTauri = isTauriShell();
+
   const [viewSection, setViewSection] = useState<"all" | "wizard" | "approval" | "ledger">("all");
+  const [selectedRunId, setSelectedRunId] = useState<string | null>(
+    staticSummaries && staticSummaries.length > 0 ? staticSummaries[0].run_id : null,
+  );
+  const [pickedSessionId, setPickedSessionId] = useState<string>(PRESET_WAIT_SESSION_IDS[0]);
+  const [sessions, setSessions] = useState<WaitDagSessionListItemVm[]>([]);
+  const [snapshot, setSnapshot] = useState<WaitDagSnapshotVm | null>(null);
+  const [repoHealth, setRepoHealth] = useState<RepoHealthSummaryVm | null>(null);
+  const [workspaceHandoff, setWorkspaceHandoff] = useState<RepoWizardSummaryVm | null>(null);
+  const [wizardLedger, setWizardLedger] = useState<DualLedgerBadgeVm | null>(null);
+  const [statusError, setStatusError] = useState<string>("");
+  const [busy, setBusy] = useState(false);
+
+  const liveCanRun = !staticMode && inTauri;
+
+  const sessionOptions = Array.from(
+    new Set([...sessions.map((s) => s.session_id), ...PRESET_WAIT_SESSION_IDS]),
+  );
+
+  const summaries: readonly RepoWizardSummaryVm[] = staticMode
+    ? staticSummaries
+    : [
+        ...(snapshot ? snapshot.summaries : []),
+        ...(workspaceHandoff &&
+        (!snapshot || !snapshot.summaries.some((s) => s.run_id === workspaceHandoff.run_id))
+          ? [workspaceHandoff]
+          : []),
+      ];
+
+  const activeTimers = staticMode ? (staticActiveTimers ?? 0) : (snapshot?.active_timers ?? 0);
+  const approvalCard = staticMode ? staticApprovalCard : (snapshot?.approval_card ?? null);
+  const ledger = staticMode
+    ? (staticLedger ?? DEFAULT_LEDGER)
+    : (snapshot?.ledger ?? wizardLedger ?? DEFAULT_LEDGER);
+  const effectiveHealth = staticMode ? null : (repoHealth ?? snapshot?.repo_health ?? null);
+  const wakeEvents =
+    snapshot && snapshot.wake_event_presets.length > 0
+      ? snapshot.wake_event_presets
+      : PRESET_WAKE_EVENTS;
 
   const activeSummary =
     summaries.find((item) => item.run_id === selectedRunId) ?? summaries[0] ?? null;
 
-  const clampedTimerCount = Math.max(0, Math.floor(Number.isFinite(activeTimers) ? activeTimers : 0));
+  const clampedTimerCount = Math.max(
+    0,
+    Math.floor(Number.isFinite(activeTimers) ? activeTimers : 0),
+  );
   const timerOverBudget = clampedTimerCount > MAX_PARALLEL_WAIT_TIMERS;
   const effectiveNow = nowEpochS ?? Math.floor(Date.now() / 1000);
-  const approvalExpired = approvalCard !== null && approvalCard.expires_at_epoch_s <= effectiveNow;
+  const approvalExpired =
+    approvalCard !== null && approvalCard.expires_at_epoch_s <= effectiveNow;
 
   const isFreeLocal = ledger.mode === "free_local" && ledger.wallet_count === 0;
   const ledgerBadgeText = isFreeLocal
     ? "FreeLocal · 0 wallets · 0 fees"
     : `OptInPaid · ${Math.max(0, Math.floor(ledger.wallet_count))} wallet(s) · ${ledger.total_units_decimal ?? "0"} units`;
+
+  const reportError = (err: unknown, clearSnapshotOnNotFound = false) => {
+    if (isUniformNotFoundError(err)) {
+      if (clearSnapshotOnNotFound) setSnapshot(null);
+      setStatusError(UNIFORM_NOT_FOUND_TEXT);
+      onNotice?.(UNIFORM_NOT_FOUND_TEXT);
+      return;
+    }
+    const msg = err instanceof Error ? err.message : "Could not complete WaitDAG action";
+    setStatusError(msg);
+    onNotice?.(msg);
+  };
+
+  const runManual = async (fn: () => Promise<void>, clearSnapshotOnNotFound = false) => {
+    if (!liveCanRun) return;
+    setBusy(true);
+    setStatusError("");
+    try {
+      await fn();
+    } catch (err) {
+      reportError(err, clearSnapshotOnNotFound);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleLoadSessions = () =>
+    runManual(async () => {
+      const parsed = parseWaitDagSessionList(await waitDagListSessions());
+      if (!parsed) throw new Error("WaitDAG session list failed validation");
+      setSessions(parsed);
+      onNotice?.(`Loaded ${parsed.length} WaitDAG session(s)`);
+    });
+
+  const handleLoadSnapshot = (sessionId: string) =>
+    runManual(async () => {
+      const validSid = validateSessionId(sessionId);
+      if (!validSid) throw new Error("Invalid session id");
+      const parsed = parseWaitDagSnapshot(await waitDagGetSnapshot(validSid));
+      if (!parsed) throw new Error("WaitDAG snapshot failed validation");
+      setSnapshot(parsed);
+      if (parsed.repo_health) setRepoHealth(parsed.repo_health);
+      onNotice?.(`Loaded session ${parsed.session_id}`);
+    }, true);
+
+  const handleImportRuntime = () =>
+    runManual(async () => {
+      const validSid = validateSessionId(pickedSessionId);
+      if (!validSid) throw new Error("Invalid session id");
+      const parsed = parseWaitDagSnapshot(await waitDagImportFromRuntime(validSid));
+      if (!parsed) throw new Error("Runtime WaitDAG export failed validation");
+      setSnapshot(parsed);
+      if (parsed.repo_health) setRepoHealth(parsed.repo_health);
+      const list = parseWaitDagSessionList(await waitDagListSessions());
+      if (list) setSessions(list);
+      onNotice?.(`Imported ${parsed.session_id} from NEXUS Runtime`);
+    }, true);
+
+  const handleSelectNext = () =>
+    runManual(async () => {
+      const validSid = validateSessionId(pickedSessionId);
+      if (!validSid) throw new Error("Invalid session id");
+      const parsed = parseWaitDagSnapshot(await waitDagSelectNext(validSid));
+      if (!parsed) throw new Error("WaitDAG selection response failed validation");
+      setSnapshot(parsed);
+      onNotice?.(
+        parsed.selection.selected_subtask_id
+          ? `Selected ${parsed.selection.selected_subtask_id}`
+          : "No non-interrupting subtask ready",
+      );
+    }, true);
+
+  const handleWakeEvent = (eventName: string) =>
+    runManual(async () => {
+      const req = buildWaitDagWakeRequest(pickedSessionId, eventName);
+      const parsed = parseWaitDagSnapshot(await waitDagWakeEvent(req.sessionId, req.event));
+      if (!parsed) throw new Error("WaitDAG wake response failed validation");
+      setSnapshot(parsed);
+      onNotice?.(`Applied wake event ${req.event}`);
+    }, true);
+
+  const handleRepoWizard = () =>
+    runManual(async () => {
+      const parsed = parseRepoWizardSnapshot(await waitDagRepoWizard());
+      if (!parsed) throw new Error("Repo Wizard snapshot failed validation");
+      setRepoHealth(parsed.health);
+      setWorkspaceHandoff(parsed.workspace_handoff);
+      setWizardLedger(parsed.ledger);
+      onNotice?.(
+        parsed.health
+          ? "Read-only repo scan complete (0 writes)"
+          : "Open a folder to run the read-only repo scan",
+      );
+    });
+
+  const handleDecideApproval = (
+    nonce: string,
+    actionSha256: string,
+    decision: "approve" | "reject",
+  ) => {
+    if (decision === "approve" && onApproveAction) {
+      onApproveAction(nonce, actionSha256);
+      return;
+    }
+    if (decision === "reject" && onRejectAction) {
+      onRejectAction(nonce, actionSha256);
+      return;
+    }
+    if (!snapshot) return;
+    void runManual(async () => {
+      const req = buildWaitDagApprovalRequest(snapshot.session_id, nonce, actionSha256, decision);
+      const parsed = parseWaitDagSnapshot(
+        await waitDagDecideApproval(req.sessionId, req.nonce, req.actionSha256, req.decision),
+      );
+      if (!parsed) throw new Error("Approval decision response failed validation");
+      setSnapshot(parsed);
+      onNotice?.(decision === "approve" ? "Approval recorded" : "Action rejected");
+    }, true);
+  };
 
   const handlePickRun = (runId: string) => {
     setSelectedRunId(runId);
@@ -119,6 +306,133 @@ export function WaitDagWizardLedgerPanel({
           </span>
         </div>
       </header>
+
+      {!staticMode && !inTauri && (
+        <p
+          role="status"
+          aria-label="Shell runtime notice"
+          className="rounded border border-amber-500/60 bg-ide-bg p-2 text-xs text-amber-300"
+        >
+          {fallbackOfflineNote()}
+        </p>
+      )}
+
+      {!staticMode && (
+        <div role="region" aria-label="Manual WaitDAG controls" className={cardClass}>
+          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+            <span className="font-medium text-ide-bright">Session &amp; Action Picker (manual only)</span>
+            <span className={`${pillBase} border-ide-line text-ide-dim`}>No polling (CCR-5)</span>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label className="flex flex-col gap-1 text-[11px] text-ide-dim">
+              Session ID preset
+              <select
+                aria-label="Select WaitDAG session"
+                value={pickedSessionId}
+                disabled={busy}
+                onChange={(e) => setPickedSessionId(e.target.value)}
+                className="rounded border border-ide-line bg-ide-bg px-2 py-1 text-xs text-ide-bright"
+              >
+                {sessionOptions.map((sid) => (
+                  <option key={sid} value={sid}>
+                    {sid}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <div className="flex flex-wrap gap-1">
+              <button
+                type="button"
+                disabled={!liveCanRun || busy}
+                onClick={() => void handleLoadSessions()}
+                className={btnBase}
+              >
+                Refresh sessions
+              </button>
+              <button
+                type="button"
+                disabled={!liveCanRun || busy}
+                onClick={() => void handleLoadSnapshot(pickedSessionId)}
+                className={btnBase}
+              >
+                Load session
+              </button>
+              <button
+                type="button"
+                disabled={!liveCanRun || busy}
+                onClick={() => void handleImportRuntime()}
+                className={btnBase}
+              >
+                Import from Runtime
+              </button>
+              <button
+                type="button"
+                disabled={!liveCanRun || busy}
+                onClick={() => void handleSelectNext()}
+                className={btnBase}
+              >
+                Select next (CCR-1)
+              </button>
+              <button
+                type="button"
+                disabled={!liveCanRun || busy}
+                onClick={() => void handleRepoWizard()}
+                className={btnBase}
+              >
+                Scan repo (read-only)
+              </button>
+            </div>
+
+            <div role="group" aria-label="Preset wake events" className="flex flex-wrap items-center gap-1">
+              <span className="text-[11px] text-ide-dim">Wake event:</span>
+              {wakeEvents.map((ev) => (
+                <button
+                  key={ev}
+                  type="button"
+                  disabled={!liveCanRun || busy}
+                  onClick={() => void handleWakeEvent(ev)}
+                  className={btnBase}
+                >
+                  {ev}
+                </button>
+              ))}
+            </div>
+
+            {statusError && (
+              <p
+                role="alert"
+                aria-label="WaitDAG status error"
+                className={
+                  statusError === UNIFORM_NOT_FOUND_TEXT
+                    ? "rounded border border-ide-line bg-ide-bg px-2 py-1 text-xs text-ide-dim"
+                    : "rounded border border-red-500/60 bg-ide-bg px-2 py-1 text-xs text-red-300"
+                }
+              >
+                {statusError}
+              </p>
+            )}
+
+            {snapshot && (
+              <dl className="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-1 text-xs">
+                <dt className="text-ide-dim">Active Session</dt>
+                <dd className="break-all font-mono text-ide-bright">{snapshot.session_id}</dd>
+                <dt className="text-ide-dim">Next Non-Interrupting</dt>
+                <dd className="break-all font-mono text-ide-bright">
+                  {snapshot.selection.selected_subtask_id ?? "None ready"}
+                </dd>
+                <dt className="text-ide-dim">Skipped Interrupting</dt>
+                <dd className="text-ide-bright">{snapshot.selection.skipped_interrupting}</dd>
+                <dt className="text-ide-dim">Timers</dt>
+                <dd className="text-ide-bright">
+                  {snapshot.active_timers} active / {snapshot.timers.length} total (cap {snapshot.timer_cap})
+                </dd>
+              </dl>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* CCR-3 picker-first section filter chips (no free-text boxes). */}
       <nav aria-label="Panel section picker" className="flex flex-wrap gap-1">
@@ -164,6 +478,23 @@ export function WaitDagWizardLedgerPanel({
               </span>
             )}
           </div>
+
+          {effectiveHealth !== null && (
+            <dl className="mb-2 grid grid-cols-[max-content_1fr] gap-x-3 gap-y-1 text-xs">
+              <dt className="text-ide-dim">Health Risk</dt>
+              <dd className="text-ide-bright">{effectiveHealth.risk_level}</dd>
+              <dt className="text-ide-dim">Files / Dirs</dt>
+              <dd className="text-ide-bright">
+                {effectiveHealth.file_count} files, {effectiveHealth.dir_count} dirs
+              </dd>
+              <dt className="text-ide-dim">Writes</dt>
+              <dd className="text-ide-bright">
+                {effectiveHealth.files_written} (mutates_workspace: false)
+              </dd>
+              <dt className="text-ide-dim">Scan Note</dt>
+              <dd className="break-words text-ide-bright">{effectiveHealth.summary_line}</dd>
+            </dl>
+          )}
 
           {summaries.length === 0 ? (
             <p className="text-ide-dim">No verification handoff selected.</p>
@@ -225,7 +556,11 @@ export function WaitDagWizardLedgerPanel({
           </div>
 
           {approvalCard === null ? (
-            <p className="text-ide-dim">No pending approval cards.</p>
+            <p className="text-ide-dim">
+              {snapshot?.last_approval_decision
+                ? `No pending approval cards (last decision: ${snapshot.last_approval_decision}).`
+                : "No pending approval cards."}
+            </p>
           ) : (
             <div className="flex flex-col gap-2">
               {orderedApprovalLines(approvalCard).map((section, idx) => (
@@ -245,7 +580,7 @@ export function WaitDagWizardLedgerPanel({
               ))}
 
               <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-ide-dim">
-                <span className="font-mono break-all">Nonce: {approvalCard.nonce}</span>
+                <span className="break-all font-mono">Nonce: {approvalCard.nonce}</span>
                 <span>
                   {approvalExpired
                     ? `Expired (epoch ${approvalCard.expires_at_epoch_s})`
@@ -253,22 +588,35 @@ export function WaitDagWizardLedgerPanel({
                 </span>
               </div>
 
-              {(onApproveAction || onRejectAction) && (
+              {(onApproveAction || onRejectAction || liveCanRun) && (
                 <div className="flex flex-wrap gap-1.5">
-                  {onApproveAction && (
+                  {(onApproveAction || liveCanRun) && (
                     <button
                       type="button"
-                      disabled={approvalExpired}
-                      onClick={() => onApproveAction(approvalCard.nonce, approvalCard.action_sha256)}
+                      disabled={busy || approvalExpired}
+                      onClick={() =>
+                        handleDecideApproval(
+                          approvalCard.nonce,
+                          approvalCard.action_sha256,
+                          "approve",
+                        )
+                      }
                       className="rounded bg-ide-accent px-2.5 py-1 text-xs font-medium text-white disabled:opacity-50"
                     >
                       Approve Exact Raw Command
                     </button>
                   )}
-                  {onRejectAction && (
+                  {(onRejectAction || liveCanRun) && (
                     <button
                       type="button"
-                      onClick={() => onRejectAction(approvalCard.nonce, approvalCard.action_sha256)}
+                      disabled={busy}
+                      onClick={() =>
+                        handleDecideApproval(
+                          approvalCard.nonce,
+                          approvalCard.action_sha256,
+                          "reject",
+                        )
+                      }
                       className={btnBase}
                     >
                       Reject

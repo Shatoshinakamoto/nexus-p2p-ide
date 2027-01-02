@@ -162,6 +162,8 @@ pub mod uacl_opt_in;
 pub mod universal_matrix;
 /// `nexus-blood` handoff verification, read-only Repo Wizard summary, `WaitDAG`, and `NTI-69` approval cards.
 pub mod wait_dag_handoff;
+/// Live session store, scoped command dispatcher, and loopback Runtime export client for `NXH-W7-02`.
+pub mod wait_dag_live;
 /// 7-step AI coding workflow, honest 4-bucket HorizonKV readout & OpenLife pause badges.
 pub mod workflow_kv_hints;
 pub mod workspace;
