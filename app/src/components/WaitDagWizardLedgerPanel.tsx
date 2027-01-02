@@ -45,7 +45,6 @@ import {
   PRESET_WAKE_EVENTS,
   UNIFORM_NOT_FOUND_TEXT,
   validateSessionId,
-  verificationBadgeLabel,
   type ApprovalCardVm,
   type DualLedgerBadgeVm,
   type RepoHealthSummaryVm,
@@ -53,6 +52,23 @@ import {
   type WaitDagSessionListItemVm,
   type WaitDagSnapshotVm,
 } from "../lib/waitDagHandoff.ts";
+import {
+  BLOOD_VERSION_PICKER_OPTIONS,
+  buildDualLaneAdvisorView,
+  KV_QUANT_PICKER_OPTIONS,
+  LANE_PICKER_OPTIONS,
+  MODEL_HINT_OPTIONS,
+  RAM_TIER_PICKER_OPTIONS,
+  resolveRouteCHonestyBadge,
+  SWARM_AGENT_COUNT_OPTIONS,
+  SWARM_WORKLOAD_PICKER_OPTIONS,
+  verifiedStarterPackCatalog,
+  WORKLOAD_PICKER_OPTIONS,
+  type InferenceLane,
+  type RamTierPresetId,
+  type SwarmWorkload,
+} from "../waveN10DualLaneEval.ts";
+import type { IdeWorkload, KvQuantChoice } from "../waveN9AdvisorTemplates.ts";
 
 export type { DualLedgerBadgeVm };
 
@@ -67,6 +83,8 @@ export interface WaitDagWizardLedgerPanelProps {
   nowEpochS?: number;
   /** Optional DualLedger badge state; defaults to FreeLocal with 0 wallets. */
   ledger?: DualLedgerBadgeVm;
+  /** Optional raw Route C `verification-handoff.json` text for strict anti-spoof badge check. */
+  routeCHandoffJson?: string;
   onNotice?: (message: string) => void;
   onSelectRun?: (runId: string) => void;
   onApproveAction?: (nonce: string, actionSha256: string) => void;
@@ -89,6 +107,7 @@ export function WaitDagWizardLedgerPanel({
   approvalCard: staticApprovalCard = null,
   nowEpochS,
   ledger: staticLedger,
+  routeCHandoffJson,
   onNotice,
   onSelectRun,
   onApproveAction,
@@ -97,7 +116,9 @@ export function WaitDagWizardLedgerPanel({
   const staticMode = staticSummaries !== undefined;
   const inTauri = isTauriShell();
 
-  const [viewSection, setViewSection] = useState<"all" | "wizard" | "approval" | "ledger">("all");
+  const [viewSection, setViewSection] = useState<
+    "all" | "wizard" | "advisor" | "templates" | "approval" | "ledger"
+  >("all");
   const [selectedRunId, setSelectedRunId] = useState<string | null>(
     staticSummaries && staticSummaries.length > 0 ? staticSummaries[0].run_id : null,
   );
@@ -110,6 +131,26 @@ export function WaitDagWizardLedgerPanel({
   const [statusError, setStatusError] = useState<string>("");
   const [restoreStatus, setRestoreStatus] = useState<string>("");
   const [busy, setBusy] = useState(false);
+
+  // Wave N10 CCR-3 picker-first Dual-Lane & Hardware/KV Advisor state (all opt-ins default OFF).
+  const [selectedLane, setSelectedLane] = useState<InferenceLane>("fast_single_chat");
+  const [selectedTierId, setSelectedTierId] = useState<RamTierPresetId>("tier_16_gb");
+  const [selectedWorkload, setSelectedWorkload] = useState<IdeWorkload>("coding");
+  const [selectedSwarmWorkload, setSelectedSwarmWorkload] = useState<SwarmWorkload>("web_crawl");
+  const [selectedSwarmAgents, setSelectedSwarmAgents] = useState<number>(8);
+  const [selectedModelHint, setSelectedModelHint] = useState<string>("");
+  const [selectedKvQuant, setSelectedKvQuant] = useState<"auto" | KvQuantChoice>("auto");
+  const [enableLastKvOptIn, setEnableLastKvOptIn] = useState(false);
+  const [enableLossyKvHelper, setEnableLossyKvHelper] = useState(false);
+  const [enableBloodCompanion, setEnableBloodCompanion] = useState(false);
+  const [selectedBloodVersion, setSelectedBloodVersion] = useState<string>("0.0.28");
+  const [netSealEnabled, setNetSealEnabled] = useState(false);
+  const [loopbackAuthEnabled, setLoopbackAuthEnabled] = useState(true);
+
+  // Wave N10 opt-in MIT/Apache starter-pack template selector state (zero silent downloads).
+  const starterTemplates = verifiedStarterPackCatalog();
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>("");
+  const [pendingNti69Templates, setPendingNti69Templates] = useState<Record<string, true>>({});
 
   const liveCanRun = !staticMode && inTauri;
 
@@ -140,6 +181,26 @@ export function WaitDagWizardLedgerPanel({
 
   const activeSummary =
     summaries.find((item) => item.run_id === selectedRunId) ?? summaries[0] ?? null;
+  const routeCBadge = resolveRouteCHonestyBadge(activeSummary, routeCHandoffJson);
+  const advisorView = buildDualLaneAdvisorView({
+    lane: selectedLane,
+    tierId: selectedTierId,
+    workload: selectedWorkload,
+    swarmWorkload: selectedSwarmWorkload,
+    swarmAgentCount: selectedSwarmAgents,
+    modelHint: selectedModelHint,
+    kvQuant: selectedKvQuant,
+    enableLastKvOptIn,
+    enableLossyKvHelper,
+    enableLlamaBloodCompanion: enableBloodCompanion,
+    bloodVersion: selectedBloodVersion,
+    netSealEnabled,
+    loopbackAuthEnabled,
+  });
+  const selectedTemplate =
+    starterTemplates.find((tmpl) => tmpl.id === selectedTemplateId) ?? null;
+  const templatePendingApproval =
+    selectedTemplate !== null && pendingNti69Templates[selectedTemplate.id] === true;
 
   const clampedTimerCount = Math.max(
     0,
@@ -330,6 +391,19 @@ export function WaitDagWizardLedgerPanel({
           </span>
           <span
             role="status"
+            aria-label="Route C honesty badge"
+            className={
+              routeCBadge.nativeVerified
+                ? `${pillBase} border-emerald-500/60 text-emerald-300`
+                : routeCBadge.badge === "sandbox_verified_only"
+                  ? `${pillBase} border-amber-500/60 text-amber-300`
+                  : `${pillBase} border-ide-line text-ide-dim`
+            }
+          >
+            {routeCBadge.label}
+          </span>
+          <span
+            role="status"
             aria-label="DualLedger wallet mode"
             className={
               isFreeLocal
@@ -501,6 +575,8 @@ export function WaitDagWizardLedgerPanel({
           [
             ["all", "All"],
             ["wizard", "Repo Wizard"],
+            ["advisor", "Dual-Lane / KV"],
+            ["templates", "Templates"],
             ["approval", "NTI-69 Approval"],
             ["ledger", "DualLedger"],
           ] as const
@@ -525,20 +601,30 @@ export function WaitDagWizardLedgerPanel({
         <div role="region" aria-label="Read-only Repo Wizard summary" className={cardClass}>
           <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
             <span className="font-medium text-ide-bright">Repo Wizard (read-only · 0 mutations)</span>
-            {activeSummary !== null && (
+            {routeCBadge.badge !== null && (
               <span
                 role="status"
                 aria-label="Verification status badge"
                 className={
-                  activeSummary.verification_badge === "verified_native"
+                  routeCBadge.nativeVerified
                     ? `${pillBase} border-emerald-500/60 text-emerald-300`
                     : `${pillBase} border-amber-500/60 text-amber-300`
                 }
               >
-                {verificationBadgeLabel(activeSummary.verification_badge)}
+                {routeCBadge.label}
               </span>
             )}
           </div>
+
+          {routeCBadge.downgradedWarning && (
+            <p
+              role="alert"
+              aria-label="Route C honesty downgrade warning"
+              className="mb-2 rounded border border-amber-500/60 bg-ide-bg px-2 py-1 text-xs text-amber-300"
+            >
+              {routeCBadge.downgradedWarning}
+            </p>
+          )}
 
           {effectiveHealth !== null && (
             <dl className="mb-2 grid grid-cols-[max-content_1fr] gap-x-3 gap-y-1 text-xs">
@@ -602,6 +688,353 @@ export function WaitDagWizardLedgerPanel({
                   <dd className="break-words text-ide-bright">{activeSummary.summary_line}</dd>
                 </dl>
               )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {(viewSection === "all" || viewSection === "advisor") && (
+        <div role="region" aria-label="Dual-Lane and Hardware/KV Advisor" className={cardClass}>
+          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+            <span className="font-medium text-ide-bright">Dual-Lane &amp; Hardware/KV Advisor</span>
+            <span
+              role="status"
+              aria-label="Dual-Lane gate status"
+              className={
+                advisorView.laneError === null && advisorView.kvError === null
+                  ? `${pillBase} border-emerald-500/60 text-emerald-300`
+                  : `${pillBase} border-amber-500/60 text-amber-300`
+              }
+            >
+              {advisorView.laneError === null && advisorView.kvError === null
+                ? "Advisor Ready (default_enabled: false)"
+                : "Action Blocked / Warning"}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <label className="flex flex-col gap-1 text-[11px] text-ide-dim">
+              Inference Lane
+              <select
+                aria-label="Select inference lane"
+                value={selectedLane}
+                onChange={(e) => setSelectedLane(e.target.value as InferenceLane)}
+                className="rounded border border-ide-line bg-ide-bg px-2 py-1 text-xs text-ide-bright"
+              >
+                {LANE_PICKER_OPTIONS.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="flex flex-col gap-1 text-[11px] text-ide-dim">
+              RAM / VRAM Tier
+              <select
+                aria-label="Select RAM tier"
+                value={selectedTierId}
+                onChange={(e) => setSelectedTierId(e.target.value as RamTierPresetId)}
+                className="rounded border border-ide-line bg-ide-bg px-2 py-1 text-xs text-ide-bright"
+              >
+                {RAM_TIER_PICKER_OPTIONS.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="flex flex-col gap-1 text-[11px] text-ide-dim">
+              Workload
+              <select
+                aria-label="Select workload"
+                value={selectedWorkload}
+                onChange={(e) => setSelectedWorkload(e.target.value as IdeWorkload)}
+                className="rounded border border-ide-line bg-ide-bg px-2 py-1 text-xs text-ide-bright"
+              >
+                {WORKLOAD_PICKER_OPTIONS.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="flex flex-col gap-1 text-[11px] text-ide-dim">
+              Model Hint
+              <select
+                aria-label="Select model hint"
+                value={selectedModelHint}
+                onChange={(e) => setSelectedModelHint(e.target.value)}
+                className="rounded border border-ide-line bg-ide-bg px-2 py-1 text-xs text-ide-bright"
+              >
+                {MODEL_HINT_OPTIONS.map((opt) => (
+                  <option key={opt.id || "default"} value={opt.id}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="flex flex-col gap-1 text-[11px] text-ide-dim">
+              KV Quantization
+              <select
+                aria-label="Select KV quantization"
+                value={selectedKvQuant}
+                onChange={(e) => setSelectedKvQuant(e.target.value as "auto" | KvQuantChoice)}
+                className="rounded border border-ide-line bg-ide-bg px-2 py-1 text-xs text-ide-bright"
+              >
+                {KV_QUANT_PICKER_OPTIONS.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            {selectedLane === "shared_prefix_multi_agent_swarm" && (
+              <label className="flex flex-col gap-1 text-[11px] text-ide-dim">
+                Swarm Agents (4-64)
+                <select
+                  aria-label="Select swarm agent count"
+                  value={selectedSwarmAgents}
+                  onChange={(e) => setSelectedSwarmAgents(Number(e.target.value))}
+                  className="rounded border border-ide-line bg-ide-bg px-2 py-1 text-xs text-ide-bright"
+                >
+                  {SWARM_AGENT_COUNT_OPTIONS.map((count) => (
+                    <option key={count} value={count}>
+                      {count} agents
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
+
+          {selectedLane === "shared_prefix_multi_agent_swarm" && (
+            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <label className="flex flex-col gap-1 text-[11px] text-ide-dim">
+                Swarm Workload
+                <select
+                  aria-label="Select swarm workload"
+                  value={selectedSwarmWorkload}
+                  onChange={(e) => setSelectedSwarmWorkload(e.target.value as SwarmWorkload)}
+                  className="rounded border border-ide-line bg-ide-bg px-2 py-1 text-xs text-ide-bright"
+                >
+                  {SWARM_WORKLOAD_PICKER_OPTIONS.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="flex flex-col gap-1 text-[11px] text-ide-dim">
+                Blood Companion Version (requires &gt;= 0.0.30)
+                <select
+                  aria-label="Select Blood compiler version"
+                  value={selectedBloodVersion}
+                  disabled={!enableBloodCompanion}
+                  onChange={(e) => setSelectedBloodVersion(e.target.value)}
+                  className="rounded border border-ide-line bg-ide-bg px-2 py-1 text-xs text-ide-bright disabled:opacity-50"
+                >
+                  {BLOOD_VERSION_PICKER_OPTIONS.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          )}
+
+          <div className="mt-2 flex flex-wrap gap-3 text-[11px] text-ide-dim">
+            <label className="inline-flex items-center gap-1">
+              <input
+                type="checkbox"
+                checked={enableLastKvOptIn}
+                onChange={(e) => setEnableLastKvOptIn(e.target.checked)}
+              />
+              LastKV opt-in (1.81, 2.50 penalty)
+            </label>
+            <label className="inline-flex items-center gap-1">
+              <input
+                type="checkbox"
+                checked={enableLossyKvHelper}
+                onChange={(e) => setEnableLossyKvHelper(e.target.checked)}
+              />
+              Preview KVBits helper (quarantined)
+            </label>
+            {selectedLane === "shared_prefix_multi_agent_swarm" && (
+              <>
+                <label className="inline-flex items-center gap-1">
+                  <input
+                    type="checkbox"
+                    checked={enableBloodCompanion}
+                    onChange={(e) => setEnableBloodCompanion(e.target.checked)}
+                  />
+                  llama.blood companion (opt-in)
+                </label>
+                <label className="inline-flex items-center gap-1">
+                  <input
+                    type="checkbox"
+                    checked={netSealEnabled}
+                    onChange={(e) => setNetSealEnabled(e.target.checked)}
+                  />
+                  .Net seal enabled
+                </label>
+                <label className="inline-flex items-center gap-1">
+                  <input
+                    type="checkbox"
+                    checked={loopbackAuthEnabled}
+                    onChange={(e) => setLoopbackAuthEnabled(e.target.checked)}
+                  />
+                  Loopback auth enabled
+                </label>
+              </>
+            )}
+          </div>
+
+          {advisorView.kvAdvice !== null && advisorView.fourBucketSummary !== null && (
+            <dl className="mt-2 grid grid-cols-[max-content_1fr] gap-x-3 gap-y-1 text-xs">
+              <dt className="text-ide-dim">Recommended Model</dt>
+              <dd className="break-words text-ide-bright">{advisorView.kvAdvice.recommended_model}</dd>
+              <dt className="text-ide-dim">KV / Max Context</dt>
+              <dd className="text-ide-bright">
+                {advisorView.kvAdvice.recommended_kv_quant} ·{" "}
+                {advisorView.kvAdvice.recommended_max_context_tokens.toLocaleString()} tokens
+              </dd>
+              <dt className="text-ide-dim">4-Bucket KV</dt>
+              <dd className="font-mono text-ide-bright">
+                weights {advisorView.fourBucketSummary.weights} · ssm{" "}
+                {advisorView.fourBucketSummary.ssm} · hot_kv{" "}
+                {advisorView.fourBucketSummary.hotKv} · cold_ssd{" "}
+                {advisorView.fourBucketSummary.coldSsd}
+              </dd>
+              <dt className="text-ide-dim">FLM-05 Floor</dt>
+              <dd className="text-ide-bright">1 GiB free OS RAM required (ok)</dd>
+              {advisorView.kvAdvice.recommended_offload_flags.length > 0 && (
+                <>
+                  <dt className="text-ide-dim">Offload Flags</dt>
+                  <dd className="break-all font-mono text-ide-bright">
+                    {advisorView.kvAdvice.recommended_offload_flags.join(" ")}
+                  </dd>
+                </>
+              )}
+            </dl>
+          )}
+
+          {advisorView.warnings.length > 0 && (
+            <ul
+              aria-label="Advisor warnings"
+              className="mt-2 list-disc space-y-1 rounded border border-amber-500/60 bg-ide-bg py-1.5 pl-5 pr-2 text-xs text-amber-300"
+            >
+              {advisorView.warnings.map((warning) => (
+                <li key={warning} className="break-words">
+                  {warning}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {(viewSection === "all" || viewSection === "templates") && (
+        <div role="region" aria-label="Opt-in starter-pack prompt templates" className={cardClass}>
+          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+            <span className="font-medium text-ide-bright">
+              Starter-Pack Prompt Templates (MIT / Apache opt-in)
+            </span>
+            <span className={`${pillBase} border-ide-line text-ide-dim`}>
+              default_enabled: false · NTI-69 required
+            </span>
+          </div>
+
+          <label className="flex flex-col gap-1 text-[11px] text-ide-dim">
+            Choose template to inspect (no download or exec)
+            <select
+              aria-label="Select starter-pack prompt template"
+              value={selectedTemplateId}
+              onChange={(e) => setSelectedTemplateId(e.target.value)}
+              className="rounded border border-ide-line bg-ide-bg px-2 py-1 text-xs text-ide-bright"
+            >
+              <option value="">None selected (all disabled by default)</option>
+              {starterTemplates.map((tmpl) => (
+                <option key={tmpl.id} value={tmpl.id}>
+                  {tmpl.title} ({tmpl.spdx_license})
+                </option>
+              ))}
+            </select>
+          </label>
+
+          {selectedTemplate !== null && (
+            <div className="mt-2 flex flex-col gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className={`${pillBase} border-emerald-500/60 text-emerald-300`}>
+                  SPDX: {selectedTemplate.spdx_license}
+                </span>
+                <span className={`${pillBase} border-ide-line text-ide-dim`}>
+                  auto_download: false
+                </span>
+                <span className={`${pillBase} border-amber-500/60 text-amber-300`}>
+                  {templatePendingApproval
+                    ? "Pending NTI-69 approval"
+                    : "Disabled (opt-in only)"}
+                </span>
+              </div>
+
+              <dl className="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-1 text-xs">
+                <dt className="text-ide-dim">Repository</dt>
+                <dd className="break-all font-mono text-ide-bright">
+                  {selectedTemplate.repo_slug}
+                </dd>
+                <dt className="text-ide-dim">Source URL</dt>
+                <dd className="break-all font-mono text-ide-bright">
+                  {selectedTemplate.upstream_url}
+                </dd>
+                <dt className="text-ide-dim">Category</dt>
+                <dd className="text-ide-bright">{selectedTemplate.category}</dd>
+                <dt className="text-ide-dim">Summary</dt>
+                <dd className="break-words text-ide-bright">
+                  {selectedTemplate.prompt_summary}
+                </dd>
+              </dl>
+
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  disabled={templatePendingApproval}
+                  onClick={() => {
+                    setPendingNti69Templates((prev) => ({
+                      ...prev,
+                      [selectedTemplate.id]: true,
+                    }));
+                    onNotice?.(
+                      `Queued ${selectedTemplate.id} for NTI-69 approval (0 downloads, 0 shell execs).`,
+                    );
+                  }}
+                  className={btnBase}
+                >
+                  Request Opt-In (NTI-69 approval)
+                </button>
+                {templatePendingApproval && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPendingNti69Templates((prev) => {
+                        const next = { ...prev };
+                        delete next[selectedTemplate.id];
+                        return next;
+                      });
+                      onNotice?.(`Cancelled opt-in request for ${selectedTemplate.id}.`);
+                    }}
+                    className={btnBase}
+                  >
+                    Keep Disabled
+                  </button>
+                )}
+              </div>
             </div>
           )}
         </div>
