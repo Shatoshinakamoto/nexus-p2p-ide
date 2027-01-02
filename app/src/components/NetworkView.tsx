@@ -27,6 +27,7 @@ import { NexusConnect } from "./NexusConnect.tsx";
 import { TandemForgeConnect } from "./TandemForgeConnect.tsx";
 import { Tip } from "./Tip.tsx";
 import { RoutingPanel } from "./RoutingPanel.tsx";
+import { ComboInput } from "./pickers.tsx";
 
 interface Props {
   /** Called after any change, so the status bar and chat can refresh. */
@@ -197,9 +198,8 @@ export function NetworkView({ onChanged, onNotice }: Props) {
                   }}
                 >
                   <label className="text-ide-dim">Account service
-                    <input aria-label={`Account service for ${g.name}`} list="account-homes" value={acctHome} onChange={(e) => setAcctHome(e.target.value)} className={input} placeholder="https://accounts.example.org" />
+                    <ComboInput choices={homes.map((h) => ({ value: h.issuer, note: h.email }))} aria-label={`Account service for ${g.name}`} value={acctHome} onChange={setAcctHome} placeholder="https://accounts.example.org" />
                   </label>
-                  <datalist id="account-homes">{homes.map((h) => <option key={h.id} value={h.issuer}>{h.email}</option>)}</datalist>
                   <label className="text-ide-dim">Gateway's account id
                     <input aria-label={`Account id of ${g.name}`} value={acctAud} onChange={(e) => setAcctAud(e.target.value)} className={input} placeholder="gw-example-01" />
                   </label>

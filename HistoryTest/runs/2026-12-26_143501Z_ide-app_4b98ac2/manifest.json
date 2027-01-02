@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "f04a32c5bd615e1fe775f86e09855b2bf8086979ca9ffa67565719660a2c8498",
+   "size": 1571
+  },
+  "command.txt": {
+   "sha256": "a9906047c81cc7a017eb110806dc164b1f61ab9799ad5328cb00ac4f53d56e64",
+   "size": 82
+  },
+  "environment.md": {
+   "sha256": "01b9ee1323707abb86a23e62f1bbb9c2f7c36f29ba23ef8829144c17f6016d22",
+   "size": 197
+  },
+  "logs/output.log": {
+   "sha256": "d25eb7c2db85ebc18b54c44c079397a33206ca52f91396cc50151990ef477c26",
+   "size": 112450
+  },
+  "results/summary.txt": {
+   "sha256": "66946b525e07176913bb4125a143813d9fb7fa72d150455a45717be343655af3",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "b5a6963309a1ad298de184b879f6fe23b892fecf7822e6b1dc1c9b435a070b33",
+  "run_id": "2026-12-26_142640Z_site_b11f188"
+ },
+ "run": {
+  "area": "ide-app",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "4b98ac249b86ef7ce01833dd69d09a7e7b9e5eea",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T14:35:01Z",
+  "dirty": true,
+  "duration_s": 146.4,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_143501Z_ide-app_4b98ac2",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": 39,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 31
+   }
+  },
+  "requested_by": "easy-use-ui",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "IDE checks with the easy-to-use window (UIX-31)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

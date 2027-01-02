@@ -15,6 +15,7 @@ import {
 } from "../ipc.ts";
 import { BENCH_ROLES, floorFrom, floorText, isMission, unitOf, withFloor } from "../lib/benchScores.ts";
 import { ModelScores, useBenchModels } from "./ModelScores.tsx";
+import { ComboInput } from "./pickers.tsx";
 
 const btn = "rounded border border-ide-line px-2 py-0.5 text-[11px] hover:bg-ide-hover disabled:opacity-50";
 const field = "min-w-0 rounded border border-ide-line bg-ide-bg px-1 py-0.5 text-ide-bright";
@@ -106,9 +107,8 @@ export function BenchScoresPanel({ active, onNotice }: { active: string | null; 
           {file("hardware", "Results per kind of computer", st.hardware)}
           <form className="mt-1 flex items-center gap-1.5" onSubmit={(e) => { e.preventDefault(); void change(() => benchSetClass(cls), "Saved this computer's class"); }}>
             <label className="flex min-w-0 flex-1 items-center gap-1.5">This computer is
-              <input list="bench-classes" value={cls} maxLength={48} onChange={(e) => setCls(e.target.value)} placeholder="gpu-24g" className={`${field} flex-1`} />
+              <ComboInput aria-label="This computer is" choices={st.classes.map((c) => ({ value: c }))} value={cls} maxLength={48} onChange={setCls} placeholder="gpu-24g" className="flex-1" />
             </label>
-            <datalist id="bench-classes">{st.classes.map((c) => <option key={c} value={c} />)}</datalist>
             <button type="submit" className={btn} disabled={busy || cls.trim() === (st.hardware_class ?? "")}>Save class</button>
           </form>
           {st.hardware.state === "ok" && st.scores.state !== "ok" ? <p className="mt-0.5 text-[#cca700]">Choose the scores file too: only it knows the models' names.</p> : null}

@@ -10,6 +10,8 @@
  */
 import { useEffect, useState } from "react";
 import { routingGet, routingSet, type RoutingView } from "../ipc.ts";
+import { ComboInput } from "./pickers.tsx";
+import type { Choice } from "../lib/easy.ts";
 
 /** The gateway's engine policies (P2P-AI engine_routing.go), with plain words for each. */
 const POLICIES: [string, string][] = [
@@ -22,11 +24,11 @@ const POLICIES: [string, string][] = [
   ["nexus-slice", "NEXUS sliced (swarm) lanes"],
   ["mixed", "mixed: both kinds"],
 ];
-const ROUTE_PRESETS: [string, string][] = [
+const ROUTE_PRESETS: Choice[] = ([
   ["", "gateway's default order"],
   ["climb-up", "climb up: smallest capable tier first"],
   ["climb-down", "climb down: biggest tier first"],
-];
+] as const).map(([value, label]) => ({ value, label }));
 
 const input = "w-full rounded border border-ide-line bg-ide-bg px-2 py-1 text-ide-bright placeholder:text-ide-dim";
 
@@ -64,9 +66,8 @@ export function RoutingPanel({ id, name, onNotice, onSaved }: Props) {
         </select>
       </label>
       <label className="text-ide-dim">Route (or custom:TIER/ENGINE,...)
-        <input aria-label={`Route for ${name}`} list={`routes-${id}`} value={route} maxLength={256} onChange={(e) => setRoute(e.target.value)} className={input} placeholder="gateway's default order" />
+        <ComboInput choices={ROUTE_PRESETS} aria-label={`Route for ${name}`} value={route} maxLength={256} onChange={setRoute} placeholder="gateway's default order" />
       </label>
-      <datalist id={`routes-${id}`}>{ROUTE_PRESETS.filter(([v]) => v).map(([v, t]) => <option key={v} value={v}>{t}</option>)}</datalist>
       <button type="submit" className="self-start rounded bg-ide-accent px-2 text-white">Save routing</button>
     </form>
   );

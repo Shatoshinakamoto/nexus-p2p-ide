@@ -2,6 +2,16 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2026-12-26 — Picking a program to pin, and choices in fields (UIX-31)
+- **Type:** hardening (new command with a security decision in it)
+- **CVE / CWE / advisory:** none. CWE-494 and CWE-426 (planted program), CWE-59, CWE-732, CWE-451 (what a click trusts), CWE-200, CWE-79, CWE-1333, CWE-20
+- **Severity:** not scored; new code, nothing was exploitable before
+- **Affected:** `core/src/codexbox.rs` (`pin_of`), `app/src-tauri/src/devorch.rs` (`pick_program`), `app/src/lib/easy.ts`, `app/src/components/{pickers,StartPage,QuickGo}.tsx` and the views that use them. No dependency was added
+- **What changed:** the person can pick a pinned program in the system's file window. The core gives back its path and SHA-256 only when a run would accept the file
+- **Why it is secure now:** pick, pin and save are three steps, and the text says to compare the SHA-256 with the publisher's value. The page cannot name a file, so it cannot ask for the digest of one (CWE-200). The run checks file and digest again (NIST SI-7). Every value from a list goes through the same checks as a typed one
+- **Accepted risk:** a person who pins without comparing trusts the file as it is; that was also so with a typed digest
+- **Verification:** all CI steps passed: 635 core and shell tests, 39 webview tests, 326 browser checks, npm audit gate with 0 findings. Run: [2026-12-26_143501Z_ide-app_4b98ac2](../HistoryTest/runs/2026-12-26_143501Z_ide-app_4b98ac2/RUN.md)
+
 ## 2027-01-02 — Wave N11 checks that are not connected yet (PR 111, recorded afterwards)
 - **Type:** accepted risk
 - **CVE / CWE / advisory:** none; CWE-294 (replay), CWE-613 (lifetime)

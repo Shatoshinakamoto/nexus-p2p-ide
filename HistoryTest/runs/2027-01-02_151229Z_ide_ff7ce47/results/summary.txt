@@ -1,0 +1,11 @@
+id: 2027-01-02_151229Z_ide_ff7ce47
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 75
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 285.6
+commit: ff7ce472269a7747d72bf6e7862fa02b3d13b487
+machine: cloud

@@ -17,6 +17,8 @@
 import { useEffect, useState, type SetStateAction } from "react";
 import { Play } from "lucide-react";
 import { containerImages, containerPrepare, FRAMEWORKS, imageFor, runnersList, runStart, splitWords, type ImageView, type RunnerView, type RunResult } from "../ipc.ts";
+import { ComboInput, NumberInput, PathCombo } from "./pickers.tsx";
+import { CHECK_COMMANDS, RUN_SECONDS, wholeIn } from "../lib/easy.ts";
 import { railAdd, railStart, verdictOf, type RailRun } from "../lib/testRail.ts";
 
 interface Props {
@@ -70,7 +72,9 @@ export function RunView({ runner, onRunner: setRunner, image, onImage: setImage,
   const [framework, setFramework] = useState<string>("pytest");
   const [line, setLine] = useState("");
   const [cwd, setCwd] = useState("");
-  const [timeout, setTimeoutS] = useState(120);
+  const [seconds, setSeconds] = useState("120");
+  // Outside 10 to 300 the run cannot start; nothing is replaced silently by a value the person did not type.
+  const timeout = wholeIn(seconds, 10, 300);
   const [stage, setStage] = useState("");
   const [result, setResult] = useState<RunResult | null>(null);
   const [error, setError] = useState("");
@@ -84,7 +88,7 @@ export function RunView({ runner, onRunner: setRunner, image, onImage: setImage,
   const missing = runner === "container" && neededView !== undefined && !neededView.present;
 
   const argv = splitWords(line);
-  const ready = stage === "" && !missing && (kind === "tests" || argv.length > 0);
+  const ready = stage === "" && !missing && timeout !== null && (kind === "tests" || argv.length > 0);
 
   const getImage = async () => {
     setError("");
@@ -103,6 +107,7 @@ export function RunView({ runner, onRunner: setRunner, image, onImage: setImage,
   };
 
   const start = async () => {
+    if (timeout === null) return;
     setResult(null);
     setError("");
     setStage("starting");
@@ -170,8 +175,7 @@ export function RunView({ runner, onRunner: setRunner, image, onImage: setImage,
       ) : (
         <>
           <label htmlFor="run-cmd" className="text-xs text-ide-dim">Program and arguments (no shell; "quotes" keep spaces)</label>
-          <input id="run-cmd" value={line} maxLength={8000} onChange={(e) => setLine(e.target.value)} placeholder="python3 -m pytest -q"
-            className="rounded border border-ide-line bg-ide-bg px-2 py-1 font-mono text-ide-bright" />
+          <ComboInput id="run-cmd" value={line} maxLength={8000} onChange={setLine} choices={CHECK_COMMANDS} placeholder="python3 -m pytest -q" className="font-mono" />
           {runner === "container" ? (
             <>
               <label htmlFor="run-image" className="text-xs text-ide-dim">Image</label>
@@ -194,12 +198,13 @@ export function RunView({ runner, onRunner: setRunner, image, onImage: setImage,
       ) : null}
       <div className="flex gap-2">
         <label className="flex min-w-0 flex-1 flex-col text-xs text-ide-dim">Folder (from the root)
-          <input aria-label="Folder to run in" value={cwd} maxLength={1000} onChange={(e) => setCwd(e.target.value)} placeholder="(root)" className="rounded border border-ide-line bg-ide-bg px-2 py-1 text-sm text-ide-bright" />
+          <PathCombo aria-label="Folder to run in" folders root value={cwd} maxLength={1000} onChange={setCwd} placeholder="(root)" className="text-sm" />
         </label>
-        <label className="flex w-24 flex-col text-xs text-ide-dim">Time limit (s)
-          <input aria-label="Time limit in seconds" type="number" min={10} max={300} value={timeout} onChange={(e) => setTimeoutS(Number(e.target.value) || 120)} className="rounded border border-ide-line bg-ide-bg px-2 py-1 text-sm text-ide-bright" />
+        <label className="flex w-28 flex-col text-xs text-ide-dim">Time limit (s)
+          <NumberInput aria-label="Time limit in seconds" min={10} max={300} step={30} choices={RUN_SECONDS} value={seconds} onChange={setSeconds} aria-invalid={timeout === null} className="text-sm" />
         </label>
       </div>
+      {timeout === null ? <p role="alert" className="text-xs text-[#f48771]">The time limit is a number from 10 to 300.</p> : null}
       <button type="button" disabled={!ready} onClick={() => void start()} className="flex items-center justify-center gap-1 rounded bg-ide-accent px-3 py-1 text-white disabled:opacity-50">
         <Play size={14} aria-hidden />{kind === "tests" ? `Run ${framework} tests` : "Run command"}
       </button>

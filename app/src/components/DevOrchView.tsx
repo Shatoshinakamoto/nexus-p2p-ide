@@ -17,6 +17,7 @@ import {
   type DevOrchBoard, type DevOrchSettings, type DevOrchView as View, type SetupStep,
 } from "../ipc.ts";
 import { devorchProblem, hostOk, peerOk, poolLine, shellLine } from "../lib/devorch.ts";
+import { ComboInput, ProgramInput } from "./pickers.tsx";
 
 const input = "w-full rounded border border-ide-line bg-ide-bg px-2 py-1 text-ide-bright placeholder:text-ide-dim";
 const btn = "rounded bg-ide-accent px-2 py-1 text-white disabled:opacity-50";
@@ -57,8 +58,7 @@ export function DevOrchView({ onNotice }: Props) {
 
       <fieldset className="flex flex-col gap-1" disabled={!draft.enabled}>
         <legend className="text-ide-dim">Gateway program (pinned)</legend>
-        <input aria-label="Program path" className={input} value={draft.program_path} maxLength={4096} placeholder="/absolute/path/to/gateway" onChange={(e) => set({ program_path: e.target.value })} />
-        <input aria-label="Program SHA-256" className={input} value={draft.program_sha256} maxLength={64} placeholder="SHA-256 (64 hex digits)" onChange={(e) => set({ program_sha256: e.target.value })} />
+        <ProgramInput name="Program" path={draft.program_path} sha256={draft.program_sha256} placeholder="/absolute/path/to/gateway" className={input} onChange={(p) => set({ program_path: p.path, program_sha256: p.sha256 })} onProblem={onNotice} />
         <div className="flex gap-2">
           <label className="flex-1 text-ide-dim">API port
             <input aria-label="API port" type="number" className={input} value={draft.port} min={1024} max={65535} onChange={(e) => set({ port: Number(e.target.value) })} />
@@ -117,7 +117,9 @@ export function DevOrchView({ onNotice }: Props) {
             </>
           )}
           <label className="text-ide-dim">Node (40-digit peer id)
-            <input aria-label="Peer id" className={input} value={peer} maxLength={40} onChange={(e) => setPeer(e.target.value.trim())} />
+            {/* The nodes of the board; the name is only what the node claims, so the id is what gets picked. */}
+            <ComboInput aria-label="Peer id" className={input} value={peer} maxLength={40} onChange={(v) => setPeer(v.trim())}
+              choices={board.board.nodes.map((n) => ({ value: n.peer_id, note: `${n.name_claimed || "no name"} (claimed), ${n.state}` }))} />
           </label>
           <div className="flex gap-2">
             {(["release", "unblock"] as const).map((a) => (

@@ -16,6 +16,8 @@
  */
 import { useEffect, useState } from "react";
 import { publishConfirm, publishDiscard, publishList, publishPick, publishReview, publishStatus, publishTool, type PublishForm, type PublishReview, type PublishStatus } from "../ipc.ts";
+import { ComboInput } from "./pickers.tsx";
+import { HUB_CATEGORIES, LICENCES, VERSIONS, type Choice } from "../lib/easy.ts";
 
 const btn = "rounded border border-ide-line px-2 py-0.5 text-[11px] hover:bg-ide-hover disabled:opacity-50";
 const input = "rounded border border-ide-line bg-ide-bg px-2 py-1";
@@ -76,9 +78,9 @@ export function PublishPanel({ hasFolder, onNotice }: { hasFolder: boolean; onNo
     onNotice(`Listed on ${name}.`);
   });
 
-  const text = (label: string, key: "name" | "version" | "title" | "summary" | "licence", max: number, hint: string) => (
+  const text = (label: string, key: "name" | "version" | "title" | "summary" | "licence", max: number, hint: string, choices: readonly Choice[] = []) => (
     <label className="flex flex-col">{label}
-      <input value={form[key]} maxLength={max} placeholder={hint} onChange={(e) => set({ [key]: e.target.value })} className={input} />
+      <ComboInput aria-label={label} value={form[key]} maxLength={max} placeholder={hint} choices={choices} onChange={(t) => set({ [key]: t })} />
     </label>
   );
 
@@ -141,12 +143,12 @@ export function PublishPanel({ hasFolder, onNotice }: { hasFolder: boolean; onNo
             <select value={form.kind} onChange={(e) => set({ kind: e.target.value })} className={input}>{KINDS.map((k) => <option key={k} value={k}>{k}</option>)}</select>
           </label>
           {text("Name", "name", 64, "my-skill")}
-          {text("Version", "version", 20, "1.0.0")}
+          {text("Version", "version", 20, "1.0.0", VERSIONS)}
           {text("Title", "title", 120, "Shown in the hub")}
           {text("Summary", "summary", 500, "What it does, in one or two sentences")}
-          {text("Licence", "licence", 128, "SPDX id, for example Apache-2.0")}
+          {text("Licence", "licence", 128, "SPDX id, for example Apache-2.0", LICENCES)}
           <label className="flex flex-col">Categories (comma separated, optional)
-            <input value={categories} maxLength={300} onChange={(e) => setCategories(e.target.value)} placeholder="skills/code-review" className={input} />
+            <ComboInput multi aria-label="Categories (comma separated, optional)" value={categories} maxLength={300} onChange={setCategories} choices={HUB_CATEGORIES} placeholder="skills/code-review" />
           </label>
           <label className="flex items-center gap-1"><input type="checkbox" checked={form.mature} onChange={(e) => set({ mature: e.target.checked })} />Mature (18+) content</label>
           <label className="flex items-center gap-1"><input type="checkbox" checked={form.pq} onChange={(e) => set({ pq: e.target.checked })} />Add a post-quantum signature</label>

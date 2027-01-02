@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "185beaad0fe91190d2aabd0b01a9229292cfe9b642152191e12a77114681ad4f",
+   "size": 1366
+  },
+  "command.txt": {
+   "sha256": "a3a1f2e45b4d8a925c87ee26a9e0b4eb08c21a5fe6002127968ce98a896a1faa",
+   "size": 85
+  },
+  "environment.md": {
+   "sha256": "5c527a77dfc6912c729f15ca0a71afa75743982f70c24d04aba7ab1026ba763b",
+   "size": 200
+  },
+  "logs/output.log": {
+   "sha256": "e035095becb1ef44593c84c2fd3dcd10831081e41e258f49756e75bb3ca7e58f",
+   "size": 10735
+  },
+  "results/summary.txt": {
+   "sha256": "9f25674ccd00bbf518f9d3d336c938be0781c1edad9f79ee6e502fc2475ee924",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e1c0dc69189adee35ac4d2a005fd5f0427cf7aa3bf5cff5dd094aaa13cd63dc6",
+  "run_id": "2027-01-02_151229Z_ide_ff7ce47"
+ },
+ "run": {
+  "area": "ide-supply",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "ff7ce472269a7747d72bf6e7862fa02b3d13b487",
+  "count_unit": "tests",
+  "date_utc": "2027-01-02T15:17:22Z",
+  "dirty": true,
+  "duration_s": 165.9,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_151722Z_ide-supply_ff7ce47",
+  "kind": "other",
+  "machine": "cloud",
+  "passed": 76,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "easy-use-ui",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "IDE supply-chain job",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

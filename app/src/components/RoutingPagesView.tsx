@@ -14,9 +14,12 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import {
+  gatewayCheck, gatewaysList,
   routingPagesCheck, routingPagesDryRun, routingPagesGet, routingPagesPreset, routingPagesPresets, routingPagesSave,
   type DryRun, type RoutingCombo, type RoutingDecider, type RoutingSetup, type SavedRouting,
 } from "../ipc.ts";
+import type { Choice } from "../lib/easy.ts";
+import { ComboInput } from "./pickers.tsx";
 import {
   addCombo, addRule, comboNames, comboProblem, DECIDER_CONFIDENCE_PRESETS, DECIDER_DEFAULT_CONFIDENCE,
   DECIDER_DEFAULT_TIMEOUT_MS, DECIDER_DEFAULT_URL, DECIDER_MODEL_PRESETS, DECIDER_TIMEOUT_PRESETS,
@@ -51,6 +54,14 @@ function parseIntOrZero(raw: string): number {
   return Number.isFinite(n) ? Math.trunc(n) : -1;
 }
 
+/** A list of models typed as text: keeps what is being typed (a trailing comma too) and passes on the names. */
+function ModelsBox({ models, onChange, ...rest }: { models: string[]; onChange: (m: string[]) => void; choices: Choice[]; onOpen: () => void; "aria-label": string }) {
+  const [draft, setDraft] = useState(models.join(", "));
+  // The setup can change under the box (a preset, a reload): show that, but never while it only differs in spacing.
+  const shown = splitModels(draft).join() === models.join() ? draft : models.join(", ");
+  return <ComboInput multi {...rest} value={shown} onChange={(v) => { setDraft(v); onChange(splitModels(v)); }} />;
+}
+
 export function RoutingPagesView({ onNotice }: Props) {
   const [setup, setSetup] = useState<RoutingSetup | null>(null);
   const [saved, setSaved] = useState<SavedRouting | null>(null);
@@ -77,6 +88,13 @@ export function RoutingPagesView({ onNotice }: Props) {
       .catch((e) => setOffline((e as Error).message));
   }, [fail]);
   useEffect(load, [load]);
+
+  // The models of the gateway in use, asked for only when the list is opened; typed names always work.
+  const [known, setKnown] = useState<Choice[]>([]);
+  const loadModels = () => {
+    if (known.length) return;
+    gatewaysList().then((l) => (l.active ? gatewayCheck(l.active) : null)).then((c) => setKnown((c?.models ?? []).map((m) => ({ value: m })))).catch(() => undefined);
+  };
 
   const setCustom = (key: string, on: boolean) => setCustomFields((prev) => ({ ...prev, [key]: on }));
   const pick = (n: string) => {
@@ -169,12 +187,7 @@ export function RoutingPagesView({ onNotice }: Props) {
           />
         </label>
         <label className="text-ide-dim">Models (1 to 8, comma-separated)
-          <input
-            aria-label={`Models for ${c.name}`}
-            className={input}
-            value={c.models.join(", ")}
-            onChange={(e) => patch({ models: splitModels(e.target.value) })}
-          />
+          <ModelsBox aria-label={`Models for ${c.name}`} choices={known} onOpen={loadModels} models={c.models} onChange={(m) => patch({ models: m })} />
         </label>
         <div className="flex flex-wrap gap-2 text-ide-dim">
           <span>Tiers:</span>
@@ -566,12 +579,7 @@ export function RoutingPagesView({ onNotice }: Props) {
                     })}
                   </div>
                   <label className="text-ide-dim">Or type models (comma-separated)
-                    <input
-                      aria-label="Decider models"
-                      className={input}
-                      value={d.models.join(", ")}
-                      onChange={(e) => patchDecider({ models: splitModels(e.target.value) })}
-                    />
+                    <ModelsBox aria-label="Decider models" choices={known} onOpen={loadModels} models={d.models} onChange={(m) => patchDecider({ models: m })} />
                   </label>
                   <div className="grid grid-cols-2 gap-1">
                     <label className="text-ide-dim">Confidence
@@ -631,7 +639,7 @@ export function RoutingPagesView({ onNotice }: Props) {
             ))}
           </div>
         )}
-        <input aria-label="Combo models" className={input} value={models} placeholder="models in order, separated by commas" onChange={(e) => setModels(e.target.value)} />
+        <ComboInput multi onOpen={loadModels} choices={known} aria-label="Combo models" value={models} placeholder="models in order, separated by commas" onChange={setModels} />
         <select aria-label="Pool" className={input} value={pool} onChange={(e) => setPool(e.target.value as "ollama" | "nexus")}><option value="ollama">Ollama pool</option><option value="nexus">NEXUS pool</option></select>
         {atLimit && <p role="alert" className="text-red-400">at most {MAX_COMBOS} combos in a setup</p>}
         {problem && <p role="alert" className="text-red-400">{problem}</p>}

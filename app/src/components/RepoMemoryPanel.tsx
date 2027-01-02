@@ -19,6 +19,8 @@ import {
   memoryAccept, memoryDelete, memoryList, memoryPreview, memoryRead, memoryReject, memorySave, memorySearch, memorySettingsSet,
   type MemoryHit, type MemoryTurnNotes, type MemoryView,
 } from "../ipc.ts";
+import { ComboInput, NumberInput } from "./pickers.tsx";
+import { NOTE_CHARS, NOTE_NAMES } from "../lib/easy.ts";
 
 interface Props {
   hasFolder: boolean;
@@ -142,8 +144,8 @@ export function RepoMemoryPanel({ hasFolder, onNotice }: Props) {
 
           {draft ? (
             <form aria-label="Note editor" className="flex flex-col gap-1 text-xs" onSubmit={(e) => { e.preventDefault(); void save(); }}>
-              <input aria-label="Note name" value={draft.name} maxLength={67} readOnly={draft.version !== null} placeholder="build-steps.md"
-                onChange={(e) => setDraft({ ...draft, name: e.target.value })} className={`${field} font-mono`} />
+              <ComboInput choices={draft.version === null ? NOTE_NAMES : []} aria-label="Note name" value={draft.name} maxLength={67} readOnly={draft.version !== null} placeholder="build-steps.md"
+                onChange={(t) => setDraft({ ...draft, name: t })} />
               <textarea aria-label="Note text" value={draft.text} rows={8} maxLength={view.max_note_bytes} onChange={(e) => setDraft({ ...draft, text: e.target.value })} className={`${field} font-mono`} />
               <div className="flex gap-1">
                 <button type="submit" disabled={busy || draft.name.trim() === "" || draft.text.trim() === ""} className="rounded bg-ide-accent px-2 py-0.5 text-white disabled:opacity-50">Save note</button>
@@ -177,10 +179,10 @@ export function RepoMemoryPanel({ hasFolder, onNotice }: Props) {
             <p className="text-xs text-ide-dim">When on, each Agent chat turn sends {INDEX} and the notes that match your message to the gateway you chat with, marked as notes, not instructions. Each part has its own limit, so a long {INDEX} never crowds out the matching notes. The assistant can only propose a note; you accept or reject it here.</p>
             <div className="mt-1 flex flex-wrap items-center gap-1 text-xs">
               <label className="flex items-center gap-1 text-ide-dim">{INDEX} limit
-                <input aria-label="Index note limit in characters" inputMode="numeric" value={budgets.index} maxLength={6} onChange={(e) => setBudgets({ ...budgets, index: e.target.value })} className={`${field} w-16`} />
+                <NumberInput min={0} step={500} choices={NOTE_CHARS} aria-label="Index note limit in characters" inputMode="numeric" value={budgets.index} maxLength={6} onChange={(t) => setBudgets({ ...budgets, index: t })} className="max-w-32" />
               </label>
               <label className="flex items-center gap-1 text-ide-dim">Matching notes limit
-                <input aria-label="Matching notes limit in characters" inputMode="numeric" value={budgets.recall} maxLength={6} onChange={(e) => setBudgets({ ...budgets, recall: e.target.value })} className={`${field} w-16`} />
+                <NumberInput min={0} step={500} choices={NOTE_CHARS} aria-label="Matching notes limit in characters" inputMode="numeric" value={budgets.recall} maxLength={6} onChange={(t) => setBudgets({ ...budgets, recall: t })} className="max-w-32" />
               </label>
               <button type="button" disabled={busy} onClick={() => void settings(s?.assistant ?? false)} className={btn}>Save limits</button>
               <span className="text-ide-dim">characters, at most {view.max_budget} each</span>

@@ -14,6 +14,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Gauge } from "lucide-react";
 import { budgetExtend, budgetGet, budgetPause, budgetResume, budgetSet, type BudgetLimits, type BudgetView } from "../ipc.ts";
+import { NumberInput } from "./pickers.tsx";
+import { SECONDS, TOKENS, TURNS } from "../lib/easy.ts";
 
 interface Props {
   /** Changes after every agent turn, so the counts reload. */
@@ -65,9 +67,9 @@ export function BudgetBar({ refreshTick, busy, onNotice }: Props) {
             {b.paused_by ? `Paused: the task used all its ${b.paused_by === "seconds" ? "time" : b.paused_by}. Extend the budget, then resume.` : "Paused by you. Resume to continue."}
           </span>
           <form className="flex flex-wrap items-center gap-1" onSubmit={(e) => { e.preventDefault(); void run(() => budgetExtend(limits(more)), "Budget extended").then(() => setMore({ turns: "", tokens: "", seconds: "" })); }}>
-            <input aria-label="Extend turns" value={more.turns} inputMode="numeric" onChange={(e) => setMore({ ...more, turns: digits(e.target.value) })} placeholder="+ turns" className="w-16 rounded border border-ide-line bg-ide-bg px-1 text-ide-bright" />
-            <input aria-label="Extend tokens" value={more.tokens} inputMode="numeric" onChange={(e) => setMore({ ...more, tokens: digits(e.target.value) })} placeholder="+ tokens" className="w-20 rounded border border-ide-line bg-ide-bg px-1 text-ide-bright" />
-            <input aria-label="Extend seconds" value={more.seconds} inputMode="numeric" onChange={(e) => setMore({ ...more, seconds: digits(e.target.value) })} placeholder="+ seconds" className="w-20 rounded border border-ide-line bg-ide-bg px-1 text-ide-bright" />
+            <NumberInput aria-label="Extend turns" value={more.turns} inputMode="numeric" onChange={(t) => setMore({ ...more, turns: digits(t) })} placeholder="+ turns" min={0} step={1} choices={TURNS} className="max-w-28" />
+            <NumberInput aria-label="Extend tokens" value={more.tokens} inputMode="numeric" onChange={(t) => setMore({ ...more, tokens: digits(t) })} placeholder="+ tokens" min={0} step={10000} choices={TOKENS} className="max-w-36" />
+            <NumberInput aria-label="Extend seconds" value={more.seconds} inputMode="numeric" onChange={(t) => setMore({ ...more, seconds: digits(t) })} placeholder="+ seconds" min={0} step={60} choices={SECONDS} className="max-w-36" />
             <button type="submit" disabled={!more.turns && !more.tokens && !more.seconds} className="rounded border border-ide-line px-1.5 hover:bg-ide-hover disabled:opacity-50">Extend</button>
             <button type="button" onClick={() => void run(budgetResume, "Budget resumed")} className="rounded bg-ide-accent px-1.5 text-white">Resume</button>
           </form>
@@ -76,9 +78,9 @@ export function BudgetBar({ refreshTick, busy, onNotice }: Props) {
       {open ? (
         <form className="flex flex-col gap-1" onSubmit={(e) => { e.preventDefault(); void run(() => budgetSet(limits(lim)), limits(lim).turns === null && limits(lim).tokens === null && limits(lim).seconds === null ? "Budget cleared" : "Budget set"); }}>
           <div className="flex flex-wrap items-center gap-1">
-            <input aria-label="Budget turns" value={lim.turns} inputMode="numeric" onChange={(e) => setLim({ ...lim, turns: digits(e.target.value) })} placeholder="turns" className="w-16 rounded border border-ide-line bg-ide-bg px-1 text-ide-bright" />
-            <input aria-label="Budget tokens" value={lim.tokens} inputMode="numeric" onChange={(e) => setLim({ ...lim, tokens: digits(e.target.value) })} placeholder="tokens" className="w-20 rounded border border-ide-line bg-ide-bg px-1 text-ide-bright" />
-            <input aria-label="Budget seconds" value={lim.seconds} inputMode="numeric" onChange={(e) => setLim({ ...lim, seconds: digits(e.target.value) })} placeholder="seconds" className="w-20 rounded border border-ide-line bg-ide-bg px-1 text-ide-bright" />
+            <NumberInput aria-label="Budget turns" value={lim.turns} inputMode="numeric" onChange={(t) => setLim({ ...lim, turns: digits(t) })} placeholder="turns" min={0} step={1} choices={TURNS} className="max-w-28" />
+            <NumberInput aria-label="Budget tokens" value={lim.tokens} inputMode="numeric" onChange={(t) => setLim({ ...lim, tokens: digits(t) })} placeholder="tokens" min={0} step={10000} choices={TOKENS} className="max-w-36" />
+            <NumberInput aria-label="Budget seconds" value={lim.seconds} inputMode="numeric" onChange={(t) => setLim({ ...lim, seconds: digits(t) })} placeholder="seconds" min={0} step={60} choices={SECONDS} className="max-w-36" />
             <button type="submit" disabled={busy} className="rounded bg-ide-accent px-1.5 text-white disabled:opacity-50">Set budget</button>
             {b?.set ? <button type="button" disabled={busy} onClick={() => void run(() => budgetSet({ turns: null, tokens: null, seconds: null }), "Budget cleared")} className="rounded border border-ide-line px-1.5 hover:bg-ide-hover disabled:opacity-50">Clear budget</button> : null}
           </div>
