@@ -9,11 +9,14 @@ import {
   buildWaitDagApprovalRequest,
   buildWaitDagWakeRequest,
   fallbackOfflineNote,
+  formatRestoreSummary,
   formatTimerBudget,
   isTauriShell,
   isUniformNotFoundError,
+  MAX_WAIT_SUBTASKS,
   orderedApprovalLines,
   parseRepoWizardSnapshot,
+  parseWaitDagRestoreReport,
   parseWaitDagSessionList,
   parseWaitDagSnapshot,
   UNIFORM_NOT_FOUND_TEXT,
@@ -234,4 +237,72 @@ test("view helpers keep raw command first and label sandbox-only honestly", () =
   assert.equal(lines[0].text, "rm -rf ./tmp-build");
   assert.equal(lines[1].heading, "Untrusted Model Summary");
   assert.equal(lines[2].heading, "SHA-256 Digest");
+});
+
+test("parseWaitDagRestoreReport enforces idempotency, timer cap, and subtask cap", () => {
+  const snap = validSnapshot();
+  const restored = parseWaitDagRestoreReport({
+    snapshot: snap,
+    transitions_applied: 2,
+    idempotent_noop: false,
+    active_timer_count: 1,
+    woken_timer_count: 0,
+  });
+  assert.ok(restored);
+  assert.equal(restored.idempotent_noop, false);
+  assert.match(formatRestoreSummary(restored), /Restored sess-alpha-01/);
+  assert.match(formatRestoreSummary(restored), /1 active timer/);
+
+  const noop = parseWaitDagRestoreReport({
+    snapshot: snap,
+    transitions_applied: 0,
+    idempotent_noop: true,
+    active_timer_count: 1,
+    woken_timer_count: 0,
+  });
+  assert.ok(noop);
+  assert.equal(formatRestoreSummary(noop), "Checkpoint already current (0 duplicate transitions)");
+
+  // Inconsistent idempotent_noop vs transitions_applied rejected.
+  assert.equal(
+    parseWaitDagRestoreReport({
+      snapshot: snap,
+      transitions_applied: 1,
+      idempotent_noop: true,
+      active_timer_count: 1,
+      woken_timer_count: 0,
+    }),
+    null,
+  );
+  // Active timer cap (> 32) rejected.
+  assert.equal(
+    parseWaitDagRestoreReport({
+      snapshot: { ...snap, active_timers: 33 },
+      transitions_applied: 1,
+      idempotent_noop: false,
+      active_timer_count: 33,
+      woken_timer_count: 0,
+    }),
+    null,
+  );
+  // Subtask cap (> 128) rejected.
+  const tooManySubtasks = Array.from({ length: MAX_WAIT_SUBTASKS + 1 }, (_, i) => ({
+    subtask_id: `sub-${i}`,
+    kind: "dag_route",
+    depends_on: [],
+    blocked_by_timers: [],
+    priority: 1,
+    interrupts_foreground: false,
+    completed: false,
+  }));
+  assert.equal(
+    parseWaitDagRestoreReport({
+      snapshot: { ...snap, subtasks: tooManySubtasks },
+      transitions_applied: 1,
+      idempotent_noop: false,
+      active_timer_count: 1,
+      woken_timer_count: 0,
+    }),
+    null,
+  );
 });

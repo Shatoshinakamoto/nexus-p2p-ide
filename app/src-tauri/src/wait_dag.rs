@@ -18,12 +18,13 @@ use crate::{audit, AppState};
 use p2p_ide_core::nexus;
 use p2p_ide_core::store::now_s;
 use p2p_ide_core::wait_dag_live::{
-    self, DualLedgerBadgeState, RepoWizardSnapshot, WaitDagSessionListItem, WaitDagSessionStore, WaitDagSnapshotView,
-    DEFAULT_OWNER_SCOPE,
+    self, DualLedgerBadgeState, RepoWizardSnapshot, WaitDagRestoreReport, WaitDagSessionListItem, WaitDagSessionStore,
+    WaitDagSnapshotView, DEFAULT_OWNER_SCOPE,
 };
 use p2p_ide_core::workspace::Workspace;
 use std::sync::Mutex;
 use tauri::{AppHandle, State};
+use tauri_plugin_dialog::DialogExt;
 
 /// Serializes load-modify-save of `wait_dag/sessions.json` inside this process (never held over HTTP).
 static STORE_IO: Mutex<()> = Mutex::new(());
@@ -146,8 +147,77 @@ pub async fn wait_dag_export_session(
         .map_err(|_| "internal error".to_string())?
 }
 
+/// Atomically exports an owned session checkpoint (`nexus.wait_state.v1`) to a file chosen via the
+/// native OS save dialog. Returns `false` when the user cancels.
+///
+/// Security: path comes strictly from the OS save dialog, never from the webview (`CWE-22`, `CWE-73`).
+/// Core refuses symlinks (`CWE-59`), enforces `<= 64 KiB` (`CWE-400`), and writes via temp+rename.
+#[tauri::command]
+pub async fn wait_dag_export_checkpoint_file(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    session_id: String,
+) -> Result<bool, String> {
+    let (scope, _) = owner_scope_and_ws(&state)?;
+    let Some(picked) = app
+        .dialog()
+        .file()
+        .set_title("Export WaitDAG checkpoint")
+        .set_file_name("wait-state.v1.json")
+        .add_filter("JSON", &["json"])
+        .blocking_save_file()
+    else {
+        return Ok(false);
+    };
+    let path = picked.into_path().map_err(|_| "checkpoint path is not allowed".to_string())?;
+    tauri::async_runtime::spawn_blocking(move || {
+        with_store(&app, false, |s| s.save_checkpoint_file(&scope, &session_id, &path))
+    })
+    .await
+    .map_err(|_| "internal error".to_string())??;
+    audit("wait_dag", "checkpoint_exported");
+    Ok(true)
+}
+
+/// Restores a `nexus.wait_state.v1` checkpoint file chosen via the native OS file picker into the
+/// current workspace scope. Returns `None` when the user cancels.
+///
+/// Security: path comes strictly from the OS file picker (`CCR-3`, `CWE-22`, `CWE-73`); core uses
+/// handle-based `cap-std` open to refuse symlinks (`CWE-59`), caps reads at `64 KiB` (`CWE-400`),
+/// enforces schema/timer/subtask bounds, fails closed with uniform `"Not found"` on cross-tenant
+/// collisions (`CWE-639`, `CWE-209`), and skips redundant disk writes on idempotent re-imports.
+#[tauri::command]
+pub async fn wait_dag_restore_checkpoint_file(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> Result<Option<WaitDagRestoreReport>, String> {
+    let (scope, ws) = owner_scope_and_ws(&state)?;
+    let Some(picked) =
+        app.dialog().file().set_title("Restore WaitDAG checkpoint").add_filter("JSON", &["json"]).blocking_pick_file()
+    else {
+        return Ok(None);
+    };
+    let path = picked.into_path().map_err(|_| "checkpoint path is not allowed".to_string())?;
+    let report = tauri::async_runtime::spawn_blocking(move || -> Result<WaitDagRestoreReport, String> {
+        let dir = data_dir(&app)?;
+        let health = ws.as_ref().and_then(|w| wait_dag_live::scan_workspace_health_readonly(w).ok());
+        let _io = STORE_IO.lock().map_err(|_| "internal error".to_string())?;
+        let mut store = WaitDagSessionStore::load(&dir).map_err(|e| e.message().to_string())?;
+        let mut report = store.restore_checkpoint_file(&scope, &path, now_s()).map_err(|e| e.message().to_string())?;
+        if !report.idempotent_noop {
+            store.save(&dir).map_err(|e| e.message().to_string())?;
+        }
+        report.snapshot.repo_health = health;
+        Ok(report)
+    })
+    .await
+    .map_err(|_| "internal error".to_string())??;
+    audit("wait_dag", if report.idempotent_noop { "checkpoint_noop" } else { "checkpoint_restored" });
+    Ok(Some(report))
+}
+
 /// Manually fetches a session export from the local loopback NEXUS Runtime and imports it into the
-/// current workspace scope after strict core validation.
+/// current workspace scope after strict core validation (skips disk write on idempotent re-import).
 #[tauri::command]
 pub async fn wait_dag_import_from_runtime(
     app: AppHandle,
@@ -160,9 +230,15 @@ pub async fn wait_dag_import_from_runtime(
         let raw_json = wait_dag_live::fetch_runtime_wait_dag_export(&ep.runtime_url, &session_id)
             .map_err(|e| e.message().to_string())?;
         let health = ws.as_ref().and_then(|w| wait_dag_live::scan_workspace_health_readonly(w).ok());
-        let mut snap = with_store(&app, true, |s| s.import_dag_json(&scope, &raw_json, now_s()))?;
-        snap.repo_health = health;
-        Ok(snap)
+        let dir = data_dir(&app)?;
+        let _io = STORE_IO.lock().map_err(|_| "internal error".to_string())?;
+        let mut store = WaitDagSessionStore::load(&dir).map_err(|e| e.message().to_string())?;
+        let mut report = store.restore_dag_json(&scope, &raw_json, now_s()).map_err(|e| e.message().to_string())?;
+        if !report.idempotent_noop {
+            store.save(&dir).map_err(|e| e.message().to_string())?;
+        }
+        report.snapshot.repo_health = health;
+        Ok(report.snapshot)
     })
     .await
     .map_err(|_| "internal error".to_string())??;

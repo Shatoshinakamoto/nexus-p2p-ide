@@ -595,6 +595,8 @@ fn main() {
             wait_dag::wait_dag_select_next,
             wait_dag::wait_dag_decide_approval,
             wait_dag::wait_dag_export_session,
+            wait_dag::wait_dag_export_checkpoint_file,
+            wait_dag::wait_dag_restore_checkpoint_file,
             wait_dag::wait_dag_import_from_runtime,
             wait_dag::wait_dag_repo_wizard
         ])
