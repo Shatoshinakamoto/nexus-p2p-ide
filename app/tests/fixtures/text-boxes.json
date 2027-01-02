@@ -51,5 +51,19 @@
   "SettingsMove.tsx: Share code": "a secret",
   "SourceControlView.tsx: scm-msg": "own words",
   "TandemForgeConnect.tsx: TandemForge pairing code": "a secret",
-  "WorktreesSection.tsx: Worktree branch (optional)": "a name the person gives"
+  "WorktreesSection.tsx: Worktree branch (optional)": "a name the person gives",
+  "AgentWorkspaceView.tsx: File for ${title}": "an address or id from elsewhere",
+  "FileSide.tsx: no name": "own words",
+  "HandoffPanel.tsx: ade-handoff-pj": "an address or id from elsewhere",
+  "HandoffPanel.tsx: ade-handoff-name": "a name the person gives",
+  "RoutingPagesView.tsx: ${ariaLabel} (custom)": "picked by another control",
+  "RoutingPagesView.tsx: Description for ${c.name}": "own words",
+  "RoutingPagesView.tsx: Rule ${i + 1} min prompt tokens": "picked by another control",
+  "RoutingPagesView.tsx: Rule ${i + 1} max prompt tokens": "picked by another control",
+  "RoutingPagesView.tsx: Decider URL": "an address or id from elsewhere",
+  "RoutingPagesView.tsx: Combo description": "own words",
+  "SpecCard.tsx: no name": "own words",
+  "SpecCard.tsx: Change to the specification": "own words",
+  "SpecCard.tsx: New task for ${title}": "own words",
+  "SpecCard.tsx: New decision for ${title}": "own words"
 }

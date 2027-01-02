@@ -45,4 +45,4 @@ For real trust, the public key should be pinned out of band (committed to the re
 
 ## Optional: SignPath
 
-The separate `signpath-optional` job (gated by the `SIGNPATH_ENABLED` repository **variable**) is an unrelated Windows Authenticode path and does not use this seed.
+The separate `signpath-optional` job (gated by the `SIGNPATH_ENABLED` repository **variable**) is a placeholder: it signs nothing and does not use this seed. Jobs and rights: [release-workflow](release-workflow.md).

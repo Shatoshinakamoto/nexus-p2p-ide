@@ -1,0 +1,78 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "acd473db4c23dd93d4141a43c02e6ea00d6351797d46c199b99c73e7983ec130",
+   "size": 1819
+  },
+  "command.txt": {
+   "sha256": "145bc976c8bf4628305f14376a4fc15ea7e70b9bf288da48be2975ad21e056e9",
+   "size": 134
+  },
+  "environment.md": {
+   "sha256": "4e957479645692622c1311fbb95ed2fab8ca5b40f798e67efa1d89acc64decf4",
+   "size": 125
+  },
+  "logs/i-ct.log": {
+   "sha256": "1b6bd4b14bcfaa00cb96b292b679caaa8c6a1ca25abe39931b8d6b158d49bd9f",
+   "size": 52519
+  },
+  "logs/i-n.log": {
+   "sha256": "17eedc06715b30d89d1ef4402193c94da195edf9d5cf12e3e6d1c1b6b9a51960",
+   "size": 7069
+  },
+  "logs/i-sc.log": {
+   "sha256": "6aaf4f7d4508e5787e846a19768151c11ffbe6fd45cf091ae7e4ca197981529c",
+   "size": 629
+  },
+  "logs/i-ui.log": {
+   "sha256": "645f8ae39da33b16b7f3b4e77be6a8b4b5309a339af5b900d2972222c65268ff",
+   "size": 33944
+  },
+  "results/summary.txt": {
+   "sha256": "fdc096305495229e4a2f461353e47b7fabb73cdd293c0b7b75fd296cf276af47",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "3ea681a93288cc684d689284703e807553e70352c269869159102df20e9df716",
+  "run_id": "2026-12-26_163454Z_site_3cf1f65"
+ },
+ "run": {
+  "area": "sheets",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T17:08:15Z",
+  "commit": "79e5c6c79ef81d45a669b46793e29c49d611698d",
+  "count_unit": "",
+  "date_utc": "2026-12-26T17:08:15Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_170815Z_sheets_79e5c6c",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 1044,
+  "record": "imported",
+  "redactions": {
+   "logs/i-ct.log": {
+    "secret": 37
+   },
+   "logs/i-ui.log": {
+    "keylike": 1,
+    "secret": 3
+   }
+  },
+  "requested_by": "Finish the spreadsheet feature rows",
+  "shortened_logs": [],
+  "skipped": 8,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Sheets, checkers and spec cards after merging main",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

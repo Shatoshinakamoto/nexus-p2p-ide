@@ -35,6 +35,9 @@ pub const MAX_JSON_BODY: usize = 1 << 20;
 /// Largest file uploaded or downloaded.
 pub const MAX_TRANSFER_BYTES: usize = 5 << 20;
 
+/// The message for a change that needs the person's yes first; `projects::asks_flow` looks for it.
+pub const FLOW_ASK: &str = "this changes files that steer what the project's later runs do; confirm it first";
+
 /// Maps a gateway error `code` (from `{"error": {"code": ...}}`) to a fixed message. Unknown codes return `None`
 /// and the caller falls back to the HTTP status. The table lists the Go gateway's codes for projects, workspace
 /// sync, missions and approvals (P2P-AI `missions_api.go`, `projects_api.go`, `node_workspace*.go`).
@@ -67,6 +70,10 @@ pub fn code_message(code: &str) -> Option<&'static str> {
         "limit_reached" => "your key has reached the gateway's project limit",
         "forbidden" => "your role in this project does not allow that",
         "not_found" => "not found on the gateway (it may have been deleted)",
+        "flow_change_needs_confirmation" => FLOW_ASK,
+        "flow_change_needs_owner" => {
+            "this changes files that steer what the project's later runs do; only the project's owner can do that"
+        }
         "invalid_request" => "the gateway refused the request as invalid",
         _ => return None,
     })

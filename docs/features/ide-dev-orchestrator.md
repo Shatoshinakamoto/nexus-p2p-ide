@@ -1,8 +1,8 @@
 # IDE Dev-Orchestrator: sidecar, slot board, sandbox setup pages (PRC-F-23, ADR-039 M7)
 
 Status 2026-12-12: **core, Tauri commands and the page built and tested in the cloud** (`core/src/dev_orch.rs`, 6 tests;
-`app/src-tauri/src/devorch.rs`; `app/src/components/DevOrchView.tsx`); opt-in, off by default. Not built: a live run
-against the real Go gateway (section 6). Gateway side:
+`app/src-tauri/src/devorch.rs`; `app/src/components/DevOrchView.tsx`); opt-in, off by default. Since 2026-12-26 it also starts the real Go gateway, tried on
+Linux (section 6). Gateway side:
 P2P-AI `docs/features/dev-orchestrator.md`.
 
 ## 1. Overview
@@ -54,14 +54,21 @@ No new crates (serde, getrandom, libc, sha2 already locked). No live CVE lookup 
 ## 6. Limitations and known risks
 
 * **Start works with the real gateway since 2026-12-26**, tried on Linux with the public source: the IDE now makes the
-  enrolment token and the node key that the gateway asks for, new at each start and only in memory (CWE-798). The test needs
+  enrolment token that the gateway asks for, once, from 256 random bits, and names the file in which the gateway makes its own
+  node key. Both stay the same between starts, because attached nodes hold them, and lie in files that only the owner can read,
+  in the sidecar's data folder (CWE-798, CWE-732). Only the admin key is new at each start and only in memory. The test needs
   the program: `P2PIDE_REAL_GATEWAY=<path> cargo test --lib real_gateway -- --ignored`.
-* **PC/HW:** start it on Windows, attach a real node, watch the board; "Run and test on My Dev-Orchestrator" end to end.
+* **(PC)/(HW):** start it on Windows, attach a real node, watch the board; "Run and test on My Dev-Orchestrator" end to end; live helper attachment over the gateway's TLS or relay setup.
 * **Done 2026-12-12:** Tauri commands (`devorch_get/set/start/stop/board/peer_action/setup_steps`) and the page (activity bar
   "Dev-Orchestrator (opt-in)"): off switch, pinned program path and SHA-256 (with **Browse…** and **Pin this file**), ports, lower-only slot caps, Start/Stop, slot
   board, My sandboxes, release/unblock, setup command lines (display only). Checks mirrored in `app/src/lib/devorch.ts`; the core stays the authority.
   Commands reach only the loopback sidecar (CWE-918), take no path or URL from the webview, and stop the sidecar at app exit.
-* **BUILD:** listing the Dev-Orchestrator publicly (advert), attaching helpers from other computers (needs the gateway's TLS or relay setup). (Windows sidecar launch implemented and verified 2026-12-24 using `CreateJobObjectW` + `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`, `CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP`, and `.exe` + non-UNC disk-path enforcement.)
+* **Done 2027-01-01 (pure-code `BUILD`):** `PublicAdvertListing` model, closed-schema validator (`validate_advert_listing`,
+  `parse_advert_listing_json`, bounded `parse_advert_listing_response`, 13-key ADR-039 `OPEN_SLOT_CAPS`), and loopback-only draft reader
+  (`read_advert_listing_draft` against `GET /v1/admin/orchestrator/slots` with `require_loopback` and 64 KiB cap) in `core/src/dev_orch.rs`,
+  wired through `devorch_advert_validate` and `devorch_advert_preview` in `app/src-tauri/src/devorch.rs` and `app/src/ipc.ts`. Unsigned
+  drafts never grant trust and never turn on `GATEWAY_DISCOVERY_ADVERTISE`. (Windows sidecar launch implemented and verified 2026-12-24 using `CreateJobObjectW` + `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`, `CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP`, and `.exe` + non-UNC disk-path enforcement.)
+* **(BUILD)/(PC)/(HW):** live directory publication (`GATEWAY_DISCOVERY_ADVERTISE=on` with signed adverts + directory account flow) and attaching helpers from other computers over the gateway's TLS or relay setup.
 * The slot board shape is read from the gateway's Go source of 2026-12-07; a changed shape shows an empty board, never a crash.
 
 ## 7. Troubleshooting

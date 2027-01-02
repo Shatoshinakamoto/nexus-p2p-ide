@@ -1,0 +1,11 @@
+id: 2026-12-26_201442Z_ide-app_68246a4
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: 114
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 1
+duration_s: 323.6
+commit: 68246a4a3209e063abe652773a19987ed11842ff
+machine: cloud

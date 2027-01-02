@@ -5,7 +5,7 @@ group: Start here
 order: 10
 status: tested
 status_note: The window was clicked through on Windows and on Linux. It was never started on macOS.
-ref: docs/features/editor-shell.md, docs/files/app-data.md, docs/features/extensions.md
+ref: docs/features/editor-shell.md, docs/files/app-data.md, docs/features/extensions.md, docs/commands/sync-nexus-sheet.md
 flow: tauri-ipc-allowlist
 tutorial: build-and-open
 ---
@@ -23,10 +23,12 @@ In this editor the dining room is the window, the waiter is the shell, the kitch
 |---|---|---|---|
 | Window | A web page inside the app, made with React. The text editor in it is Monaco, a component made by Microsoft. | Draw the views, take your typing and clicks, ask the shell for work | Open a file by itself, read a saved key, call a gateway on the internet |
 | Shell | A small Rust program made with Tauri, a kit that joins a web page and a native program | Open the window and the system's folder dialog, run the commands on one fixed list | Run a command that is not on the list |
-| Core | A Rust library without any window | Read and write files, talk to gateways, run tests, check every path and size | Show anything, or act without being called |
+| Core | A Rust library without any window | Read and write files, talk to gateways, run tests, calculate [sheets](sheets-and-checkers.html), check every path and size | Show anything, or act without being called |
 | Extensions | Add-ons that you install. Themes and grammars are only files. Some add-ons run code: in a web worker (a background thread of the page) or in Node.js, a separate program | Depends on the kind, see [Extensions](extensions.html) | Install themselves. An add-on in the worker reaches the internet only after you allow it |
 
 A gateway is a server that gives you access to AI models. It is not part of the editor. You add one yourself.
+
+One part of the core comes from another project: the reader for sheets, files with the ending `.nxs`. It is a copy of the one in NEXUS Engine, so that a sheet means the same in both programs. An automatic test compares the fingerprint of each copied file with a stored list. The copy works by itself, and NEXUS Engine does not have to be there.
 
 The Node part is optional. It is a download of about 90 MB, exists only for Windows and Linux on 64-bit Intel and AMD processors, and starts only after you say that you trust the folder. It then runs with your own rights, so it is a separate process but not a locked room.
 
@@ -94,7 +96,7 @@ The editor is under the Apache License 2.0: you may use, change and share it, al
 :::code Where it is in the code
 - Window: [app/src/App.tsx](repo:app/src/App.tsx), all calls to Rust in [app/src/ipc.ts](repo:app/src/ipc.ts)
 - Shell: [app/src-tauri/src/main.rs](repo:app/src-tauri/src/main.rs) with the list of commands, rules for the page in [tauri.conf.json](repo:app/src-tauri/tauri.conf.json)
-- Core: [core/src/lib.rs](repo:core/src/lib.rs), files in [workspace.rs](repo:core/src/workspace.rs)
+- Core: [core/src/lib.rs](repo:core/src/lib.rs), files in [workspace.rs](repo:core/src/workspace.rs), the copied reader in [core/nexus-sheet](repo:core/nexus-sheet)
 - Extensions: worker in [extHostWorker.ts](repo:app/src/extHostWorker.ts), Node server in [node_host.rs](repo:core/src/node_host.rs)
 :::
 

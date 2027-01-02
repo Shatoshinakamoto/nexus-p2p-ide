@@ -19,6 +19,8 @@ Nobody has to be trusted for the bytes: every block is hashed by the reader.
 | Id | Status | Task |
 |---|---|---|
 | CSH-23 | Done (2026-12-22) | Community panel in the IDE: browse, search, preview (safe Markdown) and install skills, MCP toolkits, prompts, workflows and quorums into the workspace; publish from the workspace with the same redaction wizard as NEXUS Desktop; LoRA and model items open in NEXUS. Installs never run scripts; MCP servers from a package are listed, not started, until the user approves them |
+| CSH-33 | Done (2026-12-26) | Scores on an opened item: benchmark scores of models and adapters (NBS-29), the replay score of packs, votes for the rest |
+| CSH-53 | Done (2026-12-26) | The kind `collection` can be searched and opened; NEXUS shows what is in it |
 
 Depends on nexus-engine CSH-1..CSH-10 (format, validators, index, renderer).
 

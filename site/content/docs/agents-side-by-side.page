@@ -42,8 +42,9 @@ commit in it. Locks work in every folder.
 4. Press [[Open]] in the row of the worktree. The window now works in that folder: the editor, the chat and the runs.
    Save your files first, or the app refuses to switch. In the same row [[Back to main folder]] takes you back.
 
-One window shows one folder. For two agents at the same time, start the app a second time and open the other worktree
-there.
+One window shows one folder. For two agents at the same time, start the app a second time from a terminal with
+`--new-window` behind the name of the program (`p2p-ide --new-window`) and open the other worktree there. Without `--new-window` a second start only shows the window that
+is already open.
 
 The app does not bring branches together. When the work is good, commit it in the worktree and merge the branch with your
 own Git, for example `git merge agent/greeter`.

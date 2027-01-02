@@ -4,8 +4,8 @@ description: Folders, tabs, search and saving, and what happens when another pro
 group: Start here
 order: 20
 status: tested
-status_note: Opening, editing, saving, the warning about outside changes and search were clicked through on a Windows PC and on Linux. Never on macOS.
-ref: docs/features/editor-shell.md, docs/user-guide.md
+status_note: Opening, editing, saving, the warning about outside changes and search were clicked through on a Windows PC and on Linux. Never on macOS. The checks of files and the Grid and Preview buttons have automated tests on Linux only.
+ref: docs/features/editor-shell.md, docs/features/sheets-and-checkers.md, docs/user-guide.md
 flow: monaco-tabs-dirty-state, workspace-search-confinement
 tutorial: build-and-open
 ---
@@ -50,7 +50,8 @@ The text editor is Monaco, the same component that VS Code is built on. These th
 - **Several cursors.** Hold Alt and click at each place. What you type appears at all of them.
 - **Find** in the open file with Ctrl+F, **find and replace** with Ctrl+H.
 - **Colours for the language** of the file, a small map of the file at the right edge, and an undo history for each tab.
-- **Error marks** under wrong code. The editor has no checks of its own. The marks come from an extension for your language, see [Extensions](extensions.html).
+- **Error marks** in three kinds of files. The editor itself checks JSON files, sheets (`.nxs`) and text files with the name of a model file. It does so a moment after you stop typing. For program code it has no checks of its own. There the marks come from an extension for your language, see [Extensions](extensions.html).
+- **A second view beside the text.** Above a sheet stands [[Grid]], above a Markdown page [[Preview]]. See [Sheets that calculate, and checks for files](sheets-and-checkers.html).
 
 The status bar at the bottom shows the line, the column and the language.
 
@@ -88,6 +89,7 @@ A file such as `.env` opens for you like any other text file, and your search lo
 | Largest file that opens | 5 MiB (about 5 million characters) |
 | Kind of file | text in UTF-8, the usual form today. Pictures, programs and old encodings do not open. Neither do things that only look like a file, such as a pipe or a device. |
 | Links | a link that leads out of the folder does not open. A link to a file inside opens, but saving through it is refused. A link to a folder does not unfold. |
+| Largest file that is checked for mistakes | 4 MiB. Above that, a mark on line 1 says "not checked", also in a file of a kind that is never checked |
 | Entries shown of one folder | 5,000 |
 | Search text | up to 256 plain letters (fewer if it has accents or other scripts) |
 | Search result | at most 200 lines, from at most 20,000 files |
@@ -112,6 +114,7 @@ At the bottom of the [[Extensions]] view is a list named [[Colour theme]]. Two t
 - It keeps no spare copy of unsaved text. If the window crashes, that text is lost.
 - The question when you close the window has no automatic test, and we have no record of it in a real window. So save before you close.
 - It does not notice an outside change before you save.
+- The checks of files, the Grid and the Preview were tested in a browser on Linux, not in the real window of the app and not on Windows.
 - Between the check and the swap there is a very short moment. A program that writes in exactly that moment loses its text.
 - Newer parts of the window were tried on Linux only. Nobody has started the app on macOS.
 :::
@@ -120,6 +123,7 @@ At the bottom of the [[Extensions]] view is a list named [[Colour theme]]. Two t
 - Tabs, saving and the bar: [app/src/components/Editor.tsx](repo:app/src/components/Editor.tsx)
 - The question about unsaved text: [UnsavedDialog.tsx](repo:app/src/components/UnsavedDialog.tsx), and for closing the window [main.rs](repo:app/src-tauri/src/main.rs) (`ask_before_close`)
 - Files, limits and search: [core/src/workspace.rs](repo:core/src/workspace.rs)
+- Checks of files: [core/src/checkers.rs](repo:core/src/checkers.rs), their marks: [app/src/nxs/live.ts](repo:app/src/nxs/live.ts)
 - Outline: [core/src/symbol_outline.rs](repo:core/src/symbol_outline.rs), the line about a second window: [app/src-tauri/src/lease.rs](repo:app/src-tauri/src/lease.rs)
 - Search view: [app/src/components/SearchView.tsx](repo:app/src/components/SearchView.tsx)
 - Record of the Windows run: [HistoryTest](repo:HistoryTest/runs/2026-11-17_054500Z_windows_e30cb3e/RUN.md)
@@ -127,6 +131,7 @@ At the bottom of the [[Extensions]] view is a list named [[Colour theme]]. Two t
 
 ## Next
 
+- [Sheets that calculate, and checks for files](sheets-and-checkers.html)
 - [Move settings, or build your own edition](settings-and-profiles.html)
 - [Gateways and chat](gateways-and-chat.html)
 - [Saving as a picture](../visuals/index.html#flow-monaco-tabs-dirty-state)

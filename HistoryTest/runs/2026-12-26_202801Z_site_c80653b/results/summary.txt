@@ -1,0 +1,11 @@
+id: 2026-12-26_202801Z_site_c80653b
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 58
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 42.5
+commit: c80653bb475207ce0fec09532f90e1c197c8beed
+machine: cloud

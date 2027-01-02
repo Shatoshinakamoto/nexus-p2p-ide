@@ -9,7 +9,7 @@
 
 use p2p_ide_core::agent::{tool_defs, AgentEvent, Pending, TurnEnd};
 use p2p_ide_core::agent_locks::{load, save, table_path, Claim, LockTable, TurnLocks};
-use p2p_ide_core::agent_turn::{accept_change, BudgetTurn, TurnCall};
+use p2p_ide_core::agent_turn::{accept_change, put_back, undo_change, BudgetTurn, TurnCall};
 use p2p_ide_core::budgets::{Actor, Axis, Ledger, Limits, State};
 use p2p_ide_core::client::{Client, Msg, NetError};
 use p2p_ide_core::gateways::{Gateway, Kind};
@@ -335,6 +335,39 @@ fn accepting_a_change_claims_the_path_for_the_write() {
         accept_change(&e.ws, &mut e.pending, "src/a.py", None, &mut Default::default(), &locks, |_, _| {}).is_err(),
         "no longer pending"
     );
+}
+
+/// Regression (2026-12-26): "Take it back" and "Put them back as they were" wrote files another agent had claimed.
+#[test]
+fn taking_back_and_putting_back_respect_the_path_locks() {
+    use p2p_ide_core::mission_snapshot::{capture_paths, note_written, seal};
+    let mut e = Env::new();
+    let (c, _) = gateway(vec![edit(), text("done")]);
+    e.turn(&c, &Mutex::new(None), &mut |_| true).unwrap().unwrap();
+    let mut snap = capture_paths(&e.ws, "m", "before", &["src/a.py".into()], 1);
+    seal(&e.ws, &mut snap);
+    let (locks, mut undo) = (e.locks("ide-review:test"), Default::default());
+    let v = accept_change(&e.ws, &mut e.pending, "src/a.py", None, &mut undo, &locks, |_, _| {}).unwrap();
+    note_written(&mut snap, "src/a.py", &v);
+    e.other_takes("src/a.py");
+    let on_disk = || std::fs::read_to_string(e.dir.join("ws/src/a.py")).unwrap();
+    for err in [
+        undo_change(&e.ws, &mut undo, "src/a.py", &locks, |_, _| {}).unwrap_err(),
+        put_back(&e.ws, &snap, &locks, |_, _| {}).unwrap_err(),
+    ] {
+        assert!(err.contains("agent:bob"), "{err}");
+    }
+    assert_eq!(on_disk(), "two\n", "nothing is written while another agent holds the file");
+    let mut t = e.table();
+    t.force_unlock(p2p_ide_core::agent_locks::Actor::Person, &["src/a.py"], 0).unwrap();
+    save(&e.table, &t).unwrap();
+    // The refused steps are still possible.
+    assert_eq!(put_back(&e.ws, &snap, &locks, |_, _| {}).unwrap().restored, vec!["src/a.py".to_string()]);
+    assert_eq!(on_disk(), "one\n");
+    assert!(e.table().leases.is_empty());
+    // The file is not what the accept wrote any more, so the step back is given up, not forced.
+    assert!(undo_change(&e.ws, &mut undo, "src/a.py", &locks, |_, _| {}).unwrap_err().contains("left as it is"));
+    assert_eq!(undo.next_rel(), None);
 }
 
 #[test]

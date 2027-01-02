@@ -91,12 +91,14 @@ place, for example `[REDACTED:github-token]`. It knows these forms:
 |---|---|
 | GitHub | starts with `ghp_`, `gho_`, `ghu_`, `ghs_`, `ghr_` or `github_pat_` |
 | GitLab | starts with `glpat-` |
-| Slack | starts with `xoxb-`, `xoxp-`, `xoxa-`, `xoxr-` or `xoxs-` |
+| Slack | starts with `xoxb-`, `xoxp-`, `xoxa-`, `xoxr-` or `xoxs-`, or is an address under `hooks.slack.com/services/` |
 | Keys of AI services | start with `sk-` |
 | Google | starts with `AIza` |
 | AWS key ids | start with `AKIA` or `ASIA` |
 | DigitalOcean | starts with `dop_v1_` |
-| Sign-in tokens | the word `Bearer` with a token, or a JSON Web Token (three parts with dots) |
+| Hugging Face, npm, PyPI, Docker | starts with `hf_`, `npm_`, `pypi-` or `dckr_pat_` |
+| Stripe | starts with `sk_live_`, `sk_test_`, `rk_live_`, `rk_test_` or `whsec_` |
+| Sign-in tokens | the word `Bearer` with a token, `Basic` with a coded name and password, or a JSON Web Token (three parts with dots) |
 | Private keys | the text between the BEGIN and END lines |
 | Written with a name | a name that ends in a word such as `password`, `passwd`, `pwd`, `passphrase`, `secret`, `token`, `credentials` or `authorization`, or in `api_key`, `access_key`, `private_key` and the like. Something may stand in front: `DB_PASSWORD`, `stripeApiKey`. Only the value is masked, as `[REDACTED:assigned-secret]`. This works in `.env` files, in JSON and YAML, and for options such as `--password x` |
 | Inside an address | the password in `https://name:password@server` |
@@ -109,12 +111,20 @@ is masked too, because the app goes by the name and the form and cannot know wha
 We tried it in the real app: a message with a made-up GitHub token was saved with the label, in the text and in the title
 of the chat. The same message reached our test gateway with the token in it. An e-mail address in it was not masked.
 
+**The board and the project notes work in another way.** Nothing is masked there. A text that looks as if it holds a password
+or key is not saved at all, and not sent to an outside agent. The message says so. Placeholders such as `<your-token>` pass.
+But a password made of plain letters in the middle of a sentence can still be saved there as you typed it.
+
+In a [hand-off folder](hand-off-folder.html) mail addresses, the usual personal paths, and the account name and computer name
+are hidden as well. Names with fewer than four letters and common names such as "admin" stay, so read the text first.
+
 :::honest Masking is a help, not a lock
 - Only the forms in the table are found. Other forms are saved as you typed them. "My password is ..." is not found.
-- File paths, names and e-mail addresses are never masked.
+- File paths, names and e-mail addresses are never masked in a saved chat.
 - Chats that were saved before 26 December 2026 can still hold passwords, because older versions knew fewer forms. The app
   does not go back and change them. A chat is masked again only when you go on with it. If an old chat may hold a password,
   delete it in the history list and change the password.
+- A harmless line on the board can be refused by mistake. Write it in other words.
 - So do not paste passwords into a chat. If you did, change the password.
 :::
 

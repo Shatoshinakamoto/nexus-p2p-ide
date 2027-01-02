@@ -1,0 +1,70 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "acd0702dfd473a103170449c85b10cec309500dd0bc6e1dc51f3dbeea204c767",
+   "size": 1870
+  },
+  "command.txt": {
+   "sha256": "d0eead275aec4bd2214f82647dc90816349749a9799ef14a41dd523bf2761089",
+   "size": 79
+  },
+  "environment.md": {
+   "sha256": "3fcc2c132ea828ca87be2e381f124034e15aae83f2635f2460f7aa8d66b9ef87",
+   "size": 125
+  },
+  "logs/ide-core.log": {
+   "sha256": "40229842dd62dc29ba50ce081de901aacf004b61612d013cb2b85ed354f63cd6",
+   "size": 53297
+  },
+  "logs/ide-smoke.log": {
+   "sha256": "57e10780fce162800d7176cd43a2c83d9166ff6f24d2a204538190514377e89e",
+   "size": 34638
+  },
+  "results/summary.txt": {
+   "sha256": "b5e1e798e3b7d1fc76ff5354ed2dce4c489efce55b04253c8f9b302496e96661",
+   "size": 253
+  }
+ },
+ "previous": {
+  "manifest_sha256": "f465e010909e14dbfe4ca1061c2be0f0b33d7bb79c60aacce15afb1a81cf3961",
+  "run_id": "2026-12-26_190912Z_ide-core_f3862e6"
+ },
+ "run": {
+  "area": "sheets",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T20:17:05Z",
+  "commit": "a0d53d4204b58d9e57b3626ca08044cd84f8f7c0",
+  "count_unit": "",
+  "date_utc": "2026-12-26T20:17:05Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_201705Z_sheets_a0d53d4",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 1107,
+  "record": "imported",
+  "redactions": {
+   "logs/ide-core.log": {
+    "secret": 38
+   },
+   "logs/ide-smoke.log": {
+    "keylike": 1,
+    "secret": 3
+   }
+  },
+  "requested_by": "Finish the spreadsheet feature rows",
+  "shortened_logs": [],
+  "skipped": 8,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Corrections for sheets, merged with main (73)",
+  "verdict": "pass",
+  "verdict_reason": ""
+ },
+ "schema": 1
+}

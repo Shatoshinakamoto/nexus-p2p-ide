@@ -1,0 +1,11 @@
+id: 2026-12-26_173018Z_app_7394e05
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 32
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 3.3
+commit: 7394e050281a84ecd8bff1b358efc8ba6c66d443
+machine: cloud

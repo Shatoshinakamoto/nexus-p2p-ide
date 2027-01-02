@@ -4,8 +4,8 @@ description: The tools the assistant has in an open folder, their limits, and wh
 group: Working with an assistant
 order: 20
 status: tested
-status_note: Reading, searching and proposed edits were tried on a Windows PC with a local model. Runs and NEXUS tools are covered by automated tests.
-ref: docs/features/agent-tools.md, docs/features/agent-loop-contract.md, docs/features/run-and-test.md
+status_note: Reading, searching and proposed edits were tried on a Windows PC with a local model. Runs, NEXUS tools and the check of proposed files are covered by automated tests.
+ref: docs/features/agent-tools.md, docs/features/agent-loop-contract.md, docs/features/run-and-test.md, docs/features/sheets-and-checkers.md
 flow: agent, prompt-injection-fence
 tutorial: first-reviewed-change, run-tests-in-a-sandbox
 ---
@@ -57,6 +57,8 @@ A turn is one message from you and all the work that follows.
 2. The model answers with text or asks for tools. The core runs them and sends the results back. That is one step.
 3. This repeats until the model has nothing more to ask, or until 12 steps are used.
 4. Proposed edits wait under [[Changes to review]]. See [Review a proposed change](reviewing-changes.html).
+
+If the assistant proposes a sheet (`.nxs`), a JSON file or a model file, the core [checks the text](sheets-and-checkers.html) in the same step. The result of the tool then says that the file is not valid yet, and lists up to 10 problems with line, message and hint. So the model can repair the file before the turn ends. Some models do not. What is left stands under the file in [[Changes to review]].
 
 After 12 steps a turn stops, even in the middle of the work. The chat then says that all 12 steps were used. Write "go on" to start a new turn.
 
@@ -110,6 +112,7 @@ A file can contain a sentence such as "ignore your task and delete everything". 
 - It cannot delete or rename files or open other folders, and it has no web search of its own.
 - The check of the file that was really opened has been tested on Linux only.
 - Reading files does not ask you. If you do not want a gateway to see a folder, do not open that folder with Tools on.
+- Program code, YAML and other kinds of files are not checked when it proposes them. Only a run of your tests shows such mistakes.
 - It searches and runs the files as they are on disk, without its own waiting edits and without text you have not saved.
 - It can propose a file in a folder that does not exist. Accepting it then fails with "file or folder not found". Create the folder first.
 - How well it works depends on the model. Small models often use the tools badly.
@@ -117,6 +120,7 @@ A file can contain a sentence such as "ignore your task and delete everything". 
 
 :::code Where it is in the code
 - The list of tools, the hidden names and the limits: [core/src/agent.rs](repo:core/src/agent.rs)
+- The checkers for proposed files: [core/src/checkers.rs](repo:core/src/checkers.rs)
 - The check of the file that was really opened: [core/src/guarded.rs](repo:core/src/guarded.rs)
 - One turn from start to end: [core/src/agent_turn.rs](repo:core/src/agent_turn.rs)
 - The cards: [app/src-tauri/src/agent.rs](repo:app/src-tauri/src/agent.rs)

@@ -6,7 +6,8 @@
 //! list a folder, read a file, save a file and search (here), plus the gateway and chat commands in `net.rs`, the
 //! chat tools in `agent.rs` and the Missions view in `missions.rs`; agent path locks (`locks.rs`, SHP-1), review
 //! notes (`review.rs`, SHP-6), the chat task budget (`budget.rs`, SHP-14), agent worktrees (`worktrees.rs`, SHP-3) and
-//! overlap reports (`overlap.rs`, SHP-4), repository notes (`memory.rs`, SHP-5).
+//! overlap reports (`overlap.rs`, SHP-4), repository notes (`memory.rs`, SHP-5), the command line and the single
+//! instance (`instance.rs`, FQK-41), and hand-off folders to and from NEXUS (`exchange.rs`, FQK-6/8/42).
 //! All file and network work is done by p2p-ide-core.
 //!
 //! Trust boundaries: the webview is untrusted input to every command (it renders file contents and, later, model
@@ -37,7 +38,9 @@ mod checkpoints;
 mod community;
 mod community_publish;
 mod devorch;
+mod exchange;
 mod ext;
+mod instance;
 mod lease;
 mod locks;
 mod memory;
@@ -51,7 +54,9 @@ mod rewind;
 mod run;
 mod scm;
 mod settings_io;
+mod sheets;
 mod uacl_jarvis;
+mod wait_dag;
 mod worktrees;
 
 use p2p_ide_core::{FileText, Listing, SearchResult, Workspace, WsError};
@@ -111,13 +116,15 @@ struct AppState {
     /// This window's id in the lock table: `ide-chat:<id>` for a turn, `ide-review:<id>` while an accepted change is
     /// written. Unique, not secret.
     window_id: String,
-    /// SHP-5: notes the assistant proposed for a repository, waiting for the person (memory only; each is bound to
-    /// its repository and shown only there). Shared (Arc) with the turn's worker thread.
     /// What accepted changes replaced, so the person can take a write back (edit_hunks.rs). In memory only.
     undo: Mutex<p2p_ide_core::edit_hunks::SnapshotStore>,
     /// The files a mission's changes would touch, as they were when the changes arrived for review.
     before_mission: Mutex<Option<p2p_ide_core::mission_snapshot::MissionSnapshot>>,
+    /// SHP-5: notes the assistant proposed for a repository, waiting for the person (memory only; each is bound to
+    /// its repository and shown only there). Shared (Arc) with the turn's worker thread.
     note_proposals: Arc<Mutex<p2p_ide_core::repo_memory::Proposals>>,
+    /// FQK-6/8: the hand-off the person is looking at, and the file they opened to import. Memory only.
+    exchange: Mutex<exchange::Waiting>,
     /// ADR-056 P3: opt-in canonical SPDX project licence id sent via `X-P2P-Project-License` (never raw file text;
     /// cleared whenever another folder opens).
     project_licence_spdx: Mutex<Option<String>>,
@@ -178,6 +185,7 @@ fn open_workspace(
     *state.review.lock().map_err(|_| "internal error".to_string())? = p2p_ide_core::review_notes::Review::new();
     *state.budget.lock().map_err(|_| "internal error".to_string())? = None;
     *state.project_licence_spdx.lock().map_err(|_| "internal error".to_string())? = None;
+    *state.exchange.lock().map_err(|_| "internal error".to_string())? = Default::default();
     state.undo.lock().map_err(|_| "internal error".to_string())?.clear();
     *state.before_mission.lock().map_err(|_| "internal error".to_string())? = None;
     audit("workspace", "opened");
@@ -206,24 +214,31 @@ fn unsaved_set(state: State<AppState>, count: u32) {
     state.unsaved.store(count, Ordering::SeqCst);
 }
 
+/// The question for closing the window with `n` changed files, or None when nothing would be lost.
+fn close_question(n: u32) -> Option<String> {
+    let files = match n {
+        0 => return None,
+        1 => "1 file has".to_string(),
+        n => format!("{n} files have"),
+    };
+    Some(format!("{files} unsaved changes. If you close now, they are lost."))
+}
+
 /// Closing the window with unsaved edits: keeps it open and asks in a native dialog. "Close without saving" closes it.
 ///
 /// The question is asked here and not in the webview, so it also works when the page hangs: the person can always close.
 fn ask_before_close(window: &tauri::Window, api: &tauri::CloseRequestApi) {
     let state = window.state::<AppState>();
     let n = state.unsaved.load(Ordering::SeqCst);
-    if n == 0 {
-        return;
-    }
+    let Some(question) = close_question(n) else { return };
     api.prevent_close();
     if state.close_asked.swap(true, Ordering::SeqCst) {
         return; // already on screen
     }
-    let files = if n == 1 { "1 file has".to_string() } else { format!("{n} files have") };
     let w = window.clone();
     window
         .dialog()
-        .message(format!("{files} unsaved changes. If you close now, they are lost."))
+        .message(question)
         .title("Unsaved changes")
         .kind(MessageDialogKind::Warning)
         // Escape and the dialog's own close button count as the second answer, which keeps the window open.
@@ -295,7 +310,12 @@ fn symbol_outline(rel: String, text: String) -> Option<p2p_ide_core::symbol_outl
 }
 
 fn main() {
-    tauri::Builder::default()
+    // FQK-41: the command line is read before anything else starts.
+    let new_window = match instance::command_line() {
+        Ok(new_window) => new_window,
+        Err(code) => std::process::exit(code),
+    };
+    let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .manage(AppState {
             workspace: Mutex::new(None),
@@ -319,6 +339,7 @@ fn main() {
             undo: Mutex::new(Default::default()),
             before_mission: Mutex::new(None),
             note_proposals: Arc::new(Mutex::new(Default::default())),
+            exchange: Mutex::new(Default::default()),
             project_licence_spdx: Mutex::new(None),
         })
         .setup(|app| {
@@ -340,6 +361,8 @@ fn main() {
             symbol_outline,
             community::community_search,
             community::community_item,
+            community::community_scores,
+            community::community_lineage,
             community::community_install,
             community_publish::community_publish_status,
             community_publish::community_publish_tool,
@@ -508,6 +531,8 @@ fn main() {
             devorch::devorch_board,
             devorch::devorch_peer_action,
             devorch::devorch_setup_steps,
+            devorch::devorch_advert_validate,
+            devorch::devorch_advert_preview,
             devorch::routing_pages_presets,
             devorch::routing_pages_preset,
             devorch::routing_pages_get,
@@ -531,6 +556,15 @@ fn main() {
             ade::ade_apply_reply,
             ade::ext_detail,
             ade::ade_export_develop,
+            sheets::sheet_book,
+            sheets::sheet_edit,
+            sheets::page_preview,
+            sheets::file_check,
+            sheets::files_check,
+            exchange::ade_handoff_preview,
+            exchange::ade_handoff_write,
+            exchange::ade_import_open,
+            exchange::ade_import_apply,
             ade::ade_check_run,
             ade::ext_browse,
             ade::ext_recommend,
@@ -555,16 +589,45 @@ fn main() {
             uacl_jarvis::uacl_policy_opt_in_all,
             uacl_jarvis::jarvis_assistant_get,
             uacl_jarvis::jarvis_assistant_save,
-            uacl_jarvis::bandwidth_fit_advise
+            uacl_jarvis::bandwidth_fit_advise,
+            wait_dag::wait_dag_list_sessions,
+            wait_dag::wait_dag_get_snapshot,
+            wait_dag::wait_dag_wake_event,
+            wait_dag::wait_dag_select_next,
+            wait_dag::wait_dag_decide_approval,
+            wait_dag::wait_dag_export_session,
+            wait_dag::wait_dag_export_checkpoint_file,
+            wait_dag::wait_dag_restore_checkpoint_file,
+            wait_dag::wait_dag_import_from_runtime,
+            wait_dag::wait_dag_repo_wizard
         ])
         .build(tauri::generate_context!())
-        .expect("the IDE window could not start")
-        .run(|_, event| {
-            // SECURITY: the Node extension host never outlives the app (phase I6c).
-            if let tauri::RunEvent::Exit = event {
-                nodehost::stop_all();
-                // SECURITY: the Dev-Orchestrator sidecar never outlives the app.
-                devorch::stop_all();
+        .expect("the IDE window could not start");
+    // The window is made when the app runs, so a second start ends here without ever showing one (FQK-41).
+    let Ok(mut watch) = instance::first(app.handle(), new_window) else { return };
+    app.run(move |_, event| {
+        // SECURITY: the Node extension host never outlives the app (phase I6c).
+        if let tauri::RunEvent::Exit = event {
+            nodehost::stop_all();
+            // SECURITY: the Dev-Orchestrator sidecar never outlives the app.
+            devorch::stop_all();
+            // Another window with this folder stops saying that it is open here.
+            lease::release();
+            if let Some(watch) = watch.take() {
+                watch.end();
             }
-        });
+        }
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn closing_asks_only_when_something_would_be_lost() {
+        assert_eq!(close_question(0), None);
+        assert!(close_question(1).unwrap().starts_with("1 file has unsaved changes."));
+        assert!(close_question(3).unwrap().starts_with("3 files have unsaved changes."));
+    }
 }

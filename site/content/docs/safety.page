@@ -99,8 +99,8 @@ A run can also take place on a gateway, or in a further sandbox that you have to
 
 ## The records on this computer
 
-The app writes down what it did, for example that a run started, and how each run from [[Run and test]] and each run of the
-assistant ended. At the end of the [[Gateways]] view, press [[Show the records]]. A line tells you whether a record was
+The app writes down what it did, for example that a run started, and how each run from [[Run and test]], of a check on the
+board and of the assistant ended. At the end of the [[Gateways]] view, press [[Show the records]]. A line tells you whether a record was
 changed since it was written. Below it, [[Runs]] and [[Activity]] unfold and show the newest 50 lines each.
 
 A record of a run holds the time, the command with known forms of keys and passwords hidden, its folder inside the project,

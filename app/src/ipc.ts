@@ -93,6 +93,11 @@ export interface GatewayView {
   account: AccountLink | null;
 }
 export interface AccountLink { home: string; audience: string }
+/**
+ * True when the core can talk to this gateway: it has a key or an account, or it needs none (the local NEXUS Engine, and
+ * a plain-http gateway on this computer). Same rule as the core's `Client::new`, which decides again on its own.
+ */
+export const gatewayUsable = (g: GatewayView | null | undefined): boolean => Boolean(g && (g.has_key || g.account !== null || g.kind === "nexus" || g.dev));
 export interface GatewayList { gateways: GatewayView[]; active: string | null }
 export interface GatewayCheck { latency_ms: number; models: string[] }
 export interface Msg { role: "system" | "user" | "assistant"; content: string }
@@ -297,7 +302,10 @@ export type AgentEvent =
   | { kind: "run"; id: string; result: RunResult };
 export interface TurnEnd { steps: number; tool_calls: number; pending: number; finish_reason: string | null; out_of_steps?: boolean; licences?: LicenceReceipt[]; served_engines?: string[] }
 /** A file the assistant wants to change, waiting for review. */
-export interface ChangeView { rel: string; created: boolean; added: number; removed: number }
+/** OMS-I3: one problem that a file checker found. `line` and `column` count from 1 (0: no place), columns in UTF-8 bytes. */
+export interface FileProblem { line: number; column: number; message: string; help: string | null }
+/** `problems`: what the file's checker says about the proposed text; null when no checker covers the file. */
+export interface ChangeView { rel: string; created: boolean; added: number; removed: number; problems: FileProblem[] | null }
 export interface ChangeText { rel: string; before: string; after: string; created: boolean }
 
 /**
@@ -378,11 +386,10 @@ export function splitWords(line: string): string[] {
 }
 export const changesList = () => call<ChangeView[]>("changes_list");
 export const changeGet = (rel: string) => call<ChangeText>("change_get", { rel });
-/** Writes one reviewed change with the version check; returns the file's new version. */
 /** One separate part of a proposed change; `id` chooses it in `changeAccept`. */
 export interface ChangePart { id: number; before_start: number; before_len: number; before_lines: string[]; after_lines: string[] }
 export const changeParts = (rel: string) => call<ChangePart[]>("change_parts", { rel });
-/** Writes the change, or only the chosen parts of it (the others are dropped). */
+/** Writes one reviewed change with the version check, or only the chosen parts of it (the others are dropped, not kept for later). Returns the file's new version. */
 export const changeAccept = (rel: string, parts: number[] | null = null) => call<string>("change_accept", { rel, parts });
 /** The file whose newest accepted change can be taken back. */
 export const changeUndoNext = () => call<string | null>("change_undo_next");
@@ -410,6 +417,10 @@ export interface Switches {
 export interface SyncView {
   state: string; version: number; delta_state: string; delta_version: number;
   delta_added: number; delta_modified: number; delta_deleted: number; delta_conflicts: string[];
+  /** Why the last collection failed, in the core's fixed words, or "". */
+  delta_error: string;
+  /** The last collection stopped because it would change files that steer later runs; repeat it with the person's yes. */
+  delta_asks_flow: boolean;
 }
 export interface ProjectState {
   gateway_name: string; project_id: string | null; project_name: string;
@@ -419,8 +430,12 @@ export interface ProjectState {
 }
 export interface ProjectView { id: string; name: string; role: string; version: number; file_count: number }
 export interface Skipped { rel: string; reason: string }
-/** `kept`: files only the project has. After a call without `remove`, a list here means that nothing was sent yet. */
-export interface PushReport { uploaded: number; deleted: number; unchanged: number; skipped: Skipped[]; version: number; copy: string; kept?: string[] }
+/**
+ * `asks_flow`: the gateway wants the person's yes, because files that steer later runs would change; nothing was committed.
+ * `flow_files` names those that are known by name. `kept`: files only the project has. After a call without `remove`, a list here means that
+ * nothing was sent yet.
+ */
+export interface PushReport { uploaded: number; deleted: number; unchanged: number; skipped: Skipped[]; version: number; copy: string; kept?: string[]; asks_flow?: boolean; flow_files?: string[] }
 export interface PullReport { proposed: number; same: number; only_local: number; skipped: Skipped[] }
 export interface TaskView { title: string; state: string }
 export interface CheckView { id: string; passed: boolean; exit_code: number; error: string }
@@ -443,9 +458,9 @@ export const projectCreate = (name: string) => call<ProjectView>("project_create
 export const projectLink = (projectId: string | null, projectName: string) => call<void>("project_link", { projectId, projectName });
 /** Sends the open folder (minus secrets) to the linked project and asks for a node copy. */
 /** `remove`: the project's files the person agreed to remove; null asks first. */
-export const projectPush = (remove: string[] | null) => call<PushReport>("project_push", { remove });
-/** Collects the node copy's changes into the gateway project. */
-export const projectCollect = () => call<SyncView>("project_collect");
+export const projectPush = (remove: string[] | null, confirmFlow = false) => call<PushReport>("project_push", { remove, confirmFlow });
+/** Collects the node copy's changes into the gateway project. `confirmFlow`: the person agreed to change steering files. */
+export const projectCollect = (confirmFlow = false) => call<SyncView>("project_collect", { confirmFlow });
 /** Brings changed files back into "Changes to review" (nothing is written). */
 export const projectPull = () => call<PullReport>("project_pull");
 /** What putting the accepted files of a mission back did, by file. */
@@ -509,12 +524,11 @@ export const scmDiff = (rel: string) => call<ScmDiff>("scm_diff", { rel });
 /** Stages one file, or every change with null. */
 export const scmStage = (rel: string | null) => call<void>("scm_stage", { rel });
 export const scmUnstage = (rel: string | null) => call<void>("scm_unstage", { rel });
-/** Commits what is staged (hooks off); resolves to the short commit id. */
 /** A line that looks like a secret; `redacted_preview` is masked. */
 export interface SecretFinding { path: string; line: number; kinds: string[]; redacted_preview: string }
 /** `id` is null when likely secrets stopped the commit. */
 export interface CommitResult { id: string | null; found: SecretFinding[]; truncated: boolean }
-/** `allowFound`: only after the person saw the findings and pressed "Commit anyway". */
+/** Commits what is staged (hooks off). `allowFound`: only after the person saw the findings and pressed "Commit anyway". */
 export const scmCommit = (message: string, allowFound: boolean) => call<CommitResult>("scm_commit", { message, allowFound });
 export const scmLog = () => call<ScmCommit[]>("scm_log");
 
@@ -546,7 +560,7 @@ export const chatFork = (chatId: string, index: number, agent: string, excerpt: 
 // ---- Turn checkpoints (SHP-2): src-tauri/src/checkpoints.rs, docs/features/turn-checkpoints.md
 
 /** One checkpoint of the whole working tree, kept as a hidden Git ref. */
-export interface Checkpoint { id: string; commit: string; head: string; branch: string; label: string; created_ms: number; skipped: Names; included: Names; skip_recorded: boolean }
+export interface Checkpoint { id: string; commit: string; head: string; branch: string; label: string; created_ms: number; skipped: Names; included: Names; skip_recorded: boolean; by?: "ide" | "nexus" }
 /** A capped list of file names (untrusted text) and how many there really are. */
 export interface Names { names: string[]; total: number }
 /** What a restore did: the checkpoint of the state before it, and the files it left as they are. */
@@ -684,13 +698,17 @@ export const budgetPause = () => call<BudgetView>("budget_pause");
 
 /** An agent's checkpoint that waits for the person's commit in the open folder. */
 export interface AgentCheckpoint { id: string; version: number; subject: string; message: string; created_at: number; local: string }
-/** The checked diff (plain text, shown read-only) and the files it changes. */
-export interface AgentCommitDiff { diff: string; files: string[]; found?: SecretFinding[] }
+/** The checked diff (plain text, shown read-only), its SHA-256 and the files it changes. `truncated`: too large to be looked through for secrets completely. */
+export interface AgentCommitDiff { diff: string; files: string[]; found?: SecretFinding[]; truncated: boolean; sha256: string }
 
 export const agentCommitsPending = () => call<AgentCheckpoint[]>("agent_commits_pending");
 export const agentCommitDiff = (cid: string) => call<AgentCommitDiff>("agent_commit_diff", { cid });
-/** Applies and commits it with the person's own git identity; resolves to the new commit id. Only from the Commit button. */
-export const agentCommitApply = (cid: string) => call<string>("agent_commit_apply", { cid });
+/**
+ * Applies and commits it with the person's own git identity; resolves to the new commit id. Only from the Commit button.
+ * `message` and `sha256` are what was on the screen; the core refuses a commit that is another one by now.
+ * `allowFound`: only after the person saw the warning and pressed "Commit anyway".
+ */
+export const agentCommitApply = (cid: string, message: string, sha256: string, allowFound: boolean) => call<string>("agent_commit_apply", { cid, message, sha256, allowFound });
 export const agentCommitReject = (cid: string) => call<void>("agent_commit_reject", { cid });
 
 // ---- Phase I6a: extensions from Open VSX (src-tauri/src/ext.rs, docs/features/extensions.md)
@@ -774,12 +792,23 @@ export const nodeHostElectron = (enabled: boolean) => call<null>("node_host_elec
 
 // ---- HX-3/HX-4/HX-6: Agent workspace board and extension detail (src-tauri/src/ade.rs, docs/features/ade-board.md)
 
-export type AdeKind = "goal" | "plan" | "todo" | "note";
+export type AdeKind = "goal" | "plan" | "todo" | "note" | "spec";
 export type AdeState = "queued" | "focus" | "review" | "done";
-export interface AdeItem { id: string; kind: AdeKind; state: AdeState; title: string; body: string; checks: string[]; by: "person" | "model"; at: number }
-export interface AdeCheck { id: string; title: string; argv: string[]; workdir: string; approved: string; last: "" | "pass" | "fail"; last_digest: string }
-export interface AdeNote { id: string; title: string; body: string; by: "person" | "model"; at: number }
-export interface AdeBoard { schema: string; rev: number; instructions: string; items: AdeItem[]; checks: AdeCheck[]; notes: AdeNote[]; activity: { at: number; by: string; what: string }[]; credits?: AdeCredit[] }
+/** OMS-I4: the record of a spec-change card. `outcome` is empty while the card is open. */
+export interface AdeSpec {
+  proposal: string; delta: string; tasks: { text: string; done: boolean }[];
+  decisions: { n: number; text: string; by: AdeAuthor; at: number }[];
+  outcome: "" | "built" | "superseded"; superseded_by: string | null;
+}
+/** Who wrote a record. "imported": it came in a file, and that file does not say more. "" on checks made before ade/v2. */
+export type AdeAuthor = "person" | "model" | "imported" | "";
+/** FQK-42 (ade/v2): `origin` names the file a record came from; `held` keeps NEXUS's fields this board does not show. */
+export interface AdeExchange { origin?: string; held?: { [field: string]: unknown } }
+/** `files` (OMS-I3): structured files that must have no problems before the item can be done. */
+export interface AdeItem extends AdeExchange { id: string; kind: AdeKind; state: AdeState; title: string; body: string; checks: string[]; files?: string[]; spec?: AdeSpec; by: AdeAuthor; at: number }
+export interface AdeCheck extends AdeExchange { id: string; title: string; argv: string[]; workdir: string; approved: string; last: "" | "pass" | "fail"; last_digest: string }
+export interface AdeNote extends AdeExchange { id: string; title: string; body: string; by: AdeAuthor; at: number }
+export interface AdeBoard { schema: string; rev: number; instructions: string; items: AdeItem[]; checks: AdeCheck[]; notes: AdeNote[]; activity: { at: number; by: string; what: string }[]; credits?: AdeCredit[]; develop_project?: string }
 export interface AdeCredit { id: string; what: string; source: string; licence: string; by: "person" | "model"; confirmed: boolean }
 export interface AdeBlockResult { action: string; ok: boolean; message: string }
 
@@ -832,6 +861,55 @@ export const setAdeEnabled = (on: boolean) => {
 };
 /** I8e: the board in NEXUS Develop's record shape for a Develop project id (`pj_` + 16 hex). Approvals never travel. */
 export const adeExportDevelop = (projectId: string) => call<unknown>("ade_export_develop", { projectId });
+
+// ---- OMS-I1 to I3: sheets, page previews and file checkers (src-tauri/src/sheets.rs, docs/features/sheets-and-checkers.md)
+// Every text in these answers comes from files: show it as text only (CWE-79).
+export interface SheetCell { text: string | null; kind: "input" | "calc" | "formula"; value: string | null; reads: string[] }
+export interface SheetColumn { name: string; type: string | null; unit: string | null; formula: string | null; line: number | null; reads: string[] }
+export interface SheetView { name: string; columns: SheetColumn[]; rows: { line: number; cells: SheetCell[] }[] }
+export interface SheetBook {
+  format: string;
+  consts: { name: string; line: number; formula: string; value: string | null; reads: string[] }[];
+  sheets: SheetView[];
+  diagnostics: { line: number; col: number; message: string; help: string | null }[];
+}
+export type SheetEdit =
+  | { op: "setCell"; sheet: string; row: number; column: string; text: string }
+  | { op: "addRow" | "removeRow"; sheet: string; row: number };
+export interface PagePreview { text: string | null; problems: (FileProblem & { file: string })[] }
+/** The sheets of a text, calculated. Nothing is read from or written to disk. */
+export const sheetBook = (text: string) => call<SheetBook>("sheet_book", { text });
+/** The text with one grid edit. */
+export const sheetEdit = (text: string, edit: SheetEdit) => call<string>("sheet_edit", { text, edit });
+/** A Markdown page with its `{{ }}` places filled; `open` holds texts of open sheets by path. */
+export const pagePreview = (rel: string, text: string, open: Record<string, string>) => call<PagePreview>("page_preview", { rel, text, open });
+/** What the file's checker says; null when no checker covers it. */
+export const fileCheck = (rel: string, text: string) => call<FileProblem[] | null>("file_check", { rel, text });
+/** Problems of saved files, by path. */
+export const filesCheck = (rels: string[]) => call<Record<string, FileProblem[] | null>>("files_check", { rels });
+
+// ---- FQK-6/8/42: hand-off folders (src-tauri/src/exchange.rs, docs/features/project-handoff.md). All imported text is
+// untrusted: render it as text only (CWE-79). Only call these from the person's click.
+export interface Handoff { files: { path: string; text: string }[]; redactions: { [rule: string]: number } }
+export interface AdeShown { id: string; what: "item" | "check" | "note"; title: string; text: string; held: string[] }
+export interface AdeConflict { id: string; what: AdeShown["what"]; title: string; fields: { field: string; mine: string; theirs: string }[] }
+export interface AdeImportReport {
+  project: string; added: AdeShown[]; conflicts: AdeConflict[]; deletions: AdeShown[];
+  same: number; took_theirs: number; kept_mine: number; deleted: number; stay_deleted: number; newer_here: number; to_review: number; approvals_cleared: number;
+  /** Titles of the records in which something that looks like a password or key was masked. */
+  masked: string[];
+}
+export interface AdeImportView { report: AdeImportReport; origin: string; not_imported: number }
+/** The person's picks by record id. A record that is not named stays as it is. */
+export interface AdeChoices { theirs: string[]; mine: string[]; delete: string[] }
+/** The exact files of a hand-off for `projectId`, already masked. Writes nothing. */
+export const adeHandoffPreview = (projectId: string) => call<Handoff>("ade_handoff_preview", { projectId });
+/** Writes the files that were shown last into a folder the person picks; null when they close the picker. */
+export const adeHandoffWrite = (name: string) => call<string | null>("ade_handoff_write", { name });
+/** Opens a hand-off folder or an export file and says what an import would do; null when the picker is closed. */
+export const adeImportOpen = (folder: boolean) => call<AdeImportView | null>("ade_import_open", { folder });
+/** Imports what was shown last, all or nothing. */
+export const adeImportApply = (choices: AdeChoices) => call<AdeImportView>("ade_import_apply", { choices });
 /** HX-10: runs an approved check on `runner` and records pass or fail. Only call on the person's click. */
 export const adeCheckRun = (id: string, runner: string, image: string) => call<RunResult>("ade_check_run", { id, runner, image });
 /** HX-7: Open VSX browse (text and/or category, sort, page offset in steps of 20). */
@@ -858,7 +936,7 @@ export interface DevOrchSettings {
 export interface DevOrchView {
   settings: DevOrchSettings;
   running: boolean;
-  /** False where the sidecar launch is not built yet (Windows). */
+  /** True where the sidecar launch is built (Unix and Windows). */
   supported: boolean;
   /** [advert key, default and largest cap] */
   pools: [string, number][];
@@ -875,6 +953,18 @@ export interface SlotBoard {
 export interface SandboxRow { peer_id: string; name_claimed: string; os: string; state: string }
 export interface DevOrchBoard { board: SlotBoard; sandboxes: SandboxRow[] }
 export interface SetupStep { title: string; argv: string[]; note: string }
+/** Unsigned ADR-039 Dev-Orchestrator advert listing draft (never grants trust; signed adverts go through discovery). */
+export interface PublicAdvertListing {
+  public_host: string;
+  role: "dev-orchestrator";
+  offers_public: false;
+  region?: string;
+  contact?: string;
+  open_slots: Record<string, number>;
+  sandbox_os?: string[];
+  operator_verified: boolean;
+  tls_pin_sha256?: string | null;
+}
 
 export const devorchGet = () => call<DevOrchView>("devorch_get");
 /** Saves the settings (only from the person's click); turning it off stops the sidecar. */
@@ -884,19 +974,40 @@ export const devorchStop = () => call<DevOrchView>("devorch_stop");
 export const devorchBoard = () => call<DevOrchBoard>("devorch_board");
 export const devorchPeerAction = (action: "release" | "unblock", peerId: string) => call<null>("devorch_peer_action", { action, peerId });
 export const devorchSetupSteps = (publicHost: string, slots: Record<string, number>) => call<SetupStep[]>("devorch_setup_steps", { publicHost, slots });
+export const devorchAdvertValidate = (listing: PublicAdvertListing) => call<PublicAdvertListing>("devorch_advert_validate", { listing });
+export const devorchAdvertPreview = (publicHost: string, region: string, contact: string, tlsPinSha256: string | null = null) =>
+  call<PublicAdvertListing>("devorch_advert_preview", { publicHost, region, contact, tlsPinSha256 });
 
-/** Routing setup (core: routing_pages::Setup). Kept as loose records: the core validates the closed shape. */
+/** Routing setup (core: routing_pages::Setup). Validated locally and again by the core's closed shape. */
 export interface RoutingCombo {
   name: string; description?: string; models: string[]; tiers?: string[];
   max_requests_per_minute?: number; max_tokens_per_hour?: number; rtk?: boolean; rtk_max_tool_chars?: number;
 }
 export interface RoutingPool { combos: RoutingCombo[]; pass_fields?: string[]; inject_relay?: boolean; allow_restart?: boolean }
+export interface RoutingRule {
+  has_tools?: boolean;
+  min_prompt_tokens?: number;
+  max_prompt_tokens?: number;
+  combo: string;
+}
+export interface RoutingPicker {
+  mode?: "rules" | "nexus-first" | "decision" | "";
+  default?: string;
+  nexus_combo?: string;
+  rules?: RoutingRule[];
+}
+export interface RoutingDecider {
+  url?: string;
+  models: string[];
+  confidence?: number;
+  timeout_ms?: number;
+}
 export interface RoutingSetup {
   version: number;
-  picker: Record<string, unknown> & { mode?: string; default?: string; nexus_combo?: string };
+  picker: RoutingPicker;
   ollama: RoutingPool;
   nexus: RoutingPool;
-  decider?: Record<string, unknown>;
+  decider?: RoutingDecider;
 }
 export interface SavedRouting {
   setup: RoutingSetup; sha256: string; budgets: { combo: string; requests_last_minute: number; tokens_this_hour: number }[];
@@ -947,6 +1058,34 @@ export interface Installed { target: string; files: string[]; skipped_binary: st
 export const communitySearch = (args: CommunitySearch) => call<HubItem[]>("community_search", { args });
 /** Fetches and verifies one item's signed manifest (CID + signature checked in Rust). */
 export const communityItem = (cid: string) => call<CommunityItem>("community_item", { cid });
+/** What is known about how good an item is (CSH-33). One source per kind; `state` says which, or why there is none. */
+export interface ItemScores {
+  state: "benchmarks" | "replays" | "votes" | "no_file" | "bad_file" | "none";
+  benchmarks: null | {
+    name: string; universal: number | null; universal_network: number | null; imported_milli: number;
+    types: { title: string; score: number; provisional: boolean; versus_base: number | null }[];
+    base: OtherModel | null; nearest: OtherModel[]; created_at: string;
+  };
+  replays: null | { percent: number; ok: number; fail: number; reporters: number; warning: boolean };
+  votes: { with: string | null; works: number; broken: number }[];
+}
+export interface OtherModel { name: string; universal: number | null }
+/** Scores of one item; the core fetches and verifies the manifest again and reads the person's scores file or the gateway. */
+export const communityScores = (cid: string) => call<ItemScores>("community_scores", { cid });
+/** Who taught a model or adapter and who measured it again (DST-11). Every value comes from a signed record. */
+export interface Lineage {
+  state: "found" | "none" | "no_board" | "not_one_file";
+  lessons: {
+    signer: string; by_publisher: boolean; created_at: string;
+    plan: null | { teacher: string; student: string; axis: string; gain_micro: number; items: number; network: boolean; generation: number };
+    loss_before_micro: number; loss_after_micro: number;
+    answers: null | { n: number; before: number; after: number; verdict: "better" | "worse" | "no_clear_difference" | "counts_only" };
+    agree: number; disagree: number;
+    effects: { signer: string; axis: string; change: "better" | "worse" | "no_clear_difference"; items: number; taught: boolean }[];
+  }[];
+}
+/** Lineage of one item; the core fetches and verifies the manifest again and checks the records on the active gateway. */
+export const communityLineage = (cid: string) => call<Lineage>("community_lineage", { cid });
 /** Installs a text package into the open folder from a folder picked in the OS dialog; null when cancelled. */
 export const communityInstall = (cid: string, scriptsOk: boolean) => call<Installed | null>("community_install", { cid, scriptsOk });
 
@@ -1018,3 +1157,28 @@ export const benchSetPick = (model: string, entry: string | null) => call<BenchS
 export const benchSearch = (text: string) => call<BenchHit[]>("bench_search", { text });
 /** Forgets every benchmark setting, also when the saved ones are damaged. */
 export const benchReset = () => call<BenchStatus>("bench_reset");
+
+// ---- NXH-W7-02: Live WaitDAG, read-only Repo Wizard & DualLedger (src-tauri/src/wait_dag.rs)
+// Manual-only (zero polling, CCR-5); owner scope stays in Rust (CWE-639); missing/cross-tenant returns "Not found".
+export const waitDagListSessions = () => call<unknown>("wait_dag_list_sessions");
+export const waitDagGetSnapshot = (sessionId: string) =>
+  call<unknown>("wait_dag_get_snapshot", { sessionId });
+export const waitDagWakeEvent = (sessionId: string, event: string) =>
+  call<unknown>("wait_dag_wake_event", { sessionId, event });
+export const waitDagSelectNext = (sessionId: string) =>
+  call<unknown>("wait_dag_select_next", { sessionId });
+export const waitDagDecideApproval = (
+  sessionId: string,
+  nonce: string,
+  actionSha256: string,
+  decision: "approve" | "reject",
+) => call<unknown>("wait_dag_decide_approval", { sessionId, nonce, actionSha256, decision });
+export const waitDagExportSession = (sessionId: string) =>
+  call<string>("wait_dag_export_session", { sessionId });
+export const waitDagExportCheckpointFile = (sessionId: string) =>
+  call<boolean>("wait_dag_export_checkpoint_file", { sessionId });
+export const waitDagRestoreCheckpointFile = () =>
+  call<unknown>("wait_dag_restore_checkpoint_file");
+export const waitDagImportFromRuntime = (sessionId: string) =>
+  call<unknown>("wait_dag_import_from_runtime", { sessionId });
+export const waitDagRepoWizard = () => call<unknown>("wait_dag_repo_wizard");

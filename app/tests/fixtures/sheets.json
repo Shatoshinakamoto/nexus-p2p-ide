@@ -1,0 +1,1008 @@
+{
+  "books": [
+    {
+      "book": {
+        "consts": [
+          {
+            "formula": "20tok/s",
+            "line": 2,
+            "name": "Target",
+            "reads": [],
+            "value": "20 tok/s"
+          }
+        ],
+        "diagnostics": [],
+        "format": "nxs-book-v1",
+        "sheets": [
+          {
+            "columns": [
+              {
+                "formula": null,
+                "line": null,
+                "name": "Machine",
+                "reads": [],
+                "type": null,
+                "unit": null
+              },
+              {
+                "formula": null,
+                "line": null,
+                "name": "Tokens",
+                "reads": [],
+                "type": "Number",
+                "unit": "tok"
+              },
+              {
+                "formula": null,
+                "line": null,
+                "name": "Seconds",
+                "reads": [],
+                "type": "Number",
+                "unit": "s"
+              },
+              {
+                "formula": "Tokens / Seconds",
+                "line": 15,
+                "name": "Rate",
+                "reads": [
+                  "Runs.Tokens",
+                  "Runs.Seconds"
+                ],
+                "type": "Number",
+                "unit": "tok/s"
+              },
+              {
+                "formula": "Rate >= Target",
+                "line": 16,
+                "name": "Fast",
+                "reads": [
+                  "Runs.Rate",
+                  "Target"
+                ],
+                "type": null,
+                "unit": null
+              }
+            ],
+            "name": "Runs",
+            "rows": [
+              {
+                "cells": [
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "<img src=x onerror=window.__xss_sheet=1>",
+                    "value": "<img src=x onerror=window.__xss_sheet=1>"
+                  },
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "256",
+                    "value": "256 tok"
+                  },
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "16",
+                    "value": "16 s"
+                  },
+                  {
+                    "kind": "calc",
+                    "reads": [],
+                    "text": "*",
+                    "value": "16 tok/s"
+                  },
+                  {
+                    "kind": "calc",
+                    "reads": [],
+                    "text": "*",
+                    "value": "false"
+                  }
+                ],
+                "line": 12
+              },
+              {
+                "cells": [
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "desktop",
+                    "value": "desktop"
+                  },
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "256",
+                    "value": "256 tok"
+                  },
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "10",
+                    "value": "10 s"
+                  },
+                  {
+                    "kind": "calc",
+                    "reads": [],
+                    "text": "*",
+                    "value": "25.6 tok/s"
+                  },
+                  {
+                    "kind": "calc",
+                    "reads": [],
+                    "text": "*",
+                    "value": "true"
+                  }
+                ],
+                "line": 13
+              }
+            ]
+          }
+        ]
+      },
+      "text": "// Decode speed. <img src=x onerror=window.__xss_sheet=1>\nconst Target = 20tok/s\n\nsheet Runs\n\nSeconds : Number s\nTokens  : Number tok\nRate    : Number tok/s\n\n| Machine | Tokens | Seconds | Rate | Fast |\n| ------- | ------ | ------- | ---- | ---- |\n| <img src=x onerror=window.__xss_sheet=1> | 256 | 16 | * | * |\n| desktop | 256    | 10      | *    | *    |\n\nRate := Tokens / Seconds\nFast := Rate >= Target\n"
+    },
+    {
+      "book": {
+        "consts": [
+          {
+            "formula": "20tok/s",
+            "line": 2,
+            "name": "Target",
+            "reads": [],
+            "value": "20 tok/s"
+          }
+        ],
+        "diagnostics": [],
+        "format": "nxs-book-v1",
+        "sheets": [
+          {
+            "columns": [
+              {
+                "formula": null,
+                "line": null,
+                "name": "Machine",
+                "reads": [],
+                "type": null,
+                "unit": null
+              },
+              {
+                "formula": null,
+                "line": null,
+                "name": "Tokens",
+                "reads": [],
+                "type": "Number",
+                "unit": "tok"
+              },
+              {
+                "formula": null,
+                "line": null,
+                "name": "Seconds",
+                "reads": [],
+                "type": "Number",
+                "unit": "s"
+              },
+              {
+                "formula": "Tokens / Seconds",
+                "line": 15,
+                "name": "Rate",
+                "reads": [
+                  "Runs.Tokens",
+                  "Runs.Seconds"
+                ],
+                "type": "Number",
+                "unit": "tok/s"
+              },
+              {
+                "formula": "Rate >= Target",
+                "line": 16,
+                "name": "Fast",
+                "reads": [
+                  "Runs.Rate",
+                  "Target"
+                ],
+                "type": null,
+                "unit": null
+              }
+            ],
+            "name": "Runs",
+            "rows": [
+              {
+                "cells": [
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "<img src=x onerror=window.__xss_sheet=1>",
+                    "value": "<img src=x onerror=window.__xss_sheet=1>"
+                  },
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "256",
+                    "value": "256 tok"
+                  },
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "8",
+                    "value": "8 s"
+                  },
+                  {
+                    "kind": "calc",
+                    "reads": [],
+                    "text": "*",
+                    "value": "32 tok/s"
+                  },
+                  {
+                    "kind": "calc",
+                    "reads": [],
+                    "text": "*",
+                    "value": "true"
+                  }
+                ],
+                "line": 12
+              },
+              {
+                "cells": [
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "desktop",
+                    "value": "desktop"
+                  },
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "256",
+                    "value": "256 tok"
+                  },
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "10",
+                    "value": "10 s"
+                  },
+                  {
+                    "kind": "calc",
+                    "reads": [],
+                    "text": "*",
+                    "value": "25.6 tok/s"
+                  },
+                  {
+                    "kind": "calc",
+                    "reads": [],
+                    "text": "*",
+                    "value": "true"
+                  }
+                ],
+                "line": 13
+              }
+            ]
+          }
+        ]
+      },
+      "text": "// Decode speed. <img src=x onerror=window.__xss_sheet=1>\nconst Target = 20tok/s\n\nsheet Runs\n\nSeconds : Number s\nTokens  : Number tok\nRate    : Number tok/s\n\n| Machine | Tokens | Seconds | Rate | Fast |\n| ------- | ------ | ------- | ---- | ---- |\n| <img src=x onerror=window.__xss_sheet=1> | 256 | 8  | * | * |\n| desktop | 256    | 10      | *    | *    |\n\nRate := Tokens / Seconds\nFast := Rate >= Target\n"
+    },
+    {
+      "book": {
+        "consts": [
+          {
+            "formula": "20tok/s",
+            "line": 2,
+            "name": "Target",
+            "reads": [],
+            "value": "20 tok/s"
+          }
+        ],
+        "diagnostics": [
+          {
+            "col": 16,
+            "help": null,
+            "line": 16,
+            "message": "Runs.Rate row 3: cannot use Div on an empty cell and an empty cell"
+          }
+        ],
+        "format": "nxs-book-v1",
+        "sheets": [
+          {
+            "columns": [
+              {
+                "formula": null,
+                "line": null,
+                "name": "Machine",
+                "reads": [],
+                "type": null,
+                "unit": null
+              },
+              {
+                "formula": null,
+                "line": null,
+                "name": "Tokens",
+                "reads": [],
+                "type": "Number",
+                "unit": "tok"
+              },
+              {
+                "formula": null,
+                "line": null,
+                "name": "Seconds",
+                "reads": [],
+                "type": "Number",
+                "unit": "s"
+              },
+              {
+                "formula": "Tokens / Seconds",
+                "line": 16,
+                "name": "Rate",
+                "reads": [
+                  "Runs.Tokens",
+                  "Runs.Seconds"
+                ],
+                "type": "Number",
+                "unit": "tok/s"
+              },
+              {
+                "formula": "Rate >= Target",
+                "line": 17,
+                "name": "Fast",
+                "reads": [
+                  "Runs.Rate",
+                  "Target"
+                ],
+                "type": null,
+                "unit": null
+              }
+            ],
+            "name": "Runs",
+            "rows": [
+              {
+                "cells": [
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "<img src=x onerror=window.__xss_sheet=1>",
+                    "value": "<img src=x onerror=window.__xss_sheet=1>"
+                  },
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "256",
+                    "value": "256 tok"
+                  },
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "8",
+                    "value": "8 s"
+                  },
+                  {
+                    "kind": "calc",
+                    "reads": [],
+                    "text": "*",
+                    "value": "32 tok/s"
+                  },
+                  {
+                    "kind": "calc",
+                    "reads": [],
+                    "text": "*",
+                    "value": "true"
+                  }
+                ],
+                "line": 12
+              },
+              {
+                "cells": [
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "desktop",
+                    "value": "desktop"
+                  },
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "256",
+                    "value": "256 tok"
+                  },
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "10",
+                    "value": "10 s"
+                  },
+                  {
+                    "kind": "calc",
+                    "reads": [],
+                    "text": "*",
+                    "value": "25.6 tok/s"
+                  },
+                  {
+                    "kind": "calc",
+                    "reads": [],
+                    "text": "*",
+                    "value": "true"
+                  }
+                ],
+                "line": 13
+              },
+              {
+                "cells": [
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "",
+                    "value": ""
+                  },
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "",
+                    "value": ""
+                  },
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "",
+                    "value": ""
+                  },
+                  {
+                    "kind": "calc",
+                    "reads": [],
+                    "text": "*",
+                    "value": null
+                  },
+                  {
+                    "kind": "calc",
+                    "reads": [],
+                    "text": "*",
+                    "value": null
+                  }
+                ],
+                "line": 14
+              }
+            ]
+          }
+        ]
+      },
+      "text": "// Decode speed. <img src=x onerror=window.__xss_sheet=1>\nconst Target = 20tok/s\n\nsheet Runs\n\nSeconds : Number s\nTokens  : Number tok\nRate    : Number tok/s\n\n| Machine | Tokens | Seconds | Rate | Fast |\n| ------- | ------ | ------- | ---- | ---- |\n| <img src=x onerror=window.__xss_sheet=1> | 256 | 8  | * | * |\n| desktop | 256    | 10      | *    | *    |\n|         |        |         | *    | *    |\n\nRate := Tokens / Seconds\nFast := Rate >= Target\n"
+    },
+    {
+      "book": {
+        "consts": [
+          {
+            "formula": "20tok/s",
+            "line": 2,
+            "name": "Target",
+            "reads": [],
+            "value": "20 tok/s"
+          }
+        ],
+        "diagnostics": [],
+        "format": "nxs-book-v1",
+        "sheets": [
+          {
+            "columns": [
+              {
+                "formula": null,
+                "line": null,
+                "name": "Machine",
+                "reads": [],
+                "type": null,
+                "unit": null
+              },
+              {
+                "formula": null,
+                "line": null,
+                "name": "Tokens",
+                "reads": [],
+                "type": "Number",
+                "unit": "tok"
+              },
+              {
+                "formula": null,
+                "line": null,
+                "name": "Seconds",
+                "reads": [],
+                "type": "Number",
+                "unit": "s"
+              },
+              {
+                "formula": "Tokens / Seconds",
+                "line": 15,
+                "name": "Rate",
+                "reads": [
+                  "Runs.Tokens",
+                  "Runs.Seconds"
+                ],
+                "type": "Number",
+                "unit": "tok/s"
+              },
+              {
+                "formula": "Rate >= Target",
+                "line": 16,
+                "name": "Fast",
+                "reads": [
+                  "Runs.Rate",
+                  "Target"
+                ],
+                "type": null,
+                "unit": null
+              }
+            ],
+            "name": "Runs",
+            "rows": [
+              {
+                "cells": [
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "<img src=x onerror=window.__xss_sheet=1>",
+                    "value": "<img src=x onerror=window.__xss_sheet=1>"
+                  },
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "256",
+                    "value": "256 tok"
+                  },
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "8",
+                    "value": "8 s"
+                  },
+                  {
+                    "kind": "calc",
+                    "reads": [],
+                    "text": "*",
+                    "value": "32 tok/s"
+                  },
+                  {
+                    "kind": "calc",
+                    "reads": [],
+                    "text": "*",
+                    "value": "true"
+                  }
+                ],
+                "line": 12
+              },
+              {
+                "cells": [
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "desktop",
+                    "value": "desktop"
+                  },
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "256",
+                    "value": "256 tok"
+                  },
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "10",
+                    "value": "10 s"
+                  },
+                  {
+                    "kind": "calc",
+                    "reads": [],
+                    "text": "*",
+                    "value": "25.6 tok/s"
+                  },
+                  {
+                    "kind": "calc",
+                    "reads": [],
+                    "text": "*",
+                    "value": "true"
+                  }
+                ],
+                "line": 13
+              }
+            ]
+          }
+        ]
+      },
+      "text": "// Decode speed. <img src=x onerror=window.__xss_sheet=1>\nconst Target = 20tok/s\n\nsheet Runs\n\nSeconds : Number s\nTokens  : Number tok\nRate    : Number tok/s\n\n| Machine | Tokens | Seconds | Rate | Fast |\n| ------- | ------ | ------- | ---- | ---- |\n| <img src=x onerror=window.__xss_sheet=1> | 256 | 8  | * | * |\n| desktop | 256    | 10      | *    | *    |\n\nRate := Tokens / Seconds\nFast := Rate >= Target\n"
+    },
+    {
+      "book": {
+        "consts": [
+          {
+            "formula": "20tok/s",
+            "line": 2,
+            "name": "Target",
+            "reads": [],
+            "value": "20 tok/s"
+          }
+        ],
+        "diagnostics": [
+          {
+            "col": 16,
+            "help": "write `==` to compare, `:=` only starts a column formula",
+            "line": 17,
+            "message": "`=` is not a comparison here"
+          }
+        ],
+        "format": "nxs-book-v1",
+        "sheets": [
+          {
+            "columns": [
+              {
+                "formula": null,
+                "line": null,
+                "name": "Machine",
+                "reads": [],
+                "type": null,
+                "unit": null
+              },
+              {
+                "formula": null,
+                "line": null,
+                "name": "Tokens",
+                "reads": [],
+                "type": "Number",
+                "unit": "tok"
+              },
+              {
+                "formula": null,
+                "line": null,
+                "name": "Seconds",
+                "reads": [],
+                "type": "Number",
+                "unit": "s"
+              },
+              {
+                "formula": "Tokens / Seconds",
+                "line": 15,
+                "name": "Rate",
+                "reads": [
+                  "Runs.Tokens",
+                  "Runs.Seconds"
+                ],
+                "type": "Number",
+                "unit": "tok/s"
+              },
+              {
+                "formula": "Rate >= Target",
+                "line": 16,
+                "name": "Fast",
+                "reads": [
+                  "Runs.Rate",
+                  "Target"
+                ],
+                "type": null,
+                "unit": null
+              }
+            ],
+            "name": "Runs",
+            "rows": [
+              {
+                "cells": [
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "<img src=x onerror=window.__xss_sheet=1>",
+                    "value": "<img src=x onerror=window.__xss_sheet=1>"
+                  },
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "256",
+                    "value": "256 tok"
+                  },
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "16",
+                    "value": "16 s"
+                  },
+                  {
+                    "kind": "calc",
+                    "reads": [],
+                    "text": "*",
+                    "value": "16 tok/s"
+                  },
+                  {
+                    "kind": "calc",
+                    "reads": [],
+                    "text": "*",
+                    "value": "false"
+                  }
+                ],
+                "line": 12
+              },
+              {
+                "cells": [
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "desktop",
+                    "value": "desktop"
+                  },
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "256",
+                    "value": "256 tok"
+                  },
+                  {
+                    "kind": "input",
+                    "reads": [],
+                    "text": "10",
+                    "value": "10 s"
+                  },
+                  {
+                    "kind": "calc",
+                    "reads": [],
+                    "text": "*",
+                    "value": "25.6 tok/s"
+                  },
+                  {
+                    "kind": "calc",
+                    "reads": [],
+                    "text": "*",
+                    "value": "true"
+                  }
+                ],
+                "line": 13
+              }
+            ]
+          }
+        ]
+      },
+      "text": "// Decode speed. <img src=x onerror=window.__xss_sheet=1>\nconst Target = 20tok/s\n\nsheet Runs\n\nSeconds : Number s\nTokens  : Number tok\nRate    : Number tok/s\n\n| Machine | Tokens | Seconds | Rate | Fast |\n| ------- | ------ | ------- | ---- | ---- |\n| <img src=x onerror=window.__xss_sheet=1> | 256 | 16 | * | * |\n| desktop | 256    | 10      | *    | *    |\n\nRate := Tokens / Seconds\nFast := Rate >= Target\nconst Bad = 1s = 1s"
+    }
+  ],
+  "checks": [
+    {
+      "problems": [],
+      "text": "// Decode speed. <img src=x onerror=window.__xss_sheet=1>\nconst Target = 20tok/s\n\nsheet Runs\n\nSeconds : Number s\nTokens  : Number tok\nRate    : Number tok/s\n\n| Machine | Tokens | Seconds | Rate | Fast |\n| ------- | ------ | ------- | ---- | ---- |\n| <img src=x onerror=window.__xss_sheet=1> | 256 | 16 | * | * |\n| desktop | 256    | 10      | *    | *    |\n\nRate := Tokens / Seconds\nFast := Rate >= Target\n"
+    },
+    {
+      "problems": [],
+      "text": "// Decode speed. <img src=x onerror=window.__xss_sheet=1>\nconst Target = 20tok/s\n\nsheet Runs\n\nSeconds : Number s\nTokens  : Number tok\nRate    : Number tok/s\n\n| Machine | Tokens | Seconds | Rate | Fast |\n| ------- | ------ | ------- | ---- | ---- |\n| <img src=x onerror=window.__xss_sheet=1> | 256 | 8  | * | * |\n| desktop | 256    | 10      | *    | *    |\n\nRate := Tokens / Seconds\nFast := Rate >= Target\n"
+    },
+    {
+      "problems": [
+        {
+          "column": 16,
+          "help": null,
+          "line": 16,
+          "message": "Runs.Rate row 3: cannot use Div on an empty cell and an empty cell"
+        }
+      ],
+      "text": "// Decode speed. <img src=x onerror=window.__xss_sheet=1>\nconst Target = 20tok/s\n\nsheet Runs\n\nSeconds : Number s\nTokens  : Number tok\nRate    : Number tok/s\n\n| Machine | Tokens | Seconds | Rate | Fast |\n| ------- | ------ | ------- | ---- | ---- |\n| <img src=x onerror=window.__xss_sheet=1> | 256 | 8  | * | * |\n| desktop | 256    | 10      | *    | *    |\n|         |        |         | *    | *    |\n\nRate := Tokens / Seconds\nFast := Rate >= Target\n"
+    },
+    {
+      "problems": [],
+      "text": "// Decode speed. <img src=x onerror=window.__xss_sheet=1>\nconst Target = 20tok/s\n\nsheet Runs\n\nSeconds : Number s\nTokens  : Number tok\nRate    : Number tok/s\n\n| Machine | Tokens | Seconds | Rate | Fast |\n| ------- | ------ | ------- | ---- | ---- |\n| <img src=x onerror=window.__xss_sheet=1> | 256 | 8  | * | * |\n| desktop | 256    | 10      | *    | *    |\n\nRate := Tokens / Seconds\nFast := Rate >= Target\n"
+    },
+    {
+      "problems": [
+        {
+          "column": 16,
+          "help": "write `==` to compare, `:=` only starts a column formula",
+          "line": 17,
+          "message": "`=` is not a comparison here"
+        }
+      ],
+      "text": "// Decode speed. <img src=x onerror=window.__xss_sheet=1>\nconst Target = 20tok/s\n\nsheet Runs\n\nSeconds : Number s\nTokens  : Number tok\nRate    : Number tok/s\n\n| Machine | Tokens | Seconds | Rate | Fast |\n| ------- | ------ | ------- | ---- | ---- |\n| <img src=x onerror=window.__xss_sheet=1> | 256 | 16 | * | * |\n| desktop | 256    | 10      | *    | *    |\n\nRate := Tokens / Seconds\nFast := Rate >= Target\nconst Bad = 1s = 1s"
+    }
+  ],
+  "page": "<!-- nxs: runs.nxs -->\n# Decode <img src=x onerror=window.__xss_page=1>\n\nThe mean rate is **{{ Runs.Rate.mean() }}**, the target `{{ Target }}`. See [the plan](https://example.org/plan).\n\n{{ table Runs }}\n\n- first\n  - second\n",
+  "pages": [
+    {
+      "page": {
+        "problems": [],
+        "text": "# Decode <img src=x onerror=window.__xss_page=1>\n\nThe mean rate is **20.8 tok/s**, the target `20 tok/s`. See [the plan](https://example.org/plan).\n\n| Machine                                  | Tokens  | Seconds | Rate       | Fast  |\n| ---------------------------------------- | ------- | ------- | ---------- | ----- |\n| &lt;img src=x onerror=window.__xss_sheet=1> | 256 tok | 16 s    | 16 tok/s   | false |\n| desktop                                  | 256 tok | 10 s    | 25.6 tok/s | true  |\n\n- first\n  - second\n"
+      },
+      "sheet": "// Decode speed. <img src=x onerror=window.__xss_sheet=1>\nconst Target = 20tok/s\n\nsheet Runs\n\nSeconds : Number s\nTokens  : Number tok\nRate    : Number tok/s\n\n| Machine | Tokens | Seconds | Rate | Fast |\n| ------- | ------ | ------- | ---- | ---- |\n| <img src=x onerror=window.__xss_sheet=1> | 256 | 16 | * | * |\n| desktop | 256    | 10      | *    | *    |\n\nRate := Tokens / Seconds\nFast := Rate >= Target\n",
+      "text": "<!-- nxs: runs.nxs -->\n# Decode <img src=x onerror=window.__xss_page=1>\n\nThe mean rate is **{{ Runs.Rate.mean() }}**, the target `{{ Target }}`. See [the plan](https://example.org/plan).\n\n{{ table Runs }}\n\n- first\n  - second\n"
+    },
+    {
+      "page": {
+        "problems": [
+          {
+            "column": 4,
+            "file": "report.md.in",
+            "help": null,
+            "line": 10,
+            "message": "unknown name `Nope`"
+          }
+        ],
+        "text": null
+      },
+      "sheet": "// Decode speed. <img src=x onerror=window.__xss_sheet=1>\nconst Target = 20tok/s\n\nsheet Runs\n\nSeconds : Number s\nTokens  : Number tok\nRate    : Number tok/s\n\n| Machine | Tokens | Seconds | Rate | Fast |\n| ------- | ------ | ------- | ---- | ---- |\n| <img src=x onerror=window.__xss_sheet=1> | 256 | 16 | * | * |\n| desktop | 256    | 10      | *    | *    |\n\nRate := Tokens / Seconds\nFast := Rate >= Target\n",
+      "text": "<!-- nxs: runs.nxs -->\n# Decode <img src=x onerror=window.__xss_page=1>\n\nThe mean rate is **{{ Runs.Rate.mean() }}**, the target `{{ Target }}`. See [the plan](https://example.org/plan).\n\n{{ table Runs }}\n\n- first\n  - second\n{{ Nope }}"
+    },
+    {
+      "page": {
+        "problems": [],
+        "text": "# Decode <img src=x onerror=window.__xss_page=1>\n\nThe mean rate is **28.8 tok/s**, the target `20 tok/s`. See [the plan](https://example.org/plan).\n\n| Machine                                  | Tokens  | Seconds | Rate       | Fast |\n| ---------------------------------------- | ------- | ------- | ---------- | ---- |\n| &lt;img src=x onerror=window.__xss_sheet=1> | 256 tok | 8 s     | 32 tok/s   | true |\n| desktop                                  | 256 tok | 10 s    | 25.6 tok/s | true |\n\n- first\n  - second\n"
+      },
+      "sheet": "// Decode speed. <img src=x onerror=window.__xss_sheet=1>\nconst Target = 20tok/s\n\nsheet Runs\n\nSeconds : Number s\nTokens  : Number tok\nRate    : Number tok/s\n\n| Machine | Tokens | Seconds | Rate | Fast |\n| ------- | ------ | ------- | ---- | ---- |\n| <img src=x onerror=window.__xss_sheet=1> | 256 | 8  | * | * |\n| desktop | 256    | 10      | *    | *    |\n\nRate := Tokens / Seconds\nFast := Rate >= Target\n",
+      "text": "<!-- nxs: runs.nxs -->\n# Decode <img src=x onerror=window.__xss_page=1>\n\nThe mean rate is **{{ Runs.Rate.mean() }}**, the target `{{ Target }}`. See [the plan](https://example.org/plan).\n\n{{ table Runs }}\n\n- first\n  - second\n"
+    },
+    {
+      "page": {
+        "problems": [
+          {
+            "column": 4,
+            "file": "report.md.in",
+            "help": null,
+            "line": 10,
+            "message": "unknown name `Nope`"
+          }
+        ],
+        "text": null
+      },
+      "sheet": "// Decode speed. <img src=x onerror=window.__xss_sheet=1>\nconst Target = 20tok/s\n\nsheet Runs\n\nSeconds : Number s\nTokens  : Number tok\nRate    : Number tok/s\n\n| Machine | Tokens | Seconds | Rate | Fast |\n| ------- | ------ | ------- | ---- | ---- |\n| <img src=x onerror=window.__xss_sheet=1> | 256 | 8  | * | * |\n| desktop | 256    | 10      | *    | *    |\n\nRate := Tokens / Seconds\nFast := Rate >= Target\n",
+      "text": "<!-- nxs: runs.nxs -->\n# Decode <img src=x onerror=window.__xss_page=1>\n\nThe mean rate is **{{ Runs.Rate.mean() }}**, the target `{{ Target }}`. See [the plan](https://example.org/plan).\n\n{{ table Runs }}\n\n- first\n  - second\n{{ Nope }}"
+    },
+    {
+      "page": {
+        "problems": [
+          {
+            "column": 16,
+            "file": "runs.nxs",
+            "help": null,
+            "line": 16,
+            "message": "Runs.Rate row 3: cannot use Div on an empty cell and an empty cell"
+          },
+          {
+            "column": 33,
+            "file": "report.md.in",
+            "help": null,
+            "line": 4,
+            "message": "cannot use Div on an empty cell and an empty cell"
+          }
+        ],
+        "text": null
+      },
+      "sheet": "// Decode speed. <img src=x onerror=window.__xss_sheet=1>\nconst Target = 20tok/s\n\nsheet Runs\n\nSeconds : Number s\nTokens  : Number tok\nRate    : Number tok/s\n\n| Machine | Tokens | Seconds | Rate | Fast |\n| ------- | ------ | ------- | ---- | ---- |\n| <img src=x onerror=window.__xss_sheet=1> | 256 | 8  | * | * |\n| desktop | 256    | 10      | *    | *    |\n|         |        |         | *    | *    |\n\nRate := Tokens / Seconds\nFast := Rate >= Target\n",
+      "text": "<!-- nxs: runs.nxs -->\n# Decode <img src=x onerror=window.__xss_page=1>\n\nThe mean rate is **{{ Runs.Rate.mean() }}**, the target `{{ Target }}`. See [the plan](https://example.org/plan).\n\n{{ table Runs }}\n\n- first\n  - second\n"
+    },
+    {
+      "page": {
+        "problems": [
+          {
+            "column": 16,
+            "file": "runs.nxs",
+            "help": null,
+            "line": 16,
+            "message": "Runs.Rate row 3: cannot use Div on an empty cell and an empty cell"
+          },
+          {
+            "column": 33,
+            "file": "report.md.in",
+            "help": null,
+            "line": 4,
+            "message": "cannot use Div on an empty cell and an empty cell"
+          },
+          {
+            "column": 4,
+            "file": "report.md.in",
+            "help": null,
+            "line": 10,
+            "message": "unknown name `Nope`"
+          }
+        ],
+        "text": null
+      },
+      "sheet": "// Decode speed. <img src=x onerror=window.__xss_sheet=1>\nconst Target = 20tok/s\n\nsheet Runs\n\nSeconds : Number s\nTokens  : Number tok\nRate    : Number tok/s\n\n| Machine | Tokens | Seconds | Rate | Fast |\n| ------- | ------ | ------- | ---- | ---- |\n| <img src=x onerror=window.__xss_sheet=1> | 256 | 8  | * | * |\n| desktop | 256    | 10      | *    | *    |\n|         |        |         | *    | *    |\n\nRate := Tokens / Seconds\nFast := Rate >= Target\n",
+      "text": "<!-- nxs: runs.nxs -->\n# Decode <img src=x onerror=window.__xss_page=1>\n\nThe mean rate is **{{ Runs.Rate.mean() }}**, the target `{{ Target }}`. See [the plan](https://example.org/plan).\n\n{{ table Runs }}\n\n- first\n  - second\n{{ Nope }}"
+    },
+    {
+      "page": {
+        "problems": [],
+        "text": "# Decode <img src=x onerror=window.__xss_page=1>\n\nThe mean rate is **28.8 tok/s**, the target `20 tok/s`. See [the plan](https://example.org/plan).\n\n| Machine                                  | Tokens  | Seconds | Rate       | Fast |\n| ---------------------------------------- | ------- | ------- | ---------- | ---- |\n| &lt;img src=x onerror=window.__xss_sheet=1> | 256 tok | 8 s     | 32 tok/s   | true |\n| desktop                                  | 256 tok | 10 s    | 25.6 tok/s | true |\n\n- first\n  - second\n"
+      },
+      "sheet": "// Decode speed. <img src=x onerror=window.__xss_sheet=1>\nconst Target = 20tok/s\n\nsheet Runs\n\nSeconds : Number s\nTokens  : Number tok\nRate    : Number tok/s\n\n| Machine | Tokens | Seconds | Rate | Fast |\n| ------- | ------ | ------- | ---- | ---- |\n| <img src=x onerror=window.__xss_sheet=1> | 256 | 8  | * | * |\n| desktop | 256    | 10      | *    | *    |\n\nRate := Tokens / Seconds\nFast := Rate >= Target\n",
+      "text": "<!-- nxs: runs.nxs -->\n# Decode <img src=x onerror=window.__xss_page=1>\n\nThe mean rate is **{{ Runs.Rate.mean() }}**, the target `{{ Target }}`. See [the plan](https://example.org/plan).\n\n{{ table Runs }}\n\n- first\n  - second\n"
+    },
+    {
+      "page": {
+        "problems": [
+          {
+            "column": 4,
+            "file": "report.md.in",
+            "help": null,
+            "line": 10,
+            "message": "unknown name `Nope`"
+          }
+        ],
+        "text": null
+      },
+      "sheet": "// Decode speed. <img src=x onerror=window.__xss_sheet=1>\nconst Target = 20tok/s\n\nsheet Runs\n\nSeconds : Number s\nTokens  : Number tok\nRate    : Number tok/s\n\n| Machine | Tokens | Seconds | Rate | Fast |\n| ------- | ------ | ------- | ---- | ---- |\n| <img src=x onerror=window.__xss_sheet=1> | 256 | 8  | * | * |\n| desktop | 256    | 10      | *    | *    |\n\nRate := Tokens / Seconds\nFast := Rate >= Target\n",
+      "text": "<!-- nxs: runs.nxs -->\n# Decode <img src=x onerror=window.__xss_page=1>\n\nThe mean rate is **{{ Runs.Rate.mean() }}**, the target `{{ Target }}`. See [the plan](https://example.org/plan).\n\n{{ table Runs }}\n\n- first\n  - second\n{{ Nope }}"
+    },
+    {
+      "page": {
+        "problems": [
+          {
+            "column": 16,
+            "file": "runs.nxs",
+            "help": "write `==` to compare, `:=` only starts a column formula",
+            "line": 17,
+            "message": "`=` is not a comparison here"
+          }
+        ],
+        "text": null
+      },
+      "sheet": "// Decode speed. <img src=x onerror=window.__xss_sheet=1>\nconst Target = 20tok/s\n\nsheet Runs\n\nSeconds : Number s\nTokens  : Number tok\nRate    : Number tok/s\n\n| Machine | Tokens | Seconds | Rate | Fast |\n| ------- | ------ | ------- | ---- | ---- |\n| <img src=x onerror=window.__xss_sheet=1> | 256 | 16 | * | * |\n| desktop | 256    | 10      | *    | *    |\n\nRate := Tokens / Seconds\nFast := Rate >= Target\nconst Bad = 1s = 1s",
+      "text": "<!-- nxs: runs.nxs -->\n# Decode <img src=x onerror=window.__xss_page=1>\n\nThe mean rate is **{{ Runs.Rate.mean() }}**, the target `{{ Target }}`. See [the plan](https://example.org/plan).\n\n{{ table Runs }}\n\n- first\n  - second\n"
+    },
+    {
+      "page": {
+        "problems": [
+          {
+            "column": 16,
+            "file": "runs.nxs",
+            "help": "write `==` to compare, `:=` only starts a column formula",
+            "line": 17,
+            "message": "`=` is not a comparison here"
+          },
+          {
+            "column": 4,
+            "file": "report.md.in",
+            "help": null,
+            "line": 10,
+            "message": "unknown name `Nope`"
+          }
+        ],
+        "text": null
+      },
+      "sheet": "// Decode speed. <img src=x onerror=window.__xss_sheet=1>\nconst Target = 20tok/s\n\nsheet Runs\n\nSeconds : Number s\nTokens  : Number tok\nRate    : Number tok/s\n\n| Machine | Tokens | Seconds | Rate | Fast |\n| ------- | ------ | ------- | ---- | ---- |\n| <img src=x onerror=window.__xss_sheet=1> | 256 | 16 | * | * |\n| desktop | 256    | 10      | *    | *    |\n\nRate := Tokens / Seconds\nFast := Rate >= Target\nconst Bad = 1s = 1s",
+      "text": "<!-- nxs: runs.nxs -->\n# Decode <img src=x onerror=window.__xss_page=1>\n\nThe mean rate is **{{ Runs.Rate.mean() }}**, the target `{{ Target }}`. See [the plan](https://example.org/plan).\n\n{{ table Runs }}\n\n- first\n  - second\n{{ Nope }}"
+    }
+  ],
+  "sheet": "// Decode speed. <img src=x onerror=window.__xss_sheet=1>\nconst Target = 20tok/s\n\nsheet Runs\n\nSeconds : Number s\nTokens  : Number tok\nRate    : Number tok/s\n\n| Machine | Tokens | Seconds | Rate | Fast |\n| ------- | ------ | ------- | ---- | ---- |\n| <img src=x onerror=window.__xss_sheet=1> | 256 | 16 | * | * |\n| desktop | 256    | 10      | *    | *    |\n\nRate := Tokens / Seconds\nFast := Rate >= Target\n",
+  "steps": [
+    {
+      "after": "// Decode speed. <img src=x onerror=window.__xss_sheet=1>\nconst Target = 20tok/s\n\nsheet Runs\n\nSeconds : Number s\nTokens  : Number tok\nRate    : Number tok/s\n\n| Machine | Tokens | Seconds | Rate | Fast |\n| ------- | ------ | ------- | ---- | ---- |\n| <img src=x onerror=window.__xss_sheet=1> | 256 | 8  | * | * |\n| desktop | 256    | 10      | *    | *    |\n\nRate := Tokens / Seconds\nFast := Rate >= Target\n",
+      "edit": {
+        "column": "Seconds",
+        "op": "setCell",
+        "row": 0,
+        "sheet": "Runs",
+        "text": "8"
+      },
+      "error": null,
+      "text": "// Decode speed. <img src=x onerror=window.__xss_sheet=1>\nconst Target = 20tok/s\n\nsheet Runs\n\nSeconds : Number s\nTokens  : Number tok\nRate    : Number tok/s\n\n| Machine | Tokens | Seconds | Rate | Fast |\n| ------- | ------ | ------- | ---- | ---- |\n| <img src=x onerror=window.__xss_sheet=1> | 256 | 16 | * | * |\n| desktop | 256    | 10      | *    | *    |\n\nRate := Tokens / Seconds\nFast := Rate >= Target\n"
+    },
+    {
+      "after": "// Decode speed. <img src=x onerror=window.__xss_sheet=1>\nconst Target = 20tok/s\n\nsheet Runs\n\nSeconds : Number s\nTokens  : Number tok\nRate    : Number tok/s\n\n| Machine | Tokens | Seconds | Rate | Fast |\n| ------- | ------ | ------- | ---- | ---- |\n| <img src=x onerror=window.__xss_sheet=1> | 256 | 8  | * | * |\n| desktop | 256    | 10      | *    | *    |\n|         |        |         | *    | *    |\n\nRate := Tokens / Seconds\nFast := Rate >= Target\n",
+      "edit": {
+        "op": "addRow",
+        "row": 1,
+        "sheet": "Runs"
+      },
+      "error": null,
+      "text": "// Decode speed. <img src=x onerror=window.__xss_sheet=1>\nconst Target = 20tok/s\n\nsheet Runs\n\nSeconds : Number s\nTokens  : Number tok\nRate    : Number tok/s\n\n| Machine | Tokens | Seconds | Rate | Fast |\n| ------- | ------ | ------- | ---- | ---- |\n| <img src=x onerror=window.__xss_sheet=1> | 256 | 8  | * | * |\n| desktop | 256    | 10      | *    | *    |\n\nRate := Tokens / Seconds\nFast := Rate >= Target\n"
+    },
+    {
+      "after": "// Decode speed. <img src=x onerror=window.__xss_sheet=1>\nconst Target = 20tok/s\n\nsheet Runs\n\nSeconds : Number s\nTokens  : Number tok\nRate    : Number tok/s\n\n| Machine | Tokens | Seconds | Rate | Fast |\n| ------- | ------ | ------- | ---- | ---- |\n| <img src=x onerror=window.__xss_sheet=1> | 256 | 8  | * | * |\n| desktop | 256    | 10      | *    | *    |\n\nRate := Tokens / Seconds\nFast := Rate >= Target\n",
+      "edit": {
+        "op": "removeRow",
+        "row": 2,
+        "sheet": "Runs"
+      },
+      "error": null,
+      "text": "// Decode speed. <img src=x onerror=window.__xss_sheet=1>\nconst Target = 20tok/s\n\nsheet Runs\n\nSeconds : Number s\nTokens  : Number tok\nRate    : Number tok/s\n\n| Machine | Tokens | Seconds | Rate | Fast |\n| ------- | ------ | ------- | ---- | ---- |\n| <img src=x onerror=window.__xss_sheet=1> | 256 | 8  | * | * |\n| desktop | 256    | 10      | *    | *    |\n|         |        |         | *    | *    |\n\nRate := Tokens / Seconds\nFast := Rate >= Target\n"
+    },
+    {
+      "after": null,
+      "edit": {
+        "column": "Machine",
+        "op": "setCell",
+        "row": 0,
+        "sheet": "Runs",
+        "text": "= 1 + 1"
+      },
+      "error": "write formulas in the file itself, not in a cell of the grid",
+      "text": "// Decode speed. <img src=x onerror=window.__xss_sheet=1>\nconst Target = 20tok/s\n\nsheet Runs\n\nSeconds : Number s\nTokens  : Number tok\nRate    : Number tok/s\n\n| Machine | Tokens | Seconds | Rate | Fast |\n| ------- | ------ | ------- | ---- | ---- |\n| <img src=x onerror=window.__xss_sheet=1> | 256 | 8  | * | * |\n| desktop | 256    | 10      | *    | *    |\n\nRate := Tokens / Seconds\nFast := Rate >= Target\n"
+    }
+  ]
+}

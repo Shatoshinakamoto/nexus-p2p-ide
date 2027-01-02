@@ -2,6 +2,12 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2027-01-02 - Easy choices kept after the merge with the sheets and routing work
+
+### Fixed
+- **Routing pages:** the model lists of a saved combo and of a decider keep what is being typed, so a comma before the
+  next name no longer disappears. Both offer the gateway's models, like the new-combo box (UIX-31).
+
 ## 2026-12-26 - Easier to start, easier to find, less to type (UIX-31)
 
 ### Added
@@ -14,6 +20,264 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 
 ### Changed
 - The bar on the left leaves out the four opt-in views while they are off. "Show all views" brings them back.
+
+## 2026-12-26 - Sheets: corrections after a reading of the code
+
+### Fixed
+- **Preview:** a click on a problem opens the sheet the page reads. For a page in a subfolder, a file of the same name in the top
+  folder opened instead.
+- An open sheet gets at most 50 problem marks, as documented. Before, every bad row made one (CWE-400).
+- Files between 4 and 5 MiB without a checker, such as logs, no longer get the mark "not checked: that file is too large".
+- A board card says "deleted" about a linked file that is gone. It said "can't be read" in red, although the card could be done.
+  The card and the rule for done now ask the same function.
+- `scripts/sync_nexus_sheet.py` stops before the first write when the engine checkout lacks files of the copy. Removing them needs
+  `--remove` ([sync-nexus-sheet](commands/sync-nexus-sheet.md)).
+
+### Added
+- The [user guide](user-guide.md) names sheets, the grid, the preview, file checks and spec changes.
+
+## 2026-12-26 - The check list is named among the files that steer later runs
+
+### Fixed
+- When a push or a collect would change `.p2p/checks.json`, the question before it names that file too (the gateway
+  guards it like `AGENTS.md`; IDE and VS Code extension).
+
+## 2026-12-26 - Community view shows who taught an adapter (DST-11)
+
+### Added
+- Community hub: an opened adapter or model shows which model taught it, how much better the teacher was, what the lesson changed,
+  who measured it again and which key signed that. The signed records come from the active gateway's training board
+  ([features/community-panel.md](features/community-panel.md#who-taught-an-adapter-dst-11)).
+
+## 2026-12-26 - Community view shows scores and knows collections (CSH-33, CSH-53, NBS-29)
+
+### Added
+- Community hub: an opened item shows how good it is: benchmark scores from your scores file for models and adapters (with the
+  difference to the base model and the closest models), the replay score for packs, and votes for everything else. Each line says
+  whose number it is ([features/community-panel.md](features/community-panel.md)). Runs: [2026-12-26_174647Z_core_6ca8f6e](../HistoryTest/runs/2026-12-26_174647Z_core_6ca8f6e/RUN.md) (core, 685 tests); again after the merge with #71:
+  [core](../HistoryTest/runs/2026-12-26_192702Z_core_09216d4/RUN.md), [window](../HistoryTest/runs/2026-12-26_192703Z_app_09216d4/RUN.md);
+  and with #73, #77 and #78: [core](../HistoryTest/runs/2026-12-26_205326Z_core_8ba7f87/RUN.md), [window](../HistoryTest/runs/2026-12-26_205327Z_app_8ba7f87/RUN.md); [2026-12-26_174805Z_app_6ca8f6e](../HistoryTest/runs/2026-12-26_174805Z_app_6ca8f6e/RUN.md) (shell, 35 window tests, 333 browser checks, scripts); [2026-12-26_174637Z_community_6ca8f6e](../HistoryTest/runs/2026-12-26_174637Z_community_6ca8f6e/RUN.md) (real `nexus-share` and a real hub: list, vote, read the count).
+
+### Fixed
+- Community hub, Publish: since the stricter secret check, a line that was already cleaned (`export DB_PASSWORD=[REDACTED]`) was
+  listed once more as "read this yourself". Text right behind a cleaned value is still named.
+- Community hub: the kind `collection` (a signed list of community items) can be searched and opened. Like adapters and models it
+  opens in NEXUS, which shows what is in it ([features/community-panel.md](features/community-panel.md)).
+
+## 2026-12-26 - The board and the hand-off keep their word
+
+### Fixed
+- **Imports:** a spec change that a file calls "built" arrives open in Review instead of Done; nobody had checked its tasks, checks
+  or files here. The preview shows the whole card with its linked files, not only the title. A file cannot delete an archived card
+  ([project-handoff](features/project-handoff.md)).
+- **The assistant can work on cards that exist.** It got titles without ids, so it could only propose new ones
+  ([ade-board](features/ade-board.md)).
+
+### Added
+- **Checkpoints of NEXUS** (Desktop and `nexus checkpoint`) of the same repository are listed, compared and restored in Source Control,
+  marked "from NEXUS". The IDE never removes one ([turn-checkpoints](features/turn-checkpoints.md)).
+- **Missions:** when the project's files come back for review, agents in the repository's other worktrees see which files are about to
+  change, and with automatic checkpoints on, the state before is kept first ([overlap-reports](features/overlap-reports.md),
+  [turn-checkpoints](features/turn-checkpoints.md)).
+
+### Documentation
+- The user guide tells about sheets, the grid, the preview, file marks and spec changes.
+
+## 2026-12-26 - Public site: a guide for sheets, the preview and the file checkers
+
+### Added
+- Guide "Sheets and file checkers" (`site/content/docs/sheets-and-checkers.page`): write a sheet, use the Grid, read numbers from
+  it in a Markdown page, and let the IDE check sheets, JSON and model files. The example was calculated with this
+  repository's own sheet reader.
+
+### Changed
+- Nine guides and three step-by-step flows follow the sheets, the file checkers and the spec-change cards (OMS-I1 to I4): the
+  board with its rule for "done", the hand-off folder, the review of proposed changes, the editor and the assistant's tools. A
+  second reader compared them with the source.
+
+## 2026-12-26 - Second list of faults: the VS Code extension, missions, commits and copies
+
+### Added
+- **A question before files change that steer later runs.** `P2P-AI.md`, `AGENTS.md` and `.p2p-ai/` tell a project's later missions
+  and flows what to do. When the gateway asks, the app and the VS Code extension ask you, for a folder that you send and for
+  changes of a mission that you collect ([missions](features/missions.md)).
+- A run of a check on the board leaves a signed receipt too, and the board shows which files its copy did not get.
+
+### Fixed
+- **Files could be taken for deleted.** A folder with more than 5,000 entries, or more than 8,000 files in all, was looked at only
+  in part, and "Send folder to the project" took the rest for deleted. Each file is now looked up on the disk first.
+- **VS Code extension:** a hard link could lead the assistant to a hidden file; a saved file lost its Unix permissions; a pipe
+  in the folder could block it; a push removed files from the project without asking
+  ([vscode-extension](features/vscode-extension.md)).
+- **Community packages:** files with hidden names other than those that begin with a dot (`id_rsa`, `server.pem`), and hard links,
+  are not taken into a package ([community-panel](features/community-panel.md)).
+- **Local sandbox:** a file such as `node_modules/.npmrc` could be read by the run. One file over 512 MiB stopped the whole run
+  although it would have been left out ([local-sandbox](features/local-sandbox.md)).
+- **Commits of the agent:** the commit is refused when it is not the change or the message that you saw. A change too large to be
+  looked through for keys says so ([agent-commits](features/agent-commits.md)). A staged change over 8 MiB can be committed.
+- "Take it back" and "Put them back as they were" respect files that another agent has claimed. A file that you deleted yourself is
+  not made again.
+- "Review changes" names a file that cannot be read here, in place of a change that then failed. The list of files that were not
+  brought back stays on the screen.
+- A gateway on this computer without a key now also works in the window: its models load and the chat can send.
+- The notice about a second window goes away as soon as the other app is closed.
+- A settings file in which a name stands twice is refused. `pass: 2` is no longer taken for a password. `unittest` is a known test
+  program for the risk mark.
+- A test of the core failed on Windows because of a ":" in a folder name; the fault was in the test.
+- `minimatch` in the packer of the VS Code extension is raised past a low `npm audit` finding (not shipped).
+- Documents that said something else than the code: parts of a change, records, the keys of the Dev-Orchestrator, settings export,
+  container runner.
+
+## 2026-12-26 - Sheets in the editor, file checkers, spec-change cards (OMS-I1 to I4)
+
+### Added
+- **`.nxs` sheets:** colours, problems marked while you type with a hint, calculated values behind the text, and a **Grid** beside it.
+  A grid edit is an edit of the text, so undo and save work as usual.
+- **Preview** of Markdown pages, with `{{ }}` places filled from the sheets they name, unsaved numbers included.
+- **File checkers** for sheets, JSON and model files. The assistant gets the problems of a file it proposes in the same step, "Changes to
+  review" shows them, and a board card with a linked file can't be done until the file is clean
+  ([sheets-and-checkers](features/sheets-and-checkers.md)).
+- **Spec-change cards** on the board: proposal, change to the specification, tasks and numbered decisions, archived as built or as superseded
+  ([ade-board](features/ade-board.md)).
+- Spec-change cards and linked files travel in hand-off folders and export files ([develop-parity-contract](features/develop-parity-contract.md)).
+- `scripts/sync_nexus_sheet.py` keeps the copy of nexus-engine's sheet reader current ([sync-nexus-sheet](commands/sync-nexus-sheet.md)).
+
+### Changed
+- An accepted sheet or JSON file joins the card in Today's focus when there is exactly one and the Agent workspace is on.
+
+## 2026-12-26 - Public site: a guide for the hand-off folder and the stricter secret check
+
+### Added
+- Guide [Pass a board to NEXUS Desktop and back](../site/content/docs/hand-off-folder.page), written from the code and the labels of the
+  card (FQK-6, 8, 42). It says that no person has yet carried a folder between the two windows and that Windows is not tested.
+
+### Changed
+- [Keys and privacy](../site/content/docs/keys-and-privacy.page): the new key forms (Hugging Face, npm, PyPI, Docker, Stripe, Slack addresses,
+  `Basic`), and that the board and the project notes refuse a text with a password or key.
+- [Agent workspace](../site/content/docs/agent-workspace.page) and the step picture of the board name both ways out of the board.
+- The example checker for project notes (`check_notes.py`) finds the new key forms too. Its page says where it is now
+  stricter or less exact than the app.
+- A second reader compared these texts with the code of both programs. 14 sentences were corrected, for example which of the
+  three files the preview shows, that NEXUS does not compare the project, and that a password made of plain letters in the middle
+  of a sentence is still saved on the board.
+- Built pages and the search follow the documents of this day.
+
+Runs: [2026-12-26_162549Z_site_3969239](../HistoryTest/runs/2026-12-26_162549Z_site_3969239/RUN.md) and, after the corrections, [2026-12-26_163454Z_site_3cf1f65](../HistoryTest/runs/2026-12-26_163454Z_site_3cf1f65/RUN.md)
+
+## 2026-12-26 - Hand the board to NEXUS and take it back, secrets stay out of boards and notes, one window per start (FQK-6, 8, 13, 41, 42)
+
+Drafted on 2026-12-23, then read line by line, corrected and fitted to today's code. Checked on
+Linux only; the Windows check is still to do.
+
+### Added
+- **Agent workspace > Hand-off folder:** writes the board as a folder of plain files (`<name>.nexus-handoff`) after showing
+  every file and what was masked, and opens a folder or export file from NEXUS after showing what is new, different or
+  deleted. For a record that differs you pick a version; deletions need a tick
+  ([features/project-handoff.md](features/project-handoff.md)). No server, no network. Not yet tried with a real NEXUS
+  Desktop.
+- **Board record `ade/v2`** and **`develop-export/v2`:** a revision per record, a list of deleted records, and the NEXUS
+  fields this board has no column for, which are kept and sent back unchanged. The card shows a state it cannot use, for
+  example "in NEXUS: blocked" ([features/develop-parity-contract.md](features/develop-parity-contract.md)).
+- **`p2p-ide --version`** and **`p2p-ide --new-window`** ([commands/p2p-ide.md](commands/p2p-ide.md)), and a small file that
+  lets NEXUS see whether the IDE runs ([features/single-instance.md](features/single-instance.md)). NEXUS does not read it
+  yet.
+- `scripts/single_instance_e2e.py`: starts and kills the real program ([page](commands/single-instance-e2e.md)).
+
+### Changed
+- **A second start shows the window that is open** instead of opening another. For two windows start the second with
+  `--new-window`. Any other option on the command line is refused.
+- **A text or command that looks like it holds a password or key is not saved** on the board, and not sent to an outside
+  agent; the message says so. In a file from NEXUS it is masked, and the preview names the record. Repository notes refused
+  every match already; now a placeholder (`<your-token>`), code (`self.password`) and a plain word such as
+  `token: invalid-token` pass. Short passwords, passphrases in quotes and passwords such as `Password123!` are still refused
+  ([exact rules](features/transcript-secret-redactor.md#2-how-it-works)).
+- "Share with NEXUS Develop" masks known secrets, personal paths, addresses and this computer's names.
+- Saved chats, notes and exports recognise more key formats
+  ([list](features/transcript-secret-redactor.md#2-how-it-works)).
+- Room for boards from NEXUS: 500 checks and 2,000 notes (before 100 and 1,000), longer notes and commands, 16 MiB per board.
+  An older version of the IDE refuses a board that this one has saved.
+
+### Fixed
+- Two windows that changed one board at the same moment could lose a change; now one waits for the other.
+- A board that had grown too large was saved and could not be opened again; now the change is refused.
+- The secret scan could take minutes on a very large text made of repeated key beginnings; it is linear now.
+- A key that was cut off before its end line, and a key directly behind another match, are masked completely.
+- Names such as `task-board-and-agent-workspace` are no longer taken for keys.
+- A password typed into a checkpoint label is masked before Git stores it.
+- A value of more than 8,192 characters after `password=` was masked only up to that length; now to its end.
+- A check that you remove leaves a mark, so an old hand-off cannot bring it back. The titles and standing instructions that
+  go to the assistant are masked when a board from before this change holds a key.
+
+- What NEXUS would refuse no longer leaves: hidden direction marks and Unicode line ends go out of the text, and a work folder
+  such as `a//b` is refused on the board and corrected in the export. An import checks links, ids, checklists and the other
+  fields as strictly as NEXUS does, and a hand-off folder with a file that is not UTF-8 text is refused.
+- Two public guides said to start the app a second time for a second window. They now name `--new-window`
+  ([two agents](../site/content/tutorials/two-agents-two-worktrees.page), [side by side](../site/content/docs/agents-side-by-side.page)).
+
+### Not built
+- The public site has no guide for the hand-off folder yet, and its copies of these documents and its search follow with
+  the next full build of the site.
+- Memory and plan files in a hand-off from NEXUS are checked and counted, not imported.
+- NEXUS and this IDE do not share one file of secret test cases yet; each has its own.
+
+### Tests
+Final code, with #70 of main:
+- Core: format, clippy, 679 tests passed, 8 more need a real server, node or model: [2026-12-26_151404Z_core_6d81d5c](../HistoryTest/runs/2026-12-26_151404Z_core_6d81d5c/RUN.md)
+- The names of the runs end with commits of the working branch, which became one commit on main.
+
+Before the last small change, with #67 of main:
+- Core: format, clippy, 678 tests passed, 8 more need a real server, node or model: [2026-12-26_150617Z_core_5a3fa31](../HistoryTest/runs/2026-12-26_150617Z_core_5a3fa31/RUN.md)
+  (its RUN.md says 683, a typing error; see its note). The same before one
+  test sentence was replaced: [2026-12-26_145724Z_core_1bdfcfe](../HistoryTest/runs/2026-12-26_145724Z_core_1bdfcfe/RUN.md)
+- Desktop shell: format, clippy and 5 tests: [2026-12-26_145924Z_shell_1bdfcfe](../HistoryTest/runs/2026-12-26_145924Z_shell_1bdfcfe/RUN.md)
+- The real program on a virtual screen, 20 second starts and 20 kills, 16 checks: [2026-12-26_150120Z_shell_1bdfcfe](../HistoryTest/runs/2026-12-26_150120Z_shell_1bdfcfe/RUN.md)
+- Window: 32 unit tests, type check, build, 329 checks in the built window: [2026-12-26_150125Z_ui_1bdfcfe](../HistoryTest/runs/2026-12-26_150125Z_ui_1bdfcfe/RUN.md)
+- npm audit gate, cargo audit (no known vulnerability; six known warnings about unmaintained or unsound packages below
+  Tauri and the keyring), census, website check and its tests, gitleaks over the added lines: [2026-12-26_150839Z_security-scan_5a3fa31](../HistoryTest/runs/2026-12-26_150839Z_security-scan_5a3fa31/RUN.md).
+  Two tries before it are marked invalid: cargo-audit was not found ([2026-12-26_150337Z_security-scan_1bdfcfe](../HistoryTest/runs/2026-12-26_150337Z_security-scan_1bdfcfe/RUN.md)), and
+  gitleaks stopped on an ordinary test sentence ([2026-12-26_150532Z_security-scan_d596c4c](../HistoryTest/runs/2026-12-26_150532Z_security-scan_d596c4c/RUN.md))
+
+Before the second review:
+- Core: format, clippy, 671 tests passed, 8 more need a real server, node or model: [2026-12-26_142524Z_core_957f38e](../HistoryTest/runs/2026-12-26_142524Z_core_957f38e/RUN.md). The run
+  before the last rules for hand-off files: [2026-12-26_141625Z_core_22106e7](../HistoryTest/runs/2026-12-26_141625Z_core_22106e7/RUN.md), 670 tests
+- Desktop shell: format, clippy and 5 tests: [2026-12-26_141802Z_shell_22106e7](../HistoryTest/runs/2026-12-26_141802Z_shell_22106e7/RUN.md)
+- The real program on a virtual screen, 20 second starts and 20 kills, 16 checks: [2026-12-26_141803Z_shell_22106e7](../HistoryTest/runs/2026-12-26_141803Z_shell_22106e7/RUN.md)
+- Window: 32 unit tests, type check, build, 328 checks in the built window: [2026-12-26_141823Z_ui_22106e7](../HistoryTest/runs/2026-12-26_141823Z_ui_22106e7/RUN.md)
+- npm audit gate, cargo audit (no known vulnerability; six known warnings about unmaintained or unsound packages below
+  Tauri and the keyring), census, website check, gitleaks over the added lines: [2026-12-26_142044Z_security-scan_22106e7](../HistoryTest/runs/2026-12-26_142044Z_security-scan_22106e7/RUN.md).
+  In the try before it gitleaks was not found; that run is marked invalid: [2026-12-26_142006Z_security-scan_22106e7](../HistoryTest/runs/2026-12-26_142006Z_security-scan_22106e7/RUN.md)
+
+Before that, on this change alone:
+- Core, 642 tests: [2026-12-26_134835Z_core_24f10e1](../HistoryTest/runs/2026-12-26_134835Z_core_24f10e1/RUN.md) and
+  [2026-12-26_135918Z_core_8f41244](../HistoryTest/runs/2026-12-26_135918Z_core_8f41244/RUN.md); shell: [2026-12-26_135211Z_shell_24f10e1](../HistoryTest/runs/2026-12-26_135211Z_shell_24f10e1/RUN.md)
+- The real program: in the first try the script failed while cleaning up, [2026-12-26_135226Z_shell_24f10e1](../HistoryTest/runs/2026-12-26_135226Z_shell_24f10e1/RUN.md);
+  then it passed, [2026-12-26_135458Z_shell_9e979ad](../HistoryTest/runs/2026-12-26_135458Z_shell_9e979ad/RUN.md)
+- Window: [2026-12-26_135524Z_ui_9e979ad](../HistoryTest/runs/2026-12-26_135524Z_ui_9e979ad/RUN.md); supply chain: [2026-12-26_140417Z_security-scan_36eab10](../HistoryTest/runs/2026-12-26_140417Z_security-scan_36eab10/RUN.md)
+
+## 2026-12-26 - Releases get their files, and test records cannot store a key-like value
+
+### Added
+- The test recorder asks `gitleaks`, when it is installed, before it stores a run, and refuses a run with a finding
+  ([history-test](commands/history-test.md)).
+- [Manual of the release workflow](configuration/release-workflow.md). One PC run of 2026-12-22 is archived.
+
+### Changed
+- `release.yml`: one source archive of the core with licence texts, lock file and tests, in place of four equal ones that were
+  named after systems. Only the job that attaches files may write; actions are pinned to commits.
+- `regenerate-roadmap-once.yml` starts by hand only, with pinned actions.
+- `minimatch` 11.0.13 in the packager of the VS Code companion ([SECURITY-LOG.md](SECURITY-LOG.md)).
+
+### Fixed
+- A release waited for macOS machines that never started, so `v0.1.0-alpha.3` to `alpha.5` got no files. macOS no longer holds
+  a release back.
+- The test recorder blanks key-like values, and one very long line can no longer keep it busy for hours.
+
+## 2026-12-26 - Browser check of the public site is gentle with the host
+
+### Changed
+- `site/tools/browse.mjs --live` opens one page at a time with a pause of two seconds, and stops after the host of the site refused
+  three pages in a row. A refused page is reported as `refused` instead of as three faults of the page
+  ([site-browse](commands/site-browse.md)).
 
 ## 2026-12-26 - Public site follows the changed program
 
@@ -40,12 +304,12 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 ## 2026-12-26 - Finished protections are connected to the window, and smaller faults
 
 ### Added
-- **Accept parts of a change:** a tick for each part in "Review changes"; the others stay proposed. **Undo** takes accepted
+- **Accept parts of a change:** a tick for each part in "Review changes"; the others are dropped. **Take it back** takes accepted
   changes back, one after the other ([per-hunk-accept-undo](features/per-hunk-accept-undo.md)).
 - **Check for keys before a commit**, for your commits and for those of the agent. The value is never shown
   ([precommit-secret-scan](features/precommit-secret-scan.md)).
 - **Risk mark** with reasons on the card for a command of the assistant ([command-risk-badges](features/command-risk-badges.md)).
-- **Records** in the settings: the linked activity log and the signed receipts of all runs, with the result of checking them
+- **Records** at the end of the Gateways view: the linked activity log and the signed receipts of the runs (of checks on the board since the next entry above), with the result of checking them
   ([activity-audit-chain](features/activity-audit-chain.md), [signed-execution-receipts](features/signed-execution-receipts.md)).
 - **Put a mission's files back** with one button ([mission-snapshot-rollback](features/mission-snapshot-rollback.md)).
 - **Outline** of the open file below the file tree ([symbol-outline](features/symbol-outline.md)).

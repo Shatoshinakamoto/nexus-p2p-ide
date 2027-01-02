@@ -311,6 +311,9 @@ export function checkName(name: string): string | null {
   return n.length >= 1 && [...n].length <= 64 && !/[\x00-\x1f\x7f-\x9f]/.test(n) ? n : null;
 }
 
+/** The message for a change that needs the person's yes first; `asksFlow` in ../missions/projects.ts looks for it. */
+export const FLOW_ASK = "this changes files that steer what the project's later runs do; confirm it first";
+
 /**
  * Maps a gateway error `code` (from `{"error": {"code": ...}}`) to a fixed message (X3; same table as the IDE's
  * core/src/gwapi.rs `code_message`, checked by the shared cases). Unknown codes give undefined.
@@ -348,6 +351,8 @@ const CODE_MESSAGES: Record<string, string> = Object.assign(Object.create(null),
   limit_reached: "your key has reached the gateway's project limit",
   forbidden: "your role in this project does not allow that",
   not_found: "not found on the gateway (it may have been deleted)",
+  flow_change_needs_confirmation: FLOW_ASK,
+  flow_change_needs_owner: "this changes files that steer what the project's later runs do; only the project's owner can do that",
   invalid_request: "the gateway refused the request as invalid",
 });
 

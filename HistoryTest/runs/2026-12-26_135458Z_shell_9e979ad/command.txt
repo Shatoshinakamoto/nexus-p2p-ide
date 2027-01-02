@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+xvfb-run -a python3 -I scripts/single_instance_e2e.py --rounds 20

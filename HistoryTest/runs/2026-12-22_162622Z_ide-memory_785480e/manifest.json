@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "ba061c6aab376ee70f0250393df5ad5ceebbfd4a31048739f91e4dd51519e32e",
+   "size": 1547
+  },
+  "command.txt": {
+   "sha256": "543e0863575f093ac47af503d882e584bc1b5f21c613603f6c01aa8907376ecb",
+   "size": 89
+  },
+  "environment.md": {
+   "sha256": "3538e4411e6c916e6a3a7c0877415efe37c8a6a339622ba97c70e476307e9563",
+   "size": 131
+  },
+  "logs/repo-memory-recheck.txt": {
+   "sha256": "24bb4e238e632e3f9dc427f0a972b6a1fbc2aa7481e2da160cd853eee1839fc4",
+   "size": 3283
+  },
+  "results/summary.txt": {
+   "sha256": "4c0359338caaecdd00788da0d1247b4de94103b8850bb0cb9613ad50c3fcfa48",
+   "size": 238
+  }
+ },
+ "previous": {
+  "manifest_sha256": "54f088d215aad4f537e2fb3c8ffee7fab525c763a33eb7d3e27392e35ea3767a",
+  "run_id": "2026-12-26_144152Z_release-tools_01a0366"
+ },
+ "run": {
+  "area": "ide-memory",
+  "branch_or_pr": "",
+  "collected_utc": "2026-12-26T14:41:52Z",
+  "commit": "785480e",
+  "count_unit": "",
+  "date_utc": "2026-12-22T16:26:22Z",
+  "dirty": false,
+  "duration_s": null,
+  "exit_code": null,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-22_162622Z_ide-memory_785480e",
+  "kind": "other",
+  "machine": "pc",
+  "passed": 2,
+  "record": "imported",
+  "redactions": {},
+  "requested_by": "PC test pass",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "repo_memory test on Windows, recheck",
+  "verdict": "pass",
+  "verdict_reason": "The earlier path fault is fixed."
+ },
+ "schema": 1
+}

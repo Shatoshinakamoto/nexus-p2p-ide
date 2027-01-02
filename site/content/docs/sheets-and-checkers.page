@@ -1,0 +1,228 @@
+---
+title: Sheets that calculate, and checks for files
+description: Write a table that calculates as plain text, edit it as a grid, put its numbers into a page, and see mistakes in sheets, JSON and model files while you type.
+group: Start here
+order: 25
+status: partial
+status_note: Always on. The calculation and the checks have automated tests on Linux. A test program clicked through the views in a browser, with recorded answers of the core. We have no record of anybody using them in the real window of the app, on Windows or on macOS.
+ref: docs/features/sheets-and-checkers.md, docs/files/nxs-book-json.md
+---
+# Sheets that calculate, and checks for files
+
+:::plain A table that does its own sums
+You write a list of measurements on paper, and beside it a column that you work out with a calculator. When one number
+changes, you calculate again and hope that you forget nothing.
+
+A **sheet** is a table that does this by itself. It is an ordinary text file with the ending `.nxs`. You write the numbers
+with their units, and one rule for each column that has to be worked out. The editor shows the results. It also marks
+mistakes, such as seconds added to gigabytes. The file holds only what you wrote, not the results.
+:::
+
+Sheets, pages and checks work without a gateway, a key or an internet connection. Only the part about the assistant needs a
+gateway, the server that gives you access to an AI model.
+
+## What there is
+
+| Part | State | How to use it |
+|---|---|---|
+| Colours, marks under mistakes, results behind the text | Always on, no switch | Open a `.nxs` file |
+| The sheet as a grid | Built, shown when you ask for it | [[Grid]] above the text |
+| A Markdown page with numbers from a sheet | Built, shown when you ask for it | [[Preview]] above the text |
+| Checks for sheets, JSON and model files | Always on, no switch | Open such a file, or let the assistant propose one |
+| Files on a card of the board | Off until you turn on the [Agent workspace](agent-workspace.html) | [[Link file…]] on a card |
+
+## Your first sheet
+
+Make an empty text file `runs.nxs` in your folder, with the file program of your system. Press [[Refresh explorer]], open the
+file and write this. The numbers are made up.
+
+```text title="runs.nxs"
+// Speed of one model on two machines (made-up numbers)
+const Target = 20tok/s
+
+sheet Runs
+
+Seconds : Number s
+Tokens  : Number tok
+Rate    : Number tok/s
+
+| Machine | Tokens | Seconds | Rate | Fast |
+| ------- | ------ | ------- | ---- | ---- |
+| laptop  | 256    | 16      | *    | *    |
+| desktop | 256    | 10      | *    | *    |
+
+Rate := Tokens / Seconds
+Fast := Rate >= Target
+```
+
+- `const` gives a value a name. The target is 20 tokens per second. A token is a piece of a word.
+- `Seconds : Number s` says that the column holds seconds. So you write only `16` in the table. A column without such a line
+  may hold text, such as `Machine`, or results, such as `Fast`. For numbers without it, write the unit in each cell: `16s`.
+- A star `*` is a cell that the editor works out.
+- `Rate := Tokens / Seconds` is the rule for the whole column. The app also calls it a formula. `Fast` asks whether the rate
+  reaches the target.
+
+Now work it out by hand. The laptop needs 16 seconds for 256 tokens. That is 256 divided by 16, so 16 tokens per second.
+This is less than 20, so `Fast` is false. The desktop makes 25.6 tokens per second, so `Fast` is true. The editor shows these
+results in grey behind the stars. NEXUS Engine has a program for the same files, `nexus-sheet`. You do not need it here, but it
+calculates in the same way and prints:
+
+```text title="nexus-sheet print runs.nxs"
+sheet Runs
+
+| Machine | Tokens  | Seconds | Rate       | Fast  |
+| ------- | ------- | ------- | ---------- | ----- |
+| laptop  | 256 tok | 16 s    | 16 tok/s   | false |
+| desktop | 256 tok | 10 s    | 25.6 tok/s | true  |
+```
+
+Sheets can also carry an uncertainty, keep running sums and read each other.
+[The guide of NEXUS Engine](https://nexus-engine-docs-sigma.vercel.app/learn/sheets.html) explains all that can stand in a sheet.
+
+## Mistakes while you type
+
+A quarter of a second after your last key the file is checked. A red line stands under each mistake. Point at it to read the
+message. If the checker knows what to write instead, place the cursor there and press Ctrl+. (Control and the full stop) to
+read the hint. It is advice only. Choosing it changes nothing.
+
+Say you wrote `Tokens + Seconds` by mistake, in a file `bad.nxs`. The program from above names two problems, one for each row.
+`15:16` means line 15, character 16.
+
+```text title="nexus-sheet lint bad.nxs"
+bad.nxs:15:16: error: Runs.Rate row 1: cannot add tok and s: they measure Tokens and Time
+bad.nxs:15:16: error: Runs.Rate row 2: cannot add tok and s: they measure Tokens and Time
+2 error(s)
+```
+
+One mistake can bring several marks. Repair one and look again.
+
+## The grid
+
+Press [[Grid]]. The right half of the editor shows the problems, the constants and the tables. Press it again to close that half.
+
+1. Type in a cell and press Enter. If you change `16` to `8`, the rate of the laptop becomes `32 tok/s` at once. As long as you
+   have not pressed Enter, the Escape key puts the old text back.
+2. Press a cell that was worked out. Below the table you read its rule and the columns it uses. You cannot type in it.
+3. The plus button adds an empty row below, the minus button removes the row. An empty row has no numbers yet, so its rate is
+   marked as a mistake until you fill it.
+
+The text stays the only source. Each change in the grid is a change of the text, so Ctrl+Z in the text takes it back and
+Ctrl+S saves it. A cell cannot become a rule. If you type `= 1 + 1`, the app answers "write formulas in the file itself, not in
+a cell of the grid".
+
+## A page with numbers from a sheet
+
+Markdown is plain text with a few signs for headings and lists. Open such a file, `.md` or a template `.md.in`, and press
+[[Preview]]. The right half shows the page as it will look. The page can take its numbers from a sheet:
+
+```markdown title="report.md.in"
+<!-- nxs: runs.nxs -->
+# Speed
+
+The mean rate is **{{ Runs.Rate.mean() }}**, the target is {{ Target }}.
+
+{{ table Runs }}
+```
+
+The first line names the sheet. It has to be beside the page or in a folder below it. Each place in double braces is worked
+out. With our sheet the first place becomes `20.8 tok/s`, which is the mean of 16 and 25.6. The second becomes `20 tok/s`, and
+the last one becomes the whole table. `{{ Now }}` is the date of today in world time (UTC). If the sheet is open and not
+saved, the page uses what you see in the editor.
+
+If one place cannot be filled, or the sheet has a mistake anywhere, you get no page. You get a list of the problems, and a
+click goes to the line. The preview is for looking. The app does not save the finished page.
+
+Some pages use double braces for something else. The preview takes them for places too and stops. Write `\{{` there, or put
+the text into a code block.
+
+## Which files are checked
+
+| Checker | Files | What it finds |
+|---|---|---|
+| Sheet | `.nxs` | unknown names and units, broken rows, rules that cannot be worked out |
+| JSON, a common form for settings and data | `.json` | the first mistake in the form, for example a comma after the last item |
+| Model file | `.nxm`, `.gguf`, `.safetensors`, `.nexus` | that somebody wrote text into it. A model file is never text |
+
+Some JSON files may hold comments, and the checker leaves them out: names that start with `tsconfig` or `jsconfig`, and files
+such as `settings.json`, `launch.json` and `devcontainer.json`. Other kinds of files, such as YAML or program code, have no
+checker here. A checker looks at the form. It cannot know whether a number is right.
+
+## When the assistant writes such a file
+
+1. The assistant proposes a sheet or a JSON file. Nothing is written yet, but the app checks the text at once.
+2. If there are problems, the assistant reads "But the file is not valid yet" and up to 10 of them, with line and hint. It
+   can repair the file before it ends its answer. Whether it does so depends on the model.
+3. Under [[Changes to review]] the line of the file says, for example, "1 problem" in red. A click opens the list. Files that a
+   [mission](missions.html) brings back are checked in the same way.
+4. You decide. The app does not stop you from accepting a file with problems.
+
+## A card that waits for a clean file
+
+This part needs the [Agent workspace](agent-workspace.html), which is off at first.
+
+- If exactly one card is in [[Today's focus]], a checked file that you accept joins it by itself. With no card there, or with
+  several, nothing is linked.
+- By hand, press [[Link file…]] on a card and type the path, for example `bench/runs.nxs`.
+- The card shows [[no problems]] or how many there are. As long as a file has problems, [[Done]] is refused.
+- Repair the file, save it and press [[Done]] again. The app then reads the file from the disk anew. The number on the card can
+  still be the old one, because the board does not notice that you saved.
+- Only you can take a file off a card.
+
+## The limits
+
+| Limit | Value |
+|---|---|
+| Size of a file that is checked | 4 MiB. Above that, a mark on line 1 says "not checked" |
+| Problems of one file | 50 for a proposed file and for a file on a card. In the editor every mistake of an open sheet is marked. The grid and the lists show the first 20 |
+| One sheet file | 64 sheets, each with up to 256 columns and 100,000 rows |
+| Rows of the grid at once | 200, with buttons for the others |
+| Preview | 2,000 blocks of text, then a line says that the page is longer. 1,000 rows of one table, the others are left out without a word |
+| Places and sheets in one page | 2,000 places, 16 sheet files |
+| Files on one card | 64 |
+
+```gen consts names=MAX_BYTES,MAX_PROBLEMS file=core/src/checkers.rs
+```
+
+:::secure How it is kept safe
+- **A rule is never run as a program.** It is read by a small language that can only calculate, and the grid refuses text that
+  would become a rule (CWE-94).
+- **Text stays text.** Markup in a sheet, a page or a message is shown and not carried out. Links in the preview lead nowhere
+  (CWE-79, CWE-601).
+- **A page reads little.** It gets only sheets beside it or below it, and no files with names that often hold secrets (CWE-22,
+  CWE-200).
+- **Limits.** The size of a file, the number of rows and the depth of a rule are limited, against files that are made to hold
+  up the app (CWE-400, CWE-674).
+- **A model cannot close a card over a broken file.** The app looks at the saved file itself.
+:::
+
+:::honest What does not work, and what was not tried
+- **The real window.** The views were clicked in a browser on Linux, with a stand-in for the Rust part that plays back
+  recorded answers. There is no record for the real window, for Windows or for macOS.
+- **Speed.** We did not measure how long a large sheet takes.
+- Columns, constants and rules are changed in the text, not in the grid. A table keeps at least one row.
+- The preview knows headings, paragraphs, lists, quotes, code, tables, lines, bold, italic and links. Pictures, HTML and
+  footnotes stay as they are written.
+- There is no way to bring in an Excel or CSV file.
+- **A click that leads nowhere.** If a page is not in the top folder and its sheet has a mistake, the click on that mistake
+  looks for the sheet in the top folder. Open the sheet yourself.
+- If you delete a linked file, its card says "can't be read", but the file no longer holds the card open.
+- On 26 December 2026 the main version of NEXUS Engine had the same calculation, but not yet the parts for the grid and the
+  page.
+:::
+
+:::code Where it is in the code
+- Checkers: [core/src/checkers.rs](repo:core/src/checkers.rs). Sheets for the window: [core/src/sheets.rs](repo:core/src/sheets.rs)
+- The reader that calculates, a copy from NEXUS Engine: [core/nexus-sheet](repo:core/nexus-sheet)
+- Marks, hints and grey results: [app/src/nxs/live.ts](repo:app/src/nxs/live.ts). Grid and preview:
+  [FileSide.tsx](repo:app/src/components/FileSide.tsx)
+- What the assistant is told: [core/src/agent.rs](repo:core/src/agent.rs) (`with_problems`). Files on cards:
+  [core/src/ade.rs](repo:core/src/ade.rs) (`clean_on_disk`)
+- Record of the tests: [695 tests of the core and 349 checks of the page passed](repo:HistoryTest/runs/2026-12-26_170815Z_sheets_79e5c6c/RUN.md),
+  on Linux on 26 December 2026
+:::
+
+## Next
+
+- [Open a folder, edit, search and save](editing.html)
+- [Review a proposed change](reviewing-changes.html)
+- [The agent workspace board](agent-workspace.html)

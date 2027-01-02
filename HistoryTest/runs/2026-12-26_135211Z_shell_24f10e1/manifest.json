@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "1fc1fba15d11824dccc95fa0ac09d89c08a391b53fd8bfc28ed0caa93123ee0f",
+   "size": 1627
+  },
+  "command.txt": {
+   "sha256": "31b8a0c256ec02f72b5bebf663db4ffb479e5d57b4967a4759c5aa3d6c7247b5",
+   "size": 203
+  },
+  "environment.md": {
+   "sha256": "24a38f1d3b74236b2451a75fc0e6ac07b710fb600878d17edca0598681385a77",
+   "size": 216
+  },
+  "logs/output.log": {
+   "sha256": "1ea5fb1c5a5ebe0206833b2247965b70553a428aecaf37d324902917bd74269b",
+   "size": 766
+  },
+  "results/summary.txt": {
+   "sha256": "31b0031d57fb48f15460450f60d5acdd9dd20aeb56594152824b6617b4d2ce97",
+   "size": 285
+  }
+ },
+ "previous": {
+  "manifest_sha256": "1bbd66b8f28525194057694d577c5efb2138987ce95b7cadf477262df545bf6b",
+  "run_id": "2026-12-26_134835Z_core_24f10e1"
+ },
+ "run": {
+  "area": "shell",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "24f10e15fa2532567b25fce3aa7e67c0ee94b2d3",
+  "count_unit": "",
+  "date_utc": "2026-12-26T13:52:11Z",
+  "dirty": false,
+  "duration_s": 8.9,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_135211Z_shell_24f10e1",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "thread: FocusQueue and Kairos-IDE concepts plan (FQK)",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Desktop shell: format, lint, unit tests with the hand-off commands and the command line (FQK-6/8/41/42)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

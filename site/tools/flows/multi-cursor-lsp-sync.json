@@ -2,7 +2,7 @@
   "id": "multi-cursor-lsp-sync",
   "order": 34,
   "title": "Several cursors, and error marks from extensions",
-  "summary": "You can type at several places in a file at once. The editor itself has no code checker. Error marks come from extensions. Most language servers, the programs that check code, are Node extensions. They run only after you trust the folder and start them.",
+  "summary": "You can type at several places in a file at once. The editor itself checks only sheets, JSON and model files. Marks in code come from extensions. Most language servers, the programs that check code, are Node extensions. They run only after you trust the folder and start them.",
   "cat": "extensions",
   "status": "opt-in",
   "statusNote": "Several cursors work without a switch. For Node extensions open Extensions, press \"Trust this folder for Node extensions\", then start them. Linux and Windows on x86-64 only.",

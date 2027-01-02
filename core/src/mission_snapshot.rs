@@ -192,7 +192,8 @@ impl RestoreReport {
 /// * present, different, and still as the mission left it (see [`seal`]) — written back to the snapshot content.
 /// * present but changed after the mission, or never sealed — somebody's later work: reported in `conflicts`, not
 ///   overwritten. The same holds for a change made between our read and our write.
-/// * present in snapshot but absent now — recreated.
+/// * present in snapshot, gone when the mission ended, and absent now — the mission deleted it: recreated.
+/// * present in snapshot and when the mission ended, but absent now — the person deleted it: reported in `conflicts`.
 ///
 /// # Security
 /// Every write is confined and version-checked (`Workspace::write_text`, CWE-22/CWE-59/CWE-367). A
@@ -219,8 +220,10 @@ pub fn restore(ws: &Workspace, snap: &MissionSnapshot) -> RestoreReport {
                     }
                 }
             }
+            // The mission left it there, so the person deleted it since; their decision stays.
+            Err(WsError::NotFound) if snap.after.contains_key(&f.rel) => r.conflicts.push(f.rel.clone()),
             Err(WsError::NotFound) => {
-                // Present in snapshot, gone now: recreate it.
+                // Present in snapshot, gone when the mission ended: recreate it.
                 match ws.write_text(&f.rel, want, None) {
                     Ok(_) => r.recreated.push(f.rel.clone()),
                     Err(WsError::Conflict) => r.conflicts.push(f.rel.clone()),
@@ -361,6 +364,22 @@ mod tests {
         assert_eq!(r.unchanged, vec!["a.txt".to_string()]);
         assert!(r.restored.is_empty());
         assert!(r.is_clean());
+    }
+
+    /// Regression (2026-12-26): "Put them back as they were" created a file again that the person had deleted.
+    #[test]
+    fn a_file_the_person_deleted_stays_deleted() {
+        let (_t, ws, root) = ws_with(&[("a.txt", "a"), ("b.txt", "b")]);
+        let mut snap = capture_paths(&ws, "m", "pull", &["a.txt".into(), "b.txt".into()], 1);
+        seal(&ws, &mut snap);
+        let base = ws.read_text("a.txt").unwrap().version;
+        note_written(&mut snap, "a.txt", &ws.write_text("a.txt", "mission", Some(&base)).unwrap());
+        for f in ["a.txt", "b.txt"] {
+            std::fs::remove_file(root.join(f)).unwrap();
+        }
+        let r = restore_captured(&ws, &snap);
+        assert_eq!((r.recreated.len(), r.conflicts.len()), (0, 2), "{r:?}");
+        assert!(!root.join("a.txt").exists() && !root.join("b.txt").exists());
     }
 
     #[test]

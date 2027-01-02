@@ -14,7 +14,9 @@ Security controls:
   - CWE-532:           a line that looks like a secret is reported by its number. Its text is never printed.
   - CWE-117 / CWE-150: control characters are removed from names and titles before they are printed.
 Dependencies: Python 3.11 or newer, standard library only (nothing to install, nothing to keep up to date).
-Limits: a copy of rules, not the app itself. If the two disagree, the app is right.
+Limits: a copy of rules, not the app itself. If the two disagree, the app is right. Since 26 December 2026 the app looks
+        closer at the value after a name such as "password": it lets placeholders pass that are reported here, and it
+        finds a few forms that are not known here.
 """
 import argparse
 import bisect
@@ -50,12 +52,15 @@ STOP = set(
 )
 
 # Beginnings of well-known keys: (beginnings, kind of characters that follow, how many of them at least).
-TOKEN, UPPER = rb"[A-Za-z0-9_-]", rb"[A-Z0-9]"
+TOKEN, UPPER, ALNUM = rb"[A-Za-z0-9_-]", rb"[A-Z0-9]", rb"[A-Za-z0-9]"
 PREFIXES = [
     (rb"ghp_|gho_|ghu_|ghs_|ghr_|github_pat_|sk-ant-|sk-|dop_v1_", TOKEN, 20),
     (rb"xoxb-|xoxp-|xoxa-|xoxr-|xoxs-", TOKEN, 10),
     (rb"glpat-", TOKEN, 18), (rb"AIza", TOKEN, 30), (rb"Bearer ", rb"[A-Za-z0-9_.+/~=-]", 16),
     (rb"AKIA|ASIA", UPPER, 16),
+    # Added on 26 December 2026 with the editor: Hugging Face, npm, PyPI, Docker, Stripe and Slack addresses.
+    (rb"hf_", ALNUM, 30), (rb"npm_", ALNUM, 36), (rb"pypi-", TOKEN, 50), (rb"dckr_pat_", TOKEN, 20),
+    (rb"sk_live_|sk_test_|rk_live_|rk_test_|whsec_", ALNUM, 16), (rb"hooks\.slack\.com/services/", rb"[A-Za-z0-9_/-]", 20),
 ]
 # SECURITY: the part after the beginning is only looked at, for a fixed length, so the search time grows in step with
 # the text (CWE-1333).

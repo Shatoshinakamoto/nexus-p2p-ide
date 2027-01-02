@@ -38,6 +38,7 @@
 //! Dependencies: std, serde, serde_json, sha2, libc (Unix process groups), this crate's workspace, store, client,
 //! community and secret_redactor modules (no new crates).
 
+use crate::agent::denied;
 use crate::client::{Client, NetError};
 use crate::community::{self, cid_of, verify_manifest, CommunityError, VerifiedManifest, WORKSPACE_KINDS};
 use crate::secret_redactor;
@@ -561,7 +562,9 @@ fn seg_ok(s: &str) -> bool {
         && s.bytes().all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
 }
 
-/// Lists what to publish and what is left out (hidden files and folders such as `.git` and `.env`).
+/// Lists what to publish and what is left out: names that start with a dot (`.git`, `.env`) and names that usually hold
+/// secrets (`id_rsa`, `server.pem`, `secrets/`; the same list as for the assistant). A file chosen by hand with such a
+/// name is refused, so the person sees why (CWE-200, CWE-538).
 fn collect(ws: &Workspace, sources: &[String]) -> Result<(Vec<Pick>, Vec<String>), PublishError> {
     let mut picks = Vec::new();
     let mut left_out = Vec::new();
@@ -581,7 +584,7 @@ fn collect(ws: &Workspace, sources: &[String]) -> Result<(Vec<Pick>, Vec<String>
                 return Err(PublishError::File("there are too many files", dir));
             }
             for e in l.entries {
-                if e.name.starts_with('.') {
+                if e.name.starts_with('.') || denied(&e.rel) {
                     left_out.push(e.rel);
                 } else if e.kind == EntryKind::Symlink {
                     return Err(PublishError::File("links are not published", e.rel));
@@ -611,6 +614,12 @@ fn collect(ws: &Workspace, sources: &[String]) -> Result<(Vec<Pick>, Vec<String>
             }
         }
         for s in sources {
+            if denied(s) {
+                return Err(PublishError::File(
+                    "files with this name often hold secrets, so it is not published",
+                    s.clone(),
+                ));
+            }
             let pack = s[base.len()..].to_string();
             if !pack.split('/').all(seg_ok) {
                 return Err(PublishError::File(
@@ -635,12 +644,23 @@ fn collect(ws: &Workspace, sources: &[String]) -> Result<(Vec<Pick>, Vec<String>
     Ok((picks, left_out))
 }
 
-/// Copies the picks into the new folder `to`. Security: reads go through the workspace handle and are capped, so a
-/// link swapped in after the checks cannot lead outside the folder (CWE-59, CWE-367, CWE-400).
+/// Copies the picks into the new folder `to`. Security: reads go through `guarded.rs` and are capped, so a link swapped
+/// in after the checks cannot lead outside the folder, and a second name of a hidden file (a hard link) is refused
+/// (CWE-59, CWE-200, CWE-367, CWE-400).
 fn copy_in(ws: &Workspace, picks: &[Pick], to: &Path) -> Result<(), PublishError> {
     let mut total = 0u64;
+    let guard = ws.guarded(denied);
     for p in picks {
-        let (b, _) = ws.read_bytes(&p.rel, community::MAX_INSTALL_FILE).map_err(|e| ws_err(e, &p.rel))?;
+        let (b, _) = guard.read_bytes(&p.rel, community::MAX_INSTALL_FILE).map_err(|e| match e {
+            WsError::SecondName => PublishError::File(
+                "this file has a second name on disk (a hard link) and may be a hidden one; publish a copy of it",
+                p.rel.clone(),
+            ),
+            WsError::Hidden => {
+                PublishError::File("files with this name often hold secrets, so it is not published", p.rel.clone())
+            }
+            e => ws_err(e, &p.rel),
+        })?;
         total += b.len() as u64;
         if total > community::MAX_INSTALL_TOTAL {
             return Err(PublishError::Failed("the package is larger than 50 MiB"));
@@ -742,10 +762,11 @@ fn second_look(path: &str, cleaned: &[u8], out: &mut Vec<Finding>) {
         out.push(f("private key", None, 1, "blocked"));
     }
     for (n, line) in text.split('\n').enumerate() {
-        // The cleaner's own markers are not findings.
+        // The cleaner's own markers are not findings. They get the form the scanner leaves alone: it reads any other
+        // text right after `NAME=` as a value.
         let mut l = line.to_string();
         for (m, _) in MARKERS {
-            l = l.replace(m, "-");
+            l = l.replace(m, "[REDACTED:marker]");
         }
         for (kind, count) in secret_redactor::redact(&l).counts {
             match kind {
@@ -1199,7 +1220,12 @@ mod tests {
     fn second_look_blocks_known_shapes_and_ignores_markers() {
         let mut out = Vec::new();
         second_look("a.md", b"password: [REDACTED]\ntoken = [REDACTED_TOKEN]\n", &mut out);
+        second_look("run.sh", b"export DB_PASSWORD=[REDACTED]\nPGPASSWORD=\"[REDACTED]\" psql\n", &mut out);
         assert!(out.is_empty(), "{out:?}");
+        // SECURITY: what stands right behind a marker is still read, so a half-cleaned value is named (CWE-200).
+        second_look("run.sh", b"export DB_PASSWORD=[REDACTED]hunter22x9\n", &mut out);
+        assert_eq!(out.len(), 1, "{out:?}");
+        out.clear();
         let t = format!("x\nuse {}{}\npassword: changeme-please\n", "glpat-", "abcdefghijklmnopqrst");
         second_look("a.md", t.as_bytes(), &mut out);
         assert_eq!(

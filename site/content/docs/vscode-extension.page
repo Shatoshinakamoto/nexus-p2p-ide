@@ -61,7 +61,9 @@ There is no page of settings and no key combination of its own, except Ctrl+Ente
 :::secure How it is kept safe
 - The key is stored in the secret storage of VS Code, not in a settings file. It is sent only to the gateway that it belongs to.
 - An address must begin with `https://`. Plain `http` is accepted only for a program on this computer, with a red warning.
-- Files whose names suggest secrets, such as `.env` or `.pem`, are not read for the assistant.
+- Files whose names suggest secrets, such as `.env` or `.pem`, are not read for the assistant. A file with a second name on the
+  disk (a hard link) is refused as well, because the other name may be such a one.
+- Before a mission's project loses a file, or gets a new version of a file that steers later missions, a dialog asks you.
 - Before an accepted change is written, the extension checks that the file is still the one that the assistant read. If not, it
   refuses.
 - In a folder that you do not trust, the tools and the missions are off.

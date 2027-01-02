@@ -1,0 +1,2 @@
+# run in repository folder `core`, as an argument list (no shell)
+bash -c set -euo pipefail; cargo fmt --check; cargo clippy -j 2 --all-targets --locked -- -D warnings; cargo test -j 2 --locked

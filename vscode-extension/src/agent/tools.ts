@@ -34,6 +34,7 @@
 import { NetError, checkMessages, type Msg, type ToolCall } from "../gateway/checks.ts";
 import type { StreamEnd } from "../gateway/client.ts";
 import { addReceipt, type LicenceReceipt } from "../gateway/licence.ts";
+import { denied } from "./hidden.ts";
 import { WsError, type Workspace } from "./workspace.ts";
 
 export const MAX_STEPS = 12;
@@ -69,26 +70,7 @@ export function toolDefs(): unknown[] {
   ];
 }
 
-const DENY_DIRS = [".git", ".ssh", ".gnupg", "secrets", ".aws", ".docker"];
-const DENY_NAMES = [".npmrc", ".pypirc", ".netrc", ".git-credentials", "id_rsa", "id_ed25519", "id_ecdsa", "credentials.json"];
-const DENY_EXTS = [".pem", ".key", ".p12", ".pfx", ".jks", ".keystore", ".kdbx"];
-
-/**
- * True for a path the agent must never read or change (likely secrets or repository internals).
- * SECURITY: every component, ASCII case-insensitive, so `config/.ENV` and `a/.git/config` are both caught (CWE-200).
- * `.env.example`, `.env.sample` and `.env.template` stay readable because they are meant to be shared.
- */
-export function denied(rel: string): boolean {
-  // ASCII-only lower-casing, like Rust's to_ascii_lowercase, so both sides agree on every input.
-  const parts = rel.split("/").map((s) => s.replace(/[A-Z]/g, (c) => c.toLowerCase()));
-  const last = parts[parts.length - 1];
-  if (parts.some((p) => DENY_DIRS.includes(p))) return true;
-  if (last === ".env" || (last.startsWith(".env.") && ![".env.example", ".env.sample", ".env.template"].includes(last))) return true;
-  return (
-    DENY_NAMES.some((n) => last === n || (last.startsWith(n) && last.slice(n.length).startsWith("."))) ||
-    DENY_EXTS.some((e) => last.endsWith(e))
-  );
-}
+export { denied };
 
 /** One file's pending change. */
 export interface PendingFile {
@@ -333,12 +315,12 @@ export function runTool(ws: Workspace, pending: Pending, call: ToolCall): { targ
           const p = pathArg(args(call.arguments, ["path"]));
           let l;
           try {
-            l = ws.listDir(p);
+            l = ws.listVisible(p);
           } catch (e) {
             throw wsMsg(p, e);
           }
           let out = "";
-          for (const e of l.entries.filter((e) => !denied(e.rel)).slice(0, MAX_LIST)) {
+          for (const e of l.entries.slice(0, MAX_LIST)) {
             out += e.name + (e.kind === "dir" ? "/\n" : e.kind === "symlink" ? " (link)\n" : "\n");
           }
           return [p === "" ? "/" : p, out === "" ? "(empty folder)" : out];
@@ -413,7 +395,7 @@ export function runTool(ws: Workspace, pending: Pending, call: ToolCall): { targ
           // The folder must exist and the name must pass the path rules (checked now, not only at accept).
           try {
             const parent = p.includes("/") ? p.slice(0, p.lastIndexOf("/")) : "";
-            ws.listDir(parent);
+            ws.listVisible(parent);
           } catch (e) {
             throw wsMsg(p, e);
           }

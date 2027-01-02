@@ -79,7 +79,8 @@ line and the kind, with the value hidden. Press [[Go back]], take the value out 
 harmless, press [[Commit anyway]].
 
 When you open an entry under `From the agent`, the same check has already looked at it. What it found stands above the
-changes, and the button is then called [[Commit anyway]]. The changes below show the value in full.
+changes, and the button is then called [[Commit anyway]]. The same happens if the change is too large to look through
+completely. The app commits only the change that you saw: if the gateway hands out another one, it refuses. The changes below show the value in full.
 
 The check knows common forms of keys. It can miss one, and it does not read binary files or older commits. So look at
 the list before you commit. [[Stage all]] takes new files too, also a `.env`, unless your `.gitignore` names it.

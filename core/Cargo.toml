@@ -3,6 +3,7 @@
 # SECURITY: a few widely used crates only (supply chain, NIST SP 800-161, SSDF PW.4):
 #   * serde -- the derive for the records the shell sends to the webview;
 #   * serde_json 1.0.157 -- saved gateways and chats, gateway answers (phase I2); >= 1.0.157 for RUSTSEC-2026-0649/0650;
+#     float_roundtrip so a number another app sent is written back exactly as it came (FQK-42; no extra crate);
 #   * sha2 (RustCrypto) -- SHA-256 "version" of a file, so a save never overwrites a change made outside the IDE;
 #   * ureq 3 -- the HTTPS client for gateways (phase I2): rustls with the ring provider and the Mozilla roots
 #     (webpki-roots); default features off so no gzip. The same version the P2P-AI desktop app locks.
@@ -28,7 +29,7 @@ path = "src/lib.rs"
 [dependencies]
 serde = { version = "1.0.228", features = ["derive"] }
 sha2 = "0.10.9"
-serde_json = "1.0.157"
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }
 ureq = { version = "3.5.2", default-features = false, features = ["rustls"] }
 ed25519-dalek = "3.0.0"
 base64 = "0.22.1"
@@ -37,6 +38,9 @@ getrandom = "0.2.17"
 # downloaded). Vetted primitives only (CWE-327); same envelope as NEXUS settings_pack.rs.
 ring = "0.17.14"
 cap-std = "4.0.3"
+# OMS-I1: the `.nxs` sheet reader of NEXUS Engine, an unchanged copy in this folder (nexus-sheet/Cargo.toml). It brings the
+# num-* crates for exact fractions (rust-num, MIT OR Apache-2.0), pinned to the engine's versions.
+nexus-sheet = { path = "nexus-sheet" }
 # Phase I6a: read .vsix extension packages (zip). Only the pure-Rust deflate reader (flate2 with miniz_oxide);
 # no AES, bzip2, lzma or zstd code. SECURITY: archive entries are checked before anything is written (extensions.rs).
 zip = { version = "9.8.1", default-features = false, features = ["deflate-flate2"] }

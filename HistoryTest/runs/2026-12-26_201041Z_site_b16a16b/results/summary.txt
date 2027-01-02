@@ -1,0 +1,11 @@
+id: 2026-12-26_201041Z_site_b16a16b
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 58
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 43.4
+commit: b16a16ba56152125b9167181f6a08103126d29b0
+machine: cloud

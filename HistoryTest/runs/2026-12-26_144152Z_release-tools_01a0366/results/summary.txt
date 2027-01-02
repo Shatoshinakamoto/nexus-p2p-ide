@@ -1,0 +1,11 @@
+id: 2026-12-26_144152Z_release-tools_01a0366
+verdict: pass
+verdict_reason: Every step and test passed.
+passed: 94
+failed: 0
+skipped: 0
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 01a036650e1623a9ffb69cd252a0941516c31826
+machine: cloud

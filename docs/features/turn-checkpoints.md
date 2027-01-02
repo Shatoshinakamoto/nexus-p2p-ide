@@ -87,6 +87,7 @@ could not be undone.
 | Capturing changes the person's staging area | Private temporary index in the app data folder, deleted after use | CWE-367 |
 | Repository settings that run programs | `scm::Repo::open` refuses risky `.git/config`; hooks, fsmonitor, protocols, auto-gc off; no ext diff / textconv | CWE-829, CWE-78 |
 | Injected label or branch text | Sent on stdin, cleaned to one line, capped at 200 chars | CWE-88, CWE-117 |
+| A password typed into a label | Known secret shapes are masked before the label is written into git | CWE-312 |
 | Bad or traversal ids from the webview | `id_ok` allow-list | CWE-20 |
 | Git reporting hostile paths during restore | `Workspace::check_rel` then removal through the cap-std root handle; links removed, never followed | CWE-22, CWE-59 |
 | Huge untracked trees | 20,000 files, 50 MiB per file, 512 MiB total checked before hashing | CWE-400 |
@@ -96,6 +97,9 @@ could not be undone.
 | Losing work by restoring | Safety checkpoint first; restore needs the person's confirmation in the UI | NIST CP-9, CP-10 |
 | A file name with line breaks forges a field of the record | Names are stored as one line of JSON | CWE-117 |
 | Temp file planting | Random 64-bit name from the OS CSPRNG | CWE-377 |
+
+Checkpoints that NEXUS took (`refs/nexus/checkpoints/`, the same record) are untrusted text like the IDE's own: ids and object names are
+checked, a restore goes through the same steps, and the IDE never writes or removes one.
 
 Checkpoint refs are local: `git push` does not send `refs/p2p-ide/*` unless pushed by name.
 
@@ -125,6 +129,7 @@ commands `checkpoint_list`, `checkpoint_secrets`, `checkpoint_create` (`label`, 
 **Automatic checkpoints (2026-12-22, off by default):** tick **Take checkpoints automatically around agent turns** in the
 same section. The switch is per folder (`checkpoint_auto_get` / `checkpoint_auto_set`; stored as
 `<data_dir>/checkpoint-auto/<folder key>`). When it is on, the IDE takes a checkpoint:
+Since 2026-12-26 one is also taken before the changed files of a project come back from the gateway for review (missions).
 
 | Label | When | Waits |
 |---|---|---|

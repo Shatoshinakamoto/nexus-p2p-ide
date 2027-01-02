@@ -1,0 +1,11 @@
+id: 2026-12-26_150532Z_security-scan_d596c4c
+verdict: fail
+verdict_reason: The command ended with exit code 1.
+passed: 42
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 1
+duration_s: 24.0
+commit: d596c4c6ceaac1d0df5291b10a7167ca1d05ab4d
+machine: cloud

@@ -1,0 +1,2 @@
+# run in repository folder `app`, as an argument list (no shell)
+bash /tmp/ide5.sh

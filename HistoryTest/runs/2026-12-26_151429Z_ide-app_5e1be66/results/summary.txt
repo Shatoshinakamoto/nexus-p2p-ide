@@ -1,0 +1,11 @@
+id: 2026-12-26_151429Z_ide-app_5e1be66
+verdict: pass
+verdict_reason: not recorded
+passed: 1028
+failed: 0
+skipped: 8
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 5e1be66426e8076b2871a027ddd66681f7ccc907
+machine: cloud

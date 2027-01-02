@@ -427,27 +427,46 @@ pub fn build(ws: &Workspace, max_files: usize) -> FileIndex {
     let mut dirs_ignored = 0usize;
     let mut files_ignored = 0usize;
 
-    // Each stack frame carries the directory to visit and the ignore rules in effect for it. Rules are cloned only when
-    // a directory introduces its own `.gitignore`, so most frames share the parent's set cheaply.
-    struct Frame {
-        rel: String,
-        rules: Gitignore,
+    // Single mutable rule stack (`HWOPT-08`): LIFO frames push `Leave(prev_len)` before a
+    // directory's children so sibling subtrees never leak rules, with zero `Gitignore` cloning
+    // and zero speculative `.gitignore` opens on directories that don't list one.
+    enum Step {
+        Visit(String),
+        Leave(usize),
     }
 
-    // Seed the root frame with the root `.gitignore` if present.
-    let mut root_rules = Gitignore::new();
-    if let Ok(ft) = ws.read_text(".gitignore") {
-        if ft.text.len() <= MAX_GITIGNORE_BYTES {
-            root_rules.add_file("", &ft.text);
-        }
-    }
-    let mut stack: Vec<Frame> = vec![Frame { rel: String::new(), rules: root_rules }];
+    let mut rules = Gitignore::new();
+    let mut stack: Vec<Step> = vec![Step::Visit(String::new())];
 
-    'walk: while let Some(frame) = stack.pop() {
-        let listing = match ws.list_dir(&frame.rel) {
+    'walk: while let Some(step) = stack.pop() {
+        let rel = match step {
+            Step::Leave(prev_len) => {
+                rules.rules.truncate(prev_len);
+                continue;
+            }
+            Step::Visit(r) => r,
+        };
+        let listing = match ws.list_dir(&rel) {
             Ok(l) => l,
             Err(_) => continue,
         };
+
+        let mut loaded_ignore = false;
+        let prev_len = rules.rules.len();
+        if let Some(gi) = listing.entries.iter().find(|e| e.kind == EntryKind::File && e.name == ".gitignore") {
+            if gi.size <= MAX_GITIGNORE_BYTES as u64 {
+                if let Ok(ft) = ws.read_text(&gi.rel) {
+                    if ft.text.len() <= MAX_GITIGNORE_BYTES {
+                        rules.add_file(&rel, &ft.text);
+                        loaded_ignore = rules.rules.len() > prev_len;
+                    }
+                }
+            }
+        }
+        if loaded_ignore {
+            stack.push(Step::Leave(prev_len));
+        }
+
         for e in listing.entries {
             match e.kind {
                 EntryKind::Dir => {
@@ -455,25 +474,16 @@ pub fn build(ws: &Workspace, max_files: usize) -> FileIndex {
                     if ALWAYS_SKIP_DIRS.contains(&e.name.as_str()) {
                         continue;
                     }
-                    if frame.rules.is_ignored(&e.rel, true) {
+                    if rules.is_ignored(&e.rel, true) {
                         // SECURITY: prune the whole subtree -- we never descend, so a `!` inside an ignored directory
                         // cannot re-include anything (matches git's parent-exclusion rule).
                         dirs_ignored += 1;
                         continue;
                     }
-                    // Extend the rule set only if this directory has its own `.gitignore`.
-                    let child_rules = match ws.read_text(&format!("{}/.gitignore", e.rel)) {
-                        Ok(ft) if ft.text.len() <= MAX_GITIGNORE_BYTES => {
-                            let mut r = frame.rules.clone();
-                            r.add_file(&e.rel, &ft.text);
-                            r
-                        }
-                        _ => frame.rules.clone(),
-                    };
-                    stack.push(Frame { rel: e.rel, rules: child_rules });
+                    stack.push(Step::Visit(e.rel));
                 }
                 EntryKind::File => {
-                    if frame.rules.is_ignored(&e.rel, false) {
+                    if rules.is_ignored(&e.rel, false) {
                         files_ignored += 1;
                         continue;
                     }

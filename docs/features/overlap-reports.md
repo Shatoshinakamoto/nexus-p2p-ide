@@ -71,7 +71,8 @@ Shell commands: `overlap_list`, `overlap_announce(path, symbol?)`, `overlap_with
 
 ## 6. Limitations and known risks
 
-* **One computer.** Plans on another machine (over `nexus-swarm`) are not reported yet; Missions do not announce yet.
+* **One computer.** Plans on another machine (over `nexus-swarm`) are not reported yet. A mission's files are announced when they come back for
+  review, not while the mission still runs on the gateway.
 * The chat agent announces paths, not symbols, and is not told about overlaps itself; the person sees them.
 * The staged check compares paths only. Symbols of the staged lines are not worked out.
 * A path match does not prove a conflict, and a common symbol name (`new`, `main`) can match by chance.

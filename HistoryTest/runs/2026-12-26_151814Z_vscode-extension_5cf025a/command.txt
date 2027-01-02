@@ -1,0 +1,2 @@
+# run in repository folder `vscode-extension`, as an argument list (no shell)
+bash -c set -euo pipefail; export NODE_PATH="$(npm root -g)"; npm ci --ignore-scripts; npm audit; npm run check; npm test; npm run build; T="$(mktemp -d)"; node tests/ui/missions-smoke.cjs "$T/m.png"; node tests/ui/view-smoke.cjs "$T/v.png"; rm -rf "$T"; npm run package

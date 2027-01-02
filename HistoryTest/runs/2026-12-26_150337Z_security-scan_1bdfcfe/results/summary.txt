@@ -1,0 +1,11 @@
+id: 2026-12-26_150337Z_security-scan_1bdfcfe
+verdict: fail
+verdict_reason: The command ended with exit code 101.
+passed: 42
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 101
+duration_s: 17.2
+commit: 1bdfcfe17678af0f3cdf35baecdb59c27298b6a3
+machine: cloud

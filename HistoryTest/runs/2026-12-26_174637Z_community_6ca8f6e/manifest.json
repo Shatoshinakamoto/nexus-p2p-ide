@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "c22541f2a7d640355910439ef8151948349875be0643b1b443682fea72859530",
+   "size": 1506
+  },
+  "command.txt": {
+   "sha256": "656be1ee27cb922e731c8a53206fcb47a995c5d2f292f35c3fac13a716c98afd",
+   "size": 91
+  },
+  "environment.md": {
+   "sha256": "d6517b82f81a25f67e6d2652e6740a0922c78df80f2ccb7497e0a8ea89857efe",
+   "size": 199
+  },
+  "logs/output.log": {
+   "sha256": "0dbc2aa00edf0f7606daa9395029509ec64e88fb7e7314c27c6e494b4cb173f4",
+   "size": 451
+  },
+  "results/summary.txt": {
+   "sha256": "360ff1baa5358867d70e33f53bddd812971150130ade17afdaef334eb28a21f3",
+   "size": 289
+  }
+ },
+ "previous": {
+  "manifest_sha256": "fb81cd05a73d762884f529224f24984bf01f5e6f5cc4f88c65367b59fed9fefa",
+  "run_id": "2026-12-26_174302Z_core_1689b5b"
+ },
+ "run": {
+  "area": "community",
+  "branch_or_pr": "claude/project-thread-1v2ag8",
+  "collected_utc": "",
+  "commit": "6ca8f6ef1131427d91fada810fd303458621902f",
+  "count_unit": "",
+  "date_utc": "2026-12-26T17:46:37Z",
+  "dirty": false,
+  "duration_s": 9.3,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_174637Z_community_6ca8f6e",
+  "kind": "e2e",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "community-hub",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "Publish, list, vote and read scores with the real nexus-share and a real gateway hub",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

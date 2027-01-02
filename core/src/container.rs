@@ -526,7 +526,8 @@ mod tests {
     #[test]
     fn the_projects_own_python_packages_are_found_in_the_copy() {
         let job = std::env::temp_dir().join(format!("p2pide-site-{}", crate::store::random_id()));
-        std::fs::create_dir_all(job.join(".venv/lib/python3.12:x/site-packages")).unwrap();
+        // A name with something behind the version; `:` would do as well but Windows does not allow it in a folder name.
+        std::fs::create_dir_all(job.join(".venv/lib/python3.12,x/site-packages")).unwrap();
         assert_eq!(site_packages(&job), None);
         std::fs::create_dir_all(job.join(".venv/lib/python3.12/site-packages")).unwrap();
         assert_eq!(site_packages(&job).as_deref(), Some("/work/.venv/lib/python3.12/site-packages"));

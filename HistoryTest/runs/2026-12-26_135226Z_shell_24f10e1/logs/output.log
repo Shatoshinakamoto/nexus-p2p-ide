@@ -1,0 +1,41 @@
+PASS --version says the version of this build -- p2p-ide 0.1.0
+PASS an option that is not on the list is refused -- p2p-ide: the only options are --version and --new-window
+PASS an option that is not on the list is refused -- p2p-ide: the only options are --version and --new-window
+PASS an option that is not on the list is refused -- p2p-ide: the only options are --version and --new-window
+PASS the first start opens one window and reads running -- running
+PASS the marker holds a version and a time only
+PASS lock and marker are for the owner only -- {'ide.running.json': '0o600', 'ide.lock': '0o600'}
+PASS a second start ends by itself -- 20 of 20
+PASS a second start never opens a window -- at most 1 window(s)
+PASS the first window took every request -- 20 of 20
+PASS the first window was brought to the front -- 20 times
+PASS --new-window opens a second window
+PASS the extra window leaves the first one's marker alone
+PASS closing the window removes the marker -- 0 not running
+PASS after a kill the marker reads unknown, and the next start takes over -- 20 of 20
+Traceback (most recent call last):
+  File "/home/user/nexus-p2p-ide/scripts/single_instance_e2e.py", line 184, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/user/nexus-p2p-ide/scripts/single_instance_e2e.py", line 108, in main
+    with tempfile.TemporaryDirectory(prefix="p2pide-single-") as home:
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/tempfile.py", line 1031, in __exit__
+    self.cleanup()
+    ~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/tempfile.py", line 1035, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/tempfile.py", line 1015, in _rmtree
+    _shutil.rmtree(name, onexc=onexc, dir_fd=dir_fd, _onexc_kwargs=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/shutil.py", line 770, in rmtree
+    _rmtree_safe_fd(stack, onexc)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/shutil.py", line 708, in _rmtree_safe_fd
+    onexc(func, path, err, direntry=orig_entry, dir_fd=parent_fd)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/shutil.py", line 659, in _rmtree_safe_fd
+    os.rmdir(name, dir_fd=dirfd)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 39] Directory not empty: '/tmp/p2pide-single-wskxnzn2'

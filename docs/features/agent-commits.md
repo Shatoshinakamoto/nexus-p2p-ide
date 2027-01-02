@@ -25,7 +25,7 @@ sequenceDiagram
   S->>G: GET .../checkpoints/{cid}/patch
   S->>S: check_patch (plain file edits of allowed paths only)
   Note over V: you click Commit
-  V->>S: agent_commit_apply(cid)
+  V->>S: agent_commit_apply(cid, message, sha256 of the diff shown, allow_found)
   S->>G: list again (message) + patch again
   S->>R: update-index --refresh, apply --index --check -, apply --index -, commit -F - (stdin, hooks off)
   S->>G: POST .../checkpoints/{cid}/local {state: committed, commit: <full id>}
@@ -47,7 +47,8 @@ sequenceDiagram
 | Repository programs (hooks, filters) running | The existing source control rules: hooks off (`core.hooksPath` to the null device, `--no-verify`), risky repository settings refused | CWE-829 |
 | Your own staged work ends up in the agent's commit | Refused while anything is staged | — |
 | Half-applied change | `git apply --check` first; `git apply` is all or nothing; a failed commit is undone with `apply -R` | CWE-460 |
-| What was shown is not what is committed | The patch and message are fetched again and checked right before applying | CWE-367 |
+| What was shown is not what is committed | The patch and message are fetched again right before applying, and must be the ones that were on the screen: the SHA-256 of the diff and the message are compared | CWE-367, CWE-345 |
+| A key in the change, or a change too large to be looked through for keys | A warning with the places (values hidden), or that not all of it was looked through; the button says **Commit anyway**, and the core checks again and refuses without that yes | CWE-312, CWE-540 |
 | Ids that change the URL | `id_ok` before any path | CWE-74, CWE-918 |
 | Gateway text in the view | Rendered by React as text in `<pre>` | CWE-79 |
 | Audit | Fixed words only: `agent-commit made`, `rejected`, `failed` | NIST AU-2, CWE-532 |
@@ -84,6 +85,7 @@ No new crate or npm package. It uses the person's installed `git`, like the Sour
 | "commit or unstage your own staged changes first" | Commit or unstage your work, then click Commit again |
 | "the agent's change does not fit this folder's files" | Pull the project or check out the previous checkpoint's state |
 | "the agent's change is not a plain text patch of files in this folder" | Refused on purpose (a path or kind of change that is not allowed); look at it on the gateway |
+| "this commit is not the one that was shown any more ..." | The gateway handed out another change or message at the click. Close the entry, open it again and read it |
 | "set your name and email in git first" | `git config --global user.name` and `user.email` |
 | Nothing under From the agent | The folder is not linked, or no commit waits |
 

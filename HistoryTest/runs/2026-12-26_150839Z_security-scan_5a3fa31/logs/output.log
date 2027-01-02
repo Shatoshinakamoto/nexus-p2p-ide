@@ -1,0 +1,639 @@
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.001s
+
+OK
+npm audit gate: passed
+............................
+----------------------------------------------------------------------
+Ran 28 tests in 14.069s
+
+OK
+mend: 0 tracked file(s) with conflict markers
+    Fetching advisory database from `https://github.com/RustSec/advisory-db.git`
+      Loaded 1691 security advisories (from /root/.cargo/advisory-db)
+    Updating crates.io index
+    Scanning core/Cargo.lock for vulnerabilities (113 crate dependencies)
+    Fetching advisory database from `https://github.com/RustSec/advisory-db.git`
+      Loaded 1691 security advisories (from /root/.cargo/advisory-db)
+    Updating crates.io index
+    Scanning app/src-tauri/Cargo.lock for vulnerabilities (541 crate dependencies)
+Crate:     chrono
+Version:   0.4.45
+Warning:   unmaintained
+Title:     chrono is unmaintained
+Date:      2026-09-14
+ID:        RUSTSEC-2026-0543
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0543
+Dependency tree:
+chrono 0.4.45
+└── serde_with 3.24.0
+    └── tauri-utils 2.10.3
+        ├── tauri-runtime-wry 2.12.4
+        │   └── tauri 2.12.6
+        │       ├── tauri-plugin-fs 2.7.1
+        │       │   └── tauri-plugin-dialog 2.8.4
+        │       │       └── p2p-ide 0.1.0
+        │       ├── tauri-plugin-dialog 2.8.4
+        │       └── p2p-ide 0.1.0
+        ├── tauri-runtime 2.12.3
+        │   ├── tauri-runtime-wry 2.12.4
+        │   └── tauri 2.12.6
+        ├── tauri-plugin-fs 2.7.1
+        ├── tauri-plugin 2.7.3
+        │   ├── tauri-plugin-fs 2.7.1
+        │   └── tauri-plugin-dialog 2.8.4
+        ├── tauri-macros 2.7.5
+        │   └── tauri 2.12.6
+        ├── tauri-codegen 2.7.5
+        │   └── tauri-macros 2.7.5
+        ├── tauri-build 2.7.5
+        │   ├── tauri 2.12.6
+        │   └── p2p-ide 0.1.0
+        └── tauri 2.12.6
+
+Crate:     proc-macro-error
+Version:   1.0.4
+Warning:   unmaintained
+Title:     proc-macro-error is unmaintained
+Date:      2024-09-01
+ID:        RUSTSEC-2024-0370
+URL:       https://rustsec.org/advisories/RUSTSEC-2024-0370
+Dependency tree:
+proc-macro-error 1.0.4
+├── gtk3-macros 0.18.2
+│   └── gtk 0.18.2
+│       ├── wry 0.57.2
+│       │   └── tauri-runtime-wry 2.12.4
+│       │       └── tauri 2.12.6
+│       │           ├── tauri-plugin-fs 2.7.1
+│       │           │   └── tauri-plugin-dialog 2.8.4
+│       │           │       └── p2p-ide 0.1.0
+│       │           ├── tauri-plugin-dialog 2.8.4
+│       │           └── p2p-ide 0.1.0
+│       ├── webkit2gtk 2.0.2
+│       │   ├── wry 0.57.2
+│       │   ├── tauri-runtime-wry 2.12.4
+│       │   ├── tauri-runtime 2.12.3
+│       │   │   ├── tauri-runtime-wry 2.12.4
+│       │   │   └── tauri 2.12.6
+│       │   └── tauri 2.12.6
+│       ├── tauri-runtime-wry 2.12.4
+│       ├── tauri-runtime 2.12.3
+│       ├── tauri 2.12.6
+│       ├── tao 0.37.2
+│       │   └── tauri-runtime-wry 2.12.4
+│       ├── muda 0.20.0
+│       │   ├── tray-icon 0.25.1
+│       │   │   └── tauri 2.12.6
+│       │   └── tauri 2.12.6
+│       └── libappindicator 0.9.0
+│           └── tray-icon 0.25.1
+└── glib-macros 0.18.5
+    └── glib 0.18.5
+        ├── webkit2gtk 2.0.2
+        ├── soup3 0.5.0
+        │   ├── wry 0.57.2
+        │   └── webkit2gtk 2.0.2
+        ├── pango 0.18.3
+        │   ├── gtk 0.18.2
+        │   └── gdk 0.18.2
+        │       ├── webkit2gtk 2.0.2
+        │       ├── gtk 0.18.2
+        │       └── gdkx11 0.18.2
+        │           └── wry 0.57.2
+        ├── libappindicator 0.9.0
+        ├── javascriptcore-rs 1.1.2
+        │   ├── wry 0.57.2
+        │   └── webkit2gtk 2.0.2
+        ├── gtk 0.18.2
+        ├── gio 0.18.4
+        │   ├── webkit2gtk 2.0.2
+        │   ├── soup3 0.5.0
+        │   ├── pango 0.18.3
+        │   ├── gtk 0.18.2
+        │   ├── gdkx11 0.18.2
+        │   ├── gdk-pixbuf 0.18.5
+        │   │   ├── gtk 0.18.2
+        │   │   └── gdk 0.18.2
+        │   └── gdk 0.18.2
+        ├── gdkx11 0.18.2
+        ├── gdk-pixbuf 0.18.5
+        ├── gdk 0.18.2
+        ├── cairo-rs 0.18.5
+        │   ├── webkit2gtk 2.0.2
+        │   ├── gtk 0.18.2
+        │   └── gdk 0.18.2
+        └── atk 0.18.2
+            └── gtk 0.18.2
+
+Crate:     zbus_names
+Version:   4.3.5
+Warning:   unmaintained
+Title:     `zbus_names` is unmaintained
+Date:      2026-10-16
+ID:        RUSTSEC-2026-0371
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0371
+Dependency tree:
+zbus_names 4.3.5
+├── zbus_macros 5.19.0
+│   └── zbus 5.19.0
+│       ├── zbus-secret-service-keyring-store 1.0.1
+│       │   └── keyring 4.2.0
+│       │       └── p2p-ide 0.1.0
+│       └── secret-service 5.2.0
+│           └── zbus-secret-service-keyring-store 1.0.1
+└── zbus 5.19.0
+
+Crate:     zvariant
+Version:   5.15.1
+Warning:   unmaintained
+Title:     `zvariant` is unmaintained
+Date:      2026-10-16
+ID:        RUSTSEC-2026-0370
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0370
+Dependency tree:
+zvariant 5.15.1
+├── zbus_names 4.3.5
+│   ├── zbus_macros 5.19.0
+│   │   └── zbus 5.19.0
+│   │       ├── zbus-secret-service-keyring-store 1.0.1
+│   │       │   └── keyring 4.2.0
+│   │       │       └── p2p-ide 0.1.0
+│   │       └── secret-service 5.2.0
+│   │           └── zbus-secret-service-keyring-store 1.0.1
+│   └── zbus 5.19.0
+├── zbus_macros 5.19.0
+└── zbus 5.19.0
+
+Crate:     zvariant_derive
+Version:   5.15.1
+Warning:   unmaintained
+Title:     `zvariant_derive` is unmaintained
+Date:      2026-10-16
+ID:        RUSTSEC-2026-0372
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0372
+Dependency tree:
+zvariant_derive 5.15.1
+└── zvariant 5.15.1
+    ├── zbus_names 4.3.5
+    │   ├── zbus_macros 5.19.0
+    │   │   └── zbus 5.19.0
+    │   │       ├── zbus-secret-service-keyring-store 1.0.1
+    │   │       │   └── keyring 4.2.0
+    │   │       │       └── p2p-ide 0.1.0
+    │   │       └── secret-service 5.2.0
+    │   │           └── zbus-secret-service-keyring-store 1.0.1
+    │   └── zbus 5.19.0
+    ├── zbus_macros 5.19.0
+    └── zbus 5.19.0
+
+Crate:     glib
+Version:   0.18.5
+Warning:   unsound
+Title:     Unsoundness in `Iterator` and `DoubleEndedIterator` impls for `glib::VariantStrIter`
+Date:      2024-03-30
+ID:        RUSTSEC-2024-0429
+URL:       https://rustsec.org/advisories/RUSTSEC-2024-0429
+Dependency tree:
+glib 0.18.5
+├── webkit2gtk 2.0.2
+│   ├── wry 0.57.2
+│   │   └── tauri-runtime-wry 2.12.4
+│   │       └── tauri 2.12.6
+│   │           ├── tauri-plugin-fs 2.7.1
+│   │           │   └── tauri-plugin-dialog 2.8.4
+│   │           │       └── p2p-ide 0.1.0
+│   │           ├── tauri-plugin-dialog 2.8.4
+│   │           └── p2p-ide 0.1.0
+│   ├── tauri-runtime-wry 2.12.4
+│   ├── tauri-runtime 2.12.3
+│   │   ├── tauri-runtime-wry 2.12.4
+│   │   └── tauri 2.12.6
+│   └── tauri 2.12.6
+├── soup3 0.5.0
+│   ├── wry 0.57.2
+│   └── webkit2gtk 2.0.2
+├── pango 0.18.3
+│   ├── gtk 0.18.2
+│   │   ├── wry 0.57.2
+│   │   ├── webkit2gtk 2.0.2
+│   │   ├── tauri-runtime-wry 2.12.4
+│   │   ├── tauri-runtime 2.12.3
+│   │   ├── tauri 2.12.6
+│   │   ├── tao 0.37.2
+│   │   │   └── tauri-runtime-wry 2.12.4
+│   │   ├── muda 0.20.0
+│   │   │   ├── tray-icon 0.25.1
+│   │   │   │   └── tauri 2.12.6
+│   │   │   └── tauri 2.12.6
+│   │   └── libappindicator 0.9.0
+│   │       └── tray-icon 0.25.1
+│   └── gdk 0.18.2
+│       ├── webkit2gtk 2.0.2
+│       ├── gtk 0.18.2
+│       └── gdkx11 0.18.2
+│           └── wry 0.57.2
+├── libappindicator 0.9.0
+├── javascriptcore-rs 1.1.2
+│   ├── wry 0.57.2
+│   └── webkit2gtk 2.0.2
+├── gtk 0.18.2
+├── gio 0.18.4
+│   ├── webkit2gtk 2.0.2
+│   ├── soup3 0.5.0
+│   ├── pango 0.18.3
+│   ├── gtk 0.18.2
+│   ├── gdkx11 0.18.2
+│   ├── gdk-pixbuf 0.18.5
+│   │   ├── gtk 0.18.2
+│   │   └── gdk 0.18.2
+│   └── gdk 0.18.2
+├── gdkx11 0.18.2
+├── gdk-pixbuf 0.18.5
+├── gdk 0.18.2
+├── cairo-rs 0.18.5
+│   ├── webkit2gtk 2.0.2
+│   ├── gtk 0.18.2
+│   └── gdk 0.18.2
+└── atk 0.18.2
+    └── gtk 0.18.2
+
+warning: 6 allowed warnings found
+checked 168 pages, 21715 internal links/assets: no problems
+
+> nexus-p2p-ide-site-tools@1.0.0 test
+> node --test
+
+TAP version 13
+# Subtest: arguments: the good ones are read, the others are refused
+ok 1 - arguments: the good ones are read, the others are refused
+  ---
+  duration_ms: 2.009022
+  type: 'test'
+  ...
+# Subtest: text from a page cannot steer the terminal
+ok 2 - text from a page cannot steer the terminal
+  ---
+  duration_ms: 0.142465
+  type: 'test'
+  ...
+# Subtest: redirect rules of vercel.json
+ok 3 - redirect rules of vercel.json
+  ---
+  duration_ms: 0.462149
+  type: 'test'
+  ...
+# Subtest: the slash step comes first, as on Vercel
+ok 4 - the slash step comes first, as on Vercel
+  ---
+  duration_ms: 4.502119
+  type: 'test'
+  ...
+# Subtest: every old address in vercel.json of this site ends at a page
+ok 5 - every old address in vercel.json of this site ends at a page
+  ---
+  duration_ms: 123.492932
+  type: 'test'
+  ...
+# Subtest: every address in the site map of this site answers as it stands
+ok 6 - every address in the site map of this site answers as it stands
+  ---
+  duration_ms: 1.546882
+  type: 'test'
+  ...
+# Subtest: the title and the description of every page are filled in
+ok 7 - the title and the description of every page are filled in
+  ---
+  duration_ms: 16.427944
+  type: 'test'
+  ...
+# Subtest: the server gives pages with their headers and nothing outside the site
+ok 8 - the server gives pages with their headers and nothing outside the site
+  ---
+  duration_ms: 44.539977
+  type: 'test'
+  ...
+# Subtest: the list of pages leaves out build inputs, and --only picks from it
+ok 9 - the list of pages leaves out build inputs, and --only picks from it
+  ---
+  duration_ms: 22.262131
+  type: 'test'
+  ...
+# Subtest: the browser check finds each planted fault and nothing on a good page
+ok 10 - the browser check finds each planted fault and nothing on a good page
+  ---
+  duration_ms: 1667.351842
+  type: 'test'
+  ...
+# Subtest: the signs < and > of flowchart labels become entities, and nothing else changes
+ok 11 - the signs < and > of flowchart labels become entities, and nothing else changes
+  ---
+  duration_ms: 6.23771
+  type: 'test'
+  ...
+# Subtest: markup in a label can only become text, never new markup
+ok 12 - markup in a label can only become text, never new markup
+  ---
+  duration_ms: 0.278212
+  type: 'test'
+  ...
+# Subtest: a drawing that lost a sign is refused
+ok 13 - a drawing that lost a sign is refused
+  ---
+  duration_ms: 0.375768
+  type: 'test'
+  ...
+# Subtest: every spelling of a private repository name is replaced
+ok 14 - every spelling of a private repository name is replaced
+  ---
+  duration_ms: 7.296151
+  type: 'test'
+  ...
+# Subtest: a path inside the private repository goes together with the name
+ok 15 - a path inside the private repository goes together with the name
+  ---
+  duration_ms: 0.291352
+  type: 'test'
+  ...
+# Subtest: a heading id and the link to it change in the same way, and a second pass changes nothing
+ok 16 - a heading id and the link to it change in the same way, and a second pass changes nothing
+  ---
+  duration_ms: 0.259645
+  type: 'test'
+  ...
+# Subtest: ordinary words and links to files on the source host stay as they are
+ok 17 - ordinary words and links to files on the source host stay as they are
+  ---
+  duration_ms: 0.152341
+  type: 'test'
+  ...
+# Subtest: a long hostile text is handled in linear time
+ok 18 - a long hostile text is handled in linear time
+  ---
+  duration_ms: 2.580747
+  type: 'test'
+  ...
+# Subtest: the check accepts a clean site
+ok 19 - the check accepts a clean site
+  ---
+  duration_ms: 34.971247
+  type: 'test'
+  ...
+# Subtest: the check refuses a page and a data file that name a private repository, without printing the name
+ok 20 - the check refuses a page and a data file that name a private repository, without printing the name
+  ---
+  duration_ms: 37.449775
+  type: 'test'
+  ...
+# Subtest: the check refuses a link to a repository that is not on the public list, and a page nobody promised
+ok 21 - the check refuses a link to a repository that is not on the public list, and a page nobody promised
+  ---
+  duration_ms: 39.562994
+  type: 'test'
+  ...
+# Subtest: a repository document loses its links to repositories that are not on the public list, and keeps the text
+ok 22 - a repository document loses its links to repositories that are not on the public list, and keeps the text
+  ---
+  duration_ms: 26.763917
+  type: 'test'
+  ...
+# Subtest: taking links off stays fast on hostile input
+ok 23 - taking links off stays fast on hostile input
+  ---
+  duration_ms: 4.280248
+  type: 'test'
+  ...
+# Subtest: a well formed flow passes, and its sources are found
+ok 24 - a well formed flow passes, and its sources are found
+  ---
+  duration_ms: 43.37499
+  type: 'test'
+  ...
+# Subtest: shape, vocabulary and length are enforced
+ok 25 - shape, vocabulary and length are enforced
+  ---
+  duration_ms: 2.369649
+  type: 'test'
+  ...
+# Subtest: wording that overclaims or names the private repository is refused
+ok 26 - wording that overclaims or names the private repository is refused
+  ---
+  duration_ms: 4.560328
+  type: 'test'
+  ...
+# Subtest: a cited path cannot climb out of the repository or point at pages and docs
+ok 27 - a cited path cannot climb out of the repository or point at pages and docs
+  ---
+  duration_ms: 0.312685
+  type: 'test'
+  ...
+# Subtest: a missing file, a missing name, a part-word match and a link out of the repository are all refused
+ok 28 - a missing file, a missing name, a part-word match and a link out of the repository are all refused
+  ---
+  duration_ms: 43.563224
+  type: 'test'
+  ...
+# Subtest: the loader refuses bad JSON, an invalid flow and a wrong id, and never returns them as usable
+ok 29 - the loader refuses bad JSON, an invalid flow and a wrong id, and never returns them as usable
+  ---
+  duration_ms: 31.877879
+  type: 'test'
+  ...
+# Subtest: legacy flows are listed after conversion only while they have no file, and strict mode fails on them
+ok 30 - legacy flows are listed after conversion only while they have no file, and strict mode fails on them
+  ---
+  duration_ms: 28.030713
+  type: 'test'
+  ...
+# Subtest: two flows cannot share an order, and two steps cannot cite the same code
+ok 31 - two flows cannot share an order, and two steps cannot cite the same code
+  ---
+  duration_ms: 51.842939
+  type: 'test'
+  ...
+# Subtest: flow text is escaped on the page and the only link goes to this repository
+ok 32 - flow text is escaped on the page and the only link goes to this repository
+  ---
+  duration_ms: 0.791682
+  type: 'test'
+  ...
+# Subtest: the filter bar counts the flows and offers only the groups in use
+ok 33 - the filter bar counts the flows and offers only the groups in use
+  ---
+  duration_ms: 0.433158
+  type: 'test'
+  ...
+# Subtest: the page script knows the same step kinds as the rules
+ok 34 - the page script knows the same step kinds as the rules
+  ---
+  duration_ms: 0.363595
+  type: 'test'
+  ...
+# Subtest: every flow of this site passes, and the built page holds each of them
+ok 35 - every flow of this site passes, and the built page holds each of them
+  ---
+  duration_ms: 37.64935
+  type: 'test'
+  ...
+# Subtest: the command line checker reports, limits to one flow, and refuses bad arguments
+ok 36 - the command line checker reports, limits to one flow, and refuses bad arguments
+  ---
+  duration_ms: 707.147192
+  type: 'test'
+  ...
+# Subtest: the header parser refuses unknown, repeated and missing keys
+ok 37 - the header parser refuses unknown, repeated and missing keys
+  ---
+  duration_ms: 1.314538
+  type: 'test'
+  ...
+# Subtest: page files are plain files with allow-listed names
+ok 38 - page files are plain files with allow-listed names
+  ---
+  duration_ms: 18.471113
+  type: 'test'
+  ...
+# Subtest: links outside the allowed kinds stop the build
+ok 39 - links outside the allowed kinds stop the build
+  ---
+  duration_ms: 27.360504
+  type: 'test'
+  ...
+# Subtest: a button name has to stand in the source of the app
+ok 40 - a button name has to stand in the source of the app
+  ---
+  duration_ms: 342.477828
+  type: 'test'
+  ...
+# Subtest: the text rules find each kind of fault
+ok 41 - the text rules find each kind of fault
+  ---
+  duration_ms: 8.23362
+  type: 'test'
+  ...
+# Subtest: only documents on the list are shown, and never one by a link
+ok 42 - only documents on the list are shown, and never one by a link
+  ---
+  duration_ms: 2.590452
+  type: 'test'
+  ...
+# Subtest: links to repositories that are not public lose their address
+ok 43 - links to repositories that are not public lose their address
+  ---
+  duration_ms: 0.394027
+  type: 'test'
+  ...
+# Subtest: generators read only allowed files and known names
+ok 44 - generators read only allowed files and known names
+  ---
+  duration_ms: 1.527545
+  type: 'test'
+  ...
+# Subtest: every page of the site passes its checks
+ok 45 - every page of the site passes its checks
+  ---
+  duration_ms: 677.560993
+  type: 'test'
+  ...
+# Subtest: checkbox marks become the three states, and sub-items keep their id
+ok 46 - checkbox marks become the three states, and sub-items keep their id
+  ---
+  duration_ms: 2.126177
+  type: 'test'
+  ...
+# Subtest: a task counts as done only when its status starts with Done
+ok 47 - a task counts as done only when its status starts with Done
+  ---
+  duration_ms: 0.38943
+  type: 'test'
+  ...
+# Subtest: the private repository never reaches the page (CWE-200)
+ok 48 - the private repository never reaches the page (CWE-200)
+  ---
+  duration_ms: 0.188763
+  type: 'test'
+  ...
+# Subtest: names of people are replaced, links keep their label, long text is cut at a word
+ok 49 - names of people are replaced, links keep their label, long text is cut at a word
+  ---
+  duration_ms: 0.164544
+  type: 'test'
+  ...
+# Subtest: runs are counted by verdict; a comma in the summary changes nothing
+ok 50 - runs are counted by verdict; a comma in the summary changes nothing
+  ---
+  duration_ms: 0.149371
+  type: 'test'
+  ...
+# Subtest: plan text is escaped (CWE-79) and an empty status list stops the build (CWE-754)
+ok 51 - plan text is escaped (CWE-79) and an empty status list stops the build (CWE-754)
+  ---
+  duration_ms: 37.047592
+  type: 'test'
+  ...
+# Subtest: the page made from this repository's own files names neither the private repository nor a goal total
+ok 52 - the page made from this repository's own files names neither the private repository nor a goal total
+  ---
+  duration_ms: 2.710367
+  type: 'test'
+  ...
+# Subtest: the workflow grants write access in one job only and uses no action
+ok 53 - the workflow grants write access in one job only and uses no action
+  ---
+  duration_ms: 10.896457
+  type: 'test'
+  ...
+# Subtest: a missing branch is created at the pushed commit
+ok 54 - a missing branch is created at the pushed commit
+  ---
+  duration_ms: 73.793207
+  type: 'test'
+  ...
+# Subtest: a branch that is behind the pushed commit moves forward without force
+ok 55 - a branch that is behind the pushed commit moves forward without force
+  ---
+  duration_ms: 35.640808
+  type: 'test'
+  ...
+# Subtest: nothing is written when the branch already holds the commit
+ok 56 - nothing is written when the branch already holds the commit
+  ---
+  duration_ms: 51.876146
+  type: 'test'
+  ...
+# Subtest: a diverged branch is refused and nothing is written
+ok 57 - a diverged branch is refused and nothing is written
+  ---
+  duration_ms: 91.951608
+  type: 'test'
+  ...
+# Subtest: a failure other than "not found" never creates the branch
+ok 58 - a failure other than "not found" never creates the branch
+  ---
+  duration_ms: 31.667119
+  type: 'test'
+  ...
+# Subtest: an unexpected answer for the branch is refused
+ok 59 - an unexpected answer for the branch is refused
+  ---
+  duration_ms: 15.784516
+  type: 'test'
+  ...
+# Subtest: a commit id or repository name of the wrong shape is refused before any call
+ok 60 - a commit id or repository name of the wrong shape is refused before any call
+  ---
+  duration_ms: 48.236059
+  type: 'test'
+  ...
+1..60
+# tests 60
+# suites 0
+# pass 60
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2050.226084
+[90m3:09PM[0m [32mINF[0m [1mscanned ~321765 bytes (321.77 KB) in 423ms[0m
+[90m3:09PM[0m [32mINF[0m [1mno leaks found[0m

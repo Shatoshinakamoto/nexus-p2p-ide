@@ -1,0 +1,1 @@
+steps of release.yml (source, attach-release); python3 -I scripts/test_history_test.py; npm test; npm audit

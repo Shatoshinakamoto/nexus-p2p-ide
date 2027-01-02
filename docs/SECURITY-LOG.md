@@ -12,13 +12,106 @@ Every security patch, hardening change, CVE remediation and accepted risk, newes
 - **Accepted risk:** a person who pins without comparing trusts the file as it is; that was also so with a typed digest
 - **Verification:** all CI steps passed: 635 core and shell tests, 39 webview tests, 326 browser checks, npm audit gate with 0 findings. Run: [2026-12-26_143501Z_ide-app_4b98ac2](../HistoryTest/runs/2026-12-26_143501Z_ide-app_4b98ac2/RUN.md)
 
+## 2026-12-30 — Bump `zbus` to `5.19.2` and `zvariant` to `5.15.2` (`RUSTSEC-2026-0740`, `RUSTSEC-2026-0741`, `HX-18`)
+- **Type:** CVE remediation
+- **CVE / CWE / advisory:** `RUSTSEC-2026-0740` (D-Bus message disconnect / memory exhaustion), `RUSTSEC-2026-0741` (untrusted data memory exhaustion / panic)
+- **Affected:** `app/src-tauri/Cargo.lock` (`zbus` `5.19.1 -> 5.19.2`, `zvariant` `5.15.1 -> 5.15.2`, `zvariant_utils` `4.2.0 -> 4.2.1`).
+- **What changed:** Minimal lockfile patch bumps via `cargo update -p zbus --precise 5.19.2` and `cargo update -p zvariant --precise 5.15.2` with zero manifest changes or new ignores.
+- **Why it is secure now:** Removes both vulnerabilities reported by live `cargo audit` (NIST SI-2, RA-5, SSDF RV.1.1).
+- **Verification:** `cargo audit` reported 0 vulnerabilities (only pre-existing accepted warnings remain under `AUD-IDE-02a`).
+
+## 2026-12-29 — Bump `zbus` to `5.19.1` (`RUSTSEC-2026-0724`, `HX-18`)
+- **Type:** CVE remediation
+- **CVE / CWE / advisory:** `RUSTSEC-2026-0724` (D-Bus unknown header field disconnect)
+- **Severity:** Medium — `5.5` (RustSec advisory score; live `cargo audit` run 2026-12-29)
+- **Affected:** `app/src-tauri/Cargo.lock` (`zbus` `5.19.0 -> 5.19.1`, `zbus_macros` `5.19.0 -> 5.19.2`).
+- **What changed:** Minimal lockfile patch bump via `cargo update -p zbus --precise 5.19.1` with zero manifest changes or new ignores.
+- **Why it is secure now:** Removes the reported `RUSTSEC-2026-0724` vulnerability from `cargo audit` (NIST SI-2, RA-5, SSDF RV.1.1).
+- **Verification:** `cargo audit` exited `0` (0 vulnerabilities; pre-existing accepted warnings remain tracked under `AUD-IDE-02a`).
+
+## 2026-12-26 — Training records on community items (DST-11)
+- **Type:** hardening (with a new feature that shows claims from outside)
+- **CVE / CWE / advisory:** none. CWE-345, CWE-347, CWE-20, CWE-400, CWE-451, CWE-918, CWE-79
+- **Severity:** not scored; new code, no known attack
+- **Affected:** `core/src/{training_lineage,community,community_scores}.rs`, `app/src-tauri/src/community.rs`, `app/src/components/{CommunityLineage,CommunityPanel}.tsx`, `app/src/lib/communityLineage.ts`. No package was added
+- **What changed:** the item view reads signed training records about the item's file from the active gateway
+- **Why it is secure now:** a record counts only when its content id, its signature for its own kind and the file it names fit; the gateway's list is a hint; request paths hold fixed words and checked content ids (NIST SI-10, AU-10)
+- **Accepted risk:** the ML-DSA-65 half of a hybrid signature is not checked here, as for manifests; a record proves who said something, not that it is true, and the page shows the key
+- **Verification:** [2026-12-26_222216Z_core_48b0660](../HistoryTest/runs/2026-12-26_222216Z_core_48b0660/RUN.md) (719 core tests, clippy of core and shell), [2026-12-26_222426Z_app_48b0660](../HistoryTest/runs/2026-12-26_222426Z_app_48b0660/RUN.md) (49 window tests, 362 browser checks); 0 failed
+
+## 2026-12-26 — Scores on community items (CSH-33)
+- **Type:** hardening (with a new feature that shows numbers from outside)
+- **CVE / CWE / advisory:** none. CWE-345 (whose number it is), CWE-20, CWE-451, CWE-636, CWE-770, CWE-918, CWE-79
+- **Severity:** not scored; new code, no known attack
+- **Affected:** `core/src/{community_scores,community,bench_scores}.rs`, `app/src-tauri/src/community.rs`, `app/src/components/{CommunityScores,CommunityPanel}.tsx`, `app/src/lib/communityScores.ts`. No package was added
+- **What changed:** the item view reads benchmark scores from the local scores file, or replay scores and vote counts from the active gateway
+- **Why it is secure now:** benchmark scores are found by content id, so a package cannot borrow a score by its name; answers of a gateway are checked for shape and range, and a wrong one gives no score; request paths hold a checked content id only (NIST SI-10)
+- **Accepted risk:** votes and replay scores are the gateway's own count, which the page says; single votes are not verified in the IDE
+- **Verification:** [2026-12-26_174647Z_core_6ca8f6e](../HistoryTest/runs/2026-12-26_174647Z_core_6ca8f6e/RUN.md) (core, 685 tests); [2026-12-26_174805Z_app_6ca8f6e](../HistoryTest/runs/2026-12-26_174805Z_app_6ca8f6e/RUN.md) (shell, 35 window tests, 333 browser checks, scripts); [2026-12-26_174637Z_community_6ca8f6e](../HistoryTest/runs/2026-12-26_174637Z_community_6ca8f6e/RUN.md) (real `nexus-share` and a real hub: list, vote, read the count).
+
+## 2026-12-26 — An imported card no longer counts as finished work
+- **Type:** patch
+- **CVE / CWE / advisory:** none; CWE-345, NIST SP 800-53 SA-11, AU-10
+- **Severity:** no CVSS score made; the person had to import the file, and nothing ran or was approved by it
+- **Affected:** `core/src/develop_exchange.rs`, `core/src/ade.rs`
+- **What changed:** a spec card that a file calls built comes to Review as an open card; the preview shows its whole text and linked
+  files; a deletion in a file leaves archived cards alone.
+- **Why it is secure now:** "built" is only given on this computer, by the person, with every task, check and file in order.
+- **Verification:** `cargo test --lib -- ade develop_exchange`; runs `HistoryTest/runs/2026-12-26_201442Z_ide-app_68246a4` (whole workflow; the core job
+  stopped at a lint) and `HistoryTest/runs/2026-12-26_202336Z_ide-app_85597e0` (core, shell lint and extension after the repair: pass).
+
+## 2026-12-26 — Second list of faults: extension, missions, commits, packages and copies
+- **Type:** patch
+- **CVE / CWE / advisory:** no CVE. CWE-59 and CWE-200 (hidden files through a hard link or a dependency folder), CWE-636 and CWE-451 (files taken for deleted), CWE-862 and CWE-15 (files that steer later runs), CWE-367 and CWE-345 (another commit than the one shown), CWE-732 (permissions after a save), CWE-400 (waiting for a pipe), CWE-20 (a name that stands twice in a settings file)
+- **Severity:** not scored. Found by our own review on 2026-12-26; no report of use. Three points matter most: the VS Code extension could read a hidden file through a hard link and send its text to the chosen gateway; very large folders could lose files in the gateway project; a key file could get into a community package if the later search for keys missed it
+- **Affected:** `core/src/{workspace,projects,gwapi,runner,localbox,community_publish,mission_snapshot,agent_turn,precommit_secret_scan,settings_io,secret_redactor,command_risk}.rs`, `app/src-tauri/src/{agent,agent_commits,missions,ade,main}.rs`, `app/src/`, `vscode-extension/src/{agent,missions,gateway}/`, `vscode-extension/src/missionsView.ts`. One dependency changed: `minimatch` 11.0.9 to 11.0.13 in the packer of the VS Code extension (GHSA-3924-r96c-gp9w, low, not part of the extension that people install)
+- **What changed:** see the [changelog](CHANGELOG.md) of the same day, one line per fault
+- **Why it is secure now:** the extension judges the file that is really open, like the app. "Gone" is asked from the disk, and any doubt keeps the file. The person's yes for steering files is sent only after the gateway asked for it, and the gateway checks the owner itself. A commit of the agent carries the SHA-256 of what was on the screen (OWASP LLM06, NIST AC-6)
+- **Accepted risk:** a hard link inside a dependency folder to a secret outside the open folder is not recognised. Deeper in a dependency folder, files with names such as `*.pem` can be read by a run in the local sandbox, because packages need them. On a Mac, quitting with Cmd+Q was not tried and may close without the question about unsaved text
+- **Verification:** a test for each fault that a test can show. Run: [2026-12-26_151351Z_ide-app_5cf025a](../HistoryTest/runs/2026-12-26_151351Z_ide-app_5cf025a/RUN.md): 640 tests of the core, 7 of the shell, 32 of the webview, 327 checks in the window, 71 of the extension, 0 failed; [2026-12-26_151814Z_vscode-extension_5cf025a](../HistoryTest/runs/2026-12-26_151814Z_vscode-extension_5cf025a/RUN.md) after the change of the packer
+
+## 2026-12-26 — Sheets, page previews and file checkers read untrusted files
+- **Type:** hardening (controls of a new feature)
+- **CVE / CWE / advisory:** none; CWE-79, CWE-94, CWE-116, CWE-22, CWE-200, CWE-400, CWE-362, CWE-345
+- **Severity:** not scored; no fault in earlier versions
+- **Affected:** `core/nexus-sheet/` (copy of nexus-engine's reader), `core/src/{sheets,checkers,ade,ade_spec,agent}.rs`,
+  `app/src-tauri/src/{sheets,ade}.rs`, `app/src/nxs/`, `app/src/components/{FileSide,ProblemList,SpecCard}.tsx`
+- **What changed:** the window shows calculated sheets and pages made from project files, and board cards depend on what a checker says
+- **Why it is secure now:** formulas are data, never code. The grid refuses text that would be a formula. The page preview makes no HTML
+  and follows no link. Sheets are read only below the page's folder, without private names. The core checks the saved file itself before a
+  card is done (NIST SA-11); only the person takes a file off a card, archives a spec card or imports. The copied reader is
+  pinned by SHA-256 (NIST SI-7, SR-4)
+- **Dependencies:** num-bigint 0.4.8, num-rational 0.4.2, num-traits 0.2.19, num-integer 0.1.47 are new. `cargo audit` 0.23.0 on 2026-12-26: no
+  vulnerability in either lock file; the shell keeps the six warnings about other packages (chrono, glib, proc-macro-error, zbus_names, zvariant, zvariant_derive) that it had before
+- **Verification:** `HistoryTest/runs/2026-12-26_151429Z_ide-app_5e1be66`
+
+## 2026-12-26 — Secrets are refused where text is saved, masked where it leaves, and files from another program change nothing by themselves (FQK-6, 8, 13, 41, 42)
+- **Type:** hardening (with new features that read files from outside)
+- **CVE / CWE / advisory:** none. CWE-312, CWE-532, CWE-200, CWE-201 (secrets and personal data in stored and sent text); CWE-22, CWE-59, CWE-367, CWE-345, CWE-400, CWE-770, CWE-20 (hand-off folders); CWE-362 (two windows, one board); CWE-407 (scan time); CWE-88, CWE-306 (command line, second start)
+- **Severity:** not scored; no attack is known. The parts that read files from outside are new, and the Agent workspace is off until the person turns it on
+- **Affected:** `core/src/{secret_redactor,ade,develop_exchange,handoff,instance,a2a,repo_memory,checkpoints}.rs`, `app/src-tauri/src/{ade,exchange,instance,a2a,main}.rs`, `app/src/components/{HandoffPanel,AgentWorkspaceView}.tsx`. No package was added; `serde_json` got its own feature `float_roundtrip`, and the lock files did not change
+- **What changed:** one detector (`secret_redactor`) now decides at every place where the board, notes, checkpoint labels and tasks for outside agents are written, and cleans every export. It knows more key formats and runs in linear time. Hand-off folders are read through one folder handle against a fixed list of names, sizes and SHA-256 sums; every record is checked before the board changes, and a secret in one is masked before it is read or shown. A placeholder or code beside a password's name is recognised by its whole form, not by how it begins. The board is changed under a file lock. The command line knows two constants and nothing else
+- **Why it is secure now:** a write that holds a known secret shape fails closed with a message that does not repeat it (NIST SI-10, SC-28). What comes from a file is never the person's work, never approved and never done, and an existing record changes or goes only when the person picks it (NIST AC-3, AC-6, OWASP LLM01). The person sees the exact files before they are written
+- **Accepted risk:** the scan finds known shapes only; a secret in a new form passes it, which is why the preview comes first. The manifest of a hand-off is not signed: it shows damage, not tampering. The one-window rule is a convenience and protects nothing. Text saved before this change stays as it is until it is saved again. Nothing here was tested on Windows or macOS yet
+- **Verification:** 352 made-up secrets of 22 families through every write and export: 0 left in clear; 11 passwords as people make them up: refused or masked at every place; of 500 sentences put together from 20 beginnings and 25 endings 0 were refused, and of about 138,000 lines in `docs/` 3 (the rules were improved with those lines); one refused folder per rule; 500 two-sided edits: 0 silent changes; 20 second starts and 20 kills of the real program. Runs: [2026-12-26_150617Z_core_5a3fa31](../HistoryTest/runs/2026-12-26_150617Z_core_5a3fa31/RUN.md), [2026-12-26_145924Z_shell_1bdfcfe](../HistoryTest/runs/2026-12-26_145924Z_shell_1bdfcfe/RUN.md), [2026-12-26_150120Z_shell_1bdfcfe](../HistoryTest/runs/2026-12-26_150120Z_shell_1bdfcfe/RUN.md), [2026-12-26_150125Z_ui_1bdfcfe](../HistoryTest/runs/2026-12-26_150125Z_ui_1bdfcfe/RUN.md), [2026-12-26_150839Z_security-scan_5a3fa31](../HistoryTest/runs/2026-12-26_150839Z_security-scan_5a3fa31/RUN.md)
+
+## 2026-12-26 — Release workflow, test recorder and minimatch
+- **Type:** hardening; CVE remediation (development tool)
+- **CVE / CWE / advisory:** GHSA-3924-r96c-gp9w (minimatch 11.0.6 to 11.0.9); CWE-829 and CWE-250 (release workflow), CWE-532, CWE-636 and CWE-1333 (recorder)
+- **Severity:** not scored by us. minimatch is used only by the packager of the VS Code companion, on our own files. No report of use
+- **Affected:** `.github/workflows/{release,regenerate-roadmap-once}.yml`, `scripts/history_test.py`, `vscode-extension/package-lock.json`
+- **What changed:** every job of the release workflow could write to the repository and used actions by a movable tag; now one job may write and every action has a commit id. The recorder blanks key-like values, bounds two rules that were slow on long lines, and refuses a run that gitleaks would flag. minimatch is 11.0.13, two weeks old on this day; the newest version was a few hours old and was left out on purpose
+- **Why it is secure now:** least privilege (NIST SP 800-53 AC-6), fixed inputs (SR-3, SLSA), a record that cannot be changed later is checked before it exists (AU-9), and a scanner that gives no answer counts as a finding
+- **Accepted risk:** without gitleaks on the machine only the built-in rules check a run, and the recorder says so
+- **Verification:** 30 recorder tests, 64 tests of the companion, `npm audit` 0 and osv-scanner without findings, release steps tried with a stand-in for the upload: [2026-12-26_144152Z_release-tools_01a0366](../HistoryTest/runs/2026-12-26_144152Z_release-tools_01a0366/RUN.md)
+
 ## 2026-12-26 — Protections that existed only as code now work in the window
 - **Type:** hardening, with patches
 - **CVE / CWE / advisory:** no CVE. CWE-798 and CWE-312 (keys in commits), CWE-778 and NIST AU-9, AU-10 (records), CWE-451 (risk mark, address in the preview, files that would be removed), CWE-400 (Stop), CWE-20 (settings file), CWE-276 (claims table), CWE-532 (rest of a key block in masked text)
 - **Severity:** not scored. Found by our own review on 2026-12-22; no report of use. The largest loss was possible with "Send folder to the project": files that a mission had made only in the project were removed without a question
 - **Affected:** `core/src/{records,dev_orch,precommit_secret_scan,edit_hunks,mission_snapshot,agent,agent_turn,ade,client,container,projects,runner,settings_io,secret_redactor,agent_locks,gateways}.rs`, `app/src-tauri/src/{records,lease,main,agent,run,scm,agent_commits,missions,net,ade}.rs`, `app/src/`. No dependency was added or changed
 - **What changed:** see the [changelog](CHANGELOG.md) of the same day
-- **Why it is secure now:** a commit with a known form of a key stops until the person saw the place and says yes. Records hold fixed words, times, exit codes and masked commands, in files of the owner only; a chain that does not check gets no new lines. Only a person can remove a check, so a model cannot finish an item by removing the check that fails (NIST SA-11). The enrolment token and node key of the board are random, new at each start and only in memory
+- **Why it is secure now:** a commit with a known form of a key stops until the person saw the place and says yes. Records hold fixed words, times, exit codes and masked commands, in files of the owner only; a chain that does not check gets no new lines. Only a person can remove a check, so a model cannot finish an item by removing the check that fails (NIST SA-11). The enrolment token and node key of the board are random and lie in files that only the owner can read; the admin key is new at each start and only in memory
 - **Accepted risk:** the receipts are signed with a key on the same computer, and nothing notices a deleted activity file. A gateway on this computer without a key trusts every program on this computer; that is the choice of whoever runs it. The risk mark and the key check know patterns, not meaning. After Stop, the connection to a silent gateway may stay open until its time limit; nothing it sends is used. The app still does not check its own files at the start, because there is no signed release
 - **Verification:** a test for each point. Run: 630 core tests, 32 webview tests and 320 window checks passed; 8 core tests are ignored (they need a real gateway, node or tool). The test with the real Go gateway was run by hand on Linux. [2026-12-26_132042Z_ide-app_644e31b](../HistoryTest/runs/2026-12-26_132042Z_ide-app_644e31b/RUN.md)
 

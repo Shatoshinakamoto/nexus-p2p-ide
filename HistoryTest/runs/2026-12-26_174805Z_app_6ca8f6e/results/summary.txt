@@ -1,0 +1,11 @@
+id: 2026-12-26_174805Z_app_6ca8f6e
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 72
+failed: 0
+skipped: 0
+count_unit: tests
+exit_code: 0
+duration_s: 120.2
+commit: 6ca8f6ef1131427d91fada810fd303458621902f
+machine: cloud

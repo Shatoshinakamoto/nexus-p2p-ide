@@ -23,12 +23,13 @@
 use crate::{audit, AppState};
 use p2p_ide_core::ade::{self, Actor, AdeStore, Board};
 use p2p_ide_core::ext_detail::{self, Detail};
-use p2p_ide_core::extensions;
+use p2p_ide_core::workspace::Workspace;
+use p2p_ide_core::{extensions, secret_redactor};
 use serde::Serialize;
 use serde_json::Value;
 use tauri::{AppHandle, State};
 
-const ACTIONS: [&str; 13] = [
+const ACTIONS: [&str; 22] = [
     "itemAdd",
     "itemMove",
     "itemLinkCheck",
@@ -42,14 +43,35 @@ const ACTIONS: [&str; 13] = [
     "creditAdd",
     "creditConfirm",
     "creditRemove",
+    // OMS-I3: structured files of an item; OMS-I4: spec-change cards.
+    "itemLinkFile",
+    "itemUnlinkFile",
+    "fileWritten",
+    "specSet",
+    "specTaskAdd",
+    "specTaskSet",
+    "specDecide",
+    "specArchive",
+    "developLink",
 ];
 
-fn store_and_key(app: &AppHandle, state: &State<AppState>) -> Result<(AdeStore, String), String> {
+/// The open folder's board store and key (exchange.rs uses the same).
+pub(crate) fn store_and_key(app: &AppHandle, state: &State<AppState>) -> Result<(AdeStore, String), String> {
     let key = {
         let guard = state.workspace.lock().map_err(|_| "internal error".to_string())?;
         guard.as_ref().ok_or_else(|| "open a folder first".to_string())?.key()
     };
     Ok((AdeStore::new(crate::net::data_dir(app)?.join("ade")), key))
+}
+
+/// The open folder, to look at an item's linked files on disk when it is to be closed (OMS-I3).
+fn folder(state: &State<AppState>) -> Result<Workspace, String> {
+    state
+        .workspace
+        .lock()
+        .map_err(|_| "internal error".to_string())?
+        .clone()
+        .ok_or_else(|| "open a folder first".into())
 }
 
 /// The open folder's board, for the assistant's turn.
@@ -83,9 +105,12 @@ pub async fn ade_act(
 ) -> Result<Value, String> {
     let (store, key) = store_and_key(&app, &state)?;
     let word = audit_word(&action);
-    let r = tauri::async_runtime::spawn_blocking(move || store.act(&key, Actor::Person, &action, &payload))
-        .await
-        .map_err(|_| "internal error".to_string())?;
+    let ws = folder(&state)?;
+    let clean = move |f: &str| ade::clean_on_disk(&ws, f);
+    let r =
+        tauri::async_runtime::spawn_blocking(move || store.act_with(&key, Actor::Person, &action, &payload, &clean))
+            .await
+            .map_err(|_| "internal error".to_string())?;
     match r {
         Ok((v, _rev)) => {
             audit("ade_person", word);
@@ -117,13 +142,15 @@ pub async fn ade_apply_reply(
         return Err("that reply is too long".into());
     }
     let (store, key) = store_and_key(&app, &state)?;
+    let ws = folder(&state)?;
+    let clean = move |f: &str| ade::clean_on_disk(&ws, f);
     tauri::async_runtime::spawn_blocking(move || {
         ade::model_blocks(&reply)
             .into_iter()
             .map(|(action, p)| {
                 let word = audit_word(&action);
                 // SECURITY: the actor is fixed here, never taken from the reply or the webview.
-                match store.act(&key, Actor::Model, &action, &p) {
+                match store.act_with(&key, Actor::Model, &action, &p, &clean) {
                     Ok(_) => {
                         audit("ade_model", word);
                         BlockResult { action: word.into(), ok: true, message: String::new() }
@@ -150,7 +177,8 @@ pub async fn ext_detail(namespace: String, name: String) -> Result<Detail, Strin
 }
 
 /// The open folder's board in NEXUS Develop's record shape for Develop project `project_id` (roadmap I8e). Read-only;
-/// approvals are never exported (see `p2p_ide_core::ade::export_develop`).
+/// approvals are never exported (see `p2p_ide_core::ade::export_develop`). The older text form; exchange.rs has the
+/// hand-off folder.
 #[tauri::command]
 pub async fn ade_export_develop(
     app: AppHandle,
@@ -159,7 +187,8 @@ pub async fn ade_export_develop(
 ) -> Result<Value, String> {
     let (store, key) = store_and_key(&app, &state)?;
     let r = tauri::async_runtime::spawn_blocking(move || {
-        store.load(&key).and_then(|b| ade::export_develop(&b, &project_id))
+        // SECURITY: secrets, personal paths and this computer's names are masked (FQK-13, CWE-200).
+        store.load(&key).and_then(|b| ade::export_develop(&b, &project_id, &secret_redactor::local_names()))
     })
     .await
     .map_err(|_| "internal error".to_string())?;
@@ -204,10 +233,13 @@ pub async fn ade_check_run(
     let req = p2p_ide_core::runner::check(&ws, &input).map_err(str::to_string)?;
     let mut run = crate::run::run_on(&app, &state, &runner, image.as_deref().unwrap_or("python"), None)?;
     let busy = crate::run::RunBusy::take(&state.sync_busy)?;
+    let dir = crate::net::data_dir(&app)?;
     audit("ade_check", "started");
     tauri::async_runtime::spawn_blocking(move || {
         let _busy = busy;
         let result = run(&req, &mut |_| {})?;
+        // Like every other run, it leaves a signed receipt (NIST AU-10).
+        crate::records::receipt(&dir, &req, &result);
         let payload = serde_json::json!({"id": check.id, "passed": result.ok(), "digest": digest});
         store.act(&key, Actor::Person, "checkRecord", &payload).map_err(|e| e.message().to_string())?;
         audit("ade_check", if result.ok() { "passed" } else { "failed" });

@@ -9,7 +9,7 @@
 //! How a run works (Linux):
 //!   1. A **snapshot** of the folder is copied into a fresh owner-only job folder (the agent deny list applies:
 //!      `.env`, keys, `.git` ... are not copied). `node_modules` and `.venv` folders are linked read-only instead
-//!      of copied. Build output goes to a per-folder cache (`target`, Go and npm caches) owned by the IDE.
+//!      of copied, without hidden names directly in them. Build output goes to a per-folder cache (`target`, Go and npm caches) owned by the IDE.
 //!   2. The program is found on PATH (absolute entries outside the open folder) or in the copy's `.venv`.
 //!   3. The IDE forks; the child (the "trampoline") enters new **user, network, IPC, PID, UTS, cgroup and mount
 //!      namespaces** (own uid mapped to itself, so no capabilities outside), then forks the job, which is PID 1
@@ -27,8 +27,8 @@
 //! Security controls (with TandemForge's references): namespaces and an empty network namespace (NIST SC-7,
 //! SC-39); Landlock allow-list of folders (CWE-22, CWE-284, NIST AC-3, AC-6); seccomp (CWE-269, CWE-668); rlimits
 //! and a wall-clock kill (CWE-400, CWE-770); no shell between the IDE and the program, argv only (CWE-78); a
-//! cleared environment (CWE-426, CWE-427, CWE-526); files copied without following links (CWE-59); secrets never
-//! copied (CWE-200). Fail closed: any confinement step that fails ends the job with exit code 126 before the
+//! cleared environment (CWE-426, CWE-427, CWE-526); files copied without following links (CWE-59); files with hidden
+//! names not copied (CWE-200). Fail closed: any confinement step that fails ends the job with exit code 126 before the
 //! program starts, and the runner is offered only when [`available`] says the kernel has every piece.
 //!
 //! Accepted risks (toolchain mode, documented in run-and-test.md): the job may execute any program in the system
@@ -38,6 +38,7 @@
 //! Dependencies: libc (system calls; already in the lockfile through other crates), the core's workspace, agent
 //! (deny list), runner and testparse modules.
 
+use crate::agent::denied;
 use crate::runner::MAX_STREAM;
 use crate::runner::{RunRequest, RunResult};
 #[cfg(target_os = "linux")]
@@ -131,6 +132,39 @@ fn copy_open(src: std::fs::File, target: &Path) -> Result<(), String> {
     Ok(())
 }
 
+/// Links one dependency folder of the project (`real`) into the copy at `target`, for reading only.
+///
+/// The folder is linked as a whole, unless something directly in it has a hidden name (`node_modules/.npmrc`,
+/// `.venv/.env`: a place where people and tools do put keys). Then the copy gets a real folder with one link per entry,
+/// without the hidden ones, and the sandbox may read only those entries (CWE-200, CWE-284).
+///
+/// Known limit: deeper names are package contents (`certifi/cacert.pem`) and stay readable.
+#[cfg(unix)]
+fn link_dependencies(ws: &Workspace, real: &Path, target: &Path, rel: &str, snap: &mut Snapshot) -> Result<(), String> {
+    let fail = |_| "could not prepare the run folder".to_string();
+    let entries: Vec<_> = std::fs::read_dir(real).map_err(fail)?.collect::<Result<_, _>>().map_err(fail)?;
+    // SECURITY: a name that is not Unicode cannot be compared with the list, so it counts as hidden.
+    let hidden = |e: &std::fs::DirEntry| e.file_name().to_str().is_none_or(|n| denied(&format!("{rel}/{n}")));
+    if !entries.iter().any(hidden) {
+        std::os::unix::fs::symlink(real, target).map_err(fail)?;
+        snap.linked.push(real.to_path_buf());
+        return Ok(());
+    }
+    std::fs::create_dir(target).map_err(fail)?;
+    for e in entries.iter().filter(|e| !hidden(e)) {
+        std::os::unix::fs::symlink(e.path(), target.join(e.file_name())).map_err(fail)?;
+        // SECURITY: an entry that is itself a link adds no right to read outside the open folder (CWE-22, CWE-59), and
+        // none to a hidden file next to it.
+        if let Ok(p) = e.path().canonicalize() {
+            let inside = p.strip_prefix(ws.root()).ok().and_then(|r| r.to_str()).is_some_and(|r| !denied(r));
+            if inside && p != real {
+                snap.linked.push(p);
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Copies the folder's files into `dest`: the agent deny list applies, links are not followed and build folders are
 /// skipped. Dependency folders (`node_modules`, `.venv`) are linked read-only when `link_deps` is true (the Linux
 /// local sandbox, which mounts nothing) and copied otherwise (Windows, and containers, where a host link would
@@ -139,15 +173,15 @@ fn copy_open(src: std::fs::File, target: &Path) -> Result<(), String> {
 /// A folder with more entries than the copy may hold is an error, never a partial copy; a file that is too large or
 /// cannot be read is left out and named in [`Snapshot::left_out`].
 ///
-/// Security: every file is opened through `guarded.rs` (confined to the root, `agent::denied` applied to the file
-/// really opened) and copied from that handle, so secrets never enter the job folder, also not through a hard link or
-/// a file swapped during the copy (CWE-200, CWE-367); symlinks in the project are not copied (CWE-59); counts and sizes
-/// are capped (CWE-400).
+/// Security: every copied file is opened through `guarded.rs` (confined to the root, `agent::denied` applied to the file
+/// really opened) and copied from that handle, so a file with a hidden name does not enter the job folder, also not
+/// through a hard link or a file swapped during the copy (CWE-200, CWE-367); symlinks in the project are not copied
+/// (CWE-59); counts and sizes are capped (CWE-400). Linked dependency folders follow [`link_dependencies`].
 pub(crate) fn snapshot(ws: &Workspace, dest: &Path, link_deps: bool) -> Result<Snapshot, String> {
     #[cfg(windows)]
     let _ = link_deps;
     let mut snap = Snapshot { linked: vec![], venv_bin: None, left: vec![], left_count: 0 };
-    let guard = ws.guarded(crate::agent::denied);
+    let guard = ws.guarded(denied);
     const TOO_LARGE: &str = "the folder is too large for a local run (20000 files, 512 MiB)";
     let (mut files, mut bytes) = (0usize, 0u64);
     let mut stack: Vec<String> = vec![String::new()];
@@ -169,11 +203,10 @@ pub(crate) fn snapshot(ws: &Workspace, dest: &Path, link_deps: bool) -> Result<S
                     if !real.starts_with(ws.root()) {
                         continue;
                     }
-                    std::os::unix::fs::symlink(&real, &target).map_err(|_| "could not prepare the run folder")?;
                     if e.name != "node_modules" && real.join("bin").is_dir() && dir_rel.is_empty() {
                         snap.venv_bin = Some(target.join("bin"));
                     }
-                    snap.linked.push(real);
+                    link_dependencies(ws, &real, &target, &e.rel, &mut snap)?;
                 }
                 // Windows: links need extra rights there, so dependency folders are copied like any folder (within
                 // the same caps); a virtual environment's programs are in `Scripts`.
@@ -192,14 +225,15 @@ pub(crate) fn snapshot(ws: &Workspace, dest: &Path, link_deps: bool) -> Result<S
                     stack.push(e.rel);
                 }
                 EntryKind::File => {
+                    // First: a file that is not copied does not count.
+                    if e.size > MAX_COPY_FILE {
+                        snap.leave_out(&e.rel, "larger than 100 MiB");
+                        continue;
+                    }
                     files += 1;
                     bytes += e.size;
                     if files > MAX_COPY_FILES || bytes > MAX_COPY_BYTES {
                         return Err(TOO_LARGE.into());
-                    }
-                    if e.size > MAX_COPY_FILE {
-                        snap.leave_out(&e.rel, "larger than 100 MiB");
-                        continue;
                     }
                     match guard.open_file(&e.rel) {
                         Ok(src) => copy_open(src, &target)?,
@@ -403,6 +437,7 @@ mod linux {
             }
             let all = fs_rights(abi);
             let read_exec_rights = FS_EXECUTE | FS_READ_FILE | FS_READ_DIR;
+            let read_exec_file = FS_EXECUTE | FS_READ_FILE;
             let file_rights = FS_EXECUTE | FS_WRITE_FILE | FS_READ_FILE | if abi >= 3 { FS_TRUNCATE } else { 0 };
             let c =
                 |p: &Path| CString::new(p.as_os_str().as_encoded_bytes()).map_err(|_| "a folder name is not usable");
@@ -411,7 +446,10 @@ mod linux {
                 rules.push(Rule { path: c(Path::new(d))?, rights: read_exec_rights, dir: true, optional: true });
             }
             for d in read_exec {
-                rules.push(Rule { path: c(d)?, rights: read_exec_rights, dir: true, optional: false });
+                // A single file (an entry of a dependency folder) takes no folder rights; the kernel refuses them.
+                let dir = d.is_dir();
+                let rights = if dir { read_exec_rights } else { read_exec_file };
+                rules.push(Rule { path: c(d)?, rights, dir, optional: false });
             }
             for d in rw {
                 rules.push(Rule { path: c(d)?, rights: all, dir: true, optional: false });
@@ -1429,6 +1467,65 @@ mod tests {
             argv: vec!["python3".into(), "-c".into(), code.into()],
             timeout_s: timeout,
             ..Default::default()
+        }
+    }
+
+    /// Regression (2026-12-26): a key file put directly into a dependency folder could be read by the run.
+    #[test]
+    fn hidden_names_in_a_dependency_folder_stay_out() {
+        use std::os::unix::fs::symlink;
+        let (w, d) = project();
+        for p in ["node_modules/pkg", "node_modules/.store/dep", "sub/node_modules/other"] {
+            std::fs::create_dir_all(d.join(p)).unwrap();
+        }
+        std::fs::write(d.join("node_modules/pkg/index.js"), "ok-pkg").unwrap();
+        std::fs::write(d.join("node_modules/.store/dep/index.js"), "ok-dep").unwrap();
+        std::fs::write(d.join("node_modules/.lock.json"), "ok-lock").unwrap();
+        std::fs::write(d.join("node_modules/.npmrc"), "token-word").unwrap();
+        symlink(".store/dep", d.join("node_modules/dep")).unwrap();
+        symlink("../.env", d.join("node_modules/env.txt")).unwrap();
+        symlink("/etc", d.join("node_modules/outside")).unwrap();
+        let job = tmp("job");
+        let snap = snapshot(&w, &job, true).unwrap();
+        let real = d.canonicalize().unwrap();
+        assert!(!job.join("node_modules/.npmrc").exists());
+        assert_eq!(std::fs::read_to_string(job.join("node_modules/dep/index.js")).unwrap(), "ok-dep");
+        assert!(!snap.linked.contains(&real.join("node_modules")), "not the whole folder: {:?}", snap.linked);
+        assert!(!snap.linked.iter().any(|p| p.ends_with(".env") || p.ends_with(".npmrc") || p.ends_with("etc")));
+        // A folder without such a name is linked whole, as before.
+        assert!(snap.linked.contains(&real.join("sub/node_modules")));
+
+        if available().available && find_program("python3", &std::env::var("PATH").unwrap_or_default(), &[]).is_some() {
+            let data = tmp("data");
+            let code = format!(
+                "for p in ['node_modules/pkg/index.js', 'node_modules/dep/index.js', 'node_modules/.lock.json', \
+                 'node_modules/env.txt', {:?}]:\n    try: print(open(p).read())\n    except OSError: print('no')\n",
+                real.join("node_modules/.npmrc").to_string_lossy()
+            );
+            let r = run(&w, &check(&w, &py(&w, &code, None)).unwrap(), &data, &mut |_| {}).unwrap();
+            assert_eq!(
+                r.stdout.lines().collect::<Vec<_>>(),
+                ["ok-pkg", "ok-dep", "ok-lock", "no", "no"],
+                "{}",
+                r.stderr
+            );
+            let _ = std::fs::remove_dir_all(&data);
+        }
+        for p in [&d, &job] {
+            let _ = std::fs::remove_dir_all(p);
+        }
+    }
+
+    /// One very large file is left out; it does not stop the run.
+    #[test]
+    fn a_very_large_file_is_left_out_not_refused() {
+        let (w, d) = project();
+        std::fs::File::create(d.join("big.bin")).unwrap().set_len(MAX_COPY_BYTES + 1).unwrap(); // sparse
+        let job = tmp("job");
+        let snap = snapshot(&w, &job, true).unwrap();
+        assert!(snap.left_out().contains("big.bin") && job.join("src/calc.py").exists());
+        for p in [&d, &job] {
+            let _ = std::fs::remove_dir_all(p);
         }
     }
 

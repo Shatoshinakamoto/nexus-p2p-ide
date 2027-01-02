@@ -30,7 +30,7 @@ use crate::{audit, AppState};
 use p2p_ide_core::bench_scores::Role;
 use p2p_ide_core::client::{Client, NetError};
 use p2p_ide_core::long_run::{self, CursorStore, EventPage, RunPlan, ToolLane, ToolPlan};
-use p2p_ide_core::mission_snapshot::{capture_paths, restore_captured, seal, RestoreReport};
+use p2p_ide_core::mission_snapshot::{capture_paths, seal, RestoreReport};
 use p2p_ide_core::projects::{
     self, acceptance, approval_view, folder_key, id_ok, mission_view, project_view, proposal_view, switches, sync_view,
     ApprovalView, CheckInput, MissionView, ProjectView, ProposalView, PullReport, PushReport, Switches, SyncView,
@@ -207,23 +207,41 @@ pub async fn project_push(
     app: AppHandle,
     state: State<'_, AppState>,
     remove: Option<Vec<String>>,
+    confirm_flow: Option<bool>,
 ) -> Result<PushReport, String> {
     let (client, pid, ws) = linked(&app, &state)?;
     let _busy = Busy::take(&state.sync_busy)?;
-    let r = blocking(move || projects::push(&client, &ws, &pid, remove.as_deref()).map_err(msg)).await;
-    if r.is_ok() {
-        audit("folder", "pushed");
+    let (yes, first) = (confirm_flow == Some(true), remove.is_none());
+    let r = blocking(move || projects::push(&client, &ws, &pid, remove.as_deref(), yes).map_err(msg)).await;
+    if let Ok(report) = &r {
+        let asked = report.asks_flow || (first && !report.kept.is_empty());
+        audit("folder", if asked { "push_asked" } else { "pushed" });
+        if yes && !asked {
+            audit("folder", "flow_change_confirmed");
+        }
     }
     r
 }
 
 /// Asks the gateway to collect the node copy's changes into the project (a new version).
+///
+/// * `confirm_flow` -- the person agreed that files which steer the project's later runs change. The window sends it only
+///   after a collection stopped for that reason (`SyncView::delta_asks_flow`), so an older gateway never sees the field.
 #[tauri::command]
-pub async fn project_collect(app: AppHandle, state: State<'_, AppState>) -> Result<SyncView, String> {
+pub async fn project_collect(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    confirm_flow: Option<bool>,
+) -> Result<SyncView, String> {
     let (client, pid, _) = linked(&app, &state)?;
     let _busy = Busy::take(&state.sync_busy)?;
     blocking(move || {
-        client.api("POST", &format!("/v1/projects/{pid}/workspace/sync/delta"), Some(&json!({}))).map_err(msg)?;
+        // SECURITY: the gateway accepts it from the project's owner only (CWE-862, CWE-15).
+        let body = if confirm_flow == Some(true) { json!({"confirm_flow_change": true}) } else { json!({}) };
+        client.api("POST", &format!("/v1/projects/{pid}/workspace/sync/delta"), Some(&body)).map_err(msg)?;
+        if confirm_flow == Some(true) {
+            audit("folder", "flow_change_confirmed");
+        }
         let v = client.api("GET", &format!("/v1/projects/{pid}/workspace/sync"), None).map_err(msg)?;
         Ok(sync_view(&v))
     })
@@ -244,7 +262,11 @@ pub async fn project_pull(app: AppHandle, state: State<'_, AppState>) -> Result<
     let (ws2, before) = (ws.clone(), state.pending.lock().map_err(|_| "internal error".to_string())?.views());
     // The pending list is taken out and put back so no lock is held during the network calls (as agent.rs).
     let mut pending = std::mem::take(&mut *state.pending.lock().map_err(|_| "internal error".to_string())?);
+    let app2 = app.clone();
     let (r, pending) = tauri::async_runtime::spawn_blocking(move || {
+        // SHP-2: the state before a mission's work arrives, if the person switched automatic checkpoints on.
+        let label = p2p_ide_core::checkpoints::AUTO_PROJECT;
+        crate::checkpoints::auto_before(&app2, &ws, label, &std::sync::atomic::AtomicBool::new(false));
         let r = projects::pull(&client, &ws, &mut pending, &pid).map_err(msg);
         (r, pending)
     })
@@ -255,6 +277,12 @@ pub async fn project_pull(app: AppHandle, state: State<'_, AppState>) -> Result<
         let rels: Vec<String> =
             pending.views().into_iter().map(|v| v.rel).filter(|v| !before.iter().any(|b| b.rel == *v)).collect();
         if !rels.is_empty() {
+            // SHP-4: agents in this repository's other worktrees see what is about to change here. Reject and Clear take
+            // it back, as for the chat's own proposals. A hint only, so a failure stops nothing.
+            let plans = crate::overlap::plans(&app, &state, &ws2, "ide-chat").ok();
+            if plans.is_some_and(|p| rels.iter().any(|rel| p.announce(rel, None).is_err())) {
+                audit("overlap", "unavailable");
+            }
             let mut snap = capture_paths(&ws2, "project", "before the project's files", &rels, now_s().max(0) as u64);
             seal(&ws2, &mut snap);
             *state.before_mission.lock().map_err(|_| "internal error".to_string())? = Some(snap);
@@ -285,12 +313,14 @@ pub fn mission_written(state: State<AppState>) -> Vec<String> {
 ///
 /// Security: version-checked writes inside the open folder only (mission_snapshot.rs, CWE-367, CWE-22).
 #[tauri::command]
-pub fn mission_put_back(state: State<AppState>) -> Result<RestoreReport, String> {
+pub fn mission_put_back(app: AppHandle, state: State<AppState>) -> Result<RestoreReport, String> {
     let ws = state.workspace.lock().map_err(|_| "internal error".to_string())?.clone().ok_or("open a folder first")?;
-    // Taken out: a second click finds nothing to do.
-    let snap = state.before_mission.lock().map_err(|_| "internal error".to_string())?.take();
-    let snap = snap.ok_or("no files of the project were brought back since this folder was opened")?;
-    let r = restore_captured(&ws, &snap);
+    let locks = crate::locks::turn_locks(&app, &state, ws.root(), "ide-review")?;
+    let mut held = state.before_mission.lock().map_err(|_| "internal error".to_string())?;
+    let snap = held.as_ref().ok_or("no files of the project were brought back since this folder was opened")?;
+    let r = p2p_ide_core::agent_turn::put_back(&ws, snap, &locks, audit)?;
+    // Done: a second click finds nothing to do.
+    *held = None;
     audit("mission", "files_put_back");
     Ok(r)
 }

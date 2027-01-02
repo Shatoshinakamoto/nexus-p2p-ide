@@ -1,0 +1,11 @@
+id: 2026-12-22_162622Z_ide-memory_785480e
+verdict: pass
+verdict_reason: The earlier path fault is fixed.
+passed: 2
+failed: 0
+skipped: 0
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 785480e
+machine: pc

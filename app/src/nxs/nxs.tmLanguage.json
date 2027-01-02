@@ -1,0 +1,60 @@
+{
+  "name": "NXS sheet",
+  "scopeName": "source.nxs",
+  "patterns": [
+    { "name": "comment.line.nxs", "match": "^\\s*(//|#).*$" },
+    {
+      "match": "^\\s*(const)\\s+([A-Za-z_]\\w*)\\s*(=)",
+      "captures": { "1": { "name": "keyword.control.nxs" }, "2": { "name": "variable.other.constant.nxs" }, "3": { "name": "keyword.operator.nxs" } }
+    },
+    {
+      "match": "^\\s*(sheet)\\s+([A-Za-z_]\\w*)",
+      "captures": { "1": { "name": "keyword.control.nxs" }, "2": { "name": "entity.name.type.nxs" } }
+    },
+    {
+      "match": "^\\s*([^|:]+?)\\s*(:)\\s*(Number|Text|Bool)\\b\\s*(.*)$",
+      "captures": {
+        "1": { "name": "variable.other.nxs" }, "2": { "name": "keyword.operator.nxs" },
+        "3": { "name": "support.type.nxs" }, "4": { "name": "constant.other.unit.nxs" }
+      }
+    },
+    {
+      "begin": "^\\s*([^|:]+?)\\s*(:=)", "end": "$",
+      "beginCaptures": { "1": { "name": "variable.other.nxs" }, "2": { "name": "keyword.operator.nxs" } },
+      "patterns": [{ "include": "#formula" }]
+    },
+    { "name": "punctuation.separator.nxs", "match": "^\\s*\\|[\\s|:-]+\\|\\s*$" },
+    {
+      "begin": "^\\s*(?=\\|)", "end": "$",
+      "patterns": [
+        { "name": "constant.character.escape.nxs", "match": "\\\\." },
+        {
+          "begin": "(\\|)\\s*(=)", "end": "(?=(?<!\\\\)\\|)|$",
+          "beginCaptures": { "1": { "name": "punctuation.separator.nxs" }, "2": { "name": "keyword.operator.nxs" } },
+          "patterns": [{ "include": "#formula" }]
+        },
+        { "name": "punctuation.separator.nxs", "match": "\\|" },
+        { "name": "keyword.operator.nxs", "match": "(?<=\\|)\\s*\\*\\s*(?=\\|)" },
+        { "name": "constant.language.nxs", "match": "\\b(true|false)\\b" },
+        { "include": "#number" }
+      ]
+    },
+    { "include": "#formula" }
+  ],
+  "repository": {
+    "formula": {
+      "patterns": [
+        { "name": "string.quoted.single.nxs", "match": "'[^']*'" },
+        { "name": "keyword.operator.nxs", "match": "\\b(and|or|not)\\b|==|!=|<=|>=|[-+*/^<>±]" },
+        { "name": "constant.language.nxs", "match": "\\b(true|false)\\b" },
+        { "name": "support.function.nxs", "match": "\\b[A-Za-z_]\\w*(?=\\()" },
+        { "include": "#number" },
+        { "name": "variable.other.nxs", "match": "[A-Za-z_]\\w*" }
+      ]
+    },
+    "number": {
+      "match": "\\b(\\d+(?:\\.\\d+)?(?:[eE][-+]?\\d+)?(?:\\(\\d+\\))?)([A-Za-zµ%][\\w/%^-]*)?",
+      "captures": { "1": { "name": "constant.numeric.nxs" }, "2": { "name": "constant.other.unit.nxs" } }
+    }
+  }
+}

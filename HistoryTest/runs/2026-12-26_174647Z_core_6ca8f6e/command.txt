@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c cd core && cargo fmt --check && cargo clippy -j 3 --all-targets --locked -- -D warnings && cargo test -j 3 --locked --no-fail-fast

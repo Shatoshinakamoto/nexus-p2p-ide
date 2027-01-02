@@ -90,31 +90,45 @@ pub fn plan_ignore_aware_watchers(
             plan.capped_by_budget = true;
             break;
         }
-        // Skip nested repositories (directories below root that contain their own `.git`).
-        if depth > 0 && dir.join(".git").exists() {
-            plan.skipped_nested_repos += 1;
-            continue;
-        }
-        plan.watched_dirs.push(dir.clone());
-
         let Ok(entries) = std::fs::read_dir(&dir) else {
+            plan.watched_dirs.push(dir);
             continue;
         };
+        // Detect nested `.git` while iterating `read_dir` (no extra `stat` syscall, HWOPT-08).
+        let mut is_nested_repo = false;
+        let mut subdirs: Vec<PathBuf> = Vec::new();
+        let mut local_ignored = 0usize;
+        let mut local_symlinks = 0usize;
         for entry in entries.flatten() {
+            let name_os = entry.file_name();
+            if depth > 0 && name_os == ".git" {
+                is_nested_repo = true;
+                break;
+            }
             let Ok(ft) = entry.file_type() else { continue };
             if ft.is_symlink() {
-                plan.skipped_symlinks += 1;
+                local_symlinks += 1;
                 continue;
             }
             if !ft.is_dir() {
                 continue;
             }
-            let name = entry.file_name().to_string_lossy().into_owned();
+            let name = name_os.to_string_lossy().into_owned();
             if ignore_set.contains(&name) {
-                plan.skipped_ignored_dirs += 1;
+                local_ignored += 1;
                 continue;
             }
-            queue.push_back((entry.path(), depth + 1));
+            subdirs.push(entry.path());
+        }
+        if is_nested_repo {
+            plan.skipped_nested_repos += 1;
+            continue;
+        }
+        plan.watched_dirs.push(dir);
+        plan.skipped_ignored_dirs += local_ignored;
+        plan.skipped_symlinks += local_symlinks;
+        for sub in subdirs {
+            queue.push_back((sub, depth + 1));
         }
     }
 

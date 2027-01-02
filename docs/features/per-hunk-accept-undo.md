@@ -63,8 +63,8 @@ let new_version = accept_hunks(&ws, &change, &[0, 2], now_unix, &mut undo)?;
 let (restored_version, rel) = undo.undo_last(&ws)?;
 ```
 In the window since 2026-12-26: "Review changes" lists the parts of a file with a tick for each; **Accept and save** writes the
-ticked ones and the others stay proposed. **Undo** takes the last accepted change back, one after the other, as long as the
-file was not changed since (`change_parts`, `change_accept`, `change_undo_next`, `change_undo`).
+ticked ones, and the others are dropped: ask the assistant again if you want them after all. **Take it back** takes the last
+accepted change back, one after the other, as long as the file was not changed since and no other agent holds its claim (`change_parts`, `change_accept`, `change_undo_next`, `change_undo`).
 
 ## Dependencies
 - `serde` (already in the workspace) — exposes `Hunk` to the webview.

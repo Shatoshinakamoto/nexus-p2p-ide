@@ -64,7 +64,7 @@ fn ws_root(state: &State<'_, AppState>) -> Option<std::path::PathBuf> {
 pub struct DevOrchView {
     pub settings: dev_orch::Settings,
     pub running: bool,
-    /// False on systems where the sidecar launch is not built yet (Windows).
+    /// True on systems where the sidecar launch is built (Unix and Windows).
     pub supported: bool,
     /// The pools the person may lower: (advert key, default and largest cap).
     pub pools: Vec<(&'static str, u32)>,
@@ -172,18 +172,16 @@ pub async fn devorch_board() -> Result<BoardView, String> {
 /// two words, `peer_id` is 40 hex digits (core), and the call goes to the loopback sidecar only.
 #[tauri::command]
 pub async fn devorch_peer_action(action: String, peer_id: String) -> Result<(), String> {
-    // SECURITY: allow-list for the path piece, so it can never carry another path (CWE-22, CWE-918).
-    let path = match action.as_str() {
-        "release" => "/v1/admin/orchestrator/slots/release",
-        "unblock" => "/v1/admin/orchestrator/slots/unblock",
-        _ => return Err("the action is release or unblock".into()),
-    };
-    let body = dev_orch::peer_body(&peer_id).map_err(|e| {
+    // SECURITY: validate action and peer id before calling the core helper, which also enforces loopback (CWE-22, CWE-918).
+    if dev_orch::peer_action_path(&action).is_none() {
+        return Err("the action is release or unblock".into());
+    }
+    dev_orch::peer_body(&peer_id).map_err(|e| {
         audit("refused", "dev_orch_peer");
         e.message().to_string()
     })?;
     audit("dev_orch", "peer_action");
-    with_client(move |c| c.api("POST", path, Some(&body)).map(|_| ())).await
+    with_client(move |c| dev_orch::peer_action(c, &action, &peer_id)).await
 }
 
 /// One setup page step as the view shows it: the words of the command line, displayed, never run.
@@ -200,6 +198,35 @@ pub fn devorch_setup_steps(public_host: String, slots: BTreeMap<String, u32>) ->
     dev_orch::setup_steps(&public_host, &slots)
         .map(|v| v.into_iter().map(|s| StepView { title: s.title, argv: s.argv, note: s.note }).collect())
         .map_err(|e| e.message().to_string())
+}
+
+/// Validates an unsigned public advert listing draft (closed schema, `<= 4096` bytes, ADR-039 caps).
+#[tauri::command]
+pub fn devorch_advert_validate(listing: Value) -> Result<dev_orch::PublicAdvertListing, String> {
+    let bytes = serde_json::to_vec(&listing).map_err(|_| DoError::BadAdvert.message().to_string())?;
+    dev_orch::parse_advert_listing_json(&bytes).map_err(|e| {
+        audit("refused", "dev_orch_advert");
+        e.message().to_string()
+    })
+}
+
+/// Reads the loopback sidecar's current `open_slots` and builds a validated unsigned public advert listing draft.
+/// Does NOT publish anything or enable `GATEWAY_DISCOVERY_ADVERTISE`.
+#[tauri::command]
+pub async fn devorch_advert_preview(
+    public_host: String,
+    region: String,
+    contact: String,
+    tls_pin_sha256: Option<String>,
+) -> Result<dev_orch::PublicAdvertListing, String> {
+    dev_orch::check_advert_metadata(&public_host, &region, &contact, tls_pin_sha256.as_deref()).map_err(|e| {
+        audit("refused", "dev_orch_advert");
+        e.message().to_string()
+    })?;
+    with_client(move |c| {
+        dev_orch::read_advert_listing_draft(c, &public_host, &region, &contact, tls_pin_sha256.as_deref())
+    })
+    .await
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -368,6 +395,30 @@ mod tests {
         let mut raised = BTreeMap::new();
         raised.insert("tools".to_string(), 99u32);
         assert!(devorch_setup_steps("gw.example.org".into(), raised).is_err());
+    }
+
+    #[test]
+    fn advert_validate_enforces_closed_schema_and_caps() {
+        let open_slots: serde_json::Map<String, Value> =
+            dev_orch::OPEN_SLOT_CAPS.iter().map(|(k, _)| ((*k).to_string(), serde_json::json!(1))).collect();
+        let valid = serde_json::json!({
+            "public_host": "orch.example.org",
+            "role": "dev-orchestrator",
+            "offers_public": false,
+            "region": "eu",
+            "contact": "ops@example.org",
+            "open_slots": open_slots,
+            "sandbox_os": ["linux"],
+            "operator_verified": false
+        });
+        assert!(devorch_advert_validate(valid.clone()).is_ok());
+        let mut extra = valid.clone();
+        extra["evil"] = serde_json::json!(1);
+        assert!(devorch_advert_validate(extra).is_err());
+        let mut bad_pub = valid;
+        bad_pub["offers_public"] = serde_json::json!(true);
+        assert!(devorch_advert_validate(bad_pub).is_err());
+        assert!(devorch_advert_validate(serde_json::json!({"junk": "x".repeat(5000)})).is_err());
     }
 }
 

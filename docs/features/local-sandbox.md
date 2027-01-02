@@ -121,7 +121,7 @@ sequenceDiagram
 | `/usr`, `/lib*`, `/bin`, `/sbin`, `/etc`, `/opt`, `/nix/store`, `/snap` | read and execute |
 | Toolchain folders under home: `.cargo/{bin,registry,git}`, `.rustup`, `go/{bin,pkg/mod}`, `sdk`, `.nvm`, `.volta`, `.pyenv`, `.local/{bin,lib}`, `.bun/bin`, `.deno/bin` (those that exist) | read and execute |
 | The program's own folder (a toolchain elsewhere), never the home folder itself | read and execute |
-| The project's `node_modules` / `.venv` (linked into the copy) | read and execute |
+| The project's `node_modules` / `.venv` (linked into the copy). If a file with a hidden name lies directly in the folder (`node_modules/.npmrc`), only the other entries are linked and readable | read and execute |
 | The job folder (the copy, its `HOME` and `TMPDIR`) and the per-folder cache | read, write, execute |
 | `/dev/null`, `/dev/zero`, `/dev/full`, `/dev/random`, `/dev/urandom`, `/dev/tty` | read and write |
 | The job's own `/dev/shm` (tmpfs, 64 MiB) and its own `/proc` | write (no execute) / read |
@@ -177,6 +177,8 @@ downloaded. `icacls.exe` from the Windows system folder (never looked up on PATH
 * **Toolchain mode (accepted risk, pending Pheonix's choice):** the job may execute any program in the system and
   toolchain folders, including shells. The boundary is the file, network and system-call confinement, not a list
   of programs.
+* **Dependency folders:** hidden names are left out only directly in `node_modules`, `.venv` and `venv`. Deeper down, names such
+  as `cacert.pem` are ordinary parts of packages and stay readable.
 * System folders such as `/etc` are readable (as for any program). Secrets kept there by an administrator are not
   hidden.
 * No loopback network: tests that start a local server or database fail.

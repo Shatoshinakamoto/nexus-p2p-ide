@@ -209,6 +209,16 @@
   ],
   "denied": [
     {
+      "path": "config/.env. .",
+      "denied": true,
+      "why": "Windows drops trailing dots and spaces, so this opens .env there"
+    },
+    {
+      "path": ".git./config",
+      "denied": true,
+      "why": "trailing dot on a folder"
+    },
+    {
       "path": ".env",
       "denied": true,
       "why": "environment secrets"

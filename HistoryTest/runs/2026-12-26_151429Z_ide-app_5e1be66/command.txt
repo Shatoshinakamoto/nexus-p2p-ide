@@ -1,0 +1,1 @@
+cd core && cargo fmt --check && cargo clippy --all-targets --locked -- -D warnings && cargo test --locked --no-fail-fast; cd app && npm test && npm run build && npm run ui-smoke; cd app/src-tauri && cargo fmt --check && cargo clippy --all-targets --locked -- -D warnings; python3 -I scripts/npm_audit_gate.py app; python3 -I scripts/mend_conflicts.py --check

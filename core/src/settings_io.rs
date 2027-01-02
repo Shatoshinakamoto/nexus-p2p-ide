@@ -165,13 +165,72 @@ pub fn export(
     Bundle { schema: SCHEMA.into(), exported_at: now, gateways, extensions: ext }
 }
 
+/// Reads JSON and refuses an object that names a key twice. A plain read keeps the last one, so the person who looks at
+/// the file could see another address than the one that is used (CWE-20, CWE-436, CWE-451).
+fn json_without_doubles(bytes: &[u8]) -> Option<serde_json::Value> {
+    use serde::de::{DeserializeSeed, Error, MapAccess, SeqAccess, Visitor};
+    use serde_json::{Map, Value};
+    struct Strict;
+    impl<'de> DeserializeSeed<'de> for Strict {
+        type Value = Value;
+        fn deserialize<D: serde::Deserializer<'de>>(self, d: D) -> Result<Value, D::Error> {
+            d.deserialize_any(self)
+        }
+    }
+    impl<'de> Visitor<'de> for Strict {
+        type Value = Value;
+        fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+            f.write_str("JSON without repeated keys")
+        }
+        fn visit_unit<E>(self) -> Result<Value, E> {
+            Ok(Value::Null)
+        }
+        fn visit_bool<E>(self, v: bool) -> Result<Value, E> {
+            Ok(v.into())
+        }
+        fn visit_i64<E>(self, v: i64) -> Result<Value, E> {
+            Ok(v.into())
+        }
+        fn visit_u64<E>(self, v: u64) -> Result<Value, E> {
+            Ok(v.into())
+        }
+        fn visit_f64<E>(self, v: f64) -> Result<Value, E> {
+            Ok(v.into())
+        }
+        fn visit_str<E>(self, v: &str) -> Result<Value, E> {
+            Ok(v.into())
+        }
+        fn visit_seq<A: SeqAccess<'de>>(self, mut a: A) -> Result<Value, A::Error> {
+            let mut out = Vec::new();
+            while let Some(v) = a.next_element_seed(Strict)? {
+                out.push(v);
+            }
+            Ok(Value::Array(out))
+        }
+        fn visit_map<A: MapAccess<'de>>(self, mut a: A) -> Result<Value, A::Error> {
+            let mut out = Map::new();
+            while let Some(k) = a.next_key::<String>()? {
+                if out.contains_key(&k) {
+                    return Err(A::Error::custom("a key stands twice"));
+                }
+                out.insert(k, a.next_value_seed(Strict)?);
+            }
+            Ok(Value::Object(out))
+        }
+    }
+    let mut d = serde_json::Deserializer::from_slice(bytes);
+    let v = Strict.deserialize(&mut d).ok()?;
+    d.end().ok()?;
+    Some(v)
+}
+
 /// Parses and fully validates an untrusted bundle.
 pub fn parse(bytes: &[u8]) -> Result<Bundle, IoError> {
     if bytes.len() > MAX_BUNDLE {
         return Err(IoError::TooLarge);
     }
     // SECURITY: serde also reads a struct from a list without field names; only named fields are accepted here (CWE-20).
-    let v: serde_json::Value = serde_json::from_slice(bytes).map_err(|_| IoError::Bad)?;
+    let v = json_without_doubles(bytes).ok_or(IoError::Bad)?;
     let named = |g: &serde_json::Value| g.as_array().is_none_or(|a| a.iter().all(serde_json::Value::is_object));
     if !v.is_object() || !v.get("gateways").is_none_or(named) {
         return Err(IoError::Bad);
@@ -321,6 +380,23 @@ mod tests {
         assert_eq!(p.own_ca.len(), 1);
         assert_eq!((p.own_ca[0].name.as_str(), p.own_ca[0].url.as_str()), ("Own", "https://own.example.org"));
         assert!(p.own_ca[0].sha256[0].starts_with("BA:78:16:BF:8F:01:CF:EA"), "{:?}", p.own_ca);
+    }
+
+    /// SECURITY: with a key that stands twice, a reader and the program could see different addresses.
+    #[test]
+    fn a_key_that_stands_twice_is_refused() {
+        let one = br#"{"a":[1,-2,1.5,null,true,"x",{"b":{}}]}"#;
+        assert_eq!(json_without_doubles(one), serde_json::from_slice(one).ok());
+        for bad in [
+            &br#"{"schema":"x","schema":"y"}"#[..],
+            br#"{"gateways":[{"url":"https://good.example","url":"https://bad.example"}]}"#,
+            br#"{"a":1} {"a":2}"#,
+        ] {
+            assert_eq!(json_without_doubles(bad), None);
+            assert!(parse(bad).is_err());
+        }
+        // Deep nesting ends with an error, not with a full stack (CWE-674).
+        assert_eq!(json_without_doubles("[".repeat(100_000).as_bytes()), None);
     }
 
     #[test]

@@ -1,0 +1,58 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "fd31b2f6b5f8aa6ec72e7c83690b916d6f82b28104cf70760bcdefb8b14bcc69",
+   "size": 1326
+  },
+  "command.txt": {
+   "sha256": "90e6baaca0104d7e49ee6613baa2513e5be8aaa33aebd5b98c5099200ea75301",
+   "size": 110
+  },
+  "environment.md": {
+   "sha256": "608a0344ab32efbe99d9184840dbf7b71cc78ab6b9865a378bf1fec218ca1d12",
+   "size": 193
+  },
+  "logs/output.log": {
+   "sha256": "f67954fe6acbb5aa1df710632b05403f6edaa44ed2a6a467766c48998ed55296",
+   "size": 5280
+  },
+  "results/summary.txt": {
+   "sha256": "67f8ecbc2753f07eaa6bf373fa72428b4ba9f3ccbfd9e7ac8b9ffc56b8678399",
+   "size": 247
+  }
+ },
+ "previous": {
+  "manifest_sha256": "04041bf147045b376e25201afd97ea21020f0a1ef9f72f2c13546dc80f848650",
+  "run_id": "2026-12-26_173018Z_core_7394e05"
+ },
+ "run": {
+  "area": "app",
+  "branch_or_pr": "claude/project-thread-1v2ag8",
+  "collected_utc": "",
+  "commit": "7394e050281a84ecd8bff1b358efc8ba6c66d443",
+  "count_unit": "packages",
+  "date_utc": "2026-12-26T17:30:18Z",
+  "dirty": true,
+  "duration_s": 3.3,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_173018Z_app_7394e05",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": 32,
+  "record": "captured",
+  "redactions": {},
+  "requested_by": "community-hub",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "IDE window: unit tests and type check",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

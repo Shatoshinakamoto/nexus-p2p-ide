@@ -1,0 +1,24 @@
+# core/nexus-sheet/Cargo.toml -- the `.nxs` sheet reader of NEXUS Engine, kept here as an unchanged copy (OMS-I1).
+#
+# Purpose: one meaning for a sheet in every program. `src/`, `examples/` and `tests/` are the files of
+# nexus-engine `crates/nexus-sheet` byte for byte (without its command line program and the test that needs the engine's
+# docs folder). Only this manifest is the IDE's own, because the engine's takes its version numbers from its workspace.
+# Never edit the copied files here: change them in nexus-engine and run `python3 -I scripts/sync_nexus_sheet.py`
+# (docs/commands/sync-nexus-sheet.md); core/tests/nexus_sheet_copy.rs fails when a file differs from the recorded hash.
+# SECURITY: input size, row, column, depth and number caps are in the copied code (CWE-20, CWE-400, CWE-674); it runs no
+# code and opens no file. The num-* crates are pinned like in the engine and checked with cargo audit in CI.
+[package]
+name = "nexus-sheet"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Plain-text sheets (.nxs) with typed columns, units, exact arithmetic and uncertainty (copy from NEXUS Engine)"
+publish = false
+
+[dependencies]
+# Exact fractions for every number (no float rounding in stored values).
+num-bigint = "=0.4.8"
+num-rational = { version = "=0.4.2", default-features = false, features = ["num-bigint", "std"] }
+num-traits = "=0.2.19"
+num-integer = "=0.1.47"
+serde_json = "1.0.157"

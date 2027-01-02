@@ -53,10 +53,22 @@ When no file is open, the middle shows what you can do next. Without a folder, s
 4. Press **Ctrl+S** to save. If someone (or another program) changed the file on disk since you opened it, the IDE
    does not overwrite it: a banner offers **Reload from disk** instead.
 
+**Sheets and pages.** A `.nxs` file is a spreadsheet as plain text; press **Grid** above it to see and change its cells. On a
+Markdown page, **Preview** shows the finished page, with numbers taken from sheets. Mistakes in sheets and JSON files get a red
+line while you type; **Ctrl+.** shows a hint. See [features/sheets-and-checkers.md](features/sheets-and-checkers.md).
+
 ![Editing a file](images/editor.png)
 
 Many fields have a small arrow: press it, or the Down key, to pick from what the IDE already knows. You can always type your
 own value. More: [features/easy-use-interface.md](features/easy-use-interface.md).
+
+**Sheets and pages.** A `.nxs` file is a spreadsheet written as text. Its calculated values stand in grey behind the cells.
+Press **Grid** above the text to change cells in a table. A Markdown page can take numbers from a sheet: press **Preview** to
+see the finished page.
+
+**File checks.** Sheets and JSON files are checked while you type. A red line marks a problem; press **Ctrl+.** on it for the
+hint. A file on a board card must be free of problems before the card can be done, and a larger change can be planned as a
+**spec change** card. More: [sheets and checkers](features/sheets-and-checkers.md), [the board](features/ade-board.md).
 
 ## 3. Search
 
@@ -117,6 +129,9 @@ Open **Agent chat** (the speech bubble). Pick a model, type your question, and p
 - The clock button opens your **chat history**, which you can search; **+** starts a new chat.
 - With benchmark files chosen (Gateways, **Benchmark scores**), a line under the model says what is known about it. A
   model below your minimum is marked in the list, and a message to it is not sent; the chat says why.
+- With the **Agent workspace** on, the assistant sees the ids and titles of your cards and can propose changes to them; press
+  **Apply to Agent workspace** under its answer to take them. A **Spec change** card holds a proposal, tasks and numbered
+  decisions until you archive it. See [features/ade-board.md](features/ade-board.md).
 - **Repository memory** (in Agent workspace) keeps Markdown notes about the repository, shared by all its worktrees. If
   you tick the box there, the assistant gets the notes that fit your message, marked as notes; it can propose a note, and
   you accept or reject it. See [features/repository-memory.md](features/repository-memory.md).

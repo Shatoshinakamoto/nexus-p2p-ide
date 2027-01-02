@@ -731,6 +731,52 @@
           "state": "ready",
           "version": 4,
           "delta": {
+            "state": "failed",
+            "error": "flow_change_needs_confirmation"
+          }
+        },
+        "want": {
+          "state": "ready",
+          "version": 4,
+          "delta_state": "failed",
+          "delta_version": 0,
+          "delta_added": 0,
+          "delta_modified": 0,
+          "delta_deleted": 0,
+          "delta_conflicts": [],
+          "delta_error": "this changes files that steer what the project's later runs do; confirm it first",
+          "delta_asks_flow": true
+        },
+        "why": "a collection that needs the person's yes says so"
+      },
+      {
+        "in": {
+          "state": "ready",
+          "version": 4,
+          "delta": {
+            "state": "failed",
+            "error": "<b>text of the gateway</b>"
+          }
+        },
+        "want": {
+          "state": "ready",
+          "version": 4,
+          "delta_state": "failed",
+          "delta_version": 0,
+          "delta_added": 0,
+          "delta_modified": 0,
+          "delta_deleted": 0,
+          "delta_conflicts": [],
+          "delta_error": "",
+          "delta_asks_flow": false
+        },
+        "why": "an unknown error code is never shown"
+      },
+      {
+        "in": {
+          "state": "ready",
+          "version": 4,
+          "delta": {
             "state": "committed",
             "version": 5,
             "added": 1,
@@ -753,7 +799,9 @@
           "delta_deleted": 0,
           "delta_conflicts": [
             "a.py"
-          ]
+          ],
+          "delta_error": "",
+          "delta_asks_flow": false
         },
         "why": "conflict paths must pass the path grammar"
       },
@@ -769,7 +817,9 @@
           "delta_added": 0,
           "delta_modified": 0,
           "delta_deleted": 0,
-          "delta_conflicts": []
+          "delta_conflicts": [],
+          "delta_error": "",
+          "delta_asks_flow": false
         },
         "why": "no delta yet"
       }

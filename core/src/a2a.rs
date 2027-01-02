@@ -29,6 +29,7 @@
 //!     (CWE-522, CWE-532, CWE-798).
 //!   * Remote text cleaned of control, zero-width and bidi characters, capped, and labelled untrusted; it only
 //!     becomes a note, never an instruction or a check (CWE-74, CWE-150, OWASP LLM01).
+//!   * A task that holds a known secret shape is refused before any network traffic (FQK-13, CWE-201).
 //!   * Hub directories: signed with the hub's pinned key, at most 2 h valid, expired lists refused, every entry
 //!     re-checked; adopting still verifies the member's own card first (CWE-294, CWE-347, CWE-613).
 //!   * Answers capped at 4 MiB with timeouts (CWE-400); the allow-list file is read capped, links refused, written
@@ -511,7 +512,9 @@ pub fn task_view(task: &Value) -> Value {
 }
 
 /// `SendMessage` params for a new task.
-/// @returns the params, or an error for an empty or oversized task or a bad tool name.
+/// @returns the params, or an error for an empty or oversized task, a bad tool name, or a task that holds a secret.
+///
+/// SECURITY (FQK-13, CWE-201): the check runs before any network traffic and the message never repeats the text.
 pub fn send_params(
     text: &str,
     project: Option<&str>,
@@ -522,6 +525,9 @@ pub fn send_params(
 ) -> Result<Value, String> {
     if text.trim().is_empty() || text.len() > MAX_TASK_BYTES {
         return Err(format!("the task must be 1 to {MAX_TASK_BYTES} bytes"));
+    }
+    if crate::secret_redactor::contains_secret(text) {
+        return Err("the task holds something that looks like a password or key; take it out before sending".into());
     }
     let id_ok = |s: &str| {
         !s.is_empty() && s.len() <= 128 && s.bytes().all(|b| b.is_ascii_alphanumeric() || b"-_.:/".contains(&b))

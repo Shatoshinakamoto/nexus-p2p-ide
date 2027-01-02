@@ -102,7 +102,7 @@ export const VERSIONS = words(["0.1.0", "a first version"], ["1.0.0", "ready for
 
 // ------------------------------------------------------------------ views, goals and search
 
-export type ViewId = "explorer" | "search" | "scm" | "run" | "chat" | "missions" | "network" | "extensions" | "ade" | "devorch" | "routing" | "codexbox" | "community";
+export type ViewId = "explorer" | "search" | "scm" | "run" | "chat" | "missions" | "network" | "extensions" | "ade" | "devorch" | "routing" | "codexbox" | "community" | "waitdag";
 /** The views that are off until a person turns them on. They leave the bar, never the search. */
 export const OPT_IN: readonly ViewId[] = ["ade", "devorch", "routing", "codexbox"];
 export type BarLevel = "simple" | "all";

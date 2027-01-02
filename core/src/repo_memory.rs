@@ -579,7 +579,8 @@ impl Memory {
     /// Checks and cleans text before it may be saved or proposed.
     ///
     /// Security: size cap (CWE-400) and the secret screen (CWE-312): the same detectors that mask saved chats. A hit
-    /// refuses the save; the note is never stored masked, so the person sees why and decides.
+    /// refuses the save; the note is never stored masked, so the person sees why and decides. An ordinary word in a
+    /// sentence ("token: refreshed daily") is no hit; [`Memory::turn_notes`] still masks it for a model.
     pub fn check_text(text: &str) -> Result<String, MemError> {
         // The raw size is bounded first, so cleaning never works on an oversized input.
         if text.len() > 4 * MAX_NOTE_BYTES {
@@ -592,7 +593,7 @@ impl Memory {
         if text.len() > MAX_NOTE_BYTES {
             return Err(MemError::TooLarge);
         }
-        if secret_redactor::redact(&text).total() > 0 {
+        if secret_redactor::contains_secret(&text) {
             return Err(MemError::Secret);
         }
         Ok(text)

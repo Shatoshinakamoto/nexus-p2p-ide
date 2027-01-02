@@ -925,6 +925,23 @@ pub struct Hit {
     pub imported: bool,
 }
 
+impl ScoresFile {
+    /// The entry kept under exactly this content id.
+    pub(crate) fn by_id(&self, id: &str) -> Option<&ScoreEntry> {
+        self.by_id.get(id).map(|i| &self.entries[*i])
+    }
+
+    /// The entry with this name; none when two entries share it (CWE-345).
+    pub(crate) fn by_name(&self, name: &str) -> Option<&ScoreEntry> {
+        (*self.by_key.get(&name_key(name))?).map(|i| &self.entries[i])
+    }
+
+    /// All entries.
+    pub(crate) fn entries(&self) -> &[ScoreEntry] {
+        &self.entries
+    }
+}
+
 /// `t2t` -> `text to text`; an unknown one stays as it is.
 pub fn signature_title(signature: &str) -> String {
     let word = |c: char| match c {
@@ -969,6 +986,12 @@ impl Book {
             hardware: load(&HARDWARE, settings.hardware_file.as_ref(), parse_hardware),
             settings,
         }
+    }
+
+    /// The checked scores file, or why there is none ([`BenchError::Off`] = none chosen). Read by the community panel
+    /// (community_scores.rs, CSH-33).
+    pub(crate) fn scores(&self) -> Result<&ScoresFile, &BenchError> {
+        self.scores.as_deref()
     }
 
     /// The scores entry of a model and how it was found.

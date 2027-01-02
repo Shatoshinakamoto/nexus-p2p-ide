@@ -1,0 +1,18 @@
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.001s
+
+OK
+npm audit gate: passed
+............................
+----------------------------------------------------------------------
+Ran 28 tests in 14.704s
+
+OK
+mend: 0 tracked file(s) with conflict markers
+error: no such command: `audit`
+
+help: a command with a similar name exists: `add`
+
+help: view all installed commands with `cargo --list`
+help: find a package to install `audit` with `cargo search cargo-audit`

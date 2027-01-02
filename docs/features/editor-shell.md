@@ -124,6 +124,7 @@ The same versions as the P2P-AI desktop app were chosen where both use a package
 * No network, chat, gateways, missions or extensions yet (phases I2 to I6).
 * Files over 5 MiB and non-UTF-8 files are not opened.
 * On Windows a saved file takes the permissions of its folder: special rights set on the single file are lost.
+* On a Mac, quitting with Cmd+Q was not tried. It may end the app without the question about unsaved text; save first.
 * If the page crashes, unsaved text is lost; there is no recovery copy.
 * No file create, rename or delete from the explorer yet; no file watcher (use the refresh button).
 * Windows: built, tested and clicked through on a Windows 11 PC after the blank-window fix; macOS not checked yet.

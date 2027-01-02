@@ -1,0 +1,11 @@
+id: 2026-12-26_142006Z_security-scan_22106e7
+verdict: fail
+verdict_reason: The command ended with exit code 127.
+passed: 42
+failed: 0
+skipped: 0
+count_unit: not recorded
+exit_code: 127
+duration_s: 9.5
+commit: 22106e71e6f15220ab167e4ab4be2ba959dbce66
+machine: cloud

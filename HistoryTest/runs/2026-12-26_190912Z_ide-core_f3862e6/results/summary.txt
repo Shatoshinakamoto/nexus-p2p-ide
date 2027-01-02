@@ -1,0 +1,11 @@
+id: 2026-12-26_190912Z_ide-core_f3862e6
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 114.5
+commit: f3862e6efdf3e1f1cb6573b3daf9a2ce8c58b4af
+machine: cloud

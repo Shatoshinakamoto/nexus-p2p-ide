@@ -1,0 +1,11 @@
+id: 2026-12-26_170815Z_sheets_79e5c6c
+verdict: pass
+verdict_reason: not recorded
+passed: 1044
+failed: 0
+skipped: 8
+count_unit: not recorded
+exit_code: not recorded
+duration_s: not recorded
+commit: 79e5c6c79ef81d45a669b46793e29c49d611698d
+machine: cloud

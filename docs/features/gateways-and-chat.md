@@ -130,7 +130,7 @@ TandemForge on this computer (phase I7) is a third kind of entry, added with **P
 | "the system keychain could not store or read the key" | Linux: start GNOME Keyring or KWallet |
 | "that folder has no gateway setup" | pick the folder where the desktop app ran Set up (it has `.env` and `tls/ca/ca.pem`) |
 
-* Account-linked gateways (`gateway.account !== null`) and keyless local NEXUS Engine gateways (`kind: "nexus"`) load models and chat without requiring a manually stored API key. For local NEXUS Proxy and Runtime discovery, health checks, and controls, see [features/nexus-engine.md](nexus-engine.md).
+* Account-linked gateways (`gateway.account !== null`), NEXUS Engine gateways (`kind: "nexus"`) and any gateway at a plain `http://` address of this computer load models and chat without a stored API key (`gatewayUsable` in `app/src/ipc.ts`). The card of such a gateway says "no key (this computer needs none)". An `https` gateway elsewhere always needs a key or an account (NIST IA-2). For local NEXUS Proxy and Runtime discovery, health checks, and controls, see [features/nexus-engine.md](nexus-engine.md).
 
 ## 8. Test evidence
 

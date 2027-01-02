@@ -1,0 +1,206 @@
+
+> p2p-ai-ide@0.1.0 test
+> node --test tests/*.test.ts
+
+TAP version 13
+# Subtest: a typed number becomes the minimum the core expects
+ok 1 - a typed number becomes the minimum the core expects
+  ---
+  duration_ms: 1.218445
+  type: 'test'
+  ...
+# Subtest: anything else is refused with a reason, never rounded or guessed
+ok 2 - anything else is refused with a reason, never rounded or guessed
+  ---
+  duration_ms: 0.200815
+  type: 'test'
+  ...
+# Subtest: a second minimum on the same benchmark or type replaces the first
+ok 3 - a second minimum on the same benchmark or type replaces the first
+  ---
+  duration_ms: 0.233707
+  type: 'test'
+  ...
+# Subtest: minimums are said with their unit, also when the file no longer names the benchmark
+ok 4 - minimums are said with their unit, also when the file no longer names the benchmark
+  ---
+  duration_ms: 0.241255
+  type: 'test'
+  ...
+# Subtest: a published result is always said to be one, and long lists are cut
+ok 5 - a published result is always said to be one, and long lists are cut
+  ---
+  duration_ms: 0.419819
+  type: 'test'
+  ...
+# Subtest: a model below a minimum is marked for that kind of work only
+ok 6 - a model below a minimum is marked for that kind of work only
+  ---
+  duration_ms: 0.115612
+  type: 'test'
+  ...
+# Subtest: the shell sends work to a model in three places, each behind the gate
+ok 7 - the shell sends work to a model in three places, each behind the gate
+  ---
+  duration_ms: 5.063002
+  type: 'test'
+  ...
+# Subtest: peer ids are 40 hex digits only
+ok 8 - peer ids are 40 hex digits only
+  ---
+  duration_ms: 1.278109
+  type: 'test'
+  ...
+# Subtest: host names refuse shell and URL characters
+ok 9 - host names refuse shell and URL characters
+  ---
+  duration_ms: 0.334348
+  type: 'test'
+  ...
+# Subtest: sha256 and clean absolute paths
+ok 10 - sha256 and clean absolute paths
+  ---
+  duration_ms: 0.416995
+  type: 'test'
+  ...
+# Subtest: ports
+ok 11 - ports
+  ---
+  duration_ms: 0.19098
+  type: 'test'
+  ...
+# Subtest: slot caps can only be lowered
+ok 12 - slot caps can only be lowered
+  ---
+  duration_ms: 0.422708
+  type: 'test'
+  ...
+# Subtest: settings and codex pin problems
+ok 13 - settings and codex pin problems
+  ---
+  duration_ms: 0.503136
+  type: 'test'
+  ...
+# Subtest: shellLine quotes so a pasted line cannot carry a second command
+ok 14 - shellLine quotes so a pasted line cannot carry a second command
+  ---
+  duration_ms: 0.277028
+  type: 'test'
+  ...
+# Subtest: poolLine
+ok 15 - poolLine
+  ---
+  duration_ms: 0.132431
+  type: 'test'
+  ...
+# Subtest: routing names and models
+ok 16 - routing names and models
+  ---
+  duration_ms: 0.847301
+  type: 'test'
+  ...
+# Subtest: combo problems and edits
+ok 17 - combo problems and edits
+  ---
+  duration_ms: 0.557282
+  type: 'test'
+  ...
+# Subtest: addCombo stops at the combo limit
+ok 18 - addCombo stops at the combo limit
+  ---
+  duration_ms: 0.244281
+  type: 'test'
+  ...
+# Subtest: baseName and dirName split on /
+ok 19 - baseName and dirName split on /
+  ---
+  duration_ms: 0.736678
+  type: 'test'
+  ...
+# Subtest: crumbs
+ok 20 - crumbs
+  ---
+  duration_ms: 0.584663
+  type: 'test'
+  ...
+# Subtest: languageFor maps extensions and names
+ok 21 - languageFor maps extensions and names
+  ---
+  duration_ms: 0.192568
+  type: 'test'
+  ...
+# Subtest: sizeLabel
+ok 22 - sizeLabel
+  ---
+  duration_ms: 0.091152
+  type: 'test'
+  ...
+# Subtest: languages of an extension fill gaps, never replace a built-in one, and leave with it
+ok 23 - languages of an extension fill gaps, never replace a built-in one, and leave with it
+  ---
+  duration_ms: 0.295581
+  type: 'test'
+  ...
+# Subtest: detectionHeadline formats canonical SPDX ids and fail-closed conflicts
+ok 24 - detectionHeadline formats canonical SPDX ids and fail-closed conflicts
+  ---
+  duration_ms: 0.496187
+  type: 'test'
+  ...
+# Subtest: updates add tests and replace the state of known ones
+ok 25 - updates add tests and replace the state of known ones
+  ---
+  duration_ms: 1.255016
+  type: 'test'
+  ...
+# Subtest: the verdict comes from the exit status, never from the test lines
+ok 26 - the verdict comes from the exit status, never from the test lines
+  ---
+  duration_ms: 0.179004
+  type: 'test'
+  ...
+# Subtest: a rail that disagrees with the exit status says which one counts
+ok 27 - a rail that disagrees with the exit status says which one counts
+  ---
+  duration_ms: 0.21187
+  type: 'test'
+  ...
+# Subtest: at most a fixed number of rows, failed first, newest others first
+ok 28 - at most a fixed number of rows, failed first, newest others first
+  ---
+  duration_ms: 5.453683
+  type: 'test'
+  ...
+# Subtest: minorOf keeps major.minor
+ok 29 - minorOf keeps major.minor
+  ---
+  duration_ms: 1.853129
+  type: 'test'
+  ...
+# Subtest: minorOf refuses what isn't a version
+ok 30 - minorOf refuses what isn't a version
+  ---
+  duration_ms: 0.156739
+  type: 'test'
+  ...
+# Subtest: sameMinor matches only the same minor version
+ok 31 - sameMinor matches only the same minor version
+  ---
+  duration_ms: 0.16676
+  type: 'test'
+  ...
+# Subtest: sameMinor fails closed on bad input
+ok 32 - sameMinor fails closed on bad input
+  ---
+  duration_ms: 0.103688
+  type: 'test'
+  ...
+1..32
+# tests 32
+# suites 0
+# pass 32
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 203.849921

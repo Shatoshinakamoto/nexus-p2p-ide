@@ -111,7 +111,7 @@ Status: Done / Batch 1 (this commit) / Planned. Order is the recommended build o
 | Id | Task | Status |
 |---|---|---|
 | HX-1 | `ade.rs` board: items, notes, checks, actors, evidence rule, tests | Done 2026-12-08 |
-| HX-2 | Share ids and schema with the Develop board (I8e contract page) | Done 2026-12-08: export + contract page; NEXUS Develop boardImport on nexus main 70935931 |
+| HX-2 | Share ids and schema with the Develop board (I8e contract page) | Done 2026-12-08: export + contract page; NEXUS Develop boardImport on nexus main 70935931. 2026-12-26 (FQK-42): `ade/v2`, `develop-export/v2` in both directions, hand-off folder |
 | HX-3 | Tauri commands `ade_get` / `ade_act` + "Agent workspace" view behind a setting | Done 2026-12-08 |
 | HX-4 | Model blocks: a chat reply with a fenced `ade` JSON block is applied as the **model** actor after the same limits | Done 2026-12-08 (applied on the person's click) |
 | HX-5 | `ext_detail.rs`: Open VSX detail record (readme, licence, rating, categories, publisher verified flag, links) with caps and text-only output | Done 2026-12-08 |
@@ -127,9 +127,9 @@ Status: Done / Batch 1 (this commit) / Planned. Order is the recommended build o
 | HX-15 | Peer swarm status (read-only) | Done (81a0456; features/nexus-node-status.md) |
 | HX-16 | Settings export/import with share codes | Done: file (92179f9) + share codes via the P2P-AI relay (3a0229b), real relay e2e; features/settings-export.md |
 | HX-17 | MCP-NX tool listing as an optional agent tool source | Done 2026-12-08: read-only list (5a1c336) on nexus-engine e79c9bb3, and agent use of READ-ONLY tools with per-call approval via NEXUS `/nexus/tools/execute` (7309812). Write/destructive tools are not offered by design |
-| HX-18 | Dependency and audit refresh per batch; AUD-IDE-02 | Open: recurring each batch. Refreshed 2026-12-24: bumped yanked `serde`/`serde_core`/`serde_derive` `1.0.229 -> 1.0.230` (`cargo audit --file core/Cargo.lock`: 0 warnings/0 CVEs; `cargo audit --file app/src-tauri/Cargo.lock`: 0 CVEs, 6 upstream GTK3-stack warnings `AUD-IDE-02a`); `npm_audit_gate.py app` & `mend_conflicts.py --check` pass. |
+| HX-18 | Dependency and audit refresh per batch; AUD-IDE-02 | Done 2027-01-01: `cargo audit --file core/Cargo.lock` (0 CVEs, 0 warnings across 119 crates); `cargo audit --file app/src-tauri/Cargo.lock` (0 CVEs, 7 upstream GTK3/transitive warnings across 542 crates, including yanked `field-offset` 0.3.6 via `gtk` 0.18.2); `npm --prefix app audit --audit-level=moderate` (0 vulnerabilities); `npm --prefix vscode-extension audit --omit=dev --audit-level=moderate` (0 vulnerabilities; 3 moderate dev-only via `@vscode/vsce` -> `minimatch`). |
 | HX-19 | Native documenter "explain this folder" action | Done (f510371; features/explain-folder.md) |
-| HX-20 | Embed in NEXUS Desktop's IDE/ADE tab (G-22) following the embedding contract | Planned, needs PC |
+| HX-20 | Embed in NEXUS Desktop's IDE/ADE tab (G-22) following the embedding contract | Done (code): `core/src/embedding_contract.rs` (host contract validator + picker-first `nexus-blood.workspace_setup.v1` hook, CCR-3) and `app/src/embeddingContract.ts`; PC host tab integration remains. |
 
 ## 6. Dependencies
 

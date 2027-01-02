@@ -58,6 +58,8 @@ import "@codingame/monaco-vscode-lua-default-extension";
 import "@codingame/monaco-vscode-php-default-extension";
 import "@codingame/monaco-vscode-ruby-default-extension";
 import "@codingame/monaco-vscode-swift-default-extension";
+// OMS-I1: `.nxs` sheets: the IDE's own grammar, registered the same way (declarative, no code runs).
+import "./nxs/language.ts";
 
 /**
  * The theme the IDE opens with: VS Code's Dark Modern, from the theme-defaults extension. Use the theme's current

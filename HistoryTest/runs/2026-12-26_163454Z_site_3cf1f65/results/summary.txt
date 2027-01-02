@@ -1,0 +1,11 @@
+id: 2026-12-26_163454Z_site_3cf1f65
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: 63
+failed: 0
+skipped: 0
+count_unit: packages
+exit_code: 0
+duration_s: 26.2
+commit: 3cf1f656d6c2c1f23f5fbcde1c1e037ad7993790
+machine: cloud

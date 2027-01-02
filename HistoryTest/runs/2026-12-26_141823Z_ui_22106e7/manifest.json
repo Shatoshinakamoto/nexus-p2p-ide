@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "13b721354fd76b30c9bb24da5c13bf4c8604e427f851019aeaa3442a2225326c",
+   "size": 1886
+  },
+  "command.txt": {
+   "sha256": "cc6622f4518f854b1bdb85d5e40f163e979a0979a6b75046f30ea3e541c982bd",
+   "size": 134
+  },
+  "environment.md": {
+   "sha256": "fe3c6b01695a3a6ceb7a1c6bcee2f2f4a3658d681e919edce82588649bbe7010",
+   "size": 192
+  },
+  "logs/output.log": {
+   "sha256": "23d5b80d15e60c1b394650dda416276e2bbb435cc5eca3a3fa1c0533b9184ea4",
+   "size": 54488
+  },
+  "results/summary.txt": {
+   "sha256": "9abb0629b73ba26efd3ef6ef779722df7530d654e8593c76a4df37064e6e3bb5",
+   "size": 252
+  }
+ },
+ "previous": {
+  "manifest_sha256": "9da976e2823b4fbd3ac8af996a682d92b13499b6981aaa6719de5f3b468c34c7",
+  "run_id": "2026-12-26_141803Z_shell_22106e7"
+ },
+ "run": {
+  "area": "ui",
+  "branch_or_pr": "",
+  "collected_utc": "",
+  "commit": "22106e71e6f15220ab167e4ab4be2ba959dbce66",
+  "count_unit": "",
+  "date_utc": "2026-12-26T14:18:23Z",
+  "dirty": true,
+  "duration_s": 93.7,
+  "exit_code": 0,
+  "failed": 0,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2026-12-26_141823Z_ui_22106e7",
+  "kind": "integration",
+  "machine": "cloud",
+  "passed": 360,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 3
+   }
+  },
+  "requested_by": "thread: FocusQueue and Kairos-IDE concepts plan (FQK)",
+  "shortened_logs": [],
+  "skipped": 0,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "IDE window after joining today's main: type check, unit tests, build and browser smoke test (FQK-6/8/42)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}

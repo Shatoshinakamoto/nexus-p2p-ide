@@ -1,0 +1,2 @@
+# run in repository folder `.`, as an argument list (no shell)
+bash -c cd core && CARGO_PROFILE_TEST_DEBUG=0 cargo test -j 2 --locked community

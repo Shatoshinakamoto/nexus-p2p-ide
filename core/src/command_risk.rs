@@ -201,6 +201,7 @@ const KNOWN_LOW_PROGRAMS: &[&str] = &[
     "pip",
     "pip3",
     "pytest",
+    "unittest", // the runner's word for `python3 -m unittest`
     "ruff",
     "black",
     "mypy",
