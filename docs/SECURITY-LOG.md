@@ -2,6 +2,15 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2027-01-02 — A new action that rewrites files after a merge (LTX-I1)
+- **Type:** hardening
+- **CVE / CWE / advisory:** none; CWE-22, CWE-59, CWE-367, CWE-400, CWE-829
+- **Affected:** `core/src/log_mend.rs`, `core/src/scm.rs`, `app/src-tauri/src/scm.rs`
+- **What changed:** new `scm_mend_logs` command for three fixed log files.
+- **Why it is secure now:** no repository script is run; fixed names; fails closed; see
+  [features/log-mend.md](features/log-mend.md).
+- **Verification:** core tests, `HistoryTest/runs/2027-01-02_122457Z_core_638fe00`.
+
 ## 2026-12-30 — Bump `zbus` to `5.19.2` and `zvariant` to `5.15.2` (`RUSTSEC-2026-0740`, `RUSTSEC-2026-0741`, `HX-18`)
 - **Type:** CVE remediation
 - **CVE / CWE / advisory:** `RUSTSEC-2026-0740` (D-Bus message disconnect / memory exhaustion), `RUSTSEC-2026-0741` (untrusted data memory exhaustion / panic)

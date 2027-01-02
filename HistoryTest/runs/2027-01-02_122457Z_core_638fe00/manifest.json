@@ -1,0 +1,62 @@
+{
+ "algorithm": "sha256",
+ "files": {
+  "RUN.md": {
+   "sha256": "596b2a91751b58c522c2c5f070f5598494668722f4256442f7aea40a247eda26",
+   "size": 1585
+  },
+  "command.txt": {
+   "sha256": "80594e23a513849427bc8b05c228397cf946ed888668a2e306a9786534f1b026",
+   "size": 115
+  },
+  "environment.md": {
+   "sha256": "63d4d5231405279429456694708530f8f0440999616f6606be15de5ef86c1ade",
+   "size": 194
+  },
+  "logs/output.log": {
+   "sha256": "41a02d0341e18545a1dbad15b78617baaeefbe1d7307454e52017c7c3f9ba38d",
+   "size": 60051
+  },
+  "results/summary.txt": {
+   "sha256": "d531983375c6b78afe66e71754ef34f417e9d4a701ae9295a6e8d744a394c6f9",
+   "size": 285
+  }
+ },
+ "previous": {
+  "manifest_sha256": "e15534d1c06c051e8db62b8d72397abadd1d7ca9edc68b7acaebfbf4ea7eae8e",
+  "run_id": "2026-12-26_231318Z_ci_60b7c78"
+ },
+ "run": {
+  "area": "core",
+  "branch_or_pr": "claude/project-thread-uc50h4",
+  "collected_utc": "",
+  "commit": "638fe00a83587c4a7b8af4459ca8bff03fc74129",
+  "count_unit": "",
+  "date_utc": "2027-01-02T12:24:57Z",
+  "dirty": true,
+  "duration_s": 76.5,
+  "exit_code": 0,
+  "failed": null,
+  "files_changed_in_project": null,
+  "harness_commit": "",
+  "id": "2027-01-02_122457Z_core_638fe00",
+  "kind": "unit",
+  "machine": "cloud",
+  "passed": null,
+  "record": "captured",
+  "redactions": {
+   "logs/output.log": {
+    "secret": 38
+   }
+  },
+  "requested_by": "LTX thread",
+  "shortened_logs": [],
+  "skipped": null,
+  "skipped_files": [],
+  "source_path": "",
+  "title": "IDE core tests with Mend log conflicts (LTX-I1)",
+  "verdict": "pass",
+  "verdict_reason": "The command ended with exit code 0."
+ },
+ "schema": 1
+}
