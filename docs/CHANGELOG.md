@@ -5,6 +5,7 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 ## 2027-01-02 - Mend log conflicts from Source Control (LTX-I1)
 
 ### Added
+- `CONTRIBUTING.md`: tests fake only at the side-effect boundary; one place logs the full error (LTX-X3).
 - **Mend log conflicts** in Source control: after a merge, keeps both sides' new entries of the changelog and security
   log and stages them, without running any script from the folder ([page](features/log-mend.md)).
 

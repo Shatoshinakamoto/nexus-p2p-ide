@@ -95,6 +95,7 @@ The IDE's plan and its decisions (ADR-029) live in the P2P-AI repository: `docs/
 | [features/public-gateways.md](features/public-gateways.md) | Phase I2b: public gateway list from signed directory adverts, verified like the node; threat model and controls |
 | [features/agent-tools.md](features/agent-tools.md) | Phase I3: chat tools on the open folder (list, read, search, propose edits) and the diff review; threat model and controls |
 | [features/missions.md](features/missions.md) | Phase I4: send the folder to a gateway project, Autopilot and Auto Improve missions, approvals, proposals, review of returned work; threat model and controls |
+| [../CONTRIBUTING.md](../CONTRIBUTING.md) | Contributing: where tests may fake and where errors are logged (LTX-X3) |
 | [features/log-mend.md](features/log-mend.md) | Mend log conflicts (LTX-I1): the Source Control button that keeps both sides' changelog and security-log entries after a merge |
 | [features/source-control.md](features/source-control.md) | Phase I5a: the Source Control view (status, diff, stage, commit) through the installed git, with repository programs and hooks off; threat model and controls |
 | [features/agent-commits.md](features/agent-commits.md) | Commit an agent's checkpoint (git_commit mode local) in your own repository after you approve it; patch checks and controls |
