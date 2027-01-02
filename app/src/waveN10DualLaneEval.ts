@@ -1062,14 +1062,19 @@ export function evaluatePreDownloadPhysics(
   const engineSupportsSparse = input.engine_supports_sparse_experts === true;
   const fitsInFreeRam = input.total_model_bytes <= input.free_ram_bytes;
   const skipGpuStreaming = fitsInFreeRam;
-  const sparseExpertWarning = isSparseMoe && !engineSupportsSparse;
+  // A model held in RAM is not streamed from disk, so the streaming trap does not apply to it.
+  const sparseExpertWarning = !fitsInFreeRam && isSparseMoe && !engineSupportsSparse;
   const effectiveStreamBytes = sparseExpertWarning
     ? input.total_model_bytes
     : input.active_stream_bytes;
 
   let bottleneckBus: PhysicsBottleneckBus;
   let bottleneckBandwidthBps: number;
-  if (input.b_ssd_bps <= input.b_ram_bps && input.b_ssd_bps <= input.b_pcie_bps) {
+  // Held in RAM: tokens are limited by RAM bandwidth, never by the disk or the GPU link.
+  if (fitsInFreeRam) {
+    bottleneckBus = "ram";
+    bottleneckBandwidthBps = input.b_ram_bps;
+  } else if (input.b_ssd_bps <= input.b_ram_bps && input.b_ssd_bps <= input.b_pcie_bps) {
     bottleneckBus = "ssd";
     bottleneckBandwidthBps = input.b_ssd_bps;
   } else if (input.b_pcie_bps <= input.b_ram_bps) {
@@ -1096,8 +1101,11 @@ export function evaluatePreDownloadPhysics(
 
   const is405b = input.model_id.toLowerCase().includes("405b");
   const diskSplitSufficient = input.free_disk_bytes >= requiredSplitDiskBytes;
+  // Only a model that has to be split for streaming needs twice its size; one that fits in RAM needs one copy.
+  const downloadFits = input.free_disk_bytes >= input.total_model_bytes;
+  const diskBlocked = fitsInFreeRam ? !downloadFits : !diskSplitSufficient;
   const diskSplitWarning =
-    !diskSplitSufficient || input.total_model_bytes >= LARGE_MODEL_DISK_WARN_BYTES || is405b;
+    diskBlocked || (!fitsInFreeRam && (input.total_model_bytes >= LARGE_MODEL_DISK_WARN_BYTES || is405b));
   const offlineBatchOnly = input.mode === "offline_flexgen_batch";
   const flags405bTrap = is405b && !fitsInFreeRam;
   const airllmTrapFlagged =
@@ -1108,7 +1116,7 @@ export function evaluatePreDownloadPhysics(
       !diskSplitSufficient);
 
   let recommendedRunner: RecommendedDownloadRunner;
-  if (!diskSplitSufficient) {
+  if (diskBlocked) {
     recommendedRunner = "blocked_insufficient_disk";
   } else if (fitsInFreeRam) {
     recommendedRunner = "direct_ram_bypass";
@@ -1126,7 +1134,9 @@ export function evaluatePreDownloadPhysics(
       "Q1 RAM-fit bypass (PR #324): model fits free RAM; skip GPU/AirLLM streaming and run direct RAM / in-place CPU.",
     );
   }
-  if (diskSplitWarning) {
+  if (diskSplitWarning && fitsInFreeRam) {
+    warnings.push("Q2 disk: not enough free disk to download one copy of the model.");
+  } else if (diskSplitWarning) {
     const reqTb = (requiredSplitDiskBytes / 1_000_000_000_000).toFixed(2);
     const freeTb = (input.free_disk_bytes / 1_000_000_000_000).toFixed(2);
     warnings.push(

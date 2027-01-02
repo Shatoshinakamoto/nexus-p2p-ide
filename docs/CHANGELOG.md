@@ -2,6 +2,12 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2027-01-02 - Pre-download verdict for a model that fits in memory
+
+### Fixed
+- A model that fits in free RAM was reported "blocked, not enough disk" unless twice its size was free, and its speed
+  floor was computed from the SSD. It now needs one copy on disk and is limited by RAM bandwidth.
+
 ## 2027-01-02 - Mend log conflicts from Source Control (LTX-I1)
 
 ### Added

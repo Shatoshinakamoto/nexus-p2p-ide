@@ -1,0 +1,11 @@
+id: 2027-01-02_142449Z_core_b23c4a6
+verdict: pass
+verdict_reason: The command ended with exit code 0.
+passed: not recorded
+failed: not recorded
+skipped: not recorded
+count_unit: not recorded
+exit_code: 0
+duration_s: 111.5
+commit: b23c4a6d78fb0fcf74d4cece763a1ed6fc516a50
+machine: cloud

@@ -397,3 +397,4 @@ run_id,date_utc,area,commit,branch_or_pr,machine,verdict,passed,failed,skipped,s
 2026-12-26_225214Z_sheets_6054a92,2026-12-26T22:52:14Z,sheets,6054a92,76,cloud container,pass,1133,0,8,PR 76 with main through 79: the workflow's commands
 2026-12-26_231318Z_ci_60b7c78,2026-12-26T23:13:18Z,ci,60b7c78,,cloud container,pass,72,0,0,Workflow replay: check list named among steering files
 2027-01-02_122457Z_core_638fe00,2027-01-02T12:24:57Z,core,638fe00,claude/project-thread-uc50h4,cloud container,pass,,,,IDE core tests with Mend log conflicts (LTX-I1)
+2027-01-02_142449Z_core_b23c4a6,2027-01-02T14:24:49Z,core,b23c4a6,claude/project-thread-uc50h4,cloud container,pass,,,,IDE core tests after the pre-download verdict fix
