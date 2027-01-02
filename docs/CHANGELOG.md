@@ -9,6 +9,16 @@ All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepac
 - **Mend log conflicts** in Source control: after a merge, keeps both sides' new entries of the changelog and security
   log and stages them, without running any script from the folder ([page](features/log-mend.md)).
 
+## 2027-01-02 - Plan copy: letter to the Kairos author corrected (`FQK-2`)
+
+### Changed
+- `docs/roadmap/FOCUSQUEUE-KAIROS-CONCEPTS-PLAN.md`: same text as in nexus-engine again. Documentation only.
+
+## 2027-01-02 - Follow-ups from the video references (plan only)
+
+### Added
+- [roadmap/VIDEO-REFERENCE-FOLLOW-UPS.md](roadmap/VIDEO-REFERENCE-FOLLOW-UPS.md). No code changed.
+
 ## 2026-12-26 - Sheets: corrections after a reading of the code
 
 ### Fixed
