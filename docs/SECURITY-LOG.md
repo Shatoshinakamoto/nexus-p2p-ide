@@ -2,6 +2,16 @@
 
 Every security patch, hardening change, CVE remediation and accepted risk, newest first.
 
+## 2027-01-02 — Wave N11 checks that are not connected yet (PR 111, recorded afterwards)
+- **Type:** accepted risk
+- **CVE / CWE / advisory:** none; CWE-294 (replay), CWE-613 (lifetime)
+- **Affected:** `core/src/wave_n10_dual_lane_compression_eval.rs`, `app/src/waveN10DualLaneEval.ts`
+- **What changed:** the approval lifetime window and nonce ledger, and the KV2 anchor check, were added as functions.
+- **Why it is not protection yet:** nothing outside their tests calls them. `wait_dag_live::decide_approval` clears a
+  decided card and refuses an expired approval, but sets no 900 s upper limit. No screen or command attaches an
+  approval card today. Connecting the checks is open.
+- **Verification:** search for callers; `HistoryTest/runs/2027-01-02_142716Z_webview_7bd317b` and `HistoryTest/runs/2027-01-02_142449Z_core_b23c4a6`.
+
 ## 2027-01-02 — A new action that rewrites files after a merge (LTX-I1)
 - **Type:** hardening
 - **CVE / CWE / advisory:** none; CWE-22, CWE-59, CWE-367, CWE-400, CWE-829

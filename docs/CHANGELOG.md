@@ -2,6 +2,14 @@
 
 All notable changes to the P2P-AI IDE. Format: [Keep a Changelog](https://keepachangelog.com), newest first.
 
+## 2027-01-02 - Wave N11: pre-download model-fit picker (PR 111, entry added afterwards)
+
+### Added
+- A pre-download picker in the wait-graph panel: whether a model fits in memory, which bus limits it and how much
+  disk a split needs.
+- `nexus.kv2_span_anchor.v1` SHA-256 span anchor, and a 900 s approval lifetime check with a one-use nonce ledger.
+  Only their tests call these two so far; no screen or command uses them.
+
 ## 2027-01-02 - Pre-download verdict for a model that fits in memory
 
 ### Fixed
